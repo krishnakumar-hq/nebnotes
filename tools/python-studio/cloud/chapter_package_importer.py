@@ -21,7 +21,9 @@ _SECTION_PATTERNS = (
     ("vsa", re.compile(r"^(?:very\s+short|vsa)(?:\s+(?:answer\s+)?questions?)?$|^one[- ]word\s+answers?$", re.I)),
     ("short", re.compile(r"^(?:short|sa)(?:\s+(?:answer\s+)?questions?(?:\s*(?:and|&)\s*answers?)?)?$|^short\s+q\s*&\s*a$", re.I)),
     ("long", re.compile(r"^(?:long|la)(?:\s+(?:answer\s+)?questions?(?:\s*(?:and|&)\s*answers?)?)?$|^essay\s+questions?$", re.I)),
-    ("numerical", re.compile(r"^(?:numericals?(?:\s*(?:/|and|&)\s*(?:derivations?|proofs?))?|numerical\s+problems?|solved\s+numericals?|derivations?(?:\s*(?:/|and|&)\s*proofs?)?|proofs?)$", re.I)),
+    ("mixed_numerical", re.compile(r"^numericals?\s*(?:/|and|&)\s*(?:derivations?|proofs?)$", re.I)),
+    ("numerical", re.compile(r"^(?:numericals?|numerical\s+problems?|solved\s+numericals?)$", re.I)),
+    ("derivation", re.compile(r"^(?:derivations?(?:\s*(?:and|&)\s*proofs?)?|proofs?)$", re.I)),
     ("important", re.compile(r"^(?:important|exam[- ]important)(?:\s+questions?(?:\s*(?:and|&)\s*answers?)?)?$", re.I)),
 )
 
@@ -41,7 +43,7 @@ def _section_heading(line: str) -> str | None:
             "very short answer questions", "short questions",
             "short answer questions", "long questions",
             "long answer questions", "numericals", "numerical problems",
-            "derivations", "derivations and proofs", "important questions",
+            "derivations", "derivations and proofs", "numericals / derivations", "numerical / derivation", "proofs", "important questions",
         }
     )):
         return None
@@ -72,7 +74,7 @@ def parse_school_chapter_package_text(raw_text: str) -> dict[str, Any]:
 
     sections: dict[str, list[str]] = {
         "notes": [], "vsa": [], "short": [], "long": [],
-        "numerical": [], "important": [],
+        "numerical": [], "derivation": [], "mixed_numerical": [], "important": [],
     }
     current = "notes"
     explicit_notes_heading = False
@@ -100,7 +102,7 @@ def parse_school_chapter_package_text(raw_text: str) -> dict[str, Any]:
 
     question_groups: dict[str, list[dict[str, str]]] = {}
     total_questions = 0
-    for key in ("vsa", "short", "long", "numerical", "important"):
+    for key in ("vsa", "short", "long", "numerical", "derivation", "mixed_numerical", "important"):
         source = "\n".join(sections[key]).strip()
         if not source:
             continue
@@ -110,7 +112,19 @@ def parse_school_chapter_package_text(raw_text: str) -> dict[str, Any]:
             raise ValueError(
                 f"This chapter package contains more than {MAX_BULK_QUESTIONS} questions. Split it into smaller chapter batches."
             )
-        question_groups[key] = items
+        if key == "mixed_numerical":
+            # A combined source heading is supported, but only explicit
+            # derivation/proof language routes an item to that type. LaTeX by
+            # itself never determines the classification.
+            for item in items:
+                destination = (
+                    "derivation"
+                    if re.search(r"\\b(?:derive|derivation|prove|proof|show that|establish)\\b", item["question"], re.I)
+                    else "numerical"
+                )
+                question_groups.setdefault(destination, []).append(item)
+        else:
+            question_groups[key] = items
 
     if not notes and not question_groups:
         raise ValueError(
@@ -152,6 +166,7 @@ def build_school_chapter_package_drafts(
         "short": ("Short answer question", "school-question", "sa"),
         "long": ("Long answer question", "school-question", "la"),
         "numerical": ("Numerical question", "school-numerical", "numerical"),
+        "derivation": ("Derivation / proof question", "school-numerical", "derivation"),
         "important": ("Important question", "school-important", ""),
     }
     drafts: list[dict[str, Any]] = []
@@ -186,7 +201,7 @@ def build_school_chapter_package_drafts(
         })
 
     total = 0
-    for key in ("vsa", "short", "long", "numerical", "important"):
+    for key in ("vsa", "short", "long", "numerical", "derivation", "mixed_numerical", "important"):
         items = groups.get(key) or []
         if not items:
             continue
@@ -205,6 +220,14 @@ def build_school_chapter_package_drafts(
             summary=summary,
         )
         for draft in built:
+            identity = {
+                "section": key,
+                "sourceDraftId": draft["id"],
+            }
+            digest = hashlib.sha256(
+                json.dumps(identity, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+            ).hexdigest()[:20]
+            draft["id"] = "draft-qa-" + digest
             draft["chapterPackage"] = {"section": key}
         drafts.extend(built)
         total += len(built)
