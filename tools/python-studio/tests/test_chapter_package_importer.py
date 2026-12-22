@@ -102,7 +102,7 @@ Solution: $x=2$.
         )
 
     def test_rejects_question_answer_pairs_without_a_section_heading(self):
-        with self.assertRaisesRegex(ValueError, "not placed in Chapter Notes"):
+        with self.assertRaisesRegex(ValueError, "inside the Chapter Notes section"):
             parse_school_chapter_package_text(
                 "Question 1: Define a term.\nAnswer: The definition."
             )
