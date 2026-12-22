@@ -362,9 +362,23 @@ def link_installed_node_modules(source_repo: Path, target_worktree: Path) -> Non
             target.symlink_to(source, target_is_directory=True)
 
 
+def sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
+    """Hash an asset incrementally so large files are never read into one memory buffer."""
+    if chunk_size <= 0:
+        raise ValueError("Hash chunk size must be positive.")
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for chunk in iter(lambda: stream.read(chunk_size), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def validate_image(path: Path) -> None:
-    data = path.read_bytes(); ext = path.suffix.lower()
-    if not data or len(data) > 5 * 1024 * 1024: raise ValueError("Images must be non-empty and smaller than 5 MB")
+    ext = path.suffix.lower()
+    size = path.stat().st_size
+    if size <= 0 or size > 5 * 1024 * 1024:
+        raise ValueError("Images must be non-empty and smaller than 5 MB")
+    data = path.read_bytes()
     signatures = {".png": data.startswith(b"\x89PNG\r\n\x1a\n") and len(data) >= 24 and data[12:16] == b"IHDR" and data[-8:] == b"IEND\xaeB`\x82",
                   ".jpg": data.startswith(b"\xff\xd8\xff") and data.endswith(b"\xff\xd9"),
                   ".jpeg": data.startswith(b"\xff\xd8\xff") and data.endswith(b"\xff\xd9"),
@@ -2115,6 +2129,62 @@ def compatible_content_label(programme: str, current_label: str) -> str:
     return current_label
 
 
+class VerticalScrollFrame(ttk.Frame):
+    """A page-sized vertical scroll host for compact laptop screens and large forms."""
+
+    def __init__(self, master):
+        super().__init__(master)
+        self.canvas = tk.Canvas(
+            self, highlightthickness=0, borderwidth=0, background="#F7F7F5"
+        )
+        self.scrollbar = ttk.Scrollbar(
+            self, orient="vertical", command=self.canvas.yview
+        )
+        self.canvas.configure(yscrollcommand=self.scrollbar.set)
+        self.content = ttk.Frame(self.canvas)
+        self._content_window = self.canvas.create_window(
+            (0, 0), window=self.content, anchor="nw"
+        )
+        self.content.bind("<Configure>", self._update_scroll_region)
+        self.canvas.bind("<Configure>", self._fit_content_width)
+        self.canvas.pack(side="left", fill="both", expand=True)
+        self.scrollbar.pack(side="right", fill="y")
+        # Mouse-wheel scrolling belongs to the Study Content page only. Text,
+        # list and canvas widgets keep their own native scrolling behaviour.
+        self.bind_all("<MouseWheel>", self._on_mousewheel, add="+")
+        self.bind_all("<Button-4>", self._on_mousewheel, add="+")
+        self.bind_all("<Button-5>", self._on_mousewheel, add="+")
+
+    def _update_scroll_region(self, _event=None):
+        self.canvas.configure(scrollregion=self.canvas.bbox("all"))
+
+    def _fit_content_width(self, event):
+        self.canvas.itemconfigure(self._content_window, width=max(1, event.width))
+
+    def _on_mousewheel(self, event):
+        try:
+            content_path = str(self.content)
+            widget_path = str(event.widget)
+            if widget_path != content_path and not widget_path.startswith(content_path + "."):
+                return
+            if event.widget.winfo_class() in {"Text", "Listbox", "Treeview", "Canvas"}:
+                return
+        except (AttributeError, tk.TclError):
+            return
+        number = getattr(event, "num", None)
+        if number == 4:
+            units = -3
+        elif number == 5:
+            units = 3
+        else:
+            delta = int(getattr(event, "delta", 0) or 0)
+            if delta == 0:
+                return
+            units = -max(1, abs(delta) // 120) if delta > 0 else max(1, abs(delta) // 120)
+        self.canvas.yview_scroll(units, "units")
+        return "break"
+
+
 class ContentStudio(tk.Tk):
     def __init__(self):
         super().__init__()
@@ -2217,9 +2287,11 @@ class ContentStudio(tk.Tk):
             on_open_legacy_settings=self._open_settings,
             on_structure_refreshed=self._on_structure_refreshed,
         )
-        root=ttk.Frame(self.workspace_stack,padding=12)
-        self.study_workspace=root
-        root.pack(fill="both",expand=True)
+        study_scroll = VerticalScrollFrame(self.workspace_stack)
+        self.study_workspace = study_scroll
+        study_scroll.pack(fill="both", expand=True)
+        root = ttk.Frame(study_scroll.content, padding=12)
+        root.pack(fill="x", anchor="n")
         ttk.Label(root,text="NEB Notes Nepal",font=("Segoe UI",21,"bold")).pack(anchor="w")
         ttk.Label(root,textvariable=self.record_source_var,foreground="#176B3A",font=("Segoe UI",9,"bold")).pack(anchor="w",pady=(0,6))
         loc=ttk.LabelFrame(root,text="1 · Curriculum / syllabus location",padding=8); loc.pack(fill="x",pady=(0,7))
@@ -2338,6 +2410,7 @@ class ContentStudio(tk.Tk):
         # visible on smaller laptop displays and with Windows display scaling.
         actions=ttk.Frame(root); actions.pack(fill="x",pady=(0,7))
         ttk.Button(actions,text="New item in this lesson",command=self._new).pack(side="left",padx=3)
+        ttk.Button(actions,text="Reset current item…",command=self._reset_current_item).pack(side="left",padx=3)
         ttk.Button(actions,text="Save Draft",command=self._save_draft).pack(side="left",padx=3)
         ttk.Button(actions,text="Save to Cloud",command=self._save_cloud_draft).pack(side="left",padx=3)
         ttk.Button(actions,text="Update in D1 (Admin)",command=self._save_to_d1).pack(side="left",padx=3)
@@ -2385,16 +2458,23 @@ class ContentStudio(tk.Tk):
             button=ttk.Button(row,text=label,command=getattr(self,action_name)); button.pack(side="left",padx=(0,4),pady=1); self.media_insert_buttons.append(button)
         self.body_hint=ttk.Label(self.source_tab,text="Write in reading order. Text and media stay in that sequence.",foreground="#555",wraplength=690)
         self.body_hint.pack(anchor="w",pady=(0,4))
+        ttk.Label(self.source_tab,text="Editable writing area — click inside the large box below and type or paste Markdown / LaTeX.",foreground="#176B3A").pack(anchor="w",pady=(0,4))
         self.media_preview_frame=ttk.Frame(self.source_tab)
         self.media_preview_image=ttk.Label(self.media_preview_frame,text="No image selected",width=22,anchor="center",relief="solid")
         self.media_preview_image.pack(side="left",padx=(0,8),ipadx=5,ipady=3)
         self.media_preview_text=ttk.Label(self.media_preview_frame,text="Image previews appear here after upload. PDFs are shown in the website-renderer preview.",foreground="#555",wraplength=470,justify="left")
         self.media_preview_text.pack(side="left",fill="x",expand=True)
         self.media_preview_photo=None
-        self.body_editor_frame=ttk.Frame(self.source_tab)
+        self.body_editor_frame=ttk.Frame(self.source_tab, height=360)
         self.body_editor_frame.pack(fill="both",expand=True)
+        self.body_editor_frame.pack_propagate(False)
         self.body_scroll=ttk.Scrollbar(self.body_editor_frame,orient="vertical")
-        self.body=tk.Text(self.body_editor_frame,wrap="word",undo=True,font=("Segoe UI",10),padx=10,pady=9,height=12,yscrollcommand=self.body_scroll.set)
+        self.body=tk.Text(
+            self.body_editor_frame, wrap="word", undo=True, font=("Segoe UI",11),
+            padx=12, pady=10, height=20, relief="solid", borderwidth=1,
+            highlightthickness=1, highlightbackground="#94A3B8",
+            insertbackground="#1D1D1F", yscrollcommand=self.body_scroll.set,
+        )
         self.body_scroll.configure(command=self.body.yview)
         self.body_scroll.pack(side="right",fill="y")
         self.body.pack(side="left",fill="both",expand=True)
@@ -2412,6 +2492,8 @@ class ContentStudio(tk.Tk):
         ttk.Label(root,textvariable=self.status,foreground="#255F39",wraplength=1200).pack(anchor="w",pady=(8,0))
         for var in (self.title_var,self.summary_var,self.question_var,self.date_ad,self.topic,self.subtopic,self.notice_audience_var,self.notice_source_var,self.notice_source_url_var,*self.metadata_vars.values(),self.portal_is_official_gov): var.trace_add("write",lambda *_:self._queue_autosave())
         self.body.bind("<KeyRelease>",lambda _e:self._queue_autosave())
+        self.body.bind("<Control-s>",lambda _e:(self._save_draft(),"break")[1])
+        self.body.bind("<Control-Shift-e>",lambda _e:(self._open_expanded_markdown_editor(),"break")[1])
         self.result_instructions.bind("<KeyRelease>",lambda _e:self._queue_autosave())
         self.fields.bind("<KeyRelease>",lambda _e:(self._queue_autosave(),self._sync_metadata_controls(),self._refresh_content_type_ui()))
         self.protocol("WM_DELETE_WINDOW",self._close)
@@ -3478,6 +3560,17 @@ class ContentStudio(tk.Tk):
         self._clear_editor_preserving_location(self.content_label.get(), None)
         self.active_context = None
 
+    def _clear_media_preview(self) -> None:
+        """Remove the previous item thumbnail without deleting its inserted media or asset."""
+        if not hasattr(self, "media_preview_frame"):
+            return
+        self.media_preview_frame.pack_forget()
+        self.media_preview_photo = None
+        self.media_preview_image.configure(image="", text="No image selected", width=22)
+        self.media_preview_text.configure(
+            text="Image previews appear here after upload. PDFs are shown in the website-renderer preview."
+        )
+
     def _clear_editor_preserving_location(self, content_label: str, context: dict | None):
         """Start an empty item without changing the selected grade/chapter/course."""
         self.current_id = None
@@ -3485,6 +3578,7 @@ class ContentStudio(tk.Tk):
         self.active_adapter = None
         if hasattr(self, "record_source_var"):
             self.record_source_var.set("Source: New local draft")
+        self._clear_media_preview()
         self.title_var.set("")
         self.summary_var.set("")
         self.question_var.set("")
@@ -3766,8 +3860,10 @@ class ContentStudio(tk.Tk):
             if PILImage is not None and ImageTk is not None:
                 with PILImage.open(path) as source:
                     dimensions = source.size
+                    # Downscale before converting; converting a full-resolution image
+                    # first can allocate a large RGBA copy and stall the Tk interface.
+                    source.thumbnail((190, 112), PILImage.Resampling.LANCZOS)
                     thumb = source.convert("RGBA")
-                    thumb.thumbnail((190, 112), PILImage.Resampling.LANCZOS)
                     photo = ImageTk.PhotoImage(thumb)
             else:
                 photo = tk.PhotoImage(file=str(path))
@@ -3778,20 +3874,20 @@ class ContentStudio(tk.Tk):
             self.media_preview_image.configure(image=photo, text="", width=0)
             self.media_preview_text.configure(text=f"{message}\n{path.name} · {dimensions[0]} × {dimensions[1]} px\nThe original file is preserved; the website uses a content-hash filename.")
             if not self.media_preview_frame.winfo_manager():
-                self.media_preview_frame.pack(fill="x",pady=(0,5),before=self.body_editor_frame)
+                self.media_preview_frame.pack(fill="x",pady=(5,0))
         except Exception as exc:
             self.media_preview_photo = None
             self.media_preview_image.configure(image="", text="Preview unavailable", width=22)
             self.media_preview_text.configure(text=f"Image was copied, but the desktop thumbnail could not be rendered: {exc}. Use ‘Preview in website renderer’ to inspect the actual page rendering.")
             if not self.media_preview_frame.winfo_manager():
-                self.media_preview_frame.pack(fill="x",pady=(0,5),before=self.body_editor_frame)
+                self.media_preview_frame.pack(fill="x",pady=(5,0))
 
     def _show_document_preview(self, path: Path, url: str, media_label: str) -> None:
         self.media_preview_photo = None
         self.media_preview_image.configure(image="", text=media_label, width=22)
         self.media_preview_text.configure(text=f"{path.name} · {path.stat().st_size:,} bytes\nInserted as {url} at the current text cursor. Use ‘Preview in website renderer’ to inspect its published position.")
         if not self.media_preview_frame.winfo_manager():
-            self.media_preview_frame.pack(fill="x",pady=(0,5),before=self.body_editor_frame)
+            self.media_preview_frame.pack(fill="x",pady=(5,0))
 
     def _show_pdf_preview(self, path: Path, url: str) -> None:
         self._show_document_preview(path, url, "PDF attached")
@@ -3824,7 +3920,7 @@ class ContentStudio(tk.Tk):
             alt=simpledialog.askstring("Alternative text","Describe the educational content in this image:",parent=self)
             if not alt or not alt.strip():return
             dest=ROOT/"web/public"/prefix.lstrip("/")
-            dest.mkdir(parents=True,exist_ok=True);digest=hashlib.sha256(src.read_bytes()).hexdigest()[:10]
+            dest.mkdir(parents=True,exist_ok=True);digest=sha256_file(src)[:10]
             name=f"{slug(src.stem)[:36]}-{digest}{src.suffix.lower()}";target=dest/name
             if not target.exists(): shutil.copy2(src,target)
             public_url=f"{prefix}/{name}"
@@ -3847,7 +3943,7 @@ class ContentStudio(tk.Tk):
         if not path:return
         try:
             src=Path(path);validate_pdf(src);dest=ROOT/"web/public/documents/editor-content";dest.mkdir(parents=True,exist_ok=True)
-            name=f"{slug(src.stem)[:36]}-{hashlib.sha256(src.read_bytes()).hexdigest()[:10]}.pdf";target=dest/name
+            name=f"{slug(src.stem)[:36]}-{sha256_file(src)[:10]}.pdf";target=dest/name
             if not target.exists(): shutil.copy2(src,target)
             url="/documents/editor-content/"+name
             if kind in {"bachelor-resource", "notice"}:
@@ -3872,7 +3968,7 @@ class ContentStudio(tk.Tk):
         try:
             src=Path(path);validate_powerpoint(src)
             dest=ROOT/"web/public/documents/editor-content";dest.mkdir(parents=True,exist_ok=True)
-            digest=hashlib.sha256(src.read_bytes()).hexdigest()[:10]
+            digest=sha256_file(src)[:10]
             name=f"{slug(src.stem)[:32]}-{digest}.pptx";target=dest/name
             if not target.exists():shutil.copy2(src,target)
             caption=simpledialog.askstring("Slide deck caption","Enter a label for these slides:",initialvalue=src.stem,parent=self) or src.stem
@@ -3892,7 +3988,7 @@ class ContentStudio(tk.Tk):
         try:
             src=Path(path);validate_word_document(src)
             dest=ROOT/"web/public/documents/editor-content";dest.mkdir(parents=True,exist_ok=True)
-            digest=hashlib.sha256(src.read_bytes()).hexdigest()[:10]
+            digest=sha256_file(src)[:10]
             name=f"{slug(src.stem)[:32]}-{digest}.docx";target=dest/name
             if not target.exists():shutil.copy2(src,target)
             caption=(simpledialog.askstring("Word document caption","Enter a label for this document:",initialvalue=src.stem,parent=self) or src.stem).replace(")", "").replace("\n", " ").strip()
@@ -3925,7 +4021,7 @@ class ContentStudio(tk.Tk):
         if not path:return
         try:
             src=Path(path);validate_video(src);dest=ROOT/"web/public/videos/editor-content";dest.mkdir(parents=True,exist_ok=True)
-            name=f"{slug(src.stem)[:32]}-{hashlib.sha256(src.read_bytes()).hexdigest()[:10]}{src.suffix.lower()}";shutil.copy2(src,dest/name)
+            name=f"{slug(src.stem)[:32]}-{sha256_file(src)[:10]}{src.suffix.lower()}";shutil.copy2(src,dest/name)
             caption=simpledialog.askstring("Video caption","Enter a short caption for this video:",initialvalue=src.stem,parent=self) or src.stem
             self._insert_media("\n\n@[video](/videos/editor-content/"+name+"|"+caption.replace(")", "")+")\n\n")
         except Exception as exc:messagebox.showerror("Video not accepted",str(exc),parent=self)
@@ -4297,28 +4393,69 @@ class ContentStudio(tk.Tk):
             return
         DraftLibrary(self, self._load_draft, filter_context=context)
     def _new(self):
-        """Create a second independent item while keeping the same lesson and content type."""
+        """Create another independent item after verifying the current lesson and saving safely."""
+        label = self.active_content_label or self.content_label.get()
         try:
-            snapshot = self._draft_data(allow_invalid_fields=True)
-        except Exception:
-            snapshot = {}
-        if draft_has_authored_content(snapshot):
-            if not messagebox.askyesno(
-                "New item in this lesson",
-                "Save the current item as a separate private draft and start another item under the same lesson?",
+            context = dict(self.active_context or self._context())
+            snapshot = self._draft_data(
+                context_override=context,
+                content_label_override=label,
+                allow_invalid_fields=True,
+            )
+        except Exception as exc:
+            messagebox.showerror(
+                "Cannot start a new item",
+                "The selected lesson or current content could not be verified. Nothing was cleared.\n\n" + str(exc),
                 parent=self,
-            ):
-                return
-        if not self._persist_before_selection_change(
-            content_label=self.active_content_label,
-            context=self.active_context,
+            )
+            return
+        if draft_has_authored_content(snapshot) and not messagebox.askyesno(
+            "New item in this lesson",
+            "Save the current item as a separate private draft and start a blank item under the same lesson?",
+            parent=self,
         ):
             return
-        label = self.content_label.get()
-        context = self.active_context
+        if not self._persist_before_selection_change(content_label=label, context=context):
+            return
         self._clear_editor_preserving_location(label, context)
         self.status.set(
-            f"New {label.lower()} · attached to the same selected lesson · save this item separately."
+            f"New blank {label.lower()} · same lesson retained · previous work is saved privately."
+        )
+
+    def _reset_current_item(self):
+        """Reset only the open form, keeping its current work as a private draft first."""
+        label = self.active_content_label or self.content_label.get()
+        try:
+            context = dict(self.active_context or self._context())
+            snapshot = self._draft_data(
+                context_override=context,
+                content_label_override=label,
+                allow_invalid_fields=True,
+            )
+        except Exception as exc:
+            messagebox.showerror(
+                "Cannot reset this item",
+                "The selected lesson or current content could not be verified. Nothing was cleared.\n\n" + str(exc),
+                parent=self,
+            )
+            return
+        has_content = draft_has_authored_content(snapshot)
+        detail = (
+            "The current item will first be saved as a private draft, then the open form will be cleared. "
+            if has_content else
+            "The open form will be cleared. "
+        )
+        if not messagebox.askyesno(
+            "Reset current item?",
+            detail + "The selected lesson stays in place. Existing drafts, uploaded files and published website content will not be deleted.",
+            parent=self,
+        ):
+            return
+        if not self._persist_before_selection_change(content_label=label, context=context):
+            return
+        self._clear_editor_preserving_location(label, context)
+        self.status.set(
+            "Current form reset. Previous authored work remains in the private Draft Library; existing files and published content were not deleted."
         )
 
     def _open_chapter_package_import(self):
