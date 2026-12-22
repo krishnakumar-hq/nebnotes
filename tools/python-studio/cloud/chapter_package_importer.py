@@ -18,12 +18,12 @@ from .qa_importer import build_school_qa_drafts, parse_qa_text, MAX_BULK_QUESTIO
 
 _SECTION_PATTERNS = (
     ("notes", re.compile(r"^(?:chapter\s+)?notes?$|^theory(?:\s+notes?)?$|^lesson\s+notes?$|^explanation(?:s)?$", re.I)),
-    ("vsa", re.compile(r"^(?:very\s+short|vsa)(?:\s+(?:answer\s+)?questions?)?$|^one[- ]word\s+answers?$", re.I)),
-    ("short", re.compile(r"^(?:short|sa)(?:\s+(?:answer\s+)?questions?(?:\s*(?:and|&)\s*answers?)?)?$|^short\s+q\s*&\s*a$", re.I)),
-    ("long", re.compile(r"^(?:long|la)(?:\s+(?:answer\s+)?questions?(?:\s*(?:and|&)\s*answers?)?)?$|^essay\s+questions?$", re.I)),
+    ("vsa", re.compile(r"^(?:very\s+short|vsa)(?:\s+(?:answer\s+)?questions?(?:\s*(?:and|&)\s*answers?)?|\s*q\s*&\s*a)?$|^one[- ]word\s+answers?$", re.I)),
+    ("short", re.compile(r"^(?:short|sa)(?:\s+(?:answer\s+)?questions?(?:\s*(?:and|&)\s*answers?)?|\s*q\s*&\s*a)?$", re.I)),
+    ("long", re.compile(r"^(?:long|la)(?:\s+(?:answer\s+)?questions?(?:\s*(?:and|&)\s*answers?)?|\s*q\s*&\s*a)?$|^essay\s+questions?$", re.I)),
     ("mixed_numerical", re.compile(r"^numericals?\s*(?:/|and|&)\s*(?:derivations?|proofs?)$", re.I)),
-    ("numerical", re.compile(r"^(?:numericals?|numerical\s+problems?|solved\s+numericals?)$", re.I)),
-    ("derivation", re.compile(r"^(?:derivations?(?:\s*(?:and|&)\s*proofs?)?|proofs?)$", re.I)),
+    ("numerical", re.compile(r"^(?:numericals?|numerical\s+(?:problems?|questions?)(?:\s*(?:and|&)\s*answers?)?|solved\s+numericals?)$", re.I)),
+    ("derivation", re.compile(r"^(?:derivations?(?:\s*(?:and|&)\s*proofs?)?|proofs?|derivation\s+questions?)$", re.I)),
     ("important", re.compile(r"^(?:important|exam[- ]important)(?:\s+questions?(?:\s*(?:and|&)\s*answers?)?)?$", re.I)),
 )
 
@@ -42,7 +42,11 @@ def _section_heading(line: str) -> str | None:
             "chapter notes", "notes", "very short questions",
             "very short answer questions", "very short questions and answers",
             "short questions", "short questions and answers", "short questions & answers",
-            "short answer questions", "long questions", "long questions and answers",
+            "short answer questions", "short q&a", "short q & a", "long questions", "long questions and answers",
+            "long questions & answers", "long answer questions", "long q&a", "long q & a",
+            "very short answer questions and answers", "numericals", "numerical questions",
+            "numerical questions and answers", "numerical problems", "derivation questions",
+            "derivations", "derivations and proofs",
             "long questions & answers", "long answer questions", "numericals",
             "numerical problems", "derivations", "derivations and proofs",
             "numericals / derivations", "numerical / derivation", "proofs",
@@ -90,19 +94,51 @@ def parse_school_chapter_package_text(raw_text: str) -> dict[str, Any]:
             if detected == "notes":
                 explicit_notes_heading = True
             continue
+
+        # Do not silently treat an unrecognised question-bank heading as a
+        # Chapter Notes subheading. PDF headings are often title-case or
+        # all-caps and may not use Markdown markers.
+        raw = raw_line.strip()
+        heading = re.sub(r"^\s{0,3}#{1,6}\s*", "", raw).strip()
+        heading = re.sub(r"^\*\*(.*?)\*\*$", r"\1", heading).strip()
+        question_heading_pattern = r"\b(?:questions?|q\s*&\s*a|q&a|mcqs?|multiple\s+choice|numericals?|derivations?|proofs?)\b"
+        heading_candidate = bool(
+            heading
+            and len(heading) <= 80
+            and (
+                re.match(r"^\s{0,3}#{1,6}\s+", raw)
+                or heading.isupper()
+                or (
+                    not re.search(r"[.!?]$", heading)
+                    and re.search(question_heading_pattern, heading, re.I)
+                )
+            )
+        )
+        if heading_candidate and re.search(question_heading_pattern, heading, re.I):
+            if re.search(r"\b(?:mcqs?|multiple\s+choice)\b", heading, re.I):
+                raise ValueError(
+                    "MCQ sections must be imported separately with the School MCQ Manager. "
+                    "Remove this heading from the chapter package and use Import batch in the MCQ Manager."
+                )
+            raise ValueError(
+                f"Unrecognised question-section heading: '{heading}'. "
+                "Use a supported heading such as '# Short Answer Questions', '# Long Answer Questions', "
+                "'# Numericals', or '# Derivations' so the batch is not placed inside Chapter Notes."
+            )
         sections[current].append(raw_line.rstrip())
 
     notes = "\n".join(sections["notes"]).strip()
-    # Never quietly place a pasted Q&A bank into Chapter Notes just because
-    # the author forgot to add the destination heading.
-    if not explicit_notes_heading:
-        question_starts = re.findall(r"(?im)^\s*(?:Question|Q)\s*\d+\s*[:.)\-]", notes)
-        if question_starts:
-            raise ValueError(
-                "Question records were found before a recognised section heading. "
-                "Start that section with '# Short Answer Questions', '# Long Answer Questions', "
-                "'# Numericals / Derivations' or another supported heading so questions are not placed in Chapter Notes."
-            )
+    # Even after an explicit Chapter Notes heading, labelled question records
+    # inside the notes section are unsafe: they may be a misspelled or
+    # unsupported question heading and must never be published as notes.
+    question_starts = re.findall(r"(?im)^\s*(?:Question|Q)\s*\d+\s*[:.)\-]", notes)
+    if question_starts:
+        raise ValueError(
+            "Question records were found inside the Chapter Notes section. "
+            "Move that batch below a supported question heading such as '# Short Answer Questions', "
+            "'# Long Answer Questions', '# Numericals' or '# Derivations'. "
+            "The importer will not publish those questions as Chapter Notes."
+        )
 
     question_groups: dict[str, list[dict[str, str]]] = {}
     total_questions = 0
