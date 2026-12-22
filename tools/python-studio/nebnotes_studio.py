@@ -2393,7 +2393,7 @@ class ContentStudio(tk.Tk):
         if hasattr(self, "chapter_package_button"):
             self.chapter_package_button.configure(state="normal" if is_school else "disabled")
         if hasattr(self, "bulk_qa_button"):
-            self.bulk_qa_button.configure(state="normal" if kind in {"school-question", "school-numerical", "school-important"} and is_school else "disabled")
+            self.bulk_qa_button.configure(state="normal" if is_school else "disabled")
         try:
             current_fields=self._read_fields()
         except Exception:
@@ -2526,13 +2526,16 @@ class ContentStudio(tk.Tk):
             self.bach_frame.pack(fill="x",pady=(8,0)); self.topic_frame.pack(fill="x",pady=(5,0)); self._change_semester()
 
     def _change_grade(self):
-        st=self.stream_var.get()
-        rows=sorted([
-            x for x in self.subjects
-            if str(x.get("grade"))==self.grade.get() and (
-                st=="all" or x.get("stream")==st or st in (x.get("applicableStreams") or []) or (st=="general" and x.get("category")=="compulsory")
-            )
-        ],key=lambda x:(x.get("displayOrder",999),x.get("name","")))
+        grade_value = str(self.grade.get())
+        # Grades 6–10 have basic-level subjects, not higher-secondary streams.
+        if grade_value in {"6", "7", "8", "9", "10"}:
+            self.stream_var.set("general")
+            self.school_stream_box["values"] = ["general"]
+        else:
+            self.school_stream_box["values"] = ["all", "general", "science", "management", "humanities", "education", "law"]
+            if self.stream_var.get() == "general":
+                self.stream_var.set("all")
+        rows = filter_school_subjects_by_grade(self.subjects, grade_value, self.stream_var.get())
         self.subject_map={f"{x.get('name')} ({x.get('code',x.get('id'))})":x for x in rows}; vals=list(self.subject_map)
         self.sbox["values"]=vals; self.subject.set(vals[0] if vals else ""); self._change_subject()
     def _change_subject(self):
@@ -4308,8 +4311,7 @@ class ContentStudio(tk.Tk):
 
         window = tk.Toplevel(self)
         window.title("Import a complete School chapter — one paste")
-        window.geometry("1000x780")
-        window.minsize(820, 640)
+        fit_window_to_screen(window, 1000, 780, min_width=720, min_height=520)
         window.transient(self)
         window.grab_set()
 
@@ -4518,19 +4520,20 @@ class ContentStudio(tk.Tk):
         paste_box.focus_set()
 
     def _open_bulk_qa_import(self):
-        """Paste a whole lesson Q&A set and publish it as one reviewable PR."""
+        """Paste a whole School Q&A set once; MCQs remain in their separate manager."""
+        if not self.programme.get().startswith("School"):
+            messagebox.showinfo("School lesson required", "Bulk Q&A import is for School Grades 6–12. CSIT resources use their dedicated tools.", parent=self)
+            return
         label = self.content_label.get()
         kind = CONTENT_TYPES.get(label, "")
+        if kind == "school-mcq-draft":
+            messagebox.showinfo("Use the MCQ bank", "MCQs have a separate importer so questions, options and answer keys stay in the protected MCQ workflow.", parent=self)
+            return
         if kind not in {"school-question", "school-numerical", "school-important"}:
-            messagebox.showinfo(
-                "Choose a question type",
-                "Select Very short answer, Short answer, Long answer, Numerical or Important question first. MCQs have their own manager.",
-                parent=self,
-            )
-            return
-        if not self.programme.get().startswith("School"):
-            messagebox.showinfo("School lesson required", "Bulk Q&A import is for School Grades 6–12. CSIT MCQs and resources use their dedicated tools.", parent=self)
-            return
+            # When opened from Chapter Notes, use Short Answer as a safe destination.
+            # The existing Notes draft is saved separately and never receives these Q&As.
+            label = "Short answer question"
+            kind = "school-question"
         try:
             context = dict(self.active_context or self._context())
             if not self._persist_before_selection_change(
@@ -4546,14 +4549,14 @@ class ContentStudio(tk.Tk):
 
         window = tk.Toplevel(self)
         window.title("Paste multiple questions and answers")
-        window.geometry("1000x760")
-        window.minsize(820, 620)
+        fit_window_to_screen(window, 1000, 760, min_width=720, min_height=500)
         window.transient(self)
         window.grab_set()
 
         shell = ttk.Frame(window, padding=14)
         shell.pack(fill="both", expand=True)
         ttk.Label(shell, text=f"Paste all {label.lower()} items at once", font=("Segoe UI", 16, "bold")).pack(anchor="w")
+        ttk.Label(shell, text="This creates separate question records; it does not insert questions into Chapter Notes. MCQs use the separate MCQ bank.", foreground="#475569").pack(anchor="w", pady=(2, 0))
         destination_label = context.get("label") or (
             f"Grade {context.get('grade')} · {context.get('subjectName') or context.get('subjectId')} · "
             f"{context.get('chapterTitle') or context.get('chapterId')}"
