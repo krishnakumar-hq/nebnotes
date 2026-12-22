@@ -151,6 +151,45 @@ Answer: The same model answer.
                 "# Short Questions\nQuestion 1: Explain this."
             )
 
+
+    def test_rejects_unrecognised_question_heading_after_explicit_notes(self):
+        with self.assertRaisesRegex(ValueError, "Unrecognised question-section heading"):
+            parse_school_chapter_package_text(
+                """# Chapter Notes
+Chapter theory.
+
+# Short Question Answers
+Question 1: Explain the concept.
+Answer: Full model answer.
+"""
+            )
+
+    def test_rejects_question_pairs_inside_notes_even_when_notes_heading_exists(self):
+        with self.assertRaisesRegex(ValueError, "inside the Chapter Notes section"):
+            parse_school_chapter_package_text(
+                """# Chapter Notes
+Chapter theory.
+Question 1: Explain the concept.
+Answer: Full model answer.
+"""
+            )
+
+    def test_recognises_common_pdf_heading_variants(self):
+        package = parse_school_chapter_package_text(
+            """# Chapter Notes
+Theory.
+
+Very Short Questions and Answers
+Question 1: Define a term.
+Answer: The definition.
+
+Numerical Questions and Answers
+Question 1: Calculate the result.
+Solution: $x=4$.
+"""
+        )
+        self.assertEqual(package["counts"], {"vsa": 1, "numerical": 1})
+
     def test_rejects_non_school_context(self):
         package = parse_school_chapter_package_text("# Chapter Notes\nTheory.")
         with self.assertRaisesRegex(ValueError, "valid School Grade"):
