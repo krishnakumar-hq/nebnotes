@@ -7,7 +7,7 @@ Website: https://nebnotes.pages.dev
 
 ## Which Studio version should you run?
 
-The current release is **Python Studio 2.2.2** on `master`. It includes the secure student MCQ workflow from PR #84, the paste-once school Q&A importer from PR #89, safer close/save recovery, and redesigned scrollable D1 editors for Calendar, Notices and Results.
+The current release candidate is **Python Studio 2.2.3** in PR #93. It includes the secure student MCQ workflow, whole School chapter bulk importer, separate MCQ answer-key import, chapter section navigation and reader-spacing improvements, plus safer close/save recovery and redesigned scrollable D1 editors.
 
 - Use the latest `master` branch; do not use the old PR #84 feature branch.
 - **Import whole School chapter once…** accepts notes plus very-short, short, long, numerical/derivation and important Q&A sections in one paste. Notes and each question are stored separately under the same lesson in one review PR.
@@ -36,7 +36,7 @@ The launcher creates a Python virtual environment under tools/python-studio/.ven
 
 ## 2. Sync the release before launching
 
-Use the latest `master` branch in the integration checkout. PR #84 and PR #89 are already merged. Do not switch back to the old feature branch. The current repository head is Python Studio 2.2.2. This feature branch adds the mixed School chapter-package importer, separate MCQ answer-sheet paste and chapter reading-layout improvements; those changes are not released until merged.
+Use the latest `master` branch in the integration checkout. PR #84 and PR #89 are already merged. Do not switch back to the old feature branch. The current repository head is Python Studio 2.2.3. PR #93 contains the mixed School chapter-package importer, separate MCQ answer-sheet paste and chapter reading-layout improvements.
 
 ## 3. Launch the app
 
