@@ -200,6 +200,31 @@ Solution: $x=4$.
         )
         self.assertEqual(package["counts"], {"vsa": 1, "numerical": 1})
 
+    def test_recognises_short_and_long_answer_pdf_headings(self):
+        package = parse_school_chapter_package_text(
+            """# Chapter Notes
+Theory.
+
+Short Answers
+Question 1: Explain the concept
+Answer: Full model answer
+
+Long Answers
+Question 1: Describe the process
+Answer: Detailed answer
+"""
+        )
+        self.assertEqual(package["counts"], {"short": 1, "long": 1})
+
+    def test_rejects_q_dot_number_and_numbered_qa_inside_notes(self):
+        for question_text in (
+            "Q.1 Define a term.\nAnswer: A definition.",
+            "1. Define a term.\nAnswer: A definition.",
+        ):
+            with self.subTest(question_text=question_text):
+                with self.assertRaisesRegex(ValueError, "inside the Chapter Notes section"):
+                    parse_school_chapter_package_text("# Chapter Notes\nTheory.\n" + question_text)
+
     def test_rejects_non_school_context(self):
         package = parse_school_chapter_package_text("# Chapter Notes\nTheory.")
         with self.assertRaisesRegex(ValueError, "valid School Grade"):
