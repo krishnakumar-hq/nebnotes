@@ -499,15 +499,23 @@ class MediaAndDraftTests(unittest.TestCase):
         fake.body.mark_set("studio_media_cursor", "insert")
         fake.body.mark_gravity("studio_media_cursor", "right")
 
-        fake._insert_media("![image](/images/example.png)\n\n")
+        fake._insert_media("![image-one](/images/example-one.png)\n\n")
         fake.body.type_text("Paragraph B.\n\n")
         fake._remember_media_cursor(fake.body)  # toolbar takes focus
-        fake._insert_media("@[pdf](/documents/example.pdf)\n\n")
+        fake._insert_media("![image-two](/images/example-two.png)\n\n")
         fake.body.type_text("Paragraph C.\n\n")
+        fake._remember_media_cursor(fake.body)  # toolbar takes focus again
+        fake._insert_media("@[pdf](/documents/example.pdf)\n\n")
+        fake.body.type_text("Paragraph D.\n\n")
         fake._remember_media_cursor(fake.body)  # native picker takes focus
         fake._insert_media("@[video](/videos/example.mp4)\n\n")
 
-        self.assertEqual(fake.body.value, "Paragraph A.\n\n![image](/images/example.png)\n\nParagraph B.\n\n@[pdf](/documents/example.pdf)\n\nParagraph C.\n\n@[video](/videos/example.mp4)\n\n")
+        self.assertEqual(
+            fake.body.value,
+            "Paragraph A.\n\n![image-one](/images/example-one.png)\n\nParagraph B.\n\n"
+            "![image-two](/images/example-two.png)\n\nParagraph C.\n\n"
+            "@[pdf](/documents/example.pdf)\n\nParagraph D.\n\n@[video](/videos/example.mp4)\n\n",
+        )
 
     def test_streaming_file_hash_matches_standard_hash_with_small_chunks(self):
         import hashlib
