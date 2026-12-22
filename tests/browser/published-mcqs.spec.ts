@@ -110,7 +110,7 @@ test('School chapter reader exposes a separate MCQ Practice area for the selecte
   await page.getByRole('link', { name: 'MCQ Practice' }).click();
   await expect(page.getByRole('heading', { name: 'MCQ Practice' })).toBeVisible();
   await expect(page.getByText('What is the SI unit of force?')).toBeVisible();
-  await expect(page.getByText('Newton')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'B Newton' })).toBeVisible();
 
   const requested = new URL(requestedUrl);
   expect(requested.searchParams.get('programme')).toBe('school');
