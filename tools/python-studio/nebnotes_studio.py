@@ -50,6 +50,7 @@ from cloud.site_sync import WebsiteSyncClient
 from cloud.static_publisher import find_static_source_module, merge_published_mcq_registry, publish_static_record_pr
 from cloud.published_mcqs import split_csit_mcq_questions
 from cloud.qa_importer import build_school_qa_drafts, parse_qa_text
+from cloud.chapter_package_importer import build_school_chapter_package_drafts, parse_school_chapter_package_text
 from cloud.studio_updater import read_installed_version
 from cloud.workspace_views import DiagnosticsPanel, HomePanel, OrderedBlockEditor, SettingsUpdatesPanel
 
@@ -1798,17 +1799,27 @@ def _bulk_question_records_match(content_type: str, existing: dict, candidate: d
     return all(existing.get(key) == candidate.get(key) for key in keys)
 
 
+def _bulk_note_records_match(existing: dict, candidate: dict) -> bool:
+    """Return true only when an existing chapter note is the exact same note."""
+    common = ("id", "grade", "subjectId", "chapterId", "title", "lessonText", "summary")
+    return all(existing.get(key) == candidate.get(key) for key in common)
+
+
 def publish_drafts_batch(drafts: list[dict], repo: Path = ROOT) -> dict:
     """Publish one lesson's short/long Q&A batch in a single reviewable PR."""
-    allowed_types = {"school-question", "school-numerical", "school-important"}
-    if not isinstance(drafts, list) or not drafts or len(drafts) > 250:
-        raise ValueError("A bulk Q&A publication must contain between 1 and 250 questions.")
+    allowed_types = {"school-notes", "school-question", "school-numerical", "school-important"}
+    if not isinstance(drafts, list) or not drafts or len(drafts) > 251:
+        raise ValueError("A chapter package must contain 1 Chapter Notes record plus up to 250 question records.")
     if any(not isinstance(item, dict) for item in drafts):
-        raise ValueError("Every bulk Q&A item must be a structured draft.")
+        raise ValueError("Every chapter package item must be a structured draft.")
     types = {str(item.get("contentType") or "") for item in drafts}
-    if len(types) != 1 or not types.issubset(allowed_types):
-        raise ValueError("Bulk publishing supports one school short/long-answer, numerical or important-question type at a time. MCQs use the separate MCQ manager.")
-    kind = next(iter(types))
+    if not types.issubset(allowed_types):
+        raise ValueError("A School chapter package accepts notes, short/long questions, numericals and important questions. MCQs must use the separate MCQ manager.")
+    if sum(1 for item in drafts if item.get("contentType") == "school-notes") > 1:
+        raise ValueError("A chapter package can contain only one Chapter Notes section. Combine the note text in that section.")
+    if not any(item.get("contentType") != "school-notes" for item in drafts) and "school-notes" not in types:
+        raise ValueError("The chapter package contains no publishable material.")
+    kind = "chapter-package" if len(types) > 1 or "school-notes" in types else "qa"
     if any(item.get("sourcePath") for item in drafts):
         raise ValueError("Bulk import creates new questions only. Edit existing published records through the source-specific editor.")
     context_signatures = {
@@ -1826,8 +1837,13 @@ def publish_drafts_batch(drafts: list[dict], repo: Path = ROOT) -> dict:
     ):
         raise ValueError("Select a valid school Grade, Subject and Chapter before bulk publishing.")
     ids = [str(item.get("id") or "") for item in drafts]
-    if any(not re.fullmatch(r"draft-qa-[0-9a-f]{20}", value) for value in ids) or len(set(ids)) != len(ids):
-        raise ValueError("Bulk Q&A draft IDs are invalid or duplicated. Re-parse the pasted questions.")
+    if len(set(ids)) != len(ids):
+        raise ValueError("Chapter package draft IDs are duplicated. Re-parse the pasted content.")
+    for item in drafts:
+        item_kind = str(item.get("contentType") or "")
+        pattern = r"draft-chapter-[0-9a-f]{20}" if item_kind == "school-notes" else r"draft-qa-[0-9a-f]{20}"
+        if not re.fullmatch(pattern, str(item.get("id") or "")):
+            raise ValueError(f"Invalid draft ID for {item_kind}. Re-parse the chapter package.")
     titles = [str(item.get("title") or "").strip() for item in drafts]
     if any(not title for title in titles):
         raise ValueError("Every imported question needs a title.")
@@ -1845,7 +1861,7 @@ def publish_drafts_batch(drafts: list[dict], repo: Path = ROOT) -> dict:
         json.dumps(fingerprint_payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
     ).hexdigest()[:12]
     location = slug(str(context.get("label") or f"grade-{context.get('grade')}-{context.get('chapterId')}"))[:24]
-    branch = f"content-studio/bulk-qa-{location}-{fingerprint}"
+    branch = f"content-studio/bulk-{kind}-{location}-{fingerprint}"
 
     run_git(repo, "fetch", "origin", "master")
     existing_branch = run_git(
@@ -1879,20 +1895,32 @@ def publish_drafts_batch(drafts: list[dict], repo: Path = ROOT) -> dict:
         asset_references: set[str] = set()
 
         for draft in drafts:
+            item_kind = str(draft.get("contentType") or "")
             row_type, record = validate_draft(draft, courses, school_catalog)
-            if row_type not in {"questions", "important"}:
-                raise ValueError(f"Bulk Q&A generated an unsupported destination: {row_type}")
+            expected_row = {
+                "school-notes": "notes",
+                "school-question": "questions",
+                "school-numerical": "questions",
+                "school-important": "important",
+            }[item_kind]
+            if row_type != expected_row:
+                raise ValueError(f"Chapter package generated an unsupported destination for {item_kind}: {row_type}")
             if record.get("_publishedMcqs"):
-                raise ValueError("Bulk Q&A cannot contain MCQs. Use the dedicated MCQ manager.")
+                raise ValueError("Chapter packages cannot contain MCQs. Use the dedicated MCQ manager.")
             relative = target_for(draft)
             destination = worktree / relative
             if destination.exists():
                 existing_record = json.loads(destination.read_text(encoding="utf-8"))
-                if _bulk_question_records_match(kind, existing_record, record):
+                identical = (
+                    _bulk_note_records_match(existing_record, record)
+                    if item_kind == "school-notes"
+                    else _bulk_question_records_match(item_kind, existing_record, record)
+                )
+                if identical:
                     skipped += 1
                     continue
                 raise ValueError(
-                    f"Question ID {draft['id']} already exists in the public registry with different content. No overwrite was made."
+                    f"Record ID {draft['id']} already exists in the public registry with different content. No overwrite was made."
                 )
             records_to_add.append((draft, record, relative))
             asset_references.update(referenced_public_assets(draft, record))
@@ -1921,7 +1949,11 @@ def publish_drafts_batch(drafts: list[dict], repo: Path = ROOT) -> dict:
                 detail = (checks.stdout + checks.stderr)[-10000:]
                 raise RuntimeError("Python Content Studio tests failed; the bulk PR was not pushed.\n" + detail)
 
-        registry_paths = publication_registry_paths(kind)
+        registry_paths = sorted({
+            registry_path
+            for item_kind in types
+            for registry_path in publication_registry_paths(item_kind)
+        })
         record_paths = [relative.as_posix() for _draft, _record, relative in records_to_add]
         allowed_staged = set(record_paths) | set(registry_paths) | set(media_paths)
         run_git(worktree, "add", "--", *sorted(allowed_staged))
@@ -1943,21 +1975,21 @@ def publish_drafts_batch(drafts: list[dict], repo: Path = ROOT) -> dict:
         if len(titles) > 4:
             title_summary += f"; and {len(titles) - 4} more"
         pr_body = (
-            "## Bulk question-and-answer publication\n\n"
+            "## One-paste School chapter package\n\n"
             f"- Curriculum destination: {context.get('label', 'School lesson')}\n"
-            f"- Question type: {drafts[0].get('contentLabel')}\n"
-            f"- Questions in this import: **{len(drafts)}**\n"
+            f"- Content sections: {', '.join(sorted(types))}\n"
+            f"- Notes and question records supplied: **{len(drafts)}**\n"
             f"- New records in this PR: **{len(records_to_add)}**\n"
             f"- Already-present identical records skipped: **{skipped}**\n"
             f"- Commit: {commit}\n\n"
-            "Each question and answer is stored as its own record under the selected lesson. "
-            "The batch was validated against the current master curriculum catalogue. "
-            "MCQs are excluded and must use the secure MCQ manager.\n\n"
-            f"Included questions: {title_summary}\n\n"
+            "Chapter notes are stored in the Chapter Notes registry. Each short/long answer, numerical, "
+            "derivation or important question is stored as its own typed question record under the same chapter. "
+            "No question bank is appended to Chapter Notes. MCQs are excluded and use the secure separate MCQ manager.\n\n"
+            f"Included records: {title_summary}\n\n"
             "This is one reviewable content PR. It is not merged or deployed automatically; "
             "review the complete diff and required checks before merging."
         )
-        pr = github_create_pr(token, f"Bulk Q&A ({len(records_to_add)}): {titles[0][:150]}", pr_body, branch, draft=True)
+        pr = github_create_pr(token, f"Chapter package ({len(records_to_add)} records): {titles[0][:130]}", pr_body, branch, draft=True)
         return {
             "branch": branch, "commit": commit, "pr_number": pr.get("number"),
             "pr_url": pr.get("html_url"), "state": pr.get("state", "open"),
