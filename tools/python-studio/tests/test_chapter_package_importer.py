@@ -174,6 +174,16 @@ Answer: Full model answer.
 """
             )
 
+    def test_question_lines_without_terminal_punctuation_are_not_mistaken_for_headings(self):
+        package = parse_school_chapter_package_text(
+            """# Short Answer Questions
+Question 1: Explain the concept
+Answer: Full model answer
+"""
+        )
+        self.assertEqual(package["counts"], {"short": 1})
+        self.assertEqual(package["question_groups"]["short"][0]["question"], "Explain the concept")
+
     def test_recognises_common_pdf_heading_variants(self):
         package = parse_school_chapter_package_text(
             """# Chapter Notes
