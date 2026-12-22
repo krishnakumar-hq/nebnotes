@@ -63,7 +63,7 @@ test('published chapter MCQs render in Study Tools without exposing or enabling 
   expect(item).not.toHaveProperty('finalAnswer');
   expect(item).not.toHaveProperty('mcqExplanation');
 
-  const optionB = page.getByRole('button', { name: /B\s+Newton/ });
+  const optionB = page.getByRole('button', { name: 'B Newton' });
   await expect(optionB).toBeDisabled();
   await expect(page.getByRole('link', { name: 'Sign in / verify email' })).toHaveAttribute('href', '/auth/login');
   expect(postAttempts).toBe(0);
