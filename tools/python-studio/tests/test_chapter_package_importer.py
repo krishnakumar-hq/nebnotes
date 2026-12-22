@@ -101,6 +101,12 @@ Solution: $x=2$.
             "la",
         )
 
+    def test_rejects_question_answer_pairs_without_a_section_heading(self):
+        with self.assertRaisesRegex(ValueError, "not placed in Chapter Notes"):
+            parse_school_chapter_package_text(
+                "Question 1: Define a term.\\nAnswer: The definition."
+            )
+
     def test_rejects_question_section_without_a_complete_answer(self):
         with self.assertRaisesRegex(ValueError, "Answer"):
             parse_school_chapter_package_text(
