@@ -1514,7 +1514,7 @@ def get_github_token() -> str:
     raise RuntimeError("GitHub publishing needs GitHub CLI authentication (`gh auth login`) or GITHUB_TOKEN. No token is stored in this application.")
 
 
-def github_create_pr(token: str, title: str, body: str, head: str, draft: bool = True) -> dict:
+def github_create_pr(token: str, title: str, body: str, head: str, draft: bool = False) -> dict:
     payload = json.dumps({"title": title, "head": head, "base": "master", "body": body,
                           "draft": draft, "maintainer_can_modify": True}).encode("utf-8")
     request = urllib.request.Request(f"https://api.github.com/repos/{REPO}/pulls", data=payload, method="POST",
@@ -1807,10 +1807,10 @@ def publish_draft(draft: dict, repo: Path = ROOT, auto_merge_after_checks: bool 
         if auto_merge_after_checks:
             pr_body += "GitHub auto-merge was requested. It will not bypass master branch protection or required checks.\n"
         else:
-            pr_body += "This is a draft PR for manual review. It has not been merged or deployed.\n"
+            pr_body += "This PR is ready for manual review. It has not been merged or deployed.\n"
         pr_body += "No force push or direct master push was performed."
-        pr = github_create_pr(token, f"Content: {draft['title'][:180]}", pr_body, branch, draft=not auto_merge_after_checks)
-        auto_message = protected_auto_merge_status(token, int(pr["number"]), repo) if auto_merge_after_checks else "Manual review PR created; not merged."
+        pr = github_create_pr(token, f"Content: {draft['title'][:180]}", pr_body, branch, draft=False)
+        auto_message = protected_auto_merge_status(token, int(pr["number"]), repo) if auto_merge_after_checks else "Review-ready PR created; it remains open until reviewed, checks pass and it is merged."
         return {"branch": branch, "commit": commit, "pr_number": pr.get("number"), "pr_url": pr.get("html_url"),
                 "state": pr.get("state", "open"), "merge_commit_sha": pr.get("merge_commit_sha"),
                 "auto_merge_message": auto_message, "published_record_path": relative.as_posix() if relative is not None else None,
@@ -2027,14 +2027,14 @@ def publish_drafts_batch(drafts: list[dict], repo: Path = ROOT) -> dict:
             "This is one reviewable content PR. It is not merged or deployed automatically; "
             "review the complete diff and required checks before merging."
         )
-        pr = github_create_pr(token, f"Chapter package ({len(records_to_add)} records): {titles[0][:130]}", pr_body, branch, draft=True)
+        pr = github_create_pr(token, f"Chapter package ({len(records_to_add)} records): {titles[0][:130]}", pr_body, branch, draft=False)
         return {
             "branch": branch, "commit": commit, "pr_number": pr.get("number"),
             "pr_url": pr.get("html_url"), "state": pr.get("state", "open"),
             "merge_commit_sha": pr.get("merge_commit_sha"), "existing": False,
             "published_count": len(records_to_add), "skipped_count": skipped,
             "media_asset_paths": media_paths, "staged_paths": staged,
-            "auto_merge_message": "One draft PR created for the complete Q&A batch; it remains open for review.",
+            "auto_merge_message": "One review-ready PR created for the complete Q&A batch; it remains open until reviewed, checks pass and it is merged.",
         }
     finally:
         run_git(repo, "worktree", "remove", "--force", str(worktree), check=False)
@@ -5181,7 +5181,7 @@ class ContentStudio(tk.Tk):
             if kind not in SUPPORTED:raise ValueError("This content type has no verified student-facing registry adapter")
             review = publication_review_summary(d,self.courses,self.school)
             auto_merge=False
-            prompt=("This will validate the content, create a clean worktree from latest origin/master, push a new content branch and open a draft PR. The PR will remain open for review; this workflow will not merge it or deploy the live website.\n\n" + review + "\n\nContinue?")
+            prompt=("This will validate the content, create a clean worktree from latest origin/master, push a new content branch and open a review-ready GitHub PR. It will not merge or deploy automatically; review the checks and merge it to publish the live website.\n\n" + review + "\n\nContinue?")
             if not messagebox.askyesno("Review exact publishing scope",prompt,parent=self):return
             self.status.set("Private draft saved ✓ · validating and preparing a clean worktree from latest GitHub master…");self.update_idletasks()
             result=publish_draft(d,ROOT,auto_merge_after_checks=auto_merge)
