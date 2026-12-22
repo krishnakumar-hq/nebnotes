@@ -1040,7 +1040,7 @@ class DraftRecoveryAndContextTests(unittest.TestCase):
         self.assertEqual(fake.active_adapter, "keep-current-adapter")
         self.assertEqual(fake.record_source_var.get(), "Current record")
 
-    def test_close_is_cancelled_when_current_item_cannot_be_saved(self):
+    def test_close_can_be_cancelled_when_save_fails_and_user_chooses_to_keep_editing(self):
         fake = types.SimpleNamespace(
             active_content_label="Chapter notes",
             content_label=self._FakeVar("Chapter notes"),
@@ -1049,10 +1049,62 @@ class DraftRecoveryAndContextTests(unittest.TestCase):
             _stop_preview_server=mock.Mock(),
             destroy=mock.Mock(),
         )
-        studio.ContentStudio._close(fake)
+        with mock.patch.object(studio.messagebox, "askyesno", create=True, return_value=False) as confirm:
+            studio.ContentStudio._close(fake)
         fake._persist_before_selection_change.assert_called_once()
+        confirm.assert_called_once()
         fake._stop_preview_server.assert_not_called()
         fake.destroy.assert_not_called()
+
+    def test_close_offers_an_explicit_exit_when_final_save_cannot_be_verified(self):
+        fake = types.SimpleNamespace(
+            active_content_label="Chapter notes",
+            content_label=self._FakeVar("Chapter notes"),
+            active_context={"programme": "school", "chapterId": "physics-25"},
+            _persist_before_selection_change=mock.Mock(return_value=False),
+            _stop_preview_server=mock.Mock(),
+            destroy=mock.Mock(),
+        )
+        with mock.patch.object(studio.messagebox, "askyesno", create=True, return_value=True):
+            studio.ContentStudio._close(fake)
+        fake._stop_preview_server.assert_called_once()
+        fake.destroy.assert_called_once()
+
+    def test_existing_autosaved_snapshot_is_accepted_after_a_transient_final_write_failure(self):
+        data = {
+            "id": "draft-already-autosaved",
+            "contentType": "school-notes",
+            "contentLabel": "Chapter notes",
+            "title": "Chapter 25",
+            "summary": "",
+            "question": "",
+            "body": "Saved lesson body",
+            "fields": {},
+            "context": {"programme": "school", "chapterId": "physics-25"},
+            "dateInput": "",
+            "dateSystem": "AD",
+            "sourcePath": None,
+            "updatedAt": "2026-12-22T05:00:00Z",
+        }
+        fake = types.SimpleNamespace(
+            suppress_autosave=False,
+            autosave_job=None,
+            status=self._FakeVar(),
+            current_id=data["id"],
+            _draft_data=mock.Mock(return_value={**data, "updatedAt": "2026-12-22T05:01:00Z"}),
+            _snapshot_matches_local_draft=mock.Mock(return_value=True),
+        )
+        with mock.patch.object(studio, "atomic_json", side_effect=OSError("temporary file lock")), \
+             mock.patch.object(studio.messagebox, "showerror", create=True) as showerror:
+            saved = studio.ContentStudio._persist_before_selection_change(
+                fake,
+                content_label="Chapter notes",
+                context=data["context"],
+            )
+        self.assertTrue(saved)
+        self.assertEqual(fake.current_id, data["id"])
+        self.assertIn("already autosaved", fake.status.get())
+        showerror.assert_not_called()
 
     def test_invalid_json_text_can_be_saved_without_being_discarded(self):
         raw = '{"sections": [ { "questions": [ '
