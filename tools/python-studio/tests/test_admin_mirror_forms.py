@@ -40,9 +40,50 @@ if str(STUDIO_DIR) not in sys.path:
     sys.path.insert(0, str(STUDIO_DIR))
 
 from cloud.mirror_views import (
+    SchoolMcqManagerWindow,
     validate_calendar_editor_payload,
     validate_site_content_editor_payload,
 )
+
+
+class McqNextItemWorkflowTests(unittest.TestCase):
+    def _window_stub(self):
+        return types.SimpleNamespace(
+            _has_unsaved_mcq_edits=lambda: True,
+            _save_current_private_record=mock.Mock(),
+            _new_mcq=mock.Mock(),
+        )
+
+    def test_next_mcq_saves_unsaved_item_before_clearing(self):
+        window = self._window_stub()
+        with mock.patch("cloud.mirror_views.messagebox.askyesnocancel", return_value=True):
+            SchoolMcqManagerWindow._next_mcq(window)
+        window._save_current_private_record.assert_called_once_with()
+        window._new_mcq.assert_called_once_with()
+
+    def test_next_mcq_discard_choice_does_not_save(self):
+        window = self._window_stub()
+        with mock.patch("cloud.mirror_views.messagebox.askyesnocancel", return_value=False):
+            SchoolMcqManagerWindow._next_mcq(window)
+        window._save_current_private_record.assert_not_called()
+        window._new_mcq.assert_called_once_with()
+
+    def test_next_mcq_cancel_keeps_current_item_open(self):
+        window = self._window_stub()
+        with mock.patch("cloud.mirror_views.messagebox.askyesnocancel", return_value=None):
+            SchoolMcqManagerWindow._next_mcq(window)
+        window._save_current_private_record.assert_not_called()
+        window._new_mcq.assert_not_called()
+
+    def test_next_mcq_save_failure_keeps_current_item_open(self):
+        window = self._window_stub()
+        window._save_current_private_record.side_effect = RuntimeError("private draft unavailable")
+        with mock.patch("cloud.mirror_views.messagebox.askyesnocancel", return_value=True), \
+             mock.patch("cloud.mirror_views.messagebox.showerror") as show_error:
+            SchoolMcqManagerWindow._next_mcq(window)
+        window._save_current_private_record.assert_called_once_with()
+        window._new_mcq.assert_not_called()
+        show_error.assert_called_once()
 
 
 class CalendarEditorValidationTests(unittest.TestCase):
