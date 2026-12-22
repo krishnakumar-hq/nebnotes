@@ -334,7 +334,7 @@ Explanations:
 ```
 
 3. Click **Parse questions + options + answer sheet**. The answer key is matched by question number, not by list position. Inspect the queue; missing answers/options and mismatches remain **NEEDS REVIEW**. Do not publish them until corrected.
-4. Click **Create one public MCQ PR**. In this public-repository setup, the importer publishes the complete validated queue directly to one reviewable PR. It does not use **Save ALL as Cloud Drafts**, because drafts in this public repository would be publicly readable.
+4. Click **Create one public MCQ PR**. The importer publishes the complete validated queue directly to one reviewable PR; this batch action does not create a separate intermediate cloud-draft batch. Individual MCQ drafts can still be saved through the manager's private-draft action because GitHub currently reports the `nebnotes` repository as private.
 5. Review the PR link. Correct answers are written to the server-only answer-key map; they are not sent to the student browser. Students see the questions only after the software/content PR has passed checks, been reviewed, merged and deployed.
 
 You do not need to reopen and publish 22 questions one by one. The import queue validates one exact Grade, Stream, Subject and Chapter, creates a unique ID for each question, preserves the source question number, and publishes the whole batch in one PR. Items missing any A–D option, answer key or explanation remain **NEEDS REVIEW** and block the public batch. Already-published unchanged questions are skipped by the publisher. Paste the question/options source first, then the separate answer/explanation source in the second box, and keep both in the same import window until you parse and create the PR.
