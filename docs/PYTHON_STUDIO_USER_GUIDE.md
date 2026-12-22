@@ -48,6 +48,8 @@ The selected Grade, Subject ID and Chapter ID determine where the item belongs o
 
 ### TU B.Sc. CSIT
 
+For general lesson material, keep the complete unit notes, question-answer collections, derivations, numericals and solutions together in the same **Chapter Notes** / `resourceType: notes` body. Write them in reading order using headings (for example, `## Short Questions`, `## Long Questions`, `## Numericals`). Do not split each CSIT question into a new School question record. Use the separate MCQ manager only for multiple-choice questions.
+
 Choose:
 
 1. **Programme:** TU B.Sc. CSIT.
@@ -94,6 +96,49 @@ This is the resource type for the selected lesson. It does not change the select
 | Model question paper | An examination paper with structured sections and questions | Model-paper record |
 
 For question types, use **Question / prompt** for the question statement and the main Markdown + LaTeX editor for the answer, explanation or worked solution. The selected item type is saved separately, so a Short Answer draft and a Long Answer draft are not the same record.
+
+### Complete School chapter — one paste
+
+Use this when one source file/PDF contains the chapter notes and several types of question-answer material.
+
+1. Select **School Grades 6–12 → Grade → Stream → Subject → Chapter**.
+2. Click **Import whole School chapter once…**.
+3. Paste the complete chapter in reading order. Separate the parts with clear headings. Recommended format:
+
+```markdown
+# Chapter Notes
+Paste the full notes, explanations, definitions and examples.
+
+# Very Short Answer Questions
+Question 1: Define observation.
+Answer: A systematic way of noticing facts.
+
+# Short Answer Questions
+Question 1: Explain the concept.
+Answer:
+Write the complete answer here.
+
+# Long Answer Questions
+Question 1: Describe the process.
+Solution:
+Write the detailed answer here.
+
+# Numericals / Derivations
+Question 1: Calculate the value.
+Solution:
+Given data, formula, full working and final answer.
+
+# Important Questions
+Question 1: Why is the principle important?
+Answer: Write the model answer.
+```
+
+4. Click **Preview chapter**. Check the counts shown under Chapter Notes, Very short, Short, Long, Numericals / Derivations and Important Questions.
+5. Only after the counts and sample material are correct, click **Create one review PR**.
+
+The importer creates one Chapter Notes record and individual typed question records under the exact same chapter. Questions are not appended to the Chapter Notes record. The whole chapter is published together through one reviewable GitHub PR, not one PR per question. Markdown and LaTeX are preserved.
+
+**Important:** section headings determine the destination. The importer does not infer a numerical merely because it contains LaTeX. A question-answer pair that appears before any question-section heading is rejected rather than being silently placed in Chapter Notes. Keep MCQs out of this paste; use the separate MCQ manager.
 
 ### Paste a whole set of short or long questions at once
 
@@ -268,20 +313,32 @@ There are two ways to open the same lesson-linked manager:
 
 ### One MCQ
 
-1. Open the manager and click **New MCQ**.
+1. Open the manager. The first question number is assigned automatically.
 2. Enter the question, all four A–D options, the correct option and a clear explanation.
-3. Use **Preview as Student** and **Preview in Website Renderer**.
-4. Click **Save Private Draft** to keep it private, or **Publish this MCQ** to create one reviewable content PR.
+3. Click **Next MCQ** to start the next item. The number increments automatically. If the current item has unsaved changes, choose **Save** to keep it as a private draft, **Discard** to continue without saving it, or **Cancel** to remain on the same item.
+4. Use **Preview as Student** and **Preview in Website Renderer**.
+5. Click **Save Private Draft** to keep it private, or **Publish this MCQ** to create one reviewable content PR.
 
 ### A batch, such as 22 MCQs
 
 1. Keep the correct Grade, Stream, Subject and Chapter selected.
-2. Click **Import batch…**, paste the numbered questions with A–D options, an Answer/Key line and an Explanation for each question, then click **Parse MCQs**.
-3. Inspect the entire parsed list. Do not publish items marked **NEEDS REVIEW** until their missing/ambiguous answer data is corrected.
-4. Click **Save ALL as Cloud Drafts**. This saves each question as its own private record on the `python-studio-drafts` branch; it does not publish any question.
-5. Click **Publish all lesson MCQs**. The manager collects private MCQ drafts for the exact selected Grade, Stream, Subject and Chapter, validates them together, and creates **one** reviewable content PR for the new questions in that lesson.
+2. Click **Import batch…**. In the first text area, paste all numbered MCQ questions and A–D options from the question source. In the second text area, paste the separate `Answer Key:` and `Explanations:` material when available. Example:
 
-You do not need to reopen and publish 22 questions one by one. The batch action is specifically for one lesson; it rejects mixed destinations and review-flagged questions. Already-published unchanged questions are skipped to avoid duplicate publication.
+```text
+Answer Key:
+1. B
+2. D
+
+Explanations:
+1. Explanation for question 1.
+2. Explanation for question 2.
+```
+
+3. Click **Parse questions + options + answer sheet**. The answer key is matched by question number, not by list position. Inspect the queue; missing answers/options and mismatches remain **NEEDS REVIEW**. Do not publish them until corrected.
+4. Click **Create one public MCQ PR**. The importer publishes the complete validated queue directly to one reviewable PR; this batch action does not create a separate intermediate cloud-draft batch. Individual MCQ drafts can still be saved through the manager's private-draft action because GitHub currently reports the `nebnotes` repository as private.
+5. Review the PR link. Correct answers are written to the server-only answer-key map; they are not sent to the student browser. Students see the questions only after the software/content PR has passed checks, been reviewed, merged and deployed.
+
+You do not need to reopen and publish 22 questions one by one. The import queue validates one exact Grade, Stream, Subject and Chapter, creates a unique ID for each question, preserves the source question number, and publishes the whole batch in one PR. Items missing any A–D option, answer key or explanation remain **NEEDS REVIEW** and block the public batch. Already-published unchanged questions are skipped by the publisher. Paste the question/options source first, then the separate answer/explanation source in the second box, and keep both in the same import window until you parse and create the PR.
 
 ### What “draft only” means
 

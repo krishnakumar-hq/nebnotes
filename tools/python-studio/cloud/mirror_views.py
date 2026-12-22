@@ -22,7 +22,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from typing import Callable
 
 from .d1_admin_client import D1AdminClient
-from .mcq_importer import parse_mcq_text
+from .mcq_importer import apply_mcq_answer_key_text, parse_mcq_text
 from .mcq_drafts import build_private_mcq_draft
 from .record_adapters import SourceRecordAdapter
 from .site_sync import WebsiteSyncClient
@@ -332,14 +332,14 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         self.sub_cb.pack(fill="x", pady=2); self.sub_cb.bind("<<ComboboxSelected>>", lambda _e: self._on_subject())
         self.ch_cb = ttk.Combobox(left, textvariable=self.chapter_var, state="readonly")
         self.ch_cb.pack(fill="x", pady=2); self.ch_cb.bind("<<ComboboxSelected>>", lambda _e: self._on_chapter())
-        ttk.Label(left, text="Every MCQ inherits the selected Grade / Stream / Subject / Chapter and optional Topic / Subtopic. Importing a batch creates one private draft per question; drafts are not visible to students.", foreground="#475569", wraplength=280, justify="left").pack(anchor="w", pady=(2,5))
+        ttk.Label(left, text="Every MCQ inherits the selected Grade / Stream / Subject / Chapter and optional Topic / Subtopic. Import batch accepts all questions/options first, then a separate answer-key and explanation sheet matched by question number. A complete batch creates one reviewable PR; individual edits can still be saved as private drafts.", foreground="#475569", wraplength=280, justify="left").pack(anchor="w", pady=(2,5))
 
         self.listbox = tk.Listbox(left, font=("Segoe UI", 9))
         self.listbox.pack(fill="both", expand=True, pady=6)
         self.listbox.bind("<<ListboxSelect>>", self._on_select_mcq)
 
         lbtns = ttk.Frame(left); lbtns.pack(fill="x")
-        ttk.Button(lbtns, text="New MCQ", command=self._new_mcq).pack(side="left")
+        ttk.Button(lbtns, text="Next MCQ", command=self._next_mcq).pack(side="left")
         ttk.Button(lbtns, text="↑ Up", width=5, command=lambda: self._move_mcq(-1)).pack(side="left", padx=2)
         ttk.Button(lbtns, text="↓ Down", width=6, command=lambda: self._move_mcq(1)).pack(side="left", padx=2)
         ttk.Button(lbtns, text="Delete", command=self._delete_selected_mcq).pack(side="left", padx=2)
@@ -497,19 +497,32 @@ class SchoolMcqManagerWindow(tk.Toplevel):
 
     def _import_mcq_text(self):
         win = tk.Toplevel(self)
-        win.title("Import MCQs from Structured Text")
-        win.geometry("760x700")
+        win.title("Import MCQs — questions first, answer key second")
+        win.geometry("920x800")
         win.transient(self)
         frm = ttk.Frame(win, padding=12)
         frm.pack(fill="both", expand=True)
         ttk.Label(
             frm,
-            text="Paste numbered questions with A–D options, an Answer/Key line, and optional Explanation/Marks.",
+            text="First paste all numbered questions and their A–D options. Correct answers and explanations can be pasted separately in the second box below.",
             font=("Segoe UI", 9, "bold"),
             wraplength=710,
         ).pack(anchor="w")
-        txt = tk.Text(frm, height=10, wrap="word", font=("Segoe UI", 9))
-        txt.pack(fill="x", pady=8)
+        txt = tk.Text(frm, height=8, wrap="word", font=("Segoe UI", 9))
+        txt.pack(fill="x", pady=(8, 4))
+
+        ttk.Label(
+            frm,
+            text="Second paste — answer key and explanations (optional until you have them):",
+            font=("Segoe UI", 9, "bold"),
+        ).pack(anchor="w", pady=(4, 0))
+        answer_txt = tk.Text(frm, height=7, wrap="word", font=("Segoe UI", 9))
+        answer_txt.pack(fill="x", pady=(4, 8))
+        ttk.Label(
+            frm,
+            text="Example: Answer Key / 1. B / 2. D, then Explanations / 1. Explanation for Q1 / 2. Explanation for Q2. Matching uses question numbers, not paste order.",
+            foreground="#475569", wraplength=760,
+        ).pack(anchor="w", pady=(0, 6))
 
         result_frame = ttk.LabelFrame(frm, text="Imported question queue — all parsed questions are retained")
         result_frame.pack(fill="both", expand=True, pady=(2, 8))
@@ -537,8 +550,20 @@ class SchoolMcqManagerWindow(tk.Toplevel):
 
         def parse_batch():
             parsed_items.clear()
-            parsed_items.extend(parse_mcq_text(txt.get("1.0", "end-1c")))
             result_list.delete(0, "end")
+            try:
+                parsed_items.extend(parse_mcq_text(txt.get("1.0", "end-1c")))
+                answer_source = answer_txt.get("1.0", "end-1c")
+                if answer_source.strip():
+                    apply_mcq_answer_key_text(parsed_items, answer_source)
+            except Exception as exc:
+                details_var.set("The pasted source could not be matched safely.")
+                messagebox.showerror(
+                    "MCQ import could not be parsed",
+                    str(exc) + "\n\nYour pasted question and answer text remains in this window.",
+                    parent=win,
+                )
+                return
             if not parsed_items:
                 details_var.set("No questions were recognized. Check numbering and A–D option labels.")
                 messagebox.showwarning("No MCQs Found", "No questions were recognized. Your pasted source remains in this window.", parent=win)
@@ -552,7 +577,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             review_count = sum(1 for item in parsed_items if item.needs_review)
             details_var.set(
                 f"Parsed {len(parsed_items)} MCQ(s); {review_count} need manual review. "
-                "Select any question and load it into the editor. The queue remains open."
+                "The full question list is kept together. Paste the separate answer sheet before publishing; items marked NEEDS REVIEW are blocked."
             )
 
         def load_selected():
@@ -577,77 +602,142 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             )
             details_var.set(f"Loaded Q{item.number}. The source queue remains intact; select another item when ready.")
 
-        def save_all_to_cloud_drafts():
+        def publish_imported_batch():
             if not parsed_items:
-                messagebox.showinfo("Parse the source first", "Click Parse MCQs before saving the batch.", parent=win)
+                messagebox.showinfo("Parse the source first", "Paste the questions and options, add the answer key/explanations, then click Parse before publishing.", parent=win)
                 return
             subject = self.subject_map.get(self.subject_var.get()) or {}
             chapter = self.chapter_map.get(self.chapter_var.get()) or {}
             if not subject.get("id") or not chapter.get("id"):
-                messagebox.showerror("Lesson not selected", "Choose the exact Grade, Subject and Chapter before saving MCQs.", parent=win)
+                messagebox.showerror("Lesson not selected", "Choose the exact Grade, Subject and Chapter before publishing MCQs.", parent=win)
                 return
-            context = {
-                "programme": "school",
-                "grade": self.grade_var.get(),
-                "stream": self.stream_var.get(),
-                "subjectId": subject["id"],
-                "chapterId": chapter["id"],
-                "topicTitle": self.topic_var.get().strip(),
-                "subtopicTitle": self.subtopic_var.get().strip(),
-                "label": f"Grade {self.grade_var.get()} / {subject.get('name')} / {chapter.get('title')}",
-            }
-            saved = 0
-            failures: list[str] = []
-            try:
-                store = self.get_cloud_store()
-                for item in parsed_items:
-                    try:
-                        payload = build_private_mcq_draft(item, context)
-                        result = store.create_or_save_draft(payload)
-                        self._append_mcq_list_item(
-                            self._private_draft_list_item(result["draft"], result["revision"])
-                        )
-                        saved += 1
-                    except Exception as exc:
-                        failures.append(f"Question {getattr(item, 'number', '?')}: {exc}")
-                        break
 
-                if failures:
+            # Require the two source sheets to be reconciled before any public PR.
+            review_items = [
+                item for item in parsed_items
+                if item.needs_review or item.review_reasons
+                or item.correct_key not in ("A", "B", "C", "D")
+                or not str(item.explanation or "").strip()
+            ]
+            if review_items:
+                examples = ", ".join(f"Q{item.number}" for item in review_items[:12])
+                messagebox.showerror(
+                    "MCQ batch needs answers or review",
+                    f"{len(review_items)} MCQ(s) are incomplete or flagged: {examples}.\n\n"
+                    "Paste the separate answer key and explanations into the second box, click Parse again, "
+                    "and resolve any missing options or warnings. No PR was created.",
+                    parent=win,
+                )
+                return
+
+            numbers = []
+            records = []
+            for item in parsed_items:
+                try:
+                    number = int(item.number)
+                except (TypeError, ValueError):
+                    messagebox.showerror("Invalid MCQ number", "Every imported MCQ must have a positive question number.", parent=win)
+                    return
+                if number < 1 or number in numbers:
                     messagebox.showerror(
-                        "MCQ batch partially saved" if saved else "MCQ batch not saved",
-                        f"Saved {saved} of {len(parsed_items)} separate MCQ draft(s). "
-                        "Already-saved drafts remain in the private branch and are visible in the manager.\n\n"
-                        + "\n".join(failures),
+                        "Duplicate or invalid question number",
+                        f"Question number {number} is missing, invalid or duplicated. Correct the question paste before publishing.",
                         parent=win,
                     )
                     return
+                numbers.append(number)
+                record = build_school_mcq_record(
+                    mcq_id=f"mcq-{uuid.uuid4().hex[:12]}",
+                    grade=self.grade_var.get(),
+                    stream=self.stream_var.get(),
+                    subject_id=subject["id"],
+                    chapter_id=chapter["id"],
+                    question_text=item.question_text,
+                    options=item.options,
+                    correct_key=item.correct_key,
+                    explanation=item.explanation,
+                    marks=item.marks,
+                    difficulty="medium",
+                    topic_title=self.topic_var.get().strip(),
+                    curriculum_ref="",
+                    status="published",
+                )
+                record["sourceQuestionNumber"] = number
+                record["subtopicTitle"] = self.subtopic_var.get().strip()
+                records.append(record)
 
-                details_var.set(
-                    f"Saved {saved} separate MCQ draft(s) to the private Cloud Draft branch for "
-                    f"{subject.get('name')} / {chapter.get('title')}. Nothing was published to students."
-                )
-                self.source_info_var.set(f"Saved {saved} MCQ draft(s) under {chapter.get('title')}.")
-                messagebox.showinfo(
-                    "MCQ batch saved",
-                    f"Saved {saved} individual MCQ draft(s) under:\n"
-                    f"Grade {self.grade_var.get()} · {subject.get('name')} · {chapter.get('title')}\n\n"
-                    "They remain private. Questions needing review are marked needs_review. "
-                    "Use Load private drafts to reopen them later.",
-                    parent=win,
-                )
+            try:
+                ordered_records = validate_school_mcq_batch(records)
+            except Exception as exc:
+                messagebox.showerror("MCQ batch validation failed", str(exc), parent=win)
+                return
+            question_preview = "\n".join(
+                f"{index}. Q{record.get('sourceQuestionNumber')}: {str(record.get('questionText') or '').strip()[:140]}"
+                for index, record in enumerate(ordered_records, start=1)
+            )
+            if not messagebox.askyesno(
+                "Create one public MCQ PR",
+                f"This creates one reviewable pull request for {len(ordered_records)} MCQ(s).\n\n"
+                f"Lesson: Grade {self.grade_var.get()} / {self.stream_var.get()} / "
+                f"{subject.get('name')} / {chapter.get('title')}\n\n"
+                f"{question_preview}\n\n"
+                "Every question has A–D options, a matching answer key and an explanation. "
+                "Correct answers are written through the server-side answer-key generator. "
+                "Students will not see the questions until the PR is reviewed, merged and deployed.",
+                parent=win,
+            ):
+                return
+
+            try:
+                result = publish_static_mcq_batch_pr(self.repo, ordered_records)
+                if result.get("prUrl"):
+                    details_var.set(
+                        f"Created one MCQ content PR for {result.get('count', len(ordered_records))} new questions; "
+                        f"{result.get('skippedCount', 0)} unchanged published questions were skipped."
+                    )
+                    self.source_info_var.set(
+                        f"One MCQ batch PR created · Grade {self.grade_var.get()} / "
+                        f"{subject.get('name')} / {chapter.get('title')}."
+                    )
+                    messagebox.showinfo(
+                        "MCQ batch PR created",
+                        f"One PR contains {result.get('count', len(ordered_records))} new question(s).\n"
+                        f"Unchanged questions skipped: {result.get('skippedCount', 0)}\n\n"
+                        f"{result['prUrl']}\n\n"
+                        "This is not live yet. The PR must pass checks, be reviewed, merged and deployed.",
+                        parent=win,
+                    )
+                    webbrowser.open(result["prUrl"])
+                    win.destroy()
+                else:
+                    messagebox.showwarning(
+                        "MCQ branch created; PR needs attention",
+                        f"Branch: {result.get('branch', '')}\n"
+                        f"{', '.join(result.get('modifiedPaths') or [])}\n"
+                        f"{result.get('prNotice') or 'GitHub CLI did not return a PR URL.'}",
+                        parent=win,
+                    )
             except Exception as exc:
                 messagebox.showerror(
-                    "MCQ batch not saved",
-                    f"Saved {saved} of {len(parsed_items)} draft(s) before the operation failed.\n\n{exc}",
+                    "MCQ batch publication failed",
+                    str(exc) + "\n\nYour pasted questions and answer key remain in this window. No direct change was made to master.",
                     parent=win,
                 )
+
 
         controls = ttk.Frame(frm)
         controls.pack(fill="x")
-        ttk.Button(controls, text="Parse MCQs", style="Publish.TButton", command=parse_batch).pack(side="left")
+        ttk.Button(controls, text="Parse questions + options + answer sheet", style="Publish.TButton", command=parse_batch).pack(side="left")
         ttk.Button(controls, text="Load Selected into Editor", command=load_selected).pack(side="left", padx=8)
-        ttk.Button(controls, text="Save ALL as Cloud Drafts", command=save_all_to_cloud_drafts).pack(side="left", padx=4)
+        ttk.Button(controls, text="Create one public MCQ PR", style="Publish.TButton", command=publish_imported_batch).pack(side="left", padx=4)
         ttk.Button(controls, text="Close Queue", command=win.destroy).pack(side="right")
+
+        def invalidate_queue(_event=None):
+            parsed_items.clear()
+            result_list.delete(0, "end")
+            details_var.set("Source text changed. Parse the questions and answer sheet again before saving.")
+        txt.bind("<KeyRelease>", invalidate_queue)
+        answer_txt.bind("<KeyRelease>", invalidate_queue)
 
     def _apply_initial_context(self):
         """Select the exact curriculum destination passed by the lesson composer."""
@@ -922,11 +1012,57 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         except Exception as exc:
             messagebox.showerror("Could not add MCQ image", str(exc), parent=self)
 
+    def _next_mcq(self):
+        """Protect an unfinished MCQ before clearing the editor for the next item."""
+        if self._has_unsaved_mcq_edits():
+            choice = messagebox.askyesnocancel(
+                "Unsaved MCQ",
+                "The current MCQ has unsaved changes. What should happen before opening the next one?\n\n"
+                "Yes = Save as a private draft, then continue\n"
+                "No = Discard these edits and continue\n"
+                "Cancel = Stay on this MCQ",
+                parent=self,
+            )
+            if choice is None:
+                return
+            if choice:
+                try:
+                    self._save_current_private_record()
+                except Exception as exc:
+                    messagebox.showerror(
+                        "MCQ not saved",
+                        "The current question is still open. It was not cleared because the private draft could not be saved.\n\n"
+                        + str(exc),
+                        parent=self,
+                    )
+                    return
+        self._new_mcq()
+
     def _new_mcq(self):
         self.is_new_mcq = True
         self.loaded_record = None
+        # IDs are unique generated identifiers. The visible question number is
+        # the next number after the highest existing question number, not the
+        # count of rows (which can duplicate when source numbers contain gaps).
         self.id_var.set(f"mcq-{uuid.uuid4().hex[:10]}")
-        self.num_var.set(str(len(self.mcqs) + 1))
+        used_numbers = []
+        for item in (getattr(self, "mcqs", None) or []):
+            record = item.get("_rawRecord") if isinstance(item, dict) else None
+            if not isinstance(record, dict):
+                record = item if isinstance(item, dict) else {}
+            value = (
+                record.get("sourceQuestionNumber")
+                or record.get("questionNumber")
+                or item.get("sourceQuestionNumber")
+                or item.get("questionNumber")
+            )
+            try:
+                number = int(value)
+                if number > 0:
+                    used_numbers.append(number)
+            except (TypeError, ValueError):
+                continue
+        self.num_var.set(str(max(used_numbers, default=0) + 1))
         self.q_text.delete("1.0", "end"); self.exp_text.delete("1.0", "end")
         for v in self.opt_vars.values(): v.set("")
         self.correct_var.set("A")

@@ -7,11 +7,12 @@ Website: https://nebnotes.pages.dev
 
 ## Which Studio version should you run?
 
-The current release is **Python Studio 2.2.2** on `master`. It includes the secure student MCQ workflow from PR #84, the paste-once school Q&A importer from PR #89, safer close/save recovery, and redesigned scrollable D1 editors for Calendar, Notices and Results.
+The current release candidate is **Python Studio 2.2.3** in PR #93. It includes the secure student MCQ workflow, whole School chapter bulk importer, separate MCQ answer-key import, chapter section navigation and reader-spacing improvements, plus safer close/save recovery and redesigned scrollable D1 editors.
 
 - Use the latest `master` branch; do not use the old PR #84 feature branch.
-- The **Paste Q&A bank once…** workflow is for Very Short, Short, Long, Numerical and Important questions.
-- MCQs continue to use their separate secure MCQ manager.
+- **Import whole School chapter once…** accepts notes plus very-short, short, long, numerical/derivation and important Q&A sections in one paste. Notes and each question are stored separately under the same lesson in one review PR.
+- School MCQs remain separate; the MCQ importer accepts a question/options paste first and a separately pasted answer-key/explanation sheet matched by question number.
+- For TU B.Sc. CSIT, keep notes, questions and worked solutions together in the Chapter Notes resource body; use the separate MCQ manager only for MCQs.
 - **Close and save:** the editor checks whether the exact current item is already saved locally before treating a transient final-write error as a save failure. If no saved copy can be verified, choose **No** to keep editing or **Yes** to close with an explicit warning that unsaved changes may be lost.
 - **D1 admin forms:** Calendar, Notice and Result forms now have clear New actions, scrollable labelled fields, pre-save validation, and a post-save refresh that reselects the updated record at its new version.
 - Keep the separate preservation checkout `C:\\Krishna\\EduAPP` untouched. Do not copy individual Python files into it.
@@ -35,7 +36,7 @@ The launcher creates a Python virtual environment under tools/python-studio/.ven
 
 ## 2. Sync the release before launching
 
-Use the latest `master` branch in the integration checkout. PR #84 and PR #89 are already merged. Do not switch back to the old feature branch. The current repository head is the source of Python Studio 2.2.1.
+Use the latest `master` branch in the integration checkout. PR #84 and PR #89 are already merged. Do not switch back to the old feature branch. The current repository head is Python Studio 2.2.3. PR #93 contains the mixed School chapter-package importer, separate MCQ answer-sheet paste and chapter reading-layout improvements.
 
 ## 3. Launch the app
 
@@ -51,13 +52,13 @@ Do not launch the old Python editor from a different checkout. The application d
 
 The Studio can authenticate with GitHub CLI or the GH_TOKEN / GITHUB_TOKEN process environment. Cloud draft storage is intentionally allowed only when the target GitHub repository is **private**.
 
-**Current limitation — important:** `krishnakumar-hq/nebnotes` is a **public** repository. Its `python-studio-drafts` branch is therefore publicly readable too. The Studio's GitHub connection check rejects this public repository and disables **Save to Cloud** / **Cloud Drafts & Revs** rather than pretending those drafts are private. Do not store unpublished answers, MCQ answer keys, student information or confidential content on this public branch. Existing files on that branch remain publicly visible until the repository owner changes the repository visibility or moves the drafts into a genuinely private repository.
+**Current repository visibility:** GitHub currently reports `krishnakumar-hq/nebnotes` as a **private** repository. Its `python-studio-drafts` branch inherits that repository visibility and is accessible to repository collaborators, not to the public website. The Studio's private-repository check should therefore allow **Save to Cloud** / **Cloud Drafts & Revs** when GitHub authentication is valid. Recheck the repository visibility before storing confidential material; if the repository is ever made public, every branch becomes publicly readable.
 
 The branch link is:
 
 https://github.com/krishnakumar-hq/nebnotes/tree/python-studio-drafts
 
-**Do not merge `python-studio-drafts` into `master`.** It is a separate draft-data branch, not a software feature branch. A branch in a public repository is not private merely because its name is unfamiliar or it is not linked from the website.
+**Do not merge `python-studio-drafts` into `master`.** It is a draft-data branch, not a software feature branch. Private cloud drafts are not public curriculum content.
 
 ### Local drafts versus cloud drafts — read this carefully
 
@@ -68,7 +69,7 @@ The current implementation still has local recovery behavior:
 - Those local draft folders are ignored by Git and are not published to the website.
 - **Save to Cloud** writes to GitHub's python-studio-drafts branch and creates remote revision history.
 
-The application retains local recovery data. **Local Save Draft** is stored on this computer and is not published to the website. In the current public-repository configuration, **Save to Cloud** and **Cloud Drafts & Revs** are disabled by the private-repository check. They will remain unavailable until a genuinely private draft repository is configured. Do not use the public `python-studio-drafts` branch for unpublished answers or answer keys.
+The application retains local recovery data. **Local Save Draft** is stored on this computer and is not published to the website. The repository is currently private, so **Save to Cloud** and **Cloud Drafts & Revs** pass the private-repository gate when GitHub authentication is valid. The `python-studio-drafts` branch is accessible to repository collaborators; do not merge it into `master` or treat its contents as student-facing publication.
 
 ### Export all drafts as one file
 
@@ -79,7 +80,7 @@ When you need help reviewing your unfinished work, use the one-click exporter:
 3. Double-click `EXPORT_PYTHON_STUDIO_DRAFTS.bat`.
 4. Attach the resulting `NEBNotes-Python-Drafts.zip` from your Desktop (or Documents) in ChatGPT.
 
-The ZIP gathers JSON drafts from the configured Studio draft folder, the preserved LocalAppData folder, the older editor draft folder, and the repository-local draft folder. It can also download JSON from the publicly readable `python-studio-drafts` branch. Those branch contents are not private; inspect the archive carefully before sharing it. A cloud-network failure does not stop the local export. It never changes, deletes, uploads or publishes your drafts. Review the ZIP before sharing; it contains unpublished content. Tokens, passwords, environment variables and Git credentials are excluded.
+The ZIP gathers JSON drafts from the configured Studio draft folder, the preserved LocalAppData folder, the older editor draft folder, and the repository-local draft folder. It can also download JSON from the private `python-studio-drafts` branch. Those contents are visible to repository collaborators; inspect the archive carefully before sharing it. A cloud-network failure does not stop the local export. It never changes, deletes, uploads or publishes your drafts. Review the ZIP before sharing; it contains unpublished content. Tokens, passwords, environment variables and Git credentials are excluded.
 
 ## 5. Sync existing website content
 
@@ -112,7 +113,11 @@ Use the lesson-first **Study Content** composer. Select Grade → Stream → Sub
 
 Changing the resource type saves the current authored draft under its original type and lesson, then restores the matching draft for the newly selected type. Use **New item in this lesson** to create another independent question of the same type without changing the chapter. Use **This lesson’s drafts…** to inspect all local draft items for that chapter.
 
-For **Very short**, **Short**, **Long**, **Numerical** and **Important** questions, use **Paste multiple Q&A…** when you have a whole question bank. Paste all Question / Answer pairs once, preview the detected count, then create one reviewable PR for the batch. The Studio saves each question as a separate record under the same selected Grade / Subject / Chapter. It preserves Markdown and LaTeX. Use explicit `Question 1:` and `Answer:` labels; use the dedicated MCQ manager for MCQs.
+For a complete Grades 6–12 lesson, use **Import whole School chapter once…**. Paste the entire chapter with clear headings such as `# Chapter Notes`, `# Very Short Answer Questions`, `# Short Answer Questions`, `# Long Answer Questions`, `# Numericals / Derivations` and `# Important Questions`. Under each question heading, use `Question 1:` followed by `Answer:`, `Ans:` or `Solution:`. Preview the counts before creating one reviewable PR. Chapter Notes become one Chapter Notes record; every Q&A pair becomes a separate typed question record under that same Grade / Subject / Chapter. The parser uses your section headings, not LaTeX alone, to decide the destination. MCQs are excluded and stay in the MCQ manager.
+
+The older **Paste multiple Q&A…** workflow remains available when you already have one category of question bank. It also creates separate records in one PR; you do not need to add questions one by one.
+
+**TU B.Sc. CSIT:** select the official Semester → Course → Unit and choose Chapter Notes. Keep the unit explanation, question sets, numerical workings and solutions together in the same Chapter Notes body. Do not use the School chapter splitter for CSIT. MCQs alone belong in the separate CSIT/School MCQ workflow.
 
 The default authoring tab is **Markdown + LaTeX Source**. **Visual content order** is an optional block-based alternative. See [docs/PYTHON_STUDIO_USER_GUIDE.md](../../docs/PYTHON_STUDIO_USER_GUIDE.md) for the meaning of every question type, block type, template, advanced field and CSIT destination.
 
@@ -132,12 +137,13 @@ Accepted starts include `Question 1:`, `Q1:`, or numbered headings such as `1. Q
 
 ### School MCQs
 
-Use **MCQ bank for this chapter…** from the lesson composer. It inherits the selected Grade, Stream, Subject, Chapter, Topic and Subtopic. You can author one MCQ or use **Import batch…** to parse a source containing many questions and inspect entries marked `needs_review`. The cloud-draft save and load actions require a private GitHub repository and are currently unavailable while this repository remains public. You can still use the separate **Create Public MCQ PR** workflow without first saving a private cloud draft.
+Use **MCQ bank for this chapter…** from the lesson composer. It inherits the selected Grade, Stream, Subject, Chapter, Topic and Subtopic. In **Import batch…**, paste all numbered questions and A–D options into the first box. Paste the separate answer-key and explanation source into the second box. Click **Parse questions + options + answer sheet**, inspect the complete queue, then click **Create one public MCQ PR**. The importer matches answer rows by the question numbers, not by list order.
 
-- **Save Cloud Draft**, **Save ALL as Cloud Drafts** and **Load private drafts** require private-repository access. They are blocked in the current public-repository configuration.
-- **Create Public MCQ PR** does not require a cloud draft; it creates a reviewable publishing PR directly.
-- **Preview as Student** and **Preview in Website Renderer** let you inspect the question without publishing it.
-- **Create Public MCQ PR** validates the Published status, exact Grade/Subject/Chapter destination, four A–D options, correct answer and explanation. It adds the question to `shared/data/publishedMcqs.json`, regenerates the server-only answer-key map, and opens a GitHub PR.
+- **Save Cloud Draft**, **Save ALL as Cloud Drafts** and **Load private drafts** require private-repository access and valid GitHub authentication. This repository is currently private, so these actions should be available to authorized collaborators. Recheck repository visibility before storing unpublished content.
+- **Create one public MCQ PR** publishes the complete validated import queue in one reviewable PR without using cloud drafts. It generates a unique ID for each MCQ and retains its source question number.
+- **NEEDS REVIEW** items (missing A–D option, answer key, explanation or other validation issue) block the public batch.
+- The publisher validates the exact Grade/Stream/Subject/Chapter destination, adds the questions to `shared/data/publishedMcqs.json`, regenerates the server-only answer-key map, and opens one GitHub PR. Correct answers are not sent to the student browser.
+- **Preview as Student** and **Preview in Website Renderer** let you inspect individual questions without publishing them.
 
 **Current MCQ content status:** The publishing and server-grading workflow is implemented, but `shared/data/publishedMcqs.json` is currently empty. The automated 22-item test uses synthetic questions; it does not mean the real Grade 12 Physics Chapter 25 question set has been entered.
 - Students see the question only after the content PR passes required checks, is reviewed and merged, and the production website deployment succeeds. The question/options are sent to the browser without the answer key. The server grades a verified student's submission and then returns correct/incorrect feedback and the explanation.
@@ -192,7 +198,7 @@ A GitHub pull request being created is not the same as a page being published. F
 
 ## 8. Authentication and troubleshooting
 
-- **GitHub cloud save is disabled:** the main `nebnotes` repository is public. The Studio blocks cloud draft storage because the draft branch would be publicly readable. Do not work around this by saving answer keys to that branch; a separate private draft repository must be configured.
+- **GitHub cloud save is disabled:** verify that the repository is still private and that `gh auth status` shows the correct account with repository access. If the repository has become public, stop storing unpublished answers and answer keys on its branches.
 - **Site Library shows unavailable sources:** connect a fresh Admin Firebase ID token and sync again. Do not interpret an unavailable source as zero records.
 - **D1 save returns a version conflict:** reload the current website record, compare versions, then re-apply the intended edit. Do not force an overwrite.
 - **Static PR cannot be prepared:** verify Git, GitHub CLI, Node.js, repository remote access, and the `tsx` dependency under root `node_modules` (npm workspace-hoisted) or `web/node_modules`. Run `npm ci --legacy-peer-deps` from the repository root if needed.
@@ -204,7 +210,7 @@ Never paste access tokens into GitHub issues, pull-request descriptions, content
 
 ## 9. Current verification limits
 
-This documentation is maintained with the current Python Studio source. The complete lesson-authoring workflow, non-destructive draft switching, paste-once bulk Q&A importer, secure MCQ publishing workflow and in-app authoring guide are covered by the merged master branch and its CI run. Cloud draft storage is gated until a private repository is configured. A green CI run verifies automated tests/builds; it is not a substitute for checking your actual lesson in the local browser preview.
+This documentation is maintained with the current Python Studio source. The new whole-chapter importer, two-source MCQ batch import, question-category tabs and reader spacing changes are in draft PR #93 and are not yet part of master. Cloud draft storage requires private-repository access. A green CI run verifies automated tests/builds; it is not a substitute for checking your actual lesson in the local browser preview.
 
 Still not verified end-to-end:
 
@@ -212,4 +218,4 @@ Still not verified end-to-end:
 - A real managed-media upload and retrieval.
 - A controlled content update, version-conflict test, restore, PR preview review, merge, and live-page verification.
 
-The Studio does not yet provide its own Firebase administrator sign-in. D1/CSIT/calendar/media operations therefore remain unavailable unless you obtain a short-lived Admin Firebase ID token through an approved secure process. GitHub PR publishing uses GitHub CLI authentication and does not require that Firebase token. Cloud draft storage is separately disabled while the repository is public.
+The Studio does not yet provide its own Firebase administrator sign-in. D1/CSIT/calendar/media operations therefore remain unavailable unless you obtain a short-lived Admin Firebase ID token through an approved secure process. GitHub PR publishing uses GitHub CLI authentication and does not require that Firebase token. Cloud draft storage is allowed only while the repository is private and GitHub authentication is valid.
