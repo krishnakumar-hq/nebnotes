@@ -304,13 +304,34 @@ Do not put CSIT MCQs in a random course. The stored record retains the registere
 - **Save Draft** writes the current item to the local private draft folder.
 - **Save to Cloud** writes a private draft to the dedicated `python-studio-drafts` GitHub branch. It does not write to `master`.
 - **Preview in website renderer** starts the isolated local Next.js preview, serves the exact saved draft and opens the browser. It does not publish.
-- **Update in D1 (Admin)** uses the authenticated admin API for supported existing managed content. It requires the correct admin session and permissions.
+- **Update in D1 (Admin)** uses the authenticated Admin API for supported existing managed content. It requires a short-lived Firebase Authentication ID token from a signed-in primary-owner/admin session; it is not a Cloudflare API token or GitHub token.
+- **Refresh from API (Admin)** reads the latest D1 records through protected server routes. It does not edit or publish anything.
+- **Close the Studio:** the current item is flushed to local drafts before exit. If a final save cannot be verified, Python Studio asks whether to keep editing or close anyway; choosing close anyway can lose changes that were not already saved.
 - **Publish · Create GitHub PR** prepares a reviewable content PR for supported static content. It does not push directly to `master`; the PR must pass checks and be reviewed/merged.
 - **Existing CSIT Resources** is for managing existing D1/repository-backed CSIT resources, not creating a new course or guessing a course ID.
 
 A successful local preview is not proof of public publication. Verify the final destination and live page after the appropriate PR or admin update has completed.
 
+### Notices, Results and Academic Calendar D1 editors
+
+Open **Notices and Calendar** from the left navigation. Both tabs manage D1 records and require a connected Admin Firebase ID token.
+
+**Academic Calendar (D1):** click **Refresh Calendar**, then select an event on the left to edit it. Click **New event** to create a separate record. Enter the English title, start A.D. date in `YYYY-MM-DD` format, category, applicable grade and scope in the labelled form on the right. B.S. date, end date, source URL and verification date are optional. Official source defaults to **NEB Notes Nepal** because the server requires a non-empty source. Use **Convert start A.D. date to B.S.** for conversion. Keep status **draft** while preparing, then click **Save event to D1**. After save, the event is refreshed and reselected at its latest version.
+
+**Notices & Results (D1):** click **Refresh Notices & Results**. Choose **New Notice** or **New Result**, or select an existing item on the left to edit it. Enter the **Title** and write the full student-facing content in the large **Full body / instructions** box. Summary, priority, audience and publish/expiry schedule are optional. Schedule values use ISO date/time with a timezone, for example `2026-12-22T09:00:00+05:45`. Keep status **draft** while preparing and click **Save Notice / Result to D1**. Publishing, unpublishing or archiving requires the primary owner and fresh reauthentication.
+
+The right-hand form is scrollable. Use its scrollbar to reach lower fields and the large body editor. Title, Type and Status are metadata controls; the large body text box is where the actual notice/result text goes.
+
+**Static and D1 are different sources:** the D1 window only lists records stored in Cloudflare D1. Existing `NOTICES` and `OFFICIAL_RESULTS` TypeScript registry entries appear in Site Library as source `static`. Open those there and use **Publish · Create GitHub PR**; they will not appear in the D1 list.
+
 ## 9. Troubleshooting
+
+### What is the Admin Firebase ID token?
+
+It is a short-lived Firebase Authentication ID token from a signed-in NEB Notes primary-owner/admin session. Protected server routes use it to verify identity and permissions before reading or writing D1. It is **not** a Cloudflare API token, Cloudflare global API key, Firebase web API key or GitHub token. Python Studio currently does not provide its own Firebase administrator sign-in or generate/copy this token. Use only an approved secure admin process to obtain it. Do not extract it from browser storage or put it in chat, screenshots, drafts, source code or GitHub issues. It is held in memory only and expires; reconnect with a fresh token when required.
+
+**Refresh from API (Admin)** reads records through secure NEB Notes API endpoints. It does not edit or publish. **Save to D1** sends the edited item to the matching endpoint; the server checks permission and record version before writing.
+
 
 ### Preview does not become ready
 
