@@ -52,13 +52,13 @@ Do not launch the old Python editor from a different checkout. The application d
 
 The Studio can authenticate with GitHub CLI or the GH_TOKEN / GITHUB_TOKEN process environment. Cloud draft storage is intentionally allowed only when the target GitHub repository is **private**.
 
-**Current limitation — important:** `krishnakumar-hq/nebnotes` is a **public** repository. Its `python-studio-drafts` branch is therefore publicly readable too. The Studio's GitHub connection check rejects this public repository and disables **Save to Cloud** / **Cloud Drafts & Revs** rather than pretending those drafts are private. Do not store unpublished answers, MCQ answer keys, student information or confidential content on this public branch. Existing files on that branch remain publicly visible until the repository owner changes the repository visibility or moves the drafts into a genuinely private repository.
+**Current repository visibility:** GitHub currently reports `krishnakumar-hq/nebnotes` as a **private** repository. Its `python-studio-drafts` branch inherits that repository visibility and is accessible to repository collaborators, not to the public website. The Studio's private-repository check should therefore allow **Save to Cloud** / **Cloud Drafts & Revs** when GitHub authentication is valid. Recheck the repository visibility before storing confidential material; if the repository is ever made public, every branch becomes publicly readable.
 
 The branch link is:
 
 https://github.com/krishnakumar-hq/nebnotes/tree/python-studio-drafts
 
-**Do not merge `python-studio-drafts` into `master`.** It is a separate draft-data branch, not a software feature branch. A branch in a public repository is not private merely because its name is unfamiliar or it is not linked from the website.
+**Do not merge `python-studio-drafts` into `master`.** It is a draft-data branch, not a software feature branch. Private cloud drafts are not public curriculum content.
 
 ### Local drafts versus cloud drafts — read this carefully
 
@@ -69,7 +69,7 @@ The current implementation still has local recovery behavior:
 - Those local draft folders are ignored by Git and are not published to the website.
 - **Save to Cloud** writes to GitHub's python-studio-drafts branch and creates remote revision history.
 
-The application retains local recovery data. **Local Save Draft** is stored on this computer and is not published to the website. In the current public-repository configuration, **Save to Cloud** and **Cloud Drafts & Revs** are disabled by the private-repository check. They will remain unavailable until a genuinely private draft repository is configured. Do not use the public `python-studio-drafts` branch for unpublished answers or answer keys.
+The application retains local recovery data. **Local Save Draft** is stored on this computer and is not published to the website. The repository is currently private, so **Save to Cloud** and **Cloud Drafts & Revs** pass the private-repository gate when GitHub authentication is valid. The `python-studio-drafts` branch is accessible to repository collaborators; do not merge it into `master` or treat its contents as student-facing publication.
 
 ### Export all drafts as one file
 
@@ -80,7 +80,7 @@ When you need help reviewing your unfinished work, use the one-click exporter:
 3. Double-click `EXPORT_PYTHON_STUDIO_DRAFTS.bat`.
 4. Attach the resulting `NEBNotes-Python-Drafts.zip` from your Desktop (or Documents) in ChatGPT.
 
-The ZIP gathers JSON drafts from the configured Studio draft folder, the preserved LocalAppData folder, the older editor draft folder, and the repository-local draft folder. It can also download JSON from the publicly readable `python-studio-drafts` branch. Those branch contents are not private; inspect the archive carefully before sharing it. A cloud-network failure does not stop the local export. It never changes, deletes, uploads or publishes your drafts. Review the ZIP before sharing; it contains unpublished content. Tokens, passwords, environment variables and Git credentials are excluded.
+The ZIP gathers JSON drafts from the configured Studio draft folder, the preserved LocalAppData folder, the older editor draft folder, and the repository-local draft folder. It can also download JSON from the private `python-studio-drafts` branch. Those contents are visible to repository collaborators; inspect the archive carefully before sharing it. A cloud-network failure does not stop the local export. It never changes, deletes, uploads or publishes your drafts. Review the ZIP before sharing; it contains unpublished content. Tokens, passwords, environment variables and Git credentials are excluded.
 
 ## 5. Sync existing website content
 
