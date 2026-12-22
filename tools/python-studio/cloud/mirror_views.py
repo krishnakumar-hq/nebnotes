@@ -560,7 +560,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
                 details_var.set("The pasted source could not be matched safely.")
                 messagebox.showerror(
                     "MCQ import could not be parsed",
-                    str(exc) + "\n\\nYour pasted question and answer text remains in this window.",
+                    str(exc) + "\n\nYour pasted question and answer text remains in this window.",
                     parent=win,
                 )
                 return
@@ -623,7 +623,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
                 examples = ", ".join(f"Q{item.number}" for item in review_items[:12])
                 messagebox.showerror(
                     "MCQ batch needs answers or review",
-                    f"{len(review_items)} MCQ(s) are incomplete or flagged: {examples}.\\n\\n"
+                    f"{len(review_items)} MCQ(s) are incomplete or flagged: {examples}.\n\n"
                     "Paste the separate answer key and explanations into the second box, click Parse again, "
                     "and resolve any missing options or warnings. No PR was created.",
                     parent=win,
@@ -671,16 +671,16 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             except Exception as exc:
                 messagebox.showerror("MCQ batch validation failed", str(exc), parent=win)
                 return
-            question_preview = "\\n".join(
+            question_preview = "\n".join(
                 f"{index}. Q{record.get('sourceQuestionNumber')}: {str(record.get('questionText') or '').strip()[:140]}"
                 for index, record in enumerate(ordered_records, start=1)
             )
             if not messagebox.askyesno(
                 "Create one public MCQ PR",
-                f"This creates one reviewable pull request for {len(ordered_records)} MCQ(s).\\n\\n"
+                f"This creates one reviewable pull request for {len(ordered_records)} MCQ(s).\n\n"
                 f"Lesson: Grade {self.grade_var.get()} / {self.stream_var.get()} / "
-                f"{subject.get('name')} / {chapter.get('title')}\\n\\n"
-                f"{question_preview}\\n\\n"
+                f"{subject.get('name')} / {chapter.get('title')}\n\n"
+                f"{question_preview}\n\n"
                 "Every question has A–D options, a matching answer key and an explanation. "
                 "Correct answers are written through the server-side answer-key generator. "
                 "Students will not see the questions until the PR is reviewed, merged and deployed.",
@@ -701,9 +701,9 @@ class SchoolMcqManagerWindow(tk.Toplevel):
                     )
                     messagebox.showinfo(
                         "MCQ batch PR created",
-                        f"One PR contains {result.get('count', len(ordered_records))} new question(s).\\n"
-                        f"Unchanged questions skipped: {result.get('skippedCount', 0)}\\n\\n"
-                        f"{result['prUrl']}\\n\\n"
+                        f"One PR contains {result.get('count', len(ordered_records))} new question(s).\n"
+                        f"Unchanged questions skipped: {result.get('skippedCount', 0)}\n\n"
+                        f"{result['prUrl']}\n\n"
                         "This is not live yet. The PR must pass checks, be reviewed, merged and deployed.",
                         parent=win,
                     )
@@ -712,15 +712,15 @@ class SchoolMcqManagerWindow(tk.Toplevel):
                 else:
                     messagebox.showwarning(
                         "MCQ branch created; PR needs attention",
-                        f"Branch: {result.get('branch', '')}\\n"
-                        f"{', '.join(result.get('modifiedPaths') or [])}\\n"
+                        f"Branch: {result.get('branch', '')}\n"
+                        f"{', '.join(result.get('modifiedPaths') or [])}\n"
                         f"{result.get('prNotice') or 'GitHub CLI did not return a PR URL.'}",
                         parent=win,
                     )
             except Exception as exc:
                 messagebox.showerror(
                     "MCQ batch publication failed",
-                    str(exc) + "\\n\\nYour pasted questions and answer key remain in this window. No direct change was made to master.",
+                    str(exc) + "\n\nYour pasted questions and answer key remain in this window. No direct change was made to master.",
                     parent=win,
                 )
 
