@@ -139,6 +139,12 @@ Answer: The same model answer.
         self.assertEqual(len({item["id"] for item in drafts}), 2)
         self.assertCountEqual([item["fields"]["type"] for item in drafts], ["sa", "la"])
 
+    def test_rejects_unheaded_question_only_source_instead_of_turning_it_into_notes(self):
+        with self.assertRaisesRegex(ValueError, "Question records were found"):
+            parse_school_chapter_package_text(
+                "Question 1: Define a term.\\nQuestion 2: Explain the concept."
+            )
+
     def test_rejects_question_section_without_a_complete_answer(self):
         with self.assertRaisesRegex(ValueError, "Answer"):
             parse_school_chapter_package_text(
