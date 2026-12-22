@@ -29,6 +29,35 @@ from .site_sync import WebsiteSyncClient
 from .static_publisher import build_school_mcq_record, find_static_source_module, parse_optional_positive_question_number, publish_static_mcq_batch_pr, publish_static_record_pr, validate_school_mcq_batch
 
 
+def fit_window_to_screen(window: tk.Misc, preferred_width: int, preferred_height: int, min_width: int = 760, min_height: int = 520, margin: int = 48) -> tuple[int, int]:
+    """Size and centre a Tk window so its working area fits the current display."""
+    screen_width = max(640, int(window.winfo_screenwidth()))
+    screen_height = max(480, int(window.winfo_screenheight()))
+    max_width = max(640, screen_width - margin)
+    max_height = max(480, screen_height - margin - 24)
+    width = min(max_width, max(min(min_width, max_width), int(preferred_width)))
+    height = min(max_height, max(min(min_height, max_height), int(preferred_height)))
+    x = max(0, (screen_width - width) // 2)
+    y = max(0, (screen_height - height) // 2)
+    window.geometry(f"{width}x{height}+{x}+{y}")
+    window.minsize(min(min_width, width), min(min_height, height))
+    return width, height
+
+
+def filter_school_subjects_by_grade(subjects: list[dict], grade: str, stream: str | None = None) -> list[dict]:
+    """Show all basic-level subjects in Grades 6–10; use stream filters only for 11–12."""
+    grade_value = str(grade)
+    rows = [row for row in subjects if str(row.get("grade")) == grade_value]
+    selected_stream = str(stream or "").strip().lower()
+    if grade_value in {"6", "7", "8", "9", "10"} or selected_stream in {"", "all"}:
+        filtered = rows
+    elif selected_stream == "general":
+        filtered = [row for row in rows if row.get("category") == "compulsory"]
+    else:
+        filtered = [row for row in rows if row.get("stream") == selected_stream or selected_stream in (row.get("applicableStreams") or [])]
+    return sorted(filtered, key=lambda row: (row.get("displayOrder", 999), row.get("name", "")))
+
+
 def prompt_admin_token(parent: tk.Misc, admin_client: D1AdminClient, media_client=None) -> bool:
     tok = simpledialog.askstring(
         "Connect NEB Notes Administrator",
@@ -294,7 +323,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
     ):
         super().__init__(master)
         self.title("School MCQ Bank — linked to a Grade 6–12 lesson")
-        self.geometry("1080x700")
+        fit_window_to_screen(self, 1080, 700, min_width=780, min_height=560)
         self.transient(master)
         self.repo = repo
         self.sync_client = sync_client
@@ -325,8 +354,8 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         gcb = ttk.Combobox(f1, textvariable=self.grade_var, values=["6", "7", "8", "9", "10", "11", "12"], state="readonly", width=5)
         gcb.pack(side="left", padx=4); gcb.bind("<<ComboboxSelected>>", lambda _e: self._on_grade())
         ttk.Label(f1, text="Stream:").pack(side="left")
-        scb = ttk.Combobox(f1, textvariable=self.stream_var, values=["", "general", "science", "management", "humanities", "education", "law"], state="readonly", width=13)
-        scb.pack(side="left", padx=4); scb.bind("<<ComboboxSelected>>", lambda _e: self._on_grade())
+        self.stream_combo = ttk.Combobox(f1, textvariable=self.stream_var, values=["", "general", "science", "management", "humanities", "education", "law"], state="readonly", width=13)
+        self.stream_combo.pack(side="left", padx=4); self.stream_combo.bind("<<ComboboxSelected>>", lambda _e: self._on_grade())
 
         self.sub_cb = ttk.Combobox(left, textvariable=self.subject_var, state="readonly")
         self.sub_cb.pack(fill="x", pady=2); self.sub_cb.bind("<<ComboboxSelected>>", lambda _e: self._on_subject())
@@ -370,8 +399,13 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         ttk.Label(meta, text="Status:").pack(side="left"); ttk.Combobox(meta, textvariable=self.status_var, values=["published", "draft", "needs_review"], state="readonly", width=12).pack(side="left", padx=4)
 
         ttk.Label(right, text="Question statement (Markdown + LaTeX):").pack(anchor="w")
-        self.q_text = tk.Text(right, height=5, wrap="word", font=("Segoe UI", 10))
-        self.q_text.pack(fill="x", pady=(2, 6))
+        question_area = ttk.Frame(right)
+        question_area.pack(fill="x", pady=(2, 6))
+        question_scroll = ttk.Scrollbar(question_area, orient="vertical")
+        self.q_text = tk.Text(question_area, height=7, wrap="word", font=("Segoe UI", 10), yscrollcommand=question_scroll.set)
+        question_scroll.configure(command=self.q_text.yview)
+        question_scroll.pack(side="right", fill="y")
+        self.q_text.pack(side="left", fill="both", expand=True)
 
         for k in ("A", "B", "C", "D"):
             r = ttk.Frame(right); r.pack(fill="x", pady=2)
@@ -391,8 +425,13 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         ttk.Entry(location_row, textvariable=self.cref_var, width=16).pack(side="left", padx=4)
 
         ttk.Label(right, text="Answer explanation (LaTeX supported):").pack(anchor="w")
-        self.exp_text = tk.Text(right, height=5, wrap="word", font=("Segoe UI", 9))
-        self.exp_text.pack(fill="both", expand=True, pady=(2, 6))
+        explanation_area = ttk.Frame(right)
+        explanation_area.pack(fill="both", expand=True, pady=(2, 6))
+        explanation_scroll = ttk.Scrollbar(explanation_area, orient="vertical")
+        self.exp_text = tk.Text(explanation_area, height=7, wrap="word", font=("Segoe UI", 9), yscrollcommand=explanation_scroll.set)
+        explanation_scroll.configure(command=self.exp_text.yview)
+        explanation_scroll.pack(side="right", fill="y")
+        self.exp_text.pack(side="left", fill="both", expand=True)
 
         rbtns = ttk.Frame(right); rbtns.pack(fill="x")
         ttk.Button(rbtns, text="Preview as Student", command=self._preview_student).pack(side="left", padx=(0, 6))
@@ -404,8 +443,8 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         ttk.Label(right, text="Publish this MCQ creates one reviewable PR. Publish all lesson MCQs collects every private draft for this exact Grade / Stream / Subject / Chapter and publishes the batch in one PR. Students receive questions only after review, merge and deployment; correct answers stay server-side.", foreground="#475569", wraplength=650, justify="left").pack(anchor="w", pady=(5,0))
 
         self._on_grade()
-        self._new_mcq()
         self._apply_initial_context()
+        self._new_mcq()
 
     def _preview_student(self):
         q = self.q_text.get("1.0", "end-1c").strip()
@@ -498,7 +537,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
     def _import_mcq_text(self):
         win = tk.Toplevel(self)
         win.title("Import MCQs — questions first, answer key second")
-        win.geometry("920x800")
+        fit_window_to_screen(win, 920, 800, min_width=760, min_height=500)
         win.transient(self)
         frm = ttk.Frame(win, padding=12)
         frm.pack(fill="both", expand=True)
@@ -508,16 +547,26 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             font=("Segoe UI", 9, "bold"),
             wraplength=710,
         ).pack(anchor="w")
-        txt = tk.Text(frm, height=8, wrap="word", font=("Segoe UI", 9))
-        txt.pack(fill="x", pady=(8, 4))
+        question_paste_area = ttk.Frame(frm)
+        question_paste_area.pack(fill="x", pady=(8, 4))
+        question_paste_scroll = ttk.Scrollbar(question_paste_area, orient="vertical")
+        txt = tk.Text(question_paste_area, height=8, wrap="word", font=("Segoe UI", 9), yscrollcommand=question_paste_scroll.set)
+        question_paste_scroll.configure(command=txt.yview)
+        question_paste_scroll.pack(side="right", fill="y")
+        txt.pack(side="left", fill="both", expand=True)
 
         ttk.Label(
             frm,
             text="Second paste — answer key and explanations (optional until you have them):",
             font=("Segoe UI", 9, "bold"),
         ).pack(anchor="w", pady=(4, 0))
-        answer_txt = tk.Text(frm, height=7, wrap="word", font=("Segoe UI", 9))
-        answer_txt.pack(fill="x", pady=(4, 8))
+        answer_paste_area = ttk.Frame(frm)
+        answer_paste_area.pack(fill="x", pady=(4, 8))
+        answer_paste_scroll = ttk.Scrollbar(answer_paste_area, orient="vertical")
+        answer_txt = tk.Text(answer_paste_area, height=7, wrap="word", font=("Segoe UI", 9), yscrollcommand=answer_paste_scroll.set)
+        answer_paste_scroll.configure(command=answer_txt.yview)
+        answer_paste_scroll.pack(side="right", fill="y")
+        answer_txt.pack(side="left", fill="both", expand=True)
         ttk.Label(
             frm,
             text="Example: Answer Key / 1. B / 2. D, then Explanations / 1. Explanation for Q1 / 2. Explanation for Q2. Matching uses question numbers, not paste order.",
@@ -773,11 +822,18 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         )
 
     def _on_grade(self):
-        # A Grade/Stream change invalidates the previously selected topic path.
+        # Grades 6–10 are basic-level grades and must not inherit a senior stream filter.
+        g = self.grade_var.get()
+        if g in {"6", "7", "8", "9", "10"}:
+            self.stream_var.set("general")
+            self.stream_combo["values"] = ["general"]
+        else:
+            self.stream_combo["values"] = ["", "general", "science", "management", "humanities", "education", "law"]
+            if self.stream_var.get() == "general":
+                self.stream_var.set("")
         self.topic_var.set("")
         self.subtopic_var.set("")
-        g, st = self.grade_var.get(), self.stream_var.get()
-        rows = [s for s in self.subjects if str(s.get("grade")) == g and (not st or s.get("stream") == st or st in (s.get("applicableStreams") or []) or (st == "general" and s.get("category") == "compulsory"))]
+        rows = filter_school_subjects_by_grade(self.subjects, g, self.stream_var.get())
         self.subject_map = {f"{s.get('name')} ({s.get('id')})": s for s in rows}
         vals = list(self.subject_map)
         self.sub_cb["values"] = vals; self.subject_var.set(vals[0] if vals else ""); self._on_subject()
@@ -839,6 +895,8 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             chapter_id=c.get("id", "") if c else "", content_type="mcq",
         )
         self._render_mcq_listbox()
+        if getattr(self, "is_new_mcq", False) and hasattr(self, "num_var") and not self._has_unsaved_mcq_edits():
+            self.num_var.set(str(self._next_question_number(self.mcqs)))
 
     def _has_unsaved_mcq_edits(self) -> bool:
         q = self.q_text.get("1.0", "end-1c").strip()
@@ -1038,31 +1096,30 @@ class SchoolMcqManagerWindow(tk.Toplevel):
                     return
         self._new_mcq()
 
+    @staticmethod
+    def _next_question_number(records: list[dict] | None) -> int:
+        """Return max existing source/question number + 1, tolerating legacy records."""
+        used_numbers: list[int] = []
+        for item in records or []:
+            if not isinstance(item, dict):
+                continue
+            raw = item.get("_rawRecord")
+            record = raw if isinstance(raw, dict) else item
+            value = (record.get("sourceQuestionNumber") or record.get("questionNumber")
+                     or item.get("sourceQuestionNumber") or item.get("questionNumber"))
+            try:
+                number = int(value)
+            except (TypeError, ValueError):
+                continue
+            if number > 0:
+                used_numbers.append(number)
+        return max(used_numbers, default=0) + 1
+
     def _new_mcq(self):
         self.is_new_mcq = True
         self.loaded_record = None
-        # IDs are unique generated identifiers. The visible question number is
-        # the next number after the highest existing question number, not the
-        # count of rows (which can duplicate when source numbers contain gaps).
         self.id_var.set(f"mcq-{uuid.uuid4().hex[:10]}")
-        used_numbers = []
-        for item in (getattr(self, "mcqs", None) or []):
-            record = item.get("_rawRecord") if isinstance(item, dict) else None
-            if not isinstance(record, dict):
-                record = item if isinstance(item, dict) else {}
-            value = (
-                record.get("sourceQuestionNumber")
-                or record.get("questionNumber")
-                or item.get("sourceQuestionNumber")
-                or item.get("questionNumber")
-            )
-            try:
-                number = int(value)
-                if number > 0:
-                    used_numbers.append(number)
-            except (TypeError, ValueError):
-                continue
-        self.num_var.set(str(max(used_numbers, default=0) + 1))
+        self.num_var.set(str(self._next_question_number(getattr(self, "mcqs", None))))
         self.q_text.delete("1.0", "end"); self.exp_text.delete("1.0", "end")
         for v in self.opt_vars.values(): v.set("")
         self.correct_var.set("A")
@@ -1209,6 +1266,8 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             private_rows.sort(key=_private_order)
             self.mcqs = published_rows + private_rows
             self._render_mcq_listbox()
+            if self.is_new_mcq and not self._has_unsaved_mcq_edits():
+                self.num_var.set(str(self._next_question_number(self.mcqs)))
             self.source_info_var.set(
                 f"Loaded {loaded} private MCQ draft(s) for {chapter.get('title')}. "
                 "Private drafts are not yet visible to students."

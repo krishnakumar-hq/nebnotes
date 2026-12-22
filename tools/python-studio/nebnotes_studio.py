@@ -43,7 +43,7 @@ from cloud.github_auth import GitHubAuthSession, check_github_connection, get_gi
 from cloud.github_drafts import CloudDraftError, ConcurrentEditError, GitHubDraftStore
 from cloud.manifest_client import check_live_website, load_local_manifest
 from cloud.media_client import D1MediaClient, MediaApiError, MediaValidationError
-from cloud.mirror_views import CalendarNoticesWindow, CsitManagerWindow, CsitMcqManagerWindow, SchoolMcqManagerWindow, SiteLibraryWindow, prompt_admin_token
+from cloud.mirror_views import CalendarNoticesWindow, CsitManagerWindow, CsitMcqManagerWindow, SchoolMcqManagerWindow, SiteLibraryWindow, filter_school_subjects_by_grade, fit_window_to_screen, prompt_admin_token
 from cloud.preview_server import build_preview_server_env, build_preview_urls, find_available_loopback_port, preview_server_ready
 from cloud.record_adapters import SourceRecordAdapter
 from cloud.site_sync import WebsiteSyncClient
@@ -157,6 +157,15 @@ CONTENT_TYPES = {
     "Numerical / derivation": "school-numerical",
     "MCQ — draft only (answer-key security gate)": "school-mcq-draft",
 }
+
+def resolve_school_bulk_qa_target(content_label: str) -> tuple[str, str]:
+    """Resolve a bulk Q&A paste target, defaulting Chapter Notes to Short Answer."""
+    kind = CONTENT_TYPES.get(content_label, "")
+    if kind == "school-mcq-draft":
+        raise ValueError("MCQs must be imported from the separate MCQ bank.")
+    if kind in {"school-question", "school-numerical", "school-important"}:
+        return content_label, kind
+    return "Short answer question", "school-question"
 
 SUPPORTED = {
     "school-notes", "school-question", "school-numerical", "school-important",
@@ -2108,7 +2117,8 @@ class ContentStudio(tk.Tk):
         self.cloud_status_var=tk.StringVar(value="Cloud: Not checked")
         self.auto_merge_after_checks=tk.BooleanVar(value=True)
         self.title("NEB Notes Nepal — Universal Content Studio")
-        self.geometry("1320x900"); self.minsize(1020,720); self.configure(bg="#F7F7F5")
+        fit_window_to_screen(self, 1320, 900, min_width=920, min_height=620)
+        self.configure(bg="#F7F7F5")
         self.active_context = None
         self.active_content_label = self.content_label.get()
         self._build_ui(); self._default_fields(); self._change_grade()
@@ -2197,7 +2207,7 @@ class ContentStudio(tk.Tk):
         ttk.Label(self.school_frame,text="Grade").pack(side="left")
         g=ttk.Combobox(self.school_frame,textvariable=self.grade,values=[str(n) for n in range(6,13)],state="readonly",width=5); g.pack(side="left",padx=4); g.bind("<<ComboboxSelected>>",lambda _e:self._change_grade())
         ttk.Label(self.school_frame,text="Stream").pack(side="left")
-        st=ttk.Combobox(self.school_frame,textvariable=self.stream_var,values=["all","general","science","management","humanities","education","law"],state="readonly",width=12); st.pack(side="left",padx=4); st.bind("<<ComboboxSelected>>",lambda _e:self._change_grade())
+        self.school_stream_box=ttk.Combobox(self.school_frame,textvariable=self.stream_var,values=["all","general","science","management","humanities","education","law"],state="readonly",width=12); self.school_stream_box.pack(side="left",padx=4); self.school_stream_box.bind("<<ComboboxSelected>>",lambda _e:self._change_grade())
         ttk.Label(self.school_frame,text="Subject").pack(side="left")
         self.sbox=ttk.Combobox(self.school_frame,textvariable=self.subject,state="readonly",width=38); self.sbox.pack(side="left",padx=5,fill="x",expand=True); self.sbox.bind("<<ComboboxSelected>>",lambda _e:self._change_subject())
         ttk.Label(self.school_frame,text="Chapter / lesson").pack(side="left")
@@ -2337,6 +2347,7 @@ class ContentStudio(tk.Tk):
         self.advanced_toggle=ttk.Button(bar,text="Optional metadata ▸",command=self._toggle_advanced)
         self.advanced_toggle.pack(side="right",padx=2)
         ttk.Button(bar,text="Templates…",command=self._insert_template_dialog).pack(side="right",padx=2)
+        ttk.Button(bar,text="Expand writing area…",command=self._open_expanded_markdown_editor).pack(side="right",padx=2)
         for label,text in [("H2","\n## Heading\n"),("Bold","**text**"),("Italic","*text*"),("Equation","\n$$\nx = y\n$$\n"),("Table","\n| Column | Value |\n|---|---|\n| Item | Text |\n"),("Code","\n```c\nint main(void) { return 0; }\n```\n"),("Bullets","\n- Item one\n- Item two\n"),("Numbered","\n1. First\n2. Second\n")]: ttk.Button(bar,text=label,command=lambda t=text:self._insert(t)).pack(side="left",padx=2)
         media_bar=ttk.Frame(self.source_tab); media_bar.pack(fill="x",pady=(0,5))
         ttk.Label(media_bar,text="Insert at text cursor:",foreground="#555").pack(anchor="w",pady=(2,3))
@@ -2349,13 +2360,18 @@ class ContentStudio(tk.Tk):
         self.body_hint=ttk.Label(self.source_tab,text="Write in reading order. Text and media stay in that sequence.",foreground="#555",wraplength=690)
         self.body_hint.pack(anchor="w",pady=(0,4))
         self.media_preview_frame=ttk.Frame(self.source_tab)
-        self.media_preview_frame.pack(fill="x",pady=(0,5))
         self.media_preview_image=ttk.Label(self.media_preview_frame,text="No image selected",width=22,anchor="center",relief="solid")
         self.media_preview_image.pack(side="left",padx=(0,8),ipadx=5,ipady=3)
         self.media_preview_text=ttk.Label(self.media_preview_frame,text="Image previews appear here after upload. PDFs are shown in the website-renderer preview.",foreground="#555",wraplength=470,justify="left")
         self.media_preview_text.pack(side="left",fill="x",expand=True)
         self.media_preview_photo=None
-        self.body=tk.Text(self.source_tab,wrap="word",undo=True,font=("Segoe UI",10),padx=10,pady=9); self.body.pack(fill="both",expand=True)
+        self.body_editor_frame=ttk.Frame(self.source_tab)
+        self.body_editor_frame.pack(fill="both",expand=True)
+        self.body_scroll=ttk.Scrollbar(self.body_editor_frame,orient="vertical")
+        self.body=tk.Text(self.body_editor_frame,wrap="word",undo=True,font=("Segoe UI",10),padx=10,pady=9,height=12,yscrollcommand=self.body_scroll.set)
+        self.body_scroll.configure(command=self.body.yview)
+        self.body_scroll.pack(side="right",fill="y")
+        self.body.pack(side="left",fill="both",expand=True)
         self.editor_tabs.bind("<<NotebookTabChanged>>",self._on_editor_tab_changed)
         # Start in the text-first editor; Visual content order is optional.
         self.editor_tabs.select(self.source_tab)
@@ -2386,7 +2402,7 @@ class ContentStudio(tk.Tk):
         if hasattr(self, "chapter_package_button"):
             self.chapter_package_button.configure(state="normal" if is_school else "disabled")
         if hasattr(self, "bulk_qa_button"):
-            self.bulk_qa_button.configure(state="normal" if kind in {"school-question", "school-numerical", "school-important"} and is_school else "disabled")
+            self.bulk_qa_button.configure(state="normal" if is_school else "disabled")
         try:
             current_fields=self._read_fields()
         except Exception:
@@ -2519,13 +2535,16 @@ class ContentStudio(tk.Tk):
             self.bach_frame.pack(fill="x",pady=(8,0)); self.topic_frame.pack(fill="x",pady=(5,0)); self._change_semester()
 
     def _change_grade(self):
-        st=self.stream_var.get()
-        rows=sorted([
-            x for x in self.subjects
-            if str(x.get("grade"))==self.grade.get() and (
-                st=="all" or x.get("stream")==st or st in (x.get("applicableStreams") or []) or (st=="general" and x.get("category")=="compulsory")
-            )
-        ],key=lambda x:(x.get("displayOrder",999),x.get("name","")))
+        grade_value = str(self.grade.get())
+        # Grades 6–10 have basic-level subjects, not higher-secondary streams.
+        if grade_value in {"6", "7", "8", "9", "10"}:
+            self.stream_var.set("general")
+            self.school_stream_box["values"] = ["general"]
+        else:
+            self.school_stream_box["values"] = ["all", "general", "science", "management", "humanities", "education", "law"]
+            if self.stream_var.get() == "general":
+                self.stream_var.set("all")
+        rows = filter_school_subjects_by_grade(self.subjects, grade_value, self.stream_var.get())
         self.subject_map={f"{x.get('name')} ({x.get('code',x.get('id'))})":x for x in rows}; vals=list(self.subject_map)
         self.sbox["values"]=vals; self.subject.set(vals[0] if vals else ""); self._change_subject()
     def _change_subject(self):
@@ -3639,6 +3658,37 @@ class ContentStudio(tk.Tk):
         self._sync_metadata_controls()
         if kind=="school-mcq-draft": self.status.set("Legacy private MCQ draft. Use MCQ bank for this chapter to manage MCQs.")
 
+    def _open_expanded_markdown_editor(self):
+        """Open a larger, resizable Markdown + LaTeX editor without losing source."""
+        window = tk.Toplevel(self)
+        window.title("Expanded writing area — Markdown + LaTeX")
+        fit_window_to_screen(window, 1180, 820, min_width=700, min_height=480)
+        window.transient(self)
+        shell = ttk.Frame(window, padding=10)
+        shell.pack(fill="both", expand=True)
+        ttk.Label(shell, text="Write the full lesson here. Markdown, LaTeX, tables and media tokens are preserved.", foreground="#475569").pack(anchor="w", pady=(0, 6))
+        editor_frame = ttk.Frame(shell)
+        editor_frame.pack(fill="both", expand=True)
+        editor_scroll = ttk.Scrollbar(editor_frame, orient="vertical")
+        editor = tk.Text(editor_frame, wrap="word", undo=True, font=("Segoe UI", 11), padx=12, pady=10, yscrollcommand=editor_scroll.set)
+        editor_scroll.configure(command=editor.yview)
+        editor_scroll.pack(side="right", fill="y")
+        editor.pack(side="left", fill="both", expand=True)
+        editor.insert("1.0", self.body.get("1.0", "end-1c"))
+        editor.focus_set()
+        actions = ttk.Frame(shell)
+        actions.pack(fill="x", pady=(8, 0))
+        def save_and_close():
+            value = editor.get("1.0", "end-1c")
+            self.body.delete("1.0", "end")
+            self.body.insert("1.0", value)
+            self.body.focus_set()
+            self._queue_autosave()
+            window.destroy()
+        ttk.Button(actions, text="Save writing and close", command=save_and_close).pack(side="left")
+        ttk.Button(actions, text="Cancel", command=window.destroy).pack(side="right")
+        window.bind("<Control-s>", lambda _event: save_and_close())
+        window.protocol("WM_DELETE_WINDOW", save_and_close)
     def _insert(self,text):
         self.body.insert("insert",text)
         self.body.focus_set()
@@ -3701,15 +3751,21 @@ class ContentStudio(tk.Tk):
             self.media_preview_photo = photo
             self.media_preview_image.configure(image=photo, text="", width=0)
             self.media_preview_text.configure(text=f"{message}\n{path.name} · {dimensions[0]} × {dimensions[1]} px\nThe original file is preserved; the website uses a content-hash filename.")
+            if not self.media_preview_frame.winfo_manager():
+                self.media_preview_frame.pack(fill="x",pady=(0,5),before=self.body_editor_frame)
         except Exception as exc:
             self.media_preview_photo = None
             self.media_preview_image.configure(image="", text="Preview unavailable", width=22)
             self.media_preview_text.configure(text=f"Image was copied, but the desktop thumbnail could not be rendered: {exc}. Use ‘Preview in website renderer’ to inspect the actual page rendering.")
+            if not self.media_preview_frame.winfo_manager():
+                self.media_preview_frame.pack(fill="x",pady=(0,5),before=self.body_editor_frame)
 
     def _show_document_preview(self, path: Path, url: str, media_label: str) -> None:
         self.media_preview_photo = None
         self.media_preview_image.configure(image="", text=media_label, width=22)
         self.media_preview_text.configure(text=f"{path.name} · {path.stat().st_size:,} bytes\nInserted as {url} at the current text cursor. Use ‘Preview in website renderer’ to inspect its published position.")
+        if not self.media_preview_frame.winfo_manager():
+            self.media_preview_frame.pack(fill="x",pady=(0,5),before=self.body_editor_frame)
 
     def _show_pdf_preview(self, path: Path, url: str) -> None:
         self._show_document_preview(path, url, "PDF attached")
@@ -4264,8 +4320,7 @@ class ContentStudio(tk.Tk):
 
         window = tk.Toplevel(self)
         window.title("Import a complete School chapter — one paste")
-        window.geometry("1000x780")
-        window.minsize(820, 640)
+        fit_window_to_screen(window, 1000, 780, min_width=720, min_height=520)
         window.transient(self)
         window.grab_set()
 
@@ -4474,18 +4529,14 @@ class ContentStudio(tk.Tk):
         paste_box.focus_set()
 
     def _open_bulk_qa_import(self):
-        """Paste a whole lesson Q&A set and publish it as one reviewable PR."""
-        label = self.content_label.get()
-        kind = CONTENT_TYPES.get(label, "")
-        if kind not in {"school-question", "school-numerical", "school-important"}:
-            messagebox.showinfo(
-                "Choose a question type",
-                "Select Very short answer, Short answer, Long answer, Numerical or Important question first. MCQs have their own manager.",
-                parent=self,
-            )
-            return
+        """Paste a whole School Q&A set once; MCQs remain in their separate manager."""
         if not self.programme.get().startswith("School"):
-            messagebox.showinfo("School lesson required", "Bulk Q&A import is for School Grades 6–12. CSIT MCQs and resources use their dedicated tools.", parent=self)
+            messagebox.showinfo("School lesson required", "Bulk Q&A import is for School Grades 6–12. CSIT resources use their dedicated tools.", parent=self)
+            return
+        try:
+            label, kind = resolve_school_bulk_qa_target(self.content_label.get())
+        except ValueError as exc:
+            messagebox.showinfo("Use the MCQ bank", str(exc), parent=self)
             return
         try:
             context = dict(self.active_context or self._context())
@@ -4502,14 +4553,14 @@ class ContentStudio(tk.Tk):
 
         window = tk.Toplevel(self)
         window.title("Paste multiple questions and answers")
-        window.geometry("1000x760")
-        window.minsize(820, 620)
+        fit_window_to_screen(window, 1000, 760, min_width=720, min_height=500)
         window.transient(self)
         window.grab_set()
 
         shell = ttk.Frame(window, padding=14)
         shell.pack(fill="both", expand=True)
         ttk.Label(shell, text=f"Paste all {label.lower()} items at once", font=("Segoe UI", 16, "bold")).pack(anchor="w")
+        ttk.Label(shell, text="This creates separate question records; it does not insert questions into Chapter Notes. MCQs use the separate MCQ bank.", foreground="#475569").pack(anchor="w", pady=(2, 0))
         destination_label = context.get("label") or (
             f"Grade {context.get('grade')} · {context.get('subjectName') or context.get('subjectId')} · "
             f"{context.get('chapterTitle') or context.get('chapterId')}"
