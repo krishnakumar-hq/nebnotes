@@ -24,6 +24,10 @@ except ModuleNotFoundError:
         module = types.ModuleType(f"tkinter.{module_name}")
         setattr(tkinter_stub, module_name, module)
         sys.modules[f"tkinter.{module_name}"] = module
+    tkinter_stub.filedialog.askopenfilename = lambda *args, **kwargs: ""
+    tkinter_stub.simpledialog.askstring = lambda *args, **kwargs: None
+    tkinter_stub.messagebox.askyesnocancel = lambda *args, **kwargs: False
+    tkinter_stub.messagebox.askyesno = lambda *args, **kwargs: False
     for widget_name in (
         "Frame", "Label", "Button", "Notebook", "Panedwindow", "Treeview",
         "Scrollbar", "LabelFrame", "Entry", "Combobox", "Checkbutton",
