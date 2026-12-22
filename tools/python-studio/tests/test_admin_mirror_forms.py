@@ -81,7 +81,7 @@ class McqNextItemWorkflowTests(unittest.TestCase):
         window = self._window_stub()
         window._save_current_private_record.side_effect = RuntimeError("private draft unavailable")
         with mock.patch("cloud.mirror_views.messagebox.askyesnocancel", return_value=True), \
-             mock.patch("cloud.mirror_views.messagebox.showerror") as show_error:
+             mock.patch("cloud.mirror_views.messagebox.showerror", create=True) as show_error:
             SchoolMcqManagerWindow._next_mcq(window)
         window._save_current_private_record.assert_called_once_with()
         window._new_mcq.assert_not_called()
