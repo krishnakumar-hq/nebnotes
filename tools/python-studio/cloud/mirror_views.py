@@ -957,8 +957,28 @@ class SchoolMcqManagerWindow(tk.Toplevel):
     def _new_mcq(self):
         self.is_new_mcq = True
         self.loaded_record = None
+        # IDs are unique generated identifiers. The visible question number is
+        # the next number after the highest existing question number, not the
+        # count of rows (which can duplicate when source numbers contain gaps).
         self.id_var.set(f"mcq-{uuid.uuid4().hex[:10]}")
-        self.num_var.set(str(len(self.mcqs) + 1))
+        used_numbers = []
+        for item in (getattr(self, "mcqs", None) or []):
+            record = item.get("_rawRecord") if isinstance(item, dict) else None
+            if not isinstance(record, dict):
+                record = item if isinstance(item, dict) else {}
+            value = (
+                record.get("sourceQuestionNumber")
+                or record.get("questionNumber")
+                or item.get("sourceQuestionNumber")
+                or item.get("questionNumber")
+            )
+            try:
+                number = int(value)
+                if number > 0:
+                    used_numbers.append(number)
+            except (TypeError, ValueError):
+                continue
+        self.num_var.set(str(max(used_numbers, default=0) + 1))
         self.q_text.delete("1.0", "end"); self.exp_text.delete("1.0", "end")
         for v in self.opt_vars.values(): v.set("")
         self.correct_var.set("A")
