@@ -100,7 +100,7 @@ def parse_school_chapter_package_text(raw_text: str) -> dict[str, Any]:
         heading = re.sub(r"^\s{0,3}#{1,6}\s*", "", raw).strip()
         heading = re.sub(r"^\*\*(.*?)\*\*$", r"\1", heading).strip()
         question_heading_pattern = r"\b(?:questions?|q\s*&\s*a|q&a|mcqs?|multiple\s+choice|numericals?|derivations?|proofs?|(?:very\s+)?short\s+answers?|long\s+answers?)\b"
-        is_question_record = bool(re.match(r"^(?:Question|Q\.?|प्रश्न)\s*(?:No\.?|#)?\s*\d+\s*[:.)\-–]\s*", raw, re.I))
+        is_question_record = bool(re.match(r"^(?:Question|Q\.?|प्रश्न)\s*(?:No\.?|#)?\s*\d+\s*(?:[:.)\-–]\s*|\s+)", raw, re.I))
         heading_candidate = bool(
             not is_question_record
             and heading
@@ -131,7 +131,7 @@ def parse_school_chapter_package_text(raw_text: str) -> dict[str, Any]:
     # Even after an explicit Chapter Notes heading, labelled question records
     # inside the notes section are unsafe: they may be a misspelled or
     # unsupported question heading and must never be published as notes.
-    question_starts = re.findall(r"(?im)^\s*(?:Question|Q\.?|प्रश्न)\s*(?:No\.?|#)?\s*\d+\s*[:.)\-–]", notes)
+    question_starts = re.findall(r"(?im)^\s*(?:Question|Q\.?|प्रश्न)\s*(?:No\.?|#)?\s*\d+\s*(?:[:.)\-–]\s*|\s+)", notes)
     numbered_questions = re.findall(r"(?im)^\s*\d{1,3}(?:\([A-Za-z]\))?[.)]\s+\S", notes)
     answer_markers = re.findall(r"(?im)^\s*(?:Answer|Ans|Solution|Soln|उत्तर)\s*[:.)\-–]", notes)
     if question_starts or (numbered_questions and answer_markers):
