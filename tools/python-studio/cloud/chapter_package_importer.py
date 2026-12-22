@@ -19,10 +19,10 @@ from .qa_importer import build_school_qa_drafts, parse_qa_text, MAX_BULK_QUESTIO
 _SECTION_PATTERNS = (
     ("notes", re.compile(r"^(?:chapter\s+)?notes?$|^theory(?:\s+notes?)?$|^lesson\s+notes?$|^explanation(?:s)?$", re.I)),
     ("vsa", re.compile(r"^(?:very\s+short|vsa)(?:\s+(?:answer\s+)?questions?)?$|^one[- ]word\s+answers?$", re.I)),
-    ("short", re.compile(r"^(?:short|sa)(?:\s+(?:answer\s+)?questions?)?$|^short\s+q\s*&\s*a$", re.I)),
-    ("long", re.compile(r"^(?:long|la)(?:\s+(?:answer\s+)?questions?)?$|^essay\s+questions?$", re.I)),
-    ("numerical", re.compile(r"^(?:numericals?|numerical\s+problems?|solved\s+numericals?|derivations?(?:\s*(?:and|&)\s*proofs?)?|proofs?)$", re.I)),
-    ("important", re.compile(r"^(?:important|exam[- ]important)(?:\s+questions?)?$", re.I)),
+    ("short", re.compile(r"^(?:short|sa)(?:\s+(?:answer\s+)?questions?(?:\s*(?:and|&)\s*answers?)?)?$|^short\s+q\s*&\s*a$", re.I)),
+    ("long", re.compile(r"^(?:long|la)(?:\s+(?:answer\s+)?questions?(?:\s*(?:and|&)\s*answers?)?)?$|^essay\s+questions?$", re.I)),
+    ("numerical", re.compile(r"^(?:numericals?(?:\s*(?:/|and|&)\s*(?:derivations?|proofs?))?|numerical\s+problems?|solved\s+numericals?|derivations?(?:\s*(?:/|and|&)\s*proofs?)?|proofs?)$", re.I)),
+    ("important", re.compile(r"^(?:important|exam[- ]important)(?:\s+questions?(?:\s*(?:and|&)\s*answers?)?)?$", re.I)),
 )
 
 
