@@ -665,7 +665,7 @@ function ChapterNotesReaderContent() {
       </div>
 
       {/* Main Study Container: Sidebar + Content */}
-      <div className="w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 sm:pt-8">
+      <div className="w-full mx-auto px-2.5 sm:px-5 lg:px-7 pt-5 sm:pt-7">
         <div className="flex gap-8 items-start">
           {/* ============================================================ */}
           {/* DESKTOP STICKY COLLAPSIBLE SIDEBAR                           */}
@@ -938,7 +938,7 @@ function ChapterNotesReaderContent() {
             {/* ============================================================ */}
             {note?.lessonText && (
               <section id="section-lesson-text" className="scroll-mt-32 space-y-4">
-                <div className="bg-white rounded-2xl p-7 sm:p-9 border border-[#E5E5EA] shadow-apple-sm space-y-5">
+                <div className="bg-white rounded-2xl p-3 sm:p-5 lg:p-7 border border-[#E5E5EA] shadow-apple-sm space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5EA] pb-4">
                     <div className="flex items-center space-x-2.5">
                       <div className="w-8 h-8 rounded-lg bg-[#F5F5F7] flex items-center justify-center text-[#1D1D1F]">
@@ -1009,7 +1009,7 @@ function ChapterNotesReaderContent() {
 
                   {!isReadingTextCollapsed && (
                     <article
-                      className={`bg-[#F5F5F7] rounded-2xl p-6 sm:p-8 border border-[#E5E5EA] text-[#1D1D1F] leading-[1.85] space-y-5 ${
+                      className={`bg-[#F5F5F7] rounded-2xl p-3 sm:p-5 lg:p-6 border border-[#E5E5EA] text-[#1D1D1F] leading-[1.85] space-y-5 ${
                         isNepaliSubject ? 'font-nepali font-normal nepali-reading-content' : ''
                       } ${
                         readingTextFontSize === 'lg' ? 'text-lg sm:text-[19px]' : 'text-[17px] sm:text-[18px]'
@@ -1121,7 +1121,7 @@ function ChapterNotesReaderContent() {
             {allChapterQuestions.length > 0 && (
               <section id="section-questions" className="scroll-mt-32 space-y-5">
                 {/* Section Header with Show/Hide All Answers Button */}
-                <div className="bg-white rounded-2xl p-6 sm:p-7 border border-[#E5E5EA] shadow-apple-sm space-y-5">
+                <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E5E5EA] shadow-apple-sm space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5EA] pb-4">
                     <div className="flex items-center space-x-2.5">
                       <div className="w-8 h-8 rounded-lg bg-[#F5F5F7] flex items-center justify-center text-[#1D1D1F]">
@@ -1271,7 +1271,7 @@ function ChapterNotesReaderContent() {
                     </button>
                   </div>
                 ) : (
-                  <div className="space-y-6">
+                  <div className="space-y-4">
                     {filteredQuestions.map((q, qIdx) => {
                       const hasAnswer = !!(q.finalAnswer || (q.intermediateSteps && q.intermediateSteps.length > 0));
                       const questionKind: 'vocabulary' | 'comprehension' | 'critical-thinking' | 'grammar' | 'writing' = q.sectionName?.toLowerCase().includes('vocab')
@@ -1290,8 +1290,8 @@ function ChapterNotesReaderContent() {
                           key={q.id}
                           className={
                             subject.id === 'g11-sci-math'
-                              ? 'py-6 border-b border-[#E5E5EA] space-y-4'
-                              : `lesson-question-card lesson-question-${questionKind} py-5 border-b border-[#E5E5EA] last:border-b-0 space-y-4`
+                              ? 'py-4 border-b border-[#E5E5EA] space-y-3'
+                              : `lesson-question-card lesson-question-${questionKind} py-3 sm:py-4 border-b border-[#E5E5EA] last:border-b-0 space-y-3`
                           }
                         >
                           {chemistryReferenceVariant && (
