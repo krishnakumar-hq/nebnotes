@@ -29,6 +29,35 @@ from .site_sync import WebsiteSyncClient
 from .static_publisher import build_school_mcq_record, find_static_source_module, parse_optional_positive_question_number, publish_static_mcq_batch_pr, publish_static_record_pr, validate_school_mcq_batch
 
 
+def fit_window_to_screen(window: tk.Misc, preferred_width: int, preferred_height: int, min_width: int = 760, min_height: int = 520, margin: int = 48) -> tuple[int, int]:
+    """Size and centre a Tk window so its working area fits the current display."""
+    screen_width = max(640, int(window.winfo_screenwidth()))
+    screen_height = max(480, int(window.winfo_screenheight()))
+    max_width = max(640, screen_width - margin)
+    max_height = max(480, screen_height - margin - 24)
+    width = min(max_width, max(min(min_width, max_width), int(preferred_width)))
+    height = min(max_height, max(min(min_height, max_height), int(preferred_height)))
+    x = max(0, (screen_width - width) // 2)
+    y = max(0, (screen_height - height) // 2)
+    window.geometry(f"{width}x{height}+{x}+{y}")
+    window.minsize(min(min_width, width), min(min_height, height))
+    return width, height
+
+
+def filter_school_subjects_by_grade(subjects: list[dict], grade: str, stream: str | None = None) -> list[dict]:
+    """Show all basic-level subjects in Grades 6–10; use stream filters only for 11–12."""
+    grade_value = str(grade)
+    rows = [row for row in subjects if str(row.get("grade")) == grade_value]
+    selected_stream = str(stream or "").strip().lower()
+    if grade_value in {"6", "7", "8", "9", "10"} or selected_stream in {"", "all"}:
+        filtered = rows
+    elif selected_stream == "general":
+        filtered = [row for row in rows if row.get("category") == "compulsory"]
+    else:
+        filtered = [row for row in rows if row.get("stream") == selected_stream or selected_stream in (row.get("applicableStreams") or [])]
+    return sorted(filtered, key=lambda row: (row.get("displayOrder", 999), row.get("name", "")))
+
+
 def prompt_admin_token(parent: tk.Misc, admin_client: D1AdminClient, media_client=None) -> bool:
     tok = simpledialog.askstring(
         "Connect NEB Notes Administrator",
