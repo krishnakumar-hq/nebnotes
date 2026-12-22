@@ -7,7 +7,17 @@ Website: https://nebnotes.pages.dev
 
 ## Which Studio version should you run?
 
-The current release candidate is **Python Studio 2.2.3** in PR #93. It includes the secure student MCQ workflow, whole School chapter bulk importer, separate MCQ answer-key import, chapter section navigation and reader-spacing improvements, plus safer close/save recovery and redesigned scrollable D1 editors.
+### 2.2.4 authoring changes
+
+- Main Markdown + LaTeX source is the primary authoring surface; use **Expand writing area…** for a resizable writing window. The main body, MCQ question, MCQ explanation, and both MCQ batch paste areas have vertical scrollbars.
+- The main Studio and import windows fit the current display height instead of forcing a 900-pixel-tall window. Empty media preview space is hidden until an attachment is inserted.
+- **Paste Q&A bank once…** is enabled for School lessons. From Chapter Notes it opens with Short Answer as the default, creates separate question records, and leaves the Chapter Notes body untouched. For mixed chapter sections, use **Import whole School chapter once…**; MCQs stay separate.
+- Grade 6–10 subject selection is independent of the Grade 11–12 stream selection. Grade 6 and 7 subject names were present in the catalogue already; the old filter could hide them after switching from Science/Management.
+- The MCQ manager loads the selected lesson before setting the first question number. New question numbers use the highest existing source question number plus one, including private drafts loaded for that lesson.
+- The current Grade 6–7 chapter registry is still incomplete. The UI now exposes the subject entries that exist; empty chapter lists must be populated from the correct CDC textbooks before lesson authoring can use those subjects.
+
+
+The current release candidate is **Python Studio 2.2.4**. It builds on the secure student MCQ workflow and chapter bulk importer with screen-aware windows, a larger scrollable Markdown + LaTeX writing surface, a working School Q&A bank from Chapter Notes, corrected Grade 6–10 subject filtering and more reliable next-MCQ numbering.
 
 - Use the latest `master` branch; do not use the old PR #84 feature branch.
 - **Import whole School chapter once…** accepts notes plus very-short, short, long, numerical/derivation and important Q&A sections in one paste. Notes and each question are stored separately under the same lesson in one review PR.
