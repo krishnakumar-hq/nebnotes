@@ -882,6 +882,47 @@ function ChapterNotesReaderContent() {
               )}
             </div>
 
+            {/* Immediate chapter navigation — section choices are visible before scrolling. */}
+            {(note?.lessonText || allChapterQuestions.length > 0 || chapterImportantQuestions.length > 0) && (
+              <nav
+                aria-label="Chapter learning sections"
+                className="sticky top-[6.25rem] z-20 -mx-1 flex flex-wrap items-center gap-2 rounded-2xl border border-[#E5E5EA] bg-white/95 p-2 shadow-sm backdrop-blur"
+              >
+                {note?.lessonText && (
+                  <a
+                    href="#section-lesson-text"
+                    className="shrink-0 rounded-full border border-[#E5E5EA] bg-[#F5F5F7] px-3.5 py-2 text-xs font-semibold text-[#1D1D1F] hover:bg-[#E5E5EA]"
+                  >
+                    Chapter Notes
+                  </a>
+                )}
+                {questionTypeTabs
+                  .filter((tab) => tab.value !== "all" && tab.count > 0)
+                  .map((tab) => (
+                    <a
+                      key={tab.value}
+                      href="#section-questions"
+                      onClick={() => setSelectedType(tab.value)}
+                      className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                        selectedType === tab.value
+                          ? "border-[#1D1D1F] bg-[#1D1D1F] text-white"
+                          : "border-[#E5E5EA] bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E5E5EA]"
+                      }`}
+                    >
+                      {tab.label}
+                    </a>
+                  ))}
+                {chapterImportantQuestions.length > 0 && (
+                  <a
+                    href="#section-important"
+                    className="shrink-0 rounded-full border border-[#E5E5EA] bg-[#F5F5F7] px-3.5 py-2 text-xs font-semibold text-[#1D1D1F] hover:bg-[#E5E5EA]"
+                  >
+                    Important Questions
+                  </a>
+                )}
+              </nav>
+            )}
+
             {chemistryReferenceVariant && (
               <ChemistryReferenceLessonVisual
                 variant={chemistryReferenceVariant}
