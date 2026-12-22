@@ -339,7 +339,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         self.listbox.bind("<<ListboxSelect>>", self._on_select_mcq)
 
         lbtns = ttk.Frame(left); lbtns.pack(fill="x")
-        ttk.Button(lbtns, text="Next MCQ", command=self._new_mcq).pack(side="left")
+        ttk.Button(lbtns, text="Next MCQ", command=self._next_mcq).pack(side="left")
         ttk.Button(lbtns, text="↑ Up", width=5, command=lambda: self._move_mcq(-1)).pack(side="left", padx=2)
         ttk.Button(lbtns, text="↓ Down", width=6, command=lambda: self._move_mcq(1)).pack(side="left", padx=2)
         ttk.Button(lbtns, text="Delete", command=self._delete_selected_mcq).pack(side="left", padx=2)
@@ -1011,6 +1011,32 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             self.q_text.insert("insert", token)
         except Exception as exc:
             messagebox.showerror("Could not add MCQ image", str(exc), parent=self)
+
+    def _next_mcq(self):
+        """Protect an unfinished MCQ before clearing the editor for the next item."""
+        if self._has_unsaved_mcq_edits():
+            choice = messagebox.askyesnocancel(
+                "Unsaved MCQ",
+                "The current MCQ has unsaved changes. What should happen before opening the next one?\n\n"
+                "Yes = Save as a private draft, then continue\n"
+                "No = Discard these edits and continue\n"
+                "Cancel = Stay on this MCQ",
+                parent=self,
+            )
+            if choice is None:
+                return
+            if choice:
+                try:
+                    self._save_current_private_record()
+                except Exception as exc:
+                    messagebox.showerror(
+                        "MCQ not saved",
+                        "The current question is still open. It was not cleared because the private draft could not be saved.\n\n"
+                        + str(exc),
+                        parent=self,
+                    )
+                    return
+        self._new_mcq()
 
     def _new_mcq(self):
         self.is_new_mcq = True
