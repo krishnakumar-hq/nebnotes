@@ -2378,9 +2378,12 @@ class ContentStudio(tk.Tk):
             self.mcq_bank_button.configure(
                 state="normal" if self.programme.get().startswith("School") else "disabled"
             )
+        is_school = self.programme.get().startswith("School")
         kind=CONTENT_TYPES.get(self.content_label.get(), "")
+        if hasattr(self, "chapter_package_button"):
+            self.chapter_package_button.configure(state="normal" if is_school else "disabled")
         if hasattr(self, "bulk_qa_button"):
-            self.bulk_qa_button.configure(state="normal" if kind in {"school-question", "school-numerical", "school-important"} and self.programme.get().startswith("School") else "disabled")
+            self.bulk_qa_button.configure(state="normal" if kind in {"school-question", "school-numerical", "school-important"} and is_school else "disabled")
         try:
             current_fields=self._read_fields()
         except Exception:
@@ -2425,7 +2428,7 @@ class ContentStudio(tk.Tk):
             hint="Model papers are entered in Advanced fields → sections[].questions. A separate answer/content box is not required."
         elif kind == "bachelor-resource":
             title="Course resource content"
-            hint="Choose the official semester, course and unit above. Course ID is filled from the verified TU B.Sc. CSIT registry automatically — do not type or invent an ID. Write notes or study material here; use Advanced metadata only for a special resource type or attachments."
+            hint="Choose the official semester, course and unit above. Course ID is filled from the verified TU B.Sc. CSIT registry automatically — do not type or invent an ID. Keep the complete unit notes, short/long questions, numerical workings, derivations and solutions together in this one Chapter Notes body using Markdown headings. Use the separate MCQ manager only for MCQs."
         elif kind == "notice":
             title="Notice details"
             hint="Enter the notice text in reading order. Notices are public; use Intended audience to label Everyone, Students, Teachers, Parents or School staff. Insert posters, inline images, PDFs, slide decks and videos where the caret is placed."
