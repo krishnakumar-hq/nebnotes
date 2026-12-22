@@ -137,12 +137,13 @@ Accepted starts include `Question 1:`, `Q1:`, or numbered headings such as `1. Q
 
 ### School MCQs
 
-Use **MCQ bank for this chapter…** from the lesson composer. It inherits the selected Grade, Stream, Subject, Chapter, Topic and Subtopic. You can author one MCQ or use **Import batch…** to parse a source containing many questions and inspect entries marked `needs_review`. The cloud-draft save and load actions require a private GitHub repository and are currently unavailable while this repository remains public. You can still use the separate **Create Public MCQ PR** workflow without first saving a private cloud draft.
+Use **MCQ bank for this chapter…** from the lesson composer. It inherits the selected Grade, Stream, Subject, Chapter, Topic and Subtopic. In **Import batch…**, paste all numbered questions and A–D options into the first box. Paste the separate answer-key and explanation source into the second box. Click **Parse questions + options + answer sheet**, inspect the complete queue, then click **Create one public MCQ PR**. The importer matches answer rows by the question numbers, not by list order.
 
-- **Save Cloud Draft**, **Save ALL as Cloud Drafts** and **Load private drafts** require private-repository access. They are blocked in the current public-repository configuration.
-- **Create Public MCQ PR** does not require a cloud draft; it creates a reviewable publishing PR directly.
-- **Preview as Student** and **Preview in Website Renderer** let you inspect the question without publishing it.
-- **Create Public MCQ PR** validates the Published status, exact Grade/Subject/Chapter destination, four A–D options, correct answer and explanation. It adds the question to `shared/data/publishedMcqs.json`, regenerates the server-only answer-key map, and opens a GitHub PR.
+- **Save Cloud Draft**, **Save ALL as Cloud Drafts** and **Load private drafts** require a private GitHub repository. They are blocked while this repository remains public; do not put unpublished answers or answer keys on its public draft branch.
+- **Create one public MCQ PR** publishes the complete validated import queue in one reviewable PR without using cloud drafts. It generates a unique ID for each MCQ and retains its source question number.
+- **NEEDS REVIEW** items (missing A–D option, answer key, explanation or other validation issue) block the public batch.
+- The publisher validates the exact Grade/Stream/Subject/Chapter destination, adds the questions to `shared/data/publishedMcqs.json`, regenerates the server-only answer-key map, and opens one GitHub PR. Correct answers are not sent to the student browser.
+- **Preview as Student** and **Preview in Website Renderer** let you inspect individual questions without publishing them.
 
 **Current MCQ content status:** The publishing and server-grading workflow is implemented, but `shared/data/publishedMcqs.json` is currently empty. The automated 22-item test uses synthetic questions; it does not mean the real Grade 12 Physics Chapter 25 question set has been entered.
 - Students see the question only after the content PR passes required checks, is reviewed and merged, and the production website deployment succeeds. The question/options are sent to the browser without the answer key. The server grades a verified student's submission and then returns correct/incorrect feedback and the explanation.
