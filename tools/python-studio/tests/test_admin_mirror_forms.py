@@ -29,6 +29,7 @@ except ModuleNotFoundError:
     tkinter_stub.simpledialog.askstring = lambda *args, **kwargs: None
     tkinter_stub.messagebox.askyesnocancel = lambda *args, **kwargs: False
     tkinter_stub.messagebox.askyesno = lambda *args, **kwargs: False
+    tkinter_stub.messagebox.showerror = lambda *args, **kwargs: None
     for widget_name in (
         "Frame", "Label", "Button", "Notebook", "Panedwindow", "Treeview",
         "Scrollbar", "LabelFrame", "Entry", "Combobox", "Checkbutton",
