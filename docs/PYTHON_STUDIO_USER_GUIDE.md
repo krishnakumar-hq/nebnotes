@@ -313,10 +313,11 @@ There are two ways to open the same lesson-linked manager:
 
 ### One MCQ
 
-1. Open the manager and click **New MCQ**.
+1. Open the manager. The first question number is assigned automatically.
 2. Enter the question, all four A–D options, the correct option and a clear explanation.
-3. Use **Preview as Student** and **Preview in Website Renderer**.
-4. Click **Save Private Draft** to keep it private, or **Publish this MCQ** to create one reviewable content PR.
+3. Click **Next MCQ** to start the next item. The number increments automatically. If the current item has unsaved changes, choose **Save** to keep it as a private draft, **Discard** to continue without saving it, or **Cancel** to remain on the same item.
+4. Use **Preview as Student** and **Preview in Website Renderer**.
+5. Click **Save Private Draft** to keep it private, or **Publish this MCQ** to create one reviewable content PR.
 
 ### A batch, such as 22 MCQs
 
