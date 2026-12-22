@@ -37,12 +37,12 @@ _EXP_RE = re.compile(r"^(?:Explanation|Solution|Hint|Reason)\s*[:\-]\s*(.+)$", r
 _MARKS_RE = re.compile(r"^Marks?\s*[:\-]\s*(\d+)\s*$", re.IGNORECASE)
 
 
-_ANSWER_KEY_HEADER_RE = re.compile(r"^(?:answer\\s*key|correct\\s*answers?|answer\\s*list|keys?)\\s*:?$", re.IGNORECASE)
-_EXPLANATION_HEADER_RE = re.compile(r"^(?:explanations?|solutions?|reasons?)\\s*:?$", re.IGNORECASE)
-_NUMBERED_KEY_RE = re.compile(r"^(?:Q(?:uestion)?\\s*)?(\\d+)\\s*[).:\\-]\\s*(?:Option\\s*)?[\\[(]?([A-Da-d])[\\])]?(?:\\s*)$", re.IGNORECASE)
-_LABELLED_KEY_RE = re.compile(r"^(?:Answer|Correct\\s+(?:Answer|Option)|Key)\\s*(?:for\\s*)?(?:Q(?:uestion)?\\s*)?(\\d+)\\s*[:\\-]\\s*([A-Da-d])\\s*$", re.IGNORECASE)
-_EXPLANATION_ITEM_RE = re.compile(r"^(?:Explanation|Solution|Reason)\\s*(?:for\\s*)?(?:Q(?:uestion)?\\s*)?(\\d+)\\s*[:.)\\-]\\s*(.*)$", re.IGNORECASE)
-_NUMBERED_EXPLANATION_RE = re.compile(r"^(?:Q(?:uestion)?\\s*)?(\\d+)\\s*[).:\\-]\\s*(.+)$", re.IGNORECASE)
+_ANSWER_KEY_HEADER_RE = re.compile(r"^(?:answer\s*key|correct\s*answers?|answer\s*list|keys?)\s*:?$", re.IGNORECASE)
+_EXPLANATION_HEADER_RE = re.compile(r"^(?:explanations?|solutions?|reasons?)\s*:?$", re.IGNORECASE)
+_NUMBERED_KEY_RE = re.compile(r"^(?:Q(?:uestion)?\s*)?(\d+)\s*[).:\-]\s*(?:Option\s*)?[\[(]?([A-Da-d])[\])]?(?:\s*)$", re.IGNORECASE)
+_LABELLED_KEY_RE = re.compile(r"^(?:Answer|Correct\s+(?:Answer|Option)|Key)\s*(?:for\s*)?(?:Q(?:uestion)?\s*)?(\d+)\s*[:\-]\s*([A-Da-d])\s*$", re.IGNORECASE)
+_EXPLANATION_ITEM_RE = re.compile(r"^(?:Explanation|Solution|Reason)\s*(?:for\s*)?(?:Q(?:uestion)?\s*)?(\d+)\s*[:.)\-]\s*(.*)$", re.IGNORECASE)
+_NUMBERED_EXPLANATION_RE = re.compile(r"^(?:Q(?:uestion)?\s*)?(\d+)\s*[).:\-]\s*(.+)$", re.IGNORECASE)
 
 
 def parse_mcq_text(raw_text: str) -> list[ParsedMcq]:
@@ -231,7 +231,7 @@ def apply_mcq_answer_key_text(items: list[ParsedMcq], raw_text: str) -> list[Par
             continue
 
         if mode == "key":
-            compact = re.match(r"^(?:Q(?:uestion)?\\s*)?(\\d+)\\s+([A-Da-d])$", line, re.IGNORECASE)
+            compact = re.match(r"^(?:Q(?:uestion)?\s*)?(\d+)\s+([A-Da-d])$", line, re.IGNORECASE)
             if compact:
                 number, key = int(compact.group(1)), compact.group(2).upper()
                 resolve_number(number, line_number)
@@ -247,7 +247,7 @@ def apply_mcq_answer_key_text(items: list[ParsedMcq], raw_text: str) -> list[Par
     for number, key in answer_keys.items():
         by_number[number].correct_key = key
     for number, lines in explanations.items():
-        by_number[number].explanation = "\\n".join(part for part in lines if part).strip()
+        by_number[number].explanation = "\n".join(part for part in lines if part).strip()
 
     for item in items:
         retained = [
