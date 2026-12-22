@@ -1122,13 +1122,13 @@ class DraftRecoveryAndContextTests(unittest.TestCase):
             "sourcePath": None,
         }
         fake = types.SimpleNamespace()
-        with tempfile.TemporaryDirectory() as temp, \\
-             mock.patch.object(studio, "DRAFT_ROOT", Path(temp)):
-            draft_path = Path(temp) / (data["id"] + ".json")
-            draft_path.write_text(json.dumps(data), encoding="utf-8")
-            self.assertTrue(studio.ContentStudio._snapshot_matches_local_draft(fake, data))
-            changed = {**data, "body": "Different unsaved body"}
-            self.assertFalse(studio.ContentStudio._snapshot_matches_local_draft(fake, changed))
+        with tempfile.TemporaryDirectory() as temp:
+            with mock.patch.object(studio, "DRAFT_ROOT", Path(temp)):
+                draft_path = Path(temp) / (data["id"] + ".json")
+                draft_path.write_text(json.dumps(data), encoding="utf-8")
+                self.assertTrue(studio.ContentStudio._snapshot_matches_local_draft(fake, data))
+                changed = {**data, "body": "Different unsaved body"}
+                self.assertFalse(studio.ContentStudio._snapshot_matches_local_draft(fake, changed))
 
     def test_invalid_json_text_can_be_saved_without_being_discarded(self):
         raw = '{"sections": [ { "questions": [ '
