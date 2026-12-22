@@ -334,10 +334,10 @@ Explanations:
 ```
 
 3. Click **Parse questions + options + answer sheet**. The answer key is matched by question number, not by list position. Inspect the queue; missing answers/options and mismatches remain **NEEDS REVIEW**. Do not publish them until corrected.
-4. Click **Save ALL as Cloud Drafts**. This saves each question as its own private record on the `python-studio-drafts` branch; it does not publish any question.
-5. Click **Publish all lesson MCQs**. The manager collects private MCQ drafts for the exact selected Grade, Stream, Subject and Chapter, validates them together, and creates **one** reviewable content PR for the new questions in that lesson.
+4. Click **Create one public MCQ PR**. In this public-repository setup, the importer publishes the complete validated queue directly to one reviewable PR. It does not use **Save ALL as Cloud Drafts**, because drafts in this public repository would be publicly readable.
+5. Review the PR link. Correct answers are written to the server-only answer-key map; they are not sent to the student browser. Students see the questions only after the software/content PR has passed checks, been reviewed, merged and deployed.
 
-You do not need to reopen and publish 22 questions one by one. The batch action is for one lesson; it rejects mixed destinations and review-flagged questions. Question IDs are generated automatically, and the next MCQ action chooses the next number after the highest existing question number. Already-published unchanged questions are skipped to avoid duplicate publication. In the current two-box importer, paste the question/options source first, then the separate answer/explanation source, parse, review and save/publish. If you close the importer after saving an incomplete question-only batch, a later answer-only paste will not automatically update those previously saved drafts; keep both sources in the same import session before the final save.
+You do not need to reopen and publish 22 questions one by one. The import queue validates one exact Grade, Stream, Subject and Chapter, creates a unique ID for each question, preserves the source question number, and publishes the whole batch in one PR. Items missing any A–D option, answer key or explanation remain **NEEDS REVIEW** and block the public batch. Already-published unchanged questions are skipped by the publisher. Paste the question/options source first, then the separate answer/explanation source in the second box, and keep both in the same import window until you parse and create the PR.
 
 ### What “draft only” means
 
