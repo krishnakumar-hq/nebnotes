@@ -18,9 +18,9 @@ from .qa_importer import build_school_qa_drafts, parse_qa_text, MAX_BULK_QUESTIO
 
 _SECTION_PATTERNS = (
     ("notes", re.compile(r"^(?:chapter\s+)?notes?$|^theory(?:\s+notes?)?$|^lesson\s+notes?$|^explanation(?:s)?$", re.I)),
-    ("vsa", re.compile(r"^(?:very\s+short|vsa)(?:\s+(?:answer\s+)?questions?(?:\s*(?:and|&)\s*answers?)?|\s*q\s*&\s*a)?$|^one[- ]word\s+answers?$", re.I)),
-    ("short", re.compile(r"^(?:short|sa)(?:\s+(?:answer\s+)?questions?(?:\s*(?:and|&)\s*answers?)?|\s*q\s*&\s*a)?$", re.I)),
-    ("long", re.compile(r"^(?:long|la)(?:\s+(?:answer\s+)?questions?(?:\s*(?:and|&)\s*answers?)?|\s*q\s*&\s*a)?$|^essay\s+questions?$", re.I)),
+    ("vsa", re.compile(r"^(?:very\s+short|vsa)(?:\s+(?:answer\s+)?questions?(?:\s*(?:and|&)\s*answers?)?|\s+answers?|\s*q\s*&\s*a)?$|^one[- ]word\s+answers?$", re.I)),
+    ("short", re.compile(r"^(?:short|sa)(?:\s+(?:answer\s+)?questions?(?:\s*(?:and|&)\s*answers?)?|\s+answers?|\s*q\s*&\s*a)?$", re.I)),
+    ("long", re.compile(r"^(?:long|la)(?:\s+(?:answer\s+)?questions?(?:\s*(?:and|&)\s*answers?)?|\s+answers?|\s*q\s*&\s*a)?$|^essay\s+questions?$", re.I)),
     ("mixed_numerical", re.compile(r"^numericals?\s*(?:/|and|&)\s*(?:derivations?|proofs?)$", re.I)),
     ("numerical", re.compile(r"^(?:numericals?|numerical\s+(?:problems?|questions?)(?:\s*(?:and|&)\s*answers?)?|solved\s+numericals?)$", re.I)),
     ("derivation", re.compile(r"^(?:derivations?(?:\s*(?:and|&)\s*proofs?)?|proofs?|derivation\s+questions?)$", re.I)),
@@ -42,9 +42,11 @@ def _section_heading(line: str) -> str | None:
             "chapter notes", "notes", "very short questions",
             "very short answer questions", "very short questions and answers",
             "short questions", "short questions and answers", "short questions & answers",
-            "short answer questions", "short q&a", "short q & a", "long questions", "long questions and answers",
-            "long questions & answers", "long answer questions", "long q&a", "long q & a",
-            "very short answer questions and answers", "numericals", "numerical questions",
+            "short answer questions", "short answer", "short answers", "short q&a", "short q & a",
+            "long questions", "long questions and answers", "long questions & answers",
+            "long answer questions", "long answer", "long answers", "long q&a", "long q & a",
+            "very short answer questions and answers", "very short answer", "very short answers",
+            "numericals", "numerical questions",
             "numerical questions and answers", "numerical problems", "derivation questions",
             "derivations", "derivations and proofs",
             "numericals / derivations", "numerical / derivation", "proofs",
@@ -97,8 +99,8 @@ def parse_school_chapter_package_text(raw_text: str) -> dict[str, Any]:
         raw = raw_line.strip()
         heading = re.sub(r"^\s{0,3}#{1,6}\s*", "", raw).strip()
         heading = re.sub(r"^\*\*(.*?)\*\*$", r"\1", heading).strip()
-        question_heading_pattern = r"\b(?:questions?|q\s*&\s*a|q&a|mcqs?|multiple\s+choice|numericals?|derivations?|proofs?)\b"
-        is_question_record = bool(re.match(r"^(?:Question|Q)\s*\d+\s*[:.)\-]\s*", raw, re.I))
+        question_heading_pattern = r"\b(?:questions?|q\s*&\s*a|q&a|mcqs?|multiple\s+choice|numericals?|derivations?|proofs?|(?:very\s+)?short\s+answers?|long\s+answers?)\b"
+        is_question_record = bool(re.match(r"^(?:Question|Q\.?|प्रश्न)\s*(?:No\.?|#)?\s*\d+\s*[:.)\-–]\s*", raw, re.I))
         heading_candidate = bool(
             not is_question_record
             and heading
@@ -129,8 +131,10 @@ def parse_school_chapter_package_text(raw_text: str) -> dict[str, Any]:
     # Even after an explicit Chapter Notes heading, labelled question records
     # inside the notes section are unsafe: they may be a misspelled or
     # unsupported question heading and must never be published as notes.
-    question_starts = re.findall(r"(?im)^\s*(?:Question|Q)\s*\d+\s*[:.)\-]", notes)
-    if question_starts:
+    question_starts = re.findall(r"(?im)^\s*(?:Question|Q\.?|प्रश्न)\s*(?:No\.?|#)?\s*\d+\s*[:.)\-–]", notes)
+    numbered_questions = re.findall(r"(?im)^\s*\d{1,3}(?:\([A-Za-z]\))?[.)]\s+\S", notes)
+    answer_markers = re.findall(r"(?im)^\s*(?:Answer|Ans|Solution|Soln|उत्तर)\s*[:.)\-–]", notes)
+    if question_starts or (numbered_questions and answer_markers):
         raise ValueError(
             "Question records were found inside the Chapter Notes section. "
             "Move that batch below a supported question heading such as '# Short Answer Questions', "
