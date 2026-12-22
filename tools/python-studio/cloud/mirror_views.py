@@ -332,14 +332,14 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         self.sub_cb.pack(fill="x", pady=2); self.sub_cb.bind("<<ComboboxSelected>>", lambda _e: self._on_subject())
         self.ch_cb = ttk.Combobox(left, textvariable=self.chapter_var, state="readonly")
         self.ch_cb.pack(fill="x", pady=2); self.ch_cb.bind("<<ComboboxSelected>>", lambda _e: self._on_chapter())
-        ttk.Label(left, text="Every MCQ inherits the selected Grade / Stream / Subject / Chapter and optional Topic / Subtopic. Importing a batch creates one private draft per question; drafts are not visible to students.", foreground="#475569", wraplength=280, justify="left").pack(anchor="w", pady=(2,5))
+        ttk.Label(left, text="Every MCQ inherits the selected Grade / Stream / Subject / Chapter and optional Topic / Subtopic. Import batch accepts all questions/options first, then a separate answer-key and explanation sheet matched by question number. A complete batch creates one reviewable PR; individual edits can still be saved as private drafts.", foreground="#475569", wraplength=280, justify="left").pack(anchor="w", pady=(2,5))
 
         self.listbox = tk.Listbox(left, font=("Segoe UI", 9))
         self.listbox.pack(fill="both", expand=True, pady=6)
         self.listbox.bind("<<ListboxSelect>>", self._on_select_mcq)
 
         lbtns = ttk.Frame(left); lbtns.pack(fill="x")
-        ttk.Button(lbtns, text="New MCQ", command=self._new_mcq).pack(side="left")
+        ttk.Button(lbtns, text="Next MCQ", command=self._new_mcq).pack(side="left")
         ttk.Button(lbtns, text="↑ Up", width=5, command=lambda: self._move_mcq(-1)).pack(side="left", padx=2)
         ttk.Button(lbtns, text="↓ Down", width=6, command=lambda: self._move_mcq(1)).pack(side="left", padx=2)
         ttk.Button(lbtns, text="Delete", command=self._delete_selected_mcq).pack(side="left", padx=2)
