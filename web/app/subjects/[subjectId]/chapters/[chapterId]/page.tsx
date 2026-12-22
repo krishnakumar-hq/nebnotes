@@ -884,8 +884,7 @@ function ChapterNotesReaderContent() {
             </div>
 
             {/* Immediate chapter navigation — section choices are visible before scrolling. */}
-            {(note?.lessonText || allChapterQuestions.length > 0 || chapterImportantQuestions.length > 0) && (
-              <nav
+            <nav
                 aria-label="Chapter learning sections"
                 className="sticky top-[6.25rem] z-20 -mx-1 flex flex-wrap items-center gap-2 rounded-2xl border border-[#E5E5EA] bg-white/95 p-2 shadow-sm backdrop-blur"
               >
@@ -927,8 +926,7 @@ function ChapterNotesReaderContent() {
                 >
                   MCQ Practice
                 </a>
-              </nav>
-            )}
+            </nav>
 
             {chemistryReferenceVariant && (
               <ChemistryReferenceLessonVisual
