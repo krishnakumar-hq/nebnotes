@@ -22,7 +22,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from typing import Callable
 
 from .d1_admin_client import D1AdminClient
-from .mcq_importer import parse_mcq_text
+from .mcq_importer import apply_mcq_answer_key_text, parse_mcq_text
 from .mcq_drafts import build_private_mcq_draft
 from .record_adapters import SourceRecordAdapter
 from .site_sync import WebsiteSyncClient
@@ -497,19 +497,32 @@ class SchoolMcqManagerWindow(tk.Toplevel):
 
     def _import_mcq_text(self):
         win = tk.Toplevel(self)
-        win.title("Import MCQs from Structured Text")
-        win.geometry("760x700")
+        win.title("Import MCQs — questions first, answer key second")
+        win.geometry("820x780")
         win.transient(self)
         frm = ttk.Frame(win, padding=12)
         frm.pack(fill="both", expand=True)
         ttk.Label(
             frm,
-            text="Paste numbered questions with A–D options, an Answer/Key line, and optional Explanation/Marks.",
+            text="First paste all numbered questions and their A–D options. Correct answers and explanations can be pasted separately in the second box below.",
             font=("Segoe UI", 9, "bold"),
             wraplength=710,
         ).pack(anchor="w")
-        txt = tk.Text(frm, height=10, wrap="word", font=("Segoe UI", 9))
-        txt.pack(fill="x", pady=8)
+        txt = tk.Text(frm, height=8, wrap="word", font=("Segoe UI", 9))
+        txt.pack(fill="x", pady=(8, 4))
+
+        ttk.Label(
+            frm,
+            text="Second paste — answer key and explanations (optional until you have them):",
+            font=("Segoe UI", 9, "bold"),
+        ).pack(anchor="w", pady=(4, 0))
+        answer_txt = tk.Text(frm, height=7, wrap="word", font=("Segoe UI", 9))
+        answer_txt.pack(fill="x", pady=(4, 8))
+        ttk.Label(
+            frm,
+            text="Example: Answer Key / 1. B / 2. D, then Explanations / 1. Explanation for Q1 / 2. Explanation for Q2. Matching uses question numbers, not paste order.",
+            foreground="#475569", wraplength=760,
+        ).pack(anchor="w", pady=(0, 6))
 
         result_frame = ttk.LabelFrame(frm, text="Imported question queue — all parsed questions are retained")
         result_frame.pack(fill="both", expand=True, pady=(2, 8))
@@ -538,6 +551,9 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         def parse_batch():
             parsed_items.clear()
             parsed_items.extend(parse_mcq_text(txt.get("1.0", "end-1c")))
+            answer_source = answer_txt.get("1.0", "end-1c")
+            if answer_source.strip():
+                apply_mcq_answer_key_text(parsed_items, answer_source)
             result_list.delete(0, "end")
             if not parsed_items:
                 details_var.set("No questions were recognized. Check numbering and A–D option labels.")
@@ -552,7 +568,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             review_count = sum(1 for item in parsed_items if item.needs_review)
             details_var.set(
                 f"Parsed {len(parsed_items)} MCQ(s); {review_count} need manual review. "
-                "Select any question and load it into the editor. The queue remains open."
+                "Select any question and load it into the editor. Questions without a matching key remain needs_review and cannot be published yet."
             )
 
         def load_selected():
@@ -644,7 +660,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
 
         controls = ttk.Frame(frm)
         controls.pack(fill="x")
-        ttk.Button(controls, text="Parse MCQs", style="Publish.TButton", command=parse_batch).pack(side="left")
+        ttk.Button(controls, text="Parse questions + options + answer sheet", style="Publish.TButton", command=parse_batch).pack(side="left")
         ttk.Button(controls, text="Load Selected into Editor", command=load_selected).pack(side="left", padx=8)
         ttk.Button(controls, text="Save ALL as Cloud Drafts", command=save_all_to_cloud_drafts).pack(side="left", padx=4)
         ttk.Button(controls, text="Close Queue", command=win.destroy).pack(side="right")
