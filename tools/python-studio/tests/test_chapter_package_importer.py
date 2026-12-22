@@ -104,7 +104,7 @@ Solution: $x=2$.
     def test_rejects_question_answer_pairs_without_a_section_heading(self):
         with self.assertRaisesRegex(ValueError, "not placed in Chapter Notes"):
             parse_school_chapter_package_text(
-                "Question 1: Define a term.\\nAnswer: The definition."
+                "Question 1: Define a term.\nAnswer: The definition."
             )
 
     def test_mixed_numerical_and_derivation_heading_routes_by_question_wording(self):
