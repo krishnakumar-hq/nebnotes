@@ -120,7 +120,8 @@ function ChapterNotesReaderContent() {
   const allChapterQuestions = useMemo(
     () => {
       if (isGrade11MathChapter1) return [];
-      const questions = dataStore.getQuestions({ chapterId, subjectId });
+      const questions = dataStore.getQuestions({ chapterId, subjectId })
+        .filter((question) => question.type !== 'mcq');
       if (isGrade11MathFunctions) return questions.filter((question) => question.status === 'verified');
       if (subjectId === 'g11-sci-math' && chapter?.number === 2) {
         return questions.sort((left, right) => (
@@ -148,23 +149,6 @@ function ChapterNotesReaderContent() {
       router.replace(`/subjects/${subjectId}/chapters/${getGrade11MathTextbookChapterId(legacyMathChapter.canonicalChapterNumbers[0])}`);
       return;
     }
-    const coreQuestionTypeTabs = [
-    { value: 'group:vsa', label: isNepaliSubject ? 'अति छोटो' : 'Very Short', types: ['vsa'] },
-    { value: 'group:short', label: isNepaliSubject ? 'छोटो उत्तर' : 'Short Answers', types: ['sa'] },
-    { value: 'group:long', label: isNepaliSubject ? 'लामो उत्तर' : 'Long Answers', types: ['la'] },
-    { value: 'group:numerical', label: isNepaliSubject ? 'गणितीय / व्युत्पत्ति' : 'Numericals & Derivations', types: ['numerical', 'derivation'] },
-  ];
-  const questionTypeTabs = [
-    { value: 'all', label: isNepaliSubject ? 'सबै प्रश्न' : 'All Questions', types: availableTypes },
-    ...coreQuestionTypeTabs.filter((tab) => tab.types.some((type) => availableTypes.includes(type))),
-    ...availableTypes
-      .filter((type) => !['vsa', 'sa', 'la', 'numerical', 'derivation'].includes(type))
-      .map((type) => ({ value: `type:${type}`, label: getQuestionTypeLabel(type), types: [type] })),
-  ].map((tab) => ({
-    ...tab,
-    count: allChapterQuestions.filter((question) => tab.types.includes(question.type)).length,
-  }));
-
   if (crossSubjectChapter && crossSubjectChapter.subjectId !== subjectId) {
       router.replace(`/subjects/${crossSubjectChapter.subjectId}/chapters/${crossSubjectChapter.id}`);
     }
@@ -314,6 +298,23 @@ function ChapterNotesReaderContent() {
         return type.toUpperCase();
     }
   };
+
+  const coreQuestionTypeTabs = [
+    { value: 'group:vsa', label: isNepaliSubject ? 'अति छोटो' : 'Very Short', types: ['vsa'] },
+    { value: 'group:short', label: isNepaliSubject ? 'छोटो उत्तर' : 'Short Answers', types: ['sa'] },
+    { value: 'group:long', label: isNepaliSubject ? 'लामो उत्तर' : 'Long Answers', types: ['la'] },
+    { value: 'group:numerical', label: isNepaliSubject ? 'गणितीय / व्युत्पत्ति' : 'Numericals & Derivations', types: ['numerical', 'derivation'] },
+  ];
+  const questionTypeTabs = [
+    { value: 'all', label: isNepaliSubject ? 'सबै प्रश्न' : 'All Questions', types: availableTypes },
+    ...coreQuestionTypeTabs.filter((tab) => tab.types.some((type) => availableTypes.includes(type))),
+    ...availableTypes
+      .filter((type) => !['vsa', 'sa', 'la', 'numerical', 'derivation'].includes(type))
+      .map((type) => ({ value: `type:${type}`, label: getQuestionTypeLabel(type), types: [type] })),
+  ].map((tab) => ({
+    ...tab,
+    count: allChapterQuestions.filter((question) => tab.types.includes(question.type)).length,
+  }));
 
   if (crossSubjectChapter && crossSubjectChapter.subjectId !== subjectId) {
     return (
