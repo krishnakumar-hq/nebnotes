@@ -107,6 +107,38 @@ Solution: $x=2$.
                 "Question 1: Define a term.\\nAnswer: The definition."
             )
 
+    def test_mixed_numerical_and_derivation_heading_routes_by_question_wording(self):
+        package = parse_school_chapter_package_text(
+            """# Numericals / Derivations
+Question 1: Calculate speed when distance is 20 m and time is 4 s.
+Solution: $v=20/4=5$ m/s.
+
+Question 2: Derive the expression for final velocity.
+Solution: Starting from acceleration, derive the required formula.
+"""
+        )
+        self.assertEqual(len(package["question_groups"]["numerical"]), 1)
+        self.assertEqual(len(package["question_groups"]["derivation"]), 1)
+        drafts = build_school_chapter_package_drafts(package, CONTEXT)
+        types = [item["fields"]["type"] for item in drafts]
+        self.assertCountEqual(types, ["numerical", "derivation"])
+
+    def test_identical_question_text_in_different_sections_gets_distinct_ids(self):
+        package = parse_school_chapter_package_text(
+            """# Short Answer Questions
+Question 1: Explain one concept.
+Answer: The same model answer.
+
+# Long Answer Questions
+Question 1: Explain one concept.
+Answer: The same model answer.
+"""
+        )
+        drafts = build_school_chapter_package_drafts(package, CONTEXT)
+        self.assertEqual(len(drafts), 2)
+        self.assertEqual(len({item["id"] for item in drafts}), 2)
+        self.assertCountEqual([item["fields"]["type"] for item in drafts], ["sa", "la"])
+
     def test_rejects_question_section_without_a_complete_answer(self):
         with self.assertRaisesRegex(ValueError, "Answer"):
             parse_school_chapter_package_text(
