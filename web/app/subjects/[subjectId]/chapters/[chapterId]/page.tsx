@@ -148,7 +148,24 @@ function ChapterNotesReaderContent() {
       router.replace(`/subjects/${subjectId}/chapters/${getGrade11MathTextbookChapterId(legacyMathChapter.canonicalChapterNumbers[0])}`);
       return;
     }
-    if (crossSubjectChapter && crossSubjectChapter.subjectId !== subjectId) {
+    const coreQuestionTypeTabs = [
+    { value: 'group:vsa', label: isNepaliSubject ? 'अति छोटो' : 'Very Short', types: ['vsa'] },
+    { value: 'group:short', label: isNepaliSubject ? 'छोटो उत्तर' : 'Short Answers', types: ['sa'] },
+    { value: 'group:long', label: isNepaliSubject ? 'लामो उत्तर' : 'Long Answers', types: ['la'] },
+    { value: 'group:numerical', label: isNepaliSubject ? 'गणितीय / व्युत्पत्ति' : 'Numericals & Derivations', types: ['numerical', 'derivation'] },
+  ];
+  const questionTypeTabs = [
+    { value: 'all', label: isNepaliSubject ? 'सबै प्रश्न' : 'All Questions', types: availableTypes },
+    ...coreQuestionTypeTabs.filter((tab) => tab.types.some((type) => availableTypes.includes(type))),
+    ...availableTypes
+      .filter((type) => !['vsa', 'sa', 'la', 'numerical', 'derivation'].includes(type))
+      .map((type) => ({ value: `type:${type}`, label: getQuestionTypeLabel(type), types: [type] })),
+  ].map((tab) => ({
+    ...tab,
+    count: allChapterQuestions.filter((question) => tab.types.includes(question.type)).length,
+  }));
+
+  if (crossSubjectChapter && crossSubjectChapter.subjectId !== subjectId) {
       router.replace(`/subjects/${crossSubjectChapter.subjectId}/chapters/${crossSubjectChapter.id}`);
     }
   }, [crossSubjectChapter, defaultMathExerciseHref, isChapterOverview, isGrade11MathChapter1, legacyMathChapter, subjectId, router]);
@@ -190,12 +207,25 @@ function ChapterNotesReaderContent() {
     ? subjectChapters[currentChapterIndex + 1]
     : null;
 
-  // Filtered textbook questions
+  // Filtered textbook questions. Category tabs keep school question banks
+  // together by type while preserving exact legacy ?type= deep links.
   const filteredQuestions = useMemo(() => {
+    const groupedTypes: Record<string, string[]> = {
+      'group:vsa': ['vsa'],
+      'group:short': ['sa'],
+      'group:long': ['la'],
+      'group:numerical': ['numerical', 'derivation'],
+    };
+    const selectedTypes = selectedType === 'all'
+      ? []
+      : groupedTypes[selectedType] || [
+          selectedType.startsWith('type:') ? selectedType.slice(5) : selectedType,
+        ];
+
     return allChapterQuestions.filter((q) => {
       if (selectedSection !== 'all' && q.sectionName !== selectedSection) return false;
       if (selectedExercise !== 'all' && q.exerciseNumber !== selectedExercise) return false;
-      if (selectedType !== 'all' && q.type !== selectedType) return false;
+      if (selectedType !== 'all' && !selectedTypes.includes(q.type)) return false;
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase();
         const inQ = q.questionText.toLowerCase().includes(query);
@@ -1178,26 +1208,33 @@ function ChapterNotesReaderContent() {
                     </div>
                   )}
 
-                  {/* Secondary Filters: Question Types & In-Lesson Search */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                    {availableTypes.length > 1 && (
-                      <div>
-                        <label className="text-[11px] font-semibold uppercase text-[#86868B] block mb-1">
-                          Section / Activity Type
-                        </label>
-                        <select
-                          value={selectedType}
-                          onChange={(e) => setSelectedType(e.target.value)}
-                          className="w-full bg-[#F5F5F7] border border-[#E5E5EA] rounded-xl px-3 py-2 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
-                        >
-                          <option value="all">All Question Types ({allChapterQuestions.length})</option>
-                          {availableTypes.map((t) => (
-                            <option key={t} value={t}>
-                              {getQuestionTypeLabel(t)} ({allChapterQuestions.filter((q) => q.type === t).length})
-                            </option>
-                          ))}
-                        </select>
-                      </div>
+                  {/* Student-facing answer sections — all records remain attached to this chapter. */}
+                  <div className="space-y-3 pt-1">
+                    {availableTypes.length > 0 && (
+                      <nav aria-label="Question and answer sections" className="flex items-center gap-2 overflow-x-auto pb-1">
+                        {questionTypeTabs.map((tab) => {
+                          const active = selectedType === tab.value || (
+                            tab.value.startsWith('group:') && tab.types.includes(selectedType)
+                          ) || (
+                            tab.value.startsWith('type:') && selectedType === tab.value.slice(5)
+                          );
+                          return (
+                            <button
+                              key={tab.value}
+                              type="button"
+                              onClick={() => setSelectedType(tab.value)}
+                              aria-pressed={active}
+                              className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                                active
+                                  ? 'bg-[#1D1D1F] text-white border-[#1D1D1F]'
+                                  : 'bg-[#F5F5F7] text-[#1D1D1F] border-[#E5E5EA] hover:bg-[#E5E5EA]'
+                              }`}
+                            >
+                              {tab.label} ({tab.count})
+                            </button>
+                          );
+                        })}
+                      </nav>
                     )}
 
                     <div>
@@ -1210,10 +1247,9 @@ function ChapterNotesReaderContent() {
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
                           placeholder="Search questions or answers..."
-                          className="w-full bg-[#F5F5F7] border border-[#E5E5EA] rounded-xl pl-8 pr-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
-                        >
-                        </input>
-                        <Search className="w-3.5 h-3.5 text-[#86868B] absolute left-2.5 top-2.5" />
+                          className="w-full bg-[#F5F5F7] border border-[#E5E5EA] rounded-xl pl-8 pr-3 py-2.5 text-sm text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+                        />
+                        <Search className="w-3.5 h-3.5 text-[#86868B] absolute left-2.5 top-3" />
                       </div>
                     </div>
                   </div>
