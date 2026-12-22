@@ -216,6 +216,22 @@ Answer: Detailed answer
         )
         self.assertEqual(package["counts"], {"short": 1, "long": 1})
 
+    def test_recognises_unmarked_full_answer_bank_heading_variants(self):
+        package = parse_school_chapter_package_text(
+            """Chapter Notes
+Theory.
+
+Short Answer Questions and Answers
+Question 1: Explain the concept.
+Answer: The complete model answer.
+
+Long Answer Questions and Answers
+Question 1: Describe the process.
+Answer: The full detailed answer.
+"""
+        )
+        self.assertEqual(package["counts"], {"short": 1, "long": 1})
+
     def test_rejects_q_dot_number_and_numbered_qa_inside_notes(self):
         for question_text in (
             "Q.1 Define a term.\nAnswer: A definition.",
