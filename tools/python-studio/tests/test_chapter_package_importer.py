@@ -1,0 +1,117 @@
+from __future__ import annotations
+
+import unittest
+
+from cloud.chapter_package_importer import (
+    build_school_chapter_package_drafts,
+    parse_school_chapter_package_text,
+)
+
+
+CONTEXT = {
+    "programme": "school",
+    "grade": "10",
+    "stream": "science",
+    "subjectId": "g10-sci-ict",
+    "subjectName": "ICT",
+    "chapterId": "g10-ict-c01",
+    "chapterTitle": "Scientific Study",
+    "label": "Grade 10 · Science · ICT · Scientific Study",
+}
+
+
+class SchoolChapterPackageImporterTests(unittest.TestCase):
+    def test_splits_notes_short_long_numericals_and_important_questions(self):
+        raw = r"""# Chapter Notes
+## Introduction
+Scientific study uses observation and evidence.
+
+# Very Short Answer Questions
+Question 1: Define observation.
+Answer: A systematic way of noticing facts.
+
+# Short Questions and Answers
+Question 1: Explain a scientific method.
+Answer:
+A method based on evidence.
+
+# Long Questions and Answers
+Question 1: Describe the steps of scientific study.
+Solution:
+1. Identify a problem.
+2. Collect evidence.
+
+# Numericals / Derivations
+Question 1: Calculate the value using the given formula.
+Solution:
+Given $v=10$ and $t=2$.
+$$d=vt=20$$
+
+# Important Questions
+Question 1: Why is evidence important?
+Answer: Evidence supports conclusions.
+"""
+        package = parse_school_chapter_package_text(raw)
+        self.assertIn("Scientific study uses observation", package["notes"])
+        self.assertNotIn("Define observation", package["notes"])
+        self.assertEqual(package["counts"], {
+            "vsa": 1, "short": 1, "long": 1, "numerical": 1, "important": 1
+        })
+        self.assertEqual(package["total_questions"], 5)
+        self.assertIn(r"$$d=vt=20$$", package["question_groups"]["numerical"][0]["answer"])
+
+    def test_builds_one_notes_record_and_individual_typed_question_records(self):
+        package = parse_school_chapter_package_text(
+            """# Chapter Notes
+Chapter theory.
+
+# Short Answer Questions
+Question 1: Explain one point.
+Answer: Complete answer.
+
+# Numericals
+Question 1: Find the value.
+Solution: $x=2$.
+"""
+        )
+        drafts = build_school_chapter_package_drafts(package, CONTEXT, summary="Chapter summary")
+        notes = [item for item in drafts if item["contentType"] == "school-notes"]
+        questions = [item for item in drafts if item["contentType"] in {"school-question", "school-numerical"}]
+        self.assertEqual(len(notes), 1)
+        self.assertEqual(notes[0]["body"], "Chapter theory.")
+        self.assertEqual(len(questions), 2)
+        self.assertEqual(
+            {item["fields"]["type"] for item in questions},
+            {"sa", "numerical"},
+        )
+        self.assertEqual({item["context"]["chapterId"] for item in drafts}, {CONTEXT["chapterId"]})
+        self.assertTrue(all(item.get("chapterPackage") for item in drafts))
+
+    def test_supports_notes_only_and_question_only_packages(self):
+        notes_only = parse_school_chapter_package_text("# Chapter Notes\nOnly theory.")
+        self.assertEqual(notes_only["total_questions"], 0)
+        self.assertEqual(len(build_school_chapter_package_drafts(notes_only, CONTEXT)), 1)
+
+        questions_only = parse_school_chapter_package_text(
+            "# Long Answer Questions\nQuestion 1: Explain.\nAnswer: Full answer."
+        )
+        self.assertEqual(questions_only["total_questions"], 1)
+        self.assertEqual(
+            build_school_chapter_package_drafts(questions_only, CONTEXT)[0]["fields"]["type"],
+            "la",
+        )
+
+    def test_rejects_question_section_without_a_complete_answer(self):
+        with self.assertRaisesRegex(ValueError, "Answer"):
+            parse_school_chapter_package_text(
+                "# Short Questions\nQuestion 1: Explain this."
+            )
+
+    def test_rejects_non_school_context(self):
+        package = parse_school_chapter_package_text("# Chapter Notes\nTheory.")
+        with self.assertRaisesRegex(ValueError, "valid School Grade"):
+            build_school_chapter_package_drafts(package, {"programme": "csit"})
+
+
+if __name__ == "__main__":
+    unittest.main()
