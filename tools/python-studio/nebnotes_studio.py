@@ -3739,15 +3739,21 @@ class ContentStudio(tk.Tk):
             self.media_preview_photo = photo
             self.media_preview_image.configure(image=photo, text="", width=0)
             self.media_preview_text.configure(text=f"{message}\n{path.name} · {dimensions[0]} × {dimensions[1]} px\nThe original file is preserved; the website uses a content-hash filename.")
+            if not self.media_preview_frame.winfo_manager():
+                self.media_preview_frame.pack(fill="x",pady=(0,5),before=self.body_editor_frame)
         except Exception as exc:
             self.media_preview_photo = None
             self.media_preview_image.configure(image="", text="Preview unavailable", width=22)
             self.media_preview_text.configure(text=f"Image was copied, but the desktop thumbnail could not be rendered: {exc}. Use ‘Preview in website renderer’ to inspect the actual page rendering.")
+            if not self.media_preview_frame.winfo_manager():
+                self.media_preview_frame.pack(fill="x",pady=(0,5),before=self.body_editor_frame)
 
     def _show_document_preview(self, path: Path, url: str, media_label: str) -> None:
         self.media_preview_photo = None
         self.media_preview_image.configure(image="", text=media_label, width=22)
         self.media_preview_text.configure(text=f"{path.name} · {path.stat().st_size:,} bytes\nInserted as {url} at the current text cursor. Use ‘Preview in website renderer’ to inspect its published position.")
+        if not self.media_preview_frame.winfo_manager():
+            self.media_preview_frame.pack(fill="x",pady=(0,5),before=self.body_editor_frame)
 
     def _show_pdf_preview(self, path: Path, url: str) -> None:
         self._show_document_preview(path, url, "PDF attached")
