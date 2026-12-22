@@ -68,3 +68,53 @@ test('published chapter MCQs render in Study Tools without exposing or enabling 
   await expect(page.getByRole('link', { name: 'Sign in / verify email' })).toHaveAttribute('href', '/auth/login');
   expect(postAttempts).toBe(0);
 });
+
+test('School chapter reader exposes a separate MCQ Practice area for the selected chapter', async ({ page }) => {
+  const item = {
+    id: 'browser-mock-g12-physics-001',
+    programme: 'school',
+    grade: '12',
+    stream: 'science',
+    subjectId: 'g12-sci-physics',
+    chapterId: 'g12-phy-c01',
+    topicTitle: 'Measurement',
+    subtopicTitle: 'SI units',
+    questionText: 'What is the SI unit of force?',
+    options: [
+      { key: 'A', text: 'Joule' },
+      { key: 'B', text: 'Newton' },
+      { key: 'C', text: 'Watt' },
+      { key: 'D', text: 'Pascal' },
+    ],
+    marks: 1,
+    difficulty: 'easy',
+  };
+  let requestedUrl = '';
+  await page.route(/\/api\/published-mcqs(?:\?.*)?$/, async (route) => {
+    requestedUrl = route.request().url();
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'Cache-Control': 'no-store' },
+      body: JSON.stringify({ ok: true, count: 1, items: [item] }),
+    });
+  });
+
+  const response = await page.goto('/subjects/g12-sci-physics/chapters/g12-phy-c01', {
+    waitUntil: 'domcontentloaded',
+  });
+  expect(response?.status()).toBe(200);
+  const rejectOptional = page.getByRole('button', { name: 'Reject Optional Cookies' });
+  if (await rejectOptional.isVisible().catch(() => false)) await rejectOptional.click();
+
+  await page.getByRole('link', { name: 'MCQ Practice' }).click();
+  await expect(page.getByRole('heading', { name: 'MCQ Practice' })).toBeVisible();
+  await expect(page.getByText('What is the SI unit of force?')).toBeVisible();
+  await expect(page.getByText('Newton')).toBeVisible();
+
+  const requested = new URL(requestedUrl);
+  expect(requested.searchParams.get('programme')).toBe('school');
+  expect(requested.searchParams.get('grade')).toBe('12');
+  expect(requested.searchParams.get('subjectId')).toBe('g12-sci-physics');
+  expect(requested.searchParams.get('chapterId')).toBe('g12-phy-c01');
+});
