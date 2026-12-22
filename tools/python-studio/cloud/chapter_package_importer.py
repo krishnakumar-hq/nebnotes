@@ -75,14 +75,29 @@ def parse_school_chapter_package_text(raw_text: str) -> dict[str, Any]:
         "numerical": [], "important": [],
     }
     current = "notes"
+    explicit_notes_heading = False
     for raw_line in raw_text.splitlines():
         detected = _section_heading(raw_line)
         if detected:
             current = detected
+            if detected == "notes":
+                explicit_notes_heading = True
             continue
         sections[current].append(raw_line.rstrip())
 
     notes = "\n".join(sections["notes"]).strip()
+    # Never quietly place a pasted Q&A bank into Chapter Notes just because
+    # the author forgot to add the destination heading.
+    if not explicit_notes_heading:
+        question_starts = re.findall(r"(?im)^\s*(?:Question|Q)\s*\d+\s*[:.)\-]", notes)
+        answer_starts = re.findall(r"(?im)^\s*(?:Answer|Ans(?:wer)?|Solution)\s*:", notes)
+        if question_starts and answer_starts:
+            raise ValueError(
+                "Question-and-answer pairs were found before a recognised section heading. "
+                "Start that section with '# Short Answer Questions', '# Long Answer Questions', "
+                "'# Numericals / Derivations' or another supported heading so questions are not placed in Chapter Notes."
+            )
+
     question_groups: dict[str, list[dict[str, str]]] = {}
     total_questions = 0
     for key in ("vsa", "short", "long", "numerical", "important"):
