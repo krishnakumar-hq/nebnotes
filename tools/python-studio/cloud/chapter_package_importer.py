@@ -40,10 +40,13 @@ def _section_heading(line: str) -> str | None:
     if not is_marked and not (plain_label and (
         heading.isupper() or heading.lower() in {
             "chapter notes", "notes", "very short questions",
-            "very short answer questions", "short questions",
-            "short answer questions", "long questions",
-            "long answer questions", "numericals", "numerical problems",
-            "derivations", "derivations and proofs", "numericals / derivations", "numerical / derivation", "proofs", "important questions",
+            "very short answer questions", "very short questions and answers",
+            "short questions", "short questions and answers", "short questions & answers",
+            "short answer questions", "long questions", "long questions and answers",
+            "long questions & answers", "long answer questions", "numericals",
+            "numerical problems", "derivations", "derivations and proofs",
+            "numericals / derivations", "numerical / derivation", "proofs",
+            "important questions", "important questions and answers",
         }
     )):
         return None
@@ -62,7 +65,9 @@ def parse_school_chapter_package_text(raw_text: str) -> dict[str, Any]:
       # Very Short Answer Questions
       # Short Answer Questions
       # Long Answer Questions
-      # Numericals / Derivations
+      # Numericals
+      # Derivations / Proofs
+      # or use # Numericals / Derivations for mixed source headings
       # Important Questions
 
     Each Q&A item uses Question 1: ... followed by Answer:, Ans: or Solution:.
