@@ -158,6 +158,15 @@ CONTENT_TYPES = {
     "MCQ — draft only (answer-key security gate)": "school-mcq-draft",
 }
 
+def resolve_school_bulk_qa_target(content_label: str) -> tuple[str, str]:
+    """Resolve a bulk Q&A paste target, defaulting Chapter Notes to Short Answer."""
+    kind = CONTENT_TYPES.get(content_label, "")
+    if kind == "school-mcq-draft":
+        raise ValueError("MCQs must be imported from the separate MCQ bank.")
+    if kind in {"school-question", "school-numerical", "school-important"}:
+        return content_label, kind
+    return "Short answer question", "school-question"
+
 SUPPORTED = {
     "school-notes", "school-question", "school-numerical", "school-important",
     "school-assignment", "school-model-paper", "bachelor-resource", "notice",
@@ -4524,16 +4533,11 @@ class ContentStudio(tk.Tk):
         if not self.programme.get().startswith("School"):
             messagebox.showinfo("School lesson required", "Bulk Q&A import is for School Grades 6–12. CSIT resources use their dedicated tools.", parent=self)
             return
-        label = self.content_label.get()
-        kind = CONTENT_TYPES.get(label, "")
-        if kind == "school-mcq-draft":
-            messagebox.showinfo("Use the MCQ bank", "MCQs have a separate importer so questions, options and answer keys stay in the protected MCQ workflow.", parent=self)
+        try:
+            label, kind = resolve_school_bulk_qa_target(self.content_label.get())
+        except ValueError as exc:
+            messagebox.showinfo("Use the MCQ bank", str(exc), parent=self)
             return
-        if kind not in {"school-question", "school-numerical", "school-important"}:
-            # When opened from Chapter Notes, use Short Answer as a safe destination.
-            # The existing Notes draft is saved separately and never receives these Q&As.
-            label = "Short answer question"
-            kind = "school-question"
         try:
             context = dict(self.active_context or self._context())
             if not self._persist_before_selection_change(
