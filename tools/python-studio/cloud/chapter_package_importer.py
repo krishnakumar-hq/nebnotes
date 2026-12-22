@@ -119,7 +119,7 @@ def parse_school_chapter_package_text(raw_text: str) -> dict[str, Any]:
             for item in items:
                 destination = (
                     "derivation"
-                    if re.search(r"\\b(?:derive|derivation|prove|proof|show that|establish)\\b", item["question"], re.I)
+                    if re.search(r"\b(?:derive|derivation|prove|proof|show that|establish)\b", item["question"], re.I)
                     else "numerical"
                 )
                 question_groups.setdefault(destination, []).append(item)
