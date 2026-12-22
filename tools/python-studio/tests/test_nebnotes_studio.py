@@ -509,6 +509,19 @@ class MediaAndDraftTests(unittest.TestCase):
 
         self.assertEqual(fake.body.value, "Paragraph A.\n\n![image](/images/example.png)\n\nParagraph B.\n\n@[pdf](/documents/example.pdf)\n\nParagraph C.\n\n@[video](/videos/example.mp4)\n\n")
 
+    def test_streaming_file_hash_matches_standard_hash_with_small_chunks(self):
+        import hashlib
+        payload = (b"NEB Notes Nepal image content\x00" * 60000)
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "sample.bin"
+            path.write_bytes(payload)
+            self.assertEqual(
+                studio.sha256_file(path, chunk_size=113),
+                hashlib.sha256(payload).hexdigest(),
+            )
+            with self.assertRaisesRegex(ValueError, "positive"):
+                studio.sha256_file(path, chunk_size=0)
+
     def test_media_toolbar_actions_and_picker_filters_are_distinct(self):
         expected = {
             "image": ("Select educational image", "Images and animations", "*.png *.jpg *.jpeg *.webp *.gif *.svg"),
@@ -993,6 +1006,68 @@ class DraftRecoveryAndContextTests(unittest.TestCase):
             return self.value
         def set(self, value):
             self.value = value
+
+    def test_new_item_saves_current_work_before_clearing_and_keeps_lesson(self):
+        context = {"programme": "school", "grade": "12", "subjectId": "physics", "chapterId": "physics-25"}
+        snapshot = {"id": "draft-current", "title": "First Law", "body": "Saved lesson text", "fields": {}, "context": context}
+        fake = types.SimpleNamespace(
+            content_label=self._FakeVar("Chapter notes"),
+            active_content_label="Chapter notes",
+            active_context=context,
+            _draft_data=mock.Mock(return_value=snapshot),
+            _persist_before_selection_change=mock.Mock(return_value=True),
+            _clear_editor_preserving_location=mock.Mock(),
+            status=self._FakeVar(),
+        )
+        with mock.patch.object(studio, "draft_has_authored_content", return_value=True), \\
+             mock.patch.object(studio.messagebox, "askyesno", return_value=True) as confirm:
+            studio.ContentStudio._new(fake)
+        confirm.assert_called_once()
+        fake._persist_before_selection_change.assert_called_once_with(
+            content_label="Chapter notes", context=context
+        )
+        fake._clear_editor_preserving_location.assert_called_once_with("Chapter notes", context)
+        self.assertIn("previous work is saved privately", fake.status.get())
+
+    def test_new_item_cancel_keeps_the_current_editor_untouched(self):
+        context = {"programme": "school", "grade": "12", "subjectId": "physics", "chapterId": "physics-25"}
+        fake = types.SimpleNamespace(
+            content_label=self._FakeVar("Chapter notes"),
+            active_content_label="Chapter notes",
+            active_context=context,
+            _draft_data=mock.Mock(return_value={"id": "draft-current", "title": "First Law", "body": "Text", "fields": {}}),
+            _persist_before_selection_change=mock.Mock(return_value=True),
+            _clear_editor_preserving_location=mock.Mock(),
+            status=self._FakeVar(),
+        )
+        with mock.patch.object(studio, "draft_has_authored_content", return_value=True), \\
+             mock.patch.object(studio.messagebox, "askyesno", return_value=False):
+            studio.ContentStudio._new(fake)
+        fake._persist_before_selection_change.assert_not_called()
+        fake._clear_editor_preserving_location.assert_not_called()
+
+    def test_reset_current_item_confirms_and_keeps_a_private_copy_before_clearing(self):
+        context = {"programme": "school", "grade": "12", "subjectId": "physics", "chapterId": "physics-25"}
+        snapshot = {"id": "draft-current", "title": "First Law", "body": "Saved lesson text", "fields": {}, "context": context}
+        fake = types.SimpleNamespace(
+            content_label=self._FakeVar("Chapter notes"),
+            active_content_label="Chapter notes",
+            active_context=context,
+            _draft_data=mock.Mock(return_value=snapshot),
+            _persist_before_selection_change=mock.Mock(return_value=True),
+            _clear_editor_preserving_location=mock.Mock(),
+            status=self._FakeVar(),
+        )
+        with mock.patch.object(studio, "draft_has_authored_content", return_value=True), \\
+             mock.patch.object(studio.messagebox, "askyesno", return_value=True) as confirm:
+            studio.ContentStudio._reset_current_item(fake)
+        confirm.assert_called_once()
+        self.assertIn("private draft", confirm.call_args.args[1])
+        fake._persist_before_selection_change.assert_called_once_with(
+            content_label="Chapter notes", context=context
+        )
+        fake._clear_editor_preserving_location.assert_called_once_with("Chapter notes", context)
+        self.assertIn("private Draft Library", fake.status.get())
 
     def test_primary_item_save_blocks_transition_when_disk_write_fails(self):
         fake = types.SimpleNamespace(
