@@ -1817,6 +1817,9 @@ def publish_drafts_batch(drafts: list[dict], repo: Path = ROOT) -> dict:
         raise ValueError("A School chapter package accepts notes, short/long questions, numericals and important questions. MCQs must use the separate MCQ manager.")
     if sum(1 for item in drafts if item.get("contentType") == "school-notes") > 1:
         raise ValueError("A chapter package can contain only one Chapter Notes section. Combine the note text in that section.")
+    question_record_count = sum(1 for item in drafts if item.get("contentType") != "school-notes")
+    if question_record_count > 250:
+        raise ValueError("Import no more than 250 separate question records in one chapter package.")
     if not any(item.get("contentType") != "school-notes" for item in drafts) and "school-notes" not in types:
         raise ValueError("The chapter package contains no publishable material.")
     kind = "chapter-package" if len(types) > 1 or "school-notes" in types else "qa"
