@@ -550,11 +550,20 @@ class SchoolMcqManagerWindow(tk.Toplevel):
 
         def parse_batch():
             parsed_items.clear()
-            parsed_items.extend(parse_mcq_text(txt.get("1.0", "end-1c")))
-            answer_source = answer_txt.get("1.0", "end-1c")
-            if answer_source.strip():
-                apply_mcq_answer_key_text(parsed_items, answer_source)
             result_list.delete(0, "end")
+            try:
+                parsed_items.extend(parse_mcq_text(txt.get("1.0", "end-1c")))
+                answer_source = answer_txt.get("1.0", "end-1c")
+                if answer_source.strip():
+                    apply_mcq_answer_key_text(parsed_items, answer_source)
+            except Exception as exc:
+                details_var.set("The pasted source could not be matched safely.")
+                messagebox.showerror(
+                    "MCQ import could not be parsed",
+                    str(exc) + "\\n\\nYour pasted question and answer text remains in this window.",
+                    parent=win,
+                )
+                return
             if not parsed_items:
                 details_var.set("No questions were recognized. Check numbering and A–D option labels.")
                 messagebox.showwarning("No MCQs Found", "No questions were recognized. Your pasted source remains in this window.", parent=win)
@@ -664,6 +673,13 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         ttk.Button(controls, text="Load Selected into Editor", command=load_selected).pack(side="left", padx=8)
         ttk.Button(controls, text="Save ALL as Cloud Drafts", command=save_all_to_cloud_drafts).pack(side="left", padx=4)
         ttk.Button(controls, text="Close Queue", command=win.destroy).pack(side="right")
+
+        def invalidate_queue(_event=None):
+            parsed_items.clear()
+            result_list.delete(0, "end")
+            details_var.set("Source text changed. Parse the questions and answer sheet again before saving.")
+        txt.bind("<KeyRelease>", invalidate_queue)
+        answer_txt.bind("<KeyRelease>", invalidate_queue)
 
     def _apply_initial_context(self):
         """Select the exact curriculum destination passed by the lesson composer."""
