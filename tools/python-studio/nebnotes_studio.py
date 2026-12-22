@@ -43,7 +43,7 @@ from cloud.github_auth import GitHubAuthSession, check_github_connection, get_gi
 from cloud.github_drafts import CloudDraftError, ConcurrentEditError, GitHubDraftStore
 from cloud.manifest_client import check_live_website, load_local_manifest
 from cloud.media_client import D1MediaClient, MediaApiError, MediaValidationError
-from cloud.mirror_views import CalendarNoticesWindow, CsitManagerWindow, CsitMcqManagerWindow, SchoolMcqManagerWindow, SiteLibraryWindow, prompt_admin_token
+from cloud.mirror_views import CalendarNoticesWindow, CsitManagerWindow, CsitMcqManagerWindow, SchoolMcqManagerWindow, SiteLibraryWindow, filter_school_subjects_by_grade, fit_window_to_screen, prompt_admin_token
 from cloud.preview_server import build_preview_server_env, build_preview_urls, find_available_loopback_port, preview_server_ready
 from cloud.record_adapters import SourceRecordAdapter
 from cloud.site_sync import WebsiteSyncClient
@@ -2108,7 +2108,8 @@ class ContentStudio(tk.Tk):
         self.cloud_status_var=tk.StringVar(value="Cloud: Not checked")
         self.auto_merge_after_checks=tk.BooleanVar(value=True)
         self.title("NEB Notes Nepal — Universal Content Studio")
-        self.geometry("1320x900"); self.minsize(1020,720); self.configure(bg="#F7F7F5")
+        fit_window_to_screen(self, 1320, 900, min_width=920, min_height=620)
+        self.configure(bg="#F7F7F5")
         self.active_context = None
         self.active_content_label = self.content_label.get()
         self._build_ui(); self._default_fields(); self._change_grade()
@@ -2197,7 +2198,7 @@ class ContentStudio(tk.Tk):
         ttk.Label(self.school_frame,text="Grade").pack(side="left")
         g=ttk.Combobox(self.school_frame,textvariable=self.grade,values=[str(n) for n in range(6,13)],state="readonly",width=5); g.pack(side="left",padx=4); g.bind("<<ComboboxSelected>>",lambda _e:self._change_grade())
         ttk.Label(self.school_frame,text="Stream").pack(side="left")
-        st=ttk.Combobox(self.school_frame,textvariable=self.stream_var,values=["all","general","science","management","humanities","education","law"],state="readonly",width=12); st.pack(side="left",padx=4); st.bind("<<ComboboxSelected>>",lambda _e:self._change_grade())
+        self.school_stream_box=ttk.Combobox(self.school_frame,textvariable=self.stream_var,values=["all","general","science","management","humanities","education","law"],state="readonly",width=12); self.school_stream_box.pack(side="left",padx=4); self.school_stream_box.bind("<<ComboboxSelected>>",lambda _e:self._change_grade())
         ttk.Label(self.school_frame,text="Subject").pack(side="left")
         self.sbox=ttk.Combobox(self.school_frame,textvariable=self.subject,state="readonly",width=38); self.sbox.pack(side="left",padx=5,fill="x",expand=True); self.sbox.bind("<<ComboboxSelected>>",lambda _e:self._change_subject())
         ttk.Label(self.school_frame,text="Chapter / lesson").pack(side="left")
