@@ -16,6 +16,7 @@ import threading
 import uuid
 import webbrowser
 import shutil
+from datetime import date, datetime, timezone
 from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
 from typing import Callable
@@ -30,16 +31,20 @@ from .static_publisher import build_school_mcq_record, find_static_source_module
 
 def prompt_admin_token(parent: tk.Misc, admin_client: D1AdminClient, media_client=None) -> bool:
     tok = simpledialog.askstring(
-        "Admin Firebase ID Token",
-        "Paste your short-lived Admin Firebase ID token (kept in memory only):",
+        "Connect NEB Notes Administrator",
+        "Paste the short-lived Firebase ID token from your signed-in NEB Notes primary-owner/admin session.\n\n"
+        "This is NOT a Cloudflare API token and NOT a Firebase web API key. It is a temporary sign-in proof "
+        "used by protected /api/admin routes to read or update Cloudflare D1 data.\n\n"
+        "Python Studio does not sign you in or generate this token. It is kept in memory only and is not saved "
+        "to a file. Never paste it into ChatGPT, GitHub, screenshots or source code:",
         show="*",
         parent=parent,
     )
-    if not tok:
+    if not tok or not tok.strip():
         return False
-    admin_client.set_token(tok)
+    admin_client.set_token(tok.strip())
     if media_client is not None:
-        media_client.set_token(tok)
+        media_client.set_token(tok.strip())
     return True
 
 
@@ -1897,13 +1902,113 @@ class CsitManagerWindow(tk.Toplevel):
             messagebox.showerror("Static CSIT PR failed", str(exc), parent=self)
 
 
+def _parse_iso_datetime(value: str, label: str) -> datetime:
+    raw = str(value or "").strip()
+    if not raw:
+        raise ValueError(f"{label} is required.")
+    try:
+        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValueError(f"{label} must use ISO date/time format, for example 2026-12-22T09:00:00+05:45.") from exc
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+
+
+def validate_calendar_editor_payload(payload: dict) -> dict:
+    """Validate and normalise a Calendar D1 form payload before sending it to the API."""
+    value = dict(payload)
+    title = str(value.get("title") or "").strip()
+    if not title or len(title) > 160:
+        raise ValueError("Enter an event title (maximum 160 characters).")
+    date_iso = str(value.get("dateIso") or "").strip()
+    try:
+        date.fromisoformat(date_iso)
+    except ValueError as exc:
+        raise ValueError("Enter the start date as YYYY-MM-DD, for example 2026-12-22.") from exc
+    end_date = str(value.get("endDateIso") or "").strip()
+    if end_date:
+        try:
+            date.fromisoformat(end_date)
+        except ValueError as exc:
+            raise ValueError("Enter the end date as YYYY-MM-DD or leave it blank.") from exc
+        if end_date < date_iso:
+            raise ValueError("The event end date cannot be before its start date.")
+    if len(str(value.get("nepaliTitle") or "")) > 160 or len(str(value.get("description") or "")) > 2500:
+        raise ValueError("The Nepali title or description is longer than the allowed limit.")
+    categories = ["Board Examinations", "Public Holidays", "Academic Deadlines", "Results", "School Events"]
+    grades = ["All", "Grade 10 / SEE", "Grade 11", "Grade 12", "Grades 6–10"]
+    scopes = ["Nationwide", "Kathmandu Valley", "Community Specific", "Regional", "Women Only", "Government Offices Only"]
+    verifications = ["official", "cross_checked", "provisional", "unverified"]
+    statuses = ["draft", "published", "archived"]
+    if value.get("category") not in categories:
+        raise ValueError("Choose an event category.")
+    if value.get("applicableGrade", "All") not in grades:
+        raise ValueError("Choose the applicable grade.")
+    if value.get("scope", "Nationwide") not in scopes:
+        raise ValueError("Choose the event scope.")
+    if value.get("verificationStatus", "unverified") not in verifications:
+        raise ValueError("Choose the verification status.")
+    if value.get("status", "draft") not in statuses:
+        raise ValueError("Choose Draft, Published or Archived.")
+    verified = str(value.get("lastVerifiedDate") or "").strip()
+    if verified:
+        try:
+            date.fromisoformat(verified)
+        except ValueError as exc:
+            raise ValueError("Verification date must use YYYY-MM-DD or be left blank.") from exc
+    source = str(value.get("officialSource") or "").strip() or "NEB Notes Nepal"
+    source_url = str(value.get("sourceUrl") or "").strip()
+    if len(source) > 200:
+        raise ValueError("Official source must be 200 characters or fewer.")
+    if source_url and (not source_url.startswith("https://") or len(source_url) > 1000):
+        raise ValueError("Source URL must be a valid HTTPS link no longer than 1000 characters.")
+    value["title"] = title
+    value["dateIso"] = date_iso
+    value["endDateIso"] = end_date or None
+    value["officialSource"] = source
+    value["sourceUrl"] = source_url
+    value["lastVerifiedDate"] = verified
+    value.setdefault("status", "draft")
+    return value
+
+
+def validate_site_content_editor_payload(payload: dict) -> dict:
+    """Validate the Notice / Result D1 editor fields before a protected write."""
+    value = dict(payload)
+    title = str(value.get("title") or "").strip()
+    summary = str(value.get("summary") or "").strip()
+    body = str(value.get("body") or "").strip()
+    if not title or len(title) > 200:
+        raise ValueError("Enter a Notice / Result title (maximum 200 characters).")
+    if len(summary) > 800:
+        raise ValueError("Summary must be 800 characters or fewer.")
+    if not body or len(body) > 80000:
+        raise ValueError("Enter the full Notice / Result body (maximum 80,000 characters).")
+    if value.get("contentType") not in {"notice", "result"}:
+        raise ValueError("Choose Notice or Result.")
+    if value.get("status") not in {"draft", "needs_review", "published", "unpublished", "archived"}:
+        raise ValueError("Choose a valid publication status.")
+    metadata = dict(value.get("metadata") or {})
+    publish_at = str(metadata.get("publishAt") or "").strip()
+    expires_at = str(metadata.get("expiresAt") or "").strip()
+    parsed_publish = _parse_iso_datetime(publish_at, "Publish date") if publish_at else None
+    parsed_expiry = _parse_iso_datetime(expires_at, "Expiry date") if expires_at else None
+    if parsed_publish and parsed_expiry and parsed_expiry <= parsed_publish:
+        raise ValueError("Expiry date must be later than the publish date.")
+    value["title"] = title
+    value["summary"] = summary
+    value["body"] = body
+    value["metadata"] = metadata
+    return value
+
+
 class CalendarNoticesWindow(tk.Toplevel):
-    """Academic Calendar (`/api/admin/calendar-events`) + Notices & Results (`/api/admin/site-content`)."""
+    """D1 editor for Academic Calendar events, Notices and Results."""
 
     def __init__(self, master: tk.Misc, admin_client: D1AdminClient, date_converter: Callable[[str, str], dict]):
         super().__init__(master)
         self.title("Calendar, Notices & Results — NEB Notes Nepal")
-        self.geometry("1040x680")
+        self.geometry("1240x760")
+        self.minsize(980, 620)
         self.transient(master)
         self.admin_client = admin_client
         self.date_converter = date_converter
@@ -1912,96 +2017,230 @@ class CalendarNoticesWindow(tk.Toplevel):
         self.notices: list[dict] = []
         self.notice_adapter: SourceRecordAdapter | None = None
 
-        nb = ttk.Notebook(self); nb.pack(fill="both", expand=True, padx=10, pady=10)
-        cal_tab = ttk.Frame(nb, padding=8); notice_tab = ttk.Frame(nb, padding=8)
-        nb.add(cal_tab, text="Academic Calendar (D1)"); nb.add(notice_tab, text="Notices & Results (D1)")
+        header = ttk.Frame(self, padding=(10, 8))
+        header.pack(fill="x")
+        ttk.Label(header, text="D1-managed content", font=("Segoe UI", 13, "bold")).pack(side="left")
+        ttk.Label(
+            header,
+            text="Admin access is required. Draft saves do not automatically publish to students.",
+            foreground="#475569",
+        ).pack(side="left", padx=12)
+        ttk.Button(header, text="Connect Admin…", command=self._connect_admin).pack(side="right")
 
-        # --- Tab 1: Calendar ---
-        top = ttk.Frame(cal_tab); top.pack(fill="x", pady=(0, 6))
-        ttk.Label(top, text="Academic Calendar Events", font=("Segoe UI", 13, "bold")).pack(side="left")
-        ttk.Button(top, text="Refresh Calendar", style="Publish.TButton", command=self.refresh_cal).pack(side="right")
+        nb = ttk.Notebook(self)
+        nb.pack(fill="both", expand=True, padx=10, pady=(0, 10))
+        cal_tab = ttk.Frame(nb, padding=8)
+        notice_tab = ttk.Frame(nb, padding=8)
+        nb.add(cal_tab, text="Academic Calendar (D1)")
+        nb.add(notice_tab, text="Notices & Results (D1)")
 
-        split = ttk.Panedwindow(cal_tab, orient="horizontal"); split.pack(fill="both", expand=True)
-        left = ttk.Frame(split); right = ttk.Frame(split, padding=(10, 0, 0, 0))
-        split.add(left, weight=2); split.add(right, weight=3)
-
-        self.cal_tree = ttk.Treeview(left, columns=("date", "cat", "status"), show="tree headings")
-        self.cal_tree.heading("#0", text="Title"); self.cal_tree.heading("date", text="AD Date"); self.cal_tree.heading("cat", text="Category"); self.cal_tree.heading("status", text="Status")
+        # Calendar list and scrollable editor form.
+        cal_top = ttk.Frame(cal_tab)
+        cal_top.pack(fill="x", pady=(0, 6))
+        ttk.Label(cal_top, text="Academic Calendar Events", font=("Segoe UI", 12, "bold")).pack(side="left")
+        ttk.Button(cal_top, text="Refresh Calendar", command=self.refresh_cal).pack(side="right")
+        cal_split = ttk.Panedwindow(cal_tab, orient="horizontal")
+        cal_split.pack(fill="both", expand=True)
+        cal_left = ttk.Frame(cal_split)
+        cal_right_shell = ttk.Frame(cal_split)
+        cal_split.add(cal_left, weight=2)
+        cal_split.add(cal_right_shell, weight=3)
+        self.cal_tree = ttk.Treeview(cal_left, columns=("date", "cat", "status"), show="tree headings", height=18)
+        self.cal_tree.heading("#0", text="Event title")
+        self.cal_tree.heading("date", text="Start date")
+        self.cal_tree.heading("cat", text="Category")
+        self.cal_tree.heading("status", text="Status")
+        self.cal_tree.column("#0", width=220)
+        self.cal_tree.column("date", width=92, anchor="center")
+        self.cal_tree.column("cat", width=135)
+        self.cal_tree.column("status", width=80, anchor="center")
         self.cal_tree.pack(fill="both", expand=True)
         self.cal_tree.bind("<<TreeviewSelect>>", self._on_cal_select)
+        cal_scroll, cal_form = self._scrollable_form(cal_right_shell)
+        cal_scroll.pack(fill="both", expand=True)
+        ttk.Label(
+            cal_form,
+            text="Select an event on the left to edit it, or click New event. Required: title, start date, category, grade, scope and source. Use YYYY-MM-DD for dates.",
+            wraplength=610,
+            foreground="#475569",
+            justify="left",
+        ).pack(anchor="w", pady=(0, 8))
+        cal_actions = ttk.Frame(cal_form)
+        cal_actions.pack(fill="x", pady=(0, 8))
+        ttk.Button(cal_actions, text="New event", command=self._new_cal).pack(side="left")
+        ttk.Button(cal_actions, text="Save event to D1", style="Publish.TButton", command=self.save_cal).pack(side="right")
 
-        self.c_title = tk.StringVar(); self.c_ne_title = tk.StringVar(); self.c_cat = tk.StringVar(value="Board Examinations")
-        self.c_ad = tk.StringVar(); self.c_end_ad = tk.StringVar(); self.c_bs = tk.StringVar()
-        self.c_grade = tk.StringVar(value="All"); self.c_scope = tk.StringVar(value="Nationwide")
-        self.c_source = tk.StringVar(); self.c_url = tk.StringVar(); self.c_verified_date = tk.StringVar()
-        self.c_ver = tk.StringVar(value="official"); self.c_status = tk.StringVar(value="draft")
+        self.c_title = tk.StringVar()
+        self.c_ne_title = tk.StringVar()
+        self.c_cat = tk.StringVar(value="Board Examinations")
+        self.c_ad = tk.StringVar()
+        self.c_end_ad = tk.StringVar()
+        self.c_bs = tk.StringVar()
+        self.c_grade = tk.StringVar(value="All")
+        self.c_scope = tk.StringVar(value="Nationwide")
+        self.c_source = tk.StringVar(value="NEB Notes Nepal")
+        self.c_url = tk.StringVar()
+        self.c_verified_date = tk.StringVar()
+        self.c_ver = tk.StringVar(value="unverified")
+        self.c_status = tk.StringVar(value="draft")
 
-        ttk.Label(right, text="English Title:").pack(anchor="w"); ttk.Entry(right, textvariable=self.c_title).pack(fill="x", pady=2)
-        ttk.Label(right, text="Nepali Title:").pack(anchor="w"); ttk.Entry(right, textvariable=self.c_ne_title).pack(fill="x", pady=2)
+        self._entry_field(cal_form, "English title *", self.c_title)
+        self._entry_field(cal_form, "Nepali title (optional)", self.c_ne_title)
+        dates = ttk.LabelFrame(cal_form, text="Event dates", padding=8)
+        dates.pack(fill="x", pady=5)
+        self._entry_field(dates, "Start date (A.D.) * — YYYY-MM-DD", self.c_ad)
+        self._entry_field(dates, "End date (optional) — YYYY-MM-DD", self.c_end_ad)
+        self._entry_field(dates, "B.S. date (optional)", self.c_bs)
+        ttk.Button(dates, text="Convert start A.D. date to B.S.", command=self._convert_ad).pack(anchor="w", pady=(2, 4))
 
-        r1 = ttk.Frame(right); r1.pack(fill="x", pady=3)
-        ttk.Label(r1, text="Start AD:").pack(side="left"); ttk.Entry(r1, textvariable=self.c_ad, width=11).pack(side="left", padx=3)
-        ttk.Label(r1, text="End AD:").pack(side="left"); ttk.Entry(r1, textvariable=self.c_end_ad, width=11).pack(side="left", padx=3)
-        ttk.Label(r1, text="BS:").pack(side="left"); ttk.Entry(r1, textvariable=self.c_bs, width=20).pack(side="left", padx=3)
-        ttk.Button(r1, text="Convert AD → BS", command=self._convert_ad).pack(side="left")
+        choices = ttk.LabelFrame(cal_form, text="Classification and status", padding=8)
+        choices.pack(fill="x", pady=5)
+        self._combo_field(choices, "Category *", self.c_cat, ["Board Examinations", "Public Holidays", "Academic Deadlines", "Results", "School Events"])
+        self._combo_field(choices, "Applicable grade *", self.c_grade, ["All", "Grade 10 / SEE", "Grade 11", "Grade 12", "Grades 6–10"])
+        self._combo_field(choices, "Scope *", self.c_scope, ["Nationwide", "Kathmandu Valley", "Community Specific", "Regional", "Women Only", "Government Offices Only"])
+        self._combo_field(choices, "Verification status *", self.c_ver, ["official", "cross_checked", "provisional", "unverified"])
+        self._combo_field(choices, "Publication status *", self.c_status, ["draft", "published", "archived"])
+        ttk.Label(
+            choices,
+            text="Use Draft while preparing. Publishing or archiving requires a recent administrator sign-in.",
+            foreground="#475569",
+            wraplength=580,
+        ).pack(anchor="w", pady=(4, 0))
+        self._entry_field(cal_form, "Official source * (defaults to NEB Notes Nepal)", self.c_source)
+        self._entry_field(cal_form, "Source URL (optional, HTTPS)", self.c_url)
+        self._entry_field(cal_form, "Last verified date (optional) — YYYY-MM-DD", self.c_verified_date)
+        self._text_field(cal_form, "Event description (optional)", "Describe the event, dates and who it affects.", "c_desc", height=7)
 
-        r2 = ttk.Frame(right); r2.pack(fill="x", pady=3)
-        ttk.Combobox(r2, textvariable=self.c_cat, values=["Board Examinations", "Public Holidays", "Academic Deadlines", "Results", "School Events"], state="readonly", width=18).pack(side="left", padx=2)
-        ttk.Combobox(r2, textvariable=self.c_grade, values=["All", "Grade 10 / SEE", "Grade 11", "Grade 12", "Grades 6–10"], state="readonly", width=13).pack(side="left", padx=2)
-        ttk.Combobox(r2, textvariable=self.c_scope, values=["Nationwide", "Kathmandu Valley", "Community Specific", "Regional", "Women Only", "Government Offices Only"], state="readonly", width=18).pack(side="left", padx=2)
-
-        r3 = ttk.Frame(right); r3.pack(fill="x", pady=3)
-        ttk.Label(r3, text="Official Source:").pack(side="left"); ttk.Entry(r3, textvariable=self.c_source, width=22).pack(side="left", padx=3)
-        ttk.Label(r3, text="Verified Date:").pack(side="left"); ttk.Entry(r3, textvariable=self.c_verified_date, width=11).pack(side="left", padx=3)
-        ttk.Combobox(r3, textvariable=self.c_ver, values=["official", "cross_checked", "provisional", "unverified"], state="readonly", width=12).pack(side="left", padx=2)
-        ttk.Combobox(r3, textvariable=self.c_status, values=["draft", "published", "archived"], state="readonly", width=10).pack(side="left", padx=2)
-
-        ttk.Label(right, text="Source URL (https://...):").pack(anchor="w"); ttk.Entry(right, textvariable=self.c_url).pack(fill="x", pady=2)
-        ttk.Label(right, text="Description:").pack(anchor="w")
-        self.c_desc = tk.Text(right, height=6, wrap="word", font=("Segoe UI", 9)); self.c_desc.pack(fill="both", expand=True, pady=3)
-
-        cbtns = ttk.Frame(right); cbtns.pack(fill="x")
-        ttk.Button(cbtns, text="New Event", command=self._new_cal).pack(side="left")
-        ttk.Button(cbtns, text="Save Event to D1", style="Publish.TButton", command=self.save_cal).pack(side="right")
-
-        # --- Tab 2: Notices & Results ---
-        ntop = ttk.Frame(notice_tab); ntop.pack(fill="x", pady=(0, 6))
-        ttk.Label(ntop, text="Notices & Examination Results", font=("Segoe UI", 13, "bold")).pack(side="left")
-        ttk.Button(ntop, text="Refresh Notices & Results", style="Publish.TButton", command=self.refresh_notices).pack(side="right")
-
-        nsplit = ttk.Panedwindow(notice_tab, orient="horizontal"); nsplit.pack(fill="both", expand=True)
-        nleft = ttk.Frame(nsplit); nright = ttk.Frame(nsplit, padding=(10, 0, 0, 0))
-        nsplit.add(nleft, weight=2); nsplit.add(nright, weight=3)
-
-        self.n_tree = ttk.Treeview(nleft, columns=("type", "status", "ver"), show="tree headings")
-        self.n_tree.heading("#0", text="Title"); self.n_tree.heading("type", text="Type"); self.n_tree.heading("status", text="Status"); self.n_tree.heading("ver", text="Ver")
+        # Notice / Result list and editor form.
+        notice_top = ttk.Frame(notice_tab)
+        notice_top.pack(fill="x", pady=(0, 6))
+        ttk.Label(notice_top, text="Notices and Examination Results", font=("Segoe UI", 12, "bold")).pack(side="left")
+        ttk.Button(notice_top, text="Refresh Notices & Results", command=self.refresh_notices).pack(side="right")
+        notice_split = ttk.Panedwindow(notice_tab, orient="horizontal")
+        notice_split.pack(fill="both", expand=True)
+        notice_left = ttk.Frame(notice_split)
+        notice_right_shell = ttk.Frame(notice_split)
+        notice_split.add(notice_left, weight=2)
+        notice_split.add(notice_right_shell, weight=3)
+        self.n_tree = ttk.Treeview(notice_left, columns=("type", "status", "version"), show="tree headings", height=18)
+        self.n_tree.heading("#0", text="Title")
+        self.n_tree.heading("type", text="Type")
+        self.n_tree.heading("status", text="Status")
+        self.n_tree.heading("version", text="Version")
+        self.n_tree.column("#0", width=230)
+        self.n_tree.column("type", width=72, anchor="center")
+        self.n_tree.column("status", width=95, anchor="center")
+        self.n_tree.column("version", width=58, anchor="center")
         self.n_tree.pack(fill="both", expand=True)
         self.n_tree.bind("<<TreeviewSelect>>", self._on_notice_select)
+        notice_scroll, notice_form = self._scrollable_form(notice_right_shell)
+        notice_scroll.pack(fill="both", expand=True)
+        ttk.Label(
+            notice_form,
+            text="Choose a saved item on the left, or create a new Notice / Result. Enter the title and full body. Summary and schedule are optional.",
+            wraplength=610,
+            foreground="#475569",
+            justify="left",
+        ).pack(anchor="w", pady=(0, 8))
+        n_actions = ttk.Frame(notice_form)
+        n_actions.pack(fill="x", pady=(0, 8))
+        ttk.Button(n_actions, text="New Notice", command=lambda: self._new_notice("notice")).pack(side="left")
+        ttk.Button(n_actions, text="New Result", command=lambda: self._new_notice("result")).pack(side="left", padx=6)
+        ttk.Button(n_actions, text="Save Notice / Result to D1", style="Publish.TButton", command=self.save_notice).pack(side="right")
 
-        self.n_type = tk.StringVar(value="notice"); self.n_title = tk.StringVar(); self.n_summary = tk.StringVar()
-        self.n_priority = tk.StringVar(value="normal"); self.n_audience = tk.StringVar(value="everyone")
-        self.n_pub_at = tk.StringVar(); self.n_exp_at = tk.StringVar(); self.n_status = tk.StringVar(value="draft")
+        self.n_type = tk.StringVar(value="notice")
+        self.n_title = tk.StringVar()
+        self.n_summary = tk.StringVar()
+        self.n_priority = tk.StringVar(value="normal")
+        self.n_audience = tk.StringVar(value="everyone")
+        self.n_pub_at = tk.StringVar()
+        self.n_exp_at = tk.StringVar()
+        self.n_status = tk.StringVar(value="draft")
 
-        nr1 = ttk.Frame(nright); nr1.pack(fill="x", pady=3)
-        ttk.Combobox(nr1, textvariable=self.n_type, values=["notice", "result"], state="readonly", width=10).pack(side="left", padx=2)
-        ttk.Label(nr1, text="Priority:").pack(side="left"); ttk.Combobox(nr1, textvariable=self.n_priority, values=["normal", "high", "urgent"], state="readonly", width=9).pack(side="left", padx=2)
-        ttk.Label(nr1, text="Audience:").pack(side="left"); ttk.Combobox(nr1, textvariable=self.n_audience, values=["everyone", "students", "teachers", "parents", "school-staff"], state="readonly", width=12).pack(side="left", padx=2)
-        ttk.Combobox(nr1, textvariable=self.n_status, values=["draft", "needs_review", "published", "unpublished", "archived"], state="readonly", width=12).pack(side="left", padx=2)
-
-        nr2 = ttk.Frame(nright); nr2.pack(fill="x", pady=3)
-        ttk.Label(nr2, text="Publish At (ISO):").pack(side="left"); ttk.Entry(nr2, textvariable=self.n_pub_at, width=22).pack(side="left", padx=3)
-        ttk.Label(nr2, text="Expires At (ISO):").pack(side="left"); ttk.Entry(nr2, textvariable=self.n_exp_at, width=22).pack(side="left", padx=3)
-
-        ttk.Label(nright, text="Title:").pack(anchor="w"); ttk.Entry(nright, textvariable=self.n_title).pack(fill="x", pady=2)
-        ttk.Label(nright, text="Summary:").pack(anchor="w"); ttk.Entry(nright, textvariable=self.n_summary).pack(fill="x", pady=2)
-        ttk.Label(nright, text="Body:").pack(anchor="w")
-        self.n_body = tk.Text(nright, height=8, wrap="word", font=("Segoe UI", 9)); self.n_body.pack(fill="both", expand=True, pady=3)
-
-        nbtns = ttk.Frame(nright); nbtns.pack(fill="x")
-        ttk.Button(nbtns, text="Save Notice / Result to D1", style="Publish.TButton", command=self.save_notice).pack(side="right")
+        self.n_type_combo = self._combo_field(notice_form, "Record type *", self.n_type, ["notice", "result"])
+        self._combo_field(notice_form, "Priority", self.n_priority, ["normal", "high", "urgent"])
+        self._combo_field(notice_form, "Intended audience", self.n_audience, ["everyone", "students", "teachers", "parents", "school-staff"])
+        self._combo_field(
+            notice_form,
+            "Publication status",
+            self.n_status,
+            ["draft", "needs_review", "published", "unpublished", "archived"],
+        )
+        self._entry_field(notice_form, "Title *", self.n_title)
+        self._entry_field(notice_form, "Summary (optional)", self.n_summary)
+        schedule = ttk.LabelFrame(notice_form, text="Optional publishing schedule", padding=8)
+        schedule.pack(fill="x", pady=5)
+        self._entry_field(schedule, "Publish at — ISO date/time with timezone", self.n_pub_at)
+        self._entry_field(schedule, "Expires at — ISO date/time with timezone", self.n_exp_at)
+        ttk.Label(
+            schedule,
+            text="Example: 2026-12-22T09:00:00+05:45. Leave both fields blank to publish without a schedule.",
+            foreground="#475569",
+            wraplength=580,
+        ).pack(anchor="w", pady=(2, 0))
+        self._text_field(
+            notice_form,
+            "Full body / instructions *",
+            "Write the complete notice text or result instructions here. This is the main student-visible content.",
+            "n_body",
+            height=15,
+        )
+        ttk.Label(
+            notice_form,
+            text="D1 window scope: only items stored in Cloudflare D1 appear here. Existing static NOTICES / OFFICIAL_RESULTS registry entries are edited from Site Library → source 'static' → Publish · Create GitHub PR.",
+            wraplength=610,
+            foreground="#475569",
+            justify="left",
+        ).pack(anchor="w", pady=(8, 0))
 
         if self.admin_client.connected:
-            self.refresh_cal(); self.refresh_notices()
+            self.refresh_cal()
+            self.refresh_notices()
+
+    def _scrollable_form(self, parent: tk.Misc):
+        shell = ttk.Frame(parent)
+        canvas = tk.Canvas(shell, highlightthickness=0, borderwidth=0)
+        scrollbar = ttk.Scrollbar(shell, orient="vertical", command=canvas.yview)
+        inner = ttk.Frame(canvas, padding=8)
+        window_id = canvas.create_window((0, 0), window=inner, anchor="nw")
+        inner.bind("<Configure>", lambda _event: canvas.configure(scrollregion=canvas.bbox("all")))
+        canvas.bind("<Configure>", lambda event: canvas.itemconfigure(window_id, width=event.width))
+        canvas.configure(yscrollcommand=scrollbar.set)
+        canvas.pack(side="left", fill="both", expand=True)
+        scrollbar.pack(side="right", fill="y")
+        return shell, inner
+
+    def _entry_field(self, parent: tk.Misc, label: str, variable: tk.StringVar):
+        field = ttk.Frame(parent)
+        field.pack(fill="x", pady=3)
+        ttk.Label(field, text=label).pack(anchor="w")
+        entry = ttk.Entry(field, textvariable=variable)
+        entry.pack(fill="x", pady=(1, 0))
+        return entry
+
+    def _combo_field(self, parent: tk.Misc, label: str, variable: tk.StringVar, values: list[str]):
+        field = ttk.Frame(parent)
+        field.pack(fill="x", pady=3)
+        ttk.Label(field, text=label).pack(anchor="w")
+        combo = ttk.Combobox(field, textvariable=variable, values=values, state="readonly")
+        combo.pack(fill="x", pady=(1, 0))
+        return combo
+
+    def _text_field(self, parent: tk.Misc, label: str, hint: str, attribute: str, height: int = 8):
+        field = ttk.Frame(parent)
+        field.pack(fill="x", pady=3)
+        ttk.Label(field, text=label).pack(anchor="w")
+        ttk.Label(field, text=hint, foreground="#64748B", wraplength=590, justify="left").pack(anchor="w")
+        widget = tk.Text(field, height=height, wrap="word", font=("Segoe UI", 9))
+        widget.pack(fill="both", expand=True, pady=(2, 0))
+        setattr(self, attribute, widget)
+        return widget
+
+    def _connect_admin(self):
+        if not prompt_admin_token(self, self.admin_client):
+            return
+        self.refresh_cal()
+        self.refresh_notices()
 
     def _convert_ad(self):
         try:
@@ -2011,98 +2250,204 @@ class CalendarNoticesWindow(tk.Toplevel):
 
     def _new_cal(self):
         self.cal_adapter = None
-        self.c_title.set(""); self.c_ne_title.set(""); self.c_ad.set(""); self.c_end_ad.set(""); self.c_bs.set("")
-        self.c_source.set(""); self.c_url.set(""); self.c_verified_date.set(""); self.c_desc.delete("1.0", "end")
+        self.cal_tree.selection_remove(self.cal_tree.selection())
+        self.c_title.set("")
+        self.c_ne_title.set("")
+        self.c_cat.set("Board Examinations")
+        self.c_ad.set("")
+        self.c_end_ad.set("")
+        self.c_bs.set("")
+        self.c_grade.set("All")
+        self.c_scope.set("Nationwide")
+        self.c_source.set("NEB Notes Nepal")
+        self.c_url.set("")
+        self.c_verified_date.set("")
+        self.c_ver.set("unverified")
         self.c_status.set("draft")
+        self.c_desc.delete("1.0", "end")
 
-    def refresh_cal(self):
-        if not self.admin_client.connected and not prompt_admin_token(self, self.admin_client): return
+    def refresh_cal(self, select_id: str | None = None):
+        if not self.admin_client.connected and not prompt_admin_token(self, self.admin_client):
+            return
         try:
             self.events = self.admin_client.list_calendar_events()
+            self.cal_adapter = None
             self.cal_tree.delete(*self.cal_tree.get_children())
-            for idx, ev in enumerate(self.events):
-                self.cal_tree.insert("", "end", iid=str(idx), text=ev.get("title", ""), values=(ev.get("dateIso", ""), ev.get("category", ""), ev.get("status", "")))
+            selected_index = None
+            for idx, event in enumerate(self.events):
+                self.cal_tree.insert(
+                    "", "end", iid=str(idx), text=event.get("title", ""),
+                    values=(event.get("dateIso", ""), event.get("category", ""), event.get("status", "")),
+                )
+                if select_id and event.get("id") == select_id:
+                    selected_index = str(idx)
+            if selected_index is not None:
+                self.cal_tree.selection_set(selected_index)
+                self.cal_tree.focus(selected_index)
+                self._on_cal_select()
         except Exception as exc:
-            messagebox.showerror("Calendar fetch failed", str(exc), parent=self)
+            messagebox.showerror("Calendar refresh failed", str(exc), parent=self)
 
-    def _on_cal_select(self, _e=None):
-        sel = self.cal_tree.selection()
-        if not sel: return
-        ev = self.events[int(sel[0])]
-        self.cal_adapter = SourceRecordAdapter.from_fetched({"id": ev.get("id"), "contentType": "calendar", "source": "cloudflare-d1"}, ev)
-        o = self.cal_adapter.original_snapshot
-        self.c_title.set(o.get("title", "")); self.c_ne_title.set(o.get("nepaliTitle", ""))
-        self.c_ad.set(o.get("dateIso", "")); self.c_end_ad.set(o.get("endDateIso") or ""); self.c_bs.set(o.get("dateBS", ""))
-        self.c_cat.set(o.get("category", "Board Examinations")); self.c_grade.set(o.get("applicableGrade", "All"))
-        self.c_scope.set(o.get("scope", "Nationwide")); self.c_source.set(o.get("officialSource", ""))
-        self.c_url.set(o.get("sourceUrl") or ""); self.c_verified_date.set(o.get("lastVerifiedDate", ""))
-        self.c_ver.set(o.get("verificationStatus", "official")); self.c_status.set(o.get("status", "draft"))
-        self.c_desc.delete("1.0", "end"); self.c_desc.insert("1.0", o.get("description", ""))
+    def _on_cal_select(self, _event=None):
+        selection = self.cal_tree.selection()
+        if not selection:
+            return
+        event = self.events[int(selection[0])]
+        self.cal_adapter = SourceRecordAdapter.from_fetched(
+            {"id": event.get("id"), "contentType": "calendar", "source": "cloudflare-d1"},
+            event,
+        )
+        self.c_title.set(event.get("title", ""))
+        self.c_ne_title.set(event.get("nepaliTitle", ""))
+        self.c_ad.set(event.get("dateIso", ""))
+        self.c_end_ad.set(event.get("endDateIso") or "")
+        self.c_bs.set(event.get("dateBS", ""))
+        self.c_cat.set(event.get("category", "Board Examinations"))
+        self.c_grade.set(event.get("applicableGrade", "All"))
+        self.c_scope.set(event.get("scope", "Nationwide"))
+        self.c_source.set(event.get("officialSource", "NEB Notes Nepal"))
+        self.c_url.set(event.get("sourceUrl") or "")
+        self.c_verified_date.set(event.get("lastVerifiedDate", ""))
+        self.c_ver.set(event.get("verificationStatus", "unverified"))
+        self.c_status.set(event.get("status", "draft"))
+        self.c_desc.delete("1.0", "end")
+        self.c_desc.insert("1.0", event.get("description", ""))
 
     def save_cal(self):
-        if not self.admin_client.connected and not prompt_admin_token(self, self.admin_client): return
+        if not self.admin_client.connected and not prompt_admin_token(self, self.admin_client):
+            return
         updates = {
-            "title": self.c_title.get(), "nepaliTitle": self.c_ne_title.get(), "description": self.c_desc.get("1.0", "end"),
-            "category": self.c_cat.get(), "dateIso": self.c_ad.get(), "endDateIso": self.c_end_ad.get().strip() or None,
-            "dateBS": self.c_bs.get(), "applicableGrade": self.c_grade.get(), "scope": self.c_scope.get(),
-            "officialSource": self.c_source.get(), "sourceUrl": self.c_url.get(), "lastVerifiedDate": self.c_verified_date.get(),
-            "verificationStatus": self.c_ver.get(), "status": self.c_status.get(),
+            "title": self.c_title.get(),
+            "nepaliTitle": self.c_ne_title.get(),
+            "description": self.c_desc.get("1.0", "end-1c"),
+            "category": self.c_cat.get(),
+            "dateIso": self.c_ad.get(),
+            "endDateIso": self.c_end_ad.get().strip() or None,
+            "dateBS": self.c_bs.get(),
+            "applicableGrade": self.c_grade.get(),
+            "scope": self.c_scope.get(),
+            "officialSource": self.c_source.get().strip() or "NEB Notes Nepal",
+            "sourceUrl": self.c_url.get().strip(),
+            "lastVerifiedDate": self.c_verified_date.get().strip(),
+            "verificationStatus": self.c_ver.get(),
+            "status": self.c_status.get(),
         }
-        payload = self.cal_adapter.build_calendar_payload(updates) if self.cal_adapter else {k: v for k, v in updates.items() if v is not None}
         try:
-            self.admin_client.save_calendar_event(payload)
-            messagebox.showinfo("Saved to D1", "Calendar event saved via /api/admin/calendar-events.", parent=self)
-            self.refresh_cal()
+            payload = self.cal_adapter.build_calendar_payload(updates) if self.cal_adapter else updates
+            payload = validate_calendar_editor_payload(payload)
+            response = self.admin_client.save_calendar_event(payload)
+            saved_event = response.get("event") or {}
+            messagebox.showinfo(
+                "Saved to D1",
+                f"Calendar event saved successfully. Current status: {saved_event.get('status', payload.get('status', 'draft'))}.",
+                parent=self,
+            )
+            self.refresh_cal(select_id=str(saved_event.get("id") or payload.get("id") or ""))
         except Exception as exc:
-            messagebox.showerror("Calendar save failed", str(exc), parent=self)
+            detail = str(exc)
+            if getattr(exc, "status", 0) == 403 and self.c_status.get() != "draft":
+                detail += "\\n\\nPublishing or archiving requires the primary owner account and a recent administrator sign-in. Save as Draft first if you are still preparing the event."
+            messagebox.showerror("Calendar save failed", detail, parent=self)
 
-    def refresh_notices(self):
-        if not self.admin_client.connected and not prompt_admin_token(self, self.admin_client): return
+    def _new_notice(self, content_type: str = "notice"):
+        self.notice_adapter = None
+        self.n_tree.selection_remove(self.n_tree.selection())
+        self.n_type.set(content_type)
+        self.n_type_combo.configure(state="readonly")
+        self.n_title.set("")
+        self.n_summary.set("")
+        self.n_priority.set("normal")
+        self.n_audience.set("everyone")
+        self.n_pub_at.set("")
+        self.n_exp_at.set("")
+        self.n_status.set("draft")
+        self.n_body.delete("1.0", "end")
+
+    def refresh_notices(self, select_id: str | None = None):
+        if not self.admin_client.connected and not prompt_admin_token(self, self.admin_client):
+            return
         try:
             all_items = self.admin_client.list_site_content()
-            self.notices = [i for i in all_items if i.get("contentType") in ("notice", "result")]
+            self.notices = [item for item in all_items if item.get("contentType") in ("notice", "result")]
+            self.notice_adapter = None
             self.n_tree.delete(*self.n_tree.get_children())
-            for idx, it in enumerate(self.notices):
-                self.n_tree.insert("", "end", iid=str(idx), text=it.get("title", ""), values=(it.get("contentType", ""), it.get("status", ""), it.get("version", 1)))
+            selected_index = None
+            for idx, item in enumerate(self.notices):
+                self.n_tree.insert(
+                    "", "end", iid=str(idx), text=item.get("title", ""),
+                    values=(item.get("contentType", ""), item.get("status", ""), item.get("version", 1)),
+                )
+                if select_id and item.get("id") == select_id:
+                    selected_index = str(idx)
+            if selected_index is not None:
+                self.n_tree.selection_set(selected_index)
+                self.n_tree.focus(selected_index)
+                self._on_notice_select()
         except Exception as exc:
-            messagebox.showerror("Notices fetch failed", str(exc), parent=self)
+            messagebox.showerror("Notices & Results refresh failed", str(exc), parent=self)
 
-    def _on_notice_select(self, _e=None):
-        sel = self.n_tree.selection()
-        if not sel: return
-        it = self.notices[int(sel[0])]
-        self.notice_adapter = SourceRecordAdapter.from_fetched({"id": it.get("id"), "contentType": it.get("contentType"), "source": "cloudflare-d1"}, it)
-        o = self.notice_adapter.original_snapshot
-        meta = o.get("metadata") or {}
-        self.n_type.set(o.get("contentType", "notice")); self.n_title.set(o.get("title", "")); self.n_summary.set(o.get("summary", ""))
-        self.n_priority.set(str(meta.get("priority", "normal"))); self.n_audience.set(str(meta.get("audience", "everyone")))
-        self.n_pub_at.set(str(meta.get("publishAt", ""))); self.n_exp_at.set(str(meta.get("expiresAt", "")))
-        self.n_status.set(o.get("status", "draft"))
-        self.n_body.delete("1.0", "end"); self.n_body.insert("1.0", o.get("body", ""))
+    def _on_notice_select(self, _event=None):
+        selection = self.n_tree.selection()
+        if not selection:
+            return
+        item = self.notices[int(selection[0])]
+        self.notice_adapter = SourceRecordAdapter.from_fetched(
+            {"id": item.get("id"), "contentType": item.get("contentType"), "source": "cloudflare-d1"},
+            item,
+        )
+        metadata = item.get("metadata") or {}
+        self.n_type.set(item.get("contentType", "notice"))
+        self.n_type_combo.configure(state="disabled")
+        self.n_title.set(item.get("title", ""))
+        self.n_summary.set(item.get("summary", ""))
+        self.n_priority.set(str(metadata.get("priority", "normal")))
+        self.n_audience.set(str(metadata.get("audience", "everyone")))
+        self.n_pub_at.set(str(metadata.get("publishAt", "")))
+        self.n_exp_at.set(str(metadata.get("expiresAt", "")))
+        self.n_status.set(item.get("status", "draft"))
+        self.n_body.delete("1.0", "end")
+        self.n_body.insert("1.0", item.get("body", ""))
 
     def save_notice(self):
-        if not self.admin_client.connected and not prompt_admin_token(self, self.admin_client): return
-        meta_upd = {"priority": self.n_priority.get(), "audience": self.n_audience.get()}
-        if self.n_pub_at.get().strip(): meta_upd["publishAt"] = self.n_pub_at.get().strip()
-        if self.n_exp_at.get().strip(): meta_upd["expiresAt"] = self.n_exp_at.get().strip()
-        if self.notice_adapter:
-            payload = self.notice_adapter.build_site_content_payload(
-                title=self.n_title.get(), summary=self.n_summary.get(), body=self.n_body.get("1.0", "end"),
-                status=self.n_status.get(), metadata_updates=meta_upd,
-            )
-        else:
-            ctype = self.n_type.get()
-            payload = {
-                "contentType": ctype,
-                "destinationType": "notices" if ctype == "notice" else "results",
-                "destinationId": "notice-board" if ctype == "notice" else "results-board",
-                "title": self.n_title.get().strip(), "summary": self.n_summary.get().strip(),
-                "body": self.n_body.get("1.0", "end").strip(), "metadata": meta_upd,
-                "attachments": [], "blocks": [], "status": self.n_status.get(),
-            }
+        if not self.admin_client.connected and not prompt_admin_token(self, self.admin_client):
+            return
+        metadata = {"priority": self.n_priority.get(), "audience": self.n_audience.get()}
+        if self.n_pub_at.get().strip():
+            metadata["publishAt"] = self.n_pub_at.get().strip()
+        if self.n_exp_at.get().strip():
+            metadata["expiresAt"] = self.n_exp_at.get().strip()
         try:
-            self.admin_client.save_site_content(payload)
-            messagebox.showinfo("Saved to D1", "Notice/Result saved via /api/admin/site-content.", parent=self)
-            self.refresh_notices()
+            if self.notice_adapter:
+                payload = self.notice_adapter.build_site_content_payload(
+                    title=self.n_title.get(), summary=self.n_summary.get(), body=self.n_body.get("1.0", "end-1c"),
+                    status=self.n_status.get(), metadata_updates=metadata,
+                )
+            else:
+                content_type = self.n_type.get()
+                payload = {
+                    "contentType": content_type,
+                    "destinationType": "notices" if content_type == "notice" else "results",
+                    "destinationId": "notice-board" if content_type == "notice" else "results-board",
+                    "title": self.n_title.get().strip(),
+                    "summary": self.n_summary.get().strip(),
+                    "body": self.n_body.get("1.0", "end-1c").strip(),
+                    "metadata": metadata,
+                    "attachments": [],
+                    "blocks": [],
+                    "status": self.n_status.get(),
+                }
+            payload = validate_site_content_editor_payload(payload)
+            response = self.admin_client.save_site_content(payload)
+            saved_item = response.get("item") or {}
+            messagebox.showinfo(
+                "Saved to D1",
+                f"{payload['contentType'].title()} saved successfully. Current status: {saved_item.get('status', payload['status'])}.",
+                parent=self,
+            )
+            self.refresh_notices(select_id=str(saved_item.get("id") or payload.get("id") or ""))
         except Exception as exc:
-            messagebox.showerror("Save failed", str(exc), parent=self)
+            detail = str(exc)
+            if getattr(exc, "status", 0) == 403 and self.n_status.get() != "draft":
+                detail += "\\n\\nPublishing, unpublishing or archiving requires the primary owner account and a recent administrator sign-in. Save as Draft first if you are still preparing this item."
+            messagebox.showerror("Notice / Result save failed", detail, parent=self)
+
