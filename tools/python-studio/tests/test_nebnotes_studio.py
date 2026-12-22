@@ -917,6 +917,23 @@ class RegistryIntegrationTests(unittest.TestCase):
 
 
 class PublishingPreflightTests(unittest.TestCase):
+    def test_github_create_pr_defaults_to_ready_for_review_and_supports_explicit_drafts(self):
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = json.dumps({
+            "number": 123,
+            "html_url": "https://github.com/krishnakumar-hq/nebnotes/pull/123",
+        }).encode("utf-8")
+        with mock.patch.object(studio.urllib.request, "urlopen", return_value=response) as urlopen:
+            studio.github_create_pr("token", "Content test", "Body", "content-studio/test")
+            request = urlopen.call_args.args[0]
+            payload = json.loads(request.data.decode("utf-8"))
+            self.assertFalse(payload["draft"])
+
+            studio.github_create_pr("token", "Draft test", "Body", "content-studio/draft", draft=True)
+            draft_request = urlopen.call_args.args[0]
+            draft_payload = json.loads(draft_request.data.decode("utf-8"))
+            self.assertTrue(draft_payload["draft"])
+
     def test_missing_github_auth_fails_before_any_git_or_worktree_operation(self):
         draft = base_draft("school-notes")
         with mock.patch.object(studio, "get_github_token", side_effect=RuntimeError("GitHub CLI authentication required")), \
