@@ -1027,7 +1027,7 @@ class DraftRecoveryAndContextTests(unittest.TestCase):
             _clear_editor_preserving_location=mock.Mock(),
             status=self._FakeVar(),
         )
-        with mock.patch.object(studio, "draft_has_authored_content", return_value=True), \\
+        with mock.patch.object(studio, "draft_has_authored_content", return_value=True), \
              mock.patch.object(studio.messagebox, "askyesno", return_value=True) as confirm:
             studio.ContentStudio._new(fake)
         confirm.assert_called_once()
@@ -1048,7 +1048,7 @@ class DraftRecoveryAndContextTests(unittest.TestCase):
             _clear_editor_preserving_location=mock.Mock(),
             status=self._FakeVar(),
         )
-        with mock.patch.object(studio, "draft_has_authored_content", return_value=True), \\
+        with mock.patch.object(studio, "draft_has_authored_content", return_value=True), \
              mock.patch.object(studio.messagebox, "askyesno", return_value=False):
             studio.ContentStudio._new(fake)
         fake._persist_before_selection_change.assert_not_called()
@@ -1066,7 +1066,7 @@ class DraftRecoveryAndContextTests(unittest.TestCase):
             _clear_editor_preserving_location=mock.Mock(),
             status=self._FakeVar(),
         )
-        with mock.patch.object(studio, "draft_has_authored_content", return_value=True), \\
+        with mock.patch.object(studio, "draft_has_authored_content", return_value=True), \
              mock.patch.object(studio.messagebox, "askyesno", return_value=True) as confirm:
             studio.ContentStudio._reset_current_item(fake)
         confirm.assert_called_once()
