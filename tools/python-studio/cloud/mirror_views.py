@@ -560,7 +560,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
                 details_var.set("The pasted source could not be matched safely.")
                 messagebox.showerror(
                     "MCQ import could not be parsed",
-                    str(exc) + "\\n\\nYour pasted question and answer text remains in this window.",
+                    str(exc) + "\n\\nYour pasted question and answer text remains in this window.",
                     parent=win,
                 )
                 return
