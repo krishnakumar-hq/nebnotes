@@ -10,8 +10,9 @@ Website: https://nebnotes.pages.dev
 The current release is **Python Studio 2.2.2** on `master`. It includes the secure student MCQ workflow from PR #84, the paste-once school Q&A importer from PR #89, safer close/save recovery, and redesigned scrollable D1 editors for Calendar, Notices and Results.
 
 - Use the latest `master` branch; do not use the old PR #84 feature branch.
-- The **Paste Q&A bank once…** workflow is for Very Short, Short, Long, Numerical and Important questions.
-- MCQs continue to use their separate secure MCQ manager.
+- **Import whole School chapter once…** accepts notes plus very-short, short, long, numerical/derivation and important Q&A sections in one paste. Notes and each question are stored separately under the same lesson in one review PR.
+- School MCQs remain separate; the MCQ importer accepts a question/options paste first and a separately pasted answer-key/explanation sheet matched by question number.
+- For TU B.Sc. CSIT, keep notes, questions and worked solutions together in the Chapter Notes resource body; use the separate MCQ manager only for MCQs.
 - **Close and save:** the editor checks whether the exact current item is already saved locally before treating a transient final-write error as a save failure. If no saved copy can be verified, choose **No** to keep editing or **Yes** to close with an explicit warning that unsaved changes may be lost.
 - **D1 admin forms:** Calendar, Notice and Result forms now have clear New actions, scrollable labelled fields, pre-save validation, and a post-save refresh that reselects the updated record at its new version.
 - Keep the separate preservation checkout `C:\\Krishna\\EduAPP` untouched. Do not copy individual Python files into it.
@@ -35,7 +36,7 @@ The launcher creates a Python virtual environment under tools/python-studio/.ven
 
 ## 2. Sync the release before launching
 
-Use the latest `master` branch in the integration checkout. PR #84 and PR #89 are already merged. Do not switch back to the old feature branch. The current repository head is the source of Python Studio 2.2.1.
+Use the latest `master` branch in the integration checkout. PR #84 and PR #89 are already merged. Do not switch back to the old feature branch. The current repository head is Python Studio 2.2.2. This feature branch adds the mixed School chapter-package importer, separate MCQ answer-sheet paste and chapter reading-layout improvements; those changes are not released until merged.
 
 ## 3. Launch the app
 
@@ -112,7 +113,11 @@ Use the lesson-first **Study Content** composer. Select Grade → Stream → Sub
 
 Changing the resource type saves the current authored draft under its original type and lesson, then restores the matching draft for the newly selected type. Use **New item in this lesson** to create another independent question of the same type without changing the chapter. Use **This lesson’s drafts…** to inspect all local draft items for that chapter.
 
-For **Very short**, **Short**, **Long**, **Numerical** and **Important** questions, use **Paste multiple Q&A…** when you have a whole question bank. Paste all Question / Answer pairs once, preview the detected count, then create one reviewable PR for the batch. The Studio saves each question as a separate record under the same selected Grade / Subject / Chapter. It preserves Markdown and LaTeX. Use explicit `Question 1:` and `Answer:` labels; use the dedicated MCQ manager for MCQs.
+For a complete Grades 6–12 lesson, use **Import whole School chapter once…**. Paste the entire chapter with clear headings such as `# Chapter Notes`, `# Very Short Answer Questions`, `# Short Answer Questions`, `# Long Answer Questions`, `# Numericals / Derivations` and `# Important Questions`. Under each question heading, use `Question 1:` followed by `Answer:`, `Ans:` or `Solution:`. Preview the counts before creating one reviewable PR. Chapter Notes become one Chapter Notes record; every Q&A pair becomes a separate typed question record under that same Grade / Subject / Chapter. The parser uses your section headings, not LaTeX alone, to decide the destination. MCQs are excluded and stay in the MCQ manager.
+
+The older **Paste multiple Q&A…** workflow remains available when you already have one category of question bank. It also creates separate records in one PR; you do not need to add questions one by one.
+
+**TU B.Sc. CSIT:** select the official Semester → Course → Unit and choose Chapter Notes. Keep the unit explanation, question sets, numerical workings and solutions together in the same Chapter Notes body. Do not use the School chapter splitter for CSIT. MCQs alone belong in the separate CSIT/School MCQ workflow.
 
 The default authoring tab is **Markdown + LaTeX Source**. **Visual content order** is an optional block-based alternative. See [docs/PYTHON_STUDIO_USER_GUIDE.md](../../docs/PYTHON_STUDIO_USER_GUIDE.md) for the meaning of every question type, block type, template, advanced field and CSIT destination.
 
