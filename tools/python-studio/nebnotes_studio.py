@@ -1814,7 +1814,7 @@ def publish_drafts_batch(drafts: list[dict], repo: Path = ROOT) -> dict:
         raise ValueError("Every chapter package item must be a structured draft.")
     types = {str(item.get("contentType") or "") for item in drafts}
     if not types.issubset(allowed_types):
-        raise ValueError("A School chapter package accepts notes, short/long questions, numericals and important questions. MCQs must use the separate MCQ manager.")
+        raise ValueError("MCQs use the separate MCQ manager; a School chapter package accepts notes and written questions only.")
     if sum(1 for item in drafts if item.get("contentType") == "school-notes") > 1:
         raise ValueError("A chapter package can contain only one Chapter Notes section. Combine the note text in that section.")
     question_record_count = sum(1 for item in drafts if item.get("contentType") != "school-notes")
@@ -1841,7 +1841,7 @@ def publish_drafts_batch(drafts: list[dict], repo: Path = ROOT) -> dict:
         raise ValueError("Select a valid school Grade, Subject and Chapter before bulk publishing.")
     ids = [str(item.get("id") or "") for item in drafts]
     if len(set(ids)) != len(ids):
-        raise ValueError("Chapter package draft IDs are duplicated. Re-parse the pasted content.")
+        raise ValueError("Bulk Q&A draft IDs are invalid or duplicated. Re-parse the pasted questions.")
     for item in drafts:
         item_kind = str(item.get("contentType") or "")
         pattern = r"draft-chapter-[0-9a-f]{20}" if item_kind == "school-notes" else r"draft-qa-[0-9a-f]{20}"
