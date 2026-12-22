@@ -51,7 +51,7 @@ test('published chapter MCQs render in Study Tools without exposing or enabling 
   await page.getByRole('button', { name: 'Reject Optional Cookies' }).click();
   await page.getByRole('button', { name: /Practice Quiz/ }).click();
   await expect(page.getByText('What is the SI unit of force?')).toBeVisible();
-  await expect(page.getByText('Newton')).toBeVisible();
+  await expect(page.getByRole('button', { name: /B\\s+Newton/ })).toBeVisible();
 
   const requested = new URL(requestedUrl);
   expect(requested.searchParams.get('programme')).toBe('school');
