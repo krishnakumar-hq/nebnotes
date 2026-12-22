@@ -1,8 +1,35 @@
 from __future__ import annotations
 
 import sys
+import types
 import unittest
 from pathlib import Path
+
+# Some headless CI images omit Tk. These form-validation tests never create a
+# window, so provide import-only base classes when the Tk bindings are absent.
+try:
+    import tkinter  # noqa: F401
+except ModuleNotFoundError:
+    tkinter_stub = types.ModuleType("tkinter")
+
+    class _TkBase:
+        pass
+
+    tkinter_stub.Tk = _TkBase
+    tkinter_stub.Toplevel = _TkBase
+    tkinter_stub.Misc = _TkBase
+    tkinter_stub.StringVar = _TkBase
+    tkinter_stub.Text = _TkBase
+    for module_name in ("filedialog", "messagebox", "simpledialog", "ttk"):
+        module = types.ModuleType(f"tkinter.{module_name}")
+        setattr(tkinter_stub, module_name, module)
+        sys.modules[f"tkinter.{module_name}"] = module
+    for widget_name in (
+        "Frame", "Label", "Button", "Notebook", "Panedwindow", "Treeview",
+        "Scrollbar", "LabelFrame", "Entry", "Combobox", "Checkbutton",
+    ):
+        setattr(tkinter_stub.ttk, widget_name, _TkBase)
+    sys.modules["tkinter"] = tkinter_stub
 
 STUDIO_DIR = Path(__file__).resolve().parents[1]
 if str(STUDIO_DIR) not in sys.path:
