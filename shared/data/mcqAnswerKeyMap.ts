@@ -340,6 +340,78 @@ export const MCQ_ANSWER_KEY_MAP: Record<string, readonly string[]> = {
   "csc115-u1-csit-2079-csc115-u1-mcqs-4": [
     "2"
   ],
+  "csc115-u10-csit-2079-csc115-u10-mcqs-0": [
+    "1"
+  ],
+  "csc115-u10-csit-2079-csc115-u10-mcqs-1": [
+    "2"
+  ],
+  "csc115-u10-csit-2079-csc115-u10-mcqs-10": [
+    "1"
+  ],
+  "csc115-u10-csit-2079-csc115-u10-mcqs-11": [
+    "1"
+  ],
+  "csc115-u10-csit-2079-csc115-u10-mcqs-2": [
+    "1"
+  ],
+  "csc115-u10-csit-2079-csc115-u10-mcqs-3": [
+    "1"
+  ],
+  "csc115-u10-csit-2079-csc115-u10-mcqs-4": [
+    "1"
+  ],
+  "csc115-u10-csit-2079-csc115-u10-mcqs-5": [
+    "1"
+  ],
+  "csc115-u10-csit-2079-csc115-u10-mcqs-6": [
+    "1"
+  ],
+  "csc115-u10-csit-2079-csc115-u10-mcqs-7": [
+    "1"
+  ],
+  "csc115-u10-csit-2079-csc115-u10-mcqs-8": [
+    "1"
+  ],
+  "csc115-u10-csit-2079-csc115-u10-mcqs-9": [
+    "1"
+  ],
+  "csc115-u11-csit-2079-csc115-u11-mcqs-0": [
+    "1"
+  ],
+  "csc115-u11-csit-2079-csc115-u11-mcqs-1": [
+    "1"
+  ],
+  "csc115-u11-csit-2079-csc115-u11-mcqs-10": [
+    "1"
+  ],
+  "csc115-u11-csit-2079-csc115-u11-mcqs-11": [
+    "1"
+  ],
+  "csc115-u11-csit-2079-csc115-u11-mcqs-2": [
+    "1"
+  ],
+  "csc115-u11-csit-2079-csc115-u11-mcqs-3": [
+    "1"
+  ],
+  "csc115-u11-csit-2079-csc115-u11-mcqs-4": [
+    "1"
+  ],
+  "csc115-u11-csit-2079-csc115-u11-mcqs-5": [
+    "0"
+  ],
+  "csc115-u11-csit-2079-csc115-u11-mcqs-6": [
+    "1"
+  ],
+  "csc115-u11-csit-2079-csc115-u11-mcqs-7": [
+    "1"
+  ],
+  "csc115-u11-csit-2079-csc115-u11-mcqs-8": [
+    "1"
+  ],
+  "csc115-u11-csit-2079-csc115-u11-mcqs-9": [
+    "1"
+  ],
   "csc115-u2-csit-2079-csc115-u2-mcqs-0": [
     "2"
   ],
@@ -416,6 +488,114 @@ export const MCQ_ANSWER_KEY_MAP: Record<string, readonly string[]> = {
     "1"
   ],
   "csc115-u6-csit-2079-csc115-u6-mcqs-5": [
+    "1"
+  ],
+  "csc115-u7-csit-2079-csc115-u7-mcqs-0": [
+    "1"
+  ],
+  "csc115-u7-csit-2079-csc115-u7-mcqs-1": [
+    "1"
+  ],
+  "csc115-u7-csit-2079-csc115-u7-mcqs-10": [
+    "0"
+  ],
+  "csc115-u7-csit-2079-csc115-u7-mcqs-11": [
+    "2"
+  ],
+  "csc115-u7-csit-2079-csc115-u7-mcqs-2": [
+    "1"
+  ],
+  "csc115-u7-csit-2079-csc115-u7-mcqs-3": [
+    "1"
+  ],
+  "csc115-u7-csit-2079-csc115-u7-mcqs-4": [
+    "1"
+  ],
+  "csc115-u7-csit-2079-csc115-u7-mcqs-5": [
+    "1"
+  ],
+  "csc115-u7-csit-2079-csc115-u7-mcqs-6": [
+    "2"
+  ],
+  "csc115-u7-csit-2079-csc115-u7-mcqs-7": [
+    "1"
+  ],
+  "csc115-u7-csit-2079-csc115-u7-mcqs-8": [
+    "1"
+  ],
+  "csc115-u7-csit-2079-csc115-u7-mcqs-9": [
+    "1"
+  ],
+  "csc115-u8-csit-2079-csc115-u8-mcqs-0": [
+    "1"
+  ],
+  "csc115-u8-csit-2079-csc115-u8-mcqs-1": [
+    "1"
+  ],
+  "csc115-u8-csit-2079-csc115-u8-mcqs-10": [
+    "0"
+  ],
+  "csc115-u8-csit-2079-csc115-u8-mcqs-11": [
+    "1"
+  ],
+  "csc115-u8-csit-2079-csc115-u8-mcqs-2": [
+    "1"
+  ],
+  "csc115-u8-csit-2079-csc115-u8-mcqs-3": [
+    "1"
+  ],
+  "csc115-u8-csit-2079-csc115-u8-mcqs-4": [
+    "1"
+  ],
+  "csc115-u8-csit-2079-csc115-u8-mcqs-5": [
+    "1"
+  ],
+  "csc115-u8-csit-2079-csc115-u8-mcqs-6": [
+    "1"
+  ],
+  "csc115-u8-csit-2079-csc115-u8-mcqs-7": [
+    "0"
+  ],
+  "csc115-u8-csit-2079-csc115-u8-mcqs-8": [
+    "1"
+  ],
+  "csc115-u8-csit-2079-csc115-u8-mcqs-9": [
+    "0"
+  ],
+  "csc115-u9-csit-2079-csc115-u9-mcqs-0": [
+    "1"
+  ],
+  "csc115-u9-csit-2079-csc115-u9-mcqs-1": [
+    "1"
+  ],
+  "csc115-u9-csit-2079-csc115-u9-mcqs-10": [
+    "1"
+  ],
+  "csc115-u9-csit-2079-csc115-u9-mcqs-11": [
+    "1"
+  ],
+  "csc115-u9-csit-2079-csc115-u9-mcqs-2": [
+    "1"
+  ],
+  "csc115-u9-csit-2079-csc115-u9-mcqs-3": [
+    "1"
+  ],
+  "csc115-u9-csit-2079-csc115-u9-mcqs-4": [
+    "0"
+  ],
+  "csc115-u9-csit-2079-csc115-u9-mcqs-5": [
+    "1"
+  ],
+  "csc115-u9-csit-2079-csc115-u9-mcqs-6": [
+    "1"
+  ],
+  "csc115-u9-csit-2079-csc115-u9-mcqs-7": [
+    "1"
+  ],
+  "csc115-u9-csit-2079-csc115-u9-mcqs-8": [
+    "1"
+  ],
+  "csc115-u9-csit-2079-csc115-u9-mcqs-9": [
     "1"
   ],
   "math-c1-mcq-1-l1": [
@@ -978,6 +1158,9 @@ export const MCQ_ANSWER_KEY_MAP: Record<string, readonly string[]> = {
   ],
   "math-c3-mcq-3-9": [
     "a"
+  ],
+  "mcq-0b9605ae70": [
+    "d"
   ],
   "mth117-u1-csit-2079-mth117-u1-mcqs-0": [
     "1"
