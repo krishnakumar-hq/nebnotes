@@ -3,6 +3,7 @@ from __future__ import annotations
 import sys
 import types
 import unittest
+from unittest import mock
 from pathlib import Path
 
 # Some headless CI images omit Tk. These form-validation tests never create a
