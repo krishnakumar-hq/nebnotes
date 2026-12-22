@@ -4338,11 +4338,13 @@ class ContentStudio(tk.Tk):
         preview_frame.pack(fill="x", pady=(8, 6))
         preview_status = tk.StringVar(value="Paste the chapter, then click Preview chapter.")
         ttk.Label(preview_frame, textvariable=preview_status, foreground="#176B3A").pack(anchor="w")
-        preview_tree = ttk.Treeview(preview_frame, columns=("section", "count"), show="headings", height=6)
+        preview_tree = ttk.Treeview(preview_frame, columns=("section", "count", "preview"), show="headings", height=6)
         preview_tree.heading("section", text="Website destination")
         preview_tree.heading("count", text="Detected")
-        preview_tree.column("section", width=680, stretch=True)
-        preview_tree.column("count", width=110, stretch=False, anchor="center")
+        preview_tree.heading("preview", text="First detected content")
+        preview_tree.column("section", width=190, stretch=False)
+        preview_tree.column("count", width=95, stretch=False, anchor="center")
+        preview_tree.column("preview", width=600, stretch=True)
         preview_tree.pack(fill="x", pady=(4, 0))
         parsed_state = {"package": None}
 
@@ -4360,16 +4362,25 @@ class ContentStudio(tk.Tk):
                 for item_id in preview_tree.get_children():
                     preview_tree.delete(item_id)
                 if package.get("notes"):
-                    preview_tree.insert("", "end", values=("Chapter Notes", "1 record"))
+                    note_sample = " ".join(str(package["notes"]).split())
+                    note_sample = note_sample[:157] + ("…" if len(note_sample) > 160 else "")
+                    preview_tree.insert("", "end", values=("Chapter Notes", "1 record", note_sample))
                 names = {
                     "vsa": "Very short answers",
                     "short": "Short answers",
                     "long": "Long answers",
-                    "numerical": "Numericals / derivations",
+                    "numerical": "Numericals",
+                    "derivation": "Derivations / proofs",
                     "important": "Important questions",
                 }
                 for key, count in package["counts"].items():
-                    preview_tree.insert("", "end", values=(names.get(key, key), f"{count} questions"))
+                    items = package["question_groups"].get(key) or []
+                    sample = " ".join(str(items[0].get("question") or "").split()) if items else ""
+                    sample = sample[:157] + ("…" if len(sample) > 160 else "")
+                    preview_tree.insert(
+                        "", "end",
+                        values=(names.get(key, key), f"{count} questions", sample),
+                    )
                 preview_status.set(
                     f"Detected {1 if package.get('notes') else 0} notes record and "
                     f"{package['total_questions']} question records. All will be attached to {destination_label}."
