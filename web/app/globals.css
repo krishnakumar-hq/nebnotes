@@ -74,20 +74,24 @@ a { text-underline-offset: .18em; }
 .site-header :is(a, button) { min-height: 2.75rem; }
 
 .academic-reading { width: 100%; min-width: 0; }
-.academic-reading > div { width: 100%; max-width: 88rem; margin-inline: auto; padding-inline: clamp(1rem, 3vw, 2rem); }
-.academic-reading :is(.math-content, .prose, .lesson-content) { max-width: 92ch; }
-.academic-reading .math-content { font-size: 1.0625rem; line-height: 1.85; overflow-wrap: break-word; }
-.academic-reading .math-content :is(p,li) { line-height: 1.85; }
+.academic-reading > div { width: 100%; max-width: 100rem; margin-inline: auto; padding-inline: 0; }
+.academic-reading :is(.math-content, .prose, .lesson-content) { width: 100%; max-width: 110ch; }
+.academic-reading .math-content { font-size: 1.0625rem; line-height: 1.8; overflow-wrap: break-word; }
+.academic-reading .math-content :is(p,li) { line-height: 1.8; }
 .academic-reading :is(table,pre) { max-width: 100%; }
 .academic-reading :is(.overflow-x-auto, .katex-display) { max-width: 100%; overscroll-behavior-inline: contain; }
+.academic-reading .lesson-question-card { min-width: 0; overflow-wrap: anywhere; }
+.academic-reading .lesson-question-card :is(p,li) { line-height: 1.65; }
 
 @media (max-width: 639px) {
   .site-home h1 { max-width: 13ch; }
   .student-auth-page, .admin-auth-page { justify-content: flex-start; }
   .student-auth-page > div.max-w-md > div.bg-white, .admin-auth-page > div.max-w-md > div.bg-white { padding: 1.25rem; }
   .student-dashboard-page > div:first-child { border-radius: .875rem; }
-  .academic-reading > div { padding-inline: 1rem; }
+  .academic-reading > div { padding-inline: 0; }
   .academic-reading :is(table, pre) { font-size: .875rem; }
+  .academic-reading .math-content { font-size: 1rem; line-height: 1.75; }
+  .academic-reading .math-content :is(p,li) { line-height: 1.75; }
 }
 
 @media (prefers-reduced-motion: reduce) {
