@@ -847,7 +847,7 @@ function ChapterNotesReaderContent() {
           {/* ============================================================ */}
           {/* MAIN LESSON STUDY COLUMN (Fluid width for comfortable reading) */}
           {/* ============================================================ */}
-          <div className="flex-1 min-w-0 max-w-none mx-auto space-y-8 w-full editorial-main">
+          <div className="flex-1 min-w-0 max-w-none mx-auto space-y-6 w-full editorial-main">
             {/* Lesson Master Header Card */}
             <div className="bg-white rounded-2xl p-4 sm:p-7 border border-[#E5E5EA] shadow-apple-sm space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1713,23 +1713,29 @@ function ChapterNotesReaderContent() {
             {/* SYLLABUS MAPPED EDITORIAL BANNER (For upcoming content)      */}
             {/* ============================================================ */}
             {!note && allChapterQuestions.length === 0 && chapterImportantQuestions.length === 0 && !isGrade11MathChapter1 && (
-              <div className="bg-[#F5F5F7] rounded-3xl p-8 sm:p-10 border border-[#E5E5EA] text-center space-y-4 my-8">
-                <div className="w-14 h-14 rounded-2xl bg-[#0071E3]/10 text-[#0071E3] flex items-center justify-center mx-auto">
+              <div className="bg-[#F5F5F7] rounded-3xl p-8 sm:p-10 border border-[#E5E5EA] text-center space-y-5 my-8">
+                <div className="w-14 h-14 rounded-2xl bg-[#2E7D32]/10 text-[#2E7D32] flex items-center justify-center mx-auto">
                   <BookOpen className="w-7 h-7" />
                 </div>
-                <div className="max-w-md mx-auto space-y-2">
-                  <span className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white text-[#0071E3] border border-[#E5E5EA]">
+                <div className="max-w-lg mx-auto space-y-2">
+                  <span className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white text-[#2E7D32] border border-[#E5E5EA]">
                     Syllabus Mapped • Editorial Review
                   </span>
                   <h3 className="text-xl font-bold text-[#1D1D1F]">
-                    {isGrade11MathCurveSketching ? 'Curve Sketching content in editorial preparation' : 'Content in Editorial Preparation'}
+                    {isGrade11MathCurveSketching ? 'Curve Sketching content in editorial preparation' : 'Content is under editorial preparation.'}
                   </h3>
                   <p className="text-sm text-[#6E6E73] leading-relaxed">
                     {isGrade11MathCurveSketching
                       ? 'The textbook lesson and exercise content for this chapter has not yet been verified. No questions or solutions are presented until the source material is confirmed.'
-                      : 'This prescribed selection is officially mapped under the CDC curriculum. Verified lesson notes, comprehensive summaries, and step-by-step solved textbook exercises are currently being edited and finalized by our editorial board.'}
+                      : `This lesson (${chapter.lessonTitle || chapter.title}) is officially mapped under Grade ${subject.grade} ${subject.name}. Published study materials are not yet available for this lesson.`}
                   </p>
                 </div>
+                <ul className="max-w-lg mx-auto grid grid-cols-1 sm:grid-cols-2 gap-2 text-left text-xs text-[#53645A]" aria-label="Resource availability status">
+                  <li className="rounded-xl bg-white px-3 py-2 border border-[#E5E5EA]">Notes not available yet.</li>
+                  <li className="rounded-xl bg-white px-3 py-2 border border-[#E5E5EA]">Numericals not added yet.</li>
+                  <li className="rounded-xl bg-white px-3 py-2 border border-[#E5E5EA]">Practice questions not available yet.</li>
+                  <li className="rounded-xl bg-white px-3 py-2 border border-[#E5E5EA]">Solution not available yet.</li>
+                </ul>
                 <div className="pt-2 flex flex-wrap justify-center gap-3">
                   <Link
                     href={`/subjects/${subject.id}`}
@@ -1737,6 +1743,14 @@ function ChapterNotesReaderContent() {
                   >
                     Browse All {subject.name} Chapters
                   </Link>
+                  <a
+                    href={`mailto:nebnotes1@gmail.com?subject=${encodeURIComponent(
+                      `Missing content request: Grade ${subject.grade} ${subject.name} — ${chapter.unitTitle ? `${chapter.unitTitle} / ` : ''}${chapter.lessonTitle || chapter.title}`
+                    )}`}
+                    className="px-5 py-2 rounded-full bg-[#2E7D32] text-white hover:bg-[#246628] text-xs font-semibold transition-all"
+                  >
+                    Contact the editor
+                  </a>
                 </div>
               </div>
             )}

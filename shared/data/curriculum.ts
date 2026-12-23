@@ -14,6 +14,7 @@ import {
   HUMANITIES_EDUCATION_LAW_SUBJECTS,
   HUMANITIES_EDUCATION_LAW_CHAPTERS,
 } from './humanitiesEducationLawCurriculum';
+import { CDC_CURRICULUM_CATALOGUE_CHAPTERS } from './cdcCurriculumCatalogue';
 
 export const GRADES: { id: GradeId; name: string; nepaliName: string; level: string; description: string }[] = [
   { id: '12', name: 'Grade 12', nepaliName: 'कक्षा १२', level: 'National Examinations Board (NEB) Higher Secondary', description: 'Final higher-secondary grade under the National Examinations Board (NEB), aligned with the Curriculum Development Centre (CDC) curriculum across Science, Management and other streams.' },
@@ -73,6 +74,7 @@ const RAW_CHAPTERS: Chapter[] = [
   ...HUMANITIES_EDUCATION_LAW_CHAPTERS,
   ...SEE_GRADE10_CHAPTERS,
   ...BASIC_SECONDARY_CHAPTERS,
+  ...CDC_CURRICULUM_CATALOGUE_CHAPTERS,
 ];
 
 export const CHAPTERS: Chapter[] = RAW_CHAPTERS.filter(
