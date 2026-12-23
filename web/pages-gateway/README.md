@@ -8,10 +8,14 @@ Do **not** add a `wrangler.toml` or `wrangler.jsonc` file to this directory. The
 
 Configure the Cloudflare Pages project (`nebnotes`) with:
 
-- **Root directory**: `web/pages-gateway`
-- **Build command**: `mkdir -p dist && cp _worker.js dist/_worker.js`
-- **Build output directory**: `dist`
+- **Root directory**: `web`
+- **Framework preset**: `None`
+- **Build command**: `mkdir -p .vercel/output/static && cp pages-gateway/_worker.js .vercel/output/static/_worker.js`
+- **Build output directory**: `.vercel/output/static`
 - **Production branch**: `master`
+- **Preview branch**: Custom branches
+  - **Include**: `fix/pages-worker-gateway-isolation`
+  - **Exclude**: _(empty)_
 
 ## Dashboard Service Bindings
 
