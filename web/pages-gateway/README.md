@@ -1,8 +1,11 @@
 # Cloudflare Pages Gateway (`web/pages-gateway`)
 
-This directory isolates the Cloudflare Pages Advanced Mode gateway (`_worker.js`) from the Next.js application Worker configuration in `web/wrangler.toml`.
+This directory contains the Cloudflare Pages Advanced Mode gateway (`_worker.js`).
 
-Do **not** add a `wrangler.toml` or `wrangler.jsonc` file to this directory. The Pages project must remain independent of `web/wrangler.toml` and use dashboard-managed Service Bindings.
+- **Pages Wrangler configuration**: `web/wrangler.toml` (defines `name = "nebnotes"`, `pages_build_output_dir = "./.vercel/output/static"`, and the `NEB_NOTES_WORKER` Service Bindings for Production and Preview).
+- **Application Worker Wrangler configuration**: `web/wrangler.worker.toml` (used by `opennextjs-cloudflare` via `--config wrangler.worker.toml` in `web/package.json`).
+
+Do **not** add a `wrangler.toml` or `wrangler.jsonc` file inside `web/pages-gateway/`.
 
 ## Pages Build Configuration
 
@@ -17,20 +20,29 @@ Configure the Cloudflare Pages project (`nebnotes`) with:
   - **Include**: `fix/pages-worker-gateway-isolation`
   - **Exclude**: _(empty)_
 
-## Dashboard Service Bindings
+## Wrangler-Managed Service Bindings (`web/wrangler.toml`)
 
-### Production
+Because `web/wrangler.toml` is in the Pages root directory (`web`), Cloudflare Pages manages Service Bindings from `web/wrangler.toml`:
+
+### Production (`[[services]]`)
 
 - **Variable name**: `NEB_NOTES_WORKER`
 - **Service**: `nebnotes`
 
-### Preview
+### Preview (`[[env.preview.services]]`)
 
 - **Variable name**: `NEB_NOTES_WORKER`
-- **Service**: `nebnotes-preview` — configure **only** after confirming that the `nebnotes-preview` Worker has current preview code and isolated preview database bindings.
+- **Service**: `nebnotes-preview`
+
+## Workers Builds Commands (`nebnotes` / `nebnotes-preview`)
+
+Workers Builds must use the root workspace scripts (which pass `--config wrangler.worker.toml`):
+
+- **Root directory**: `.`
+- **Build command**: `npm run cloudflare:build`
+- **Deploy command**: `npm run cloudflare:deploy`
 
 ## Runtime Configuration & Secrets Policy
 
-- Do **not** duplicate Firebase secrets, Turnstile secrets, or D1 database bindings in the Pages project.
-- The existing `nebnotes` Worker continues to own its runtime configuration via `web/wrangler.toml` and Worker dashboard settings.
-- Review any legacy Pages bindings/variables for cleanup later, without deleting them before the gateway cutover is verified.
+- Do **not** duplicate Firebase secrets, Turnstile secrets, or D1 database bindings in `web/wrangler.toml` or the Pages project.
+- The existing `nebnotes` and `nebnotes-preview` Workers continue to own their runtime configuration via `web/wrangler.worker.toml` and Worker dashboard settings.

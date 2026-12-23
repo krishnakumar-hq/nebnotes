@@ -46,7 +46,7 @@ assert.ok(!apiRoute.includes('../../../../../shared/data/'),
 const worker = path.join(root, 'web/.open-next/worker.js');
 assert.ok(fs.existsSync(worker), 'OpenNext Worker output is missing. Run cloudflare:build first.');
 const wranglerCli = path.join(root, 'node_modules/wrangler/bin/wrangler.js');
-const dryRun = spawnSync(process.execPath, [wranglerCli, 'deploy', '--dry-run', '--config', 'wrangler.toml', '--env', 'preview'], {
+const dryRun = spawnSync(process.execPath, [wranglerCli, 'deploy', '--dry-run', '--config', 'wrangler.worker.toml', '--env', 'preview'], {
   cwd: path.join(root, 'web'),
   encoding: 'utf8',
   env: { ...process.env, NO_COLOR: '1' },
