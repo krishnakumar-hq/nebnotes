@@ -128,7 +128,8 @@ export async function GET(req: NextRequest) {
     }
 
     const contentType = upstreamResponse.headers.get('content-type') || 'application/pdf';
-    const contentDisposition = upstreamResponse.headers.get('content-disposition') || 'inline; filename="document.pdf"';
+    const rawDisposition = upstreamResponse.headers.get('content-disposition') || '';
+    const contentDisposition = rawDisposition.replace(/^\s*attachment/i, 'inline') || 'inline; filename="document.pdf"';
 
     const pdfArrayBuffer = await upstreamResponse.arrayBuffer();
     if (pdfArrayBuffer.byteLength > MAX_FILE_SIZE) {
