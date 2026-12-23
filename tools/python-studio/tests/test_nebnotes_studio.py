@@ -1578,8 +1578,14 @@ class ProtectedAutoMergeTests(unittest.TestCase):
 
 class ConsolidationEnhancementTests(unittest.TestCase):
     def test_default_draft_root_does_not_touch_appdata_drafts(self):
-        with mock.patch.dict("os.environ", {"NEBNOTES_STUDIO_DRAFTS_DIR": ""}, clear=False):
-            resolved = studio.resolve_draft_root()
+        # Isolate the test from a real user's local .studio-config.json. That
+        # file may intentionally point to a preserved drafts directory outside
+        # this checkout; testing the default must simulate a missing config.
+        with tempfile.TemporaryDirectory() as temp_dir:
+            isolated_config = Path(temp_dir) / ".studio-config.json"
+            with mock.patch.object(studio, "CONFIG_PATH", isolated_config), \
+                 mock.patch.dict("os.environ", {"NEBNOTES_STUDIO_DRAFTS_DIR": ""}, clear=False):
+                resolved = studio.resolve_draft_root()
         self.assertEqual(resolved, studio.DEFAULT_DRAFT_ROOT)
         self.assertNotIn("AppData", str(resolved))
 
