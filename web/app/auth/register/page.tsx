@@ -40,7 +40,7 @@ function RegisterContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const rawReturnUrl = searchParams.get('returnUrl');
-  const returnUrl = sanitizeReturnUrl(rawReturnUrl, '/profile');
+  const returnUrl = sanitizeReturnUrl(rawReturnUrl, '/');
   const trackParam = searchParams.get('track');
   const isBachelorsFlow =
     trackParam === 'bachelors' || returnUrl.startsWith('/bachelors');
@@ -68,6 +68,7 @@ function RegisterContent() {
   const [phoneNumber, setPhoneNumber] = useState('+977 ');
   const [showPassword, setShowPassword] = useState(false);
   const [agreePrivacy, setAgreePrivacy] = useState(false);
+  const [marketingEmailOptIn, setMarketingEmailOptIn] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string>('');
   const [turnstileResetKey, setTurnstileResetKey] = useState<number>(0);
 
@@ -193,6 +194,21 @@ function RegisterContent() {
       }
 
       // 2. Create student account with Firebase & Firestore profile
+      if (typeof window !== 'undefined') {
+        try {
+          window.localStorage.setItem(
+            'nebnotes_marketing_consent',
+            JSON.stringify({
+              optedIn: marketingEmailOptIn,
+              updatedAt: new Date().toISOString(),
+              source: 'register',
+              policyVersion: '2026-12-13',
+            })
+          );
+        } catch {
+          // Ignore storage unavailability
+        }
+      }
       if (isBachelorsFlow) {
         const regResult = await signUpBachelorWithEmail({
           fullName: nameCheck.value,
@@ -258,12 +274,27 @@ function RegisterContent() {
 
     try {
       await signInWithGoogle();
+      if (typeof window !== 'undefined') {
+        try {
+          window.localStorage.setItem(
+            'nebnotes_marketing_consent',
+            JSON.stringify({
+              optedIn: marketingEmailOptIn,
+              updatedAt: new Date().toISOString(),
+              source: 'register',
+              policyVersion: '2026-12-13',
+            })
+          );
+        } catch {
+          // Ignore storage unavailability
+        }
+      }
       if (isBachelorsFlow) {
         router.push(
           `/auth/complete-profile?track=bachelors&returnUrl=${encodeURIComponent(returnUrl)}`
         );
       } else {
-        router.push('/profile');
+        router.push('/');
       }
     } catch (err: unknown) {
       const e = err as { code?: string; message?: string };
@@ -613,6 +644,22 @@ function RegisterContent() {
                   Privacy Policy
                 </Link>
                 . I understand my phone number is recorded as profile contact information without SMS verification.
+              </label>
+            </div>
+
+            {/* Optional Promotional Email Consent (Unchecked by default, separate from Privacy/Cookies) */}
+            <div className="flex items-start space-x-2.5 pt-1">
+              <input
+                type="checkbox"
+                id="marketingEmailOptIn"
+                checked={marketingEmailOptIn}
+                onChange={(e) => setMarketingEmailOptIn(e.target.checked)}
+                className="mt-0.5 rounded border-[#D2D2D7] text-[#2E7D32] focus:ring-[#2E7D32]"
+              />
+              <label htmlFor="marketingEmailOptIn" className="text-xs text-[#6E6E73] leading-relaxed cursor-pointer">
+                Email updates &amp; learning announcements (optional) — Receive occasional NEB Notes Nepal
+                news, educational announcements, and product updates. Not required for account creation,
+                verification, or security emails.
               </label>
             </div>
 

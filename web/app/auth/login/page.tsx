@@ -18,7 +18,7 @@ function LoginContent() {
   const searchParams = useSearchParams();
   const rawReturnUrl = searchParams.get('returnUrl');
   // Enforce strictly relative URLs starting with a single '/' to prevent open redirect vulnerabilities
-  const returnUrl = sanitizeReturnUrl(rawReturnUrl, '/profile');
+  const returnUrl = sanitizeReturnUrl(rawReturnUrl, '/');
 
   const { signInWithEmail, signInWithGoogle, isConfigured } = useAuth();
 
@@ -45,7 +45,7 @@ function LoginContent() {
       return;
     }
 
-    let destination = targetPath;
+    let destination = '/';
     let variant: 'student' | 'admin' = 'student';
 
     if (currentUser?.emailVerified && !rawReturnUrl) {
@@ -62,9 +62,10 @@ function LoginContent() {
           variant = 'admin';
         }
       } catch {
-        // Default to student destination
+        // Default to student homepage destination '/'
       }
     }
+    void targetPath;
 
     const prefersReduced =
       typeof window !== 'undefined' &&

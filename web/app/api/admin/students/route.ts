@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
+import { deleteStudentAnalyticsData } from '../../../../lib/analytics/service';
 import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
 import { recordAdminActivity } from '../../../../lib/adminActivity';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
@@ -150,6 +151,14 @@ export async function POST(req: NextRequest) {
         .prepare(`UPDATE analytics_users SET analytics_opt_out = 0, deleted_at = NULL, updated_at = ?1 WHERE student_key = ?2`)
         .bind(nowIso, studentKey)
         .run();
+    }
+  } else if (action === 'delete_analytics') {
+    if (raw.confirmDelete !== true) {
+      return NextResponse.json({ error: 'Explicit deletion confirmation is required.' }, { status: 400, headers: NO_STORE_HEADERS });
+    }
+    const deleted = await deleteStudentAnalyticsData(studentKey, db);
+    if (!deleted) {
+      return NextResponse.json({ error: 'Could not delete student analytics records.' }, { status: 500, headers: NO_STORE_HEADERS });
     }
   } else if (action === 'delete_account') {
     if (raw.confirmDelete !== true) {

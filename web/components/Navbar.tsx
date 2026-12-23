@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Bookmark, ChevronDown, GraduationCap, Menu, Search, User as UserIcon, LogIn, LogOut, X, Moon, Sun } from 'lucide-react';
 import { SearchModal } from './SearchModal';
 import { useAuth } from '../lib/authContext';
@@ -12,6 +12,7 @@ const linkStyle = 'block rounded-xl px-3 py-2.5 text-sm font-medium text-[#1D1D1
 
 export const Navbar: React.FC = () => {
   const pathname = usePathname();
+  const router = useRouter();
   const { user, loading, signOutUser } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [gradesOpen, setGradesOpen] = useState(false);
@@ -146,6 +147,9 @@ export const Navbar: React.FC = () => {
             <Link href="/notices" className="inline-flex h-10 items-center whitespace-nowrap rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7]">
               Notices &amp; Announcements
             </Link>
+            <Link href="/calendar" className="inline-flex h-10 items-center whitespace-nowrap rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7]">
+              Calendar
+            </Link>
             <Link href={user ? '/dashboard' : '/auth/login?returnUrl=%2Fdashboard'} className="inline-flex h-10 items-center whitespace-nowrap rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32]">
               Student Dashboard
             </Link>
@@ -165,7 +169,7 @@ export const Navbar: React.FC = () => {
               {accountOpen && <div id="account-menu" className="absolute right-0 top-full z-[60] mt-2 w-56 rounded-2xl border border-[#E5E5EA] bg-white p-2 shadow-2xl" role="menu" aria-label="Student account">
                 <Link role="menuitem" href="/dashboard" onClick={() => setAccountOpen(false)} className={linkStyle}><span className="flex items-center gap-2"><Bookmark aria-hidden="true" className="h-4 w-4" /> Student Dashboard</span></Link>
                 <Link role="menuitem" href="/profile" onClick={() => setAccountOpen(false)} className={linkStyle}><span className="flex items-center gap-2"><UserIcon aria-hidden="true" className="h-4 w-4" /> Student Profile</span></Link>
-                <button role="menuitem" type="button" onClick={async () => { await signOutUser(); setAccountOpen(false); }} className={`${linkStyle} w-full text-left text-red-700`}><span className="flex items-center gap-2"><LogOut aria-hidden="true" className="h-4 w-4" /> Sign Out</span></button>
+                <button role="menuitem" type="button" onClick={async () => { await signOutUser(); setAccountOpen(false); router.push('/'); }} className={`${linkStyle} w-full text-left text-red-700`}><span className="flex items-center gap-2"><LogOut aria-hidden="true" className="h-4 w-4" /> Sign Out</span></button>
               </div>}
             </div> : <Link href="/auth/login" className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32]"><LogIn aria-hidden="true" className="h-4 w-4 shrink-0" /><span className="hidden sm:inline">Sign In</span></Link>}
 
@@ -178,6 +182,7 @@ export const Navbar: React.FC = () => {
           <Link href="/grades" className="inline-flex h-10 shrink-0 items-center rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7]">Grades</Link>
           <Link href="/model-papers" className="inline-flex h-10 shrink-0 items-center rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7]">Exam Preparation</Link>
           <Link href="/notices" className="inline-flex h-10 shrink-0 items-center rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7]">Notices &amp; Announcements</Link>
+          <Link href="/calendar" className="inline-flex h-10 shrink-0 items-center rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7]">Calendar</Link>
           <Link href={user ? '/dashboard' : '/auth/login?returnUrl=%2Fdashboard'} className="inline-flex h-10 shrink-0 items-center rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7]">Student Dashboard</Link>
         </nav>
       </header>
@@ -191,7 +196,7 @@ export const Navbar: React.FC = () => {
             <section><h3 className="px-3 text-xs font-bold uppercase tracking-wider text-[#6E6E73]">Student Resources</h3><div className="mt-1"><Link href="/study-tools" onClick={closeDrawer} className={linkStyle}>Study Tools &amp; Resources</Link><Link href="/solutions" onClick={closeDrawer} className={linkStyle}>Question Bank &amp; Solutions</Link><Link href="/important-questions" onClick={closeDrawer} className={linkStyle}>Important Questions</Link><Link href="/model-papers" onClick={closeDrawer} className={linkStyle}>Model Question Papers</Link><Link href="/bachelors/csit" onClick={closeDrawer} className={linkStyle}>TU B.Sc. CSIT</Link><Link href="/guides" onClick={closeDrawer} className={linkStyle}>Student Guides &amp; Help</Link><Link href="/glossary" onClick={closeDrawer} className={linkStyle}>Glossary &amp; Abbreviations</Link></div></section>
             <section><h3 className="px-3 text-xs font-bold uppercase tracking-wider text-[#6E6E73]">Updates &amp; Community</h3><div className="mt-1"><Link href="/results" onClick={closeDrawer} className={linkStyle}>Results</Link><Link href="/calendar" onClick={closeDrawer} className={linkStyle}>Academic Calendar</Link><Link href="/notices" onClick={closeDrawer} className={linkStyle}>Notices &amp; Announcements</Link><Link href="/community" onClick={closeDrawer} className={linkStyle}>Community / Q&amp;A</Link><Link href="/about" onClick={closeDrawer} className={linkStyle}>About</Link><Link href="/contact" onClick={closeDrawer} className={linkStyle}>Contact</Link></div></section>
             <section><h3 className="px-3 text-xs font-bold uppercase tracking-wider text-[#6E6E73]">Grades</h3><div className="mt-1"><Link href="/grades" onClick={closeDrawer} className={linkStyle}>All Grades</Link>{grades.map((grade) => <Link key={grade} href={`/grades/${grade}`} onClick={closeDrawer} className={linkStyle}>Grade {grade}</Link>)}</div></section>
-            <section><h3 className="px-3 text-xs font-bold uppercase tracking-wider text-[#6E6E73]">Account</h3><div className="mt-1"><Link href={user ? '/dashboard' : '/auth/login?returnUrl=%2Fdashboard'} onClick={closeDrawer} className={linkStyle}>Student Dashboard</Link>{user ? <><Link href="/profile" onClick={closeDrawer} className={linkStyle}>Student Profile</Link><button type="button" onClick={async () => { await signOutUser(); closeDrawer(); }} className={`${linkStyle} w-full text-left`}>Sign Out</button></> : <><Link href="/auth/login" onClick={closeDrawer} className={linkStyle}>Sign In</Link><Link href="/auth/register" onClick={closeDrawer} className={linkStyle}>Create Student Account</Link></>}</div></section>
+            <section><h3 className="px-3 text-xs font-bold uppercase tracking-wider text-[#6E6E73]">Account</h3><div className="mt-1"><Link href={user ? '/dashboard' : '/auth/login?returnUrl=%2Fdashboard'} onClick={closeDrawer} className={linkStyle}>Student Dashboard</Link>{user ? <><Link href="/profile" onClick={closeDrawer} className={linkStyle}>Student Profile</Link><button type="button" onClick={async () => { await signOutUser(); closeDrawer(); router.push('/'); }} className={`${linkStyle} w-full text-left`}>Sign Out</button></> : <><Link href="/auth/login" onClick={closeDrawer} className={linkStyle}>Sign In</Link><Link href="/auth/register" onClick={closeDrawer} className={linkStyle}>Create Student Account</Link></>}</div></section>
           </nav>
         </aside>
       </div>}

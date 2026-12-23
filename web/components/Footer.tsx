@@ -181,7 +181,11 @@ export const Footer: React.FC = () => {
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-[#E5E5EA] flex flex-col sm:flex-row items-center justify-between gap-4 text-[12px] text-[#86868B]">
           <div>
-            Copyright © {new Date().getFullYear()} NEB Notes Nepal. Original project code and editorial material are not open-source licensed; curriculum and third-party rights remain with their respective owners.
+            Copyright © {new Date().getFullYear()} NEB Notes Nepal. NEB Notes Nepal is an independent educational
+            platform and is not affiliated with or endorsed by the Curriculum Development Centre (CDC), National
+            Examinations Board (NEB), Tribhuvan University (TU), or CDCSIT. Original code, notes, and design belong to
+            NEB Notes Nepal; official curricula, syllabi, and third-party materials remain with their respective
+            issuing authorities.
           </div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <Link href="/privacy" className="hover:text-[#1D1D1F] transition-colors">
