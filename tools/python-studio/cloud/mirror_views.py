@@ -16,30 +16,64 @@ import threading
 import uuid
 import webbrowser
 import shutil
+from datetime import date, datetime, timezone
 from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
 from typing import Callable
 
 from .d1_admin_client import D1AdminClient
-from .mcq_importer import parse_mcq_text
+from .mcq_importer import apply_mcq_answer_key_text, parse_mcq_text
 from .mcq_drafts import build_private_mcq_draft
 from .record_adapters import SourceRecordAdapter
 from .site_sync import WebsiteSyncClient
 from .static_publisher import build_school_mcq_record, find_static_source_module, parse_optional_positive_question_number, publish_static_mcq_batch_pr, publish_static_record_pr, validate_school_mcq_batch
 
 
+def fit_window_to_screen(window: tk.Misc, preferred_width: int, preferred_height: int, min_width: int = 760, min_height: int = 520, margin: int = 48) -> tuple[int, int]:
+    """Size and centre a Tk window so its working area fits the current display."""
+    screen_width = max(640, int(window.winfo_screenwidth()))
+    screen_height = max(480, int(window.winfo_screenheight()))
+    max_width = max(640, screen_width - margin)
+    max_height = max(480, screen_height - margin - 24)
+    width = min(max_width, max(min(min_width, max_width), int(preferred_width)))
+    height = min(max_height, max(min(min_height, max_height), int(preferred_height)))
+    x = max(0, (screen_width - width) // 2)
+    y = max(0, (screen_height - height) // 2)
+    window.geometry(f"{width}x{height}+{x}+{y}")
+    window.minsize(min(min_width, width), min(min_height, height))
+    return width, height
+
+
+def filter_school_subjects_by_grade(subjects: list[dict], grade: str, stream: str | None = None) -> list[dict]:
+    """Show all basic-level subjects in Grades 6–10; use stream filters only for 11–12."""
+    grade_value = str(grade)
+    rows = [row for row in subjects if str(row.get("grade")) == grade_value]
+    selected_stream = str(stream or "").strip().lower()
+    if grade_value in {"6", "7", "8", "9", "10"} or selected_stream in {"", "all"}:
+        filtered = rows
+    elif selected_stream == "general":
+        filtered = [row for row in rows if row.get("category") == "compulsory"]
+    else:
+        filtered = [row for row in rows if row.get("stream") == selected_stream or selected_stream in (row.get("applicableStreams") or [])]
+    return sorted(filtered, key=lambda row: (row.get("displayOrder", 999), row.get("name", "")))
+
+
 def prompt_admin_token(parent: tk.Misc, admin_client: D1AdminClient, media_client=None) -> bool:
     tok = simpledialog.askstring(
-        "Admin Firebase ID Token",
-        "Paste your short-lived Admin Firebase ID token (kept in memory only):",
+        "Connect NEB Notes Administrator",
+        "Paste the short-lived Firebase ID token from your signed-in NEB Notes primary-owner/admin session.\n\n"
+        "This is NOT a Cloudflare API token and NOT a Firebase web API key. It is a temporary sign-in proof "
+        "used by protected /api/admin routes to read or update Cloudflare D1 data.\n\n"
+        "Python Studio does not sign you in or generate this token. It is kept in memory only and is not saved "
+        "to a file. Never paste it into ChatGPT, GitHub, screenshots or source code:",
         show="*",
         parent=parent,
     )
-    if not tok:
+    if not tok or not tok.strip():
         return False
-    admin_client.set_token(tok)
+    admin_client.set_token(tok.strip())
     if media_client is not None:
-        media_client.set_token(tok)
+        media_client.set_token(tok.strip())
     return True
 
 
@@ -289,7 +323,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
     ):
         super().__init__(master)
         self.title("School MCQ Bank — linked to a Grade 6–12 lesson")
-        self.geometry("1080x700")
+        fit_window_to_screen(self, 1080, 700, min_width=780, min_height=560)
         self.transient(master)
         self.repo = repo
         self.sync_client = sync_client
@@ -320,21 +354,21 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         gcb = ttk.Combobox(f1, textvariable=self.grade_var, values=["6", "7", "8", "9", "10", "11", "12"], state="readonly", width=5)
         gcb.pack(side="left", padx=4); gcb.bind("<<ComboboxSelected>>", lambda _e: self._on_grade())
         ttk.Label(f1, text="Stream:").pack(side="left")
-        scb = ttk.Combobox(f1, textvariable=self.stream_var, values=["", "general", "science", "management", "humanities", "education", "law"], state="readonly", width=13)
-        scb.pack(side="left", padx=4); scb.bind("<<ComboboxSelected>>", lambda _e: self._on_grade())
+        self.stream_combo = ttk.Combobox(f1, textvariable=self.stream_var, values=["", "general", "science", "management", "humanities", "education", "law"], state="readonly", width=13)
+        self.stream_combo.pack(side="left", padx=4); self.stream_combo.bind("<<ComboboxSelected>>", lambda _e: self._on_grade())
 
         self.sub_cb = ttk.Combobox(left, textvariable=self.subject_var, state="readonly")
         self.sub_cb.pack(fill="x", pady=2); self.sub_cb.bind("<<ComboboxSelected>>", lambda _e: self._on_subject())
         self.ch_cb = ttk.Combobox(left, textvariable=self.chapter_var, state="readonly")
         self.ch_cb.pack(fill="x", pady=2); self.ch_cb.bind("<<ComboboxSelected>>", lambda _e: self._on_chapter())
-        ttk.Label(left, text="Every MCQ inherits the selected Grade / Stream / Subject / Chapter and optional Topic / Subtopic. Importing a batch creates one private draft per question; drafts are not visible to students.", foreground="#475569", wraplength=280, justify="left").pack(anchor="w", pady=(2,5))
+        ttk.Label(left, text="Every MCQ inherits the selected Grade / Stream / Subject / Chapter and optional Topic / Subtopic. Import batch accepts all questions/options first, then a separate answer-key and explanation sheet matched by question number. A complete batch creates one reviewable PR; individual edits can still be saved as private drafts.", foreground="#475569", wraplength=280, justify="left").pack(anchor="w", pady=(2,5))
 
         self.listbox = tk.Listbox(left, font=("Segoe UI", 9))
         self.listbox.pack(fill="both", expand=True, pady=6)
         self.listbox.bind("<<ListboxSelect>>", self._on_select_mcq)
 
         lbtns = ttk.Frame(left); lbtns.pack(fill="x")
-        ttk.Button(lbtns, text="New MCQ", command=self._new_mcq).pack(side="left")
+        ttk.Button(lbtns, text="Next MCQ", command=self._next_mcq).pack(side="left")
         ttk.Button(lbtns, text="↑ Up", width=5, command=lambda: self._move_mcq(-1)).pack(side="left", padx=2)
         ttk.Button(lbtns, text="↓ Down", width=6, command=lambda: self._move_mcq(1)).pack(side="left", padx=2)
         ttk.Button(lbtns, text="Delete", command=self._delete_selected_mcq).pack(side="left", padx=2)
@@ -365,8 +399,13 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         ttk.Label(meta, text="Status:").pack(side="left"); ttk.Combobox(meta, textvariable=self.status_var, values=["published", "draft", "needs_review"], state="readonly", width=12).pack(side="left", padx=4)
 
         ttk.Label(right, text="Question statement (Markdown + LaTeX):").pack(anchor="w")
-        self.q_text = tk.Text(right, height=5, wrap="word", font=("Segoe UI", 10))
-        self.q_text.pack(fill="x", pady=(2, 6))
+        question_area = ttk.Frame(right)
+        question_area.pack(fill="x", pady=(2, 6))
+        question_scroll = ttk.Scrollbar(question_area, orient="vertical")
+        self.q_text = tk.Text(question_area, height=7, wrap="word", font=("Segoe UI", 10), yscrollcommand=question_scroll.set)
+        question_scroll.configure(command=self.q_text.yview)
+        question_scroll.pack(side="right", fill="y")
+        self.q_text.pack(side="left", fill="both", expand=True)
 
         for k in ("A", "B", "C", "D"):
             r = ttk.Frame(right); r.pack(fill="x", pady=2)
@@ -386,8 +425,13 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         ttk.Entry(location_row, textvariable=self.cref_var, width=16).pack(side="left", padx=4)
 
         ttk.Label(right, text="Answer explanation (LaTeX supported):").pack(anchor="w")
-        self.exp_text = tk.Text(right, height=5, wrap="word", font=("Segoe UI", 9))
-        self.exp_text.pack(fill="both", expand=True, pady=(2, 6))
+        explanation_area = ttk.Frame(right)
+        explanation_area.pack(fill="both", expand=True, pady=(2, 6))
+        explanation_scroll = ttk.Scrollbar(explanation_area, orient="vertical")
+        self.exp_text = tk.Text(explanation_area, height=7, wrap="word", font=("Segoe UI", 9), yscrollcommand=explanation_scroll.set)
+        explanation_scroll.configure(command=self.exp_text.yview)
+        explanation_scroll.pack(side="right", fill="y")
+        self.exp_text.pack(side="left", fill="both", expand=True)
 
         rbtns = ttk.Frame(right); rbtns.pack(fill="x")
         ttk.Button(rbtns, text="Preview as Student", command=self._preview_student).pack(side="left", padx=(0, 6))
@@ -399,8 +443,8 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         ttk.Label(right, text="Publish this MCQ creates one reviewable PR. Publish all lesson MCQs collects every private draft for this exact Grade / Stream / Subject / Chapter and publishes the batch in one PR. Students receive questions only after review, merge and deployment; correct answers stay server-side.", foreground="#475569", wraplength=650, justify="left").pack(anchor="w", pady=(5,0))
 
         self._on_grade()
-        self._new_mcq()
         self._apply_initial_context()
+        self._new_mcq()
 
     def _preview_student(self):
         q = self.q_text.get("1.0", "end-1c").strip()
@@ -492,19 +536,42 @@ class SchoolMcqManagerWindow(tk.Toplevel):
 
     def _import_mcq_text(self):
         win = tk.Toplevel(self)
-        win.title("Import MCQs from Structured Text")
-        win.geometry("760x700")
+        win.title("Import MCQs — questions first, answer key second")
+        fit_window_to_screen(win, 920, 800, min_width=760, min_height=500)
         win.transient(self)
         frm = ttk.Frame(win, padding=12)
         frm.pack(fill="both", expand=True)
         ttk.Label(
             frm,
-            text="Paste numbered questions with A–D options, an Answer/Key line, and optional Explanation/Marks.",
+            text="First paste all numbered questions and their A–D options. Correct answers and explanations can be pasted separately in the second box below.",
             font=("Segoe UI", 9, "bold"),
             wraplength=710,
         ).pack(anchor="w")
-        txt = tk.Text(frm, height=10, wrap="word", font=("Segoe UI", 9))
-        txt.pack(fill="x", pady=8)
+        question_paste_area = ttk.Frame(frm)
+        question_paste_area.pack(fill="x", pady=(8, 4))
+        question_paste_scroll = ttk.Scrollbar(question_paste_area, orient="vertical")
+        txt = tk.Text(question_paste_area, height=8, wrap="word", font=("Segoe UI", 9), yscrollcommand=question_paste_scroll.set)
+        question_paste_scroll.configure(command=txt.yview)
+        question_paste_scroll.pack(side="right", fill="y")
+        txt.pack(side="left", fill="both", expand=True)
+
+        ttk.Label(
+            frm,
+            text="Second paste — answer key and explanations (optional until you have them):",
+            font=("Segoe UI", 9, "bold"),
+        ).pack(anchor="w", pady=(4, 0))
+        answer_paste_area = ttk.Frame(frm)
+        answer_paste_area.pack(fill="x", pady=(4, 8))
+        answer_paste_scroll = ttk.Scrollbar(answer_paste_area, orient="vertical")
+        answer_txt = tk.Text(answer_paste_area, height=7, wrap="word", font=("Segoe UI", 9), yscrollcommand=answer_paste_scroll.set)
+        answer_paste_scroll.configure(command=answer_txt.yview)
+        answer_paste_scroll.pack(side="right", fill="y")
+        answer_txt.pack(side="left", fill="both", expand=True)
+        ttk.Label(
+            frm,
+            text="Example: Answer Key / 1. B / 2. D, then Explanations / 1. Explanation for Q1 / 2. Explanation for Q2. Matching uses question numbers, not paste order.",
+            foreground="#475569", wraplength=760,
+        ).pack(anchor="w", pady=(0, 6))
 
         result_frame = ttk.LabelFrame(frm, text="Imported question queue — all parsed questions are retained")
         result_frame.pack(fill="both", expand=True, pady=(2, 8))
@@ -532,8 +599,20 @@ class SchoolMcqManagerWindow(tk.Toplevel):
 
         def parse_batch():
             parsed_items.clear()
-            parsed_items.extend(parse_mcq_text(txt.get("1.0", "end-1c")))
             result_list.delete(0, "end")
+            try:
+                parsed_items.extend(parse_mcq_text(txt.get("1.0", "end-1c")))
+                answer_source = answer_txt.get("1.0", "end-1c")
+                if answer_source.strip():
+                    apply_mcq_answer_key_text(parsed_items, answer_source)
+            except Exception as exc:
+                details_var.set("The pasted source could not be matched safely.")
+                messagebox.showerror(
+                    "MCQ import could not be parsed",
+                    str(exc) + "\n\nYour pasted question and answer text remains in this window.",
+                    parent=win,
+                )
+                return
             if not parsed_items:
                 details_var.set("No questions were recognized. Check numbering and A–D option labels.")
                 messagebox.showwarning("No MCQs Found", "No questions were recognized. Your pasted source remains in this window.", parent=win)
@@ -547,7 +626,7 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             review_count = sum(1 for item in parsed_items if item.needs_review)
             details_var.set(
                 f"Parsed {len(parsed_items)} MCQ(s); {review_count} need manual review. "
-                "Select any question and load it into the editor. The queue remains open."
+                "The full question list is kept together. Paste the separate answer sheet before publishing; items marked NEEDS REVIEW are blocked."
             )
 
         def load_selected():
@@ -572,77 +651,142 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             )
             details_var.set(f"Loaded Q{item.number}. The source queue remains intact; select another item when ready.")
 
-        def save_all_to_cloud_drafts():
+        def publish_imported_batch():
             if not parsed_items:
-                messagebox.showinfo("Parse the source first", "Click Parse MCQs before saving the batch.", parent=win)
+                messagebox.showinfo("Parse the source first", "Paste the questions and options, add the answer key/explanations, then click Parse before publishing.", parent=win)
                 return
             subject = self.subject_map.get(self.subject_var.get()) or {}
             chapter = self.chapter_map.get(self.chapter_var.get()) or {}
             if not subject.get("id") or not chapter.get("id"):
-                messagebox.showerror("Lesson not selected", "Choose the exact Grade, Subject and Chapter before saving MCQs.", parent=win)
+                messagebox.showerror("Lesson not selected", "Choose the exact Grade, Subject and Chapter before publishing MCQs.", parent=win)
                 return
-            context = {
-                "programme": "school",
-                "grade": self.grade_var.get(),
-                "stream": self.stream_var.get(),
-                "subjectId": subject["id"],
-                "chapterId": chapter["id"],
-                "topicTitle": self.topic_var.get().strip(),
-                "subtopicTitle": self.subtopic_var.get().strip(),
-                "label": f"Grade {self.grade_var.get()} / {subject.get('name')} / {chapter.get('title')}",
-            }
-            saved = 0
-            failures: list[str] = []
-            try:
-                store = self.get_cloud_store()
-                for item in parsed_items:
-                    try:
-                        payload = build_private_mcq_draft(item, context)
-                        result = store.create_or_save_draft(payload)
-                        self._append_mcq_list_item(
-                            self._private_draft_list_item(result["draft"], result["revision"])
-                        )
-                        saved += 1
-                    except Exception as exc:
-                        failures.append(f"Question {getattr(item, 'number', '?')}: {exc}")
-                        break
 
-                if failures:
+            # Require the two source sheets to be reconciled before any public PR.
+            review_items = [
+                item for item in parsed_items
+                if item.needs_review or item.review_reasons
+                or item.correct_key not in ("A", "B", "C", "D")
+                or not str(item.explanation or "").strip()
+            ]
+            if review_items:
+                examples = ", ".join(f"Q{item.number}" for item in review_items[:12])
+                messagebox.showerror(
+                    "MCQ batch needs answers or review",
+                    f"{len(review_items)} MCQ(s) are incomplete or flagged: {examples}.\n\n"
+                    "Paste the separate answer key and explanations into the second box, click Parse again, "
+                    "and resolve any missing options or warnings. No PR was created.",
+                    parent=win,
+                )
+                return
+
+            numbers = []
+            records = []
+            for item in parsed_items:
+                try:
+                    number = int(item.number)
+                except (TypeError, ValueError):
+                    messagebox.showerror("Invalid MCQ number", "Every imported MCQ must have a positive question number.", parent=win)
+                    return
+                if number < 1 or number in numbers:
                     messagebox.showerror(
-                        "MCQ batch partially saved" if saved else "MCQ batch not saved",
-                        f"Saved {saved} of {len(parsed_items)} separate MCQ draft(s). "
-                        "Already-saved drafts remain in the private branch and are visible in the manager.\n\n"
-                        + "\n".join(failures),
+                        "Duplicate or invalid question number",
+                        f"Question number {number} is missing, invalid or duplicated. Correct the question paste before publishing.",
                         parent=win,
                     )
                     return
+                numbers.append(number)
+                record = build_school_mcq_record(
+                    mcq_id=f"mcq-{uuid.uuid4().hex[:12]}",
+                    grade=self.grade_var.get(),
+                    stream=self.stream_var.get(),
+                    subject_id=subject["id"],
+                    chapter_id=chapter["id"],
+                    question_text=item.question_text,
+                    options=item.options,
+                    correct_key=item.correct_key,
+                    explanation=item.explanation,
+                    marks=item.marks,
+                    difficulty="medium",
+                    topic_title=self.topic_var.get().strip(),
+                    curriculum_ref="",
+                    status="published",
+                )
+                record["sourceQuestionNumber"] = number
+                record["subtopicTitle"] = self.subtopic_var.get().strip()
+                records.append(record)
 
-                details_var.set(
-                    f"Saved {saved} separate MCQ draft(s) to the private Cloud Draft branch for "
-                    f"{subject.get('name')} / {chapter.get('title')}. Nothing was published to students."
-                )
-                self.source_info_var.set(f"Saved {saved} MCQ draft(s) under {chapter.get('title')}.")
-                messagebox.showinfo(
-                    "MCQ batch saved",
-                    f"Saved {saved} individual MCQ draft(s) under:\n"
-                    f"Grade {self.grade_var.get()} · {subject.get('name')} · {chapter.get('title')}\n\n"
-                    "They remain private. Questions needing review are marked needs_review. "
-                    "Use Load private drafts to reopen them later.",
-                    parent=win,
-                )
+            try:
+                ordered_records = validate_school_mcq_batch(records)
+            except Exception as exc:
+                messagebox.showerror("MCQ batch validation failed", str(exc), parent=win)
+                return
+            question_preview = "\n".join(
+                f"{index}. Q{record.get('sourceQuestionNumber')}: {str(record.get('questionText') or '').strip()[:140]}"
+                for index, record in enumerate(ordered_records, start=1)
+            )
+            if not messagebox.askyesno(
+                "Create one public MCQ PR",
+                f"This creates one reviewable pull request for {len(ordered_records)} MCQ(s).\n\n"
+                f"Lesson: Grade {self.grade_var.get()} / {self.stream_var.get()} / "
+                f"{subject.get('name')} / {chapter.get('title')}\n\n"
+                f"{question_preview}\n\n"
+                "Every question has A–D options, a matching answer key and an explanation. "
+                "Correct answers are written through the server-side answer-key generator. "
+                "Students will not see the questions until the PR is reviewed, merged and deployed.",
+                parent=win,
+            ):
+                return
+
+            try:
+                result = publish_static_mcq_batch_pr(self.repo, ordered_records)
+                if result.get("prUrl"):
+                    details_var.set(
+                        f"Created one MCQ content PR for {result.get('count', len(ordered_records))} new questions; "
+                        f"{result.get('skippedCount', 0)} unchanged published questions were skipped."
+                    )
+                    self.source_info_var.set(
+                        f"One MCQ batch PR created · Grade {self.grade_var.get()} / "
+                        f"{subject.get('name')} / {chapter.get('title')}."
+                    )
+                    messagebox.showinfo(
+                        "MCQ batch PR created",
+                        f"One PR contains {result.get('count', len(ordered_records))} new question(s).\n"
+                        f"Unchanged questions skipped: {result.get('skippedCount', 0)}\n\n"
+                        f"{result['prUrl']}\n\n"
+                        "This is not live yet. The PR must pass checks, be reviewed, merged and deployed.",
+                        parent=win,
+                    )
+                    webbrowser.open(result["prUrl"])
+                    win.destroy()
+                else:
+                    messagebox.showwarning(
+                        "MCQ branch created; PR needs attention",
+                        f"Branch: {result.get('branch', '')}\n"
+                        f"{', '.join(result.get('modifiedPaths') or [])}\n"
+                        f"{result.get('prNotice') or 'GitHub CLI did not return a PR URL.'}",
+                        parent=win,
+                    )
             except Exception as exc:
                 messagebox.showerror(
-                    "MCQ batch not saved",
-                    f"Saved {saved} of {len(parsed_items)} draft(s) before the operation failed.\n\n{exc}",
+                    "MCQ batch publication failed",
+                    str(exc) + "\n\nYour pasted questions and answer key remain in this window. No direct change was made to master.",
                     parent=win,
                 )
+
 
         controls = ttk.Frame(frm)
         controls.pack(fill="x")
-        ttk.Button(controls, text="Parse MCQs", style="Publish.TButton", command=parse_batch).pack(side="left")
+        ttk.Button(controls, text="Parse questions + options + answer sheet", style="Publish.TButton", command=parse_batch).pack(side="left")
         ttk.Button(controls, text="Load Selected into Editor", command=load_selected).pack(side="left", padx=8)
-        ttk.Button(controls, text="Save ALL as Cloud Drafts", command=save_all_to_cloud_drafts).pack(side="left", padx=4)
+        ttk.Button(controls, text="Create one public MCQ PR", style="Publish.TButton", command=publish_imported_batch).pack(side="left", padx=4)
         ttk.Button(controls, text="Close Queue", command=win.destroy).pack(side="right")
+
+        def invalidate_queue(_event=None):
+            parsed_items.clear()
+            result_list.delete(0, "end")
+            details_var.set("Source text changed. Parse the questions and answer sheet again before saving.")
+        txt.bind("<KeyRelease>", invalidate_queue)
+        answer_txt.bind("<KeyRelease>", invalidate_queue)
 
     def _apply_initial_context(self):
         """Select the exact curriculum destination passed by the lesson composer."""
@@ -678,11 +822,18 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         )
 
     def _on_grade(self):
-        # A Grade/Stream change invalidates the previously selected topic path.
+        # Grades 6–10 are basic-level grades and must not inherit a senior stream filter.
+        g = self.grade_var.get()
+        if g in {"6", "7", "8", "9", "10"}:
+            self.stream_var.set("general")
+            self.stream_combo["values"] = ["general"]
+        else:
+            self.stream_combo["values"] = ["", "general", "science", "management", "humanities", "education", "law"]
+            if self.stream_var.get() == "general":
+                self.stream_var.set("")
         self.topic_var.set("")
         self.subtopic_var.set("")
-        g, st = self.grade_var.get(), self.stream_var.get()
-        rows = [s for s in self.subjects if str(s.get("grade")) == g and (not st or s.get("stream") == st or st in (s.get("applicableStreams") or []) or (st == "general" and s.get("category") == "compulsory"))]
+        rows = filter_school_subjects_by_grade(self.subjects, g, self.stream_var.get())
         self.subject_map = {f"{s.get('name')} ({s.get('id')})": s for s in rows}
         vals = list(self.subject_map)
         self.sub_cb["values"] = vals; self.subject_var.set(vals[0] if vals else ""); self._on_subject()
@@ -744,6 +895,8 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             chapter_id=c.get("id", "") if c else "", content_type="mcq",
         )
         self._render_mcq_listbox()
+        if getattr(self, "is_new_mcq", False) and hasattr(self, "num_var") and not self._has_unsaved_mcq_edits():
+            self.num_var.set(str(self._next_question_number(self.mcqs)))
 
     def _has_unsaved_mcq_edits(self) -> bool:
         q = self.q_text.get("1.0", "end-1c").strip()
@@ -917,11 +1070,56 @@ class SchoolMcqManagerWindow(tk.Toplevel):
         except Exception as exc:
             messagebox.showerror("Could not add MCQ image", str(exc), parent=self)
 
+    def _next_mcq(self):
+        """Protect an unfinished MCQ before clearing the editor for the next item."""
+        if self._has_unsaved_mcq_edits():
+            choice = messagebox.askyesnocancel(
+                "Unsaved MCQ",
+                "The current MCQ has unsaved changes. What should happen before opening the next one?\n\n"
+                "Yes = Save as a private draft, then continue\n"
+                "No = Discard these edits and continue\n"
+                "Cancel = Stay on this MCQ",
+                parent=self,
+            )
+            if choice is None:
+                return
+            if choice:
+                try:
+                    self._save_current_private_record()
+                except Exception as exc:
+                    messagebox.showerror(
+                        "MCQ not saved",
+                        "The current question is still open. It was not cleared because the private draft could not be saved.\n\n"
+                        + str(exc),
+                        parent=self,
+                    )
+                    return
+        self._new_mcq()
+
+    @staticmethod
+    def _next_question_number(records: list[dict] | None) -> int:
+        """Return max existing source/question number + 1, tolerating legacy records."""
+        used_numbers: list[int] = []
+        for item in records or []:
+            if not isinstance(item, dict):
+                continue
+            raw = item.get("_rawRecord")
+            record = raw if isinstance(raw, dict) else item
+            value = (record.get("sourceQuestionNumber") or record.get("questionNumber")
+                     or item.get("sourceQuestionNumber") or item.get("questionNumber"))
+            try:
+                number = int(value)
+            except (TypeError, ValueError):
+                continue
+            if number > 0:
+                used_numbers.append(number)
+        return max(used_numbers, default=0) + 1
+
     def _new_mcq(self):
         self.is_new_mcq = True
         self.loaded_record = None
         self.id_var.set(f"mcq-{uuid.uuid4().hex[:10]}")
-        self.num_var.set(str(len(self.mcqs) + 1))
+        self.num_var.set(str(self._next_question_number(getattr(self, "mcqs", None))))
         self.q_text.delete("1.0", "end"); self.exp_text.delete("1.0", "end")
         for v in self.opt_vars.values(): v.set("")
         self.correct_var.set("A")
@@ -1068,6 +1266,8 @@ class SchoolMcqManagerWindow(tk.Toplevel):
             private_rows.sort(key=_private_order)
             self.mcqs = published_rows + private_rows
             self._render_mcq_listbox()
+            if self.is_new_mcq and not self._has_unsaved_mcq_edits():
+                self.num_var.set(str(self._next_question_number(self.mcqs)))
             self.source_info_var.set(
                 f"Loaded {loaded} private MCQ draft(s) for {chapter.get('title')}. "
                 "Private drafts are not yet visible to students."
@@ -1897,13 +2097,113 @@ class CsitManagerWindow(tk.Toplevel):
             messagebox.showerror("Static CSIT PR failed", str(exc), parent=self)
 
 
+def _parse_iso_datetime(value: str, label: str) -> datetime:
+    raw = str(value or "").strip()
+    if not raw:
+        raise ValueError(f"{label} is required.")
+    try:
+        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValueError(f"{label} must use ISO date/time format, for example 2026-12-22T09:00:00+05:45.") from exc
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+
+
+def validate_calendar_editor_payload(payload: dict) -> dict:
+    """Validate and normalise a Calendar D1 form payload before sending it to the API."""
+    value = dict(payload)
+    title = str(value.get("title") or "").strip()
+    if not title or len(title) > 160:
+        raise ValueError("Enter an event title (maximum 160 characters).")
+    date_iso = str(value.get("dateIso") or "").strip()
+    try:
+        date.fromisoformat(date_iso)
+    except ValueError as exc:
+        raise ValueError("Enter the start date as YYYY-MM-DD, for example 2026-12-22.") from exc
+    end_date = str(value.get("endDateIso") or "").strip()
+    if end_date:
+        try:
+            date.fromisoformat(end_date)
+        except ValueError as exc:
+            raise ValueError("Enter the end date as YYYY-MM-DD or leave it blank.") from exc
+        if end_date < date_iso:
+            raise ValueError("The event end date cannot be before its start date.")
+    if len(str(value.get("nepaliTitle") or "")) > 160 or len(str(value.get("description") or "")) > 2500:
+        raise ValueError("The Nepali title or description is longer than the allowed limit.")
+    categories = ["Board Examinations", "Public Holidays", "Academic Deadlines", "Results", "School Events"]
+    grades = ["All", "Grade 10 / SEE", "Grade 11", "Grade 12", "Grades 6–10"]
+    scopes = ["Nationwide", "Kathmandu Valley", "Community Specific", "Regional", "Women Only", "Government Offices Only"]
+    verifications = ["official", "cross_checked", "provisional", "unverified"]
+    statuses = ["draft", "published", "archived"]
+    if value.get("category") not in categories:
+        raise ValueError("Choose an event category.")
+    if value.get("applicableGrade", "All") not in grades:
+        raise ValueError("Choose the applicable grade.")
+    if value.get("scope", "Nationwide") not in scopes:
+        raise ValueError("Choose the event scope.")
+    if value.get("verificationStatus", "unverified") not in verifications:
+        raise ValueError("Choose the verification status.")
+    if value.get("status", "draft") not in statuses:
+        raise ValueError("Choose Draft, Published or Archived.")
+    verified = str(value.get("lastVerifiedDate") or "").strip()
+    if verified:
+        try:
+            date.fromisoformat(verified)
+        except ValueError as exc:
+            raise ValueError("Verification date must use YYYY-MM-DD or be left blank.") from exc
+    source = str(value.get("officialSource") or "").strip() or "NEB Notes Nepal"
+    source_url = str(value.get("sourceUrl") or "").strip()
+    if len(source) > 200:
+        raise ValueError("Official source must be 200 characters or fewer.")
+    if source_url and (not source_url.startswith("https://") or len(source_url) > 1000):
+        raise ValueError("Source URL must be a valid HTTPS link no longer than 1000 characters.")
+    value["title"] = title
+    value["dateIso"] = date_iso
+    value["endDateIso"] = end_date or None
+    value["officialSource"] = source
+    value["sourceUrl"] = source_url
+    value["lastVerifiedDate"] = verified
+    value.setdefault("status", "draft")
+    return value
+
+
+def validate_site_content_editor_payload(payload: dict) -> dict:
+    """Validate the Notice / Result D1 editor fields before a protected write."""
+    value = dict(payload)
+    title = str(value.get("title") or "").strip()
+    summary = str(value.get("summary") or "").strip()
+    body = str(value.get("body") or "").strip()
+    if not title or len(title) > 200:
+        raise ValueError("Enter a Notice / Result title (maximum 200 characters).")
+    if len(summary) > 800:
+        raise ValueError("Summary must be 800 characters or fewer.")
+    if not body or len(body) > 80000:
+        raise ValueError("Enter the full Notice / Result body (maximum 80,000 characters).")
+    if value.get("contentType") not in {"notice", "result"}:
+        raise ValueError("Choose Notice or Result.")
+    if value.get("status") not in {"draft", "needs_review", "published", "unpublished", "archived"}:
+        raise ValueError("Choose a valid publication status.")
+    metadata = dict(value.get("metadata") or {})
+    publish_at = str(metadata.get("publishAt") or "").strip()
+    expires_at = str(metadata.get("expiresAt") or "").strip()
+    parsed_publish = _parse_iso_datetime(publish_at, "Publish date") if publish_at else None
+    parsed_expiry = _parse_iso_datetime(expires_at, "Expiry date") if expires_at else None
+    if parsed_publish and parsed_expiry and parsed_expiry <= parsed_publish:
+        raise ValueError("Expiry date must be later than the publish date.")
+    value["title"] = title
+    value["summary"] = summary
+    value["body"] = body
+    value["metadata"] = metadata
+    return value
+
+
 class CalendarNoticesWindow(tk.Toplevel):
-    """Academic Calendar (`/api/admin/calendar-events`) + Notices & Results (`/api/admin/site-content`)."""
+    """D1 editor for Academic Calendar events, Notices and Results."""
 
     def __init__(self, master: tk.Misc, admin_client: D1AdminClient, date_converter: Callable[[str, str], dict]):
         super().__init__(master)
         self.title("Calendar, Notices & Results — NEB Notes Nepal")
-        self.geometry("1040x680")
+        self.geometry("1240x760")
+        self.minsize(980, 620)
         self.transient(master)
         self.admin_client = admin_client
         self.date_converter = date_converter
@@ -1912,96 +2212,230 @@ class CalendarNoticesWindow(tk.Toplevel):
         self.notices: list[dict] = []
         self.notice_adapter: SourceRecordAdapter | None = None
 
-        nb = ttk.Notebook(self); nb.pack(fill="both", expand=True, padx=10, pady=10)
-        cal_tab = ttk.Frame(nb, padding=8); notice_tab = ttk.Frame(nb, padding=8)
-        nb.add(cal_tab, text="Academic Calendar (D1)"); nb.add(notice_tab, text="Notices & Results (D1)")
+        header = ttk.Frame(self, padding=(10, 8))
+        header.pack(fill="x")
+        ttk.Label(header, text="D1-managed content", font=("Segoe UI", 13, "bold")).pack(side="left")
+        ttk.Label(
+            header,
+            text="Admin access is required. Draft saves do not automatically publish to students.",
+            foreground="#475569",
+        ).pack(side="left", padx=12)
+        ttk.Button(header, text="Connect Admin…", command=self._connect_admin).pack(side="right")
 
-        # --- Tab 1: Calendar ---
-        top = ttk.Frame(cal_tab); top.pack(fill="x", pady=(0, 6))
-        ttk.Label(top, text="Academic Calendar Events", font=("Segoe UI", 13, "bold")).pack(side="left")
-        ttk.Button(top, text="Refresh Calendar", style="Publish.TButton", command=self.refresh_cal).pack(side="right")
+        nb = ttk.Notebook(self)
+        nb.pack(fill="both", expand=True, padx=10, pady=(0, 10))
+        cal_tab = ttk.Frame(nb, padding=8)
+        notice_tab = ttk.Frame(nb, padding=8)
+        nb.add(cal_tab, text="Academic Calendar (D1)")
+        nb.add(notice_tab, text="Notices & Results (D1)")
 
-        split = ttk.Panedwindow(cal_tab, orient="horizontal"); split.pack(fill="both", expand=True)
-        left = ttk.Frame(split); right = ttk.Frame(split, padding=(10, 0, 0, 0))
-        split.add(left, weight=2); split.add(right, weight=3)
-
-        self.cal_tree = ttk.Treeview(left, columns=("date", "cat", "status"), show="tree headings")
-        self.cal_tree.heading("#0", text="Title"); self.cal_tree.heading("date", text="AD Date"); self.cal_tree.heading("cat", text="Category"); self.cal_tree.heading("status", text="Status")
+        # Calendar list and scrollable editor form.
+        cal_top = ttk.Frame(cal_tab)
+        cal_top.pack(fill="x", pady=(0, 6))
+        ttk.Label(cal_top, text="Academic Calendar Events", font=("Segoe UI", 12, "bold")).pack(side="left")
+        ttk.Button(cal_top, text="Refresh Calendar", command=self.refresh_cal).pack(side="right")
+        cal_split = ttk.Panedwindow(cal_tab, orient="horizontal")
+        cal_split.pack(fill="both", expand=True)
+        cal_left = ttk.Frame(cal_split)
+        cal_right_shell = ttk.Frame(cal_split)
+        cal_split.add(cal_left, weight=2)
+        cal_split.add(cal_right_shell, weight=3)
+        self.cal_tree = ttk.Treeview(cal_left, columns=("date", "cat", "status"), show="tree headings", height=18)
+        self.cal_tree.heading("#0", text="Event title")
+        self.cal_tree.heading("date", text="Start date")
+        self.cal_tree.heading("cat", text="Category")
+        self.cal_tree.heading("status", text="Status")
+        self.cal_tree.column("#0", width=220)
+        self.cal_tree.column("date", width=92, anchor="center")
+        self.cal_tree.column("cat", width=135)
+        self.cal_tree.column("status", width=80, anchor="center")
         self.cal_tree.pack(fill="both", expand=True)
         self.cal_tree.bind("<<TreeviewSelect>>", self._on_cal_select)
+        cal_scroll, cal_form = self._scrollable_form(cal_right_shell)
+        cal_scroll.pack(fill="both", expand=True)
+        ttk.Label(
+            cal_form,
+            text="Select an event on the left to edit it, or click New event. Required: title, start date, category, grade, scope and source. Use YYYY-MM-DD for dates.",
+            wraplength=610,
+            foreground="#475569",
+            justify="left",
+        ).pack(anchor="w", pady=(0, 8))
+        cal_actions = ttk.Frame(cal_form)
+        cal_actions.pack(fill="x", pady=(0, 8))
+        ttk.Button(cal_actions, text="New event", command=self._new_cal).pack(side="left")
+        ttk.Button(cal_actions, text="Save event to D1", style="Publish.TButton", command=self.save_cal).pack(side="right")
 
-        self.c_title = tk.StringVar(); self.c_ne_title = tk.StringVar(); self.c_cat = tk.StringVar(value="Board Examinations")
-        self.c_ad = tk.StringVar(); self.c_end_ad = tk.StringVar(); self.c_bs = tk.StringVar()
-        self.c_grade = tk.StringVar(value="All"); self.c_scope = tk.StringVar(value="Nationwide")
-        self.c_source = tk.StringVar(); self.c_url = tk.StringVar(); self.c_verified_date = tk.StringVar()
-        self.c_ver = tk.StringVar(value="official"); self.c_status = tk.StringVar(value="draft")
+        self.c_title = tk.StringVar()
+        self.c_ne_title = tk.StringVar()
+        self.c_cat = tk.StringVar(value="Board Examinations")
+        self.c_ad = tk.StringVar()
+        self.c_end_ad = tk.StringVar()
+        self.c_bs = tk.StringVar()
+        self.c_grade = tk.StringVar(value="All")
+        self.c_scope = tk.StringVar(value="Nationwide")
+        self.c_source = tk.StringVar(value="NEB Notes Nepal")
+        self.c_url = tk.StringVar()
+        self.c_verified_date = tk.StringVar()
+        self.c_ver = tk.StringVar(value="unverified")
+        self.c_status = tk.StringVar(value="draft")
 
-        ttk.Label(right, text="English Title:").pack(anchor="w"); ttk.Entry(right, textvariable=self.c_title).pack(fill="x", pady=2)
-        ttk.Label(right, text="Nepali Title:").pack(anchor="w"); ttk.Entry(right, textvariable=self.c_ne_title).pack(fill="x", pady=2)
+        self._entry_field(cal_form, "English title *", self.c_title)
+        self._entry_field(cal_form, "Nepali title (optional)", self.c_ne_title)
+        dates = ttk.LabelFrame(cal_form, text="Event dates", padding=8)
+        dates.pack(fill="x", pady=5)
+        self._entry_field(dates, "Start date (A.D.) * — YYYY-MM-DD", self.c_ad)
+        self._entry_field(dates, "End date (optional) — YYYY-MM-DD", self.c_end_ad)
+        self._entry_field(dates, "B.S. date (optional)", self.c_bs)
+        ttk.Button(dates, text="Convert start A.D. date to B.S.", command=self._convert_ad).pack(anchor="w", pady=(2, 4))
 
-        r1 = ttk.Frame(right); r1.pack(fill="x", pady=3)
-        ttk.Label(r1, text="Start AD:").pack(side="left"); ttk.Entry(r1, textvariable=self.c_ad, width=11).pack(side="left", padx=3)
-        ttk.Label(r1, text="End AD:").pack(side="left"); ttk.Entry(r1, textvariable=self.c_end_ad, width=11).pack(side="left", padx=3)
-        ttk.Label(r1, text="BS:").pack(side="left"); ttk.Entry(r1, textvariable=self.c_bs, width=20).pack(side="left", padx=3)
-        ttk.Button(r1, text="Convert AD → BS", command=self._convert_ad).pack(side="left")
+        choices = ttk.LabelFrame(cal_form, text="Classification and status", padding=8)
+        choices.pack(fill="x", pady=5)
+        self._combo_field(choices, "Category *", self.c_cat, ["Board Examinations", "Public Holidays", "Academic Deadlines", "Results", "School Events"])
+        self._combo_field(choices, "Applicable grade *", self.c_grade, ["All", "Grade 10 / SEE", "Grade 11", "Grade 12", "Grades 6–10"])
+        self._combo_field(choices, "Scope *", self.c_scope, ["Nationwide", "Kathmandu Valley", "Community Specific", "Regional", "Women Only", "Government Offices Only"])
+        self._combo_field(choices, "Verification status *", self.c_ver, ["official", "cross_checked", "provisional", "unverified"])
+        self._combo_field(choices, "Publication status *", self.c_status, ["draft", "published", "archived"])
+        ttk.Label(
+            choices,
+            text="Use Draft while preparing. Publishing or archiving requires a recent administrator sign-in.",
+            foreground="#475569",
+            wraplength=580,
+        ).pack(anchor="w", pady=(4, 0))
+        self._entry_field(cal_form, "Official source * (defaults to NEB Notes Nepal)", self.c_source)
+        self._entry_field(cal_form, "Source URL (optional, HTTPS)", self.c_url)
+        self._entry_field(cal_form, "Last verified date (optional) — YYYY-MM-DD", self.c_verified_date)
+        self._text_field(cal_form, "Event description (optional)", "Describe the event, dates and who it affects.", "c_desc", height=7)
 
-        r2 = ttk.Frame(right); r2.pack(fill="x", pady=3)
-        ttk.Combobox(r2, textvariable=self.c_cat, values=["Board Examinations", "Public Holidays", "Academic Deadlines", "Results", "School Events"], state="readonly", width=18).pack(side="left", padx=2)
-        ttk.Combobox(r2, textvariable=self.c_grade, values=["All", "Grade 10 / SEE", "Grade 11", "Grade 12", "Grades 6–10"], state="readonly", width=13).pack(side="left", padx=2)
-        ttk.Combobox(r2, textvariable=self.c_scope, values=["Nationwide", "Kathmandu Valley", "Community Specific", "Regional", "Women Only", "Government Offices Only"], state="readonly", width=18).pack(side="left", padx=2)
-
-        r3 = ttk.Frame(right); r3.pack(fill="x", pady=3)
-        ttk.Label(r3, text="Official Source:").pack(side="left"); ttk.Entry(r3, textvariable=self.c_source, width=22).pack(side="left", padx=3)
-        ttk.Label(r3, text="Verified Date:").pack(side="left"); ttk.Entry(r3, textvariable=self.c_verified_date, width=11).pack(side="left", padx=3)
-        ttk.Combobox(r3, textvariable=self.c_ver, values=["official", "cross_checked", "provisional", "unverified"], state="readonly", width=12).pack(side="left", padx=2)
-        ttk.Combobox(r3, textvariable=self.c_status, values=["draft", "published", "archived"], state="readonly", width=10).pack(side="left", padx=2)
-
-        ttk.Label(right, text="Source URL (https://...):").pack(anchor="w"); ttk.Entry(right, textvariable=self.c_url).pack(fill="x", pady=2)
-        ttk.Label(right, text="Description:").pack(anchor="w")
-        self.c_desc = tk.Text(right, height=6, wrap="word", font=("Segoe UI", 9)); self.c_desc.pack(fill="both", expand=True, pady=3)
-
-        cbtns = ttk.Frame(right); cbtns.pack(fill="x")
-        ttk.Button(cbtns, text="New Event", command=self._new_cal).pack(side="left")
-        ttk.Button(cbtns, text="Save Event to D1", style="Publish.TButton", command=self.save_cal).pack(side="right")
-
-        # --- Tab 2: Notices & Results ---
-        ntop = ttk.Frame(notice_tab); ntop.pack(fill="x", pady=(0, 6))
-        ttk.Label(ntop, text="Notices & Examination Results", font=("Segoe UI", 13, "bold")).pack(side="left")
-        ttk.Button(ntop, text="Refresh Notices & Results", style="Publish.TButton", command=self.refresh_notices).pack(side="right")
-
-        nsplit = ttk.Panedwindow(notice_tab, orient="horizontal"); nsplit.pack(fill="both", expand=True)
-        nleft = ttk.Frame(nsplit); nright = ttk.Frame(nsplit, padding=(10, 0, 0, 0))
-        nsplit.add(nleft, weight=2); nsplit.add(nright, weight=3)
-
-        self.n_tree = ttk.Treeview(nleft, columns=("type", "status", "ver"), show="tree headings")
-        self.n_tree.heading("#0", text="Title"); self.n_tree.heading("type", text="Type"); self.n_tree.heading("status", text="Status"); self.n_tree.heading("ver", text="Ver")
+        # Notice / Result list and editor form.
+        notice_top = ttk.Frame(notice_tab)
+        notice_top.pack(fill="x", pady=(0, 6))
+        ttk.Label(notice_top, text="Notices and Examination Results", font=("Segoe UI", 12, "bold")).pack(side="left")
+        ttk.Button(notice_top, text="Refresh Notices & Results", command=self.refresh_notices).pack(side="right")
+        notice_split = ttk.Panedwindow(notice_tab, orient="horizontal")
+        notice_split.pack(fill="both", expand=True)
+        notice_left = ttk.Frame(notice_split)
+        notice_right_shell = ttk.Frame(notice_split)
+        notice_split.add(notice_left, weight=2)
+        notice_split.add(notice_right_shell, weight=3)
+        self.n_tree = ttk.Treeview(notice_left, columns=("type", "status", "version"), show="tree headings", height=18)
+        self.n_tree.heading("#0", text="Title")
+        self.n_tree.heading("type", text="Type")
+        self.n_tree.heading("status", text="Status")
+        self.n_tree.heading("version", text="Version")
+        self.n_tree.column("#0", width=230)
+        self.n_tree.column("type", width=72, anchor="center")
+        self.n_tree.column("status", width=95, anchor="center")
+        self.n_tree.column("version", width=58, anchor="center")
         self.n_tree.pack(fill="both", expand=True)
         self.n_tree.bind("<<TreeviewSelect>>", self._on_notice_select)
+        notice_scroll, notice_form = self._scrollable_form(notice_right_shell)
+        notice_scroll.pack(fill="both", expand=True)
+        ttk.Label(
+            notice_form,
+            text="Choose a saved item on the left, or create a new Notice / Result. Enter the title and full body. Summary and schedule are optional.",
+            wraplength=610,
+            foreground="#475569",
+            justify="left",
+        ).pack(anchor="w", pady=(0, 8))
+        n_actions = ttk.Frame(notice_form)
+        n_actions.pack(fill="x", pady=(0, 8))
+        ttk.Button(n_actions, text="New Notice", command=lambda: self._new_notice("notice")).pack(side="left")
+        ttk.Button(n_actions, text="New Result", command=lambda: self._new_notice("result")).pack(side="left", padx=6)
+        ttk.Button(n_actions, text="Save Notice / Result to D1", style="Publish.TButton", command=self.save_notice).pack(side="right")
 
-        self.n_type = tk.StringVar(value="notice"); self.n_title = tk.StringVar(); self.n_summary = tk.StringVar()
-        self.n_priority = tk.StringVar(value="normal"); self.n_audience = tk.StringVar(value="everyone")
-        self.n_pub_at = tk.StringVar(); self.n_exp_at = tk.StringVar(); self.n_status = tk.StringVar(value="draft")
+        self.n_type = tk.StringVar(value="notice")
+        self.n_title = tk.StringVar()
+        self.n_summary = tk.StringVar()
+        self.n_priority = tk.StringVar(value="normal")
+        self.n_audience = tk.StringVar(value="everyone")
+        self.n_pub_at = tk.StringVar()
+        self.n_exp_at = tk.StringVar()
+        self.n_status = tk.StringVar(value="draft")
 
-        nr1 = ttk.Frame(nright); nr1.pack(fill="x", pady=3)
-        ttk.Combobox(nr1, textvariable=self.n_type, values=["notice", "result"], state="readonly", width=10).pack(side="left", padx=2)
-        ttk.Label(nr1, text="Priority:").pack(side="left"); ttk.Combobox(nr1, textvariable=self.n_priority, values=["normal", "high", "urgent"], state="readonly", width=9).pack(side="left", padx=2)
-        ttk.Label(nr1, text="Audience:").pack(side="left"); ttk.Combobox(nr1, textvariable=self.n_audience, values=["everyone", "students", "teachers", "parents", "school-staff"], state="readonly", width=12).pack(side="left", padx=2)
-        ttk.Combobox(nr1, textvariable=self.n_status, values=["draft", "needs_review", "published", "unpublished", "archived"], state="readonly", width=12).pack(side="left", padx=2)
-
-        nr2 = ttk.Frame(nright); nr2.pack(fill="x", pady=3)
-        ttk.Label(nr2, text="Publish At (ISO):").pack(side="left"); ttk.Entry(nr2, textvariable=self.n_pub_at, width=22).pack(side="left", padx=3)
-        ttk.Label(nr2, text="Expires At (ISO):").pack(side="left"); ttk.Entry(nr2, textvariable=self.n_exp_at, width=22).pack(side="left", padx=3)
-
-        ttk.Label(nright, text="Title:").pack(anchor="w"); ttk.Entry(nright, textvariable=self.n_title).pack(fill="x", pady=2)
-        ttk.Label(nright, text="Summary:").pack(anchor="w"); ttk.Entry(nright, textvariable=self.n_summary).pack(fill="x", pady=2)
-        ttk.Label(nright, text="Body:").pack(anchor="w")
-        self.n_body = tk.Text(nright, height=8, wrap="word", font=("Segoe UI", 9)); self.n_body.pack(fill="both", expand=True, pady=3)
-
-        nbtns = ttk.Frame(nright); nbtns.pack(fill="x")
-        ttk.Button(nbtns, text="Save Notice / Result to D1", style="Publish.TButton", command=self.save_notice).pack(side="right")
+        self.n_type_combo = self._combo_field(notice_form, "Record type *", self.n_type, ["notice", "result"])
+        self._combo_field(notice_form, "Priority", self.n_priority, ["normal", "high", "urgent"])
+        self._combo_field(notice_form, "Intended audience", self.n_audience, ["everyone", "students", "teachers", "parents", "school-staff"])
+        self._combo_field(
+            notice_form,
+            "Publication status",
+            self.n_status,
+            ["draft", "needs_review", "published", "unpublished", "archived"],
+        )
+        self._entry_field(notice_form, "Title *", self.n_title)
+        self._entry_field(notice_form, "Summary (optional)", self.n_summary)
+        schedule = ttk.LabelFrame(notice_form, text="Optional publishing schedule", padding=8)
+        schedule.pack(fill="x", pady=5)
+        self._entry_field(schedule, "Publish at — ISO date/time with timezone", self.n_pub_at)
+        self._entry_field(schedule, "Expires at — ISO date/time with timezone", self.n_exp_at)
+        ttk.Label(
+            schedule,
+            text="Example: 2026-12-22T09:00:00+05:45. Leave both fields blank to publish without a schedule.",
+            foreground="#475569",
+            wraplength=580,
+        ).pack(anchor="w", pady=(2, 0))
+        self._text_field(
+            notice_form,
+            "Full body / instructions *",
+            "Write the complete notice text or result instructions here. This is the main student-visible content.",
+            "n_body",
+            height=15,
+        )
+        ttk.Label(
+            notice_form,
+            text="D1 window scope: only items stored in Cloudflare D1 appear here. Existing static NOTICES / OFFICIAL_RESULTS registry entries are edited from Site Library → source 'static' → Publish · Create GitHub PR.",
+            wraplength=610,
+            foreground="#475569",
+            justify="left",
+        ).pack(anchor="w", pady=(8, 0))
 
         if self.admin_client.connected:
-            self.refresh_cal(); self.refresh_notices()
+            self.refresh_cal()
+            self.refresh_notices()
+
+    def _scrollable_form(self, parent: tk.Misc):
+        shell = ttk.Frame(parent)
+        canvas = tk.Canvas(shell, highlightthickness=0, borderwidth=0)
+        scrollbar = ttk.Scrollbar(shell, orient="vertical", command=canvas.yview)
+        inner = ttk.Frame(canvas, padding=8)
+        window_id = canvas.create_window((0, 0), window=inner, anchor="nw")
+        inner.bind("<Configure>", lambda _event: canvas.configure(scrollregion=canvas.bbox("all")))
+        canvas.bind("<Configure>", lambda event: canvas.itemconfigure(window_id, width=event.width))
+        canvas.configure(yscrollcommand=scrollbar.set)
+        canvas.pack(side="left", fill="both", expand=True)
+        scrollbar.pack(side="right", fill="y")
+        return shell, inner
+
+    def _entry_field(self, parent: tk.Misc, label: str, variable: tk.StringVar):
+        field = ttk.Frame(parent)
+        field.pack(fill="x", pady=3)
+        ttk.Label(field, text=label).pack(anchor="w")
+        entry = ttk.Entry(field, textvariable=variable)
+        entry.pack(fill="x", pady=(1, 0))
+        return entry
+
+    def _combo_field(self, parent: tk.Misc, label: str, variable: tk.StringVar, values: list[str]):
+        field = ttk.Frame(parent)
+        field.pack(fill="x", pady=3)
+        ttk.Label(field, text=label).pack(anchor="w")
+        combo = ttk.Combobox(field, textvariable=variable, values=values, state="readonly")
+        combo.pack(fill="x", pady=(1, 0))
+        return combo
+
+    def _text_field(self, parent: tk.Misc, label: str, hint: str, attribute: str, height: int = 8):
+        field = ttk.Frame(parent)
+        field.pack(fill="x", pady=3)
+        ttk.Label(field, text=label).pack(anchor="w")
+        ttk.Label(field, text=hint, foreground="#64748B", wraplength=590, justify="left").pack(anchor="w")
+        widget = tk.Text(field, height=height, wrap="word", font=("Segoe UI", 9))
+        widget.pack(fill="both", expand=True, pady=(2, 0))
+        setattr(self, attribute, widget)
+        return widget
+
+    def _connect_admin(self):
+        if not prompt_admin_token(self, self.admin_client):
+            return
+        self.refresh_cal()
+        self.refresh_notices()
 
     def _convert_ad(self):
         try:
@@ -2011,98 +2445,204 @@ class CalendarNoticesWindow(tk.Toplevel):
 
     def _new_cal(self):
         self.cal_adapter = None
-        self.c_title.set(""); self.c_ne_title.set(""); self.c_ad.set(""); self.c_end_ad.set(""); self.c_bs.set("")
-        self.c_source.set(""); self.c_url.set(""); self.c_verified_date.set(""); self.c_desc.delete("1.0", "end")
+        self.cal_tree.selection_remove(self.cal_tree.selection())
+        self.c_title.set("")
+        self.c_ne_title.set("")
+        self.c_cat.set("Board Examinations")
+        self.c_ad.set("")
+        self.c_end_ad.set("")
+        self.c_bs.set("")
+        self.c_grade.set("All")
+        self.c_scope.set("Nationwide")
+        self.c_source.set("NEB Notes Nepal")
+        self.c_url.set("")
+        self.c_verified_date.set("")
+        self.c_ver.set("unverified")
         self.c_status.set("draft")
+        self.c_desc.delete("1.0", "end")
 
-    def refresh_cal(self):
-        if not self.admin_client.connected and not prompt_admin_token(self, self.admin_client): return
+    def refresh_cal(self, select_id: str | None = None):
+        if not self.admin_client.connected and not prompt_admin_token(self, self.admin_client):
+            return
         try:
             self.events = self.admin_client.list_calendar_events()
+            self.cal_adapter = None
             self.cal_tree.delete(*self.cal_tree.get_children())
-            for idx, ev in enumerate(self.events):
-                self.cal_tree.insert("", "end", iid=str(idx), text=ev.get("title", ""), values=(ev.get("dateIso", ""), ev.get("category", ""), ev.get("status", "")))
+            selected_index = None
+            for idx, event in enumerate(self.events):
+                self.cal_tree.insert(
+                    "", "end", iid=str(idx), text=event.get("title", ""),
+                    values=(event.get("dateIso", ""), event.get("category", ""), event.get("status", "")),
+                )
+                if select_id and event.get("id") == select_id:
+                    selected_index = str(idx)
+            if selected_index is not None:
+                self.cal_tree.selection_set(selected_index)
+                self.cal_tree.focus(selected_index)
+                self._on_cal_select()
         except Exception as exc:
-            messagebox.showerror("Calendar fetch failed", str(exc), parent=self)
+            messagebox.showerror("Calendar refresh failed", str(exc), parent=self)
 
-    def _on_cal_select(self, _e=None):
-        sel = self.cal_tree.selection()
-        if not sel: return
-        ev = self.events[int(sel[0])]
-        self.cal_adapter = SourceRecordAdapter.from_fetched({"id": ev.get("id"), "contentType": "calendar", "source": "cloudflare-d1"}, ev)
-        o = self.cal_adapter.original_snapshot
-        self.c_title.set(o.get("title", "")); self.c_ne_title.set(o.get("nepaliTitle", ""))
-        self.c_ad.set(o.get("dateIso", "")); self.c_end_ad.set(o.get("endDateIso") or ""); self.c_bs.set(o.get("dateBS", ""))
-        self.c_cat.set(o.get("category", "Board Examinations")); self.c_grade.set(o.get("applicableGrade", "All"))
-        self.c_scope.set(o.get("scope", "Nationwide")); self.c_source.set(o.get("officialSource", ""))
-        self.c_url.set(o.get("sourceUrl") or ""); self.c_verified_date.set(o.get("lastVerifiedDate", ""))
-        self.c_ver.set(o.get("verificationStatus", "official")); self.c_status.set(o.get("status", "draft"))
-        self.c_desc.delete("1.0", "end"); self.c_desc.insert("1.0", o.get("description", ""))
+    def _on_cal_select(self, _event=None):
+        selection = self.cal_tree.selection()
+        if not selection:
+            return
+        event = self.events[int(selection[0])]
+        self.cal_adapter = SourceRecordAdapter.from_fetched(
+            {"id": event.get("id"), "contentType": "calendar", "source": "cloudflare-d1"},
+            event,
+        )
+        self.c_title.set(event.get("title", ""))
+        self.c_ne_title.set(event.get("nepaliTitle", ""))
+        self.c_ad.set(event.get("dateIso", ""))
+        self.c_end_ad.set(event.get("endDateIso") or "")
+        self.c_bs.set(event.get("dateBS", ""))
+        self.c_cat.set(event.get("category", "Board Examinations"))
+        self.c_grade.set(event.get("applicableGrade", "All"))
+        self.c_scope.set(event.get("scope", "Nationwide"))
+        self.c_source.set(event.get("officialSource", "NEB Notes Nepal"))
+        self.c_url.set(event.get("sourceUrl") or "")
+        self.c_verified_date.set(event.get("lastVerifiedDate", ""))
+        self.c_ver.set(event.get("verificationStatus", "unverified"))
+        self.c_status.set(event.get("status", "draft"))
+        self.c_desc.delete("1.0", "end")
+        self.c_desc.insert("1.0", event.get("description", ""))
 
     def save_cal(self):
-        if not self.admin_client.connected and not prompt_admin_token(self, self.admin_client): return
+        if not self.admin_client.connected and not prompt_admin_token(self, self.admin_client):
+            return
         updates = {
-            "title": self.c_title.get(), "nepaliTitle": self.c_ne_title.get(), "description": self.c_desc.get("1.0", "end"),
-            "category": self.c_cat.get(), "dateIso": self.c_ad.get(), "endDateIso": self.c_end_ad.get().strip() or None,
-            "dateBS": self.c_bs.get(), "applicableGrade": self.c_grade.get(), "scope": self.c_scope.get(),
-            "officialSource": self.c_source.get(), "sourceUrl": self.c_url.get(), "lastVerifiedDate": self.c_verified_date.get(),
-            "verificationStatus": self.c_ver.get(), "status": self.c_status.get(),
+            "title": self.c_title.get(),
+            "nepaliTitle": self.c_ne_title.get(),
+            "description": self.c_desc.get("1.0", "end-1c"),
+            "category": self.c_cat.get(),
+            "dateIso": self.c_ad.get(),
+            "endDateIso": self.c_end_ad.get().strip() or None,
+            "dateBS": self.c_bs.get(),
+            "applicableGrade": self.c_grade.get(),
+            "scope": self.c_scope.get(),
+            "officialSource": self.c_source.get().strip() or "NEB Notes Nepal",
+            "sourceUrl": self.c_url.get().strip(),
+            "lastVerifiedDate": self.c_verified_date.get().strip(),
+            "verificationStatus": self.c_ver.get(),
+            "status": self.c_status.get(),
         }
-        payload = self.cal_adapter.build_calendar_payload(updates) if self.cal_adapter else {k: v for k, v in updates.items() if v is not None}
         try:
-            self.admin_client.save_calendar_event(payload)
-            messagebox.showinfo("Saved to D1", "Calendar event saved via /api/admin/calendar-events.", parent=self)
-            self.refresh_cal()
+            payload = self.cal_adapter.build_calendar_payload(updates) if self.cal_adapter else updates
+            payload = validate_calendar_editor_payload(payload)
+            response = self.admin_client.save_calendar_event(payload)
+            saved_event = response.get("event") or {}
+            messagebox.showinfo(
+                "Saved to D1",
+                f"Calendar event saved successfully. Current status: {saved_event.get('status', payload.get('status', 'draft'))}.",
+                parent=self,
+            )
+            self.refresh_cal(select_id=str(saved_event.get("id") or payload.get("id") or ""))
         except Exception as exc:
-            messagebox.showerror("Calendar save failed", str(exc), parent=self)
+            detail = str(exc)
+            if getattr(exc, "status", 0) == 403 and self.c_status.get() != "draft":
+                detail += "\n\nPublishing or archiving requires the primary owner account and a recent administrator sign-in. Save as Draft first if you are still preparing the event."
+            messagebox.showerror("Calendar save failed", detail, parent=self)
 
-    def refresh_notices(self):
-        if not self.admin_client.connected and not prompt_admin_token(self, self.admin_client): return
+    def _new_notice(self, content_type: str = "notice"):
+        self.notice_adapter = None
+        self.n_tree.selection_remove(self.n_tree.selection())
+        self.n_type.set(content_type)
+        self.n_type_combo.configure(state="readonly")
+        self.n_title.set("")
+        self.n_summary.set("")
+        self.n_priority.set("normal")
+        self.n_audience.set("everyone")
+        self.n_pub_at.set("")
+        self.n_exp_at.set("")
+        self.n_status.set("draft")
+        self.n_body.delete("1.0", "end")
+
+    def refresh_notices(self, select_id: str | None = None):
+        if not self.admin_client.connected and not prompt_admin_token(self, self.admin_client):
+            return
         try:
             all_items = self.admin_client.list_site_content()
-            self.notices = [i for i in all_items if i.get("contentType") in ("notice", "result")]
+            self.notices = [item for item in all_items if item.get("contentType") in ("notice", "result")]
+            self.notice_adapter = None
             self.n_tree.delete(*self.n_tree.get_children())
-            for idx, it in enumerate(self.notices):
-                self.n_tree.insert("", "end", iid=str(idx), text=it.get("title", ""), values=(it.get("contentType", ""), it.get("status", ""), it.get("version", 1)))
+            selected_index = None
+            for idx, item in enumerate(self.notices):
+                self.n_tree.insert(
+                    "", "end", iid=str(idx), text=item.get("title", ""),
+                    values=(item.get("contentType", ""), item.get("status", ""), item.get("version", 1)),
+                )
+                if select_id and item.get("id") == select_id:
+                    selected_index = str(idx)
+            if selected_index is not None:
+                self.n_tree.selection_set(selected_index)
+                self.n_tree.focus(selected_index)
+                self._on_notice_select()
         except Exception as exc:
-            messagebox.showerror("Notices fetch failed", str(exc), parent=self)
+            messagebox.showerror("Notices & Results refresh failed", str(exc), parent=self)
 
-    def _on_notice_select(self, _e=None):
-        sel = self.n_tree.selection()
-        if not sel: return
-        it = self.notices[int(sel[0])]
-        self.notice_adapter = SourceRecordAdapter.from_fetched({"id": it.get("id"), "contentType": it.get("contentType"), "source": "cloudflare-d1"}, it)
-        o = self.notice_adapter.original_snapshot
-        meta = o.get("metadata") or {}
-        self.n_type.set(o.get("contentType", "notice")); self.n_title.set(o.get("title", "")); self.n_summary.set(o.get("summary", ""))
-        self.n_priority.set(str(meta.get("priority", "normal"))); self.n_audience.set(str(meta.get("audience", "everyone")))
-        self.n_pub_at.set(str(meta.get("publishAt", ""))); self.n_exp_at.set(str(meta.get("expiresAt", "")))
-        self.n_status.set(o.get("status", "draft"))
-        self.n_body.delete("1.0", "end"); self.n_body.insert("1.0", o.get("body", ""))
+    def _on_notice_select(self, _event=None):
+        selection = self.n_tree.selection()
+        if not selection:
+            return
+        item = self.notices[int(selection[0])]
+        self.notice_adapter = SourceRecordAdapter.from_fetched(
+            {"id": item.get("id"), "contentType": item.get("contentType"), "source": "cloudflare-d1"},
+            item,
+        )
+        metadata = item.get("metadata") or {}
+        self.n_type.set(item.get("contentType", "notice"))
+        self.n_type_combo.configure(state="disabled")
+        self.n_title.set(item.get("title", ""))
+        self.n_summary.set(item.get("summary", ""))
+        self.n_priority.set(str(metadata.get("priority", "normal")))
+        self.n_audience.set(str(metadata.get("audience", "everyone")))
+        self.n_pub_at.set(str(metadata.get("publishAt", "")))
+        self.n_exp_at.set(str(metadata.get("expiresAt", "")))
+        self.n_status.set(item.get("status", "draft"))
+        self.n_body.delete("1.0", "end")
+        self.n_body.insert("1.0", item.get("body", ""))
 
     def save_notice(self):
-        if not self.admin_client.connected and not prompt_admin_token(self, self.admin_client): return
-        meta_upd = {"priority": self.n_priority.get(), "audience": self.n_audience.get()}
-        if self.n_pub_at.get().strip(): meta_upd["publishAt"] = self.n_pub_at.get().strip()
-        if self.n_exp_at.get().strip(): meta_upd["expiresAt"] = self.n_exp_at.get().strip()
-        if self.notice_adapter:
-            payload = self.notice_adapter.build_site_content_payload(
-                title=self.n_title.get(), summary=self.n_summary.get(), body=self.n_body.get("1.0", "end"),
-                status=self.n_status.get(), metadata_updates=meta_upd,
-            )
-        else:
-            ctype = self.n_type.get()
-            payload = {
-                "contentType": ctype,
-                "destinationType": "notices" if ctype == "notice" else "results",
-                "destinationId": "notice-board" if ctype == "notice" else "results-board",
-                "title": self.n_title.get().strip(), "summary": self.n_summary.get().strip(),
-                "body": self.n_body.get("1.0", "end").strip(), "metadata": meta_upd,
-                "attachments": [], "blocks": [], "status": self.n_status.get(),
-            }
+        if not self.admin_client.connected and not prompt_admin_token(self, self.admin_client):
+            return
+        metadata = {"priority": self.n_priority.get(), "audience": self.n_audience.get()}
+        if self.n_pub_at.get().strip():
+            metadata["publishAt"] = self.n_pub_at.get().strip()
+        if self.n_exp_at.get().strip():
+            metadata["expiresAt"] = self.n_exp_at.get().strip()
         try:
-            self.admin_client.save_site_content(payload)
-            messagebox.showinfo("Saved to D1", "Notice/Result saved via /api/admin/site-content.", parent=self)
-            self.refresh_notices()
+            if self.notice_adapter:
+                payload = self.notice_adapter.build_site_content_payload(
+                    title=self.n_title.get(), summary=self.n_summary.get(), body=self.n_body.get("1.0", "end-1c"),
+                    status=self.n_status.get(), metadata_updates=metadata,
+                )
+            else:
+                content_type = self.n_type.get()
+                payload = {
+                    "contentType": content_type,
+                    "destinationType": "notices" if content_type == "notice" else "results",
+                    "destinationId": "notice-board" if content_type == "notice" else "results-board",
+                    "title": self.n_title.get().strip(),
+                    "summary": self.n_summary.get().strip(),
+                    "body": self.n_body.get("1.0", "end-1c").strip(),
+                    "metadata": metadata,
+                    "attachments": [],
+                    "blocks": [],
+                    "status": self.n_status.get(),
+                }
+            payload = validate_site_content_editor_payload(payload)
+            response = self.admin_client.save_site_content(payload)
+            saved_item = response.get("item") or {}
+            messagebox.showinfo(
+                "Saved to D1",
+                f"{payload['contentType'].title()} saved successfully. Current status: {saved_item.get('status', payload['status'])}.",
+                parent=self,
+            )
+            self.refresh_notices(select_id=str(saved_item.get("id") or payload.get("id") or ""))
         except Exception as exc:
-            messagebox.showerror("Save failed", str(exc), parent=self)
+            detail = str(exc)
+            if getattr(exc, "status", 0) == 403 and self.n_status.get() != "draft":
+                detail += "\n\nPublishing, unpublishing or archiving requires the primary owner account and a recent administrator sign-in. Save as Draft first if you are still preparing this item."
+            messagebox.showerror("Notice / Result save failed", detail, parent=self)
+

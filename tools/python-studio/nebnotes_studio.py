@@ -43,13 +43,14 @@ from cloud.github_auth import GitHubAuthSession, check_github_connection, get_gi
 from cloud.github_drafts import CloudDraftError, ConcurrentEditError, GitHubDraftStore
 from cloud.manifest_client import check_live_website, load_local_manifest
 from cloud.media_client import D1MediaClient, MediaApiError, MediaValidationError
-from cloud.mirror_views import CalendarNoticesWindow, CsitManagerWindow, CsitMcqManagerWindow, SchoolMcqManagerWindow, SiteLibraryWindow, prompt_admin_token
+from cloud.mirror_views import CalendarNoticesWindow, CsitManagerWindow, CsitMcqManagerWindow, SchoolMcqManagerWindow, SiteLibraryWindow, filter_school_subjects_by_grade, fit_window_to_screen, prompt_admin_token
 from cloud.preview_server import build_preview_server_env, build_preview_urls, find_available_loopback_port, preview_server_ready
 from cloud.record_adapters import SourceRecordAdapter
 from cloud.site_sync import WebsiteSyncClient
 from cloud.static_publisher import find_static_source_module, merge_published_mcq_registry, publish_static_record_pr
 from cloud.published_mcqs import split_csit_mcq_questions
 from cloud.qa_importer import build_school_qa_drafts, parse_qa_text
+from cloud.chapter_package_importer import build_school_chapter_package_drafts, parse_school_chapter_package_text
 from cloud.studio_updater import read_installed_version
 from cloud.workspace_views import DiagnosticsPanel, HomePanel, OrderedBlockEditor, SettingsUpdatesPanel
 
@@ -156,6 +157,43 @@ CONTENT_TYPES = {
     "Numerical / derivation": "school-numerical",
     "MCQ — draft only (answer-key security gate)": "school-mcq-draft",
 }
+
+def resolve_school_bulk_qa_target(content_label: str) -> tuple[str, str]:
+    """Resolve a bulk Q&A paste target, defaulting Chapter Notes to Short Answer."""
+    kind = CONTENT_TYPES.get(content_label, "")
+    if kind == "school-mcq-draft":
+        raise ValueError("MCQs must be imported from the separate MCQ bank.")
+    if kind in {"school-question", "school-numerical", "school-important"}:
+        return content_label, kind
+    return "Short answer question", "school-question"
+
+
+def format_qa_items_as_markdown(items: list[dict[str, str]]) -> str:
+    """Format parsed question/answer pairs as copyable Markdown, preserving LaTeX."""
+    if not isinstance(items, list) or not items:
+        raise ValueError("Preview a complete question-and-answer batch first.")
+    sections = []
+    for index, item in enumerate(items, start=1):
+        if not isinstance(item, dict):
+            raise ValueError(f"Question item {index} is not a valid question/answer record.")
+        number = str(item.get("number") or index).strip()
+        question = str(item.get("question") or "").strip()
+        answer = str(item.get("answer") or "").strip()
+        if not question or not answer:
+            raise ValueError(f"Question {number} must have both question text and an answer.")
+        sections.append(
+            f"### Question {number}\n\n{question}\n\n**Answer:**\n\n{answer}"
+        )
+    return "\n\n".join(sections)
+
+
+def append_qa_markdown_to_notes(existing_markdown: str, items: list[dict[str, str]]) -> str:
+    """Append a parsed Q&A batch to Chapter Notes without replacing existing text."""
+    addition = format_qa_items_as_markdown(items)
+    existing = str(existing_markdown or "").rstrip()
+    section = "## Questions and Answers\n\n" + addition
+    return f"{existing}\n\n{section}" if existing else section
+
 
 SUPPORTED = {
     "school-notes", "school-question", "school-numerical", "school-important",
@@ -324,9 +362,23 @@ def link_installed_node_modules(source_repo: Path, target_worktree: Path) -> Non
             target.symlink_to(source, target_is_directory=True)
 
 
+def sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
+    """Hash an asset incrementally so large files are never read into one memory buffer."""
+    if chunk_size <= 0:
+        raise ValueError("Hash chunk size must be positive.")
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for chunk in iter(lambda: stream.read(chunk_size), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def validate_image(path: Path) -> None:
-    data = path.read_bytes(); ext = path.suffix.lower()
-    if not data or len(data) > 5 * 1024 * 1024: raise ValueError("Images must be non-empty and smaller than 5 MB")
+    ext = path.suffix.lower()
+    size = path.stat().st_size
+    if size <= 0 or size > 5 * 1024 * 1024:
+        raise ValueError("Images must be non-empty and smaller than 5 MB")
+    data = path.read_bytes()
     signatures = {".png": data.startswith(b"\x89PNG\r\n\x1a\n") and len(data) >= 24 and data[12:16] == b"IHDR" and data[-8:] == b"IEND\xaeB`\x82",
                   ".jpg": data.startswith(b"\xff\xd8\xff") and data.endswith(b"\xff\xd9"),
                   ".jpeg": data.startswith(b"\xff\xd8\xff") and data.endswith(b"\xff\xd9"),
@@ -1053,12 +1105,10 @@ def validate_draft(draft: dict, courses: list[dict] | None = None, school_catalo
         _require_text(body or draft.get("summary", ""), "Event description or summary")
 
     if kind.startswith("school-"):
-        if kind == "school-notes":
-            body_text = draft.get("body", "")
-            question_headings = re.findall(r"(?im)^#{2,6}\s+.*(?:question|प्रश्न)\s*\d+", body_text)
-            looks_like_solution_bank = len(question_headings) >= 4 or bool(re.search(r"(?i)complete original questions and solutions|question bank|solved exercises", body_text))
-            if looks_like_solution_bank:
-                raise ValueError("This content contains a bulk set of solved questions. Do not publish it as Chapter Notes. Create one school-question / school-numerical draft per original question, or import a structured academic package so notes and questions are stored separately.")
+        # Chapter Notes is a free-form Markdown + LaTeX document.
+        # Do not reject its content based on question count or wording: authors
+        # may keep theory, solved Q&A, derivations and numericals together.
+        # Separate School question records are an optional publication choice.
         ctx=draft.get("context", {})
         if not isinstance(ctx, dict) or not ctx.get("subjectId") or not ctx.get("chapterId") or str(ctx.get("grade")) not in {str(n) for n in range(6,13)}:
             raise ValueError("Select a valid published school grade, subject and chapter")
@@ -1478,7 +1528,7 @@ def get_github_token() -> str:
     raise RuntimeError("GitHub publishing needs GitHub CLI authentication (`gh auth login`) or GITHUB_TOKEN. No token is stored in this application.")
 
 
-def github_create_pr(token: str, title: str, body: str, head: str, draft: bool = True) -> dict:
+def github_create_pr(token: str, title: str, body: str, head: str, draft: bool = False) -> dict:
     payload = json.dumps({"title": title, "head": head, "base": "master", "body": body,
                           "draft": draft, "maintainer_can_modify": True}).encode("utf-8")
     request = urllib.request.Request(f"https://api.github.com/repos/{REPO}/pulls", data=payload, method="POST",
@@ -1771,10 +1821,10 @@ def publish_draft(draft: dict, repo: Path = ROOT, auto_merge_after_checks: bool 
         if auto_merge_after_checks:
             pr_body += "GitHub auto-merge was requested. It will not bypass master branch protection or required checks.\n"
         else:
-            pr_body += "This is a draft PR for manual review. It has not been merged or deployed.\n"
+            pr_body += "This PR is ready for manual review. It has not been merged or deployed.\n"
         pr_body += "No force push or direct master push was performed."
-        pr = github_create_pr(token, f"Content: {draft['title'][:180]}", pr_body, branch, draft=not auto_merge_after_checks)
-        auto_message = protected_auto_merge_status(token, int(pr["number"]), repo) if auto_merge_after_checks else "Manual review PR created; not merged."
+        pr = github_create_pr(token, f"Content: {draft['title'][:180]}", pr_body, branch, draft=False)
+        auto_message = protected_auto_merge_status(token, int(pr["number"]), repo) if auto_merge_after_checks else "Review-ready PR created; it remains open until reviewed, checks pass and it is merged."
         return {"branch": branch, "commit": commit, "pr_number": pr.get("number"), "pr_url": pr.get("html_url"),
                 "state": pr.get("state", "open"), "merge_commit_sha": pr.get("merge_commit_sha"),
                 "auto_merge_message": auto_message, "published_record_path": relative.as_posix() if relative is not None else None,
@@ -1798,17 +1848,30 @@ def _bulk_question_records_match(content_type: str, existing: dict, candidate: d
     return all(existing.get(key) == candidate.get(key) for key in keys)
 
 
+def _bulk_note_records_match(existing: dict, candidate: dict) -> bool:
+    """Return true only when an existing chapter note is the exact same note."""
+    common = ("id", "grade", "subjectId", "chapterId", "title", "lessonText", "summary")
+    return all(existing.get(key) == candidate.get(key) for key in common)
+
+
 def publish_drafts_batch(drafts: list[dict], repo: Path = ROOT) -> dict:
     """Publish one lesson's short/long Q&A batch in a single reviewable PR."""
-    allowed_types = {"school-question", "school-numerical", "school-important"}
-    if not isinstance(drafts, list) or not drafts or len(drafts) > 250:
-        raise ValueError("A bulk Q&A publication must contain between 1 and 250 questions.")
+    allowed_types = {"school-notes", "school-question", "school-numerical", "school-important"}
+    if not isinstance(drafts, list) or not drafts or len(drafts) > 251:
+        raise ValueError("A chapter package must contain 1 Chapter Notes record plus up to 250 question records.")
     if any(not isinstance(item, dict) for item in drafts):
-        raise ValueError("Every bulk Q&A item must be a structured draft.")
+        raise ValueError("Every chapter package item must be a structured draft.")
     types = {str(item.get("contentType") or "") for item in drafts}
-    if len(types) != 1 or not types.issubset(allowed_types):
-        raise ValueError("Bulk publishing supports one school short/long-answer, numerical or important-question type at a time. MCQs use the separate MCQ manager.")
-    kind = next(iter(types))
+    if not types.issubset(allowed_types):
+        raise ValueError("MCQs use the separate MCQ manager; a School chapter package accepts notes and written questions only.")
+    if sum(1 for item in drafts if item.get("contentType") == "school-notes") > 1:
+        raise ValueError("A chapter package can contain only one Chapter Notes section. Combine the note text in that section.")
+    question_record_count = sum(1 for item in drafts if item.get("contentType") != "school-notes")
+    if question_record_count > 250:
+        raise ValueError("Import no more than 250 separate question records in one chapter package.")
+    if not any(item.get("contentType") != "school-notes" for item in drafts) and "school-notes" not in types:
+        raise ValueError("The chapter package contains no publishable material.")
+    kind = "chapter-package" if len(types) > 1 or "school-notes" in types else "qa"
     if any(item.get("sourcePath") for item in drafts):
         raise ValueError("Bulk import creates new questions only. Edit existing published records through the source-specific editor.")
     context_signatures = {
@@ -1826,8 +1889,13 @@ def publish_drafts_batch(drafts: list[dict], repo: Path = ROOT) -> dict:
     ):
         raise ValueError("Select a valid school Grade, Subject and Chapter before bulk publishing.")
     ids = [str(item.get("id") or "") for item in drafts]
-    if any(not re.fullmatch(r"draft-qa-[0-9a-f]{20}", value) for value in ids) or len(set(ids)) != len(ids):
+    if len(set(ids)) != len(ids):
         raise ValueError("Bulk Q&A draft IDs are invalid or duplicated. Re-parse the pasted questions.")
+    for item in drafts:
+        item_kind = str(item.get("contentType") or "")
+        pattern = r"draft-chapter-[0-9a-f]{20}" if item_kind == "school-notes" else r"draft-qa-[0-9a-f]{20}"
+        if not re.fullmatch(pattern, str(item.get("id") or "")):
+            raise ValueError(f"Invalid draft ID for {item_kind}. Re-parse the chapter package.")
     titles = [str(item.get("title") or "").strip() for item in drafts]
     if any(not title for title in titles):
         raise ValueError("Every imported question needs a title.")
@@ -1845,7 +1913,7 @@ def publish_drafts_batch(drafts: list[dict], repo: Path = ROOT) -> dict:
         json.dumps(fingerprint_payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
     ).hexdigest()[:12]
     location = slug(str(context.get("label") or f"grade-{context.get('grade')}-{context.get('chapterId')}"))[:24]
-    branch = f"content-studio/bulk-qa-{location}-{fingerprint}"
+    branch = f"content-studio/bulk-{kind}-{location}-{fingerprint}"
 
     run_git(repo, "fetch", "origin", "master")
     existing_branch = run_git(
@@ -1879,20 +1947,32 @@ def publish_drafts_batch(drafts: list[dict], repo: Path = ROOT) -> dict:
         asset_references: set[str] = set()
 
         for draft in drafts:
+            item_kind = str(draft.get("contentType") or "")
             row_type, record = validate_draft(draft, courses, school_catalog)
-            if row_type not in {"questions", "important"}:
-                raise ValueError(f"Bulk Q&A generated an unsupported destination: {row_type}")
+            expected_row = {
+                "school-notes": "notes",
+                "school-question": "questions",
+                "school-numerical": "questions",
+                "school-important": "important",
+            }[item_kind]
+            if row_type != expected_row:
+                raise ValueError(f"Chapter package generated an unsupported destination for {item_kind}: {row_type}")
             if record.get("_publishedMcqs"):
-                raise ValueError("Bulk Q&A cannot contain MCQs. Use the dedicated MCQ manager.")
+                raise ValueError("Chapter packages cannot contain MCQs. Use the dedicated MCQ manager.")
             relative = target_for(draft)
             destination = worktree / relative
             if destination.exists():
                 existing_record = json.loads(destination.read_text(encoding="utf-8"))
-                if _bulk_question_records_match(kind, existing_record, record):
+                identical = (
+                    _bulk_note_records_match(existing_record, record)
+                    if item_kind == "school-notes"
+                    else _bulk_question_records_match(item_kind, existing_record, record)
+                )
+                if identical:
                     skipped += 1
                     continue
                 raise ValueError(
-                    f"Question ID {draft['id']} already exists in the public registry with different content. No overwrite was made."
+                    f"Record ID {draft['id']} already exists in the public registry with different content. No overwrite was made."
                 )
             records_to_add.append((draft, record, relative))
             asset_references.update(referenced_public_assets(draft, record))
@@ -1921,7 +2001,11 @@ def publish_drafts_batch(drafts: list[dict], repo: Path = ROOT) -> dict:
                 detail = (checks.stdout + checks.stderr)[-10000:]
                 raise RuntimeError("Python Content Studio tests failed; the bulk PR was not pushed.\n" + detail)
 
-        registry_paths = publication_registry_paths(kind)
+        registry_paths = sorted({
+            registry_path
+            for item_kind in types
+            for registry_path in publication_registry_paths(item_kind)
+        })
         record_paths = [relative.as_posix() for _draft, _record, relative in records_to_add]
         allowed_staged = set(record_paths) | set(registry_paths) | set(media_paths)
         run_git(worktree, "add", "--", *sorted(allowed_staged))
@@ -1943,28 +2027,28 @@ def publish_drafts_batch(drafts: list[dict], repo: Path = ROOT) -> dict:
         if len(titles) > 4:
             title_summary += f"; and {len(titles) - 4} more"
         pr_body = (
-            "## Bulk question-and-answer publication\n\n"
+            "## One-paste School chapter package\n\n"
             f"- Curriculum destination: {context.get('label', 'School lesson')}\n"
-            f"- Question type: {drafts[0].get('contentLabel')}\n"
-            f"- Questions in this import: **{len(drafts)}**\n"
+            f"- Content sections: {', '.join(sorted(types))}\n"
+            f"- Notes and question records supplied: **{len(drafts)}**\n"
             f"- New records in this PR: **{len(records_to_add)}**\n"
             f"- Already-present identical records skipped: **{skipped}**\n"
             f"- Commit: {commit}\n\n"
-            "Each question and answer is stored as its own record under the selected lesson. "
-            "The batch was validated against the current master curriculum catalogue. "
-            "MCQs are excluded and must use the secure MCQ manager.\n\n"
-            f"Included questions: {title_summary}\n\n"
+            "Chapter notes are stored in the Chapter Notes registry. Each short/long answer, numerical, "
+            "derivation or important question is stored as its own typed question record under the same chapter. "
+            "No question bank is appended to Chapter Notes. MCQs are excluded and use the secure separate MCQ manager.\n\n"
+            f"Included records: {title_summary}\n\n"
             "This is one reviewable content PR. It is not merged or deployed automatically; "
             "review the complete diff and required checks before merging."
         )
-        pr = github_create_pr(token, f"Bulk Q&A ({len(records_to_add)}): {titles[0][:150]}", pr_body, branch, draft=True)
+        pr = github_create_pr(token, f"Chapter package ({len(records_to_add)} records): {titles[0][:130]}", pr_body, branch, draft=False)
         return {
             "branch": branch, "commit": commit, "pr_number": pr.get("number"),
             "pr_url": pr.get("html_url"), "state": pr.get("state", "open"),
             "merge_commit_sha": pr.get("merge_commit_sha"), "existing": False,
             "published_count": len(records_to_add), "skipped_count": skipped,
             "media_asset_paths": media_paths, "staged_paths": staged,
-            "auto_merge_message": "One draft PR created for the complete Q&A batch; it remains open for review.",
+            "auto_merge_message": "One review-ready PR created for the complete Q&A batch; it remains open until reviewed, checks pass and it is merged.",
         }
     finally:
         run_git(repo, "worktree", "remove", "--force", str(worktree), check=False)
@@ -2045,6 +2129,62 @@ def compatible_content_label(programme: str, current_label: str) -> str:
     return current_label
 
 
+class VerticalScrollFrame(ttk.Frame):
+    """A page-sized vertical scroll host for compact laptop screens and large forms."""
+
+    def __init__(self, master):
+        super().__init__(master)
+        self.canvas = tk.Canvas(
+            self, highlightthickness=0, borderwidth=0, background="#F7F7F5"
+        )
+        self.scrollbar = ttk.Scrollbar(
+            self, orient="vertical", command=self.canvas.yview
+        )
+        self.canvas.configure(yscrollcommand=self.scrollbar.set)
+        self.content = ttk.Frame(self.canvas)
+        self._content_window = self.canvas.create_window(
+            (0, 0), window=self.content, anchor="nw"
+        )
+        self.content.bind("<Configure>", self._update_scroll_region)
+        self.canvas.bind("<Configure>", self._fit_content_width)
+        self.canvas.pack(side="left", fill="both", expand=True)
+        self.scrollbar.pack(side="right", fill="y")
+        # Mouse-wheel scrolling belongs to the Study Content page only. Text,
+        # list and canvas widgets keep their own native scrolling behaviour.
+        self.bind_all("<MouseWheel>", self._on_mousewheel, add="+")
+        self.bind_all("<Button-4>", self._on_mousewheel, add="+")
+        self.bind_all("<Button-5>", self._on_mousewheel, add="+")
+
+    def _update_scroll_region(self, _event=None):
+        self.canvas.configure(scrollregion=self.canvas.bbox("all"))
+
+    def _fit_content_width(self, event):
+        self.canvas.itemconfigure(self._content_window, width=max(1, event.width))
+
+    def _on_mousewheel(self, event):
+        try:
+            content_path = str(self.content)
+            widget_path = str(event.widget)
+            if widget_path != content_path and not widget_path.startswith(content_path + "."):
+                return
+            if event.widget.winfo_class() in {"Text", "Listbox", "Treeview", "Canvas"}:
+                return
+        except (AttributeError, tk.TclError):
+            return
+        number = getattr(event, "num", None)
+        if number == 4:
+            units = -3
+        elif number == 5:
+            units = 3
+        else:
+            delta = int(getattr(event, "delta", 0) or 0)
+            if delta == 0:
+                return
+            units = -max(1, abs(delta) // 120) if delta > 0 else max(1, abs(delta) // 120)
+        self.canvas.yview_scroll(units, "units")
+        return "break"
+
+
 class ContentStudio(tk.Tk):
     def __init__(self):
         super().__init__()
@@ -2073,7 +2213,8 @@ class ContentStudio(tk.Tk):
         self.cloud_status_var=tk.StringVar(value="Cloud: Not checked")
         self.auto_merge_after_checks=tk.BooleanVar(value=True)
         self.title("NEB Notes Nepal — Universal Content Studio")
-        self.geometry("1320x900"); self.minsize(1020,720); self.configure(bg="#F7F7F5")
+        fit_window_to_screen(self, 1320, 900, min_width=920, min_height=620)
+        self.configure(bg="#F7F7F5")
         self.active_context = None
         self.active_content_label = self.content_label.get()
         self._build_ui(); self._default_fields(); self._change_grade()
@@ -2146,9 +2287,11 @@ class ContentStudio(tk.Tk):
             on_open_legacy_settings=self._open_settings,
             on_structure_refreshed=self._on_structure_refreshed,
         )
-        root=ttk.Frame(self.workspace_stack,padding=12)
-        self.study_workspace=root
-        root.pack(fill="both",expand=True)
+        study_scroll = VerticalScrollFrame(self.workspace_stack)
+        self.study_workspace = study_scroll
+        study_scroll.pack(fill="both", expand=True)
+        root = ttk.Frame(study_scroll.content, padding=12)
+        root.pack(fill="x", anchor="n")
         ttk.Label(root,text="NEB Notes Nepal",font=("Segoe UI",21,"bold")).pack(anchor="w")
         ttk.Label(root,textvariable=self.record_source_var,foreground="#176B3A",font=("Segoe UI",9,"bold")).pack(anchor="w",pady=(0,6))
         loc=ttk.LabelFrame(root,text="1 · Curriculum / syllabus location",padding=8); loc.pack(fill="x",pady=(0,7))
@@ -2162,7 +2305,7 @@ class ContentStudio(tk.Tk):
         ttk.Label(self.school_frame,text="Grade").pack(side="left")
         g=ttk.Combobox(self.school_frame,textvariable=self.grade,values=[str(n) for n in range(6,13)],state="readonly",width=5); g.pack(side="left",padx=4); g.bind("<<ComboboxSelected>>",lambda _e:self._change_grade())
         ttk.Label(self.school_frame,text="Stream").pack(side="left")
-        st=ttk.Combobox(self.school_frame,textvariable=self.stream_var,values=["all","general","science","management","humanities","education","law"],state="readonly",width=12); st.pack(side="left",padx=4); st.bind("<<ComboboxSelected>>",lambda _e:self._change_grade())
+        self.school_stream_box=ttk.Combobox(self.school_frame,textvariable=self.stream_var,values=["all","general","science","management","humanities","education","law"],state="readonly",width=12); self.school_stream_box.pack(side="left",padx=4); self.school_stream_box.bind("<<ComboboxSelected>>",lambda _e:self._change_grade())
         ttk.Label(self.school_frame,text="Subject").pack(side="left")
         self.sbox=ttk.Combobox(self.school_frame,textvariable=self.subject,state="readonly",width=38); self.sbox.pack(side="left",padx=5,fill="x",expand=True); self.sbox.bind("<<ComboboxSelected>>",lambda _e:self._change_subject())
         ttk.Label(self.school_frame,text="Chapter / lesson").pack(side="left")
@@ -2188,8 +2331,10 @@ class ContentStudio(tk.Tk):
         self.content_type_row=row2
         ttk.Label(row2,text="What are you adding?").pack(side="left")
         self.typebox=ttk.Combobox(row2,textvariable=self.content_label,values=list(VISIBLE_CONTENT_LABELS),state="readonly",width=39); self.typebox.pack(side="left",padx=6); self.typebox.bind("<<ComboboxSelected>>",lambda _e:self._type_changed())
-        ttk.Label(root,text="Choose Grade, Subject and Chapter once. For Very Short, Short, Long, Numerical and Important questions, use “Paste Q&A bank once…” to paste the whole set; preview the detected pairs and create one review PR. Each pair becomes its own question record — you do not need to open an editor for every question. MCQs use the separate secure MCQ manager.",foreground="#475569",wraplength=1120,justify="left").pack(anchor="w",pady=(0,6))
+        ttk.Label(root,text="School and CSIT: Chapter Notes is a free-form document for theory, definitions, theorems, solved questions and answers, derivations, numericals and inserted media. Optional School importers can create separate question records when you choose. MCQs use the secure separate manager.",foreground="#475569",wraplength=1120,justify="left").pack(anchor="w",pady=(0,6))
         ttk.Button(row2,text="Import Academic Package…",command=self._import_package).pack(side="right",padx=4)
+        self.chapter_package_button=ttk.Button(row2,text="Import whole School chapter once…",command=self._open_chapter_package_import)
+        self.chapter_package_button.pack(side="right",padx=4)
         self.bulk_qa_button=ttk.Button(row2,text="Paste Q&A bank once…",command=self._open_bulk_qa_import)
         self.bulk_qa_button.pack(side="right",padx=4)
         ttk.Button(row2,text="Export Package…",command=self._export_package).pack(side="right",padx=4)
@@ -2265,6 +2410,7 @@ class ContentStudio(tk.Tk):
         # visible on smaller laptop displays and with Windows display scaling.
         actions=ttk.Frame(root); actions.pack(fill="x",pady=(0,7))
         ttk.Button(actions,text="New item in this lesson",command=self._new).pack(side="left",padx=3)
+        ttk.Button(actions,text="Reset current item…",command=self._reset_current_item).pack(side="left",padx=3)
         ttk.Button(actions,text="Save Draft",command=self._save_draft).pack(side="left",padx=3)
         ttk.Button(actions,text="Save to Cloud",command=self._save_cloud_draft).pack(side="left",padx=3)
         ttk.Button(actions,text="Update in D1 (Admin)",command=self._save_to_d1).pack(side="left",padx=3)
@@ -2300,6 +2446,7 @@ class ContentStudio(tk.Tk):
         self.advanced_toggle=ttk.Button(bar,text="Optional metadata ▸",command=self._toggle_advanced)
         self.advanced_toggle.pack(side="right",padx=2)
         ttk.Button(bar,text="Templates…",command=self._insert_template_dialog).pack(side="right",padx=2)
+        ttk.Button(bar,text="Expand writing area…",command=self._open_expanded_markdown_editor).pack(side="right",padx=2)
         for label,text in [("H2","\n## Heading\n"),("Bold","**text**"),("Italic","*text*"),("Equation","\n$$\nx = y\n$$\n"),("Table","\n| Column | Value |\n|---|---|\n| Item | Text |\n"),("Code","\n```c\nint main(void) { return 0; }\n```\n"),("Bullets","\n- Item one\n- Item two\n"),("Numbered","\n1. First\n2. Second\n")]: ttk.Button(bar,text=label,command=lambda t=text:self._insert(t)).pack(side="left",padx=2)
         media_bar=ttk.Frame(self.source_tab); media_bar.pack(fill="x",pady=(0,5))
         ttk.Label(media_bar,text="Insert at text cursor:",foreground="#555").pack(anchor="w",pady=(2,3))
@@ -2311,14 +2458,26 @@ class ContentStudio(tk.Tk):
             button=ttk.Button(row,text=label,command=getattr(self,action_name)); button.pack(side="left",padx=(0,4),pady=1); self.media_insert_buttons.append(button)
         self.body_hint=ttk.Label(self.source_tab,text="Write in reading order. Text and media stay in that sequence.",foreground="#555",wraplength=690)
         self.body_hint.pack(anchor="w",pady=(0,4))
+        ttk.Label(self.source_tab,text="Editable writing area — click inside the large box below and type or paste Markdown / LaTeX.",foreground="#176B3A").pack(anchor="w",pady=(0,4))
         self.media_preview_frame=ttk.Frame(self.source_tab)
-        self.media_preview_frame.pack(fill="x",pady=(0,5))
         self.media_preview_image=ttk.Label(self.media_preview_frame,text="No image selected",width=22,anchor="center",relief="solid")
         self.media_preview_image.pack(side="left",padx=(0,8),ipadx=5,ipady=3)
         self.media_preview_text=ttk.Label(self.media_preview_frame,text="Image previews appear here after upload. PDFs are shown in the website-renderer preview.",foreground="#555",wraplength=470,justify="left")
         self.media_preview_text.pack(side="left",fill="x",expand=True)
         self.media_preview_photo=None
-        self.body=tk.Text(self.source_tab,wrap="word",undo=True,font=("Segoe UI",10),padx=10,pady=9); self.body.pack(fill="both",expand=True)
+        self.body_editor_frame=ttk.Frame(self.source_tab, height=360)
+        self.body_editor_frame.pack(fill="both",expand=True)
+        self.body_editor_frame.pack_propagate(False)
+        self.body_scroll=ttk.Scrollbar(self.body_editor_frame,orient="vertical")
+        self.body=tk.Text(
+            self.body_editor_frame, wrap="word", undo=True, font=("Segoe UI",11),
+            padx=12, pady=10, height=20, relief="solid", borderwidth=1,
+            highlightthickness=1, highlightbackground="#94A3B8",
+            insertbackground="#1D1D1F", yscrollcommand=self.body_scroll.set,
+        )
+        self.body_scroll.configure(command=self.body.yview)
+        self.body_scroll.pack(side="right",fill="y")
+        self.body.pack(side="left",fill="both",expand=True)
         self.editor_tabs.bind("<<NotebookTabChanged>>",self._on_editor_tab_changed)
         # Start in the text-first editor; Visual content order is optional.
         self.editor_tabs.select(self.source_tab)
@@ -2333,6 +2492,8 @@ class ContentStudio(tk.Tk):
         ttk.Label(root,textvariable=self.status,foreground="#255F39",wraplength=1200).pack(anchor="w",pady=(8,0))
         for var in (self.title_var,self.summary_var,self.question_var,self.date_ad,self.topic,self.subtopic,self.notice_audience_var,self.notice_source_var,self.notice_source_url_var,*self.metadata_vars.values(),self.portal_is_official_gov): var.trace_add("write",lambda *_:self._queue_autosave())
         self.body.bind("<KeyRelease>",lambda _e:self._queue_autosave())
+        self.body.bind("<Control-s>",lambda _e:(self._save_draft(),"break")[1])
+        self.body.bind("<Control-Shift-e>",lambda _e:(self._open_expanded_markdown_editor(),"break")[1])
         self.result_instructions.bind("<KeyRelease>",lambda _e:self._queue_autosave())
         self.fields.bind("<KeyRelease>",lambda _e:(self._queue_autosave(),self._sync_metadata_controls(),self._refresh_content_type_ui()))
         self.protocol("WM_DELETE_WINDOW",self._close)
@@ -2344,9 +2505,12 @@ class ContentStudio(tk.Tk):
             self.mcq_bank_button.configure(
                 state="normal" if self.programme.get().startswith("School") else "disabled"
             )
+        is_school = self.programme.get().startswith("School")
         kind=CONTENT_TYPES.get(self.content_label.get(), "")
+        if hasattr(self, "chapter_package_button"):
+            self.chapter_package_button.configure(state="normal" if is_school else "disabled")
         if hasattr(self, "bulk_qa_button"):
-            self.bulk_qa_button.configure(state="normal" if kind in {"school-question", "school-numerical", "school-important"} and self.programme.get().startswith("School") else "disabled")
+            self.bulk_qa_button.configure(state="normal" if is_school else "disabled")
         try:
             current_fields=self._read_fields()
         except Exception:
@@ -2379,10 +2543,10 @@ class ContentStudio(tk.Tk):
             self.notice_source_row.pack_forget()
         if kind == "school-notes":
             title="Chapter / topic notes"
-            hint="This is the chapter-notes record for the selected Grade / Subject / Chapter. Type Markdown + LaTeX directly in the source tab. To add short answers, long answers, numericals or important questions, change Content type — the saved notes will reopen when you switch back. All resource types use this same chapter location."
+            hint="Chapter Notes is a free-form document. Keep theory, definitions, theorems, worked question-and-answer pairs, derivations, numericals and examples together here in reading order. Insert images/GIFs, video links/files, PDFs, PowerPoint slides and Word files at the cursor. Publishing keeps the complete document as one Chapter Notes item. Use Paste Q&A bank once only when you deliberately want separate question records."
         elif kind in {"school-question", "school-numerical", "school-important"}:
             title="Answer / worked solution"
-            hint="For one item, put the question in Question / prompt and its answer below. For a whole question bank, use Paste multiple Q&A… to paste all numbered questions and answers once and create one review PR. MCQs remain in the separate MCQ manager."
+            hint="Use this type when you want a question to become its own website question record. Paste Q&A bank once can preview each full answer, copy formatted Markdown, append it to Chapter Notes, or deliberately create separate question records. MCQs remain in the secure separate manager."
         elif kind == "school-assignment":
             title="Assignment instructions / solution"
             hint="Use Advanced fields → subQuestions for multiple parts. The Question / prompt and this content box are used for a single-part assignment."
@@ -2391,7 +2555,7 @@ class ContentStudio(tk.Tk):
             hint="Model papers are entered in Advanced fields → sections[].questions. A separate answer/content box is not required."
         elif kind == "bachelor-resource":
             title="Course resource content"
-            hint="Choose the official semester, course and unit above. Course ID is filled from the verified TU B.Sc. CSIT registry automatically — do not type or invent an ID. Write notes or study material here; use Advanced metadata only for a special resource type or attachments."
+            hint="Choose the official semester, course and unit above. Course ID is filled from the verified TU B.Sc. CSIT registry automatically — do not type or invent an ID. Keep the complete unit notes, short/long questions, numerical workings, derivations and solutions together in this one Chapter Notes body using Markdown headings. Use the separate MCQ manager only for MCQs."
         elif kind == "notice":
             title="Notice details"
             hint="Enter the notice text in reading order. Notices are public; use Intended audience to label Everyone, Students, Teachers, Parents or School staff. Insert posters, inline images, PDFs, slide decks and videos where the caret is placed."
@@ -2479,13 +2643,16 @@ class ContentStudio(tk.Tk):
             self.bach_frame.pack(fill="x",pady=(8,0)); self.topic_frame.pack(fill="x",pady=(5,0)); self._change_semester()
 
     def _change_grade(self):
-        st=self.stream_var.get()
-        rows=sorted([
-            x for x in self.subjects
-            if str(x.get("grade"))==self.grade.get() and (
-                st=="all" or x.get("stream")==st or st in (x.get("applicableStreams") or []) or (st=="general" and x.get("category")=="compulsory")
-            )
-        ],key=lambda x:(x.get("displayOrder",999),x.get("name","")))
+        grade_value = str(self.grade.get())
+        # Grades 6–10 have basic-level subjects, not higher-secondary streams.
+        if grade_value in {"6", "7", "8", "9", "10"}:
+            self.stream_var.set("general")
+            self.school_stream_box["values"] = ["general"]
+        else:
+            self.school_stream_box["values"] = ["all", "general", "science", "management", "humanities", "education", "law"]
+            if self.stream_var.get() == "general":
+                self.stream_var.set("all")
+        rows = filter_school_subjects_by_grade(self.subjects, grade_value, self.stream_var.get())
         self.subject_map={f"{x.get('name')} ({x.get('code',x.get('id'))})":x for x in rows}; vals=list(self.subject_map)
         self.sbox["values"]=vals; self.subject.set(vals[0] if vals else ""); self._change_subject()
     def _change_subject(self):
@@ -3264,6 +3431,25 @@ class ContentStudio(tk.Tk):
         ctx.setdefault("label",f"Grade {ctx.get('grade')} / {ctx.get('subjectName')} / {ctx.get('chapterTitle')}")
         return ctx
 
+    def _snapshot_matches_local_draft(self, data: dict) -> bool:
+        """Check whether this exact editor state is already durably autosaved locally."""
+        if not isinstance(data, dict) or not data.get("id"):
+            return False
+        keys = (
+            "id", "contentType", "contentLabel", "title", "summary", "question",
+            "body", "fields", "fieldsText", "context", "dateInput", "dateSystem",
+            "sourcePath",
+        )
+        candidates = (DRAFT_ROOT / (str(data["id"]) + ".json"), DRAFT_ROOT / "recovery.json")
+        for candidate in candidates:
+            try:
+                saved = json.loads(candidate.read_text(encoding="utf-8"))
+            except (OSError, ValueError, TypeError):
+                continue
+            if isinstance(saved, dict) and all(saved.get(key) == data.get(key) for key in keys):
+                return True
+        return False
+
     def _persist_before_selection_change(self, content_label: str | None = None, context: dict | None = None) -> bool:
         """Persist the current editor snapshot before switching; False prevents a destructive switch."""
         if self.suppress_autosave:
@@ -3276,6 +3462,7 @@ class ContentStudio(tk.Tk):
                 pass
             self.autosave_job = None
 
+        data = None
         try:
             data = self._draft_data(
                 context_override=context,
@@ -3285,16 +3472,22 @@ class ContentStudio(tk.Tk):
             if not draft_has_authored_content(data):
                 return True
             DRAFT_ROOT.mkdir(parents=True, exist_ok=True)
-            # The item-specific file is the primary source of truth. A failure
-            # here must cancel the transition and leave the editor untouched.
+            # The item-specific file is the primary source of truth.
             atomic_json(DRAFT_ROOT / (data["id"] + ".json"), data)
             self.current_id = data["id"]
         except Exception as exc:
+            # Autosave may already have written this exact item moments before a
+            # transient file-lock or antivirus error affected the final flush.
+            if data and self._snapshot_matches_local_draft(data):
+                self.current_id = data.get("id")
+                self.status.set("Current item was already autosaved locally; continuing safely.")
+                return True
             self.status.set("Previous lesson item could not be saved; selection was not changed: " + str(exc))
             messagebox.showerror(
                 "Current item not saved",
-                "Python Studio could not save the item you are editing. The current editor content has been kept open. "
-                "Fix the reported local draft/save problem before switching lessons or content types.\n\n" + str(exc),
+                "Python Studio could not verify a saved copy of the item you are editing. "
+                "The editor remains open and your text is still visible. Close other apps that may be locking the Drafts folder, "
+                "then retry.\n\n" + str(exc),
                 parent=self,
             )
             return False
@@ -3367,6 +3560,17 @@ class ContentStudio(tk.Tk):
         self._clear_editor_preserving_location(self.content_label.get(), None)
         self.active_context = None
 
+    def _clear_media_preview(self) -> None:
+        """Remove the previous item thumbnail without deleting its inserted media or asset."""
+        if not hasattr(self, "media_preview_frame"):
+            return
+        self.media_preview_frame.pack_forget()
+        self.media_preview_photo = None
+        self.media_preview_image.configure(image="", text="No image selected", width=22)
+        self.media_preview_text.configure(
+            text="Image previews appear here after upload. PDFs are shown in the website-renderer preview."
+        )
+
     def _clear_editor_preserving_location(self, content_label: str, context: dict | None):
         """Start an empty item without changing the selected grade/chapter/course."""
         self.current_id = None
@@ -3374,6 +3578,7 @@ class ContentStudio(tk.Tk):
         self.active_adapter = None
         if hasattr(self, "record_source_var"):
             self.record_source_var.set("Source: New local draft")
+        self._clear_media_preview()
         self.title_var.set("")
         self.summary_var.set("")
         self.question_var.set("")
@@ -3573,6 +3778,37 @@ class ContentStudio(tk.Tk):
         self._sync_metadata_controls()
         if kind=="school-mcq-draft": self.status.set("Legacy private MCQ draft. Use MCQ bank for this chapter to manage MCQs.")
 
+    def _open_expanded_markdown_editor(self):
+        """Open a larger, resizable Markdown + LaTeX editor without losing source."""
+        window = tk.Toplevel(self)
+        window.title("Expanded writing area — Markdown + LaTeX")
+        fit_window_to_screen(window, 1180, 820, min_width=700, min_height=480)
+        window.transient(self)
+        shell = ttk.Frame(window, padding=10)
+        shell.pack(fill="both", expand=True)
+        ttk.Label(shell, text="Write the full lesson here. Markdown, LaTeX, tables and media tokens are preserved.", foreground="#475569").pack(anchor="w", pady=(0, 6))
+        editor_frame = ttk.Frame(shell)
+        editor_frame.pack(fill="both", expand=True)
+        editor_scroll = ttk.Scrollbar(editor_frame, orient="vertical")
+        editor = tk.Text(editor_frame, wrap="word", undo=True, font=("Segoe UI", 11), padx=12, pady=10, yscrollcommand=editor_scroll.set)
+        editor_scroll.configure(command=editor.yview)
+        editor_scroll.pack(side="right", fill="y")
+        editor.pack(side="left", fill="both", expand=True)
+        editor.insert("1.0", self.body.get("1.0", "end-1c"))
+        editor.focus_set()
+        actions = ttk.Frame(shell)
+        actions.pack(fill="x", pady=(8, 0))
+        def save_and_close():
+            value = editor.get("1.0", "end-1c")
+            self.body.delete("1.0", "end")
+            self.body.insert("1.0", value)
+            self.body.focus_set()
+            self._queue_autosave()
+            window.destroy()
+        ttk.Button(actions, text="Save writing and close", command=save_and_close).pack(side="left")
+        ttk.Button(actions, text="Cancel", command=window.destroy).pack(side="right")
+        window.bind("<Control-s>", lambda _event: save_and_close())
+        window.protocol("WM_DELETE_WINDOW", save_and_close)
     def _insert(self,text):
         self.body.insert("insert",text)
         self.body.focus_set()
@@ -3624,8 +3860,10 @@ class ContentStudio(tk.Tk):
             if PILImage is not None and ImageTk is not None:
                 with PILImage.open(path) as source:
                     dimensions = source.size
+                    # Downscale before converting; converting a full-resolution image
+                    # first can allocate a large RGBA copy and stall the Tk interface.
+                    source.thumbnail((190, 112), PILImage.Resampling.LANCZOS)
                     thumb = source.convert("RGBA")
-                    thumb.thumbnail((190, 112), PILImage.Resampling.LANCZOS)
                     photo = ImageTk.PhotoImage(thumb)
             else:
                 photo = tk.PhotoImage(file=str(path))
@@ -3635,15 +3873,21 @@ class ContentStudio(tk.Tk):
             self.media_preview_photo = photo
             self.media_preview_image.configure(image=photo, text="", width=0)
             self.media_preview_text.configure(text=f"{message}\n{path.name} · {dimensions[0]} × {dimensions[1]} px\nThe original file is preserved; the website uses a content-hash filename.")
+            if not self.media_preview_frame.winfo_manager():
+                self.media_preview_frame.pack(fill="x",pady=(5,0))
         except Exception as exc:
             self.media_preview_photo = None
             self.media_preview_image.configure(image="", text="Preview unavailable", width=22)
             self.media_preview_text.configure(text=f"Image was copied, but the desktop thumbnail could not be rendered: {exc}. Use ‘Preview in website renderer’ to inspect the actual page rendering.")
+            if not self.media_preview_frame.winfo_manager():
+                self.media_preview_frame.pack(fill="x",pady=(5,0))
 
     def _show_document_preview(self, path: Path, url: str, media_label: str) -> None:
         self.media_preview_photo = None
         self.media_preview_image.configure(image="", text=media_label, width=22)
         self.media_preview_text.configure(text=f"{path.name} · {path.stat().st_size:,} bytes\nInserted as {url} at the current text cursor. Use ‘Preview in website renderer’ to inspect its published position.")
+        if not self.media_preview_frame.winfo_manager():
+            self.media_preview_frame.pack(fill="x",pady=(5,0))
 
     def _show_pdf_preview(self, path: Path, url: str) -> None:
         self._show_document_preview(path, url, "PDF attached")
@@ -3676,7 +3920,7 @@ class ContentStudio(tk.Tk):
             alt=simpledialog.askstring("Alternative text","Describe the educational content in this image:",parent=self)
             if not alt or not alt.strip():return
             dest=ROOT/"web/public"/prefix.lstrip("/")
-            dest.mkdir(parents=True,exist_ok=True);digest=hashlib.sha256(src.read_bytes()).hexdigest()[:10]
+            dest.mkdir(parents=True,exist_ok=True);digest=sha256_file(src)[:10]
             name=f"{slug(src.stem)[:36]}-{digest}{src.suffix.lower()}";target=dest/name
             if not target.exists(): shutil.copy2(src,target)
             public_url=f"{prefix}/{name}"
@@ -3699,7 +3943,7 @@ class ContentStudio(tk.Tk):
         if not path:return
         try:
             src=Path(path);validate_pdf(src);dest=ROOT/"web/public/documents/editor-content";dest.mkdir(parents=True,exist_ok=True)
-            name=f"{slug(src.stem)[:36]}-{hashlib.sha256(src.read_bytes()).hexdigest()[:10]}.pdf";target=dest/name
+            name=f"{slug(src.stem)[:36]}-{sha256_file(src)[:10]}.pdf";target=dest/name
             if not target.exists(): shutil.copy2(src,target)
             url="/documents/editor-content/"+name
             if kind in {"bachelor-resource", "notice"}:
@@ -3724,7 +3968,7 @@ class ContentStudio(tk.Tk):
         try:
             src=Path(path);validate_powerpoint(src)
             dest=ROOT/"web/public/documents/editor-content";dest.mkdir(parents=True,exist_ok=True)
-            digest=hashlib.sha256(src.read_bytes()).hexdigest()[:10]
+            digest=sha256_file(src)[:10]
             name=f"{slug(src.stem)[:32]}-{digest}.pptx";target=dest/name
             if not target.exists():shutil.copy2(src,target)
             caption=simpledialog.askstring("Slide deck caption","Enter a label for these slides:",initialvalue=src.stem,parent=self) or src.stem
@@ -3744,7 +3988,7 @@ class ContentStudio(tk.Tk):
         try:
             src=Path(path);validate_word_document(src)
             dest=ROOT/"web/public/documents/editor-content";dest.mkdir(parents=True,exist_ok=True)
-            digest=hashlib.sha256(src.read_bytes()).hexdigest()[:10]
+            digest=sha256_file(src)[:10]
             name=f"{slug(src.stem)[:32]}-{digest}.docx";target=dest/name
             if not target.exists():shutil.copy2(src,target)
             caption=(simpledialog.askstring("Word document caption","Enter a label for this document:",initialvalue=src.stem,parent=self) or src.stem).replace(")", "").replace("\n", " ").strip()
@@ -3777,7 +4021,7 @@ class ContentStudio(tk.Tk):
         if not path:return
         try:
             src=Path(path);validate_video(src);dest=ROOT/"web/public/videos/editor-content";dest.mkdir(parents=True,exist_ok=True)
-            name=f"{slug(src.stem)[:32]}-{hashlib.sha256(src.read_bytes()).hexdigest()[:10]}{src.suffix.lower()}";shutil.copy2(src,dest/name)
+            name=f"{slug(src.stem)[:32]}-{sha256_file(src)[:10]}{src.suffix.lower()}";shutil.copy2(src,dest/name)
             caption=simpledialog.askstring("Video caption","Enter a short caption for this video:",initialvalue=src.stem,parent=self) or src.stem
             self._insert_media("\n\n@[video](/videos/editor-content/"+name+"|"+caption.replace(")", "")+")\n\n")
         except Exception as exc:messagebox.showerror("Video not accepted",str(exc),parent=self)
@@ -4149,43 +4393,313 @@ class ContentStudio(tk.Tk):
             return
         DraftLibrary(self, self._load_draft, filter_context=context)
     def _new(self):
-        """Create a second independent item while keeping the same lesson and content type."""
+        """Create another independent item after verifying the current lesson and saving safely."""
+        label = self.active_content_label or self.content_label.get()
         try:
-            snapshot = self._draft_data(allow_invalid_fields=True)
-        except Exception:
-            snapshot = {}
-        if draft_has_authored_content(snapshot):
-            if not messagebox.askyesno(
-                "New item in this lesson",
-                "Save the current item as a separate private draft and start another item under the same lesson?",
-                parent=self,
-            ):
-                return
-        if not self._persist_before_selection_change(
-            content_label=self.active_content_label,
-            context=self.active_context,
-        ):
-            return
-        label = self.content_label.get()
-        context = self.active_context
-        self._clear_editor_preserving_location(label, context)
-        self.status.set(
-            f"New {label.lower()} · attached to the same selected lesson · save this item separately."
-        )
-
-    def _open_bulk_qa_import(self):
-        """Paste a whole lesson Q&A set and publish it as one reviewable PR."""
-        label = self.content_label.get()
-        kind = CONTENT_TYPES.get(label, "")
-        if kind not in {"school-question", "school-numerical", "school-important"}:
-            messagebox.showinfo(
-                "Choose a question type",
-                "Select Very short answer, Short answer, Long answer, Numerical or Important question first. MCQs have their own manager.",
+            context = dict(self.active_context or self._context())
+            snapshot = self._draft_data(
+                context_override=context,
+                content_label_override=label,
+                allow_invalid_fields=True,
+            )
+        except Exception as exc:
+            messagebox.showerror(
+                "Cannot start a new item",
+                "The selected lesson or current content could not be verified. Nothing was cleared.\n\n" + str(exc),
                 parent=self,
             )
             return
+        if draft_has_authored_content(snapshot) and not messagebox.askyesno(
+            "New item in this lesson",
+            "Save the current item as a separate private draft and start a blank item under the same lesson?",
+            parent=self,
+        ):
+            return
+        if not self._persist_before_selection_change(content_label=label, context=context):
+            return
+        self._clear_editor_preserving_location(label, context)
+        self.status.set(
+            f"New blank {label.lower()} · same lesson retained · previous work is saved privately."
+        )
+
+    def _reset_current_item(self):
+        """Reset only the open form, keeping its current work as a private draft first."""
+        label = self.active_content_label or self.content_label.get()
+        try:
+            context = dict(self.active_context or self._context())
+            snapshot = self._draft_data(
+                context_override=context,
+                content_label_override=label,
+                allow_invalid_fields=True,
+            )
+        except Exception as exc:
+            messagebox.showerror(
+                "Cannot reset this item",
+                "The selected lesson or current content could not be verified. Nothing was cleared.\n\n" + str(exc),
+                parent=self,
+            )
+            return
+        has_content = draft_has_authored_content(snapshot)
+        detail = (
+            "The current item will first be saved as a private draft, then the open form will be cleared. "
+            if has_content else
+            "The open form will be cleared. "
+        )
+        if not messagebox.askyesno(
+            "Reset current item?",
+            detail + "The selected lesson stays in place. Existing drafts, uploaded files and published website content will not be deleted.",
+            parent=self,
+        ):
+            return
+        if not self._persist_before_selection_change(content_label=label, context=context):
+            return
+        self._clear_editor_preserving_location(label, context)
+        self.status.set(
+            "Current form reset. Previous authored work remains in the private Draft Library; existing files and published content were not deleted."
+        )
+
+    def _open_chapter_package_import(self):
+        """Paste a complete School lesson once and split notes/Q&A into typed records."""
         if not self.programme.get().startswith("School"):
-            messagebox.showinfo("School lesson required", "Bulk Q&A import is for School Grades 6–12. CSIT MCQs and resources use their dedicated tools.", parent=self)
+            messagebox.showinfo(
+                "B.Sc. CSIT uses one Chapter Notes body",
+                "For TU B.Sc. CSIT, keep chapter notes, questions and worked solutions together in the selected Chapter Notes resource. This School importer is only for Grades 6–12. MCQs remain separate.",
+                parent=self,
+            )
+            return
+        try:
+            context = dict(self.active_context or self._context())
+            if context.get("programme") != "school":
+                raise ValueError("Choose a School Grade, Subject and Chapter first.")
+            if not self._persist_before_selection_change(
+                content_label=self.active_content_label or self.content_label.get(),
+                context=self.active_context or context,
+            ):
+                return
+            base_fields = self._read_fields()
+        except Exception as exc:
+            messagebox.showerror("Cannot start chapter package import", str(exc), parent=self)
+            return
+
+        window = tk.Toplevel(self)
+        window.title("Import a complete School chapter — one paste")
+        fit_window_to_screen(window, 1000, 780, min_width=720, min_height=520)
+        window.transient(self)
+        window.grab_set()
+
+        shell = ttk.Frame(window, padding=14)
+        shell.pack(fill="both", expand=True)
+        ttk.Label(
+            shell,
+            text="Paste the whole chapter here — the Studio separates it automatically",
+            font=("Segoe UI", 16, "bold"),
+        ).pack(anchor="w")
+        destination_label = context.get("label") or (
+            f"Grade {context.get('grade')} · {context.get('subjectName') or context.get('subjectId')} · "
+            f"{context.get('chapterTitle') or context.get('chapterId')}"
+        )
+        ttk.Label(
+            shell,
+            text=(
+                f"Destination: {destination_label}\n"
+                "Use clear section headings. Chapter Notes stay in the notes area. Very short, short, long, "
+                "numerical/derivation and important Q&A become separate question records under this same lesson. "
+                "You can paste the entire chapter at once; you never need to create each question individually. "
+                "MCQs are not included here and belong in the separate MCQ manager."
+            ),
+            wraplength=940, justify="left", foreground="#475569",
+        ).pack(anchor="w", pady=(5, 8))
+
+        format_box = ttk.LabelFrame(shell, text="Recommended headings and question format", padding=8)
+        format_box.pack(fill="x", pady=(0, 8))
+        format_hint = (
+            "# Chapter Notes\n"
+            "Paste the chapter explanation, definitions, formulas and examples here.\n\n"
+            "# Very Short Answer Questions\n"
+            "Question 1: Define the term.\n"
+            "Answer: The definition goes here.\n\n"
+            "# Short Answer Questions\n"
+            "Question 1: Explain the concept.\n"
+            "Solution:\n"
+            "Write the complete answer here.\n\n"
+            "# Long Answer Questions\n"
+            "Question 1: Discuss the topic in detail.\n"
+            "Answer:\n"
+            "Write the full answer here.\n\n"
+            "# Numericals / Derivations\n"
+            "Question 1: Calculate the value.\n"
+            "Solution:\n"
+            "Given data, formula, working and final answer."
+        )
+        sample = tk.Text(format_box, height=10, wrap="word", font=("Consolas", 9), padx=8, pady=6)
+        sample.pack(fill="x")
+        sample.insert("1.0", format_hint)
+        sample.configure(state="disabled")
+
+        ttk.Label(
+            shell,
+            text="Paste your complete chapter package below (Markdown and LaTeX are preserved):",
+            font=("Segoe UI", 10, "bold"),
+        ).pack(anchor="w", pady=(3, 4))
+        paste_area = ttk.Frame(shell)
+        paste_area.pack(fill="both", expand=True)
+        paste_scroll = ttk.Scrollbar(paste_area, orient="vertical")
+        paste_box = tk.Text(
+            paste_area, wrap="word", undo=True, font=("Segoe UI", 10),
+            padx=10, pady=8, yscrollcommand=paste_scroll.set,
+        )
+        paste_scroll.configure(command=paste_box.yview)
+        paste_scroll.pack(side="right", fill="y")
+        paste_box.pack(side="left", fill="both", expand=True)
+
+        preview_frame = ttk.LabelFrame(shell, text="Detected sections", padding=8)
+        preview_frame.pack(fill="x", pady=(8, 6))
+        preview_status = tk.StringVar(value="Paste the chapter, then click Preview chapter.")
+        ttk.Label(preview_frame, textvariable=preview_status, foreground="#176B3A").pack(anchor="w")
+        preview_tree = ttk.Treeview(preview_frame, columns=("section", "count", "preview"), show="headings", height=6)
+        preview_tree.heading("section", text="Website destination")
+        preview_tree.heading("count", text="Detected")
+        preview_tree.heading("preview", text="First detected content")
+        preview_tree.column("section", width=190, stretch=False)
+        preview_tree.column("count", width=95, stretch=False, anchor="center")
+        preview_tree.column("preview", width=600, stretch=True)
+        preview_tree.pack(fill="x", pady=(4, 0))
+        parsed_state = {"package": None}
+
+        def clear_preview(_event=None):
+            parsed_state["package"] = None
+            preview_status.set("Paste changed. Preview again before creating the review PR.")
+            for item_id in preview_tree.get_children():
+                preview_tree.delete(item_id)
+            publish_button.configure(state="disabled")
+
+        def preview_chapter():
+            try:
+                package = parse_school_chapter_package_text(paste_box.get("1.0", "end-1c"))
+                parsed_state["package"] = package
+                for item_id in preview_tree.get_children():
+                    preview_tree.delete(item_id)
+                if package.get("notes"):
+                    note_sample = " ".join(str(package["notes"]).split())
+                    note_sample = note_sample[:157] + ("…" if len(note_sample) > 160 else "")
+                    preview_tree.insert("", "end", values=("Chapter Notes", "1 record", note_sample))
+                names = {
+                    "vsa": "Very short answers",
+                    "short": "Short answers",
+                    "long": "Long answers",
+                    "numerical": "Numericals",
+                    "derivation": "Derivations / proofs",
+                    "important": "Important questions",
+                }
+                for key, count in package["counts"].items():
+                    items = package["question_groups"].get(key) or []
+                    sample = " ".join(str(items[0].get("question") or "").split()) if items else ""
+                    sample = sample[:157] + ("…" if len(sample) > 160 else "")
+                    preview_tree.insert(
+                        "", "end",
+                        values=(names.get(key, key), f"{count} questions", sample),
+                    )
+                preview_status.set(
+                    f"Detected {1 if package.get('notes') else 0} notes record and "
+                    f"{package['total_questions']} question records. All will be attached to {destination_label}."
+                )
+                publish_button.configure(
+                    text=f"Create one review PR for this chapter ({1 if package.get('notes') else 0} notes + {package['total_questions']} questions)",
+                    state="normal",
+                )
+            except Exception as exc:
+                parsed_state["package"] = None
+                preview_status.set("Chapter package could not be separated safely.")
+                for item_id in preview_tree.get_children():
+                    preview_tree.delete(item_id)
+                publish_button.configure(state="disabled")
+                messagebox.showerror(
+                    "Check the section headings and Q&A format",
+                    str(exc) + "\n\nThe pasted text remains in the window; no content was published.",
+                    parent=window,
+                )
+
+        def create_chapter_pr():
+            package = parsed_state.get("package")
+            if not package:
+                messagebox.showinfo("Preview first", "Click Preview chapter after pasting the complete package.", parent=window)
+                return
+            try:
+                drafts = build_school_chapter_package_drafts(
+                    package, context, base_fields=base_fields,
+                    summary=self.summary_var.get().strip(),
+                )
+                DRAFT_ROOT.mkdir(parents=True, exist_ok=True)
+                for draft in drafts:
+                    draft_path = DRAFT_ROOT / (draft["id"] + ".json")
+                    if draft_path.exists():
+                        existing = json.loads(draft_path.read_text(encoding="utf-8"))
+                        same = all(existing.get(key) == draft.get(key) for key in (
+                            "contentType", "context", "title", "summary", "question", "body", "fields"
+                        ))
+                        if not same:
+                            raise ValueError(
+                                f"Private draft ID conflict for {draft['title']}. Existing draft was left unchanged."
+                            )
+                    else:
+                        atomic_json(draft_path, draft)
+
+                self.status.set(
+                    f"Saved {len(drafts)} chapter-package drafts privately · preparing one review PR…"
+                )
+                self.update_idletasks()
+                result = publish_drafts_batch(drafts, ROOT)
+                for draft in drafts:
+                    try:
+                        self._record_publication(draft, result)
+                    except Exception:
+                        pass
+                notes_count = sum(1 for item in drafts if item.get("contentType") == "school-notes")
+                question_count = len(drafts) - notes_count
+                self.status.set(
+                    f"Chapter package complete · {notes_count} notes + {question_count} questions in PR #{result.get('pr_number')}"
+                )
+                messagebox.showinfo(
+                    "Complete chapter package prepared",
+                    f"Destination: {destination_label}\n"
+                    f"Chapter Notes records: {notes_count}\n"
+                    f"Separate question / numerical records: {question_count}\n"
+                    f"New records in PR: {result.get('published_count', len(drafts))}\n"
+                    f"Identical records already on the website: {result.get('skipped_count', 0)}\n\n"
+                    f"Review PR: {result.get('pr_url')}\n\n"
+                    "The PR contains the note and all typed question records together. "
+                    "It is not public until reviewed, merged and deployed. Existing records were not overwritten.",
+                    parent=window,
+                )
+                if result.get("pr_url"):
+                    webbrowser.open(result["pr_url"])
+                window.destroy()
+            except Exception as exc:
+                self.status.set("Chapter package was not published: " + str(exc))
+                messagebox.showerror(
+                    "Chapter package publication failed",
+                    "Your pasted text and private drafts have been kept. No direct change was made to master.\n\n" + str(exc),
+                    parent=window,
+                )
+
+        paste_box.bind("<KeyRelease>", clear_preview)
+        action_row = ttk.Frame(shell)
+        action_row.pack(fill="x", pady=(6, 0))
+        ttk.Button(action_row, text="Preview chapter", command=preview_chapter).pack(side="left")
+        publish_button = ttk.Button(action_row, text="Create one review PR", command=create_chapter_pr, state="disabled")
+        publish_button.pack(side="left", padx=7)
+        ttk.Button(action_row, text="Close", command=window.destroy).pack(side="right")
+        paste_box.focus_set()
+
+    def _open_bulk_qa_import(self):
+        """Paste a whole School Q&A set once; MCQs remain in their separate manager."""
+        if not self.programme.get().startswith("School"):
+            messagebox.showinfo("School lesson required", "Bulk Q&A import is for School Grades 6–12. CSIT resources use their dedicated tools.", parent=self)
+            return
+        try:
+            label, kind = resolve_school_bulk_qa_target(self.content_label.get())
+        except ValueError as exc:
+            messagebox.showinfo("Use the MCQ bank", str(exc), parent=self)
             return
         try:
             context = dict(self.active_context or self._context())
@@ -4196,20 +4710,21 @@ class ContentStudio(tk.Tk):
                 return
             base_fields = self._read_fields()
             base_fields["type"] = question_type_for_label(label) if kind in {"school-question", "school-numerical"} else base_fields.get("type")
+            insert_to_notes_available = self.content_label.get().strip().casefold() == "chapter notes"
         except Exception as exc:
             messagebox.showerror("Cannot start bulk import", str(exc), parent=self)
             return
 
         window = tk.Toplevel(self)
         window.title("Paste multiple questions and answers")
-        window.geometry("1000x760")
-        window.minsize(820, 620)
+        fit_window_to_screen(window, 1000, 760, min_width=720, min_height=500)
         window.transient(self)
         window.grab_set()
 
         shell = ttk.Frame(window, padding=14)
         shell.pack(fill="both", expand=True)
         ttk.Label(shell, text=f"Paste all {label.lower()} items at once", font=("Segoe UI", 16, "bold")).pack(anchor="w")
+        ttk.Label(shell, text="Preview each complete question and answer. You can copy formatted Markdown, append the batch to your current Chapter Notes document, or deliberately create separate question records. MCQs use the secure MCQ bank.", foreground="#475569", wraplength=940).pack(anchor="w", pady=(2, 0))
         destination_label = context.get("label") or (
             f"Grade {context.get('grade')} · {context.get('subjectName') or context.get('subjectId')} · "
             f"{context.get('chapterTitle') or context.get('chapterId')}"
@@ -4253,19 +4768,61 @@ class ContentStudio(tk.Tk):
         preview_frame.pack(fill="x", pady=(8, 6))
         preview_status = tk.StringVar(value="Paste your items, then click Preview questions.")
         ttk.Label(preview_frame, textvariable=preview_status, foreground="#176B3A").pack(anchor="w")
-        preview_tree = ttk.Treeview(preview_frame, columns=("number", "question"), show="headings", height=5)
+        tree_frame = ttk.Frame(preview_frame)
+        tree_frame.pack(fill="x", pady=(4, 0))
+        preview_tree = ttk.Treeview(tree_frame, columns=("number", "question"), show="headings", height=5)
         preview_tree.heading("number", text="No.")
         preview_tree.heading("question", text="Question detected")
         preview_tree.column("number", width=65, stretch=False)
         preview_tree.column("question", width=800, stretch=True)
-        preview_tree.pack(fill="x", pady=(4, 0))
+        tree_scroll = ttk.Scrollbar(tree_frame, orient="vertical", command=preview_tree.yview)
+        preview_tree.configure(yscrollcommand=tree_scroll.set)
+        preview_tree.pack(side="left", fill="x", expand=True)
+        tree_scroll.pack(side="right", fill="y")
+
+        ttk.Label(preview_frame, text="Selected question and answer", font=("Segoe UI", 9, "bold")).pack(anchor="w", pady=(6, 2))
+        detail_frame = ttk.Frame(preview_frame)
+        detail_frame.pack(fill="x")
+        detail_scroll = ttk.Scrollbar(detail_frame, orient="vertical")
+        detail_preview = tk.Text(
+            detail_frame, height=5, wrap="word", font=("Segoe UI", 9),
+            padx=8, pady=6, yscrollcommand=detail_scroll.set
+        )
+        detail_scroll.configure(command=detail_preview.yview)
+        detail_preview.pack(side="left", fill="x", expand=True)
+        detail_scroll.pack(side="right", fill="y")
+        detail_preview.configure(state="disabled")
         parsed_state = {"items": None}
+
+        def show_selected_preview(_event=None):
+            selection = preview_tree.selection()
+            items = parsed_state.get("items") or []
+            if not selection:
+                return
+            try:
+                item = items[int(selection[0])]
+            except (ValueError, IndexError):
+                return
+            detail_text = (
+                f"Question {item['number']}:\n\n{item['question']}\n\n"
+                f"Answer:\n\n{item['answer']}"
+            )
+            detail_preview.configure(state="normal")
+            detail_preview.delete("1.0", "end")
+            detail_preview.insert("1.0", detail_text)
+            detail_preview.configure(state="disabled")
 
         def clear_preview(_event=None):
             parsed_state["items"] = None
-            preview_status.set("Paste changed. Preview the questions again before creating a PR.")
+            preview_status.set("Paste changed. Preview the questions again before copying, inserting or creating a PR.")
             for item_id in preview_tree.get_children():
                 preview_tree.delete(item_id)
+            detail_preview.configure(state="normal")
+            detail_preview.delete("1.0", "end")
+            detail_preview.configure(state="disabled")
+            copy_button.configure(state="disabled")
+            if insert_notes_button is not None:
+                insert_notes_button.configure(state="disabled")
             publish_button.configure(state="disabled")
 
         def preview_questions():
@@ -4274,19 +4831,78 @@ class ContentStudio(tk.Tk):
                 parsed_state["items"] = items
                 for item_id in preview_tree.get_children():
                     preview_tree.delete(item_id)
-                for item in items[:100]:
+                for index, item in enumerate(items):
                     question = " ".join(item["question"].split())
-                    preview_tree.insert("", "end", values=(item["number"], question[:180]))
-                more = f" ({len(items) - 100} more not shown)" if len(items) > 100 else ""
-                preview_status.set(f"{len(items)} complete question-and-answer pairs detected{more}. Every pair will become a separate record.")
-                publish_button.configure(text=f"Create one review PR for {len(items)} questions", state="normal")
+                    preview_tree.insert("", "end", iid=str(index), values=(item["number"], question[:180]))
+                if items:
+                    preview_tree.selection_set("0")
+                    show_selected_preview()
+                preview_status.set(
+                    f"{len(items)} complete question-and-answer pairs detected. "
+                    "Select any row to inspect its full answer."
+                )
+                copy_button.configure(state="normal")
+                if insert_notes_button is not None:
+                    insert_notes_button.configure(state="normal")
+                publish_button.configure(
+                    text=f"Create separate question records — one review PR for {len(items)} items",
+                    state="normal",
+                )
             except Exception as exc:
                 parsed_state["items"] = None
                 preview_status.set("Import could not be parsed.")
                 for item_id in preview_tree.get_children():
                     preview_tree.delete(item_id)
+                detail_preview.configure(state="normal")
+                detail_preview.delete("1.0", "end")
+                detail_preview.configure(state="disabled")
+                copy_button.configure(state="disabled")
+                if insert_notes_button is not None:
+                    insert_notes_button.configure(state="disabled")
                 publish_button.configure(state="disabled")
                 messagebox.showerror("Check the pasted format", str(exc), parent=window)
+
+        def copy_formatted_qa():
+            items = parsed_state.get("items") or []
+            try:
+                formatted = format_qa_items_as_markdown(items)
+                window.clipboard_clear()
+                window.clipboard_append(formatted)
+                window.update_idletasks()
+                self.status.set(f"Copied {len(items)} question-and-answer items as Markdown.")
+                messagebox.showinfo(
+                    "Markdown copied",
+                    "The complete parsed Q&A batch is copied and ready to paste.",
+                    parent=window,
+                )
+            except Exception as exc:
+                messagebox.showerror("Could not copy Q&A", str(exc), parent=window)
+
+        def insert_into_chapter_notes():
+            items = parsed_state.get("items") or []
+            try:
+                if not insert_to_notes_available or self.content_label.get().strip().casefold() != "chapter notes":
+                    raise ValueError("Open Paste Q&A bank once… from Chapter Notes to add this batch to the notes document.")
+                combined = append_qa_markdown_to_notes(self.body.get("1.0", "end-1c"), items)
+                self.body.delete("1.0", "end")
+                self.body.insert("1.0", combined)
+                self.body.see("end")
+                self._queue_autosave()
+                self.status.set(
+                    f"Added {len(items)} question-and-answer items to Chapter Notes. "
+                    "Review, then Publish · Create GitHub PR."
+                )
+                messagebox.showinfo(
+                    "Added to Chapter Notes",
+                    f"Added {len(items)} complete question-and-answer items to the current Chapter Notes document.\n\n"
+                    "The original notes were preserved. Review the combined Markdown + LaTeX, then publish the Chapter Notes item.",
+                    parent=window,
+                )
+                window.destroy()
+            except Exception as exc:
+                messagebox.showerror("Could not add Q&A to Chapter Notes", str(exc), parent=window)
+
+        preview_tree.bind("<<TreeviewSelect>>", show_selected_preview)
 
         def create_batch_pr():
             items = parsed_state.get("items")
@@ -4350,7 +4966,19 @@ class ContentStudio(tk.Tk):
         action_row = ttk.Frame(shell)
         action_row.pack(fill="x", pady=(6, 0))
         ttk.Button(action_row, text="Preview questions", command=preview_questions).pack(side="left")
-        publish_button = ttk.Button(action_row, text="Create one review PR", command=create_batch_pr, state="disabled")
+        copy_button = ttk.Button(action_row, text="Copy formatted Q&A", command=copy_formatted_qa, state="disabled")
+        copy_button.pack(side="left", padx=7)
+        insert_notes_button = None
+        if insert_to_notes_available:
+            insert_notes_button = ttk.Button(
+                action_row, text="Add to Chapter Notes",
+                command=insert_into_chapter_notes, state="disabled"
+            )
+            insert_notes_button.pack(side="left", padx=4)
+        publish_button = ttk.Button(
+            action_row, text="Create separate question records",
+            command=create_batch_pr, state="disabled"
+        )
         publish_button.pack(side="left", padx=7)
         ttk.Button(action_row, text="Close", command=window.destroy).pack(side="right")
         paste_box.focus_set()
@@ -4690,7 +5318,7 @@ class ContentStudio(tk.Tk):
             if kind not in SUPPORTED:raise ValueError("This content type has no verified student-facing registry adapter")
             review = publication_review_summary(d,self.courses,self.school)
             auto_merge=False
-            prompt=("This will validate the content, create a clean worktree from latest origin/master, push a new content branch and open a draft PR. The PR will remain open for review; this workflow will not merge it or deploy the live website.\n\n" + review + "\n\nContinue?")
+            prompt=("This will validate the content, create a clean worktree from latest origin/master, push a new content branch and open a review-ready GitHub PR. It will not merge or deploy automatically; review the checks and merge it to publish the live website.\n\n" + review + "\n\nContinue?")
             if not messagebox.askyesno("Review exact publishing scope",prompt,parent=self):return
             self.status.set("Private draft saved ✓ · validating and preparing a clean worktree from latest GitHub master…");self.update_idletasks()
             result=publish_draft(d,ROOT,auto_merge_after_checks=auto_merge)
@@ -4739,11 +5367,23 @@ class ContentStudio(tk.Tk):
                 pass
 
     def _close(self):
-        if not self._persist_before_selection_change(
+        if getattr(self, "_closing", False):
+            return
+        saved = self._persist_before_selection_change(
             content_label=self.active_content_label or self.content_label.get(),
             context=self.active_context,
-        ):
-            return
+        )
+        if not saved:
+            close_anyway = messagebox.askyesno(
+                "Close Python Studio?",
+                "A fresh local save could not be completed or verified. The editor is still open.\n\n"
+                "Choose Yes to close Python Studio now. Any text not present in Saved Drafts may be lost.\n"
+                "Choose No to keep the editor open and try saving again.",
+                parent=self,
+            )
+            if not close_anyway:
+                return
+        self._closing = True
         self._stop_preview_server()
         self.destroy()
 

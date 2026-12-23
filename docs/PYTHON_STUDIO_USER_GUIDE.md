@@ -44,9 +44,11 @@ Choose, in order:
 5. **Chapter / lesson:** for example, Chapter 25 — Recent Trends in Physics.
 6. **Topic / subtopic:** optional subdivisions inside the chapter.
 
-The selected Grade, Subject ID and Chapter ID determine where the item belongs on the public website. Chapter Notes, Short Answers, Long Answers, Numericals, Important Questions and Assignments can all be separate resources for that same chapter. Changing the resource type must not move the item to a different chapter.
+The selected Grade, Subject ID and Chapter ID determine where the item belongs on the public website. **Chapter Notes is a free-form document:** it may contain the complete theory, definitions, examples, theorem statements, solved questions and answers, derivations and numericals together. It is published as one Chapter Notes item. Select a separate question type only when you intentionally want that question to become its own website question record.
 
 ### TU B.Sc. CSIT
+
+For general lesson material, keep the complete unit notes, question-answer collections, derivations, numericals and solutions together in the same **Chapter Notes** / `resourceType: notes` body. Write them in reading order using headings (for example, `## Short Questions`, `## Long Questions`, `## Numericals`). Do not split each CSIT question into a new School question record. Use the separate MCQ manager only for multiple-choice questions.
 
 Choose:
 
@@ -71,11 +73,11 @@ To create a new CSIT resource, use the main Study Content workspace, choose Seme
 
 ## 3. What does “What are you adding?” mean?
 
-This is the resource type for the selected lesson. It does not change the selected Grade, Subject or Chapter. Each type is saved as its own draft.
+This is the resource type for the selected lesson. It does not change the selected Grade, Subject or Chapter. **You do not need to switch away from Chapter Notes just because your notes contain questions and answers.** Separate question types are optional records when you want dedicated question pages.
 
 | Choice | What belongs in it | Website question type (where applicable) |
 |---|---|---|
-| Chapter notes | Full chapter/topic teaching notes, explanations, examples and formulas | Notes |
+| Chapter notes | One complete Markdown + LaTeX document: teaching notes, formulas, explanations, examples, solved Q&A, derivations, numericals and inline media | Notes |
 | Very short answer question | Direct factual answer, normally one phrase or a few lines | `vsa` |
 | Short answer question | A concise explanation or a few logical points | `sa` |
 | Long answer question | A developed answer with explanation, steps or subheadings | `la` |
@@ -94,6 +96,49 @@ This is the resource type for the selected lesson. It does not change the select
 | Model question paper | An examination paper with structured sections and questions | Model-paper record |
 
 For question types, use **Question / prompt** for the question statement and the main Markdown + LaTeX editor for the answer, explanation or worked solution. The selected item type is saved separately, so a Short Answer draft and a Long Answer draft are not the same record.
+
+### Complete School chapter — one paste
+
+Use this when one source file/PDF contains the chapter notes and several types of question-answer material.
+
+1. Select **School Grades 6–12 → Grade → Stream → Subject → Chapter**.
+2. Click **Import whole School chapter once…**.
+3. Paste the complete chapter in reading order. Separate the parts with clear headings. Recommended format:
+
+```markdown
+# Chapter Notes
+Paste the full notes, explanations, definitions and examples.
+
+# Very Short Answer Questions
+Question 1: Define observation.
+Answer: A systematic way of noticing facts.
+
+# Short Answer Questions
+Question 1: Explain the concept.
+Answer:
+Write the complete answer here.
+
+# Long Answer Questions
+Question 1: Describe the process.
+Solution:
+Write the detailed answer here.
+
+# Numericals / Derivations
+Question 1: Calculate the value.
+Solution:
+Given data, formula, full working and final answer.
+
+# Important Questions
+Question 1: Why is the principle important?
+Answer: Write the model answer.
+```
+
+4. Click **Preview chapter**. Check the counts shown under Chapter Notes, Very short, Short, Long, Numericals / Derivations and Important Questions.
+5. Only after the counts and sample material are correct, click **Create one review PR**.
+
+The importer creates one Chapter Notes record and individual typed question records under the exact same chapter. Questions are not appended to the Chapter Notes record. The whole chapter is published together through one reviewable GitHub PR, not one PR per question. Markdown and LaTeX are preserved.
+
+**This splitter is optional.** Its section headings determine the separate-record destination, and it asks you to label sections clearly. That rule applies only inside **Import whole School chapter once…**; it does not apply when you type or paste directly into the main Chapter Notes Markdown + LaTeX editor. In the main editor, question-answer pairs remain part of the Chapter Notes document. Keep MCQs out of this splitter; use the separate MCQ manager.
 
 ### Paste a whole set of short or long questions at once
 
@@ -116,8 +161,11 @@ Answer:
 Amplitude is the maximum displacement from the mean position.
 ```
 
-4. Click **Preview questions**. The Studio reports how many complete pairs it found and shows a question preview. Correct the paste if the count is wrong.
-5. Click **Create one review PR for N questions**. The Studio saves a private recovery copy for each item, validates the whole batch, and creates **one GitHub PR** containing separate question records and the lesson registry update.
+4. Click **Preview questions**. The Studio reports how many complete pairs it found. Select any row to inspect its full question and answer.
+5. Choose what to do with the parsed batch:
+   - **Copy formatted Q&A** copies a clean Markdown version to the clipboard.
+   - When opened from Chapter Notes, **Add to Chapter Notes** appends the complete batch to existing notes without replacing the original text. Close the dialog, review the combined document and use **Publish · Create GitHub PR** from the main composer.
+   - **Create separate question records** creates individual website question items in one review PR. Choose this only when you want separate question pages.
 
 The question text and answer are not merged together: each pair becomes its own record under the same selected lesson. Markdown, inline math and LaTeX in your paste are preserved. The workflow supports up to 250 pairs in one batch. For answers containing numbered working steps, use explicit labels such as `Question 2:` rather than relying on a bare `2.` line as a new question marker.
 
@@ -181,6 +229,16 @@ $$
 - Do not invent a missing number, unit or equation argument. Correct the source or flag it for author review.
 
 The Studio checks common LaTeX/Markdown errors before publishing. It reports broken syntax; it cannot reconstruct a missing scientific value from context.
+
+### Writing area, scrolling, images and reset
+
+The Study Content page scrolls vertically. Use the page scrollbar or mouse wheel when the full form is taller than your screen. The Markdown + LaTeX source box has its own vertical scrollbar, so long notes remain editable without scrolling the entire page.
+
+The source editor opens with a larger bordered writing area. **Expand writing area…** opens a separate resizable writing window; **Ctrl+S** saves a private draft and **Ctrl+Shift+E** opens the expanded editor when the source box has focus.
+
+To add several images to one Chapter Notes document, place the text cursor where each image belongs and use **Image / GIF…** repeatedly. Each accepted image is inserted as its own Markdown image reference at the cursor. The desktop thumbnail appears below the editor so it does not take away the writing area. The existing image limit is 5 MB per file; total repository and hosting capacity still applies, so this is multiple-image support, not unlimited storage.
+
+**New item in this lesson** saves the current item as a private draft before clearing the form for another item in the same lesson. **Reset current item…** asks for confirmation and also preserves authored work as a private draft before clearing the open form. Neither action deletes uploaded media, previous drafts or published content.
 
 ## 5. What are “Visual content order” and the block types?
 
@@ -268,20 +326,32 @@ There are two ways to open the same lesson-linked manager:
 
 ### One MCQ
 
-1. Open the manager and click **New MCQ**.
+1. Open the manager. The first question number is assigned automatically.
 2. Enter the question, all four A–D options, the correct option and a clear explanation.
-3. Use **Preview as Student** and **Preview in Website Renderer**.
-4. Click **Save Private Draft** to keep it private, or **Publish this MCQ** to create one reviewable content PR.
+3. Click **Next MCQ** to start the next item. The number increments automatically. If the current item has unsaved changes, choose **Save** to keep it as a private draft, **Discard** to continue without saving it, or **Cancel** to remain on the same item.
+4. Use **Preview as Student** and **Preview in Website Renderer**.
+5. Click **Save Private Draft** to keep it private, or **Publish this MCQ** to create one reviewable content PR.
 
 ### A batch, such as 22 MCQs
 
 1. Keep the correct Grade, Stream, Subject and Chapter selected.
-2. Click **Import batch…**, paste the numbered questions with A–D options, an Answer/Key line and an Explanation for each question, then click **Parse MCQs**.
-3. Inspect the entire parsed list. Do not publish items marked **NEEDS REVIEW** until their missing/ambiguous answer data is corrected.
-4. Click **Save ALL as Cloud Drafts**. This saves each question as its own private record on the `python-studio-drafts` branch; it does not publish any question.
-5. Click **Publish all lesson MCQs**. The manager collects private MCQ drafts for the exact selected Grade, Stream, Subject and Chapter, validates them together, and creates **one** reviewable content PR for the new questions in that lesson.
+2. Click **Import batch…**. In the first text area, paste all numbered MCQ questions and A–D options from the question source. In the second text area, paste the separate `Answer Key:` and `Explanations:` material when available. Example:
 
-You do not need to reopen and publish 22 questions one by one. The batch action is specifically for one lesson; it rejects mixed destinations and review-flagged questions. Already-published unchanged questions are skipped to avoid duplicate publication.
+```text
+Answer Key:
+1. B
+2. D
+
+Explanations:
+1. Explanation for question 1.
+2. Explanation for question 2.
+```
+
+3. Click **Parse questions + options + answer sheet**. The answer key is matched by question number, not by list position. Inspect the queue; missing answers/options and mismatches remain **NEEDS REVIEW**. Do not publish them until corrected.
+4. Click **Create one public MCQ PR**. The importer publishes the complete validated queue directly to one reviewable PR; this batch action does not create a separate intermediate cloud-draft batch. Individual MCQ drafts can still be saved through the manager's private-draft action because GitHub currently reports the `nebnotes` repository as private.
+5. Review the PR link. Correct answers are written to the server-only answer-key map; they are not sent to the student browser. Students see the questions only after the software/content PR has passed checks, been reviewed, merged and deployed.
+
+You do not need to reopen and publish 22 questions one by one. The import queue validates one exact Grade, Stream, Subject and Chapter, creates a unique ID for each question, preserves the source question number, and publishes the whole batch in one PR. Items missing any A–D option, answer key or explanation remain **NEEDS REVIEW** and block the public batch. Already-published unchanged questions are skipped by the publisher. Paste the question/options source first, then the separate answer/explanation source in the second box, and keep both in the same import window until you parse and create the PR.
 
 ### What “draft only” means
 
@@ -304,13 +374,34 @@ Do not put CSIT MCQs in a random course. The stored record retains the registere
 - **Save Draft** writes the current item to the local private draft folder.
 - **Save to Cloud** writes a private draft to the dedicated `python-studio-drafts` GitHub branch. It does not write to `master`.
 - **Preview in website renderer** starts the isolated local Next.js preview, serves the exact saved draft and opens the browser. It does not publish.
-- **Update in D1 (Admin)** uses the authenticated admin API for supported existing managed content. It requires the correct admin session and permissions.
+- **Update in D1 (Admin)** uses the authenticated Admin API for supported existing managed content. It requires a short-lived Firebase Authentication ID token from a signed-in primary-owner/admin session; it is not a Cloudflare API token or GitHub token.
+- **Refresh from API (Admin)** reads the latest D1 records through protected server routes. It does not edit or publish anything.
+- **Close the Studio:** the current item is flushed to local drafts before exit. If a final save cannot be verified, Python Studio asks whether to keep editing or close anyway; choosing close anyway can lose changes that were not already saved.
 - **Publish · Create GitHub PR** prepares a reviewable content PR for supported static content. It does not push directly to `master`; the PR must pass checks and be reviewed/merged.
 - **Existing CSIT Resources** is for managing existing D1/repository-backed CSIT resources, not creating a new course or guessing a course ID.
 
 A successful local preview is not proof of public publication. Verify the final destination and live page after the appropriate PR or admin update has completed.
 
+### Notices, Results and Academic Calendar D1 editors
+
+Open **Notices and Calendar** from the left navigation. Both tabs manage D1 records and require a connected Admin Firebase ID token.
+
+**Academic Calendar (D1):** click **Refresh Calendar**, then select an event on the left to edit it. Click **New event** to create a separate record. Enter the English title, start A.D. date in `YYYY-MM-DD` format, category, applicable grade and scope in the labelled form on the right. B.S. date, end date, source URL and verification date are optional. Official source defaults to **NEB Notes Nepal** because the server requires a non-empty source. Use **Convert start A.D. date to B.S.** for conversion. Keep status **draft** while preparing, then click **Save event to D1**. After save, the event is refreshed and reselected at its latest version.
+
+**Notices & Results (D1):** click **Refresh Notices & Results**. Choose **New Notice** or **New Result**, or select an existing item on the left to edit it. Enter the **Title** and write the full student-facing content in the large **Full body / instructions** box. Summary, priority, audience and publish/expiry schedule are optional. Schedule values use ISO date/time with a timezone, for example `2026-12-22T09:00:00+05:45`. Keep status **draft** while preparing and click **Save Notice / Result to D1**. Publishing, unpublishing or archiving requires the primary owner and fresh reauthentication.
+
+The right-hand form is scrollable. Use its scrollbar to reach lower fields and the large body editor. Title, Type and Status are metadata controls; the large body text box is where the actual notice/result text goes.
+
+**Static and D1 are different sources:** the D1 window only lists records stored in Cloudflare D1. Existing `NOTICES` and `OFFICIAL_RESULTS` TypeScript registry entries appear in Site Library as source `static`. Open those there and use **Publish · Create GitHub PR**; they will not appear in the D1 list.
+
 ## 9. Troubleshooting
+
+### What is the Admin Firebase ID token?
+
+It is a short-lived Firebase Authentication ID token from a signed-in NEB Notes primary-owner/admin session. Protected server routes use it to verify identity and permissions before reading or writing D1. It is **not** a Cloudflare API token, Cloudflare global API key, Firebase web API key or GitHub token. Python Studio currently does not provide its own Firebase administrator sign-in or generate/copy this token. Use only an approved secure admin process to obtain it. Do not extract it from browser storage or put it in chat, screenshots, drafts, source code or GitHub issues. It is held in memory only and expires; reconnect with a fresh token when required.
+
+**Refresh from API (Admin)** reads records through secure NEB Notes API endpoints. It does not edit or publish. **Save to D1** sends the edited item to the matching endpoint; the server checks permission and record version before writing.
+
 
 ### Preview does not become ready
 
@@ -350,3 +441,10 @@ Use **Backup Studio & Drafts Now** in Settings and Updates. Do not delete the lo
 ---
 
 **Primary rule:** select the exact lesson first, choose the resource type, write in Markdown + LaTeX, save, preview, then use the appropriate publishing route. Changing resource type should never be treated as starting over or erasing the other resource types for the lesson.
+
+## Publishing and deployment
+
+**Publish · Create GitHub PR** creates a normal, review-ready content pull request, not a draft PR. It never pushes directly to `master` or deploys automatically. Review the content and media in the PR, let its required checks finish, then merge it. The live website updates only after the production deployment succeeds.
+
+**Save Draft** and **Save to Cloud** are authoring/recovery actions; they do not make content visible to students. The lower-left **Cloud: Not checked** indicator refers to the separate GitHub Cloud Drafts session, not the main publishing connection. Main publishing requires GitHub CLI authentication (`gh auth login`) or a configured `GITHUB_TOKEN` / `GH_TOKEN` environment variable.
+

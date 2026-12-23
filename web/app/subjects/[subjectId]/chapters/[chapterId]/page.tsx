@@ -15,6 +15,7 @@ import { PdfDownloadButton } from '../../../../../components/PdfDownloadButton';
 import { BookmarkButton } from '../../../../../components/BookmarkButton';
 import { ChapterProgressTracker } from '../../../../../components/ChapterProgressTracker';
 import { PublishedContentFeed } from '../../../../../components/PublishedContentFeed';
+import { PublishedMcqPlayer } from '../../../../../components/PublishedMcqPlayer';
 const MathChapter1Hub = dynamic(() => import('../../../../../components/MathChapter1Hub').then((m) => m.MathChapter1Hub));
 const MathChapter2Hub = dynamic(() => import('../../../../../components/MathChapter2Hub').then((m) => m.MathChapter2Hub));
 const MathChapter3Hub = dynamic(() => import('../../../../../components/MathChapter3Hub').then((m) => m.MathChapter3Hub));
@@ -120,7 +121,8 @@ function ChapterNotesReaderContent() {
   const allChapterQuestions = useMemo(
     () => {
       if (isGrade11MathChapter1) return [];
-      const questions = dataStore.getQuestions({ chapterId, subjectId });
+      const questions = dataStore.getQuestions({ chapterId, subjectId })
+        .filter((question) => question.type !== 'mcq');
       if (isGrade11MathFunctions) return questions.filter((question) => question.status === 'verified');
       if (subjectId === 'g11-sci-math' && chapter?.number === 2) {
         return questions.sort((left, right) => (
@@ -148,7 +150,7 @@ function ChapterNotesReaderContent() {
       router.replace(`/subjects/${subjectId}/chapters/${getGrade11MathTextbookChapterId(legacyMathChapter.canonicalChapterNumbers[0])}`);
       return;
     }
-    if (crossSubjectChapter && crossSubjectChapter.subjectId !== subjectId) {
+  if (crossSubjectChapter && crossSubjectChapter.subjectId !== subjectId) {
       router.replace(`/subjects/${crossSubjectChapter.subjectId}/chapters/${crossSubjectChapter.id}`);
     }
   }, [crossSubjectChapter, defaultMathExerciseHref, isChapterOverview, isGrade11MathChapter1, legacyMathChapter, subjectId, router]);
@@ -201,12 +203,25 @@ function ChapterNotesReaderContent() {
     ? subjectChapters[currentChapterIndex + 1]
     : null;
 
-  // Filtered textbook questions
+  // Filtered textbook questions. Category tabs keep school question banks
+  // together by type while preserving exact legacy ?type= deep links.
   const filteredQuestions = useMemo(() => {
+    const groupedTypes: Record<string, string[]> = {
+      'group:vsa': ['vsa'],
+      'group:short': ['sa'],
+      'group:long': ['la'],
+      'group:numerical': ['numerical', 'derivation'],
+    };
+    const selectedTypes = selectedType === 'all'
+      ? []
+      : groupedTypes[selectedType] || [
+          selectedType.startsWith('type:') ? selectedType.slice(5) : selectedType,
+        ];
+
     return allChapterQuestions.filter((q) => {
       if (selectedSection !== 'all' && q.sectionName !== selectedSection) return false;
       if (selectedExercise !== 'all' && q.exerciseNumber !== selectedExercise) return false;
-      if (selectedType !== 'all' && q.type !== selectedType) return false;
+      if (selectedType !== 'all' && !selectedTypes.includes(q.type)) return false;
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase();
         const inQ = q.questionText.toLowerCase().includes(query);
@@ -295,6 +310,23 @@ function ChapterNotesReaderContent() {
         return type.toUpperCase();
     }
   };
+
+  const coreQuestionTypeTabs = [
+    { value: 'group:vsa', label: isNepaliSubject ? 'अति छोटो' : 'Very Short', types: ['vsa'] },
+    { value: 'group:short', label: isNepaliSubject ? 'छोटो उत्तर' : 'Short Answers', types: ['sa'] },
+    { value: 'group:long', label: isNepaliSubject ? 'लामो उत्तर' : 'Long Answers', types: ['la'] },
+    { value: 'group:numerical', label: isNepaliSubject ? 'गणितीय / व्युत्पत्ति' : 'Numericals & Derivations', types: ['numerical', 'derivation'] },
+  ];
+  const questionTypeTabs = [
+    { value: 'all', label: isNepaliSubject ? 'सबै प्रश्न' : 'All Questions', types: availableTypes },
+    ...coreQuestionTypeTabs.filter((tab) => tab.types.some((type) => availableTypes.includes(type))),
+    ...availableTypes
+      .filter((type) => !['vsa', 'sa', 'la', 'numerical', 'derivation'].includes(type))
+      .map((type) => ({ value: `type:${type}`, label: getQuestionTypeLabel(type), types: [type] })),
+  ].map((tab) => ({
+    ...tab,
+    count: allChapterQuestions.filter((question) => tab.types.includes(question.type)).length,
+  }));
 
   if (crossSubjectChapter && crossSubjectChapter.subjectId !== subjectId) {
     return (
@@ -652,7 +684,7 @@ function ChapterNotesReaderContent() {
       )}
 
       {/* Main Study Container: Sidebar + Content */}
-      <div className="w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 sm:pt-8">
+      <div className="w-full mx-auto px-2.5 sm:px-5 lg:px-7 pt-5 sm:pt-7">
         <div className="flex gap-8 items-start">
           {/* ============================================================ */}
           {/* DESKTOP STICKY COLLAPSIBLE SIDEBAR                           */}
@@ -868,6 +900,51 @@ function ChapterNotesReaderContent() {
               )}
             </div>
 
+            {/* Immediate chapter navigation — section choices are visible before scrolling. */}
+            <nav
+                aria-label="Chapter learning sections"
+                className="sticky top-[6.25rem] z-20 -mx-1 flex flex-wrap items-center gap-2 rounded-2xl border border-[#E5E5EA] bg-white/95 p-2 shadow-sm backdrop-blur"
+              >
+                {note?.lessonText && (
+                  <a
+                    href="#section-lesson-text"
+                    className="shrink-0 rounded-full border border-[#E5E5EA] bg-[#F5F5F7] px-3.5 py-2 text-xs font-semibold text-[#1D1D1F] hover:bg-[#E5E5EA]"
+                  >
+                    Chapter Notes
+                  </a>
+                )}
+                {questionTypeTabs
+                  .filter((tab) => tab.value !== "all" && tab.count > 0)
+                  .map((tab) => (
+                    <a
+                      key={tab.value}
+                      href="#section-questions"
+                      onClick={() => setSelectedType(tab.value)}
+                      className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                        selectedType === tab.value
+                          ? "border-[#1D1D1F] bg-[#1D1D1F] text-white"
+                          : "border-[#E5E5EA] bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E5E5EA]"
+                      }`}
+                    >
+                      {tab.label}
+                    </a>
+                  ))}
+                {chapterImportantQuestions.length > 0 && (
+                  <a
+                    href="#section-important"
+                    className="shrink-0 rounded-full border border-[#E5E5EA] bg-[#F5F5F7] px-3.5 py-2 text-xs font-semibold text-[#1D1D1F] hover:bg-[#E5E5EA]"
+                  >
+                    Important Questions
+                  </a>
+                )}
+                <a
+                  href="#section-mcqs"
+                  className="shrink-0 rounded-full border border-[#E5E5EA] bg-[#F5F5F7] px-3.5 py-2 text-xs font-semibold text-[#1D1D1F] hover:bg-[#E5E5EA]"
+                >
+                  MCQ Practice
+                </a>
+            </nav>
+
             {chemistryReferenceVariant && (
               <ChemistryReferenceLessonVisual
                 variant={chemistryReferenceVariant}
@@ -925,7 +1002,7 @@ function ChapterNotesReaderContent() {
             {/* ============================================================ */}
             {note?.lessonText && (
               <section id="section-lesson-text" className="scroll-mt-32 space-y-4">
-                <div className="bg-white rounded-2xl p-7 sm:p-9 border border-[#E5E5EA] shadow-apple-sm space-y-5">
+                <div className="bg-white rounded-2xl p-3 sm:p-5 lg:p-7 border border-[#E5E5EA] shadow-apple-sm space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5EA] pb-4">
                     <div className="flex items-center space-x-2.5">
                       <div className="w-8 h-8 rounded-lg bg-[#F5F5F7] flex items-center justify-center text-[#1D1D1F]">
@@ -996,7 +1073,7 @@ function ChapterNotesReaderContent() {
 
                   {!isReadingTextCollapsed && (
                     <article
-                      className={`bg-[#F5F5F7] rounded-2xl p-6 sm:p-8 border border-[#E5E5EA] text-[#1D1D1F] leading-[1.85] space-y-5 ${
+                      className={`bg-[#F5F5F7] rounded-2xl p-3 sm:p-5 lg:p-6 border border-[#E5E5EA] text-[#1D1D1F] leading-[1.85] space-y-5 ${
                         isNepaliSubject ? 'font-nepali font-normal nepali-reading-content' : ''
                       } ${
                         readingTextFontSize === 'lg' ? 'text-lg sm:text-[19px]' : 'text-[17px] sm:text-[18px]'
@@ -1108,7 +1185,7 @@ function ChapterNotesReaderContent() {
             {allChapterQuestions.length > 0 && (
               <section id="section-questions" className="scroll-mt-32 space-y-5">
                 {/* Section Header with Show/Hide All Answers Button */}
-                <div className="bg-white rounded-2xl p-6 sm:p-7 border border-[#E5E5EA] shadow-apple-sm space-y-5">
+                <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E5E5EA] shadow-apple-sm space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5EA] pb-4">
                     <div className="flex items-center space-x-2.5">
                       <div className="w-8 h-8 rounded-lg bg-[#F5F5F7] flex items-center justify-center text-[#1D1D1F]">
@@ -1195,26 +1272,33 @@ function ChapterNotesReaderContent() {
                     </div>
                   )}
 
-                  {/* Secondary Filters: Question Types & In-Lesson Search */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                    {availableTypes.length > 1 && (
-                      <div>
-                        <label className="text-[11px] font-semibold uppercase text-[#86868B] block mb-1">
-                          Section / Activity Type
-                        </label>
-                        <select
-                          value={selectedType}
-                          onChange={(e) => setSelectedType(e.target.value)}
-                          className="w-full bg-[#F5F5F7] border border-[#E5E5EA] rounded-xl px-3 py-2 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
-                        >
-                          <option value="all">All Question Types ({allChapterQuestions.length})</option>
-                          {availableTypes.map((t) => (
-                            <option key={t} value={t}>
-                              {getQuestionTypeLabel(t)} ({allChapterQuestions.filter((q) => q.type === t).length})
-                            </option>
-                          ))}
-                        </select>
-                      </div>
+                  {/* Student-facing answer sections — all records remain attached to this chapter. */}
+                  <div className="space-y-3 pt-1">
+                    {availableTypes.length > 0 && (
+                      <nav aria-label="Question and answer sections" className="flex items-center gap-2 overflow-x-auto pb-1">
+                        {questionTypeTabs.map((tab) => {
+                          const active = selectedType === tab.value || (
+                            tab.value.startsWith('group:') && tab.types.includes(selectedType)
+                          ) || (
+                            tab.value.startsWith('type:') && selectedType === tab.value.slice(5)
+                          );
+                          return (
+                            <button
+                              key={tab.value}
+                              type="button"
+                              onClick={() => setSelectedType(tab.value)}
+                              aria-pressed={active}
+                              className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                                active
+                                  ? 'bg-[#1D1D1F] text-white border-[#1D1D1F]'
+                                  : 'bg-[#F5F5F7] text-[#1D1D1F] border-[#E5E5EA] hover:bg-[#E5E5EA]'
+                              }`}
+                            >
+                              {tab.label} ({tab.count})
+                            </button>
+                          );
+                        })}
+                      </nav>
                     )}
 
                     <div>
@@ -1227,10 +1311,9 @@ function ChapterNotesReaderContent() {
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
                           placeholder="Search questions or answers..."
-                          className="w-full bg-[#F5F5F7] border border-[#E5E5EA] rounded-xl pl-8 pr-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
-                        >
-                        </input>
-                        <Search className="w-3.5 h-3.5 text-[#86868B] absolute left-2.5 top-2.5" />
+                          className="w-full bg-[#F5F5F7] border border-[#E5E5EA] rounded-xl pl-8 pr-3 py-2.5 text-sm text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+                        />
+                        <Search className="w-3.5 h-3.5 text-[#86868B] absolute left-2.5 top-3" />
                       </div>
                     </div>
                   </div>
@@ -1252,7 +1335,7 @@ function ChapterNotesReaderContent() {
                     </button>
                   </div>
                 ) : (
-                  <div className="space-y-6">
+                  <div className="space-y-4">
                     {filteredQuestions.map((q, qIdx) => {
                       const hasAnswer = !!(q.finalAnswer || (q.intermediateSteps && q.intermediateSteps.length > 0));
                       const questionKind: 'vocabulary' | 'comprehension' | 'critical-thinking' | 'grammar' | 'writing' = q.sectionName?.toLowerCase().includes('vocab')
@@ -1271,8 +1354,8 @@ function ChapterNotesReaderContent() {
                           key={q.id}
                           className={
                             subject.id === 'g11-sci-math'
-                              ? 'py-6 border-b border-[#E5E5EA] space-y-4'
-                              : `lesson-question-card lesson-question-${questionKind} py-5 border-b border-[#E5E5EA] last:border-b-0 space-y-4`
+                              ? 'py-4 border-b border-[#E5E5EA] space-y-3'
+                              : `lesson-question-card lesson-question-${questionKind} py-3 sm:py-4 border-b border-[#E5E5EA] last:border-b-0 space-y-3`
                           }
                         >
                           {chemistryReferenceVariant && (
@@ -1447,8 +1530,32 @@ function ChapterNotesReaderContent() {
               </section>
             )}
 
+
             {/* ============================================================ */}
-            {/* SECTION 4: HIGH-YIELD IMPORTANT QUESTIONS                    */}
+            {/* SECTION 4: SEPARATE PUBLISHED MCQ PRACTICE                    */}
+            {/* ============================================================ */}
+            <section id="section-mcqs" className="scroll-mt-32 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-bold text-[#1D1D1F]">MCQ Practice</h2>
+                  <p className="mt-1 text-sm text-[#6E6E73]">
+                    Multiple-choice questions are kept separate from written answers, numericals and Chapter Notes.
+                  </p>
+                </div>
+              </div>
+              <PublishedMcqPlayer
+                key={`${subject.id}-${chapter.id}`}
+                programme="school"
+                grade={String(subject.grade)}
+                stream={String(subject.stream || '')}
+                subjectId={subject.id}
+                subjectTitle={subject.name}
+                chapters={[{ id: chapter.id, title: chapter.lessonTitle || chapter.title }]}
+              />
+            </section>
+
+            {/* ============================================================ */}
+            {/* SECTION 5: HIGH-YIELD IMPORTANT QUESTIONS                    */}
             {/* ============================================================ */}
             {chapterImportantQuestions.length > 0 && (
               <section id="section-important" className="scroll-mt-32 space-y-4">

@@ -83,6 +83,46 @@ COURSES = [{
 
 
 class ContentModelTests(unittest.TestCase):
+    def test_basic_level_subject_filter_ignores_previous_higher_secondary_stream(self):
+        subjects = [
+            {"id": "g6-sci", "grade": "6", "category": "compulsory", "name": "Science"},
+            {"id": "g6-math", "grade": "6", "category": "compulsory", "name": "Mathematics"},
+            {"id": "g7-sci", "grade": "7", "category": "compulsory", "name": "Science"},
+            {"id": "g7-math", "grade": "7", "category": "compulsory", "name": "Mathematics"},
+            {"id": "g12-physics", "grade": "12", "stream": "science", "name": "Physics"},
+            {"id": "g12-accountancy", "grade": "12", "stream": "management", "name": "Accountancy"},
+        ]
+        grade6 = studio.filter_school_subjects_by_grade(subjects, "6", "science")
+        grade7 = studio.filter_school_subjects_by_grade(subjects, "7", "management")
+        grade12 = studio.filter_school_subjects_by_grade(subjects, "12", "science")
+        self.assertEqual({row["id"] for row in grade6}, {"g6-sci", "g6-math"})
+        self.assertEqual({row["id"] for row in grade7}, {"g7-sci", "g7-math"})
+        self.assertEqual({row["id"] for row in grade12}, {"g12-physics"})
+
+    def test_mcq_next_question_uses_highest_existing_number_and_handles_bad_legacy_data(self):
+        rows = [
+            {"_rawRecord": {"sourceQuestionNumber": 1}},
+            {"_rawRecord": {"questionNumber": "5"}},
+            {"sourceQuestionNumber": 9},
+            {"questionNumber": "not-a-number"},
+            {"sourceQuestionNumber": 0},
+            {"id": "legacy-without-number"},
+        ]
+        self.assertEqual(studio.SchoolMcqManagerWindow._next_question_number(rows), 10)
+        self.assertEqual(studio.SchoolMcqManagerWindow._next_question_number([]), 1)
+
+    def test_bulk_qa_from_chapter_notes_defaults_to_separate_short_answer_records(self):
+        self.assertEqual(
+            studio.resolve_school_bulk_qa_target("Chapter notes"),
+            ("Short answer question", "school-question"),
+        )
+        self.assertEqual(
+            studio.resolve_school_bulk_qa_target("Numerical question"),
+            ("Numerical question", "school-numerical"),
+        )
+        with self.assertRaisesRegex(ValueError, "separate MCQ bank"):
+            studio.resolve_school_bulk_qa_target(studio.MCQ_CONTENT_LABEL)
+
     def test_note_maps_to_chapter_note_without_question_or_answer_fields(self):
         kind, row = studio.validate_draft(base_draft("school-notes", question="", body="# Introduction\nConcepts.\n\n## Formula\n$$E=mc^2$$"))
         self.assertEqual(kind, "notes")
@@ -459,15 +499,36 @@ class MediaAndDraftTests(unittest.TestCase):
         fake.body.mark_set("studio_media_cursor", "insert")
         fake.body.mark_gravity("studio_media_cursor", "right")
 
-        fake._insert_media("![image](/images/example.png)\n\n")
+        fake._insert_media("![image-one](/images/example-one.png)\n\n")
         fake.body.type_text("Paragraph B.\n\n")
         fake._remember_media_cursor(fake.body)  # toolbar takes focus
-        fake._insert_media("@[pdf](/documents/example.pdf)\n\n")
+        fake._insert_media("![image-two](/images/example-two.png)\n\n")
         fake.body.type_text("Paragraph C.\n\n")
+        fake._remember_media_cursor(fake.body)  # toolbar takes focus again
+        fake._insert_media("@[pdf](/documents/example.pdf)\n\n")
+        fake.body.type_text("Paragraph D.\n\n")
         fake._remember_media_cursor(fake.body)  # native picker takes focus
         fake._insert_media("@[video](/videos/example.mp4)\n\n")
 
-        self.assertEqual(fake.body.value, "Paragraph A.\n\n![image](/images/example.png)\n\nParagraph B.\n\n@[pdf](/documents/example.pdf)\n\nParagraph C.\n\n@[video](/videos/example.mp4)\n\n")
+        self.assertEqual(
+            fake.body.value,
+            "Paragraph A.\n\n![image-one](/images/example-one.png)\n\nParagraph B.\n\n"
+            "![image-two](/images/example-two.png)\n\nParagraph C.\n\n"
+            "@[pdf](/documents/example.pdf)\n\nParagraph D.\n\n@[video](/videos/example.mp4)\n\n",
+        )
+
+    def test_streaming_file_hash_matches_standard_hash_with_small_chunks(self):
+        import hashlib
+        payload = (b"NEB Notes Nepal image content\x00" * 60000)
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "sample.bin"
+            path.write_bytes(payload)
+            self.assertEqual(
+                studio.sha256_file(path, chunk_size=113),
+                hashlib.sha256(payload).hexdigest(),
+            )
+            with self.assertRaisesRegex(ValueError, "positive"):
+                studio.sha256_file(path, chunk_size=0)
 
     def test_media_toolbar_actions_and_picker_filters_are_distinct(self):
         expected = {
@@ -877,6 +938,23 @@ class RegistryIntegrationTests(unittest.TestCase):
 
 
 class PublishingPreflightTests(unittest.TestCase):
+    def test_github_create_pr_defaults_to_ready_for_review_and_supports_explicit_drafts(self):
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = json.dumps({
+            "number": 123,
+            "html_url": "https://github.com/krishnakumar-hq/nebnotes/pull/123",
+        }).encode("utf-8")
+        with mock.patch.object(studio.urllib.request, "urlopen", return_value=response) as urlopen:
+            studio.github_create_pr("token", "Content test", "Body", "content-studio/test")
+            request = urlopen.call_args.args[0]
+            payload = json.loads(request.data.decode("utf-8"))
+            self.assertFalse(payload["draft"])
+
+            studio.github_create_pr("token", "Draft test", "Body", "content-studio/draft", draft=True)
+            draft_request = urlopen.call_args.args[0]
+            draft_payload = json.loads(draft_request.data.decode("utf-8"))
+            self.assertTrue(draft_payload["draft"])
+
     def test_missing_github_auth_fails_before_any_git_or_worktree_operation(self):
         draft = base_draft("school-notes")
         with mock.patch.object(studio, "get_github_token", side_effect=RuntimeError("GitHub CLI authentication required")), \
@@ -937,6 +1015,68 @@ class DraftRecoveryAndContextTests(unittest.TestCase):
         def set(self, value):
             self.value = value
 
+    def test_new_item_saves_current_work_before_clearing_and_keeps_lesson(self):
+        context = {"programme": "school", "grade": "12", "subjectId": "physics", "chapterId": "physics-25"}
+        snapshot = {"id": "draft-current", "title": "First Law", "body": "Saved lesson text", "fields": {}, "context": context}
+        fake = types.SimpleNamespace(
+            content_label=self._FakeVar("Chapter notes"),
+            active_content_label="Chapter notes",
+            active_context=context,
+            _draft_data=mock.Mock(return_value=snapshot),
+            _persist_before_selection_change=mock.Mock(return_value=True),
+            _clear_editor_preserving_location=mock.Mock(),
+            status=self._FakeVar(),
+        )
+        with mock.patch.object(studio, "draft_has_authored_content", return_value=True), \
+             mock.patch.object(studio.messagebox, "askyesno", return_value=True) as confirm:
+            studio.ContentStudio._new(fake)
+        confirm.assert_called_once()
+        fake._persist_before_selection_change.assert_called_once_with(
+            content_label="Chapter notes", context=context
+        )
+        fake._clear_editor_preserving_location.assert_called_once_with("Chapter notes", context)
+        self.assertIn("previous work is saved privately", fake.status.get())
+
+    def test_new_item_cancel_keeps_the_current_editor_untouched(self):
+        context = {"programme": "school", "grade": "12", "subjectId": "physics", "chapterId": "physics-25"}
+        fake = types.SimpleNamespace(
+            content_label=self._FakeVar("Chapter notes"),
+            active_content_label="Chapter notes",
+            active_context=context,
+            _draft_data=mock.Mock(return_value={"id": "draft-current", "title": "First Law", "body": "Text", "fields": {}}),
+            _persist_before_selection_change=mock.Mock(return_value=True),
+            _clear_editor_preserving_location=mock.Mock(),
+            status=self._FakeVar(),
+        )
+        with mock.patch.object(studio, "draft_has_authored_content", return_value=True), \
+             mock.patch.object(studio.messagebox, "askyesno", return_value=False):
+            studio.ContentStudio._new(fake)
+        fake._persist_before_selection_change.assert_not_called()
+        fake._clear_editor_preserving_location.assert_not_called()
+
+    def test_reset_current_item_confirms_and_keeps_a_private_copy_before_clearing(self):
+        context = {"programme": "school", "grade": "12", "subjectId": "physics", "chapterId": "physics-25"}
+        snapshot = {"id": "draft-current", "title": "First Law", "body": "Saved lesson text", "fields": {}, "context": context}
+        fake = types.SimpleNamespace(
+            content_label=self._FakeVar("Chapter notes"),
+            active_content_label="Chapter notes",
+            active_context=context,
+            _draft_data=mock.Mock(return_value=snapshot),
+            _persist_before_selection_change=mock.Mock(return_value=True),
+            _clear_editor_preserving_location=mock.Mock(),
+            status=self._FakeVar(),
+        )
+        with mock.patch.object(studio, "draft_has_authored_content", return_value=True), \
+             mock.patch.object(studio.messagebox, "askyesno", return_value=True) as confirm:
+            studio.ContentStudio._reset_current_item(fake)
+        confirm.assert_called_once()
+        self.assertIn("private draft", confirm.call_args.args[1])
+        fake._persist_before_selection_change.assert_called_once_with(
+            content_label="Chapter notes", context=context
+        )
+        fake._clear_editor_preserving_location.assert_called_once_with("Chapter notes", context)
+        self.assertIn("private Draft Library", fake.status.get())
+
     def test_primary_item_save_blocks_transition_when_disk_write_fails(self):
         fake = types.SimpleNamespace(
             suppress_autosave=False,
@@ -950,6 +1090,7 @@ class DraftRecoveryAndContextTests(unittest.TestCase):
                 "fields": {},
                 "context": {"programme": "school", "chapterId": "physics-25"},
             }),
+            _snapshot_matches_local_draft=mock.Mock(return_value=False),
         )
         with tempfile.TemporaryDirectory() as temp, \
              mock.patch.object(studio, "DRAFT_ROOT", Path(temp)), \
@@ -1040,7 +1181,7 @@ class DraftRecoveryAndContextTests(unittest.TestCase):
         self.assertEqual(fake.active_adapter, "keep-current-adapter")
         self.assertEqual(fake.record_source_var.get(), "Current record")
 
-    def test_close_is_cancelled_when_current_item_cannot_be_saved(self):
+    def test_close_can_be_cancelled_when_save_fails_and_user_chooses_to_keep_editing(self):
         fake = types.SimpleNamespace(
             active_content_label="Chapter notes",
             content_label=self._FakeVar("Chapter notes"),
@@ -1049,10 +1190,86 @@ class DraftRecoveryAndContextTests(unittest.TestCase):
             _stop_preview_server=mock.Mock(),
             destroy=mock.Mock(),
         )
-        studio.ContentStudio._close(fake)
+        with mock.patch.object(studio.messagebox, "askyesno", create=True, return_value=False) as confirm:
+            studio.ContentStudio._close(fake)
         fake._persist_before_selection_change.assert_called_once()
+        confirm.assert_called_once()
         fake._stop_preview_server.assert_not_called()
         fake.destroy.assert_not_called()
+
+    def test_close_offers_an_explicit_exit_when_final_save_cannot_be_verified(self):
+        fake = types.SimpleNamespace(
+            active_content_label="Chapter notes",
+            content_label=self._FakeVar("Chapter notes"),
+            active_context={"programme": "school", "chapterId": "physics-25"},
+            _persist_before_selection_change=mock.Mock(return_value=False),
+            _stop_preview_server=mock.Mock(),
+            destroy=mock.Mock(),
+        )
+        with mock.patch.object(studio.messagebox, "askyesno", create=True, return_value=True):
+            studio.ContentStudio._close(fake)
+        fake._stop_preview_server.assert_called_once()
+        fake.destroy.assert_called_once()
+
+    def test_existing_autosaved_snapshot_is_accepted_after_a_transient_final_write_failure(self):
+        data = {
+            "id": "draft-already-autosaved",
+            "contentType": "school-notes",
+            "contentLabel": "Chapter notes",
+            "title": "Chapter 25",
+            "summary": "",
+            "question": "",
+            "body": "Saved lesson body",
+            "fields": {},
+            "context": {"programme": "school", "chapterId": "physics-25"},
+            "dateInput": "",
+            "dateSystem": "AD",
+            "sourcePath": None,
+            "updatedAt": "2026-12-22T05:00:00Z",
+        }
+        fake = types.SimpleNamespace(
+            suppress_autosave=False,
+            autosave_job=None,
+            status=self._FakeVar(),
+            current_id=data["id"],
+            _draft_data=mock.Mock(return_value={**data, "updatedAt": "2026-12-22T05:01:00Z"}),
+            _snapshot_matches_local_draft=mock.Mock(return_value=True),
+        )
+        with mock.patch.object(studio, "atomic_json", side_effect=OSError("temporary file lock")), \
+             mock.patch.object(studio.messagebox, "showerror", create=True) as showerror:
+            saved = studio.ContentStudio._persist_before_selection_change(
+                fake,
+                content_label="Chapter notes",
+                context=data["context"],
+            )
+        self.assertTrue(saved)
+        self.assertEqual(fake.current_id, data["id"])
+        self.assertIn("already autosaved", fake.status.get())
+        showerror.assert_not_called()
+
+    def test_snapshot_matcher_verifies_the_exact_saved_item(self):
+        data = {
+            "id": "draft-exact-match",
+            "contentType": "school-notes",
+            "contentLabel": "Chapter notes",
+            "title": "Chapter 25",
+            "summary": "",
+            "question": "",
+            "body": "Original saved body",
+            "fields": {"difficulty": "medium"},
+            "context": {"programme": "school", "chapterId": "physics-25"},
+            "dateInput": "",
+            "dateSystem": "AD",
+            "sourcePath": None,
+        }
+        fake = types.SimpleNamespace()
+        with tempfile.TemporaryDirectory() as temp:
+            with mock.patch.object(studio, "DRAFT_ROOT", Path(temp)):
+                draft_path = Path(temp) / (data["id"] + ".json")
+                draft_path.write_text(json.dumps(data), encoding="utf-8")
+                self.assertTrue(studio.ContentStudio._snapshot_matches_local_draft(fake, data))
+                changed = {**data, "body": "Different unsaved body"}
+                self.assertFalse(studio.ContentStudio._snapshot_matches_local_draft(fake, changed))
 
     def test_invalid_json_text_can_be_saved_without_being_discarded(self):
         raw = '{"sections": [ { "questions": [ '
@@ -1193,10 +1410,42 @@ class StructuredContentRegressionTests(unittest.TestCase):
         self.assertEqual(row["contentSchemaVersion"], 2)
         self.assertEqual(row["outlinePath"], ["Algebra", "Functions", "Domain and range"])
 
-    def test_bulk_question_bank_cannot_be_published_as_chapter_notes(self):
-        body = "# Functions\n\n## Exercise\n\n### Question 1. Define a function.\nAnswer.\n\n### Question 2. Find range.\nAnswer.\n\n### Question 3. Find inverse.\nAnswer.\n\n### Question 4. Composite function.\nAnswer."
-        with self.assertRaisesRegex(ValueError, "bulk set of solved questions"):
-            studio.validate_draft(base_draft("school-notes", question="", body=body))
+    def test_chapter_notes_accepts_bulk_solved_qa_and_preserves_the_complete_document(self):
+        body = (
+            "# Fluid Statics and Dynamics\n\n"
+            "## Bernoulli and Torricelli\n\n"
+            "### Question 1: State Bernoulli's theorem.\n"
+            "Answer: Total mechanical energy per unit volume remains constant along a streamline.\n\n"
+            "### Question 2: Write Bernoulli's equation.\n"
+            + "Answer:\n"
+            + r"$P + \frac{1}{2}\rho v^2 + \rho gh = C$"
+            + "\n\n### Question 3: Explain Torricelli's theorem.\n"
+            "Solution: The speed of efflux is related to the height of the liquid column.\n\n"
+            "### Question 4: Give one application.\n"
+            "Answer: It estimates the speed of liquid leaving a small opening.\n\n"
+            "This is a question bank and solved exercises may remain in the same Chapter Notes document."
+        )
+        kind, row = studio.validate_draft(base_draft("school-notes", question="", body=body))
+        self.assertEqual(kind, "notes")
+        self.assertEqual(row["lessonText"], body.strip())
+        self.assertIn("### Question 4", row["lessonText"])
+        self.assertIn(r"\rho gh", row["lessonText"])
+
+    def test_bulk_qa_markdown_copy_and_chapter_notes_append_preserve_answers_and_latex(self):
+        items = [{
+            "number": "7",
+            "question": "State Bernoulli's theorem.",
+            "answer": r"The relation is $$P + \frac{1}{2}\rho v^2 + \rho gh = C$$.",
+        }]
+        markdown = studio.format_qa_items_as_markdown(items)
+        self.assertIn("### Question 7", markdown)
+        self.assertIn("**Answer:**", markdown)
+        self.assertIn(r"\frac{1}{2}\rho", markdown)
+        combined = studio.append_qa_markdown_to_notes("# Theory\n\nOriginal notes.", items)
+        self.assertTrue(combined.startswith("# Theory\n\nOriginal notes."))
+        self.assertIn("## Questions and Answers", combined)
+        self.assertIn("The relation is", combined)
+        self.assertIn("### Question 7", combined)
 
     def test_animated_gif_signature_is_accepted(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -1329,8 +1578,14 @@ class ProtectedAutoMergeTests(unittest.TestCase):
 
 class ConsolidationEnhancementTests(unittest.TestCase):
     def test_default_draft_root_does_not_touch_appdata_drafts(self):
-        with mock.patch.dict("os.environ", {"NEBNOTES_STUDIO_DRAFTS_DIR": ""}, clear=False):
-            resolved = studio.resolve_draft_root()
+        # Isolate the test from a real user's local .studio-config.json. That
+        # file may intentionally point to a preserved drafts directory outside
+        # this checkout; testing the default must simulate a missing config.
+        with tempfile.TemporaryDirectory() as temp_dir:
+            isolated_config = Path(temp_dir) / ".studio-config.json"
+            with mock.patch.object(studio, "CONFIG_PATH", isolated_config), \
+                 mock.patch.dict("os.environ", {"NEBNOTES_STUDIO_DRAFTS_DIR": ""}, clear=False):
+                resolved = studio.resolve_draft_root()
         self.assertEqual(resolved, studio.DEFAULT_DRAFT_ROOT)
         self.assertNotIn("AppData", str(resolved))
 

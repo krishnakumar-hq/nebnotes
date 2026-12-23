@@ -1,1 +1,42 @@
-[]
+[
+  {
+    "id": "mcq-0b9605ae70",
+    "programme": "school",
+    "chapterId": "g12-phy-c22",
+    "subjectId": "g12-sci-physics",
+    "grade": "12",
+    "type": "mcq",
+    "questionText": "#### Question 1. Which seismic wave travels fastest?",
+    "marks": 1,
+    "difficulty": "medium",
+    "intermediateSteps": [
+      "P-waves are the fastest seismic waves. They travel through solids, liquids and gases and are recorded first by a seismograph.\n\nS-waves and surface waves travel more slowly than P-waves."
+    ],
+    "finalAnswer": "Option D: P-wave",
+    "options": [
+      {
+        "key": "A",
+        "text": "Surface wave"
+      },
+      {
+        "key": "B",
+        "text": "Rayleigh wave"
+      },
+      {
+        "key": "C",
+        "text": "S-wave"
+      },
+      {
+        "key": "D",
+        "text": "P-wave"
+      }
+    ],
+    "correctOptionKey": "D",
+    "mcqExplanation": "P-waves are the fastest seismic waves. They travel through solids, liquids and gases and are recorded first by a seismograph.\n\nS-waves and surface waves travel more slowly than P-waves.",
+    "status": "published",
+    "sourceReferences": [],
+    "stream": "science",
+    "subtopicTitle": "",
+    "sourceQuestionNumber": 1
+  }
+]
