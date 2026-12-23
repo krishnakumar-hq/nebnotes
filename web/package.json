@@ -8,11 +8,11 @@
     "start": "next start",
     "lint": "eslint .",
     "test:e2e": "playwright test --config ../playwright.config.ts",
-    "cloudflare:build": "opennextjs-cloudflare build",
-    "cloudflare:preview": "opennextjs-cloudflare preview",
-    "cloudflare:deploy": "opennextjs-cloudflare deploy",
-    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
-    "e2e:start": "opennextjs-cloudflare preview --config wrangler.toml --env preview --port 3000 --persist-to .wrangler/e2e-state"
+    "cloudflare:build": "opennextjs-cloudflare build --config wrangler.worker.toml",
+    "cloudflare:preview": "opennextjs-cloudflare preview --config wrangler.worker.toml",
+    "cloudflare:deploy": "opennextjs-cloudflare deploy --config wrangler.worker.toml",
+    "cf-typegen": "wrangler types --config wrangler.worker.toml --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "e2e:start": "opennextjs-cloudflare preview --config wrangler.worker.toml --env preview --port 3000 --persist-to .wrangler/e2e-state"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.6",

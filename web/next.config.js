@@ -2,13 +2,13 @@ const fs = require('fs');
 const path = require('path');
 
 /**
- * Reads public [vars] from wrangler.toml so Next.js inlines NEXT_PUBLIC_*
+ * Reads public [vars] from wrangler.worker.toml so Next.js inlines NEXT_PUBLIC_*
  * at build time in Cloudflare Pages Git CI as well as local builds.
  */
 function loadWranglerPublicVars() {
   const vars = {};
   try {
-    const raw = fs.readFileSync(path.join(__dirname, 'wrangler.toml'), 'utf8');
+    const raw = fs.readFileSync(path.join(__dirname, 'wrangler.worker.toml'), 'utf8');
     let inVars = false;
     for (const line of raw.split(/\r?\n/)) {
       const trimmed = line.trim();
@@ -131,7 +131,7 @@ const nextConfig = {
 module.exports = async () => {
   const { initOpenNextCloudflareForDev } = await import('@opennextjs/cloudflare');
   await initOpenNextCloudflareForDev({
-    configPath: path.join(__dirname, 'wrangler.toml'),
+    configPath: path.join(__dirname, 'wrangler.worker.toml'),
     remoteBindings: false,
   });
   return nextConfig;
