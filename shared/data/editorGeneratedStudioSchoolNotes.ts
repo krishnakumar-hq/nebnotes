@@ -15,6 +15,7 @@ import item11 from './editor-content/universal-studio/school/notes/grade-12/g12-
 import item12 from './editor-content/universal-studio/school/notes/grade-12/g12-sci-physics/draft-300dda7be3fb.note.json';
 import item13 from './editor-content/universal-studio/school/notes/grade-12/g12-sci-physics/draft-4b1f274f5250.note.json';
 import item14 from './editor-content/universal-studio/school/notes/grade-12/g12-sci-physics/draft-dca65d13a814.note.json';
+import item15 from './editor-content/universal-studio/school/notes/grade-12/g12-sci-physics/draft-fb1e0308f1a2.note.json';
 
 export const EDITOR_STUDIO_SCHOOL_NOTES: ChapterNote[] = [
   item0 as ChapterNote,
@@ -32,4 +33,5 @@ export const EDITOR_STUDIO_SCHOOL_NOTES: ChapterNote[] = [
   item12 as ChapterNote,
   item13 as ChapterNote,
   item14 as ChapterNote,
+  item15 as ChapterNote,
 ]
