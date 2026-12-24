@@ -5458,14 +5458,30 @@ class ContentStudio(tk.Tk):
 def main() -> int:
     if sys.version_info < (3, 10):
         raise RuntimeError("NEB Notes Nepal Content Studio requires Python 3.10 or newer")
-    migration = migrate_legacy_drafts()
-    if migration["copied"] or migration["conflicts"]:
-        print(
-            "Legacy draft copy completed: "
-            f"{migration['copied']} copied, {migration['unchanged']} identical, "
-            f"{migration['conflicts']} name conflicts preserved under Legacy Imports."
+    migration_error = ""
+    try:
+        migration = migrate_legacy_drafts()
+        if migration["copied"] or migration["conflicts"]:
+            print(
+                "Legacy draft copy completed: "
+                f"{migration['copied']} copied, {migration['unchanged']} identical, "
+                f"{migration['conflicts']} name conflicts preserved under Legacy Imports."
+            )
+    except Exception as exc:
+        # A migration failure must not delete originals or prevent the owner
+        # from opening the editor. The visible warning identifies the failure.
+        migration_error = str(exc)
+    app=ContentStudio()
+    if migration_error:
+        messagebox.showwarning(
+            "Legacy draft migration incomplete",
+            "Python Studio opened, but one or more legacy draft files could not be copied. "
+            "Original folders were not deleted. Back up the draft folders and resolve "
+            f"the reported error before relying on the new draft location.\n\n{migration_error}",
+            parent=app,
         )
-    app=ContentStudio();app.mainloop();return 0
+    app.mainloop()
+    return 0
 
 if __name__=="__main__":
     try:raise SystemExit(main())
