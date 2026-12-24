@@ -51,7 +51,7 @@ export default function HomePage() {
   const currentNotices = NOTICES.filter((n) => n.status === 'active').slice(0, 2);
 
   useEffect(() => {
-    const refreshNepalDate = () => setToday(getCurrentNepalDate());
+    const refreshNepalDate = () => setToday(getHomepageDateLabels());
     refreshNepalDate();
     const intervalId = window.setInterval(refreshNepalDate, 60_000);
     return () => window.clearInterval(intervalId);
