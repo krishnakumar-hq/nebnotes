@@ -2886,3 +2886,47 @@ html[data-theme="dark"] .csit-course-nature-badge--warm {
  .notice-card-interactive:hover { transform:none !important; }
  .admin-editor-queue-item,.admin-editor-queue-item[aria-pressed="true"] { transition:none !important; }
 }
+
+
+/* Audit-complete interaction finishes for curriculum, learning, and admin journeys. */
+.site-breadcrumb__link:hover { text-decoration: underline; text-underline-offset: .2em; }
+.homepage-search-trigger { transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease, transform 140ms ease; }
+.homepage-search-trigger:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgb(25 55 32 / 8%); }
+.homepage-notice-card, .grade-directory-card, .grade-subject-card, .subject-directory-card, .subject-chapter-card, .question-bank-card {
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease, background-color 160ms ease;
+}
+.homepage-notice-card:hover, .grade-directory-card:hover, .grade-subject-card:hover, .subject-directory-card:hover, .subject-chapter-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgb(20 42 26 / 8%);
+}
+.grade-subject-results, .subject-directory-results { animation: micro-content-enter 170ms var(--micro-motion-ease) both; }
+.question-bank-card { animation: micro-content-enter 180ms var(--micro-motion-ease) both; }
+.math-solution-step { animation: micro-content-enter 180ms var(--micro-motion-ease) both; }
+.math-solution-step + .math-solution-step { border-top: 1px solid rgb(210 210 215 / 42%); padding-top: .75rem; }
+.published-mcq-question { animation: micro-content-enter 180ms var(--micro-motion-ease) both; }
+.published-mcq-option { transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease, box-shadow 140ms ease; }
+.chapter-copy-link-button { transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, transform 140ms ease; }
+.dashboard-undo-banner { animation: micro-content-enter 180ms var(--micro-motion-ease) both; }
+.admin-autosave-status { transition: color 140ms ease, background-color 140ms ease; }
+.admin-autosave-status[data-save-state="saving"] { color: #946200; }
+.admin-autosave-status[data-save-state="saved"] { color: #24763a; }
+.admin-autosave-status[data-save-state="error"] { color: #a12b24; }
+.admin-student-preview, .admin-version-history { animation: micro-content-enter 180ms var(--micro-motion-ease) both; }
+.admin-media-preview-overlay { animation: micro-backdrop-enter 160ms ease-out both; }
+.admin-media-preview-panel { animation: micro-panel-enter 180ms var(--micro-motion-ease) both; }
+.calendar-day-modal > div { animation: micro-panel-enter 190ms var(--micro-motion-ease) both; }
+.auth-feedback-panel { animation: micro-content-enter 160ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .homepage-search-trigger, .homepage-notice-card, .grade-directory-card, .grade-subject-card,
+  .subject-directory-card, .subject-chapter-card, .question-bank-card, .published-mcq-option,
+  .chapter-copy-link-button, .admin-autosave-status { transition: none !important; }
+  .homepage-search-trigger:hover, .homepage-notice-card:hover, .grade-directory-card:hover,
+  .grade-subject-card:hover, .subject-directory-card:hover, .subject-chapter-card:hover {
+    transform: none !important;
+    box-shadow: none !important;
+  }
+  .grade-subject-results, .subject-directory-results, .question-bank-card, .math-solution-step,
+  .published-mcq-question, .dashboard-undo-banner, .admin-student-preview, .admin-version-history,
+  .admin-media-preview-overlay, .admin-media-preview-panel, .calendar-day-modal > div,
+  .auth-feedback-panel { animation: none !important; }
+}
