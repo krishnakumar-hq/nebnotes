@@ -104,7 +104,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 
-function ChapterNotesReaderContent({ previewSubjectId, previewChapterId }: { previewSubjectId?: string; previewChapterId?: string } = {}) {
+function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, previewItem }: { previewSubjectId?: string; previewChapterId?: string; previewItem?: ManagedSiteContent } = {}) {
   const params = useParams();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -1462,6 +1462,12 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId }: { pre
               </div>
               <PublishedMcqPlayer
                 previewOnly={Boolean(previewChapterId)}
+                previewQuestion={previewItem?.subtype === 'mcq' ? {
+                  questionText: previewItem.title,
+                  options: ['A', 'B', 'C', 'D'].map((key) => ({ key, text: String(previewItem.metadata?.['mcq' + key] || '') })),
+                  correctOption: String(previewItem.metadata?.mcqCorrect || ''),
+                  explanation: String(previewItem.metadata?.mcqExplanation || previewItem.body || ''),
+                } : undefined}
                 key={`${subject.id}-${chapter.id}`}
                 programme="school"
                 grade={String(subject.grade)}
@@ -1780,8 +1786,8 @@ export function ChapterNotesReaderPreview({ subjectId, chapterId, item }: { subj
   return (
     <Suspense fallback={<p role="status">Loading lesson preview...</p>}>
       <div className="academic-reading">
-        <ChapterNotesReaderContent previewSubjectId={subjectId} previewChapterId={chapterId} />
-        <PublishedContentFeed destinationType="chapter" destinationId={chapterId} previewItem={item} />
+        <ChapterNotesReaderContent previewSubjectId={subjectId} previewChapterId={chapterId} previewItem={item} />
+        <PublishedContentFeed destinationType="chapter" destinationId={chapterId} previewItem={item.subtype === 'mcq' ? undefined : item} />
       </div>
     </Suspense>
   );

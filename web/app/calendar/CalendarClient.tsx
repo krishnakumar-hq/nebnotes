@@ -52,7 +52,7 @@ import { CalendarDayModal } from '../../components/calendar/CalendarDayModal';
 import { CalendarDateConverter } from '../../components/calendar/CalendarDateConverter';
 import { CalendarSearch } from '../../components/calendar/CalendarSearch';
 
-type ManagedPublicCalendarEvent = {
+export type ManagedPublicCalendarEvent = {
   id: string; title: string; nepaliTitle: string; description: string;
   category: 'Board Examinations' | 'Public Holidays' | 'Academic Deadlines' | 'Results' | 'School Events';
   dateIso: string; endDateIso: string | null; dateBS: string; applicableGrade: string;
@@ -61,6 +61,10 @@ type ManagedPublicCalendarEvent = {
 };
 
 export default function CalendarPage() {
+  return <CalendarContent />;
+}
+
+export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublicCalendarEvent }) {
   // Live Nepal Time & Date
   const todayBS = useMemo(() => NepaliDate.today('Asia/Kathmandu'), []);
   const todayAD = useMemo(() => todayBS.toGregorian(), [todayBS]);
@@ -93,6 +97,20 @@ export default function CalendarPage() {
   useEffect(() => {
     setSelectedDayInfo(todayNepalInfo);
   }, [todayNepalInfo]);
+
+  const previewDateIso = previewEvent?.dateIso;
+  useEffect(() => {
+    if (!previewDateIso || !/^\d{4}-\d{2}-\d{2}$/.test(previewDateIso)) return;
+    const [year, month, day] = previewDateIso.split('-').map(Number);
+    try {
+      const info = getDailyCalendarInfoFromAD(year, month, day);
+      setActiveBSYear(info.yearBS); setActiveBSMonth(info.monthBS);
+      setActiveADYear(year); setActiveADMonth(month);
+      setSelectedDayInfo(info);
+    } catch {
+      // Dates outside the supported calendar range cannot be previewed.
+    }
+  }, [previewDateIso]);
 
   // Generate Month Grid Data
   const baseGridData: MonthGridData = useMemo(() => {
@@ -133,7 +151,10 @@ export default function CalendarPage() {
   const gridData: MonthGridData = useMemo(() => ({
     ...baseGridData,
     days: baseGridData.days.map((day) => {
-      const additions: CalendarEventItem[] = managedCalendarEvents
+      const visibleEvents = previewEvent
+        ? [...managedCalendarEvents.filter((event) => event.id !== previewEvent.id), previewEvent]
+        : managedCalendarEvents;
+      const additions: CalendarEventItem[] = visibleEvents
         .filter((event) => event.dateIso <= day.isoDate && (event.endDateIso || event.dateIso) >= day.isoDate)
         .map((event) => ({
           id: event.id,
@@ -161,7 +182,7 @@ export default function CalendarPage() {
       const managedIds = new Set(additions.map((event) => event.id));
       return { ...day, events: [...day.events.filter((event) => !managedIds.has(event.id)), ...additions] };
     }),
-  }), [baseGridData, managedCalendarEvents]);
+  }), [baseGridData, managedCalendarEvents, previewEvent]);
 
   // Aggregate Events for Agenda View
   const allMonthEvents = useMemo(() => {

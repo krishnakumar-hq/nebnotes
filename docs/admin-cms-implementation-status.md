@@ -1,5 +1,31 @@
 # Admin CMS implementation status
 
+## Final completion iteration
+
+The existing feature branch remains the only working branch. The fetched master is `c447cfa7` and the starting feature checkpoint is `0466c52`. The branch started five commits ahead and ten behind. No history was rewritten or merged.
+
+### Implemented
+
+- Reused the actual subject, notice and results page content in the editor preview alongside the existing chapter reader and CSIT course view. Added a same-origin iframe portal for desktop and narrow viewport previews. Drafts remain in memory.
+- Added local-only answer checking to the chapter MCQ preview and a calendar preview using the student calendar with the unsaved event inserted at its selected date. Preview answers do not write student records.
+- Updated the content-studio wiring checks for the destination renderers.
+
+### Verification and limitations
+
+- Web TypeScript and targeted ESLint passed before the final minor preview adjustments. The production build also completed its TypeScript stage. Browser rendering and interaction remain UNVERIFIED.
+- The security regression suite passed. Content-studio checks required updates for the changed component locations. See the final verification record below for subsequent results.
+- Earlier local D1 and public-delivery tests are recorded in the previous iteration below. They have not been repeated against the current build. Authenticated owner/student browser acceptance remains UNVERIFIED. No authorized test-account environment was identified and Playwright browser binaries were unavailable.
+- Full-page contest preview and adoption of existing static school MCQs remain outstanding. Independent workflows for model papers, media, editorial decisions, imports and exports, calendar and contest mutations still need authorized acceptance coverage. Broader hidden-content delivery coverage remains incomplete.
+- The current master changes the chapter reader, MCQ player, CSIT view, data store, solutions page and CSIT verification script. It also changes student session and login behavior, shared loading and contrast, and Python Studio release files. No integration was performed because these overlapping changes need reconciliation and acceptance testing. The feature work is preserved.
+- The unchanged footer lint error exists on both current master and the feature branch. No footer change was made. The previous full lint run also reported eleven warnings.
+
+### Release safety
+
+- Cloudflare Wrangler reported that it is not authenticated. Branch deployment behavior remains UNKNOWN. The inspected GitHub workflows cover security PR CI and mobile preview; they do not establish Cloudflare Git deployment settings.
+- Migration 0014 and later migration status on remote databases is UNKNOWN. No remote migrations were applied. Isolated local D1 was previously migrated through 0016.
+- No push, PR, merge or deployment was performed. The target remote feature branch was absent at the last check. Release remains blocked pending deployment verification and completion of acceptance.
+
+
 ## Scope and Git state
 
 Work continues in the existing Codex checkout on `feature/nebnotes-unified-admin-cms-20261224`. The four earlier checkpoints `0e13222`, `72b9e82`, `5440cb1` and `c26d54b` are preserved. At the start of this iteration the branch was four commits ahead and three behind fetched `origin/master` at `3b05343`. The three upstream commits were inspected and their changed paths did not overlap the Admin CMS changes. No merge or rebase was performed.

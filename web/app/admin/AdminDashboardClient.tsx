@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useRef, Suspense } from 'react';
 import Link from 'next/link';
+import { StudentPreviewFrame } from '../../components/admin/StudentPreviewFrame';
 import { CsitQuestionEditor } from '../../components/admin/CsitQuestionEditor';
 import type { BachelorResourceQuestion } from '../../../shared/types/bachelors';
 import { CsitCourseDetailClientOnly } from '../../components/bachelors/CsitCourseDetailClientOnly';
@@ -1168,12 +1169,12 @@ function AdminDashboardContent() {
                 {(['desktop', 'narrow'] as const).map((width) => <button key={width} type="button" aria-pressed={csitPreviewWidth === width} onClick={() => setCsitPreviewWidth(width)} className="rounded-lg border px-3 py-1 text-xs aria-pressed:bg-emerald-100">{width === 'desktop' ? 'Desktop' : 'Narrow screen'}</button>)}
                 <button type="button" onClick={() => setCsitPreview(false)} className="rounded-lg border px-3 py-1 text-xs">Close</button>
               </div>
-              <div className={csitPreviewWidth === 'narrow' ? 'mx-auto max-w-sm overflow-x-auto' : 'w-full overflow-x-auto'}>
+              <StudentPreviewFrame width={csitPreviewWidth}>
                 <CsitCourseDetailClientOnly key={selectedCourse.id + ':' + selectedUnitNumber} course={selectedCourse}
                   profileData={csitProfiles.find((item) => item.id === selectedCourse.curriculumProfileId) || csitProfiles[0]}
                   semesterCourses={semCourses} focusedUnitSlug={selectedCourse.units.find((unit) => unit.unitNumber === csitDraftPreview.unitNumber)?.slug}
                   previewResource={csitDraftPreview} />
-              </div>
+              </StudentPreviewFrame>
             </section>
           )}
 

@@ -48,7 +48,10 @@ import { legacyManagedContentBlocks, managedAttachmentKey, insertManagedAttachme
 import { sanitizeSafeUrl } from '../../lib/securityUtils';
 import { editorMathIssues } from '../../lib/editorMathDiagnostics';
 import { ManagedContentAttachments } from '../ManagedContentAttachments';
-import { PublishedContentCard } from '../PublishedContentCard';
+import { StudentPreviewFrame } from './StudentPreviewFrame';
+import { NoticesPageContent } from '../../app/notices/NoticesPageContent';
+import { ResultsPageContent } from '../../app/results/ResultsPageContent';
+import { SubjectDetailContent } from '../../app/subjects/[subjectId]/SubjectDetailPageContent';
 import {
   DisabledReason,
   EmptyState,
@@ -1016,6 +1019,23 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
   const canStartNew = canCreate || canPublish;
   const canChangeSelected = selectedId ? canEdit || canPublish : canStartNew;
 
+  const previewItem: ManagedSiteContent = {
+    id: selectedId || 'admin-preview-draft', contentType, destinationType, destinationId,
+    title: title || 'Untitled content', summary, subtype, body: previewBody || body,
+    blocks: blocks.map((block) => {
+      if (block.type !== 'text') return block;
+      let text = block.text;
+      attachments.forEach((attachment) => {
+        const url = attachment.storageKey ? objectUrlsRef.current.get(attachment.storageKey) : undefined;
+        if (url) text = text.split(attachment.url).join(url);
+      });
+      return { ...block, text };
+    }),
+    attachments: previewAttachments.length ? previewAttachments : attachments,
+    metadata: autoSavePayload.metadata, status: 'draft', version,
+    updatedAt: '', updatedBy: '', createdAt: '', createdBy: '', publishedAt: null,
+  };
+
   return (
     <div className="school-content-manager w-full min-w-0 space-y-5">
       <header className="rounded-2xl border border-[#E5E5EA] bg-white p-5 shadow-sm sm:p-6">
@@ -1301,45 +1321,18 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
                 <div className="mb-3 flex gap-2" aria-label="Preview width">
                   {(['desktop', 'narrow'] as const).map((width) => <button key={width} type="button" aria-pressed={previewWidth === width} onClick={() => setPreviewWidth(width)} className="rounded-lg border px-3 py-1 text-xs font-semibold aria-pressed:bg-emerald-100">{width === 'desktop' ? 'Desktop' : 'Narrow screen'}</button>)}
                 </div>
-                <div className={previewWidth === 'narrow' ? 'mx-auto max-w-sm' : 'w-full'}>
-                {destinationType === 'chapter' && CHAPTERS.some((chapter) => chapter.id === destinationId) ? (
-                  <ChapterNotesReaderPreview subjectId={CHAPTERS.find((chapter) => chapter.id === destinationId)!.subjectId}
-                    chapterId={destinationId} item={{
-                      id: selectedId || 'admin-preview-draft', contentType, destinationType, destinationId,
-                      title: title || 'Untitled content', summary, subtype, body: previewBody || body,
-                      blocks: blocks.map((block) => {
-                        if (block.type !== 'text') return block;
-                        let text = block.text;
-                        attachments.forEach((attachment) => {
-                          const url = attachment.storageKey ? objectUrlsRef.current.get(attachment.storageKey) : undefined;
-                          if (url) text = text.split(attachment.url).join(url);
-                        });
-                        return { ...block, text };
-                      }),
-                      attachments: previewAttachments.length ? previewAttachments : attachments,
-                      metadata: autoSavePayload.metadata, status: 'draft', version,
-                      updatedAt: '', updatedBy: '', createdAt: '', createdBy: '', publishedAt: null,
-                    }} />
-                ) : (
-                <>
-                <p className="mb-3 text-[11px] font-bold uppercase tracking-[.14em] text-[#2E7D32]">Published content card preview</p>
-                <PublishedContentCard preview item={{
-                  title: title || 'Untitled content', summary, contentType, subtype, body: previewBody || body,
-                  blocks: blocks.map((block) => {
-                    if (block.type !== 'text') return block;
-                    let text = block.text;
-                    attachments.forEach((attachment) => {
-                      const url = attachment.storageKey ? objectUrlsRef.current.get(attachment.storageKey) : undefined;
-                      if (url) text = text.split(attachment.url).join(url);
-                    });
-                    return { ...block, text };
-                  }),
-                  attachments: previewAttachments.length ? previewAttachments : attachments,
-                  metadata: { priority, ...(expiresAt ? { expiresAt: toIsoDateTime(expiresAt) } : {}) },
-                }} />
-                </>
-                )}
-                </div>
+                <StudentPreviewFrame width={previewWidth}>
+                  {destinationType === 'chapter' && CHAPTERS.some((chapter) => chapter.id === destinationId) ? (
+                    <ChapterNotesReaderPreview subjectId={CHAPTERS.find((chapter) => chapter.id === destinationId)!.subjectId}
+                      chapterId={destinationId} item={previewItem} />
+                  ) : destinationType === 'subject' ? (
+                    <SubjectDetailContent previewSubjectId={destinationId} previewItem={previewItem} />
+                  ) : destinationType === 'notices' ? (
+                    <NoticesPageContent previewItem={previewItem} />
+                  ) : destinationType === 'results' ? (
+                    <ResultsPageContent previewItem={previewItem} />
+                  ) : <p role="status">Select a valid destination to preview.</p>}
+                </StudentPreviewFrame>
               </section>
             ) : null}
 

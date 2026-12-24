@@ -4,7 +4,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   EmailAuthProvider, GoogleAuthProvider, reauthenticateWithCredential, reauthenticateWithPopup, type User,
 } from 'firebase/auth';
+import dynamic from 'next/dynamic';
+import { StudentPreviewFrame } from './StudentPreviewFrame';
 import { CalendarDays, Loader2, Plus, RefreshCw, Save, ShieldCheck, ArchiveRestore, History } from 'lucide-react';
+
+const CalendarContent = dynamic(() => import('../../app/calendar/CalendarClient').then((module) => module.CalendarContent), { ssr: false });
 
 type EventCategory = 'Board Examinations' | 'Public Holidays' | 'Academic Deadlines' | 'Results' | 'School Events';
 type EventStatus = 'draft' | 'published' | 'archived';
@@ -28,6 +32,8 @@ const label = 'block text-xs font-semibold text-[#424245]';
 export function AdminCalendarManager({ user, canCreate, canEdit, canPublish }: {
   user: User; canCreate: boolean; canEdit: boolean; canPublish: boolean;
 }) {
+  const [preview, setPreview] = useState(false);
+  const [previewWidth, setPreviewWidth] = useState<'desktop' | 'narrow'>('desktop');
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [selectedId, setSelectedId] = useState('');
   const [version, setVersion] = useState(0);
@@ -237,6 +243,8 @@ export function AdminCalendarManager({ user, canCreate, canEdit, canPublish }: {
               <label className={label + ' sm:col-span-2'}>Source URL<input value={sourceUrl} onChange={(event) => setSourceUrl(event.target.value)} placeholder="https://..." maxLength={1000} className={field} /></label>
               <label className={label + ' sm:col-span-2'}>Description<textarea value={description} onChange={(event) => setDescription(event.target.value)} rows={4} maxLength={2500} className={field} /></label>
             </div>
+            <button type="button" onClick={() => setPreview((value) => !value)} disabled={!dateIso}
+              className="rounded-xl border px-4 py-2 text-xs font-semibold">{preview ? 'Close student preview' : 'Preview student calendar'}</button>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1.4fr]">
               <label className={label}>Publication status<select value={status} onChange={(event) => setStatus(event.target.value as EventStatus)} disabled={!canPublish} className={field}><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label>
               <div className="flex flex-wrap items-end justify-end gap-2">
@@ -246,6 +254,17 @@ export function AdminCalendarManager({ user, canCreate, canEdit, canPublish }: {
               </div>
             </div>
           </form>
+
+          {preview && dateIso ? <section className="space-y-3 rounded-2xl border bg-white p-4" aria-label="Calendar student preview">
+            <div className="flex gap-2">{(['desktop', 'narrow'] as const).map((width) =>
+              <button key={width} type="button" aria-pressed={previewWidth === width} onClick={() => setPreviewWidth(width)}
+                className="rounded-lg border px-3 py-1 text-xs aria-pressed:bg-emerald-100">{width === 'desktop' ? 'Desktop' : 'Narrow screen'}</button>)}</div>
+            <StudentPreviewFrame width={previewWidth}><CalendarContent previewEvent={{
+              id: selectedId || 'admin-preview-calendar', title: title || 'Untitled event', nepaliTitle, description,
+              category, dateIso, endDateIso: endDateIso || null, dateBS, applicableGrade, scope, officialSource,
+              sourceUrl: sourceUrl || null, lastVerifiedDate, verificationStatus,
+            }} /></StudentPreviewFrame>
+          </section> : null}
 
           {selectedId ? <section className="rounded-2xl border border-[#E5E5EA] bg-white p-5 shadow-sm">
             <div className="flex items-center gap-2"><History className="h-4 w-4 text-[#2E7D32]" /><h3 className="text-sm font-bold text-[#1D1D1F]">Revision history</h3><span className="ml-auto text-xs text-[#6E6E73]">{history.length} versions</span></div>

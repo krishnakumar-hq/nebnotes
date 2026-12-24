@@ -32,6 +32,7 @@ type Feedback = {
 
 interface PublishedMcqPlayerProps {
   previewOnly?: boolean;
+  previewQuestion?: { questionText: string; options: PublicOption[]; correctOption: string; explanation: string };
   programme?: 'school' | 'csit';
   grade?: string;
   stream?: string;
@@ -52,6 +53,7 @@ function makeId(prefix: string): string {
 
 export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
   previewOnly = false,
+  previewQuestion,
   programme = 'school',
   grade = '',
   stream = '',
@@ -106,6 +108,13 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
       quizStartRef.current = Date.now();
       questionStartRef.current = Date.now();
 
+      if (previewOnly && previewQuestion) {
+        setItems([{ id: 'local-preview', programme, questionText: previewQuestion.questionText,
+          options: previewQuestion.options, marks: 1, difficulty: 'Preview' }]);
+        setLoading(false);
+        return;
+      }
+
       if (programme === 'school' && (!subjectId || !chapterId)) {
         if (active) setLoading(false);
         return;
@@ -144,12 +153,22 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
     }
     void load();
     return () => { active = false; };
-  }, [programme, subjectId, chapterId, grade, stream, courseId, unitId, unitNumber, userUid, verifiedStudent]);
+  }, [programme, subjectId, chapterId, grade, stream, courseId, unitId, unitNumber, userUid, verifiedStudent, previewOnly, previewQuestion]);
 
   const current = items[currentIndex];
 
   const submitAnswer = async (optionKey: string) => {
-    if (previewOnly || !current || selectedOption || submitting) return;
+    if (!current || selectedOption || submitting) return;
+    if (previewOnly) {
+      if (!previewQuestion) return;
+      const correctOption = previewQuestion.correctOption;
+      const isCorrect = optionKey === correctOption;
+      setSelectedOption(optionKey);
+      setFeedback({ isCorrect, correctOption, correctOptionText: current.options.find((option) => option.key === correctOption)?.text || '',
+        explanation: previewQuestion.explanation });
+      if (isCorrect) setScore((previous) => previous + 1);
+      return;
+    }
     setSubmitError('');
     if (!verifiedStudent || !user) {
       setSubmitError('Sign in with a verified student account to submit answers and save your result.');
@@ -279,10 +298,10 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
           <Award className="mx-auto h-10 w-10 text-[#0071E3]" />
           <h4 className="text-xl font-semibold text-[#1D1D1F]">Chapter quiz completed</h4>
           <p className="text-sm text-[#6E6E73]">
-            Server-recorded score: {Number(quizSummary?.correct_answers ?? score)} / {Number(quizSummary?.total_questions ?? items.length)}
+            {previewOnly ? 'Preview score' : 'Server-recorded score'}: {Number(quizSummary?.correct_answers ?? score)} / {Number(quizSummary?.total_questions ?? items.length)}
             {quizSummary?.accuracy_percent !== undefined ? ' · ' + Number(quizSummary.accuracy_percent) + '%' : ''}
           </p>
-          <p className="text-xs text-[#6E6E73]">Your submitted answers were saved to your student learning record.</p>
+          <p className="text-xs text-[#6E6E73]">{previewOnly ? 'No student record was changed.' : 'Your submitted answers were saved to your student learning record.'}</p>
           <button onClick={restart} className="inline-flex items-center gap-2 rounded-lg bg-[#0071E3] px-4 py-2 text-sm font-semibold text-white">
             <RotateCcw className="h-4 w-4" /> Retake this chapter quiz
           </button>
@@ -311,7 +330,7 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
               if (feedback && isCorrect) style = 'border-emerald-500 bg-emerald-50 text-emerald-900';
               else if (feedback && isSelected) style = 'border-rose-400 bg-rose-50 text-rose-900';
               return (
-                <button key={option.key} type="button" onClick={() => void submitAnswer(option.key)} disabled={previewOnly || Boolean(selectedOption) || submitting || !verifiedStudent} className={'flex w-full items-start justify-between gap-3 rounded-xl border p-4 text-left text-sm disabled:cursor-not-allowed disabled:opacity-70 ' + style}>
+                <button key={option.key} type="button" onClick={() => void submitAnswer(option.key)} disabled={(previewOnly && !previewQuestion) || Boolean(selectedOption) || submitting || (!previewOnly && !verifiedStudent)} className={'flex w-full items-start justify-between gap-3 rounded-xl border p-4 text-left text-sm disabled:cursor-not-allowed disabled:opacity-70 ' + style}>
                   <span className="flex items-start gap-3">
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[#D2D2D7] bg-white text-xs font-bold">{option.key}</span>
                     <span className="pt-0.5"><MathRenderer content={option.text} /></span>
@@ -329,7 +348,7 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
               <span>Sign in with a verified email account to answer and save your progress. <a className="font-semibold underline" href="/auth/login">Sign in / verify email</a>.</span>
             </div>
           )}
-          {previewOnly && <p className="text-sm text-[#6E6E73]">Practice submissions are disabled in preview.</p>}
+          {previewOnly && <p className="text-sm text-[#6E6E73]">Preview answers stay in this session and are never saved.</p>}
           {submitError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{submitError}</p>}
           {submitting && <p className="text-sm text-[#6E6E73]">Checking your answer and saving your attempt…</p>}
 
