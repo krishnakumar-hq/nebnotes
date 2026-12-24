@@ -1094,7 +1094,7 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
             ===================================================================== */}
         <nav aria-label="Chapter Pagination" className="pt-8 border-t border-[#DCE5E4] grid grid-cols-1 sm:grid-cols-2 gap-4">
           {prevChapter ? (
-            <Link
+            <Link prefetch={false}
               href={`/subjects/g12-eng/chapters/${prevChapter.id}`}
               className="flex items-center gap-3 p-5 rounded-2xl border border-[#DCE5E4] bg-white hover:bg-[#EAF2F1] hover:border-[#A8C7C7] transition-all group"
             >
@@ -1107,7 +1107,7 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
           ) : <div />}
 
           {nextChapter ? (
-            <Link
+            <Link prefetch={false}
               href={`/subjects/g12-eng/chapters/${nextChapter.id}`}
               className="flex items-center justify-end text-right gap-3 p-5 rounded-2xl border border-[#DCE5E4] bg-white hover:bg-[#EAF2F1] hover:border-[#A8C7C7] transition-all group sm:col-start-2"
             >
