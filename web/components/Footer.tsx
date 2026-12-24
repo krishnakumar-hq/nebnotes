@@ -26,7 +26,6 @@ const resourceLinks = [
   { href: '/important-questions', label: 'Important Exam Questions' },
   { href: '/model-papers', label: 'Model Question Papers' },
   { href: '/notices', label: 'Notices & Announcements' },
-  { href: '/calendar', label: 'Academic Calendar' },
   { href: '/guides', label: 'Student Guides & Help' },
 ] as const;
 
@@ -44,11 +43,11 @@ export const Footer: React.FC = () => {
             <ul className="space-y-2.5 text-xs leading-relaxed">
               {curriculumLinks.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className={footerLinkClass}>{item.label}</Link>
+                  <Link prefetch={false} href={item.href} className={footerLinkClass}>{item.label}</Link>
                 </li>
               ))}
               <li>
-                <Link href="/bachelors" className="font-semibold text-[#1D1D1F] transition-colors hover:text-[#2E7D32]">
+                <Link prefetch={false} href="/bachelors" className="font-semibold text-[#1D1D1F] transition-colors hover:text-[#2E7D32]">
                   Bachelor's Portal
                 </Link>
               </li>
@@ -62,7 +61,7 @@ export const Footer: React.FC = () => {
             <ul className="space-y-2.5 text-xs leading-relaxed">
               {streamLinks.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className={footerLinkClass}>{item.label}</Link>
+                  <Link prefetch={false} href={item.href} className={footerLinkClass}>{item.label}</Link>
                 </li>
               ))}
             </ul>
@@ -75,14 +74,14 @@ export const Footer: React.FC = () => {
             <ul className="space-y-2.5 text-xs leading-relaxed">
               {resourceLinks.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className={footerLinkClass}>{item.label}</Link>
+                  <Link prefetch={false} href={item.href} className={footerLinkClass}>{item.label}</Link>
                 </li>
               ))}
             </ul>
           </nav>
 
           <section aria-labelledby="footer-brand-heading" className="space-y-3.5">
-            <Link href="/" className="group flex items-center gap-2.5">
+            <Link prefetch={false} href="/" className="group flex items-center gap-2.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/neb-notes-logo.png"
@@ -103,7 +102,7 @@ export const Footer: React.FC = () => {
               exercises, practice questions and exam resources for Grades 6–12, alongside TU
               B.Sc. CSIT course materials.
             </p>
-            <Link
+            <Link prefetch={false}
               href="/contact"
               className="inline-flex items-center text-xs font-semibold text-[#2E7D32] transition-colors hover:underline"
             >
@@ -139,11 +138,11 @@ export const Footer: React.FC = () => {
             issuing authorities.
           </p>
           <div className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-2">
-            <Link href="/privacy" className={footerLinkClass}>Privacy Policy</Link>
-            <Link href="/terms" className={footerLinkClass}>Terms</Link>
-            <Link href="/cookies" className={footerLinkClass}>Cookie Policy</Link>
+            <Link prefetch={false} href="/privacy" className={footerLinkClass}>Privacy Policy</Link>
+            <Link prefetch={false} href="/terms" className={footerLinkClass}>Terms</Link>
+            <Link prefetch={false} href="/cookies" className={footerLinkClass}>Cookie Policy</Link>
             <CookiePreferencesButton />
-            <Link href="/contact" className={footerLinkClass}>Contact Us</Link>
+            <Link prefetch={false} href="/contact" className={footerLinkClass}>Contact Us</Link>
           </div>
         </div>
       </div>

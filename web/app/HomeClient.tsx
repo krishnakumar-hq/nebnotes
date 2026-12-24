@@ -59,14 +59,14 @@ export default function HomePage() {
               </div>
 
               <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3">
-                <Link
+                <Link prefetch={false}
                   href="/grades"
                   className="inline-flex items-center space-x-2 bg-[#2E7D32] hover:bg-[#1B5E20] text-white px-6 py-3 rounded-full text-[14px] font-semibold transition-all shadow-apple-sm hover:-translate-y-0.5"
                 >
                   <span>Explore All Grades (6–12)</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
-                <Link
+                <Link prefetch={false}
                   href="/bachelors/csit"
                   className="inline-flex items-center space-x-2 border border-[#D2D2D7] bg-white hover:bg-[#F5F5F7] text-[#1D1D1F] px-5 py-3 rounded-full text-[14px] font-semibold transition-all"
                 >
@@ -88,7 +88,7 @@ export default function HomePage() {
                   </div>
                 </div>
                 <div className="mt-5 divide-y divide-[#D5E0D7] border-y border-[#D5E0D7]">
-                  <Link href="/grades" className="group flex min-h-14 items-center justify-between gap-4 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]">
+                  <Link prefetch={false} href="/grades" className="group flex min-h-14 items-center justify-between gap-4 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]">
                     <span className="flex items-center gap-3">
                       <GraduationCap className="h-5 w-5 shrink-0 text-[#2E7D32]" aria-hidden="true" />
                       <span>
@@ -98,7 +98,7 @@ export default function HomePage() {
                     </span>
                     <ArrowRight className="h-4 w-4 shrink-0 text-[#2E7D32] transition-transform group-hover:translate-x-1" aria-hidden="true" />
                   </Link>
-                  <Link href="/bachelors/csit" className="group flex min-h-14 items-center justify-between gap-4 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]">
+                  <Link prefetch={false} href="/bachelors/csit" className="group flex min-h-14 items-center justify-between gap-4 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]">
                     <span className="flex items-center gap-3">
                       <BookOpen className="h-5 w-5 shrink-0 text-[#2E7D32]" aria-hidden="true" />
                       <span>
@@ -110,9 +110,9 @@ export default function HomePage() {
                   </Link>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
-                  <Link href="/bachelors" className="text-[#005A96] hover:underline">Explore Bachelor&apos;s Portal</Link>
-                  <Link href="/solutions" className="text-[#005A96] hover:underline">Question Bank</Link>
-                  <Link href="/model-papers" className="text-[#005A96] hover:underline">Model Papers</Link>
+                  <Link prefetch={false} href="/bachelors" className="text-[#005A96] hover:underline">Explore Bachelor&apos;s Portal</Link>
+                  <Link prefetch={false} href="/solutions" className="text-[#005A96] hover:underline">Question Bank</Link>
+                  <Link prefetch={false} href="/model-papers" className="text-[#005A96] hover:underline">Model Papers</Link>
                 </div>
               </section>
             </div>
@@ -131,7 +131,7 @@ export default function HomePage() {
               Select your class to view verified subjects, units, and available lessons.
             </p>
           </div>
-          <Link
+          <Link prefetch={false}
             href="/subjects"
             className="text-[14px] font-semibold text-[#2E7D32] hover:underline inline-flex items-center gap-1"
           >
@@ -151,14 +151,14 @@ export default function HomePage() {
               <h2 className="text-xl sm:text-2xl font-bold text-[#172A20] tracking-tight">
                 Current Notices
               </h2>
-              <Link href="/notices" className="inline-flex items-center gap-1 text-sm font-semibold text-[#2E7D32] hover:underline">
+              <Link prefetch={false} href="/notices" className="inline-flex items-center gap-1 text-sm font-semibold text-[#2E7D32] hover:underline">
                 <span>All notices</span>
                 <ChevronRight className="w-4 h-4" />
               </Link>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {currentNotices.map((notice) => (
-                <Link
+                <Link prefetch={false}
                   key={notice.id}
                   href={`/notices/${notice.slug}`}
                   className="rounded-2xl border border-[#D5E0D7] bg-white p-5 hover:border-[#2E7D32]/50 transition-colors flex flex-col justify-between gap-3"
