@@ -241,10 +241,12 @@ console.log('\n====================================================');
 console.log('6. VERIFYING ROUTING & COMPONENT INTEGRATION');
 console.log('====================================================');
 
-const routerFile = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx'), 'utf8');
-assert.ok(routerFile.includes('PhysicsChapter5Hub'), 'Router must import PhysicsChapter5Hub');
-assert.ok(routerFile.includes("chapterId === 'g11-phy-c05'"), 'Router must handle g11-phy-c05 route');
-assert.ok(routerFile.includes("chapterId === 'chapter-5'"), 'Router must handle legacy chapter-5 alias');
+const routerFileShell = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/canonical chapter reader'), 'utf8');
+assert.ok(routerFileShell.includes('ChapterNotesReaderClient'), 'Canonical chapter route must delegate to ChapterNotesReaderClient.');
+const chapterReaderFile = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx'), 'utf8');
+assert.ok(routerFile.includes('PhysicsChapter5Hub'), 'Canonical chapter reader must import PhysicsChapter5Hub');
+assert.ok(routerFile.includes("chapterId === 'g11-phy-c05'"), 'Canonical chapter reader must handle g11-phy-c05 route');
+assert.ok(routerFile.includes("chapterId === 'chapter-5'"), 'Canonical chapter reader must handle legacy chapter-5 alias');
 console.log('✓ Chapter 5 routing and component wiring verified.');
 
 console.log('\n====================================================');
