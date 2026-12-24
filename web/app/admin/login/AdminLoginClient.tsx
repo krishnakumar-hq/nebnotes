@@ -23,7 +23,7 @@ function AdminLoginContent() {
   const returnUrl = sanitizeReturnUrl(rawReturnUrl, '/admin');
   const safeReturn = returnUrl.startsWith('/admin') ? returnUrl : '/admin';
 
-  const { user, signInWithEmail, signInWithGoogle, signOutUser } = useAuth();
+  const { user, loading: authLoading, signInWithEmail, signInWithGoogle, signOutUser } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -79,46 +79,95 @@ function AdminLoginContent() {
     }
 
     if (currentUser.email) await fetch('/api/admin/auth-events', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await currentUser.getIdToken()}` }, body: JSON.stringify({ event: 'owner_denied', email: currentUser.email }), keepalive: true });
-    await signOutUser();
-    setError(
-      'Access denied. This account is not authorized for staff administration.'
-    );
+    if (res.status === 403) {
+      router.replace('/admin/forbidden');
+      return false;
+    }
+    if (res.status === 401) {
+      await signOutUser();
+    }
+    setError(data?.error || 'Administrator authorization could not be confirmed.');
     return false;
   };
 
   useEffect(() => {
     let active = true;
-    if (!user) return;
+    if (authLoading) {
+      setCheckingSession(true);
+      return () => { active = false; };
+    }
+    if (!user) {
+      setCheckingSession(false);
+      return () => { active = false; };
+    }
+
     setCheckingSession(true);
-    (async () => {
+    void (async () => {
       try {
-        const token = await user.getIdToken();
-        const res = await fetch('/api/admin/verify', {
+        if (!user.emailVerified) {
+          router.replace(`/auth/verify-email?returnUrl=${encodeURIComponent(safeReturn)}`);
+          return;
+        }
+
+        let token = await user.getIdToken();
+        let res = await fetch('/api/admin/verify', {
           method: 'GET',
           headers: { Authorization: `Bearer ${token}` },
           cache: 'no-store',
         });
-        const data = (await res.json().catch(() => null)) as { authorized?: boolean } | null;
-        if (active && res.ok && data?.authorized && user.emailVerified) {
-          const sessionRes = await fetch('/api/admin/session', {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${await user.getIdToken()}` },
+        if (res.status === 401) {
+          token = await user.getIdToken(true);
+          res = await fetch('/api/admin/verify', {
+            method: 'GET',
+            headers: { Authorization: `Bearer ${token}` },
             cache: 'no-store',
           });
-          if (active && sessionRes.ok) router.push(safeReturn);
-        } else if (active && user.email && (res.status === 401 || res.status === 403)) {
-          await fetch('/api/admin/auth-events', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken()}` }, body: JSON.stringify({ event: 'owner_denied', email: user.email }), keepalive: true });
         }
+        const data = (await res.json().catch(() => null)) as { authorized?: boolean; error?: string } | null;
+        if (!active) return;
+
+        if (res.ok && data?.authorized && user.emailVerified) {
+          const sessionRes = await fetch('/api/admin/session', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}` },
+            cache: 'no-store',
+          });
+          if (active && sessionRes.ok) router.replace(safeReturn);
+          else if (active) setError('The secure administrator session could not be established. Please retry.');
+          return;
+        }
+
+        if (res.status === 403) {
+          if (user.email) {
+            await fetch('/api/admin/auth-events', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+              body: JSON.stringify({ event: 'owner_denied', email: user.email }),
+              keepalive: true,
+            });
+          }
+          router.replace('/admin/forbidden');
+          return;
+        }
+
+        if (res.status === 401) {
+          await signOutUser();
+          if (active) router.replace(`/admin/login?returnUrl=${encodeURIComponent(safeReturn)}`);
+          return;
+        }
+
+        setError(data?.error || `Administrator verification is unavailable (HTTP ${res.status}).`);
       } catch {
-        // Stay on login page
+        if (active) setError('The administrator verification service could not be reached.');
       } finally {
         if (active) setCheckingSession(false);
       }
     })();
+
     return () => {
       active = false;
     };
-  }, [user, router, safeReturn]);
+  }, [user, authLoading, router, safeReturn, signOutUser]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -213,8 +262,20 @@ function AdminLoginContent() {
           </span>
         </div>
 
-        <SignInCard
-          accentTone="slate"
+        {authLoading || (user && checkingSession) ? (
+          <div role="status" className="rounded-3xl border border-[#E5E5EA] bg-white p-8 text-center shadow-sm">
+            <Loader2 className="mx-auto h-6 w-6 animate-spin text-[#1D1D1F]" aria-hidden="true" />
+            <p className="mt-3 text-sm font-semibold text-[#1D1D1F]">Checking administrator access...</p>
+          </div>
+        ) : user ? (
+          <div role="alert" className="rounded-3xl border border-amber-200 bg-white p-6 text-center shadow-sm">
+            <p className="text-sm font-semibold text-[#1D1D1F]">Administrator access could not be confirmed.</p>
+            {error && <p className="mt-2 text-sm text-amber-900">{error}</p>}
+            <button type="button" onClick={() => window.location.reload()} className="mt-4 text-sm font-semibold text-[#0071E3] underline underline-offset-2">Retry verification</button>
+          </div>
+        ) : (
+          <SignInCard
+            accentTone="slate"
           badge={
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1D1D1F] text-white text-xs font-semibold">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
@@ -258,7 +319,8 @@ function AdminLoginContent() {
               onError={(err) => setError(`Security check error: ${err}`)}
             />
           }
-        />
+          />
+        )}
 
         <p className="text-center text-[11px] text-[#6E6E73] leading-relaxed">
           Privileged administration actions are recorded after server authorization. Sign-in attempt history is shown only when its audit service is available.
