@@ -84,7 +84,7 @@ export function ChemistrySubjectIndex() {
         </div>
         <Breadcrumb items={[{ label: 'Grade 11 Subjects', href: '/grades/11' }, { label: 'Chemistry' }]} />
 
-        <section className="relative mt-5 overflow-hidden rounded-[2rem] border border-emerald-100 bg-[linear-gradient(116deg,#effaf3_0%,#f7fbf8_48%,#fff5e8_100%)] p-5 shadow-[0_18px_55px_-42px_rgba(16,79,54,.45)] sm:p-8 lg:p-10">
+        <section className="chemistry-subject-index__hero relative mt-5 overflow-hidden rounded-[2rem] border border-emerald-100 bg-[linear-gradient(116deg,#effaf3_0%,#f7fbf8_48%,#fff5e8_100%)] p-5 shadow-[0_18px_55px_-42px_rgba(16,79,54,.45)] sm:p-8 lg:p-10">
           <div className="pointer-events-none absolute -right-14 -top-20 h-64 w-64 rounded-full bg-emerald-200/30 blur-3xl" />
           <div className="relative grid items-center gap-7 lg:grid-cols-[1fr_auto]">
             <div className="max-w-3xl">
