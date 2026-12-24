@@ -7,8 +7,8 @@ import { checkSharedRateLimit } from '../../../../lib/sharedRateLimit';
 
 const HEADERS = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private' };
 
-async function digest(input: string) {
-  const data = new TextEncoder().encode(`${getAnalyticsPepper()}:${input.trim().toLowerCase()}`);
+async function digest(input: string, req: NextRequest) {
+  const data = new TextEncoder().encode(`${getAnalyticsPepper(req.headers, req.url)}:${input.trim().toLowerCase()}`);
   const result = await crypto.subtle.digest('SHA-256', data);
   return Array.from(new Uint8Array(result), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
       event = isOwner ? 'authenticated' : 'owner_denied'; authUid = token.uid; trusted = 1;
     } else return NextResponse.json({ error: 'Invalid event.' }, { status: 400, headers: HEADERS });
     await db.prepare(`INSERT INTO admin_auth_events(id,event_type,entered_email_hash,auth_uid,identity_trusted,ip_hash,created_at)
-      VALUES(?1,?2,?3,?4,?5,?6,?7)`).bind(`login_${crypto.randomUUID()}`, event, await digest(body.email), authUid, trusted, await digest(ip), new Date().toISOString()).run();
+      VALUES(?1,?2,?3,?4,?5,?6,?7)`).bind(`login_${crypto.randomUUID()}`, event, await digest(body.email, req), authUid, trusted, await digest(ip, req), new Date().toISOString()).run();
     await db.prepare("DELETE FROM admin_auth_events WHERE created_at < strftime('%Y-%m-%dT%H:%M:%fZ','now','-90 days')").run();
     return NextResponse.json({ recorded: true }, { headers: HEADERS });
   } catch {
