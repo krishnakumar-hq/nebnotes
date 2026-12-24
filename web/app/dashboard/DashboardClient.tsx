@@ -313,7 +313,7 @@ function DashboardContent() {
           toast('This course is already in your saved list.', 'info');
         }
       }
-      setUndoAction(null);
+      setUndoAction((current) => current === undoAction ? null : current);
     } catch (error) {
       toast(error instanceof Error ? error.message : 'Could not undo this removal. Please retry.', 'error');
     } finally {
