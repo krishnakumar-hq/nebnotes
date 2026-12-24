@@ -164,7 +164,7 @@ export default function CommunityPage() {
               label="Visible discussion contributors"
               items={filteredPosts.slice(0, 5).map((post) => ({
                 label: post.authorName,
-                initials: post.authorName.split(/\\s+/).map((part) => part[0] || '').join('').slice(0, 2).toUpperCase(),
+                initials: post.authorName.split(/\s+/).map((part) => part[0] || '').join('').slice(0, 2).toUpperCase(),
               }))}
             />
             <span className="hidden text-[10px] font-semibold text-[#6E6E73] sm:inline">Contributors</span>

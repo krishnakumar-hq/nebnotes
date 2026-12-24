@@ -17,6 +17,11 @@ export function NumberOdometer({
   const safeValue = Number.isFinite(value) ? Math.round(value) : 0;
   const formatted = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(Math.abs(safeValue));
   const display = safeValue < 0 ? `-${formatted}` : formatted;
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   return (
     <span className={`number-odometer ${className}`} role="img" aria-label={display}>
@@ -28,7 +33,7 @@ export function NumberOdometer({
           const digit = Number(character);
           return (
             <span className="number-odometer__digit" key={`digit-${index}`}>
-              <span className="number-odometer__column" style={{ transform: `translateY(-${digit}em)` }}>
+              <span className="number-odometer__column" style={{ transform: `translateY(-${mounted ? digit : 0}em)` }}>
                 {Array.from({ length: 10 }, (_, number) => (
                   <span className="number-odometer__number" key={number}>{number}</span>
                 ))}
