@@ -16,7 +16,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { Breadcrumb } from './Breadcrumb';
-import { useNavigationMemoryState } from '../lib/useFreshSubjectEntry';
+import { useNavigationMemoryState } from '../lib/useNavigationMemoryState';
 import { GRADE11_COMPUTER_UNITS_META } from '../../shared/data/grade11ComputerChapters';
 
 const UNIT_ICONS = [
