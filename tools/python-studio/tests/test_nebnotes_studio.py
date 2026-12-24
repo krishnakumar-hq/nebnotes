@@ -1577,17 +1577,58 @@ class ProtectedAutoMergeTests(unittest.TestCase):
         self.assertNotIn("--admin", args)
 
 class ConsolidationEnhancementTests(unittest.TestCase):
-    def test_default_draft_root_does_not_touch_appdata_drafts(self):
-        # Isolate the test from a real user's local .studio-config.json. That
-        # file may intentionally point to a preserved drafts directory outside
-        # this checkout; testing the default must simulate a missing config.
+    def test_default_draft_root_uses_localappdata_content_studio_folder(self):
+        # Do not read a real user's .studio-config.json or touch their drafts.
         with tempfile.TemporaryDirectory() as temp_dir:
-            isolated_config = Path(temp_dir) / ".studio-config.json"
+            root = Path(temp_dir)
+            isolated_config = root / ".studio-config.json"
+            local_app_data = root / "AppData" / "Local"
             with mock.patch.object(studio, "CONFIG_PATH", isolated_config), \
-                 mock.patch.dict("os.environ", {"NEBNOTES_STUDIO_DRAFTS_DIR": ""}, clear=False):
+                 mock.patch.dict("os.environ", {
+                     "NEBNOTES_STUDIO_DRAFTS_DIR": "",
+                     "LOCALAPPDATA": str(local_app_data),
+                 }, clear=False):
                 resolved = studio.resolve_draft_root()
-        self.assertEqual(resolved, studio.DEFAULT_DRAFT_ROOT)
-        self.assertNotIn("AppData", str(resolved))
+        self.assertEqual(
+            resolved,
+            local_app_data / "NEBNotesNepal" / "ContentStudio" / "Drafts",
+        )
+
+    def test_legacy_draft_migration_copies_without_overwriting_or_deleting_sources(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            source = root / "legacy-editor" / "drafts"
+            target = root / "AppData" / "NEBNotesNepal" / "ContentStudio" / "Drafts"
+            source.mkdir(parents=True)
+            target.mkdir(parents=True)
+
+            (source / "new-lesson.json").write_text('{"id":"new-lesson"}', encoding="utf-8")
+            (source / "same.json").write_text('{"id":"same"}', encoding="utf-8")
+            (target / "same.json").write_text('{"id":"same"}', encoding="utf-8")
+            (source / "conflict.json").write_text('{"id":"legacy"}', encoding="utf-8")
+            (target / "conflict.json").write_text('{"id":"current"}', encoding="utf-8")
+
+            result = studio.migrate_legacy_drafts(target, (source,))
+
+            self.assertEqual(result, {"copied": 1, "unchanged": 1, "conflicts": 1})
+            self.assertEqual(
+                (target / "new-lesson.json").read_text(encoding="utf-8"),
+                '{"id":"new-lesson"}',
+            )
+            self.assertEqual(
+                (target / "conflict.json").read_text(encoding="utf-8"),
+                '{"id":"current"}',
+            )
+            preserved_conflict = (
+                target / "Legacy Imports" / "legacy-editor" / "conflict.json"
+            )
+            self.assertEqual(
+                preserved_conflict.read_text(encoding="utf-8"),
+                '{"id":"legacy"}',
+            )
+            self.assertTrue((source / "new-lesson.json").is_file())
+            self.assertTrue((source / "same.json").is_file())
+            self.assertTrue((source / "conflict.json").is_file())
 
     def test_admin_panel_payload_maps_school_note_and_notice(self):
         note = base_draft("school-notes", title="Laws of Motion", summary="Summary", body="Body text")
