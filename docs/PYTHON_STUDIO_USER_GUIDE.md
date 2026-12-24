@@ -1,6 +1,6 @@
 # NEB Notes Python Studio — Lesson Authoring Guide
 
-This guide describes the canonical Python Studio in `tools/python-studio/`. It explains the difference between a lesson, a resource type, an ordered content block, a private draft and a public website record.
+This guide describes the canonical Python Studio in `tools/python-studio/`. It explains the difference between a lesson, a resource type, an ordered content block, a local private draft and a public website record. For first-time installation, updates, backup and rollback, see [the Windows PowerShell guide](PYTHON_STUDIO_WINDOWS_INSTALL_UPDATE.md).
 
 ## 1. First launch and requirements
 
@@ -10,7 +10,7 @@ You need:
 - Windows PowerShell and Git.
 - Python 3.10 or newer with Tkinter.
 - Node.js and npm for the website preview and registry tools.
-- GitHub CLI authentication (`gh auth login`) for private Cloud Drafts and GitHub pull requests.
+- GitHub CLI authentication (`gh auth login`) for GitHub pull-request publishing. Cloud drafts require a private repository and are currently disabled because this repository is public.
 
 The repository pins Node.js `24.12.0` in `.node-version`. Use that version when possible so the local environment matches CI. The normal website dependencies are installed from the repository root:
 
@@ -27,7 +27,7 @@ Launch the desktop app:
 & ".\tools\python-studio\RUN_PYTHON_STUDIO.bat"
 ```
 
-The Windows launcher prepares the Python virtual environment and installs the pinned Python packages. Startup diagnostics are written to `tools/python-studio/logs/startup.log`.
+The Windows launcher prepares the Python virtual environment and installs the required Python packages. New installations store local drafts under `%LOCALAPPDATA%\NEBNotesNepal\ContentStudio\Drafts`. On first launch, legacy draft folders are copied without deleting their originals. Startup diagnostics are written to `tools/python-studio/logs/startup.log`.
 
 ## 2. Understand the lesson location first
 
@@ -191,7 +191,7 @@ Each item remains separate. The editor should not replace the notes with the sho
 
 Use **New item in this lesson** when you need a second or third question of the same type in the same chapter. It saves the current item as a separate local draft and starts another item without changing the selected Grade, Subject, Chapter, Course or Unit.
 
-Use **This lesson’s drafts…** to see local draft files associated with the selected lesson. Use **Draft Library…** to browse all local drafts. These are local drafts, not proof that something is public on the website. The MCQ bank uses the separate private Cloud Draft store; reopen that manager and click **Load private drafts** to retrieve those questions.
+Use **This lesson’s drafts…** to see local draft files associated with the selected lesson. Use **Draft Library…** to browse all local drafts. These are local drafts, not proof that something is public on the website. The MCQ bank stores its private question drafts in the configured local draft folder; reopen that manager and click **Load private drafts** to retrieve those questions. They are not uploaded to GitHub or visible to students.
 
 ## 4. Where to write Markdown and LaTeX
 
@@ -372,7 +372,7 @@ Do not put CSIT MCQs in a random course. The stored record retains the registere
 
 
 - **Save Draft** writes the current item to the local private draft folder.
-- **Save to Cloud** writes a private draft to the dedicated `python-studio-drafts` GitHub branch. It does not write to `master`.
+- **Save to Cloud** is disabled while `krishnakumar-hq/nebnotes` is public. Every branch of a public repository is publicly readable; do not store unpublished content on `python-studio-drafts`.
 - **Preview in website renderer** starts the isolated local Next.js preview, serves the exact saved draft and opens the browser. It does not publish.
 - **Update in D1 (Admin)** uses the authenticated Admin API for supported existing managed content. It requires a short-lived Firebase Authentication ID token from a signed-in primary-owner/admin session; it is not a Cloudflare API token or GitHub token.
 - **Refresh from API (Admin)** reads the latest D1 records through protected server routes. It does not edit or publish anything.
@@ -428,7 +428,7 @@ gh auth status
 gh auth login
 ```
 
-Cloud drafts use the private `python-studio-drafts` branch. They are not public curriculum content.
+GitHub currently reports this repository as public. The Studio intentionally rejects cloud-draft connections in that state. Keep drafts in the LocalAppData folder; GitHub content-publication PRs remain a separate workflow.
 
 ### Startup log
 
