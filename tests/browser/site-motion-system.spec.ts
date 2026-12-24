@@ -61,6 +61,7 @@ test('CSIT Project and Internship badges retain readable dark-theme contrast', a
   await page.goto('/');
   await page.getByRole('button', { name: 'Switch to dark theme' }).click();
   await page.goto('/bachelors/csit/semester-7');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   const badge = page.locator('.csit-course-nature-badge--warm').first();
   await expect(badge).toBeVisible();
   const contrast = await badge.evaluate((element) => {
