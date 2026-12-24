@@ -284,7 +284,7 @@ export function Grade11EnglishSubjectIndex() {
             const isLit = chapter.section?.includes('Literature') || chapter.categoryTitle !== undefined;
 
             return (
-              <Link
+              <Link prefetch={false}
                 key={chapter.id}
                 href={`/subjects/g11-eng/chapters/${chapter.id}`}
                 className="group rounded-2xl border border-[#E6DDE4] bg-white p-6 shadow-xs hover:border-[#C7ACBE] hover:shadow-sm transition-all flex flex-col justify-between space-y-4"
