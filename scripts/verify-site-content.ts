@@ -17,6 +17,7 @@ class Statement implements D1PreparedStatementLike {
     return null;
   }
   async all<T>(): Promise<{ success: boolean; results: T[] }> {
+    if (this.db.legacySchema && this.sql.includes('blocks_json AS blocksJson')) throw new Error('no such column: managed_site_content.blocks_json');
     if (this.sql.includes('managed_site_content_history')) return { success: true, results: this.db.history.filter((row) => row.content_id === this.values[0]).sort((a,b) => b.version-a.version).map((row) => row as T) };
     if (this.sql.includes('managed_site_content')) return { success: true, results: [...this.db.items.values()].filter((row) => row.status === 'published' && row.destination_type === this.values[0] && row.destination_id === this.values[1]).map((row) => ({ id: row.id, contentType: row.content_type, destinationType: row.destination_type, destinationId: row.destination_id, title: row.title, summary: row.summary, body: row.body, status: row.status, version: row.version, updatedAt: row.updated_at, publishedAt: row.published_at }) as T) };
     return { success: true, results: [] };
@@ -24,6 +25,7 @@ class Statement implements D1PreparedStatementLike {
   async run<T>(): Promise<{ success: boolean; meta?: Record<string, unknown>; results?: T[] }> { return { success: true, meta: { changes: 1 } }; }
 }
 class MockDatabase implements D1DatabaseLike {
+  legacySchema = false;
   items = new Map<string, Row>();
   history: Row[] = [];
   prepare(sql: string) { return new Statement(sql, this); }
@@ -101,10 +103,12 @@ async function run() {
 
   const publish = await saveManaged(request('/api/admin/site-content', adminToken, { method: 'POST', body: JSON.stringify({ id: draftItem.id, version: 1, contentType: 'note', destinationType: 'subject', destinationId: 'g12-sci-physics', title: 'Managed note test', summary: 'Test summary', body: 'Published body persists.', status: 'published' }) }));
   assert.equal(publish.status, 200, 'recently reauthenticated admin can publish');
+  db.legacySchema = true;
   const publicRead = await getPublic(request('/api/public-content?destinationType=subject&destinationId=g12-sci-physics'));
   const publicItems = (await publicRead.json() as any).items;
   assert.equal(publicItems.length, 1);
   assert.equal(publicItems[0].body, 'Published body persists.');
+  db.legacySchema = false;
 
   const unpublish = await saveManaged(request('/api/admin/site-content', adminToken, { method: 'POST', body: JSON.stringify({ id: draftItem.id, version: 2, contentType: 'note', destinationType: 'subject', destinationId: 'g12-sci-physics', title: 'Managed note test', summary: 'Test summary', body: 'Published body persists.', status: 'unpublished' }) }));
   assert.equal(unpublish.status, 200);

@@ -1,43 +1,136 @@
 import React from 'react';
 import Link from 'next/link';
 import { CookiePreferencesButton } from './CookieConsent';
+import { SocialLinks } from './SocialLinks';
+
+const curriculumLinks = [
+  { href: '/grades/12', label: 'Grade 12 — NEB Final Board' },
+  { href: '/grades/11', label: 'Grade 11 — Higher Secondary' },
+  { href: '/grades/10', label: 'Grade 10 — SEE Board' },
+  { href: '/grades/9', label: 'Grade 9 — Secondary' },
+  { href: '/grades', label: 'All Grades 6–12' },
+  { href: '/bachelors/csit', label: 'TU B.Sc. CSIT — 8 Semesters' },
+] as const;
+
+const streamLinks = [
+  { href: '/grades/12?stream=science', label: 'Science — Physics, Chemistry, Biology, Mathematics' },
+  { href: '/grades/12?stream=management', label: 'Management — Accountancy, Economics, Business' },
+  { href: '/grades/11?stream=humanities', label: 'Humanities' },
+  { href: '/grades/11?stream=education', label: 'Education' },
+  { href: '/grades/11?stream=law', label: 'Law' },
+  { href: '/subjects', label: 'Explore All Subjects' },
+] as const;
+
+const resourceLinks = [
+  { href: '/solutions', label: 'Question Bank & Textbook Solutions' },
+  { href: '/important-questions', label: 'Important Exam Questions' },
+  { href: '/model-papers', label: 'Model Question Papers' },
+  { href: '/notices', label: 'Notices & Announcements' },
+  { href: '/calendar', label: 'Academic Calendar' },
+  { href: '/guides', label: 'Student Guides & Help' },
+] as const;
+
+const footerLinkClass = 'transition-colors hover:text-[#2E7D32]';
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="bg-[#FAF8F8] border-t border-[#E5E5EA] text-[#51645A] text-[13px] mt-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-8">
-          <div className="max-w-md space-y-2.5">
-            <div className="flex items-center gap-2.5">
+    <footer className="mt-16 border-t border-[#E5E5EA] bg-[#FAF8F8] text-[#6E6E73]">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="mb-12 grid grid-cols-1 gap-9 sm:grid-cols-2 xl:grid-cols-4">
+          <nav aria-label="Curriculum levels" className="space-y-3">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#1D1D1F]">
+              Curriculum Levels
+            </h2>
+            <ul className="space-y-2.5 text-xs leading-relaxed">
+              {curriculumLinks.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className={footerLinkClass}>{item.label}</Link>
+                </li>
+              ))}
+              <li>
+                <Link href="/bachelors" className="font-semibold text-[#1D1D1F] transition-colors hover:text-[#2E7D32]">
+                  Bachelor's Portal
+                </Link>
+              </li>
+            </ul>
+          </nav>
+
+          <nav aria-label="Streams and subject groups" className="space-y-3">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#1D1D1F]">
+              Streams & Subject Groups
+            </h2>
+            <ul className="space-y-2.5 text-xs leading-relaxed">
+              {streamLinks.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className={footerLinkClass}>{item.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-label="Study and examination resources" className="space-y-3">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#1D1D1F]">
+              Study & Exam Resources
+            </h2>
+            <ul className="space-y-2.5 text-xs leading-relaxed">
+              {resourceLinks.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className={footerLinkClass}>{item.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <section aria-labelledby="footer-brand-heading" className="space-y-3.5">
+            <Link href="/" className="group flex items-center gap-2.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/neb-notes-logo.png"
                 alt="NEB Notes Nepal Official Logo"
-                width={32}
-                height={32}
-                className="w-8 h-8 rounded-full object-contain border border-[#E5E5EA] bg-white"
+                width={40}
+                height={40}
+                className="h-10 w-10 rounded-full border border-[#E5E5EA] bg-white object-contain transition-transform group-hover:scale-105"
               />
-              <span className="font-bold text-[#1D1D1F] text-base tracking-tight">
-                NEB Notes Nepal
+              <span>
+                <span id="footer-brand-heading" className="block text-sm font-bold leading-tight text-[#1D1D1F] transition-colors group-hover:text-[#2E7D32]">
+                  NEB Notes Nepal
+                </span>
+                <span className="text-[11px] text-[#86868B]">Study Platform for Nepal</span>
               </span>
-            </div>
+            </Link>
             <p className="text-xs leading-relaxed">
-              An independent educational platform for Grades 6–12 and TU B.Sc. CSIT students in Nepal.
+              Curriculum-linked notes, chapter explanations, worked examples, solved numericals,
+              exercises, practice questions and exam resources for Grades 6–12, alongside TU
+              B.Sc. CSIT course materials.
             </p>
-          </div>
-
-          <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-8 gap-y-3 text-xs font-medium">
-            <Link href="/grades" className="hover:text-[#2E7D32] transition-colors">Grades 6–12</Link>
-            <Link href="/bachelors/csit" className="hover:text-[#2E7D32] transition-colors">TU B.Sc. CSIT</Link>
-            <Link href="/solutions" className="hover:text-[#2E7D32] transition-colors">Question Bank</Link>
-            <Link href="/model-papers" className="hover:text-[#2E7D32] transition-colors">Model Papers</Link>
-            <Link href="/notices" className="hover:text-[#2E7D32] transition-colors">Notices</Link>
-            <Link href="/about" className="hover:text-[#2E7D32] transition-colors">About</Link>
-            <Link href="/contact" className="hover:text-[#2E7D32] transition-colors">Contact</Link>
-          </nav>
+            <Link
+              href="/contact"
+              className="inline-flex items-center text-xs font-semibold text-[#2E7D32] transition-colors hover:underline"
+            >
+              Contact & Feedback Form <span aria-hidden="true" className="ml-1">→</span>
+            </Link>
+            <a
+              href="mailto:nebnotes1@gmail.com"
+              className="block text-xs font-medium text-[#0071E3] transition-colors hover:underline"
+            >
+              nebnotes1@gmail.com
+            </a>
+          </section>
         </div>
 
-        <div className="pt-6 border-t border-[#E5E5EA] flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[12px]">
+        <section aria-labelledby="footer-social-heading" className="border-t border-[#E5E5EA] pb-5 pt-7">
+          <div className="mb-4">
+            <h2 id="footer-social-heading" className="text-xs font-semibold uppercase tracking-wider text-[#1D1D1F]">
+              Official Social Media & Direct Support
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-[#86868B]">
+              Follow NEB Notes Nepal for study tips, exam reminders, platform announcements and new learning resources.
+            </p>
+          </div>
+          <SocialLinks variant="footer" showLabels />
+        </section>
+
+        <div className="flex flex-col gap-4 border-t border-[#E5E5EA] pt-6 text-[12px] sm:flex-row sm:items-center sm:justify-between">
           <p className="max-w-3xl leading-relaxed">
             Copyright © {new Date().getFullYear()} NEB Notes Nepal. NEB Notes Nepal is an independent educational
             platform and is not affiliated with or endorsed by the Curriculum Development Centre (CDC), National
@@ -45,11 +138,12 @@ export const Footer: React.FC = () => {
             NEB Notes Nepal; official curricula, syllabi, and third-party materials remain with their respective
             issuing authorities.
           </p>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 shrink-0">
-            <Link href="/privacy" className="hover:text-[#1D1D1F] transition-colors">Privacy</Link>
-            <Link href="/terms" className="hover:text-[#1D1D1F] transition-colors">Terms</Link>
-            <Link href="/cookies" className="hover:text-[#1D1D1F] transition-colors">Cookies</Link>
+          <div className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-2">
+            <Link href="/privacy" className={footerLinkClass}>Privacy Policy</Link>
+            <Link href="/terms" className={footerLinkClass}>Terms</Link>
+            <Link href="/cookies" className={footerLinkClass}>Cookie Policy</Link>
             <CookiePreferencesButton />
+            <Link href="/contact" className={footerLinkClass}>Contact Us</Link>
           </div>
         </div>
       </div>

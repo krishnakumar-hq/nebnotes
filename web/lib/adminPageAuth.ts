@@ -22,13 +22,16 @@ export async function requirePrimaryAdminPage(): Promise<void> {
   if (!token) {
     redirect('/admin/login?reason=owner-session-required');
   }
+  let verified: VerifiedFirebaseToken;
   try {
-    const verified = await verifyFirebaseIdToken(token);
-    if (verified.uid === PRIMARY_SUPER_ADMIN_UID && verified.emailVerified) {
-      return;
-    }
-    redirect('/admin/forbidden');
+    verified = await verifyFirebaseIdToken(token);
   } catch {
     redirect('/admin/login?reason=owner-session-required');
   }
+
+  if (verified.uid === PRIMARY_SUPER_ADMIN_UID && verified.emailVerified) {
+    return;
+  }
+
+  redirect('/admin/forbidden');
 }

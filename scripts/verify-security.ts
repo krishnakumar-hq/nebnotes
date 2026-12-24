@@ -622,8 +622,8 @@ async function runSecurityRegressionSuite() {
 
     // Verify all 3 auth pages invoke /api/auth/verify-turnstile
     for (const authPage of [
-      'web/app/auth/login/page.tsx',
-      'web/app/auth/register/page.tsx',
+      'web/app/auth/login/LoginClient.tsx',
+      'web/app/auth/register/RegisterClient.tsx',
       'web/app/auth/forgot-password/page.tsx',
     ]) {
       const src = fs.readFileSync(path.join(rootDir, authPage), 'utf8');

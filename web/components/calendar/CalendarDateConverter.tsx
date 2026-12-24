@@ -56,27 +56,39 @@ export function CalendarDateConverter({
   const isNe = language === 'ne';
 
   // Compute conversion result
-  const conversionResult: DayDetailInfo | null = useMemo(() => {
-    setErrorMessage(null);
+  const { conversionResult, conversionError } = useMemo(() => {
     try {
       if (conversionDirection === 'BS_TO_AD') {
         if (bsYear < 1970 || bsYear > 2100) {
-          setErrorMessage('Year out of supported range (1970 - 2100 B.S.)');
-          return null;
+          return {
+            conversionResult: null,
+            conversionError: 'Year out of supported range (1970 - 2100 B.S.)',
+          };
         }
-        return getDailyCalendarInfo(bsYear, bsMonth, bsDay);
-      } else {
-        if (adYear < 1913 || adYear > 2043) {
-          setErrorMessage('Year out of supported range (1913 - 2043 A.D.)');
-          return null;
-        }
-        return getDailyCalendarInfoFromAD(adYear, adMonth, adDay);
+        return {
+          conversionResult: getDailyCalendarInfo(bsYear, bsMonth, bsDay),
+          conversionError: null,
+        };
       }
-    } catch (err: any) {
-      setErrorMessage(err?.message || 'Invalid calendar date selected');
-      return null;
+      if (adYear < 1913 || adYear > 2043) {
+        return {
+          conversionResult: null,
+          conversionError: 'Year out of supported range (1913 - 2043 A.D.)',
+        };
+      }
+      return {
+        conversionResult: getDailyCalendarInfoFromAD(adYear, adMonth, adDay),
+        conversionError: null,
+      };
+    } catch (err: unknown) {
+      return {
+        conversionResult: null,
+        conversionError: err instanceof Error ? err.message : 'Invalid calendar date selected',
+      };
     }
   }, [conversionDirection, bsYear, bsMonth, bsDay, adYear, adMonth, adDay]);
+
+  const visibleError = errorMessage || conversionError;
 
   // Handle free text parsing
   const handleParseText = () => {
@@ -95,6 +107,7 @@ export function CalendarDateConverter({
     const y = parseInt(match[1], 10);
     const m = parseInt(match[2], 10);
     const d = parseInt(match[3], 10);
+    setErrorMessage(null);
 
     if (conversionDirection === 'BS_TO_AD') {
       setBsYear(y);
@@ -299,10 +312,10 @@ export function CalendarDateConverter({
             </div>
           </div>
 
-          {errorMessage && (
+          {visibleError && (
             <div className="p-3 bg-[#FEF2F2] border border-[#FCA5A5] rounded-xl text-xs text-[#D32F2F] flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{errorMessage}</span>
+              <span>{visibleError}</span>
             </div>
           )}
         </div>

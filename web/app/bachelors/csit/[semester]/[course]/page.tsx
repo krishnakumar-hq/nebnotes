@@ -9,7 +9,7 @@ import {
   getCoursesForSemester,
   getBachelorCourseBySlugOrCode,
 } from '../../../../../../shared/data/bachelors';
-import { CsitCourseDetailView } from '../../../../../components/bachelors/CsitCourseDetailView';
+import { CsitCourseDetailClientOnly } from '../../../../../components/bachelors/CsitCourseDetailClientOnly';
 
 export const dynamicParams = false;
 
@@ -72,7 +72,7 @@ export default async function CsitCoursePage({
   );
 
   return (
-    <CsitCourseDetailView
+    <CsitCourseDetailClientOnly
       course={course}
       profileData={profileData}
       semesterCourses={semesterCourses}

@@ -3,7 +3,7 @@
 import React, { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { bachelorStore } from '../../../lib/bachelorStore';
-import { CsitSemesterDashboard } from '../../../components/bachelors/CsitSemesterDashboard';
+import { CsitSemesterDashboardClientOnly } from '../../../components/bachelors/CsitSemesterDashboardClientOnly';
 
 function CsitProgrammeContent() {
   const searchParams = useSearchParams();
@@ -19,7 +19,7 @@ function CsitProgrammeContent() {
   const semesters = bachelorStore.getSemesters(profileData.id);
 
   return (
-    <CsitSemesterDashboard
+    <CsitSemesterDashboardClientOnly
       programme={programme}
       profileData={profileData}
       semesters={semesters}

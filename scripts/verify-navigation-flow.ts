@@ -29,13 +29,13 @@ function runVerification() {
   assert(gradeExplorerCode.includes('href={`/grades/${grade.id}`}'), 'Homepage Grade cards link directly to /grades/${grade.id}');
 
   // 2. Check GradeDetailPage (web/app/grades/[grade]/page.tsx)
-  const gradePagePath = path.join(__dirname, '../web/app/grades/[grade]/page.tsx');
+  const gradePagePath = path.join(__dirname, '../web/app/grades/[grade]/GradeDetailClient.tsx');
   const gradePageCode = fs.readFileSync(gradePagePath, 'utf8');
 
   assert(gradePageCode.includes('{grade.name} Subjects'), 'Grade page heading shows "{grade.name} Subjects" prominently');
   assert(gradePageCode.includes('href="/"') && gradePageCode.includes('Back to Home'), 'Grade page has prominent Back to Home button');
   assert(gradePageCode.includes('{ label: `${grade.name} Subjects` }'), 'Grade page breadcrumb includes "${grade.name} Subjects"');
-  assert(gradePageCode.includes('dataStore.getSubjects('), 'Grade page filters subjects strictly by gradeId');
+  assert(gradePageCode.includes('gradeCatalog.getSubjects('), 'Grade page filters subjects through the lightweight curriculum catalog');
 
   // Verify Grade 11 and Grade 12 subjects in dataStore
   const g11Subjects = dataStore.getSubjects('11');
@@ -55,7 +55,7 @@ function runVerification() {
   assert(subjectPageCode.includes('{ label: `Grade ${subject.grade} Subjects`, href: `/grades/${subject.grade}` }'), 'Subject page breadcrumb points directly to Grade Subjects');
 
   // 4. Check ChapterDetailPage (web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx)
-  const chapterPagePath = path.join(__dirname, '../web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx');
+  const chapterPagePath = path.join(__dirname, '../web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx');
   const chapterPageCode = fs.readFileSync(chapterPagePath, 'utf8');
 
   assert(chapterPageCode.includes('{ label: `Grade ${subject.grade} Subjects`, href: `/grades/${subject.grade}` }'), 'Chapter page breadcrumb points to Grade Subjects');
@@ -110,6 +110,22 @@ function runVerification() {
   assert(Boolean(engSubject), 'Grade 11 English subject exists');
   const engChapters = dataStore.getChaptersBySubject('g11-eng');
   assert(engChapters.length === 40, `Grade 11 English has 40 chapters (found: ${engChapters.length})`);
+
+  // 8. Footer keeps the full resource directory, contact route, and official social channels visible.
+  const footerCode = fs.readFileSync(path.join(__dirname, '../web/components/Footer.tsx'), 'utf8');
+  const socialLinksCode = fs.readFileSync(path.join(__dirname, '../web/components/SocialLinks.tsx'), 'utf8');
+  assert(footerCode.includes('Curriculum Levels'), 'Footer includes curriculum level links');
+  assert(footerCode.includes('Streams & Subject Groups'), 'Footer includes Grade 11–12 stream links');
+  assert(footerCode.includes('Study & Exam Resources'), 'Footer includes study and exam resource links');
+  assert(footerCode.includes('href="/contact"'), 'Footer retains the Contact Us destination');
+  assert(footerCode.includes('<SocialLinks variant="footer" showLabels />'), 'Footer visibly renders labelled social links');
+  assert(footerCode.includes('worked examples') && footerCode.includes('solved numericals'), 'Footer explains the available study content');
+  assert(footerCode.includes('/grades/12?stream=science') && footerCode.includes('/grades/12?stream=management'), 'Footer links to the verified school streams');
+  assert(footerCode.includes('/important-questions') && footerCode.includes('/guides'), 'Footer links to important questions and student guides');
+  assert(socialLinksCode.includes('https://www.facebook.com/share/14oKZmyumpr/'), 'Official Facebook page is linked');
+  assert(socialLinksCode.includes('https://www.instagram.com/nebnotesnepal/'), 'Official Instagram account is linked');
+  assert(socialLinksCode.includes('https://www.tiktok.com/@nebnotesnepal'), 'Official TikTok account is linked');
+  assert(socialLinksCode.includes('nebnotes1@gmail.com'), 'Official contact email is linked');
 
   console.log('====================================================');
   console.log(`TOTAL SCENARIOS CHECKED: ${passed + failed} (${passed} PASSED, ${failed} FAILED)`);

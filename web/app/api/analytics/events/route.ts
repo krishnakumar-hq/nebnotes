@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyFirebaseIdToken } from '../../../../lib/firebaseServerAuth';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 import { deriveStudentKey } from '../../../../lib/analytics/pseudonym';
+import { getAnalyticsPepper } from '../../../../lib/analytics/d1Client';
 import { ingestAnalyticsBatch } from '../../../../lib/analytics/service';
 import type { AnalyticsBatchPayload } from '../../../../lib/analytics/types';
 
@@ -72,6 +73,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { ok: false, error: 'Invalid authorization header format.' },
         { status: 401, headers: NO_STORE_HEADERS }
+      );
+    }
+    // Avoid expensive Firebase signature verification when authenticated analytics
+    // cannot be enabled because its required pseudonym secret is not configured.
+    try {
+      getAnalyticsPepper();
+    } catch {
+      return NextResponse.json(
+        { ok: false, error: 'Authenticated analytics is not configured.' },
+        { status: 503, headers: NO_STORE_HEADERS }
       );
     }
     try {

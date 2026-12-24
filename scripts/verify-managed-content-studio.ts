@@ -87,7 +87,7 @@ const feed = source('web/components/PublishedContentFeed.tsx');
 const calendarApi = source('web/app/api/admin/calendar-events/route.ts');
 const publicCalendarApi = source('web/app/api/public-calendar-events/route.ts');
 const calendarManager = source('web/components/admin/AdminCalendarManager.tsx');
-const calendarPage = source('web/app/calendar/page.tsx');
+const calendarPage = source('web/app/calendar/CalendarClient.tsx');
 const dashboard = source('web/app/admin/AdminDashboardClient.tsx');
 const adminPage = source('web/app/admin/page.tsx');
 
@@ -136,7 +136,7 @@ assert.match(manager, /status/);
 const noticePage = source('web/app/notices/page.tsx');
 const resultPage = source('web/app/results/page.tsx');
 const subjectPage = source('web/app/subjects/[subjectId]/page.tsx');
-const chapterPage = source('web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx');
+const chapterPage = source('web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx');
 assert.match(noticePage, /PublishedContentFeed/);
 assert.match(resultPage, /PublishedContentFeed/);
 assert.match(subjectPage, /PublishedContentFeed/);
