@@ -71,7 +71,7 @@ export default async function CsitCourseUnitPage({
 
   return (
     <div className="academic-reading">
-      <CsitCourseDetailViewClientOnly
+      <CsitCourseDetailClientOnly
         course={course}
         profileData={profileData}
         semesterCourses={semesterCourses}
