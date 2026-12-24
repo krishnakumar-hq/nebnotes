@@ -161,7 +161,7 @@ test('mobile lesson table of contents opens, selects the current lesson and clos
   const panel = page.getByRole('region', { name: 'Course table of contents' });
   await expect(panel).toBeVisible();
   await expect(contentsButton).toHaveAttribute('aria-expanded', 'true');
-  await expect(panel.getByRole('link', { name: /Lesson 1|CDC/ }).first()).toBeVisible();
+  await expect(panel.locator('a[aria-current="page"]')).toBeVisible();
 
   await page.keyboard.press('Escape');
   await expect(contentsButton).toHaveAttribute('aria-expanded', 'false');
