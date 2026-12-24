@@ -230,9 +230,11 @@ console.log('\n====================================================');
 console.log('6. VERIFYING ROUTING & COMPONENT INTEGRATION');
 console.log('====================================================');
 
-const routerFile = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx'), 'utf8');
-assert.ok(routerFile.includes('PhysicsChapter4Hub'), 'Router must import PhysicsChapter4Hub');
-assert.ok(routerFile.includes('g11-phy-c04'), 'Router must mount PhysicsChapter4Hub on g11-phy-c04');
+const routerFileShell = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/canonical chapter reader'), 'utf8');
+assert.ok(routerFileShell.includes('ChapterNotesReaderClient'), 'Canonical chapter route must delegate to ChapterNotesReaderClient.');
+const chapterReaderFile = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx'), 'utf8');
+assert.ok(routerFile.includes('PhysicsChapter4Hub'), 'Canonical chapter reader must import PhysicsChapter4Hub');
+assert.ok(routerFile.includes('g11-phy-c04'), 'Canonical chapter reader must mount PhysicsChapter4Hub on g11-phy-c04');
 console.log('✓ Chapter 4 routing and component wiring verified.');
 
 console.log('\n====================================================');
