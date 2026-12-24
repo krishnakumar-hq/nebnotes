@@ -33,6 +33,10 @@ import {
 
 type DashboardSavedCourse = BachelorCourse;
 
+type DashboardUndoAction =
+  | { kind: 'bookmark'; bookmark: UserBookmark }
+  | { kind: 'course'; courseId: string; courseCode: string };
+
 function SortableSavedCourseCard({
   course,
   removing,
@@ -120,6 +124,8 @@ function DashboardContent() {
   const [bachelorSyncing, setBachelorSyncing] = useState(Boolean(user?.uid));
   const [removingBachelorCourseIds, setRemovingBachelorCourseIds] = useState<Set<string>>(() => new Set());
   const [savedCourseOrder, setSavedCourseOrder] = useState<string[]>([]);
+  const [undoAction, setUndoAction] = useState<DashboardUndoAction | null>(null);
+  const [undoingRemoval, setUndoingRemoval] = useState(false);
 
   const realStreak = getActiveStreakCount(profile?.streak);
 
@@ -246,14 +252,12 @@ function DashboardContent() {
   const handleRemoveBookmark = (resourceId: string, e?: React.MouseEvent) => {
     e?.preventDefault();
     e?.stopPropagation();
-    dataStore.toggleBookmark({
-      resourceId,
-      resourceType: 'notes',
-      title: '',
-      subjectId: '',
-    });
+    const bookmark = bookmarks.find((item) => item.resourceId === resourceId);
+    if (!bookmark) return;
+    dataStore.toggleBookmark(bookmark);
     setBookmarks(dataStore.getBookmarks());
-    toast('Bookmark removed from your saved study list.', 'success');
+    setUndoAction({ kind: 'bookmark', bookmark });
+    toast('Bookmark removed. You can undo this from the dashboard.', 'success');
   };
 
   const handleRemoveBachelorCourse = async (courseId: string) => {
@@ -264,9 +268,10 @@ function DashboardContent() {
       setBachelorState(next);
       const course = bachelorStore.getCourseById(courseId);
       const courseCode = course?.courseCode || 'CSIT course';
+      setUndoAction({ kind: 'course', courseId, courseCode });
       toast(
         remoteSynced
-          ? `${courseCode} removed from your account’s saved courses.`
+          ? `${courseCode} removed from your account’s saved courses. You can undo this from the dashboard.`
           : `${courseCode} removed on this device; cloud sync could not be confirmed.`,
         remoteSynced ? 'success' : 'info'
       );
@@ -281,6 +286,41 @@ function DashboardContent() {
     }
   };
 
+  const handleUndoRemoval = async () => {
+    if (!undoAction || undoingRemoval) return;
+    setUndoingRemoval(true);
+    try {
+      if (undoAction.kind === 'bookmark') {
+        const stillSaved = dataStore.getBookmarks().some(
+          (item) => item.resourceId === undoAction.bookmark.resourceId
+        );
+        if (!stillSaved) dataStore.toggleBookmark(undoAction.bookmark);
+        setBookmarks(dataStore.getBookmarks());
+        toast('Bookmark restored to your saved study list.', 'success');
+      } else {
+        const current = bachelorStore.getLocalStudentState();
+        if (!current.savedCourseIds.includes(undoAction.courseId)) {
+          const { state, remoteSynced } = await bachelorStore.toggleSavedCourseWithSyncStatus(undoAction.courseId, user?.uid);
+          setBachelorState(state);
+          toast(
+            remoteSynced
+              ? `${undoAction.courseCode} restored to your saved courses.`
+              : `${undoAction.courseCode} restored on this device; cloud sync could not be confirmed.`,
+            remoteSynced ? 'success' : 'info'
+          );
+        } else {
+          setBachelorState(current);
+          toast('This course is already in your saved list.', 'info');
+        }
+      }
+      setUndoAction(null);
+    } catch (error) {
+      toast(error instanceof Error ? error.message : 'Could not undo this removal. Please retry.', 'error');
+    } finally {
+      setUndoingRemoval(false);
+    }
+  };
+
   if (authLoading || !user) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8" aria-live="polite">
@@ -292,6 +332,22 @@ function DashboardContent() {
   return (
     <div className="student-dashboard-page mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
       <Breadcrumb items={[{ label: 'Personal Study Dashboard' }]} />
+
+      {undoAction ? (
+        <div className="dashboard-undo-banner mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#BFD3C2] bg-[#F1F8F2] px-4 py-3" role="status" aria-live="polite">
+          <p className="text-sm font-medium text-[#205D2A]">
+            {undoAction.kind === 'bookmark' ? 'Bookmark removed from your saved study list.' : `${undoAction.courseCode} removed from saved courses.`}
+          </p>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => void handleUndoRemoval()} disabled={undoingRemoval} aria-busy={undoingRemoval} className="rounded-full border border-[#2E7D32] bg-white px-3.5 py-1.5 text-xs font-bold text-[#21652A] transition-colors hover:bg-[#EAF3EC] disabled:opacity-60">
+              {undoingRemoval ? 'Restoring…' : 'Undo'}
+            </button>
+            <button type="button" onClick={() => setUndoAction(null)} disabled={undoingRemoval} aria-label="Dismiss undo notification" className="rounded-full px-2.5 py-1.5 text-xs font-semibold text-[#53645A] hover:bg-[#E4EFE5] disabled:opacity-50">
+              Dismiss
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       {/* Unverified Email Warning Banner */}
       {user && !user.emailVerified && (
@@ -382,6 +438,7 @@ function DashboardContent() {
       <div className="flex flex-wrap items-center gap-2 border-b border-[#E5E5EA] pb-3">
         <button
           type="button"
+          aria-pressed={activeTab === 'school'}
           onClick={() => setActiveTab('school')}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
             activeTab === 'school'
@@ -395,6 +452,7 @@ function DashboardContent() {
 
         <button
           type="button"
+          aria-pressed={activeTab === 'bachelors'}
           onClick={() => setActiveTab('bachelors')}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
             activeTab === 'bachelors'
