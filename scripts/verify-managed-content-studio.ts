@@ -136,7 +136,7 @@ assert.match(manager, /status/);
 const noticePage = source('web/app/notices/page.tsx');
 const resultPage = source('web/app/results/page.tsx');
 const subjectPage = source('web/app/subjects/[subjectId]/page.tsx');
-const chapterPage = source('web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx');
+const chapterPage = source('web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx');
 assert.match(noticePage, /PublishedContentFeed/);
 assert.match(resultPage, /PublishedContentFeed/);
 assert.match(subjectPage, /PublishedContentFeed/);
