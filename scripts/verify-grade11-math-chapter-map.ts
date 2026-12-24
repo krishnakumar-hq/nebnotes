@@ -230,7 +230,7 @@ assert(
   'Chapter 1 source records must remain limited to Exercises 1.1, 1.2, 1.3, and Worked Examples.',
 );
 
-const chapterPagePath = path.join(__dirname, '../web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx');
+const chapterPagePath = path.join(__dirname, '../web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx');
 const chapterPage = fs.readFileSync(chapterPagePath, 'utf8');
 assert(chapterPage.includes("getGrade11MathExerciseHref('1-1')"), 'Opening canonical Chapter 1 resolves the Exercise 1.1 route.');
 assert(chapterPage.includes('<MathChapter1Hub />'), 'Canonical Chapter 1 renders MathChapter1Hub directly.');
