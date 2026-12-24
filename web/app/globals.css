@@ -2618,7 +2618,8 @@ html[data-theme="dark"] .lesson-reader-page .lesson-glossary-badge {
 /* Nepali poem learning visual: theme every text, control, progress step and detail panel. */
 html[data-theme="dark"] .lesson-reader-page .g12-nepali-sapana-visual {
   border-color: #3a5041 !important;
-  background: linear-gradient(135deg, #1b2a20 0%, #18251c 55%, #29261e 100%) !important;
+  background-color: #18251c !important;
+  background-image: linear-gradient(135deg, #1b2a20 0%, #18251c 55%, #29261e 100%) !important;
   color: #e6eee8 !important;
   box-shadow: 0 14px 32px rgba(0, 0, 0, .24) !important;
 }
