@@ -172,7 +172,7 @@ export function PhysicsSubjectIndex() {
         <Link
           key={chapter.number}
           href={chapter.route}
-          className="group relative flex min-h-[260px] flex-col rounded-2xl border border-sky-100 bg-white p-5 shadow-[0_8px_30px_-16px_rgba(2,132,199,0.12)] transition duration-200 hover:-translate-y-1 hover:border-sky-300 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-600"
+          className="physics-subject-index__card group relative flex min-h-[260px] flex-col rounded-2xl border border-sky-100 bg-white p-5 shadow-[0_8px_30px_-16px_rgba(2,132,199,0.12)] transition duration-200 hover:-translate-y-1 hover:border-sky-300 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-600"
           aria-label={`Chapter ${chapter.number}: ${chapter.title}. Available now.`}
         >
           {cardContent}
@@ -183,7 +183,7 @@ export function PhysicsSubjectIndex() {
     return (
       <article
         key={chapter.number}
-        className="group relative flex min-h-[260px] flex-col rounded-2xl border border-slate-200/80 bg-white/95 p-5 shadow-sm transition duration-200"
+        className="physics-subject-index__card group relative flex min-h-[260px] flex-col rounded-2xl border border-slate-200/80 bg-white/95 p-5 shadow-sm transition duration-200"
         aria-label={`Chapter ${chapter.number}: ${chapter.title}. ${chapter.statusLabel}.`}
       >
         {cardContent}
