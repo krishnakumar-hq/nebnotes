@@ -115,7 +115,7 @@ export async function POST(req: NextRequest) {
     resourceId: questionId,
   };
 
-  const studentKey = await deriveStudentKey(auth.uid);
+  const studentKey = await deriveStudentKey(auth.uid, req.headers, req.url);
   const attemptId = 'mcq_' + crypto.randomUUID().replace(/-/g, '');
   const assessmentId = isCsit
     ? 'published-mcq:csit:' + subjectId + ':' + lessonId
