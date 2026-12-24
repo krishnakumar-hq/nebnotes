@@ -111,6 +111,22 @@ function ChapterNotesReaderContent() {
   const subject = dataStore.getSubjectById(subjectId);
   const chapter = dataStore.getChapterById(chapterId, subjectId);
   const note = dataStore.getChapterNote(chapterId, subjectId);
+  const isCurrentPythonStudioPairLesson = subjectId === 'g11-sci-math' && chapterId === 'g11-mat-text-c10';
+  const studentFacingNoteSections = useMemo(() => {
+    const sections = note?.sections || [];
+    if (
+      isCurrentPythonStudioPairLesson
+      && sections.length === 1
+      && sections[0].heading.trim().toLowerCase() === 'introduction'
+      && /@\[(?:pdf|document)\]/i.test(sections[0].content)
+    ) {
+      // The current Python Studio record contains a single attached study PDF,
+      // not a prose introduction. Give the student-facing attachment a clear
+      // section label without rewriting the authored source record.
+      return [{ ...sections[0], heading: 'Chapter Study Material' }];
+    }
+    return sections;
+  }, [isCurrentPythonStudioPairLesson, note]);
   const isGrade11MathChapter1 = subjectId === 'g11-sci-math' && chapterId === getGrade11MathTextbookChapterId(1);
   const isGrade11MathFunctions = subjectId === 'g11-sci-math' && chapterId === getGrade11MathTextbookChapterId(2);
   const isGrade11MathCurveSketching = subjectId === 'g11-sci-math' && chapterId === getGrade11MathTextbookChapterId(3);
@@ -122,6 +138,16 @@ function ChapterNotesReaderContent() {
       if (isGrade11MathChapter1) return [];
       const questions = dataStore.getQuestions({ chapterId, subjectId })
         .filter((question) => question.type !== 'mcq');
+      if (isCurrentPythonStudioPairLesson) {
+        // Legacy textbook solutions are retained for administrators in the
+        // source library, but are not mixed into the newer Python Studio lesson.
+        // Only explicitly published/verified records saved against the canonical
+        // chapter ID are student-facing.
+        return questions.filter((question) => (
+          question.chapterId === chapterId
+          && (question.status === 'published' || question.status === 'verified')
+        ));
+      }
       if (isGrade11MathFunctions) return questions.filter((question) => question.status === 'verified');
       if (subjectId === 'g11-sci-math' && chapter?.number === 2) {
         return questions.sort((left, right) => (
@@ -131,11 +157,50 @@ function ChapterNotesReaderContent() {
       }
       return questions;
     },
-    [chapter?.number, chapterId, subjectId, isGrade11MathChapter1, isGrade11MathFunctions],
+    [chapter?.number, chapterId, subjectId, isCurrentPythonStudioPairLesson, isGrade11MathChapter1, isGrade11MathFunctions],
   );
-  const chapterImportantQuestions = useMemo(() => dataStore.getImportantQuestions({ chapterId, subjectId }), [chapterId, subjectId]);
-  const questionSections = useMemo(() => dataStore.getQuestionSectionsByChapter(chapterId), [chapterId]);
-  const exercises = useMemo(() => dataStore.getExercisesByChapter(chapterId), [chapterId]);
+  const chapterImportantQuestions = useMemo(() => {
+    const questions = dataStore.getImportantQuestions({ chapterId, subjectId });
+    return isCurrentPythonStudioPairLesson
+      ? questions.filter((question) => (
+        question.chapterId === chapterId
+        && (question.status === 'published' || question.status === 'verified')
+      ))
+      : questions;
+  }, [chapterId, isCurrentPythonStudioPairLesson, subjectId]);
+  const questionSections = useMemo(() => {
+    if (!isCurrentPythonStudioPairLesson) return dataStore.getQuestionSectionsByChapter(chapterId);
+    const counts = new Map<string, number>();
+    allChapterQuestions.forEach((question) => {
+      if (question.sectionName) counts.set(question.sectionName, (counts.get(question.sectionName) || 0) + 1);
+    });
+    return Array.from(counts, ([sectionName, count]) => ({ sectionName, count }));
+  }, [allChapterQuestions, chapterId, isCurrentPythonStudioPairLesson]);
+  const exercises = useMemo(() => {
+    if (!isCurrentPythonStudioPairLesson) return dataStore.getExercisesByChapter(chapterId);
+    const entries = new Map<string, { exerciseNumber: string; count: number; topicTitle?: string; sectionName?: string; label?: string }>();
+    allChapterQuestions.forEach((question) => {
+      const exerciseNumber = question.exerciseNumber
+        || question.curriculumRef?.match(/Exercise\\s+([\\d.]+)/i)?.[1];
+      if (!exerciseNumber) return;
+      const key = question.sectionName ? `${question.sectionName}:::${exerciseNumber}` : exerciseNumber;
+      const existing = entries.get(key);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        entries.set(key, {
+          exerciseNumber,
+          count: 1,
+          topicTitle: question.topicTitle,
+          sectionName: question.sectionName,
+          label: question.sectionName ? `${question.sectionName} — Ex ${exerciseNumber}` : `Exercise ${exerciseNumber}`,
+        });
+      }
+    });
+    return Array.from(entries.values()).sort((left, right) => (
+      left.exerciseNumber.localeCompare(right.exerciseNumber, undefined, { numeric: true })
+    ));
+  }, [allChapterQuestions, chapterId, isCurrentPythonStudioPairLesson]);
   const dedicatedExercises = subjectId === 'g11-sci-math'
     ? GRADE11_MATH_TEXTBOOK_EXERCISES.filter((exercise) => exercise.chapterNumber === chapter?.number && exercise.dedicatedPage)
     : [];
@@ -172,6 +237,9 @@ function ChapterNotesReaderContent() {
   const [selectedSection, setSelectedSection] = useState<string>(initialSection);
   const [selectedExercise, setSelectedExercise] = useState<string>(initialExercise);
   const [selectedType, setSelectedType] = useState<string>(initialType);
+  const [activeLearningSection, setActiveLearningSection] = useState<'notes' | 'questions' | 'important' | 'mcqs'>(
+    initialType === 'all' ? 'notes' : 'questions',
+  );
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   // Desktop sidebar collapsed state
@@ -617,12 +685,12 @@ function ChapterNotesReaderContent() {
   return (
     <div className={`min-h-screen bg-white pb-24 ${chemistryReferenceVariant ? `chemistry-reference-pilot chemistry-reference-pilot-${chemistryReferenceVariant}` : ''} ${isG12NepaliLesson1 ? 'g12-nepali' : ''}`}>
       {/* Top Breadcrumb & Mobile Lesson Switcher Bar */}
-      <div className="bg-white/80 backdrop-blur-md border-b border-[#E5E5EA] sticky top-14 sm:top-16 z-30">
+      <div className="chapter-topbar bg-white/80 backdrop-blur-md border-b border-[#E5E5EA] sticky top-14 sm:top-16 z-30">
         <div className="w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 overflow-x-auto min-w-0">
             <Link
               href={`/subjects/${subject.id}`}
-              className="shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0071E3] hover:underline"
+              className="chapter-back-link shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0071E3] hover:underline"
               title={`Back to ${subject.name}`}
             >
               <ArrowLeft className="w-3.5 h-3.5" />
@@ -807,47 +875,70 @@ function ChapterNotesReaderContent() {
 
             {/* Immediate chapter navigation — section choices are visible before scrolling. */}
             <nav
-                aria-label="Chapter learning sections"
-                className="sticky top-[6.25rem] z-20 -mx-1 flex flex-wrap items-center gap-2 rounded-2xl border border-[#E5E5EA] bg-white/95 p-2 shadow-sm backdrop-blur"
-              >
-                {note?.lessonText && (
-                  <a
-                    href="#section-lesson-text"
-                    className="shrink-0 rounded-full border border-[#E5E5EA] bg-[#F5F5F7] px-3.5 py-2 text-xs font-semibold text-[#1D1D1F] hover:bg-[#E5E5EA]"
-                  >
-                    Chapter Notes
-                  </a>
-                )}
-                {questionTypeTabs
-                  .filter((tab) => tab.value !== "all" && tab.count > 0)
-                  .map((tab) => (
+              aria-label="Chapter learning sections"
+              className="chapter-section-nav sticky top-[6.25rem] z-20 -mx-1 flex flex-wrap items-center gap-2 rounded-2xl border border-[#E5E5EA] bg-white/95 p-2 shadow-sm backdrop-blur"
+            >
+              {note?.lessonText && (
+                <a
+                  href="#section-lesson-text"
+                  onClick={() => {
+                    setActiveLearningSection('notes');
+                    setSelectedType('all');
+                    setSelectedSection('all');
+                    setSelectedExercise('all');
+                    setSearchQuery('');
+                  }}
+                  aria-current={activeLearningSection === 'notes' ? 'location' : undefined}
+                  data-active={activeLearningSection === 'notes'}
+                  className="chapter-section-nav__item shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors"
+                >
+                  Chapter Notes
+                </a>
+              )}
+              {questionTypeTabs
+                .filter((tab) => tab.value !== "all" && tab.count > 0)
+                .map((tab) => {
+                  const active = activeLearningSection === 'questions' && (
+                    selectedType === tab.value
+                    || (tab.value.startsWith('group:') && tab.types.includes(selectedType))
+                    || (tab.value.startsWith('type:') && selectedType === tab.value.slice(5))
+                  );
+                  return (
                     <a
                       key={tab.value}
                       href="#section-questions"
-                      onClick={() => setSelectedType(tab.value)}
-                      className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors ${
-                        selectedType === tab.value
-                          ? "border-[#1D1D1F] bg-[#1D1D1F] text-white"
-                          : "border-[#E5E5EA] bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E5E5EA]"
-                      }`}
+                      onClick={() => {
+                        setSelectedType(tab.value);
+                        setActiveLearningSection('questions');
+                      }}
+                      aria-current={active ? 'location' : undefined}
+                      data-active={active}
+                      className="chapter-section-nav__item shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors"
                     >
                       {tab.label}
                     </a>
-                  ))}
-                {chapterImportantQuestions.length > 0 && (
-                  <a
-                    href="#section-important"
-                    className="shrink-0 rounded-full border border-[#E5E5EA] bg-[#F5F5F7] px-3.5 py-2 text-xs font-semibold text-[#1D1D1F] hover:bg-[#E5E5EA]"
-                  >
-                    Important Questions
-                  </a>
-                )}
+                  );
+                })}
+              {chapterImportantQuestions.length > 0 && (
                 <a
-                  href="#section-mcqs"
-                  className="shrink-0 rounded-full border border-[#E5E5EA] bg-[#F5F5F7] px-3.5 py-2 text-xs font-semibold text-[#1D1D1F] hover:bg-[#E5E5EA]"
+                  href="#section-important"
+                  onClick={() => setActiveLearningSection('important')}
+                  aria-current={activeLearningSection === 'important' ? 'location' : undefined}
+                  data-active={activeLearningSection === 'important'}
+                  className="chapter-section-nav__item shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors"
                 >
-                  MCQ Practice
+                  Important Questions
                 </a>
+              )}
+              <a
+                href="#section-mcqs"
+                onClick={() => setActiveLearningSection('mcqs')}
+                aria-current={activeLearningSection === 'mcqs' ? 'location' : undefined}
+                data-active={activeLearningSection === 'mcqs'}
+                className="chapter-section-nav__item shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors"
+              >
+                MCQ Practice
+              </a>
             </nav>
 
             {chemistryReferenceVariant && (
@@ -984,7 +1075,7 @@ function ChapterNotesReaderContent() {
                       )}
                       {subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c01' && <ChemistryUnit1Diagram />}
                       {note.contentSchemaVersion === 2 && note.sections?.length ? (
-                        <StructuredNoteReader sections={note.sections} topicTitle={note.topicTitle} subtopicTitle={note.subtopicTitle} />
+                        <StructuredNoteReader sections={studentFacingNoteSections} topicTitle={note.topicTitle} subtopicTitle={note.subtopicTitle} />
                       ) : (
                         <ChapterNoteContent note={note} />
                       )}
@@ -1182,7 +1273,10 @@ function ChapterNotesReaderContent() {
                             <button
                               key={tab.value}
                               type="button"
-                              onClick={() => setSelectedType(tab.value)}
+                              onClick={() => {
+                                setSelectedType(tab.value);
+                                setActiveLearningSection('questions');
+                              }}
                               aria-pressed={active}
                               className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors ${
                                 active
