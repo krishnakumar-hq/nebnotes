@@ -105,7 +105,7 @@ export function ManagedContentAttachments({ attachments }: { attachments: Manage
           <a key={key} href={item.url} target={item.url.startsWith('http') ? '_blank' : undefined} rel={item.url.startsWith('http') ? 'noreferrer' : undefined}
             className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-[#DCE5DC] bg-white px-4 py-3 text-sm font-semibold text-[#21652A] transition hover:bg-[#F5F9F5]">
             <span className="min-w-0 break-words">{item.label}</span>
-            <span className="shrink-0 text-xs font-medium text-[#6E6E73]">{kind === 'pdf' ? 'PDF · Open' : kind === 'document' ? 'Document · Open' : 'Open resource'}</span>
+            <span className="shrink-0 text-xs font-medium text-[#6E6E73]">{kind === 'document' ? 'Document · Open' : 'Open resource'}</span>
           </a>
         );
       })}
