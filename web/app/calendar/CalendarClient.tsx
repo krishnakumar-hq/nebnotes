@@ -51,6 +51,7 @@ import { CalendarYearView } from '../../components/calendar/CalendarYearView';
 import { CalendarDayModal } from '../../components/calendar/CalendarDayModal';
 import { CalendarDateConverter } from '../../components/calendar/CalendarDateConverter';
 import { CalendarSearch } from '../../components/calendar/CalendarSearch';
+import { SkeletonCalendarEvents } from '../../components/ui/states';
 
 type ManagedPublicCalendarEvent = {
   id: string; title: string; nepaliTitle: string; description: string;
@@ -421,11 +422,7 @@ export default function CalendarPage() {
         </div>
       </div>
 
-      {managedCalendarLoading && (
-        <p role="status" className="text-sm text-[#51645A]">
-          Loading published academic events…
-        </p>
-      )}
+      {managedCalendarLoading && <SkeletonCalendarEvents label="Loading published academic events" />}
       {managedCalendarError && (
         <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between">
           <p>

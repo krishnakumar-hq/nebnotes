@@ -87,6 +87,7 @@ function RegisterContent() {
   const [profilePicturePreview, setProfilePicturePreview] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(false);
+  const [registrationStage, setRegistrationStage] = useState('');
   const [googleLoading, setGoogleLoading] = useState(false);
   const isGoogleSigningInRef = React.useRef(false);
   const isSubmittingRef = React.useRef(false);
@@ -186,6 +187,7 @@ function RegisterContent() {
 
     isSubmittingRef.current = true;
     setLoading(true);
+    setRegistrationStage('Verifying security check…');
 
     try {
       // 1. Verify Turnstile token on server
@@ -200,6 +202,7 @@ function RegisterContent() {
       }
 
       // 2. Create student account with Firebase & Firestore profile
+      setRegistrationStage('Creating your student account and profile…');
       if (typeof window !== 'undefined') {
         try {
           window.localStorage.setItem(
@@ -256,6 +259,7 @@ function RegisterContent() {
         }
       }
 
+      setRegistrationStage('Preparing your student workspace…');
       const prefersReduced =
         typeof window !== 'undefined' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -278,6 +282,7 @@ function RegisterContent() {
       }
     } finally {
       setLoading(false);
+      setRegistrationStage('');
       isSubmittingRef.current = false;
     }
   };
@@ -400,6 +405,7 @@ function RegisterContent() {
             type="button"
             onClick={handleGoogleSignup}
             disabled={googleLoading || loading}
+            aria-busy={googleLoading}
             className="w-full flex items-center justify-center space-x-3 py-3 px-4 rounded-2xl border border-[#D2D2D7] bg-white hover:bg-[#F5F5F7] text-sm font-semibold text-[#1D1D1F] transition-all disabled:opacity-50 shadow-apple-sm"
           >
             {googleLoading ? (
@@ -424,7 +430,7 @@ function RegisterContent() {
                 />
               </svg>
             )}
-            <span>Continue with Google</span>
+            <span>{googleLoading ? 'Connecting to Google…' : 'Continue with Google'}</span>
           </button>
 
           {/* Divider */}
@@ -838,6 +844,7 @@ function RegisterContent() {
               <button
                 type="submit"
                 disabled={loading || googleLoading || registerSuccess || !turnstileToken}
+                aria-busy={loading}
                 className={`flex-1 min-h-[46px] py-3 px-4 rounded-full text-white text-sm font-semibold transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2 shadow-apple-sm ${
                   registerSuccess
                     ? 'bg-[#1B5E20] scale-[1.01]'
@@ -852,7 +859,7 @@ function RegisterContent() {
                 ) : loading ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                    <span>Creating Account...</span>
+                    <span aria-live="polite">{registrationStage || 'Creating your student account…'}</span>
                   </>
                 ) : (
                   <span>

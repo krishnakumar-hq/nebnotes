@@ -10,6 +10,7 @@ import { sanitizeReturnUrl } from '../../../lib/securityUtils';
 import { TurnstileWidget } from '../../../components/TurnstileWidget';
 import { Breadcrumb } from '../../../components/Breadcrumb';
 import { SignInCard } from '../../../components/ui/sign-in-card-2';
+import { LoadingState, SkeletonSignInCard } from '../../../components/ui/states';
 import { Sparkles } from 'lucide-react';
 
 function LoginContent() {
@@ -25,6 +26,7 @@ function LoginContent() {
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [emailLoginStage, setEmailLoginStage] = useState('');
   const [googleLoading, setGoogleLoading] = useState(false);
   const isGoogleSigningInRef = React.useRef(false);
   const isSubmittingRef = React.useRef(false);
@@ -92,6 +94,7 @@ function LoginContent() {
 
     isSubmittingRef.current = true;
     setLoading(true);
+    setEmailLoginStage('Verifying security check…');
 
     try {
       // 1. Verify Turnstile token on server
@@ -106,6 +109,7 @@ function LoginContent() {
       }
 
       // 2. Sign in with Firebase
+      setEmailLoginStage('Signing in securely…');
       await signInWithEmail(email.trim(), password, rememberMe);
       if (returnUrl.startsWith('/bachelors') && auth.currentUser && !auth.currentUser.emailVerified) {
         router.push(`/auth/verify-email?returnUrl=${encodeURIComponent(returnUrl)}`);
@@ -129,6 +133,7 @@ function LoginContent() {
       }
     } finally {
       setLoading(false);
+      setEmailLoginStage('');
       isSubmittingRef.current = false;
     }
   };
@@ -173,11 +178,16 @@ function LoginContent() {
     }
   };
 
-  if (authLoading || user) {
+  if (authLoading) {
+    return <SkeletonSignInCard label="Checking your student session" />;
+  }
+
+  if (user) {
     return (
-      <div role="status" aria-live="polite" className="student-auth-page min-h-screen bg-[#F5F5F7]/60 flex items-center justify-center px-4 text-sm text-[#6E6E73]">
-        {authLoading ? 'Checking your student session…' : 'You are already signed in. Opening your profile…'}
-      </div>
+      <LoadingState
+        variant="page"
+        message="You are already signed in. Opening your profile…"
+      />
     );
   }
 
@@ -209,7 +219,7 @@ function LoginContent() {
           forgotPasswordHref="/auth/forgot-password"
           onSubmit={handleEmailLogin}
           submitLabel="Sign In to Account"
-          loadingLabel="Signing In..."
+          loadingLabel={emailLoginStage || "Signing In..."}
           loading={loading}
           success={loginSuccess}
           successLabel="Signed in — opening NEB Notes…"

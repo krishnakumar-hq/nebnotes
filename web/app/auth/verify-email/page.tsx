@@ -229,6 +229,7 @@ function VerifyEmailContent() {
                 type="button"
                 onClick={handleCheckStatus}
                 disabled={checkingStatus}
+                aria-busy={checkingStatus}
                 className="w-full py-3 px-4 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-sm font-semibold transition-all disabled:opacity-50 flex items-center justify-center space-x-2 shadow-apple-sm"
               >
                 {checkingStatus ? (
@@ -248,6 +249,7 @@ function VerifyEmailContent() {
                 type="button"
                 onClick={handleResend}
                 disabled={resendCooldown > 0 || resending}
+                aria-busy={resending}
                 className="w-full py-2.5 px-4 rounded-full border border-[#D2D2D7] bg-[#F5F5F7] hover:bg-[#E5E5EA] text-xs font-semibold text-[#1D1D1F] transition-all disabled:opacity-50 flex items-center justify-center space-x-2"
               >
                 {resending ? (

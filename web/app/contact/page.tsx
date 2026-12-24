@@ -501,6 +501,7 @@ export default function ContactPage() {
                     <button
                       type="submit"
                       disabled={isSubmitting || !turnstileToken}
+                      aria-busy={isSubmitting}
                       className="inline-flex items-center justify-center space-x-2 px-6 py-3 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-semibold transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#0071E3]/50"
                     >
                       {isSubmitting ? (

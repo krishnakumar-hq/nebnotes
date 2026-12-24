@@ -16,6 +16,7 @@ import {
   Trash2,
   TrendingUp,
   XCircle,
+  Loader2,
 } from 'lucide-react';
 import { useAuth } from '../lib/authContext';
 import { analyticsTracker } from '../lib/analytics/tracker';
@@ -29,6 +30,7 @@ import {
   type ResolvedQuestionDetail,
 } from '../lib/analytics/curriculumLookup';
 import type { StudentDashboardData } from '../lib/analytics/types';
+import { Skeleton, SkeletonAnalyticsPanel } from './ui/states';
 
 function formatDuration(seconds: number): string {
   if (seconds < 60) return `${seconds}s`;
@@ -46,6 +48,8 @@ export const StudentAnalyticsSection: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [goalInput, setGoalInput] = useState<number>(150);
   const [savingGoal, setSavingGoal] = useState(false);
+  const [savingConsent, setSavingConsent] = useState<boolean | null>(null);
+  const [loadingQuestionDetailId, setLoadingQuestionDetailId] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [optedOut, setOptedOut] = useState<boolean>(() => analyticsTracker.isOptedOut());
   const [levelFilter, setLevelFilter] = useState<'all' | 'school' | 'bachelors'>('all');
@@ -117,7 +121,8 @@ export const StudentAnalyticsSection: React.FC = () => {
   };
 
   const handleToggleConsent = async (accept: boolean) => {
-    if (!user) return;
+    if (!user || savingConsent !== null) return;
+    setSavingConsent(accept);
     setStatusMsg(null);
     analyticsTracker.setOptedOut(!accept);
     setOptedOut(!accept);
@@ -143,6 +148,8 @@ export const StudentAnalyticsSection: React.FC = () => {
       await loadAnalytics();
     } catch {
       setError('Could not update analytics preference right now.');
+    } finally {
+      setSavingConsent(null);
     }
   };
 
@@ -158,11 +165,16 @@ export const StudentAnalyticsSection: React.FC = () => {
     }
     setExpandedMistakeId(attemptId);
     if (!questionCache[attemptId]) {
-      const resolved = await loadQuestionDetailAsync(questionId, selectedOption, correctOption);
-      setQuestionCache((prev) => ({
-        ...prev,
-        [attemptId]: resolved || 'unavailable',
-      }));
+      setLoadingQuestionDetailId(attemptId);
+      try {
+        const resolved = await loadQuestionDetailAsync(questionId, selectedOption, correctOption);
+        setQuestionCache((prev) => ({
+          ...prev,
+          [attemptId]: resolved || 'unavailable',
+        }));
+      } finally {
+        setLoadingQuestionDetailId(null);
+      }
     }
   };
 
@@ -193,9 +205,7 @@ export const StudentAnalyticsSection: React.FC = () => {
 
   if (loading && !data) {
     return (
-      <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-card text-xs text-nepal-slate">
-        Loading your learning analytics from Cloudflare D1...
-      </div>
+      <SkeletonAnalyticsPanel label="Loading your learning analytics from Cloudflare D1" />
     );
   }
 
@@ -238,17 +248,21 @@ export const StudentAnalyticsSection: React.FC = () => {
             <button
               type="button"
               onClick={() => void handleToggleConsent(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition-colors"
+              disabled={savingConsent !== null}
+              aria-busy={savingConsent !== null}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition-colors disabled:cursor-wait disabled:opacity-60"
             >
-              <span>Enable Learning Analytics</span>
+              {savingConsent !== null ? <><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> Updating preference…</> : <span>Enable Learning Analytics</span>}
             </button>
           ) : (
             <button
               type="button"
               onClick={() => void handleToggleConsent(false)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-cream-300 text-nepal-slate text-xs font-semibold hover:bg-cream-50 transition-colors"
+              disabled={savingConsent !== null}
+              aria-busy={savingConsent !== null}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-cream-300 text-nepal-slate text-xs font-semibold hover:bg-cream-50 transition-colors disabled:cursor-wait disabled:opacity-60"
             >
-              <span>Pause Analytics</span>
+              {savingConsent !== null ? <><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> Updating preference…</> : <span>Pause Analytics</span>}
             </button>
           )}
           <a
@@ -979,9 +993,11 @@ export const StudentAnalyticsSection: React.FC = () => {
                                     m.correctOption
                                   )
                                 }
-                                className="text-indigo-700 font-semibold hover:underline"
+                                disabled={loadingQuestionDetailId === m.attemptId}
+                                aria-busy={loadingQuestionDetailId === m.attemptId}
+                                className="inline-flex items-center gap-1 text-indigo-700 font-semibold hover:underline disabled:cursor-wait disabled:opacity-60"
                               >
-                                {isExpanded ? 'Hide' : 'Inspect'}
+                                {loadingQuestionDetailId === m.attemptId ? <><Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" /> Loading…</> : isExpanded ? 'Hide' : 'Inspect'}
                               </button>
                               <Link
                                 href={practiseHref}
@@ -995,7 +1011,11 @@ export const StudentAnalyticsSection: React.FC = () => {
                             <tr className="bg-cream-50/70">
                               <td colSpan={6} className="p-3 text-xs space-y-1.5">
                                 {!detail ? (
-                                  <p className="text-nepal-slate">Loading question content…</p>
+                                  <div role="status" aria-label="Loading question content" className="space-y-2 py-1">
+                                    <Skeleton className="h-4 w-full max-w-2xl" />
+                                    <Skeleton className="h-3 w-4/5" />
+                                    <Skeleton className="h-3 w-3/5" />
+                                  </div>
                                 ) : detail === 'unavailable' ? (
                                   <p className="text-nepal-slate">
                                     Full question statement is unavailable in static preview for this protected/unindexed item. Use <strong>Practise Again →</strong> to review it in its lesson.

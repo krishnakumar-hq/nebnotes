@@ -131,6 +131,7 @@ export function SignInCard({
               type="button"
               onClick={onGoogleSignIn}
               disabled={googleLoading || loading}
+              aria-busy={googleLoading}
               className="w-full flex items-center justify-center gap-3 min-h-[44px] py-2.5 px-4 rounded-2xl border border-[#D2D2D7] bg-white hover:bg-[#F5F5F7] text-sm font-semibold text-[#1D1D1F] transition-colors disabled:opacity-50"
             >
               {googleLoading ? (
@@ -143,7 +144,7 @@ export function SignInCard({
                   <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
                 </svg>
               )}
-              <span>{googleLabel}</span>
+              <span>{googleLoading ? 'Connecting to Google…' : googleLabel}</span>
             </button>
 
             <div className="relative flex items-center justify-center my-5">
@@ -250,6 +251,7 @@ export function SignInCard({
           <button
             type="submit"
             disabled={loading || googleLoading || success || submitDisabled}
+            aria-busy={loading}
             className={cn(
               'w-full min-h-[46px] py-3 px-4 rounded-full text-sm font-semibold transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-apple-sm group',
               primaryBtnClass
