@@ -50,7 +50,7 @@ def check_for_studio_updates(studio_dir: Path, timeout: int = 10) -> StudioUpdat
     """Compare installed Studio VERSION against trusted GitHub master."""
     installed = read_installed_version(studio_dir)
     try:
-        req = urllib.request.Request(RAW_VERSION_URL, headers={"User-Agent": "NEBNotesStudio/2.1"})
+        req = urllib.request.Request(RAW_VERSION_URL, headers={"User-Agent": "NEBNotesStudio/2.3.0"})
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             available = resp.read().decode("utf-8").strip()
     except Exception as exc:
@@ -64,7 +64,7 @@ def check_for_studio_updates(studio_dir: Path, timeout: int = 10) -> StudioUpdat
     try:
         creq = urllib.request.Request(
             COMMITS_API_URL,
-            headers={"User-Agent": "NEBNotesStudio/2.1", "Accept": "application/vnd.github+json"},
+            headers={"User-Agent": "NEBNotesStudio/2.3.0", "Accept": "application/vnd.github+json"},
         )
         with urllib.request.urlopen(creq, timeout=timeout) as resp:
             commits = json.loads(resp.read().decode("utf-8"))
