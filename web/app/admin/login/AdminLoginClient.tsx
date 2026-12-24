@@ -106,11 +106,6 @@ function AdminLoginContent() {
     setCheckingSession(true);
     void (async () => {
       try {
-        if (!user.emailVerified) {
-          router.replace(`/auth/verify-email?returnUrl=${encodeURIComponent(safeReturn)}`);
-          return;
-        }
-
         let token = await user.getIdToken();
         let res = await fetch('/api/admin/verify', {
           method: 'GET',
