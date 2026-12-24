@@ -2457,3 +2457,16 @@ html[data-theme="dark"] .csit-access-status {
   color: #b7e7c4 !important;
   border-color: #477b54 !important;
 }
+
+
+/* Homepage secondary CTA: keep the green text legible after its white surface
+   is replaced by the dark theme background. */
+html[data-theme="dark"] .site-home a[href="/grades"] {
+  background-color: #183529 !important;
+  border-color: #477b54 !important;
+  color: #c5e4ce !important;
+}
+html[data-theme="dark"] .site-home a[href="/grades"]:hover {
+  background-color: #214633 !important;
+  border-color: #5a9268 !important;
+}
