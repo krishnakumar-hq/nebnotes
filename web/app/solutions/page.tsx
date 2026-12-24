@@ -51,7 +51,7 @@ function SolutionsContent() {
   const [selectedMark, setSelectedMark] = useState<string>(initialMark);
   const [selectedSolutionAvailability, setSelectedSolutionAvailability] = useState<string>(initialSolution);
   const [searchQuery, setSearchQuery] = useState<string>(initialQuery);
-  const [mcqPracticeOpen, setMcqPracticeOpen] = useState(false);
+  const [mcqPracticeOpen, setMcqPracticeOpen] = useState(initialType === 'mcq');
   const [questionPage, setQuestionPage] = useState(1);
 
   useEffect(() => {
@@ -61,7 +61,9 @@ function SolutionsContent() {
     setSelectedChapter(searchParams.get('chapterId') || 'all');
     setSelectedExercise(searchParams.get('exercise') || 'all');
     setSelectedTopic(searchParams.get('topic') || 'all');
-    setSelectedType(searchParams.get('type') || 'all');
+    const nextType = searchParams.get('type') || 'all';
+    setSelectedType(nextType);
+    setMcqPracticeOpen(nextType === 'mcq');
     setSelectedMark(searchParams.get('mark') || 'all');
     setSelectedSolutionAvailability(searchParams.get('solution') || 'all');
     setSearchQuery(searchParams.get('q') || '');
@@ -675,7 +677,7 @@ function SolutionsContent() {
       </div>
 
       {mcqQuestions.length > 0 && (
-        <section className="space-y-3" aria-label="Multiple-choice question practice">
+        <section id="question-bank-mcq-practice" className="space-y-3" aria-label="Multiple-choice question practice">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D5E0D7] bg-[#EAF3EC] p-4">
             <div>
               <h2 className="text-sm font-bold text-[#172A20]">MCQ practice</h2>
@@ -685,14 +687,14 @@ function SolutionsContent() {
               type="button"
               onClick={() => setMcqPracticeOpen((open) => !open)}
               aria-expanded={mcqPracticeOpen}
-              aria-controls="question-bank-mcq-practice"
+              aria-controls="question-bank-mcq-practice-quiz"
               className="min-h-11 rounded-xl bg-[#2E7D32] px-4 py-2 text-xs font-semibold text-white hover:bg-[#21652A]"
             >
               {mcqPracticeOpen ? 'Close practice' : 'Start MCQ practice'}
             </button>
           </div>
           {mcqPracticeOpen && (
-            <div id="question-bank-mcq-practice" className="space-y-3">
+            <div id="question-bank-mcq-practice-quiz" className="space-y-3">
               <QuizPlayer
                 key={mcqPracticeKey}
                 questions={mcqQuestions}
