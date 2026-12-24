@@ -2323,3 +2323,42 @@ html[data-theme="dark"] [class~="bg-[#34C759]/10"][class~="text-[#248A3D]"] {
 }
 html[data-theme="dark"] [class~="text-[#2E7D32]"],
 html[data-theme="dark"] [class~="text-[#248A3D]"] { color: #b7e7c4 !important; }
+
+
+/* Subject-index dark hero and card palettes, retaining each subject's identity. */
+html[data-theme="dark"] .physics-subject-index__hero {
+  border-color: #31536a !important;
+  background-image: linear-gradient(135deg, #142c3d 0%, #182b3c 55%, #173a36 100%) !important;
+}
+html[data-theme="dark"] .chemistry-subject-index__hero {
+  border-color: #365b43 !important;
+  background-image: linear-gradient(116deg, #183529 0%, #18251c 48%, #332b1d 100%) !important;
+}
+html[data-theme="dark"] .physics-subject-index :is(
+  [class~="bg-sky-50"], [class~="bg-sky-100"], [class~="bg-emerald-50"],
+  [class~="bg-white"], [class~="bg-white/95"], [class~="bg-white/90"],
+  [class~="bg-[#eaf4fd]"], [class~="bg-[#f3f9fe]"], [class~="bg-[#e8f8f2]"]
+) { background-color: #18251c !important; }
+html[data-theme="dark"] .chemistry-subject-index :is(
+  [class~="bg-emerald-50"], [class~="bg-emerald-100"], [class~="bg-amber-50"],
+  [class~="bg-white"], [class~="bg-white/95"], [class~="bg-white/90"],
+  [class~="bg-[#effaf3]"], [class~="bg-[#f7fbf8]"], [class~="bg-[#fff5e8]"]
+) { background-color: #18251c !important; }
+html[data-theme="dark"] .physics-subject-index :is(
+  [class~="text-sky-950"], [class~="text-sky-900"], [class~="text-sky-800"],
+  [class~="text-sky-700"], [class~="text-slate-900"], [class~="text-slate-700"],
+  [class~="text-slate-600"], [class~="text-slate-500"]
+) { color: #c3dcf1 !important; }
+html[data-theme="dark"] .chemistry-subject-index :is(
+  [class~="text-emerald-950"], [class~="text-emerald-900"], [class~="text-emerald-800"],
+  [class~="text-emerald-700"], [class~="text-amber-950"], [class~="text-slate-950"],
+  [class~="text-slate-900"], [class~="text-slate-700"], [class~="text-slate-600"],
+  [class~="text-slate-500"]
+) { color: #c5e4ce !important; }
+html[data-theme="dark"] .chemistry-subject-index [class~="text-amber-950"] { color: #f3d69a !important; }
+html[data-theme="dark"] .physics-subject-index [class~="border-sky-200"],
+html[data-theme="dark"] .physics-subject-index [class~="border-sky-100"],
+html[data-theme="dark"] .chemistry-subject-index [class~="border-emerald-100"],
+html[data-theme="dark"] .chemistry-subject-index [class~="border-emerald-200"] {
+  border-color: #3a5041 !important;
+}
