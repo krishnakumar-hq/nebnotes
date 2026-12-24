@@ -56,6 +56,7 @@ function SortableSavedCourseCard({
       transition={{ layout: { duration: prefersReducedMotion ? 0 : 0.24 }, opacity: { duration: prefersReducedMotion ? 0 : 0.18 }, height: { duration: prefersReducedMotion ? 0 : 0.22 } }}
       className="overflow-hidden rounded-2xl"
     >
+      <SwipeActionRow actionLabel="Remove course" onAction={onRemove}>
       <div className="bg-white rounded-2xl p-4 border border-[#E5E5EA] flex flex-col justify-between space-y-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-start gap-2">
@@ -98,6 +99,7 @@ function SortableSavedCourseCard({
           <ArrowRight className="w-3 h-3" aria-hidden="true" />
         </Link>
       </div>
+      </SwipeActionRow>
     </Reorder.Item>
   );
 }

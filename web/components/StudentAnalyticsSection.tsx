@@ -465,7 +465,7 @@ export const StudentAnalyticsSection: React.FC = () => {
                 <p className="text-2xl font-extrabold text-nepal-navy mt-2"><NumberOdometer value={kpiAccuracy} />%</p>
                 <p className="text-[11px] text-nepal-slate mt-1">
                   <NumberOdometer value={kpiCorrect} />✓ · <NumberOdometer value={kpiIncorrect} />✗ · <NumberOdometer value={kpiAttempted} /> total
-                  {kpiUnverified > 0 ? ` (${kpiUnverified} unverified)` : ''}
+                  {kpiUnverified > 0 ? <> (<NumberOdometer value={kpiUnverified} /> unverified)</> : ''}
                 </p>
               </div>
 
@@ -489,7 +489,7 @@ export const StudentAnalyticsSection: React.FC = () => {
                 </div>
                 <p className="text-2xl font-extrabold text-nepal-navy mt-2"><NumberOdometer value={ov.currentStreak} /> days</p>
                 <p className="text-[11px] text-nepal-slate mt-1">
-                  Best: {ov.longestStreak}d · {ov.totalActiveDays} meaningful days
+                  Best: <NumberOdometer value={ov.longestStreak} />d · <NumberOdometer value={ov.totalActiveDays} /> meaningful days
                 </p>
               </div>
 
@@ -500,7 +500,7 @@ export const StudentAnalyticsSection: React.FC = () => {
                 </div>
                 <p className="text-2xl font-extrabold text-nepal-navy mt-2"><NumberOdometer value={kpiLessonsCompleted} /></p>
                 <p className="text-[11px] text-nepal-slate mt-1">
-                  Completed · {kpiLessonsInProgress} in progress
+                  Completed · <NumberOdometer value={kpiLessonsInProgress} /> in progress
                 </p>
               </div>
             </div>

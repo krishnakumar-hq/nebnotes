@@ -2828,3 +2828,10 @@ html[data-theme="dark"] .avatar-fanout__item { border-color: #18251c; background
   .avatar-fanout__item, .depth-carousel__control, .depth-carousel__card, .swipe-action-row__content { transition: none !important; }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
 }
+
+/* Warm Project/Internship labels retain their category color in light mode and pass dark-mode contrast. */
+html[data-theme="dark"] .csit-course-nature-badge--warm {
+  border: 1px solid #8C5A20 !important;
+  background-color: #4B351B !important;
+  color: #FFDDAA !important;
+}

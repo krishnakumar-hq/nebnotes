@@ -28,6 +28,7 @@ import {
 import { bachelorStore } from '../../lib/bachelorStore';
 import { useAuth } from '../../lib/authContext';
 import { BachelorSubnav } from './BachelorSubnav';
+import { AnimatedCheckmark } from '../ui/motion/AnimatedPrimitives';
 import { useToast } from '../ui/motion/ToastProvider';
 
 interface CsitSemesterDashboardProps {
@@ -210,11 +211,11 @@ export const CsitSemesterDashboard: React.FC<CsitSemesterDashboardProps> = ({
                 </span>
               )}
               <span
-                className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                className={`csit-course-nature-badge text-[11px] font-semibold px-2 py-0.5 rounded-full ${
                   course.nature === 'Theory + Lab'
                     ? 'bg-[#2E7D32]/10 text-[#2E7D32]'
                     : course.nature === 'Project' || course.nature === 'Internship'
-                    ? 'bg-[#D97706]/10 text-[#B45309]'
+                    ? 'csit-course-nature-badge--warm bg-[#D97706]/10 text-[#B45309]'
                     : 'bg-[#0071E3]/10 text-[#0071E3]'
                 }`}
               >
@@ -268,7 +269,7 @@ export const CsitSemesterDashboard: React.FC<CsitSemesterDashboardProps> = ({
                     : 'bg-white border-[#E5E5EA] text-[#86868B] hover:text-[#1D1D1F]'
                 }`}
               >
-                {isSavingCourse ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-[#2E7D32]' : ''}`} />}
+                {isSavingCourse ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : isSaved ? <AnimatedCheckmark size={15} className="text-[#2E7D32]" /> : <Bookmark className="w-3.5 h-3.5" />}
               </button>
               <ChevronRight className="w-4 h-4 text-[#86868B] group-hover:text-[#2E7D32] group-hover:translate-x-0.5 transition-all" />
             </div>

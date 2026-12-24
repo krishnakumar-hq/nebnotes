@@ -16,6 +16,7 @@ import {
   FileText,
   FlaskConical,
   ListChecks,
+  Loader2,
   Lock,
   ExternalLink,
   PlusCircle,
@@ -42,16 +43,26 @@ import { ManagedContentBlocksRenderer } from '../ManagedContentBlocksRenderer';
 import { BachelorSubnav } from './BachelorSubnav';
 import { BachelorUnitAccessGate } from './BachelorUnitAccessGate';
 import { PublishedMcqPlayer } from '../PublishedMcqPlayer';
+import { AnimatedCheckmark, NumberOdometer } from '../ui/motion/AnimatedPrimitives';
+import { useToast } from '../ui/motion/ToastProvider';
 
 function CsitCodeBlock({ code, language = 'c' }: { code: string; language?: string }) {
   const [copied, setCopied] = useState(false);
+  const toast = useToast();
   const isOutput = language === 'text' || language === 'output' || language === 'txt';
 
-  const handleCopy = () => {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(code.trim());
+  const handleCopy = async () => {
+    if (typeof navigator === 'undefined' || typeof navigator.clipboard?.writeText !== 'function') {
+      toast('Clipboard access is unavailable in this browser.', 'error');
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(code.trim());
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      toast('Code copied to clipboard.', 'success');
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast('Could not copy the code. Select it and copy manually.', 'error');
     }
   };
 
@@ -246,10 +257,13 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
   focusedUnitSlug,
 }) => {
   const { user } = useAuth();
+  const toast = useToast();
   const isServerAdmin = useServerAdminCheck(user);
   const [studentState, setStudentState] = useState<StudentBachelorState>(() =>
     bachelorStore.getDefaultStudentState()
   );
+  const [savingCourse, setSavingCourse] = useState(false);
+  const [savingUnitIds, setSavingUnitIds] = useState<Set<string>>(() => new Set());
   const focusedUnit: BachelorCourseUnit | undefined = useMemo(() => {
     if (!focusedUnitSlug) return undefined;
     return course.units.find(
@@ -416,27 +430,58 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
   const visibleResources = activeTab === 'practicals' ? practicalResources : filteredResources;
 
   const handleToggleSave = async () => {
-    const next = await bachelorStore.toggleSavedCourse(course.id, user?.uid);
-    setStudentState(next);
+    if (savingCourse) return;
+    setSavingCourse(true);
+    try {
+      const next = await bachelorStore.toggleSavedCourse(course.id, user?.uid);
+      setStudentState(next);
+      const nowSaved = next.savedCourseIds.includes(course.id);
+      toast(
+        nowSaved ? `${course.courseCode} saved to My Courses.` : `${course.courseCode} removed from My Courses.`,
+        'success'
+      );
+    } catch (error) {
+      toast(error instanceof Error ? error.message : 'Could not update this saved course.', 'error');
+    } finally {
+      setSavingCourse(false);
+    }
   };
 
   const handleToggleUnitDone = async (unitId: string) => {
-    const next = await bachelorStore.toggleUnitCompleted(unitId, user?.uid);
-    setStudentState(next);
-    const unitObj = course.units.find((u) => u.id === unitId);
-    const isNowCompleted = next.completedUnitIds.includes(unitId);
-    analyticsTracker.trackEvent(isNowCompleted ? 'lesson_completed' : 'lesson_uncompleted', {
-      immediate: true,
-      progressPercent: isNowCompleted ? 100 : 0,
-      context: {
-        educationLevel: 'bachelors',
-        gradeOrProgramme: course.programmeId || 'csit',
-        semester: course.semesterNumber,
-        subjectId: course.courseCode.toLowerCase(),
-        unitId: unitObj ? `unit-${unitObj.unitNumber}` : unitId,
-        lessonId: unitId,
-      },
-    });
+    if (savingUnitIds.has(unitId)) return;
+    setSavingUnitIds((current) => new Set(current).add(unitId));
+    try {
+      const next = await bachelorStore.toggleUnitCompleted(unitId, user?.uid);
+      setStudentState(next);
+      const unitObj = course.units.find((u) => u.id === unitId);
+      const isNowCompleted = next.completedUnitIds.includes(unitId);
+      toast(
+        isNowCompleted
+          ? `Unit ${unitObj?.unitNumber ?? ''} marked as studied.`
+          : `Unit ${unitObj?.unitNumber ?? ''} removed from completed units.`,
+        'success'
+      );
+      analyticsTracker.trackEvent(isNowCompleted ? 'lesson_completed' : 'lesson_uncompleted', {
+        immediate: true,
+        progressPercent: isNowCompleted ? 100 : 0,
+        context: {
+          educationLevel: 'bachelors',
+          gradeOrProgramme: course.programmeId || 'csit',
+          semester: course.semesterNumber,
+          subjectId: course.courseCode.toLowerCase(),
+          unitId: unitObj ? `unit-${unitObj.unitNumber}` : unitId,
+          lessonId: unitId,
+        },
+      });
+    } catch (error) {
+      toast(error instanceof Error ? error.message : 'Could not update this unit’s study progress.', 'error');
+    } finally {
+      setSavingUnitIds((current) => {
+        const next = new Set(current);
+        next.delete(unitId);
+        return next;
+      });
+    }
   };
 
   return (
@@ -581,15 +626,17 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
 
               <button
                 type="button"
-                onClick={handleToggleSave}
-                className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border transition-colors ${
+                onClick={() => void handleToggleSave()}
+                disabled={savingCourse}
+                aria-busy={savingCourse}
+                className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border transition-colors disabled:cursor-wait disabled:opacity-70 ${
                   isSaved
                     ? 'bg-[#2E7D32] text-white border-[#2E7D32]'
                     : 'bg-white hover:bg-[#F5F5F7] text-[#1D1D1F] border-[#D2D2D7]'
                 }`}
               >
-                <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-white' : ''}`} />
-                <span>{isSaved ? 'Saved in My Courses' : 'Save Course'}</span>
+                {savingCourse ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : isSaved ? <AnimatedCheckmark size={16} className="text-white" /> : <Bookmark className="w-3.5 h-3.5" />}
+                <span>{savingCourse ? 'Saving course…' : isSaved ? 'Saved in My Courses' : 'Save Course'}</span>
               </button>
             </div>
           </div>
@@ -602,7 +649,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
                 <span>
                   Syllabus Progress:{' '}
                   <strong className="text-[#1D1D1F]">
-                    {completedCount} of {course.units.length} units
+                    <NumberOdometer value={completedCount} /> of <NumberOdometer value={course.units.length} /> units
                   </strong>{' '}
                   marked studied
                 </span>
@@ -731,6 +778,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
                 <div className="space-y-3">
                   {(focusedUnit ? [focusedUnit] : course.units).map((unit) => {
                     const isUnitDone = studentState.completedUnitIds.includes(unit.id);
+                    const isSavingUnit = savingUnitIds.has(unit.id);
                     const unitResourceCount = resources.filter(
                       (r) => r.unitId === unit.id || r.unitNumber === unit.unitNumber
                     ).length;
@@ -782,15 +830,17 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
                           <div className="flex items-center gap-2 shrink-0">
                             <button
                               type="button"
-                              onClick={() => handleToggleUnitDone(unit.id)}
-                              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                              onClick={() => void handleToggleUnitDone(unit.id)}
+                              disabled={isSavingUnit}
+                              aria-busy={isSavingUnit}
+                              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors disabled:cursor-wait disabled:opacity-70 ${
                                 isUnitDone
                                   ? 'bg-[#2E7D32]/10 border-[#2E7D32]/30 text-[#2E7D32]'
                                   : 'bg-[#FAF8F8] hover:bg-[#F5F5F7] border-[#E5E5EA] text-[#6E6E73]'
                               }`}
                             >
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                              <span>{isUnitDone ? 'Studied' : 'Mark Studied'}</span>
+                              {isSavingUnit ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : isUnitDone ? <AnimatedCheckmark size={15} className="text-[#2E7D32]" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+                              <span>{isSavingUnit ? 'Updating…' : isUnitDone ? 'Studied' : 'Mark Studied'}</span>
                             </button>
 
                             {!focusedUnit && (
