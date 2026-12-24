@@ -114,11 +114,14 @@ function runVerification() {
   // 8. Footer keeps the full resource directory, contact route, and official social channels visible.
   const footerCode = fs.readFileSync(path.join(__dirname, '../web/components/Footer.tsx'), 'utf8');
   const socialLinksCode = fs.readFileSync(path.join(__dirname, '../web/components/SocialLinks.tsx'), 'utf8');
-  assert(footerCode.includes('Study Resources'), 'Footer includes a visible Study Resources section');
-  assert(footerCode.includes('Platform & Support'), 'Footer includes platform updates and support links');
-  assert(footerCode.includes('href: \'/contact\''), 'Footer retains the Contact Us destination');
+  assert(footerCode.includes('Curriculum Levels'), 'Footer includes curriculum level links');
+  assert(footerCode.includes('Streams & Subject Groups'), 'Footer includes Grade 11–12 stream links');
+  assert(footerCode.includes('Study & Exam Resources'), 'Footer includes study and exam resource links');
+  assert(footerCode.includes('href="/contact"'), 'Footer retains the Contact Us destination');
   assert(footerCode.includes('<SocialLinks variant="footer" showLabels />'), 'Footer visibly renders labelled social links');
   assert(footerCode.includes('worked examples') && footerCode.includes('solved numericals'), 'Footer explains the available study content');
+  assert(footerCode.includes('/grades/12?stream=science') && footerCode.includes('/grades/12?stream=management'), 'Footer links to the verified school streams');
+  assert(footerCode.includes('/important-questions') && footerCode.includes('/guides'), 'Footer links to important questions and student guides');
   assert(socialLinksCode.includes('https://www.facebook.com/share/14oKZmyumpr/'), 'Official Facebook page is linked');
   assert(socialLinksCode.includes('https://www.instagram.com/nebnotesnepal/'), 'Official Instagram account is linked');
   assert(socialLinksCode.includes('https://www.tiktok.com/@nebnotesnepal'), 'Official TikTok account is linked');
