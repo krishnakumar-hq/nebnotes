@@ -125,10 +125,35 @@ export async function checkAndIncrementUsage(
   }
 }
 
-export function getAnalyticsPepper(): string {
+const PAGES_ANALYTICS_PEPPER_HEADER = 'x-nebnotes-internal-analytics-pepper';
+const TRUSTED_PAGES_HOSTNAME = 'nebnotes.pages.dev';
+
+/**
+ * Read the analytics pepper from the Worker secret first. When Pages is the
+ * entry point, the Pages gateway forwards its own encrypted secret only over
+ * the internal service binding. Accept that forwarded value only on the exact
+ * production Pages hostname; direct workers.dev requests cannot supply it.
+ */
+export function getAnalyticsPepper(headers?: Headers, requestUrl?: string): string {
   const configured = readEnvVar('ANALYTICS_PSEUDONYM_PEPPER');
   if (configured && configured.trim().length >= 16) {
     return configured.trim();
+  }
+
+  let requestHostname = '';
+  if (requestUrl) {
+    try {
+      requestHostname = new URL(requestUrl).hostname.toLowerCase();
+    } catch {
+      requestHostname = '';
+    }
+  }
+
+  if (requestHostname === TRUSTED_PAGES_HOSTNAME) {
+    const forwarded = headers?.get(PAGES_ANALYTICS_PEPPER_HEADER);
+    if (forwarded && forwarded.trim().length >= 16) {
+      return forwarded.trim();
+    }
   }
 
   const g = globalThis as unknown as Record<string, unknown>;
