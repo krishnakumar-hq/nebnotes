@@ -87,9 +87,6 @@ export default function HomePage() {
                       Search grades, subjects, chapters, or questions...
                     </span>
                   </div>
-                  <kbd className="hidden sm:inline-block px-2.5 py-0.5 text-[11px] font-semibold bg-[#F5F5F7] text-[#51645A] rounded-full border border-[#D2D2D7]">
-                    Ctrl / ⌘ K
-                  </kbd>
                 </button>
               </div>
 
@@ -103,7 +100,7 @@ export default function HomePage() {
                 </Link>
                 <Link prefetch={false}
                   href="/bachelors/csit"
-                  className="inline-flex items-center space-x-2 border border-[#B8DCC6] bg-[#EAF5EE] hover:bg-[#DFF0E5] text-[#14532D] px-5 py-3 rounded-full text-[14px] font-semibold transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
+                  className="inline-flex items-center space-x-2 bg-[#2E7D32] hover:bg-[#1B5E20] text-white px-5 py-3 rounded-full text-[14px] font-semibold transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
                 >
                   <span>TU B.Sc. CSIT</span>
                   <ArrowRight className="w-4 h-4" />
