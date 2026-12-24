@@ -45,7 +45,7 @@ import {
 } from '../../shared/data/grade11PhysicsChapters';
 import { dataStore } from '../lib/dataStore';
 import { Breadcrumb } from './Breadcrumb';
-import { useNavigationMemoryState } from '../lib/useFreshSubjectEntry';
+import { useNavigationMemoryState } from '../lib/useNavigationMemoryState';
 
 // Icon map for all 26 Physics chapters
 const CHAPTER_ICONS: Record<string, React.ElementType> = {
