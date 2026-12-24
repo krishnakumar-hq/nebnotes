@@ -25,6 +25,7 @@ import { StitchEditorialWorkspace } from '../../components/admin/StitchEditorial
 import { StitchSystemHealthPanel } from '../../components/admin/StitchSystemHealthPanel';
 import { AdminMediaManager } from '../../components/admin/AdminMediaManager';
 import { AdminContestManager } from '../../components/admin/AdminContestManager';
+import { UnifiedContentLibrary } from '../../components/admin/UnifiedContentLibrary';
 import { AdminActivityTimeline } from '../../components/admin/AdminActivityTimeline';
 import { AdminMcqAndImportPanel } from '../../components/admin/AdminMcqAndImportPanel';
 import { StitchCurriculumManager } from '../../components/admin/StitchCurriculumManager';
@@ -837,6 +838,10 @@ function AdminDashboardContent() {
           canEdit={hasPerm('content.edit')}
           canPublish={hasPerm('content.publish')}
         />
+      )}
+
+      {activeTab === 'library' && hasPerm('content.read') && user && (
+        <UnifiedContentLibrary user={user} />
       )}
 
       {activeTab === 'calendar' && isPrimarySuperAdmin && hasPerm('content.read') && user && (

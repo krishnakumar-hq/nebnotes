@@ -20,6 +20,19 @@ function response(error: string, status: number) {
   return NextResponse.json({ error }, { status, headers: HEADERS });
 }
 
+function describeD1Failure(error: unknown, operation: string): string {
+  const message = error instanceof Error ? error.message : String(error || 'Unknown D1 error');
+  const table = message.match(/no such table:\s*[`'"\[]?([\w.-]+)/i)?.[1];
+  if (table) return `Missing D1 table "${table}" while checking ${operation}; verify the configured database and its migration status.`;
+
+  const column = message.match(/no such column:\s*[`'"\[]?([\w.-]+)/i)?.[1];
+  if (column) return `Missing D1 column "${column}" while checking ${operation}; verify the configured database and its migration status.`;
+
+  if (/permission denied|not authorized|unauthorized/i.test(message)) return `D1 permission denied while checking ${operation}.`;
+  if (/network|timeout|timed out|fetch failed|connection reset|connection refused/i.test(message)) return `D1 network or connection failure while checking ${operation}.`;
+  return `D1 query failed while checking ${operation}.`;
+}
+
 export async function GET(req: NextRequest) {
   const ip = getClientIp(req.headers);
   if (!limiter.check(ip)) return response('Too many verification requests.', 429);
@@ -82,8 +95,8 @@ export async function GET(req: NextRequest) {
       const quota = await mediaStorage.getQuotaSummary();
       mediaStatus = 'available';
       mediaDetail = `D1 binary media storage (MEDIA_DB) is active: ${Math.round(quota.usedBytes / (1024 * 1024))} MiB used of ${Math.round(quota.quotaBytes / (1024 * 1024))} MiB free-tier cap.`;
-    } catch {
-      mediaDetail = 'MEDIA_DB binding is present, but media_storage_usage schema check failed. Run media-migrations.';
+    } catch (error) {
+      mediaDetail = describeD1Failure(error, 'media storage quota/schema');
     }
   }
   checked({
@@ -110,22 +123,22 @@ export async function GET(req: NextRequest) {
     try {
       await db.prepare('SELECT 1 AS connected').first<{ connected: number }>();
       checked({ id: 'cloudflare-d1', source: 'Cloudflare D1', status: 'available', detail: 'D1 connection check succeeded.' });
-    } catch {
-      checked({ id: 'cloudflare-d1', source: 'Cloudflare D1', status: 'unavailable', detail: 'D1 connection query failed.' });
+    } catch (error) {
+      checked({ id: 'cloudflare-d1', source: 'Cloudflare D1', status: 'unavailable', detail: describeD1Failure(error, 'connection') });
     }
     try {
       const row = await db.prepare('SELECT COUNT(*) AS count FROM analytics_users WHERE deleted_at IS NULL').first<{ count: number }>();
       trackedStudents = row?.count || 0;
       checked({ id: 'student-records', source: 'D1 tracked student analytics', status: 'available', detail: 'Tracked analytics records are readable; this is not a count of every Firebase Auth account.', recordCount: trackedStudents });
-    } catch {
-      checked({ id: 'student-records', source: 'D1 tracked student analytics', status: 'unavailable', detail: 'Tracked student analytics query failed.' });
+    } catch (error) {
+      checked({ id: 'student-records', source: 'D1 tracked student analytics', status: 'unavailable', detail: describeD1Failure(error, 'tracked student analytics') });
     }
     try {
       const row = await db.prepare('SELECT COUNT(*) AS count FROM content_submissions').first<{ count: number }>();
       submissions = row?.count || 0;
       checked({ id: 'editorial-records', source: 'D1 editorial submissions', status: 'available', detail: 'Editorial queue is readable.', recordCount: submissions });
-    } catch {
-      checked({ id: 'editorial-records', source: 'D1 editorial submissions', status: 'unavailable', detail: 'Editorial submission table is unavailable.' });
+    } catch (error) {
+      checked({ id: 'editorial-records', source: 'D1 editorial submissions', status: 'unavailable', detail: describeD1Failure(error, 'editorial submissions') });
     }
     try {
       const row = await db.prepare("SELECT COUNT(*) AS count, MAX(updated_at) AS latest, SUM(CASE WHEN status='draft' THEN 1 ELSE 0 END) AS drafts, SUM(CASE WHEN status='published' THEN 1 ELSE 0 END) AS published, SUM(CASE WHEN status='unpublished' THEN 1 ELSE 0 END) AS unpublished FROM managed_site_content").first<{ count: number; latest: string | null; drafts: number; published: number; unpublished: number }>();
@@ -134,28 +147,28 @@ export async function GET(req: NextRequest) {
       schoolHistory = history?.count || 0;
       latestContentUpdate = row?.latest || null;
       checked({ id: 'school-published-content', source: 'D1 managed school content', status: 'available', detail: 'Persistent content table is readable.', recordCount: managedContent, latestUpdate: latestContentUpdate });
-    } catch {
-      checked({ id: 'school-published-content', source: 'D1 managed school content', status: 'unavailable', detail: 'Managed content table is unavailable; confirm migration 0005.' });
+    } catch (error) {
+      checked({ id: 'school-published-content', source: 'D1 managed school content', status: 'unavailable', detail: describeD1Failure(error, 'managed school content and history') });
     }
     try {
       const row = await db.prepare('SELECT COUNT(*) AS count, MAX(updated_at) AS latest FROM managed_bachelor_content').first<{count:number;latest:string|null}>();
       checked({ id:'csit-managed-content', source:'D1 managed CSIT content', status:'available', detail:'Separate CSIT content and versioned records are readable.', recordCount:row?.count || 0, latestUpdate:row?.latest || null });
-    } catch {
-      checked({ id:'csit-managed-content', source:'D1 managed CSIT content', status:'unavailable', detail:'CSIT managed-content table is not readable. Confirm migration 0006 has been applied only after the owner approval gate.' });
+    } catch (error) {
+      checked({ id:'csit-managed-content', source:'D1 managed CSIT content', status:'unavailable', detail:describeD1Failure(error, 'managed CSIT content') });
     }
     try {
       const row = await db.prepare('SELECT COUNT(*) AS count FROM security_audit_logs').first<{ count: number }>();
       auditEvents = row?.count || 0;
       checked({ id: 'admin-audit-logs', source: 'D1 administration logs', status: 'available', detail: 'Security audit log table is readable.', recordCount: auditEvents });
-    } catch {
-      checked({ id: 'admin-audit-logs', source: 'D1 administration logs', status: 'unavailable', detail: 'Security audit log table is unavailable.' });
+    } catch (error) {
+      checked({ id: 'admin-audit-logs', source: 'D1 administration logs', status: 'unavailable', detail: describeD1Failure(error, 'security audit logs') });
     }
     try {
       const row = await db.prepare("SELECT COUNT(*) AS count FROM admin_auth_events WHERE created_at >= strftime('%Y-%m-%dT%H:%M:%fZ','now','-90 days')").first<{ count: number }>();
       adminAuthEvents = row?.count || 0;
       checked({ id: 'admin-auth-events', source: 'D1 administrator authentication audit', status: 'available', detail: 'Hashed sign-in events are readable within the configured 90-day retention window.', recordCount: adminAuthEvents });
-    } catch {
-      checked({ id: 'admin-auth-events', source: 'D1 administrator authentication audit', status: 'unavailable', detail: 'Authentication event audit table is unavailable; confirm migration 0007.' });
+    } catch (error) {
+      checked({ id: 'admin-auth-events', source: 'D1 administrator authentication audit', status: 'unavailable', detail: describeD1Failure(error, 'administrator authentication audit') });
     }
   }
 
@@ -191,8 +204,8 @@ export async function GET(req: NextRequest) {
            last_checked_at=excluded.last_checked_at,last_status_json=excluded.last_status_json`
       ).bind(allSourcesAvailable ? checkedAt : null, checkedAt, JSON.stringify(checks)).run();
       checked({ id: 'verification-history', source: 'D1 verification history', status: 'available', detail: 'Server check outcomes and the last fully successful verification are persisted.' });
-    } catch {
-      checked({ id: 'verification-history', source: 'D1 verification history', status: 'unavailable', detail: 'Verification history could not be persisted; confirm migration 0005.' });
+    } catch (error) {
+      checked({ id: 'verification-history', source: 'D1 verification history', status: 'unavailable', detail: describeD1Failure(error, 'verification history') });
       lastSuccessfulVerificationAt = null;
     }
   } else {

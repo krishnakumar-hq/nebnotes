@@ -2,12 +2,16 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
+import { CHAPTERS, GRADES, SUBJECTS } from '../../../../../shared/data/curriculum';
+import { ALL_BACHELOR_COURSES, BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors';
+import { SERVER_PROTECTED_BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors/serverProtectedResources';
 
 /**
  * The desktop Python Studio reads repository-backed TypeScript registries from
  * the checked-out private repository using scripts/export-studio-static-catalog.ts.
- * Keep this Edge route limited to live D1 records so static curriculum datasets
- * are not duplicated into the Cloudflare Pages Functions bundle.
+ * Returns a source-aware index of static curriculum registries and managed D1
+ * records. Static entries are summaries only; editing remains in the relevant
+ * managed-content workflow until an explicit adoption operation is available.
  */
 
 const limiter = new BoundedRateLimiter(60_000, 60);
@@ -15,8 +19,9 @@ const NO_STORE = { 'Cache-Control': 'no-store, no-cache, must-revalidate, privat
 
 type StudioLibraryItem = {
   id: string;
+  sourceIdentifier: string;
   contentType: string;
-  source: 'cloudflare-d1';
+  source: 'cloudflare-d1' | 'static-registry' | 'static-server-registry';
   title: string;
   grade?: string;
   stream?: string;
@@ -29,6 +34,7 @@ type StudioLibraryItem = {
   version: number;
   updatedAt?: string;
   attachmentCount: number;
+  academicPath?: string;
 };
 
 function safeParse(raw: unknown, fallback: unknown): unknown {
@@ -167,6 +173,8 @@ export async function GET(req: NextRequest) {
 
   const allItems: StudioLibraryItem[] = [];
   const sources: Record<string, { ok: boolean; count: number; error?: string }> = {
+    'static-school-registry': { ok: true, count: GRADES.length + SUBJECTS.length + CHAPTERS.length },
+    'static-csit-registry': { ok: true, count: ALL_BACHELOR_COURSES.length + BACHELOR_RESOURCES.length + SERVER_PROTECTED_BACHELOR_RESOURCES.length },
     'd1-site-content': { ok: false, count: 0 },
     'd1-bachelor': { ok: false, count: 0 },
     'd1-calendar': { ok: false, count: 0 },
@@ -184,6 +192,7 @@ export async function GET(req: NextRequest) {
         const metadata = asRecord(safeParse(row.metadata_json, {}));
         allItems.push({
           id: String(row.id),
+          sourceIdentifier: String(row.id),
           contentType: String(row.content_type),
           source: 'cloudflare-d1',
           title: String(row.title),
@@ -211,6 +220,7 @@ export async function GET(req: NextRequest) {
         const attachments = safeParse(row.attachments_json, []);
         allItems.push({
           id: String(row.id),
+          sourceIdentifier: String(row.id),
           contentType: `csit:${String(row.resource_type)}`,
           source: 'cloudflare-d1',
           title: String(row.title),
@@ -236,6 +246,7 @@ export async function GET(req: NextRequest) {
       for (const row of list) {
         allItems.push({
           id: String(row.id),
+          sourceIdentifier: String(row.id),
           contentType: 'calendar',
           source: 'cloudflare-d1',
           title: `${String(row.title)} (${String(row.category)})`,
@@ -253,6 +264,96 @@ export async function GET(req: NextRequest) {
     sources['d1-site-content'].error = error;
     sources['d1-bachelor'].error = error;
     sources['d1-calendar'].error = error;
+  }
+
+  for (const grade of GRADES) {
+    allItems.push({
+      id: `static:grade:${grade.id}`,
+      sourceIdentifier: grade.id,
+      contentType: 'school-grade',
+      source: 'static-registry',
+      title: grade.name,
+      grade: grade.id,
+      status: 'registered',
+      version: 1,
+      attachmentCount: 0,
+      academicPath: `School / ${grade.name}`,
+    });
+  }
+
+  for (const subject of SUBJECTS) {
+    allItems.push({
+      id: `static:subject:${subject.id}`,
+      sourceIdentifier: subject.id,
+      contentType: 'school-subject',
+      source: 'static-registry',
+      title: subject.name,
+      grade: subject.grade,
+      stream: subject.stream,
+      subjectId: subject.id,
+      status: 'registered',
+      version: 1,
+      attachmentCount: 0,
+      academicPath: `School / Grade ${subject.grade} / ${subject.stream || 'General'} / ${subject.name}`,
+    });
+  }
+
+  for (const chapter of CHAPTERS) {
+    const subject = SUBJECTS.find((item) => item.id === chapter.subjectId);
+    allItems.push({
+      id: `static:chapter:${chapter.id}`,
+      sourceIdentifier: chapter.id,
+      contentType: 'school-chapter',
+      source: 'static-registry',
+      title: chapter.title,
+      grade: subject?.grade,
+      stream: subject?.stream,
+      subjectId: chapter.subjectId,
+      chapterId: chapter.id,
+      status: 'registered',
+      version: 1,
+      attachmentCount: 0,
+      academicPath: `School / Grade ${subject?.grade || '?'} / ${subject?.name || chapter.subjectId} / ${chapter.title}`,
+    });
+  }
+
+  for (const course of ALL_BACHELOR_COURSES) {
+    allItems.push({
+      id: `static:csit-course:${course.id}`,
+      sourceIdentifier: course.id,
+      contentType: 'csit-course',
+      source: 'static-registry',
+      title: `${course.courseCode} — ${course.title}`,
+      courseId: course.id,
+      semesterNumber: course.semesterNumber,
+      status: 'registered',
+      version: 1,
+      attachmentCount: 0,
+      academicPath: `TU B.Sc. CSIT / Semester ${course.semesterNumber} / ${course.courseCode}`,
+    });
+  }
+
+  for (const [resources, source] of [
+    [BACHELOR_RESOURCES, 'static-registry'],
+    [SERVER_PROTECTED_BACHELOR_RESOURCES, 'static-server-registry'],
+  ] as const) {
+    for (const resource of resources) {
+      allItems.push({
+        id: `${source}:${resource.id}`,
+        sourceIdentifier: resource.id,
+        contentType: `csit:${resource.resourceType}`,
+        source,
+        title: resource.title,
+        courseId: resource.courseId,
+        semesterNumber: resource.semesterNumber,
+        unitNumber: resource.unitNumber,
+        status: resource.status,
+        version: Number(resource.version || 1),
+        updatedAt: resource.updatedAt,
+        attachmentCount: resource.attachments?.length || 0,
+        academicPath: `TU B.Sc. CSIT / Semester ${resource.semesterNumber} / ${resource.courseId}${resource.unitNumber ? ` / Unit ${resource.unitNumber}` : ''}`,
+      });
+    }
   }
 
   const gradeFilter = (url.searchParams.get('grade') || '').trim();
