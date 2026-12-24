@@ -332,17 +332,25 @@ test('dark theme remains legible across representative school, language, science
   }
 
   await page.goto('/subjects/g11-eng/chapters/g11-eng-u01-l01');
-  const learningNode = page.locator('.chemistry-reference-node').first();
-  await expect(learningNode).toBeVisible();
-  await expect(learningNode).toHaveCSS('background-color', 'rgb(24, 37, 28)');
-  await expect(learningNode.locator('strong')).toHaveCSS('color', 'rgb(230, 238, 232)');
-  const learningBadge = page.locator('.chemistry-reference-badges span').first();
-  await expect(learningBadge).toHaveCSS('background-color', 'rgb(38, 58, 45)');
-  await expect(learningBadge).toHaveCSS('color', 'rgb(230, 238, 232)');
+  const grade11EnglishRoot = page.locator('.g11-english');
+  await expect(grade11EnglishRoot).toBeVisible();
+  await expect(grade11EnglishRoot).toHaveCSS('background-color', 'rgb(16, 26, 20)');
+  const englishContentCard = grade11EnglishRoot.locator('.bg-white').first();
+  await expect(englishContentCard).toBeVisible();
+  await expect(englishContentCard).toHaveCSS('background-color', 'rgb(24, 37, 28)');
+  await expect(englishContentCard).toHaveCSS('border-color', 'rgb(58, 80, 65)');
+
+  await page.goto('/subjects/g11-nep/chapters/g11-nep-p01');
+  const grade11NepaliRoot = page.locator('.font-nepali').first();
+  await expect(grade11NepaliRoot).toBeVisible();
+  await expect(grade11NepaliRoot).toHaveCSS('background-color', 'rgb(16, 26, 20)');
+  const nepaliContentCard = grade11NepaliRoot.locator('.bg-white').first();
+  await expect(nepaliContentCard).toBeVisible();
+  await expect(nepaliContentCard).toHaveCSS('background-color', 'rgb(24, 37, 28)');
 
   await page.goto('/subjects/g12-nep/chapters/g12-nep-p01');
   await expect(page.locator('.g12-nepali')).toBeVisible();
-  await expect(page.locator('.chemistry-reference-node').first()).toHaveCSS('background-color', 'rgb(24, 37, 28)');
+  await expect(page.locator('.g12-nepali')).toHaveCSS('background-color', 'rgb(16, 26, 20)');
 
   await page.goto('/subjects/g11-sci-math/chapters/g11-mat-text-c01');
   const mathGlyph = page.locator('.math-content .katex .mord').first();
