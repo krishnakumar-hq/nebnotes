@@ -1899,3 +1899,59 @@ html[data-theme="dark"] .g12-nepali-sapana-detail {
   background-color: rgba(24, 37, 28, .92) !important;
   color: #e6eee8 !important;
 }
+
+
+/* Complete the specialized English/Nepali lesson visual palette in dark mode. */
+html[data-theme="dark"] {
+  --g12-nep-deep-saffron: #e6c98c;
+}
+html[data-theme="dark"] .chemistry-reference-pilot :is(h1,h2,h3,h4,p,li,td,th,strong),
+html[data-theme="dark"] .chemistry-reference-index :is(h1,h2,h3,h4,p,li,td,th,strong) {
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .chemistry-reference-pilot .editorial-main :is(a,h1,h2,h3),
+html[data-theme="dark"] .chemistry-reference-index :is(a,h1,h2,h3) {
+  color: #a7ddb9 !important;
+}
+html[data-theme="dark"] .chemistry-reference-pilot .editorial-main > section > div,
+html[data-theme="dark"] .chemistry-reference-pilot .editorial-main > section > article,
+html[data-theme="dark"] .chemistry-reference-pilot .editorial-main > div:not(.chemistry-reference-hero) {
+  border-color: #3a5041 !important;
+  background-color: #18251c !important;
+}
+html[data-theme="dark"] .chemistry-reference-badges span {
+  border-color: #465d4c !important;
+  background: #263a2d !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .chemistry-reference-topic-list span {
+  border-color: #465d4c !important;
+  background: #22342a !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .chemistry-reference-node span {
+  background: #245138 !important;
+  color: #d8f4df !important;
+}
+html[data-theme="dark"] .chemistry-reference-node-1 span {
+  background: #59451f !important;
+  color: #ffe7ad !important;
+}
+html[data-theme="dark"] .chemistry-reference-node-2 span {
+  background: #1d455e !important;
+  color: #d0eaff !important;
+}
+html[data-theme="dark"] .chemistry-reference-node-3 span {
+  background: #40305f !important;
+  color: #e7dcff !important;
+}
+html[data-theme="dark"] .chemistry-reference-learning-block-number,
+html[data-theme="dark"] .lesson-content-visual-kicker {
+  color: #a7ddb9 !important;
+}
+html[data-theme="dark"] .chemistry-reference-index [class~="text-[#0071E3]"] {
+  color: #a7ddb9 !important;
+}
+html[data-theme="dark"] .chemistry-reference-index [class~="border-[#0071E3]"] {
+  border-color: #5c9870 !important;
+}
