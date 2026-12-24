@@ -125,7 +125,37 @@ export async function checkAndIncrementUsage(
   }
 }
 
-export function getAnalyticsPepper(): string {
+const PAGES_ANALYTICS_PEPPER_HEADER = 'x-nebnotes-internal-analytics-pepper';
+const TRUSTED_PAGES_HOSTNAME = 'nebnotes.pages.dev';
+
+/**
+ * Read the analytics pepper from the Worker secret first. When Pages is the
+ * entry point, the Pages gateway forwards its own encrypted secret only over
+ * the internal service binding. Accept that forwarded value only on the exact
+ * production Pages hostname; direct workers.dev requests cannot supply it.
+ */
+export function getAnalyticsPepper(headers?: Headers, requestUrl?: string): string {
+  let requestHostname = '';
+  if (requestUrl) {
+    try {
+      requestHostname = new URL(requestUrl).hostname.toLowerCase();
+    } catch {
+      requestHostname = '';
+    }
+  }
+
+  // The Pages production secret is the canonical value for requests arriving
+  // through the public site. Prefer it over a Worker-level fallback so an
+  // independently configured Worker secret cannot silently split student IDs.
+  if (requestHostname === TRUSTED_PAGES_HOSTNAME) {
+    const forwarded = headers?.get(PAGES_ANALYTICS_PEPPER_HEADER);
+    if (forwarded && forwarded.trim().length >= 16) {
+      return forwarded.trim();
+    }
+  }
+
+  // Direct workers.dev requests can use a Worker secret, but cannot use a
+  // caller-supplied forwarded header because the hostname check above failed.
   const configured = readEnvVar('ANALYTICS_PSEUDONYM_PEPPER');
   if (configured && configured.trim().length >= 16) {
     return configured.trim();

@@ -437,11 +437,95 @@ async function runTests() {
   assert.equal(dashAAfterDelete.overview.totalMcqAttempted, 0);
   console.log('PASS [8]: Retention policy & student analytics deletion verified');
 
-  // 9. Secret fail-closed & missing ANALYTICS_DB 503 check
+  // 9. Secret fail-closed, trusted Pages forwarding, and missing ANALYTICS_DB 503 check
   const { getAnalyticsPepper } = await import('../web/lib/analytics/d1Client');
   const prevMock = (globalThis as unknown as Record<string, unknown>).__MOCK_ANALYTICS_DB__;
+  const prevPepper = process.env.ANALYTICS_PSEUDONYM_PEPPER;
   delete (globalThis as unknown as Record<string, unknown>).__MOCK_ANALYTICS_DB__;
+  delete process.env.ANALYTICS_PSEUDONYM_PEPPER;
   assert.throws(() => getAnalyticsPepper(), /ANALYTICS_PSEUDONYM_PEPPER/);
+
+  const forwardedPepper = 'test-only-pages-forwarded-pepper-value';
+  const forwardedHeaders = new Headers({
+    'x-nebnotes-internal-analytics-pepper': forwardedPepper,
+  });
+  assert.equal(
+    getAnalyticsPepper(forwardedHeaders, 'https://nebnotes.pages.dev/api/analytics/events'),
+    forwardedPepper,
+  );
+  process.env.ANALYTICS_PSEUDONYM_PEPPER = 'worker-test-only-different-pepper';
+  assert.equal(
+    getAnalyticsPepper(forwardedHeaders, 'https://nebnotes.pages.dev/api/analytics/events'),
+    forwardedPepper,
+    'The Pages secret remains authoritative for public Pages requests',
+  );
+  assert.equal(
+    getAnalyticsPepper(new Headers(), 'https://nebnotes.thisiskrishnashah.workers.dev/api/analytics/events'),
+    'worker-test-only-different-pepper',
+    'Direct Worker requests may use a configured Worker secret',
+  );
+  delete process.env.ANALYTICS_PSEUDONYM_PEPPER;
+  assert.throws(
+    () => getAnalyticsPepper(forwardedHeaders, 'https://nebnotes.thisiskrishnashah.workers.dev/api/analytics/events'),
+    /ANALYTICS_PSEUDONYM_PEPPER/,
+  );
+  assert.throws(
+    () => getAnalyticsPepper(forwardedHeaders, 'https://attacker.example/api/analytics/events'),
+    /ANALYTICS_PSEUDONYM_PEPPER/,
+  );
+
+  const adminAnalyticsRouteSource = fs.readFileSync(path.resolve('web/app/api/analytics/admin/route.ts'), 'utf8');
+  assert.doesNotMatch(
+    adminAnalyticsRouteSource,
+    /deriveStudentKey\(auth\.uid\)/,
+    'Both admin analytics GET and POST routes must pass the Pages request context',
+  );
+
+  const gatewaySource = fs.readFileSync(path.resolve('web/pages-gateway/_worker.js'), 'utf8');
+  assert.match(gatewaySource, /headers\.delete\(ANALYTICS_PEPPER_HEADER\)/);
+  assert.match(gatewaySource, /headers\.set\(ANALYTICS_PEPPER_HEADER, pepper\.trim\(\)\)/);
+  assert.match(gatewaySource, /pathname\.startsWith\("\/api\/analytics\/"\)/);
+  assert.match(gatewaySource, /pathname === "\/api\/admin\/auth-events"/);
+  assert.match(gatewaySource, /pathname === "\/api\/published-mcqs\/attempts"/);
+
+  // Exercise the real Pages gateway: it must replace a client-spoofed header
+  // with the encrypted Pages runtime value and preserve the POST body.
+  const gatewayModuleUrl = `data:text/javascript;base64,${Buffer.from(gatewaySource).toString('base64')}`;
+  const { default: pagesGateway } = await import(gatewayModuleUrl);
+  let forwardedRequest: Request | null = null;
+  const fakeService = {
+    async fetch(request: Request) {
+      forwardedRequest = request;
+      return new Response('ok');
+    },
+  };
+  const originalBody = JSON.stringify({ sessionId: 'gateway-secret-forwarding-test' });
+  const gatewayRequest = new Request('https://nebnotes.pages.dev/api/analytics/events', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-nebnotes-internal-analytics-pepper': 'attacker-value' },
+    body: originalBody,
+  });
+  await pagesGateway.fetch(gatewayRequest, {
+    NEB_NOTES_WORKER: fakeService,
+    ANALYTICS_PSEUDONYM_PEPPER: forwardedPepper,
+  });
+  assert.ok(forwardedRequest);
+  assert.equal(forwardedRequest.headers.get('x-nebnotes-internal-analytics-pepper'), forwardedPepper);
+  assert.equal(await forwardedRequest.text(), originalBody);
+
+  // When the Pages secret is absent, the gateway must strip a spoofed value.
+  forwardedRequest = null;
+  const noSecretRequest = new Request('https://nebnotes.pages.dev/api/analytics/events', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-nebnotes-internal-analytics-pepper': 'attacker-value' },
+    body: '{}',
+  });
+  await pagesGateway.fetch(noSecretRequest, { NEB_NOTES_WORKER: fakeService });
+  assert.ok(forwardedRequest);
+  assert.equal(forwardedRequest.headers.get('x-nebnotes-internal-analytics-pepper'), null);
+
+  if (prevPepper === undefined) delete process.env.ANALYTICS_PSEUDONYM_PEPPER;
+  else process.env.ANALYTICS_PSEUDONYM_PEPPER = prevPepper;
 
   const missingDbReq = new NextRequest('https://nebnotes.pages.dev/api/analytics/events', {
     method: 'POST',

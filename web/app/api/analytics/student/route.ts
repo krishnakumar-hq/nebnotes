@@ -32,7 +32,7 @@ async function authenticateStudent(req: NextRequest): Promise<
 
   try {
     const verified = await verifyFirebaseIdToken(match[1]);
-    const studentKey = await deriveStudentKey(verified.uid);
+    const studentKey = await deriveStudentKey(verified.uid, req.headers, req.url);
     return { ok: true, studentKey };
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : 'Invalid authentication session.';
