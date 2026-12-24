@@ -106,5 +106,7 @@ assert.match(contact, /if \(!turnstileToken\)/);
 assert.match(contact, /disabled=\{isSubmitting \|\| !turnstileToken\}/);
 assert.match(analytics, /Authorization: `Bearer \$\{token\}`/);
 assert.match(analytics, /NumberOdometer/);
+assert.match(analytics, /if \(!response\.ok\)/);
+assert.match(analytics, /analyticsTracker\.setOptedOut\(optedOut\)/);
 
 console.log('PASS: Motion components, route destinations, theme persistence, reorder/swap actions, animated success feedback, and protected auth/MCQ/Turnstile flows verified.');
