@@ -128,10 +128,10 @@ test('lesson reader tracks lesson-text progress and the visible learning section
   await expect(progress).toHaveAttribute('aria-valuemin', '0');
   await expect(progress).toHaveAttribute('aria-valuemax', '100');
 
-  await page.locator('#section-important').scrollIntoViewIfNeeded();
+  await page.locator('#section-questions').scrollIntoViewIfNeeded();
   await expect.poll(async () =>
     page.locator('.chapter-section-nav__item[data-active="true"]').first().getAttribute('href')
-  ).toBe('#section-important');
+  ).toBe('#section-questions');
 });
 
 
