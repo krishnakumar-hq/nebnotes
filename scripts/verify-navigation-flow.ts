@@ -28,6 +28,24 @@ function runVerification() {
   assert(!gradeExplorerCode.includes('gradeSubjects = dataStore.getSubjects'), 'Homepage GradeExplorer does not render inline subject accordion');
   assert(gradeExplorerCode.includes('href={`/grades/${grade.id}`}'), 'Homepage Grade cards link directly to /grades/${grade.id}');
 
+  assert(gradeExplorerCode.includes("import { gradeCatalog }") && !gradeExplorerCode.includes("lib/dataStore"), 'Homepage GradeExplorer uses the lightweight grade catalog');
+  assert(gradeExplorerCode.includes("gradeCatalog.getGrades()") && gradeExplorerCode.includes("gradeCatalog.getSubjects("), 'Homepage GradeExplorer reads only grade and subject summaries');
+
+  const gradesIndexCode = fs.readFileSync(path.join(__dirname, '../web/app/grades/page.tsx'), 'utf8');
+  assert(gradesIndexCode.includes("import { gradeCatalog }") && !gradesIndexCode.includes("lib/dataStore"), 'Grades index avoids importing the full study-content store');
+  assert(gradesIndexCode.includes("gradeCatalog.getGrades()") && gradesIndexCode.includes("gradeCatalog.getSubjects("), 'Grades index uses the lightweight grade catalog');
+
+  for (const [label, sourcePath] of [
+    ['Navbar', '../web/components/Navbar.tsx'],
+    ['Footer', '../web/components/Footer.tsx'],
+    ['Homepage', '../web/app/HomeClient.tsx'],
+    ['Homepage grade cards', '../web/components/3d/GradeExplorer3D.tsx'],
+  ] as const) {
+    const source = fs.readFileSync(path.join(__dirname, sourcePath), 'utf8');
+    const openings = source.match(/<Link\\b[^>]*>/gs) || [];
+    assert(openings.length > 0 && openings.every((opening) => opening.includes('prefetch={false}')), `${label} links do not trigger automatic route prefetches`);
+  }
+
   // 2. Check GradeDetailPage (web/app/grades/[grade]/page.tsx)
   const gradePagePath = path.join(__dirname, '../web/app/grades/[grade]/GradeDetailClient.tsx');
   const gradePageCode = fs.readFileSync(gradePagePath, 'utf8');
