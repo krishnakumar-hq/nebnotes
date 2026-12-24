@@ -100,13 +100,13 @@ test('CSIT course and unit study actions confirm successful saves with animated 
   await expect(saveCourse).toBeVisible();
   await saveCourse.click();
   await expect(
-    page.locator('.motion-toast').filter({ hasText: 'CSC114 saved to My Courses.' })
+    page.locator('.motion-toast').filter({ hasText: 'CSC114 saved on this device only. Sign in to sync across devices.' })
   ).toBeVisible();
 
   const markStudied = page.getByRole('button', { name: 'Mark Studied' }).first();
   await expect(markStudied).toBeVisible();
   await markStudied.click();
   await expect(
-    page.locator('.motion-toast').filter({ hasText: 'Unit 1 marked as studied.' })
+    page.locator('.motion-toast').filter({ hasText: 'Unit 1 marked on this device only. Sign in to sync across devices.' })
   ).toBeVisible();
 });
