@@ -111,7 +111,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400, headers: NO_STORE_HEADERS });
   }
 
-  const adminKey = await deriveStudentKey(auth.uid);
+  const adminKey = await deriveStudentKey(auth.uid, req.headers, req.url);
   if (body.action === 'retention_cleanup') {
     const days = typeof body.retentionDays === 'number' ? Math.max(30, Math.min(365, body.retentionDays)) : 90;
     const res = await runRetentionCleanup(adminKey, days);
