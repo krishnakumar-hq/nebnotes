@@ -11,7 +11,6 @@ import { StructuredNoteReader } from '../../../../../components/StructuredNoteRe
 import { ChapterNoteContent } from '../../../../../components/ChapterNoteContent';
 import { ChapterNoteGlossary } from '../../../../../components/ChapterNoteGlossary';
 import { MathSolutionLayout } from '../../../../../components/MathSolutionLayout';
-import { PdfDownloadButton } from '../../../../../components/PdfDownloadButton';
 import { BookmarkButton } from '../../../../../components/BookmarkButton';
 import { ChapterProgressTracker } from '../../../../../components/ChapterProgressTracker';
 import { PublishedContentFeed } from '../../../../../components/PublishedContentFeed';
@@ -665,15 +664,6 @@ function ChapterNotesReaderContent() {
               ]}
             />
           </div>
-
-          {/* Mobile Lesson Drawer Trigger Button */}
-          <button
-            onClick={() => setIsMobileDrawerOpen(true)}
-            className="lg:hidden shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-xs font-semibold border border-[#E5E5EA]"
-          >
-            <Layers className="w-3.5 h-3.5 text-[#0071E3]" />
-            <span>Lessons ({subjectChapters.length})</span>
-          </button>
         </div>
       </div>
 
@@ -764,83 +754,6 @@ function ChapterNotesReaderContent() {
                 </div>
               )}
 
-              {/* In-Lesson Quick Anchor Links (Desktop) */}
-              {!isSidebarCollapsed && (
-                <div className="p-3 border-t border-[#E5E5EA] bg-[#F5F5F7] space-y-1 text-xs font-medium text-[#6E6E73]">
-                  <span className="text-[11px] font-semibold text-[#86868B] uppercase tracking-wider block px-1">
-                    On this page:
-                  </span>
-                  {note?.lessonText && (
-                    <a href="#section-lesson-text" className="block px-2 py-1 rounded hover:bg-white hover:text-[#0071E3] transition-colors">
-                      Reading Text
-                    </a>
-                  )}
-                  {note?.summary && (
-                    <a href="#section-summary" className="block px-2 py-1 rounded hover:bg-white hover:text-[#0071E3] transition-colors">
-                      Summary & Themes
-                    </a>
-                  )}
-                  {allChapterQuestions.length > 0 && (
-                    <a href="#section-questions" className="block px-2 py-1 rounded hover:bg-white hover:text-[#0071E3] transition-colors">
-                      Questions & Answers ({allChapterQuestions.length})
-                    </a>
-                  )}
-                  {isLanguageSubject && questionSections.length > 1 ? (
-                    <div className="pl-2 space-y-0.5 border-l border-[#E5E5EA] ml-2 my-1">
-                      {questionSections.map((sec) => (
-                        <button
-                          key={sec.sectionName}
-                          onClick={() => {
-                            setSelectedSection(sec.sectionName);
-                            setSelectedExercise('all');
-                            const el = document.getElementById('section-questions');
-                            el?.scrollIntoView({ behavior: 'smooth' });
-                          }}
-                          className={`block w-full text-left px-1.5 py-0.5 rounded text-[11px] transition-colors truncate ${
-                            selectedSection === sec.sectionName
-                              ? 'text-[#0071E3] font-semibold'
-                              : 'text-[#86868B] hover:text-[#1D1D1F]'
-                          }`}
-                          title={sec.sectionName}
-                        >
-                          • {sec.sectionName} ({sec.count})
-                        </button>
-                      ))}
-                    </div>
-                  ) : exercises.length > 1 ? (
-                    <div className="pl-2 space-y-0.5 border-l border-[#E5E5EA] ml-2 my-1">
-                      {exercises.map((ex) => (
-                        <button
-                          key={ex.exerciseNumber}
-                          onClick={() => {
-                            setSelectedExercise(ex.exerciseNumber);
-                            const el = document.getElementById('section-questions');
-                            el?.scrollIntoView({ behavior: 'smooth' });
-                          }}
-                          className={`block w-full text-left px-1.5 py-0.5 rounded text-[11px] transition-colors truncate ${
-                            selectedExercise === ex.exerciseNumber
-                              ? 'text-[#0071E3] font-semibold'
-                              : 'text-[#86868B] hover:text-[#1D1D1F]'
-                          }`}
-                          title={ex.label || `Ex ${ex.exerciseNumber}`}
-                        >
-                          • {ex.label || `Ex ${ex.exerciseNumber}`} ({ex.count})
-                        </button>
-                      ))}
-                    </div>
-                  ) : null}
-                  {chapterImportantQuestions.length > 0 && (
-                    <a href="#section-important" className="block px-2 py-1 rounded hover:bg-white hover:text-[#0071E3] transition-colors">
-                      High-Yield Questions ({chapterImportantQuestions.length})
-                    </a>
-                  )}
-                  {note && (note.quickRevisionPoints?.length > 0 || note.commonMistakesToAvoid?.length > 0) && (
-                    <a href="#section-revision" className="block px-2 py-1 rounded hover:bg-white hover:text-[#0071E3] transition-colors">
-                      Quick Revision
-                    </a>
-                  )}
-                </div>
-              )}
             </div>
           </aside>
 
@@ -871,14 +784,6 @@ function ChapterNotesReaderContent() {
                     chapterId={chapter.id}
                   />
                   <ChapterProgressTracker chapterId={chapter.id} subjectId={subject.id} />
-                  {note && (
-                    <PdfDownloadButton
-                      type="note"
-                      note={note}
-                      subject={subject}
-                      chapter={chapter}
-                    />
-                  )}
                 </div>
               </div>
 
@@ -1018,7 +923,7 @@ function ChapterNotesReaderContent() {
                               ? 'Notes & Content'
                               : note.isPrescribedText
                                 ? 'Prescribed Lesson Text'
-                                : 'Supplementary Study Guide — Not the Verbatim Textbook Passage')}
+                                : 'Study Notes')}
                         </h2>
                         <span className="text-xs text-[#86868B] font-medium">
                           {isNepaliSubject
@@ -1027,7 +932,7 @@ function ChapterNotesReaderContent() {
                               : note.isPrescribedText ? 'पाठ्यक्रम विकास केन्द्र (CDC) आधिकारिक पाठ' : 'पाठ्यक्रम अध्ययन सामग्री')
                             : ((note.id.startsWith('editor-note-') || note.id.startsWith('school-'))
                               ? 'NEB Notes Nepal study notes'
-                              : note.isPrescribedText ? 'Official Prescribed Text' : 'Curriculum Study Guide')} • ~{readingTimeMinutes} min read
+                              : note.isPrescribedText ? 'Official Prescribed Text' : 'NEB Notes Nepal study notes')}
                         </span>
                       </div>
                     </div>
@@ -1061,15 +966,6 @@ function ChapterNotesReaderContent() {
                       </button>
                     </div>
                   </div>
-
-                  {!note.isPrescribedText && !(note.id.startsWith('editor-note-') || note.id.startsWith('school-')) && (
-                    <div className="bg-[#FFF9EB] border border-[#FFE8A3] rounded-xl px-4 py-2.5 text-xs text-[#8A6100] flex items-center gap-2">
-                      <AlertCircle className="w-4 h-4 shrink-0 text-[#D97706]" />
-                      <span>
-                        <strong>Curriculum Study Guide:</strong> This section provides an analytical study guide and thematic overview aligned with CDC exam objectives. It is not a verbatim reproduction of the copyrighted textbook reading passage.
-                      </span>
-                    </div>
-                  )}
 
                   {!isReadingTextCollapsed && (
                     <article
@@ -1812,92 +1708,6 @@ function ChapterNotesReaderContent() {
         </div>
       </div>
 
-      {/* ============================================================ */}
-      {/* MOBILE LESSON DRAWER (Bottom sheet / sliding drawer)         */}
-      {/* ============================================================ */}
-      <AnimatePresence>
-        {isMobileDrawerOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsMobileDrawerOpen(false)}
-              className="fixed inset-0 bg-black/40 backdrop-blur-xs"
-            />
-            <motion.div
-              initial={{ y: '100%' }}
-              animate={{ y: 0 }}
-              exit={{ y: '100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-              className="fixed inset-x-0 bottom-0 max-h-[85vh] bg-white rounded-t-3xl border-t border-[#E5E5EA] shadow-apple-elevated flex flex-col overflow-hidden"
-            >
-              <div className="p-4 border-b border-[#E5E5EA] flex items-center justify-between">
-                <div>
-                  <span className="text-xs font-semibold text-[#0071E3] uppercase tracking-wider block">
-                    {subject.name}
-                  </span>
-                  <h3 className="text-base font-bold text-[#1D1D1F]">
-                    Select Lesson ({subjectChapters.length})
-                  </h3>
-                </div>
-                <button
-                  onClick={() => setIsMobileDrawerOpen(false)}
-                  className="p-2 rounded-full bg-[#F5F5F7] text-[#6E6E73]"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <div className="overflow-y-auto p-4 space-y-4">
-                {curriculumSections.map((sec, secIdx) => (
-                  <div key={sec.sectionTitle || secIdx} className="space-y-3">
-                    {curriculumSections.length > 1 && (
-                      <span className="text-xs font-bold text-[#0071E3] uppercase tracking-wider block px-1">
-                        {sec.sectionTitle}
-                      </span>
-                    )}
-                    {sec.groups.map((group) => (
-                      <div key={group.groupKey} className="space-y-2">
-                        <span className="text-xs font-semibold text-[#86868B] uppercase tracking-wider block px-1">
-                          {group.groupTitle}
-                        </span>
-                        <div className="space-y-1.5">
-                          {group.chapters.map((ch) => {
-                            const isActive = ch.id === chapterId;
-                            const label = group.isLiterature
-                              ? `${group.categoryTitle || 'Selection'} ${ch.chapterNumberInCategory || ch.number}: ${ch.title.replace(/^[^:]+:\s*/, '')}`
-                              : ch.lessonTitle
-                              ? `${ch.curriculumRef ? `CDC ${ch.curriculumRef}` : `L${ch.lessonNumber || ch.number}`}: ${ch.lessonTitle || ch.title}`
-                              : ch.title;
-                            return (
-                              <Link
-                                key={ch.id}
-                                href={`/subjects/${subject.id}/chapters/${ch.id}`}
-                                onClick={() => setIsMobileDrawerOpen(false)}
-                                className={`block p-3 rounded-xl font-medium text-sm transition-all ${
-                                  isActive
-                                    ? 'bg-[#0071E3] text-white font-semibold'
-                                    : 'bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E5E5EA]'
-                                }`}
-                              >
-                                <div className="flex items-center justify-between">
-                                  <span>{label}</span>
-                                  {isActive && <CheckCircle2 className="w-4 h-4 shrink-0 text-white" />}
-                                </div>
-                              </Link>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
       <PublishedContentFeed destinationType="chapter" destinationId={chapter.id} />
     </div>
   );
@@ -1905,7 +1715,25 @@ function ChapterNotesReaderContent() {
 
 export default function ChapterNotesReaderPage() {
   return (
-    <Suspense fallback={<div className="max-w-4xl mx-auto p-12 text-center text-sm text-gray-400">Loading lesson...</div>}>
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-6xl px-4 py-8 space-y-6 animate-pulse" role="status" aria-label="Loading lesson">
+          <div className="h-5 w-48 rounded-lg bg-[#E5E5EA]" />
+          <div className="rounded-2xl border border-[#E5E5EA] bg-white p-6 space-y-4">
+            <div className="h-4 w-40 rounded bg-[#E5E5EA]" />
+            <div className="h-8 w-2/3 rounded bg-[#E5E5EA]" />
+            <div className="h-4 w-full rounded bg-[#F5F5F7]" />
+            <div className="h-4 w-5/6 rounded bg-[#F5F5F7]" />
+          </div>
+          <div className="rounded-2xl border border-[#E5E5EA] bg-white p-6 space-y-3">
+            <div className="h-5 w-52 rounded bg-[#E5E5EA]" />
+            <div className="h-4 w-full rounded bg-[#F5F5F7]" />
+            <div className="h-4 w-11/12 rounded bg-[#F5F5F7]" />
+            <div className="h-4 w-4/5 rounded bg-[#F5F5F7]" />
+          </div>
+        </div>
+      }
+    >
       <div className="academic-reading">
         <ChapterNotesReaderContent />
       </div>

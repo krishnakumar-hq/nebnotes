@@ -86,12 +86,14 @@ export function ManagedContentAttachments({ attachments }: { attachments: Manage
           );
         }
 
-        if (kind === 'pdf' && (item.url.startsWith('/api/media/') || item.url.startsWith('blob:'))) {
-          return <div key={key}><InlinePdfViewer src={item.url} title={item.label} /></div>;
-        }
-
         const officeType = (item.contentType || '').toLowerCase();
         const officePath = item.url.split('?')[0].toLowerCase();
+        if (kind === 'pdf' || officeType === 'application/pdf' || officePath.endsWith('.pdf')) {
+          const viewerSrc = item.url.startsWith('/') || item.url.startsWith('blob:')
+            ? item.url
+            : `/api/proxy-pdf?url=${encodeURIComponent(item.url)}`;
+          return <div key={key}><InlinePdfViewer src={viewerSrc} title={item.label} /></div>;
+        }
         if (kind === 'document' && (officeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' || officePath.endsWith('.docx'))) {
           return <OfficeDocumentViewer key={key} src={item.url} title={item.label} format="docx" />;
         }
