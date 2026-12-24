@@ -55,7 +55,7 @@ function runVerification() {
   assert(subjectPageCode.includes('{ label: `Grade ${subject.grade} Subjects`, href: `/grades/${subject.grade}` }'), 'Subject page breadcrumb points directly to Grade Subjects');
 
   // 4. Check ChapterDetailPage (web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx)
-  const chapterPagePath = path.join(__dirname, '../web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx');
+  const chapterPagePath = path.join(__dirname, '../web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx');
   const chapterPageCode = fs.readFileSync(chapterPagePath, 'utf8');
 
   assert(chapterPageCode.includes('{ label: `Grade ${subject.grade} Subjects`, href: `/grades/${subject.grade}` }'), 'Chapter page breadcrumb points to Grade Subjects');
