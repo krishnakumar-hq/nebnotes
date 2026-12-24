@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { StudentAnalyticsSection } from '../../components/StudentAnalyticsSection';
-import { EmptyState, SkeletonDashboard } from '../../components/ui/states';
+import { EmptyState, SkeletonDashboard, SkeletonGrid } from '../../components/ui/states';
 import { useAuth } from '../../lib/authContext';
 import { getActiveStreakCount } from '../../lib/studyStreak';
 import { dataStore } from '../../lib/dataStore';
@@ -22,6 +22,7 @@ import {
   Clock,
   BookOpen,
   Sparkles,
+  Loader2,
 } from 'lucide-react';
 
 function DashboardContent() {
@@ -35,6 +36,8 @@ function DashboardContent() {
   const [bachelorState, setBachelorState] = useState<StudentBachelorState>(() =>
     bachelorStore.getDefaultStudentState()
   );
+  const [bachelorSyncing, setBachelorSyncing] = useState(Boolean(user?.uid));
+  const [removingBachelorCourseIds, setRemovingBachelorCourseIds] = useState<Set<string>>(() => new Set());
 
   const realStreak = getActiveStreakCount(profile?.streak);
 
@@ -52,9 +55,25 @@ function DashboardContent() {
   }, []);
 
   useEffect(() => {
-    if (user?.uid) {
-      bachelorStore.loadRemoteStudentState(user.uid).then(setBachelorState);
+    if (!user?.uid) {
+      setBachelorSyncing(false);
+      return;
     }
+    let active = true;
+    setBachelorSyncing(true);
+    bachelorStore.loadRemoteStudentState(user.uid)
+      .then((remoteState) => {
+        if (active) setBachelorState(remoteState);
+      })
+      .catch(() => {
+        // Keep the local student copy visible when the network is unavailable.
+      })
+      .finally(() => {
+        if (active) setBachelorSyncing(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [user?.uid]);
 
   useEffect(() => {
@@ -107,8 +126,18 @@ function DashboardContent() {
   };
 
   const handleRemoveBachelorCourse = async (courseId: string) => {
-    const next = await bachelorStore.toggleSavedCourse(courseId, user?.uid);
-    setBachelorState(next);
+    if (removingBachelorCourseIds.has(courseId)) return;
+    setRemovingBachelorCourseIds((current) => new Set(current).add(courseId));
+    try {
+      const next = await bachelorStore.toggleSavedCourse(courseId, user?.uid);
+      setBachelorState(next);
+    } finally {
+      setRemovingBachelorCourseIds((current) => {
+        const next = new Set(current);
+        next.delete(courseId);
+        return next;
+      });
+    }
   };
 
   if (authLoading || !user) {
@@ -460,7 +489,15 @@ function DashboardContent() {
               <span>Saved CSIT Courses ({savedBachelorCourses.length})</span>
             </h3>
 
-            {savedBachelorCourses.length === 0 ? (
+            {bachelorSyncing && savedBachelorCourses.length > 0 && (
+              <p role="status" aria-live="polite" className="flex items-center gap-2 text-xs text-[#6E6E73]">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#2E7D32]" aria-hidden="true" />
+                Syncing your saved CSIT courses. Your current list remains available.
+              </p>
+            )}
+            {bachelorSyncing && savedBachelorCourses.length === 0 ? (
+              <SkeletonGrid count={2} columnsClass="grid-cols-1 sm:grid-cols-2" label="Syncing saved CSIT courses" />
+            ) : savedBachelorCourses.length === 0 ? (
               <div className="bg-white rounded-2xl p-6 border border-[#E5E5EA] text-xs text-[#6E6E73] space-y-2">
                 <p>No CSIT courses saved yet. Open any semester and bookmark the courses you are taking.</p>
                 <Link href="/bachelors/csit" className="inline-flex items-center gap-1 text-[#2E7D32] font-semibold hover:underline">
@@ -488,11 +525,14 @@ function DashboardContent() {
                         </div>
                         <button
                           type="button"
-                          onClick={() => handleRemoveBachelorCourse(course.id)}
-                          className="text-[#86868B] hover:text-rose-600 p-1"
+                          onClick={() => void handleRemoveBachelorCourse(course.id)}
+                          disabled={removingBachelorCourseIds.has(course.id)}
+                          aria-busy={removingBachelorCourseIds.has(course.id)}
+                          className="text-[#86868B] hover:text-rose-600 p-1 disabled:cursor-wait disabled:opacity-60"
                           title="Remove saved course"
+                          aria-label={removingBachelorCourseIds.has(course.id) ? "Removing saved course" : "Remove saved course"}
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          {removingBachelorCourseIds.has(course.id) ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
                         </button>
                       </div>
                       <Link

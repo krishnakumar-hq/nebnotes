@@ -16,6 +16,7 @@ import {
   ExternalLink,
   Check,
   Info,
+  Loader2,
 } from 'lucide-react';
 import {
   BachelorProgramme,
@@ -52,6 +53,7 @@ export const CsitSemesterDashboard: React.FC<CsitSemesterDashboardProps> = ({
   const [selectedSem, setSelectedSem] = useState<number>(initialSemesterNumber || 1);
   const [showStructureGuide, setShowStructureGuide] = useState(false);
   const [savingPref, setSavingPref] = useState(false);
+  const [savingCourseIds, setSavingCourseIds] = useState<Set<string>>(() => new Set());
 
   // Sync local & remote Bachelor's state after hydration
   useEffect(() => {
@@ -144,8 +146,18 @@ export const CsitSemesterDashboard: React.FC<CsitSemesterDashboardProps> = ({
   const handleToggleBookmark = async (courseId: string, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    const next = await bachelorStore.toggleSavedCourse(courseId, user?.uid);
-    setStudentState(next);
+    if (savingCourseIds.has(courseId)) return;
+    setSavingCourseIds((current) => new Set(current).add(courseId));
+    try {
+      const next = await bachelorStore.toggleSavedCourse(courseId, user?.uid);
+      setStudentState(next);
+    } finally {
+      setSavingCourseIds((current) => {
+        const next = new Set(current);
+        next.delete(courseId);
+        return next;
+      });
+    }
   };
 
   const isSavedCurrentSem =
@@ -165,6 +177,7 @@ export const CsitSemesterDashboard: React.FC<CsitSemesterDashboardProps> = ({
 
   const renderCourseRow = (course: BachelorCourse) => {
     const isSaved = studentState.savedCourseIds.includes(course.id);
+    const isSavingCourse = savingCourseIds.has(course.id);
     const completedUnitsCount = course.units.filter((u) =>
       studentState.completedUnitIds.includes(u.id)
     ).length;
@@ -236,14 +249,16 @@ export const CsitSemesterDashboard: React.FC<CsitSemesterDashboardProps> = ({
               <button
                 type="button"
                 onClick={(e) => handleToggleBookmark(course.id, e)}
-                aria-label={isSaved ? `Remove ${course.title} bookmark` : `Bookmark ${course.title}`}
-                className={`p-1.5 rounded-lg border transition-colors ${
+                aria-label={isSavingCourse ? `Saving ${course.title}` : isSaved ? `Remove ${course.title} bookmark` : `Bookmark ${course.title}`}
+                aria-busy={isSavingCourse}
+                disabled={isSavingCourse}
+                className={`p-1.5 rounded-lg border transition-colors disabled:cursor-wait disabled:opacity-60 ${
                   isSaved
                     ? 'bg-[#2E7D32]/10 border-[#2E7D32]/30 text-[#2E7D32]'
                     : 'bg-white border-[#E5E5EA] text-[#86868B] hover:text-[#1D1D1F]'
                 }`}
               >
-                <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-[#2E7D32]' : ''}`} />
+                {isSavingCourse ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-[#2E7D32]' : ''}`} />}
               </button>
               <ChevronRight className="w-4 h-4 text-[#86868B] group-hover:text-[#2E7D32] group-hover:translate-x-0.5 transition-all" />
             </div>
@@ -514,9 +529,9 @@ export const CsitSemesterDashboard: React.FC<CsitSemesterDashboardProps> = ({
                     : 'bg-white hover:bg-[#F5F5F7] border-[#D2D2D7] text-[#1D1D1F]'
                 }`}
               >
-                <Check className="w-3.5 h-3.5" />
+                {savingPref ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <Check className="w-3.5 h-3.5" />}
                 <span>
-                  {isSavedCurrentSem ? 'My Active Semester' : 'Set as My Semester'}
+                  {savingPref ? 'Saving semester…' : isSavedCurrentSem ? 'My Active Semester' : 'Set as My Semester'}
                 </span>
               </button>
 

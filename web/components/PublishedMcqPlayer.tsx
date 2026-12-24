@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { CheckCircle, XCircle, RotateCcw, Award, ArrowRight, LockKeyhole } from 'lucide-react';
+import { CheckCircle, XCircle, RotateCcw, Award, ArrowRight, LockKeyhole, Loader2 } from 'lucide-react';
+import { SkeletonMcqQuestion } from './ui/states';
 import { useAuth } from '../lib/authContext';
 import { auth } from '../lib/firebase';
 import { MathRenderer } from './MathRenderer';
@@ -236,7 +237,7 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
   };
 
   if (loading) {
-    return <div className="rounded-2xl border border-[#E5E5EA] bg-white p-6 text-sm text-[#6E6E73]">Loading published MCQs for this chapter…</div>;
+    return <SkeletonMcqQuestion label="Loading published MCQs for this chapter" />;
   }
 
   return (
@@ -309,13 +310,21 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
               if (feedback && isCorrect) style = 'border-emerald-500 bg-emerald-50 text-emerald-900';
               else if (feedback && isSelected) style = 'border-rose-400 bg-rose-50 text-rose-900';
               return (
-                <button key={option.key} type="button" onClick={() => void submitAnswer(option.key)} disabled={Boolean(selectedOption) || submitting || !verifiedStudent} className={'flex w-full items-start justify-between gap-3 rounded-xl border p-4 text-left text-sm disabled:cursor-not-allowed disabled:opacity-70 ' + style}>
+                <button key={option.key} type="button" onClick={() => void submitAnswer(option.key)} disabled={Boolean(selectedOption) || submitting || !verifiedStudent} aria-busy={isSelected && submitting} className={'flex w-full items-start justify-between gap-3 rounded-xl border p-4 text-left text-sm disabled:cursor-not-allowed disabled:opacity-70 ' + style}>
                   <span className="flex items-start gap-3">
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[#D2D2D7] bg-white text-xs font-bold">{option.key}</span>
                     <span className="pt-0.5"><MathRenderer content={option.text} /></span>
                   </span>
-                  {feedback && isCorrect && <CheckCircle className="h-5 w-5 shrink-0 text-emerald-600" />}
-                  {feedback && isSelected && !isCorrect && <XCircle className="h-5 w-5 shrink-0 text-rose-600" />}
+                  {submitting && isSelected ? (
+                    <span className="inline-flex shrink-0 items-center gap-2 text-xs font-semibold text-[#2E7D32]" role="status" aria-label="Submitting answer">
+                      <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+                      <span className="sr-only">Submitting answer…</span>
+                    </span>
+                  ) : feedback && isCorrect ? (
+                    <CheckCircle className="h-5 w-5 shrink-0 text-emerald-600" />
+                  ) : feedback && isSelected && !isCorrect ? (
+                    <XCircle className="h-5 w-5 shrink-0 text-rose-600" />
+                  ) : null}
                 </button>
               );
             })}
@@ -328,7 +337,7 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
             </div>
           )}
           {submitError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{submitError}</p>}
-          {submitting && <p className="text-sm text-[#6E6E73]">Checking your answer and saving your attempt…</p>}
+          {submitting && <p role="status" aria-live="polite" className="flex items-center gap-2 text-sm text-[#6E6E73]"><Loader2 className="h-4 w-4 animate-spin text-[#2E7D32]" aria-hidden="true" /> Checking your answer and saving your attempt…</p>}
 
           {feedback && (
             <div className={'space-y-2 rounded-xl border p-4 ' + (feedback.isCorrect ? 'border-emerald-200 bg-emerald-50' : 'border-rose-200 bg-rose-50')}>

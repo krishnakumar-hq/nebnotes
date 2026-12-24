@@ -17,4 +17,10 @@ export {
   SkeletonGrid,
   SkeletonTable,
   SkeletonDashboard,
+  SkeletonGradePage,
+  SkeletonCsitDashboard,
+  SkeletonMcqQuestion,
+  SkeletonCalendarEvents,
+  SkeletonAnalyticsPanel,
+  SkeletonProfileForm,
 } from './skeleton';

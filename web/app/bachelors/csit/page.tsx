@@ -4,6 +4,7 @@ import React, { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { bachelorStore } from '../../../lib/bachelorStore';
 import { CsitSemesterDashboardClientOnly } from '../../../components/bachelors/CsitSemesterDashboardClientOnly';
+import { SkeletonCsitDashboard } from '../../../components/ui/states';
 
 function CsitProgrammeContent() {
   const searchParams = useSearchParams();
@@ -33,9 +34,7 @@ export default function CsitProgrammePage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#FCFCFE] flex items-center justify-center text-sm text-[#6E6E73]">
-          Loading B.Sc. CSIT programme dashboard...
-        </div>
+        <SkeletonCsitDashboard label="Loading B.Sc. CSIT programme dashboard" />
       }
     >
       <CsitProgrammeContent />

@@ -12,6 +12,20 @@ const disabled = read('web/components/ui/states/disabled-reason.tsx');
 const offline = read('web/components/ui/states/offline-indicator.tsx');
 const skeleton = read('web/components/ui/states/skeleton.tsx');
 const barrel = read('web/components/ui/states/index.ts');
+const gradePage = read('web/app/grades/[grade]/page.tsx');
+const csitPage = read('web/app/bachelors/csit/page.tsx');
+const csitClientOnly = read('web/components/bachelors/CsitSemesterDashboardClientOnly.tsx');
+const csitDashboard = read('web/components/bachelors/CsitSemesterDashboard.tsx');
+const mcqPlayer = read('web/components/PublishedMcqPlayer.tsx');
+const calendar = read('web/app/calendar/CalendarClient.tsx');
+const analytics = read('web/components/StudentAnalyticsSection.tsx');
+const studentDashboard = read('web/app/dashboard/DashboardClient.tsx');
+const profile = read('web/app/auth/complete-profile/page.tsx');
+const login = read('web/app/auth/login/LoginClient.tsx');
+const register = read('web/app/auth/register/RegisterClient.tsx');
+const signInCard = read('web/components/ui/sign-in-card-2.tsx');
+const contact = read('web/app/contact/page.tsx');
+const verifyEmail = read('web/app/auth/verify-email/page.tsx');
 
 assert.match(empty, /export function EmptyState/);
 assert.match(empty, /role="status"/);
@@ -42,6 +56,12 @@ assert.equal(offline.includes('localStorage'), false, 'OfflineIndicator must not
 assert.match(skeleton, /export function SkeletonDashboard/);
 assert.match(skeleton, /export function SkeletonGrid/);
 assert.match(skeleton, /export function SkeletonTable/);
+assert.match(skeleton, /export function SkeletonGradePage/);
+assert.match(skeleton, /export function SkeletonCsitDashboard/);
+assert.match(skeleton, /export function SkeletonMcqQuestion/);
+assert.match(skeleton, /export function SkeletonCalendarEvents/);
+assert.match(skeleton, /export function SkeletonAnalyticsPanel/);
+assert.match(skeleton, /export function SkeletonProfileForm/);
 assert.match(skeleton, /motion-reduce:animate-none/);
 
 assert.match(barrel, /EmptyState/);
@@ -51,6 +71,12 @@ assert.match(barrel, /SuccessFeedback/);
 assert.match(barrel, /DisabledReason/);
 assert.match(barrel, /OfflineIndicator/);
 assert.match(barrel, /SkeletonDashboard/);
+assert.match(barrel, /SkeletonGradePage/);
+assert.match(barrel, /SkeletonCsitDashboard/);
+assert.match(barrel, /SkeletonMcqQuestion/);
+assert.match(barrel, /SkeletonCalendarEvents/);
+assert.match(barrel, /SkeletonAnalyticsPanel/);
+assert.match(barrel, /SkeletonProfileForm/);
 
 // 2. Verify site-wide integration across layout, public feed, search, dashboard, and admin
 const layout = read('web/app/layout.tsx');
@@ -78,4 +104,37 @@ assert.match(studio, /EmptyState/);
 assert.match(studio, /LoadingState/);
 assert.match(studio, /useNetworkStatus/);
 
-console.log('PASS: All seven UI state components, accessibility semantics, offline safety, and site-wide integrations verified.');
+// 3. Verify progressive loading integration at grade, CSIT, MCQ, calendar and dashboard level.
+assert.match(gradePage, /SkeletonGradePage/);
+assert.match(csitPage, /SkeletonCsitDashboard/);
+assert.match(csitClientOnly, /SkeletonCsitDashboard/);
+assert.match(csitDashboard, /savingCourseIds/);
+assert.match(csitDashboard, /isSavingCourse/);
+assert.match(mcqPlayer, /SkeletonMcqQuestion/);
+assert.match(mcqPlayer, /aria-busy=\{isSelected && submitting\}/);
+assert.match(mcqPlayer, /Loader2 className="h-5 w-5 animate-spin/);
+assert.match(calendar, /SkeletonCalendarEvents/);
+assert.match(analytics, /SkeletonAnalyticsPanel/);
+assert.match(analytics, /savingConsent/);
+assert.match(analytics, /loadingQuestionDetailId/);
+assert.match(studentDashboard, /bachelorSyncing/);
+assert.match(studentDashboard, /removingBachelorCourseIds/);
+assert.match(studentDashboard, /Syncing your saved CSIT courses/);
+assert.match(profile, /SkeletonProfileForm/);
+
+// 4. Explicitly protect authentication and form safeguards while loading feedback changes.
+assert.match(login, /isSubmittingRef\.current \|\| loading/);
+assert.match(login, /verify-turnstile/);
+assert.match(login, /setEmailLoginStage\('Verifying security check/);
+assert.match(register, /isSubmittingRef\.current \|\| loading/);
+assert.match(register, /verify-turnstile/);
+assert.match(register, /signUpBachelorWithEmail/);
+assert.match(register, /setRegistrationStage\('Verifying security check/);
+assert.match(signInCard, /googleLoading \? 'Connecting to Google/);
+assert.match(contact, /disabled=\{isSubmitting \|\| !turnstileToken\}/);
+assert.match(contact, /Delivering Suggestion/);
+assert.match(verifyEmail, /resendVerificationEmail/);
+assert.match(verifyEmail, /checkingStatus/);
+assert.match(verifyEmail, /resending/);
+
+console.log('PASS: Shared UI states, progressive-loading integrations, slow-action feedback, network-safe fallbacks, and protected auth/contact flows verified.');

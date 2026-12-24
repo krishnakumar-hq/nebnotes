@@ -3,6 +3,7 @@
 import React from 'react';
 import dynamic from 'next/dynamic';
 import type { BachelorProgramme, CurriculumProfile, BachelorSemester } from '../../../shared/types/bachelors';
+import { SkeletonCsitDashboard } from '../ui/states';
 
 interface Props {
   programme: BachelorProgramme;
@@ -17,9 +18,7 @@ const CsitSemesterDashboard = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div role="status" className="min-h-[40vh] flex items-center justify-center text-sm text-[#6E6E73]">
-        Preparing B.Sc. CSIT dashboard…
-      </div>
+      <SkeletonCsitDashboard label="Preparing B.Sc. CSIT dashboard" />
     ),
   }
 );

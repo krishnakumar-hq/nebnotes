@@ -25,6 +25,7 @@ function LoginContent() {
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [emailLoginStage, setEmailLoginStage] = useState('');
   const [googleLoading, setGoogleLoading] = useState(false);
   const isGoogleSigningInRef = React.useRef(false);
   const isSubmittingRef = React.useRef(false);
@@ -92,6 +93,7 @@ function LoginContent() {
 
     isSubmittingRef.current = true;
     setLoading(true);
+    setEmailLoginStage('Verifying security check…');
 
     try {
       // 1. Verify Turnstile token on server
@@ -106,6 +108,7 @@ function LoginContent() {
       }
 
       // 2. Sign in with Firebase
+      setEmailLoginStage('Signing in securely…');
       await signInWithEmail(email.trim(), password, rememberMe);
       if (returnUrl.startsWith('/bachelors') && auth.currentUser && !auth.currentUser.emailVerified) {
         router.push(`/auth/verify-email?returnUrl=${encodeURIComponent(returnUrl)}`);
@@ -129,6 +132,7 @@ function LoginContent() {
       }
     } finally {
       setLoading(false);
+      setEmailLoginStage('');
       isSubmittingRef.current = false;
     }
   };
@@ -209,7 +213,7 @@ function LoginContent() {
           forgotPasswordHref="/auth/forgot-password"
           onSubmit={handleEmailLogin}
           submitLabel="Sign In to Account"
-          loadingLabel="Signing In..."
+          loadingLabel={emailLoginStage || "Signing In..."}
           loading={loading}
           success={loginSuccess}
           successLabel="Signed in — opening NEB Notes…"

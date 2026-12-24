@@ -87,6 +87,7 @@ function RegisterContent() {
   const [profilePicturePreview, setProfilePicturePreview] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(false);
+  const [registrationStage, setRegistrationStage] = useState('');
   const [googleLoading, setGoogleLoading] = useState(false);
   const isGoogleSigningInRef = React.useRef(false);
   const isSubmittingRef = React.useRef(false);
@@ -186,6 +187,7 @@ function RegisterContent() {
 
     isSubmittingRef.current = true;
     setLoading(true);
+    setRegistrationStage('Verifying security check…');
 
     try {
       // 1. Verify Turnstile token on server
@@ -200,6 +202,7 @@ function RegisterContent() {
       }
 
       // 2. Create student account with Firebase & Firestore profile
+      setRegistrationStage('Creating your student account and profile…');
       if (typeof window !== 'undefined') {
         try {
           window.localStorage.setItem(
@@ -256,6 +259,7 @@ function RegisterContent() {
         }
       }
 
+      setRegistrationStage('Preparing your student workspace…');
       const prefersReduced =
         typeof window !== 'undefined' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -278,6 +282,7 @@ function RegisterContent() {
       }
     } finally {
       setLoading(false);
+      setRegistrationStage('');
       isSubmittingRef.current = false;
     }
   };
@@ -424,7 +429,7 @@ function RegisterContent() {
                 />
               </svg>
             )}
-            <span>Continue with Google</span>
+            <span>{googleLoading ? 'Connecting to Google…' : 'Continue with Google'}</span>
           </button>
 
           {/* Divider */}
@@ -852,7 +857,7 @@ function RegisterContent() {
                 ) : loading ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                    <span>Creating Account...</span>
+                    <span aria-live="polite">{registrationStage || 'Creating your student account…'}</span>
                   </>
                 ) : (
                   <span>
