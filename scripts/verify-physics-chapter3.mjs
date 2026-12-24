@@ -257,9 +257,10 @@ console.log('\n====================================================');
 console.log('6. VERIFYING ROUTING & COMPONENT INTEGRATION');
 console.log('====================================================');
 
-const pageFileShell = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/canonical chapter reader'), 'utf8');
+const pageFileShell = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx'), 'utf8');
 assert.ok(pageFileShell.includes('ChapterNotesReaderClient'), 'Canonical chapter route must delegate to ChapterNotesReaderClient.');
 const chapterReaderFile = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx'), 'utf8');
+const pageFile = chapterReaderFile;
 assert.ok(pageFile.includes("components/PhysicsChapter3Hub"), 'ChapterNotesReaderClient must import PhysicsChapter3Hub');
 assert.ok(pageFile.includes("PhysicsChapter3Hub"), 'ChapterNotesReaderClient must reference PhysicsChapter3Hub');
 assert.ok(pageFile.includes("g11-phy-c03"), 'ChapterNotesReaderClient must match g11-phy-c03');
