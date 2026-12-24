@@ -42,11 +42,6 @@ function AdminLoginContent() {
     const currentUser = auth.currentUser;
     if (!currentUser) return false;
 
-    if (!currentUser.emailVerified) {
-      router.push(`/auth/verify-email?returnUrl=${encodeURIComponent(safeReturn)}`);
-      return false;
-    }
-
     const token = await currentUser.getIdToken(true);
     const res = await fetch('/api/admin/verify', {
       method: 'GET',
