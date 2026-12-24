@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, Suspense, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../../../lib/authContext';
@@ -24,6 +24,8 @@ function AdminLoginContent() {
   const safeReturn = returnUrl.startsWith('/admin') ? returnUrl : '/admin';
 
   const { user, loading: authLoading, signInWithEmail, signInWithGoogle, signOutUser } = useAuth();
+  const signOutUserRef = useRef(signOutUser);
+  signOutUserRef.current = signOutUser;
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -151,7 +153,7 @@ function AdminLoginContent() {
         }
 
         if (res.status === 401) {
-          await signOutUser();
+          await signOutUserRef.current();
           if (active) router.replace(`/admin/login?returnUrl=${encodeURIComponent(safeReturn)}`);
           return;
         }
@@ -167,7 +169,7 @@ function AdminLoginContent() {
     return () => {
       active = false;
     };
-  }, [user, authLoading, router, safeReturn, signOutUser]);
+  }, [user, authLoading, router, safeReturn]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
