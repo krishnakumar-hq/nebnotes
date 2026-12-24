@@ -2470,3 +2470,264 @@ html[data-theme="dark"] .site-home a[href="/grades"]:hover {
   background-color: #214633 !important;
   border-color: #5a9268 !important;
 }
+
+
+/* ========================================================================
+   DARK MODE — shared lesson reading surfaces, navigation and interactions.
+   These overrides are intentionally scoped to public lesson readers and the
+   homepage date card; admin, notices, dashboard and calendar remain untouched.
+   ======================================================================== */
+
+html[data-theme="dark"] .lesson-reader-page {
+  background-color: #101a14 !important;
+  color: #e6eee8 !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .lesson-curriculum-sidebar__panel {
+  background-color: #18251c !important;
+  border-color: #3a5041 !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .lesson-curriculum-sidebar__panel > div:first-child {
+  background-color: #22342a !important;
+  border-color: #3a5041 !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .lesson-curriculum-sidebar__panel :is(h2, span) {
+  text-shadow: none;
+}
+
+html[data-theme="dark"] .lesson-reader-page .lesson-curriculum-sidebar__panel .lesson-curriculum-link {
+  color: #d2e1d6 !important;
+  border: 1px solid transparent;
+  background-color: transparent !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .lesson-curriculum-sidebar__panel .lesson-curriculum-link:hover,
+html[data-theme="dark"] .lesson-reader-page .lesson-curriculum-sidebar__panel .lesson-curriculum-link:focus-visible {
+  border-color: #55745e !important;
+  background-color: #2b4032 !important;
+  color: #f3f8f4 !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .lesson-curriculum-sidebar__panel .lesson-curriculum-link[data-active="true"] {
+  border-color: #477b54 !important;
+  background-color: #204e36 !important;
+  color: #f3f8f4 !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .chapter-section-nav__item {
+  border-color: #3a5041 !important;
+  background-color: #22342a !important;
+  color: #d2e1d6 !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .chapter-section-nav__item:hover,
+html[data-theme="dark"] .lesson-reader-page .chapter-section-nav__item:focus-visible {
+  border-color: #55745e !important;
+  background-color: #2b4032 !important;
+  color: #f3f8f4 !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .chapter-section-nav__item[data-active="true"] {
+  border-color: #477b54 !important;
+  background-color: #285d3c !important;
+  color: #f3f8f4 !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page button.lesson-filter-pill {
+  border-color: #3a5041 !important;
+  background-color: #22342a !important;
+  color: #d2e1d6 !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page button.lesson-filter-pill:hover,
+html[data-theme="dark"] .lesson-reader-page button.lesson-filter-pill:focus-visible {
+  border-color: #55745e !important;
+  background-color: #2b4032 !important;
+  color: #f3f8f4 !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page button.lesson-filter-pill[data-selected="true"] {
+  border-color: #477b54 !important;
+  background-color: #285d3c !important;
+  color: #f3f8f4 !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page button[class~="bg-[#1D1D1F]"] {
+  border-color: #477b54 !important;
+  background-color: #285d3c !important;
+  color: #f3f8f4 !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page :is(select, option, optgroup) {
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] .lesson-reader-page select,
+html[data-theme="dark"] .lesson-reader-page option,
+html[data-theme="dark"] .lesson-reader-page optgroup {
+  background-color: #18251c !important;
+  color: #e6eee8 !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .prose {
+  --tw-prose-body: #d2e1d6;
+  --tw-prose-headings: #f1f7f2;
+  --tw-prose-lead: #c3d5c8;
+  --tw-prose-links: #a7ddb9;
+  --tw-prose-bold: #f1f7f2;
+  --tw-prose-counters: #b5c7ba;
+  --tw-prose-bullets: #8ea595;
+  --tw-prose-hr: #3a5041;
+  --tw-prose-quotes: #d2e1d6;
+  --tw-prose-quote-borders: #55745e;
+  --tw-prose-captions: #a8b8ac;
+  --tw-prose-code: #f3d69a;
+  --tw-prose-pre-code: #e6eee8;
+  --tw-prose-pre-bg: #142119;
+  --tw-prose-th-borders: #3a5041;
+  --tw-prose-td-borders: #32463a;
+}
+
+html[data-theme="dark"] .lesson-reader-page .lesson-glossary-panel {
+  border-color: #3a5041 !important;
+  background-color: #18251c !important;
+  color: #e6eee8 !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .lesson-glossary-panel :is(h2, dt, dd) {
+  color: #e6eee8 !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .lesson-glossary-panel > div > p {
+  color: #b5c7ba !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .lesson-glossary-entry {
+  border-color: #3a5041 !important;
+  background-color: #22342a !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .lesson-glossary-badge {
+  border: 1px solid #465d4c;
+  background-color: #2b4032 !important;
+  color: #d2e7d7 !important;
+}
+
+/* Nepali poem learning visual: theme every text, control, progress step and detail panel. */
+html[data-theme="dark"] .lesson-reader-page .g12-nepali-sapana-visual {
+  border-color: #3a5041 !important;
+  background: linear-gradient(135deg, #1b2a20 0%, #18251c 55%, #29261e 100%) !important;
+  color: #e6eee8 !important;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, .24) !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .g12-nepali-sapana-visual-copy :is(h2, p) {
+  color: #e6eee8 !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .g12-nepali-sapana-visual-copy .g12-nepali-eyebrow {
+  color: #e6c98c !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .g12-nepali-sapana-controls button {
+  border-color: #a9874f !important;
+  background-color: #8f6a2e !important;
+  color: #fff8e9 !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .g12-nepali-sapana-controls button + button {
+  background-color: transparent !important;
+  color: #f3d69a !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .g12-nepali-sapana-controls button:hover,
+html[data-theme="dark"] .lesson-reader-page .g12-nepali-sapana-controls button:focus-visible {
+  border-color: #e6c98c !important;
+  background-color: #a17a37 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .g12-nepali-sapana-line {
+  background-color: #3a5041 !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .g12-nepali-sapana-line span {
+  background-color: #d4ae66 !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .g12-nepali-sapana-steps button {
+  border-radius: .75rem;
+  color: #b5c7ba !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .g12-nepali-sapana-steps button:hover,
+html[data-theme="dark"] .lesson-reader-page .g12-nepali-sapana-steps button:focus-visible {
+  background-color: #2b4032 !important;
+  color: #f3f8f4 !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .g12-nepali-sapana-steps button.is-active,
+html[data-theme="dark"] .lesson-reader-page .g12-nepali-sapana-steps button.is-complete {
+  color: #f3d69a !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .g12-nepali-sapana-node {
+  border-color: #607768 !important;
+  background-color: #22342a !important;
+  color: #e6eee8 !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .g12-nepali-sapana-steps button.is-active .g12-nepali-sapana-node,
+html[data-theme="dark"] .lesson-reader-page .g12-nepali-sapana-steps button.is-complete .g12-nepali-sapana-node {
+  border-color: #d4ae66 !important;
+  background-color: #a17a37 !important;
+  color: #101a14 !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .g12-nepali-sapana-detail {
+  border-left-color: #d4ae66 !important;
+  background-color: #22342a !important;
+  color: #e6eee8 !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .g12-nepali-sapana-detail :is(strong, span) {
+  color: #e6eee8 !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .g12-nepali-sapana-detail strong {
+  color: #f3d69a !important;
+}
+
+/* Shared animated/illustrated lesson banners use the same dark text contrast. */
+html[data-theme="dark"] .lesson-reader-page .lesson-content-visual {
+  border-color: #3a5041 !important;
+  background: linear-gradient(90deg, rgba(24, 53, 41, .96), rgba(24, 37, 28, .98)) !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .lesson-content-visual :is(span, strong, p, h3) {
+  color: #e6eee8 !important;
+}
+
+html[data-theme="dark"] .lesson-reader-page .lesson-content-visual .lesson-content-visual-kicker {
+  color: #a7ddb9 !important;
+}
+
+/* Remove the opaque date tile in the homepage hero while retaining date and links. */
+html[data-theme="dark"] .site-home .homepage-date-quick-card {
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .site-home .homepage-date-quick-card nav {
+  border-color: #3a5041 !important;
+}
+
+/* Keep selected grade filters on the same non-white accent used by lesson navigation. */
+html[data-theme="dark"] .grade-detail-filter-pill.is-active {
+  border-color: #477b54 !important;
+  background-color: #285d3c !important;
+  color: #f3f8f4 !important;
+}

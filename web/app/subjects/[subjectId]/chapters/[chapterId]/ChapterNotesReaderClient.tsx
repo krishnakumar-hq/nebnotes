@@ -683,7 +683,7 @@ function ChapterNotesReaderContent() {
   }
 
   return (
-    <div className={`min-h-screen bg-white pb-24 ${chemistryReferenceVariant ? `chemistry-reference-pilot chemistry-reference-pilot-${chemistryReferenceVariant}` : ''} ${isG12NepaliLesson1 ? 'g12-nepali' : ''}`}>
+    <div className={`lesson-reader-page min-h-screen bg-white pb-24 ${chemistryReferenceVariant ? `chemistry-reference-pilot chemistry-reference-pilot-${chemistryReferenceVariant}` : ''} ${isG12NepaliLesson1 ? 'g12-nepali' : ''}`}>
       {/* Top Breadcrumb & Mobile Lesson Switcher Bar */}
       <div className="chapter-topbar bg-white/80 backdrop-blur-md border-b border-[#E5E5EA] sticky top-14 sm:top-16 z-30">
         <div className="w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
@@ -748,11 +748,11 @@ function ChapterNotesReaderContent() {
           {/* DESKTOP STICKY COLLAPSIBLE SIDEBAR                           */}
           {/* ============================================================ */}
           <aside
-            className={`hidden lg:block shrink-0 transition-all duration-300 ${
+            className={`lesson-curriculum-sidebar hidden lg:block shrink-0 transition-all duration-300 ${
               isSidebarCollapsed ? 'w-14' : 'w-72 xl:w-80'
             }`}
           >
-            <div className="sticky top-28 bg-white rounded-2xl border border-[#E5E5EA] shadow-apple-sm overflow-hidden flex flex-col max-h-[calc(100vh-8.5rem)]">
+            <div className="lesson-curriculum-sidebar__panel sticky top-28 bg-white rounded-2xl border border-[#E5E5EA] shadow-apple-sm overflow-hidden flex flex-col max-h-[calc(100vh-8.5rem)]">
               {/* Sidebar Header with Collapse Button */}
               <div className="p-4 border-b border-[#E5E5EA] bg-[#F5F5F7] flex items-center justify-between gap-2">
                 {!isSidebarCollapsed && (
@@ -801,7 +801,9 @@ function ChapterNotesReaderContent() {
                                 <Link
                                   key={ch.id}
                                   href={`/subjects/${subject.id}/chapters/${ch.id}`}
-                                  className={`block px-3 py-1.5 rounded-xl text-[13px] font-medium transition-all leading-snug ${
+                                  data-active={isActive ? "true" : "false"}
+                                  aria-current={isActive ? "page" : undefined}
+                                  className={`lesson-curriculum-link block px-3 py-1.5 rounded-xl text-[13px] font-medium transition-all leading-snug ${
                                     isActive
                                       ? 'bg-[#0071E3]/10 text-[#0071E3] font-semibold'
                                       : 'text-[#1D1D1F] hover:bg-[#F5F5F7]'
@@ -1199,11 +1201,13 @@ function ChapterNotesReaderContent() {
                         {isLanguageSubject ? (
                           <>
                             <button
+                              aria-pressed={selectedSection === 'all'}
+                              data-selected={selectedSection === 'all' ? "true" : "false"}
                               onClick={() => {
                                 setSelectedSection('all');
                                 setSelectedExercise('all');
                               }}
-                              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
+                              className={`lesson-filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
                                 selectedSection === 'all'
                                   ? 'bg-[#1D1D1F] text-white'
                                   : 'bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#E5E5EA]'
@@ -1214,11 +1218,13 @@ function ChapterNotesReaderContent() {
                             {questionSections.map((sec) => (
                               <button
                                 key={sec.sectionName}
+                                aria-pressed={selectedSection === sec.sectionName}
+                                data-selected={selectedSection === sec.sectionName ? "true" : "false"}
                                 onClick={() => {
                                   setSelectedSection(sec.sectionName);
                                   setSelectedExercise('all');
                                 }}
-                                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
+                                className={`lesson-filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
                                   selectedSection === sec.sectionName
                                     ? 'bg-[#0071E3] text-white'
                                     : 'bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#E5E5EA]'
@@ -1231,8 +1237,10 @@ function ChapterNotesReaderContent() {
                         ) : (
                           <>
                             <button
+                              aria-pressed={selectedExercise === 'all'}
+                              data-selected={selectedExercise === 'all' ? "true" : "false"}
                               onClick={() => setSelectedExercise('all')}
-                              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
+                              className={`lesson-filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
                                 selectedExercise === 'all'
                                   ? 'bg-[#1D1D1F] text-white'
                                   : 'bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#E5E5EA]'
@@ -1243,8 +1251,10 @@ function ChapterNotesReaderContent() {
                             {exercises.map((ex) => (
                               <button
                                 key={ex.exerciseNumber}
+                                aria-pressed={selectedExercise === ex.exerciseNumber}
+                                data-selected={selectedExercise === ex.exerciseNumber ? "true" : "false"}
                                 onClick={() => setSelectedExercise(ex.exerciseNumber)}
-                                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
+                                className={`lesson-filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
                                   selectedExercise === ex.exerciseNumber
                                     ? 'bg-[#0071E3] text-white'
                                     : 'bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#E5E5EA]'
@@ -1278,7 +1288,8 @@ function ChapterNotesReaderContent() {
                                 setActiveLearningSection('questions');
                               }}
                               aria-pressed={active}
-                              className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                              data-selected={active ? "true" : "false"}
+                              className={`lesson-filter-pill shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors ${
                                 active
                                   ? 'bg-[#1D1D1F] text-white border-[#1D1D1F]'
                                   : 'bg-[#F5F5F7] text-[#1D1D1F] border-[#E5E5EA] hover:bg-[#E5E5EA]'

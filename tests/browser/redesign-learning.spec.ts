@@ -264,8 +264,14 @@ test('Pair of Straight Lines has one current Python lesson and readable dark-mod
 
   await page.getByRole('button', { name: 'Switch to dark theme' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await expect(chapterNotes).toHaveCSS('background-color', 'rgb(230, 238, 232)');
-  await expect(chapterNotes).toHaveCSS('color', 'rgb(16, 26, 20)');
+  await expect(chapterNotes).toHaveCSS('background-color', 'rgb(40, 93, 60)');
+  await expect(chapterNotes).toHaveCSS('color', 'rgb(243, 248, 244)');
+
+  const curriculumHoverLink = page.locator('.lesson-curriculum-link[data-active="false"]').first();
+  await expect(curriculumHoverLink).toBeVisible();
+  await curriculumHoverLink.hover();
+  await expect(curriculumHoverLink).toHaveCSS('background-color', 'rgb(43, 64, 50)');
+  await expect(curriculumHoverLink).toHaveCSS('color', 'rgb(243, 248, 244)');
 
   const topbar = page.locator('.chapter-topbar');
   await expect(topbar).toHaveCSS('background-color', 'rgb(24, 37, 28)');
@@ -283,6 +289,11 @@ test('Pair of Straight Lines has one current Python lesson and readable dark-mod
 
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  const homepageDateCard = page.locator('.homepage-date-quick-card');
+  await expect(homepageDateCard).toBeVisible();
+  await expect(homepageDateCard).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(homepageDateCard).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+  await expect(homepageDateCard).toHaveCSS('box-shadow', 'none');
   const facebookLink = page.locator('footer [data-social-account="facebook"]');
   await expect(facebookLink).toBeVisible();
   await expect(facebookLink).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
@@ -294,6 +305,24 @@ test('Pair of Straight Lines has one current Python lesson and readable dark-mod
     path: path.join(screenshotDir, 'social-footer-dark-desktop-1440x900.png'),
     fullPage: true,
   });
+
+  await page.goto('/subjects/g12-nep/chapters/g12-nep-p01');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  const sapanaVisual = page.locator('.g12-nepali-sapana-visual');
+  await expect(sapanaVisual).toBeVisible();
+  await expect(sapanaVisual).toHaveCSS('background-color', 'rgb(24, 37, 28)');
+  const sapanaDetail = page.locator('.g12-nepali-sapana-detail');
+  await expect(sapanaDetail).toHaveCSS('background-color', 'rgb(34, 52, 42)');
+  await expect(sapanaDetail.locator('strong')).toHaveCSS('color', 'rgb(243, 214, 154)');
+  const sapanaStep = page.locator('.g12-nepali-sapana-steps button').nth(1);
+  await sapanaStep.hover();
+  await expect(sapanaStep).toHaveCSS('color', 'rgb(243, 248, 244)');
+  const glossaryPanel = page.locator('.lesson-glossary-panel').first();
+  if (await glossaryPanel.count()) {
+    await expect(glossaryPanel).toHaveCSS('background-color', 'rgb(24, 37, 28)');
+    const glossaryEntry = glossaryPanel.locator('.lesson-glossary-entry').first();
+    await expect(glossaryEntry).toHaveCSS('background-color', 'rgb(34, 52, 42)');
+  }
 });
 
 
