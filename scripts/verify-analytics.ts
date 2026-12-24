@@ -453,6 +453,18 @@ async function runTests() {
     getAnalyticsPepper(forwardedHeaders, 'https://nebnotes.pages.dev/api/analytics/events'),
     forwardedPepper,
   );
+  process.env.ANALYTICS_PSEUDONYM_PEPPER = 'worker-test-only-different-pepper';
+  assert.equal(
+    getAnalyticsPepper(forwardedHeaders, 'https://nebnotes.pages.dev/api/analytics/events'),
+    forwardedPepper,
+    'The Pages secret remains authoritative for public Pages requests',
+  );
+  assert.equal(
+    getAnalyticsPepper(new Headers(), 'https://nebnotes.thisiskrishnashah.workers.dev/api/analytics/events'),
+    'worker-test-only-different-pepper',
+    'Direct Worker requests may use a configured Worker secret',
+  );
+  delete process.env.ANALYTICS_PSEUDONYM_PEPPER;
   assert.throws(
     () => getAnalyticsPepper(forwardedHeaders, 'https://nebnotes.thisiskrishnashah.workers.dev/api/analytics/events'),
     /ANALYTICS_PSEUDONYM_PEPPER/,
@@ -460,6 +472,13 @@ async function runTests() {
   assert.throws(
     () => getAnalyticsPepper(forwardedHeaders, 'https://attacker.example/api/analytics/events'),
     /ANALYTICS_PSEUDONYM_PEPPER/,
+  );
+
+  const adminAnalyticsRouteSource = fs.readFileSync(path.resolve('web/app/api/analytics/admin/route.ts'), 'utf8');
+  assert.doesNotMatch(
+    adminAnalyticsRouteSource,
+    /deriveStudentKey\(auth\.uid\)/,
+    'Both admin analytics GET and POST routes must pass the Pages request context',
   );
 
   const gatewaySource = fs.readFileSync(path.resolve('web/pages-gateway/_worker.js'), 'utf8');
