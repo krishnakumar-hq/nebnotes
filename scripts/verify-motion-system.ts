@@ -32,6 +32,7 @@ const verifyEmail = read('web/app/auth/verify-email/page.tsx');
 const contact = read('web/app/contact/page.tsx');
 
 assert.match(primitives, /export function NumberOdometer/);
+assert.match(primitives, /export function DurationOdometer/);
 assert.match(primitives, /translateY\(-\$\{mounted \? digit : 0\}em\)/);
 assert.match(primitives, /export function ScrambleText/);
 assert.match(primitives, /useReducedMotion/);
@@ -137,6 +138,9 @@ assert.match(contact, /if \(!turnstileToken\)/);
 assert.match(contact, /disabled=\{isSubmitting \|\| !turnstileToken\}/);
 assert.match(analytics, /Authorization: `Bearer \$\{token\}`/);
 assert.match(analytics, /NumberOdometer/);
+assert.match(analytics, /DurationOdometer seconds=\{kpiStudySeconds\}/);
+assert.match(analytics, /DurationOdometer seconds=\{ov\.todayStudySeconds\}/);
+assert.match(analytics, /DurationOdometer seconds=\{ov\.weeklyStudySeconds\}/);
 assert.match(analytics, /if \(!response\.ok\)/);
 assert.match(analytics, /analyticsTracker\.setOptedOut\(optedOut\)/);
 

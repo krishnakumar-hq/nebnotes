@@ -46,6 +46,45 @@ export function NumberOdometer({
   );
 }
 
+export function DurationOdometer({
+  seconds,
+  className = '',
+}: {
+  seconds: number;
+  className?: string;
+}) {
+  const safeSeconds = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
+  if (safeSeconds < 60) {
+    return (
+      <span className={`duration-odometer ${className}`} role="img" aria-label={`${safeSeconds}s`}>
+        <span aria-hidden="true"><NumberOdometer value={safeSeconds} />s</span>
+      </span>
+    );
+  }
+
+  const totalMinutes = Math.floor(safeSeconds / 60);
+  if (totalMinutes < 60) {
+    return (
+      <span className={`duration-odometer ${className}`} role="img" aria-label={`${totalMinutes}m`}>
+        <span aria-hidden="true"><NumberOdometer value={totalMinutes} />m</span>
+      </span>
+    );
+  }
+
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  const label = minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`;
+
+  return (
+    <span className={`duration-odometer ${className}`} role="img" aria-label={label}>
+      <span aria-hidden="true">
+        <NumberOdometer value={hours} />h
+        {minutes > 0 && <> <NumberOdometer value={minutes} />m</>}
+      </span>
+    </span>
+  );
+}
+
 const SCRAMBLE_CHARACTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 export function ScrambleText({ text, className = '' }: { text: string; className?: string }) {

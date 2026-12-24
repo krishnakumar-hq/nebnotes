@@ -31,7 +31,7 @@ import {
 } from '../lib/analytics/curriculumLookup';
 import type { StudentDashboardData } from '../lib/analytics/types';
 import { Skeleton, SkeletonAnalyticsPanel } from './ui/states';
-import { NumberOdometer } from './ui/motion/AnimatedPrimitives';
+import { DurationOdometer, NumberOdometer } from './ui/motion/AnimatedPrimitives';
 import { useToast } from './ui/motion/ToastProvider';
 
 function formatDuration(seconds: number): string {
@@ -450,10 +450,10 @@ export const StudentAnalyticsSection: React.FC = () => {
                   <span>Active Study Time</span>
                 </div>
                 <p className="text-2xl font-extrabold text-nepal-navy mt-2">
-                  {formatDuration(kpiStudySeconds)}
+                  <DurationOdometer seconds={kpiStudySeconds} />
                 </p>
                 <p className="text-[11px] text-nepal-slate mt-1">
-                  Today: {formatDuration(ov.todayStudySeconds)} · Wk: {formatDuration(ov.weeklyStudySeconds)}
+                  Today: <DurationOdometer seconds={ov.todayStudySeconds} /> · Wk: <DurationOdometer seconds={ov.weeklyStudySeconds} />
                 </p>
               </div>
 
