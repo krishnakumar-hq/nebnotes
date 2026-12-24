@@ -1652,6 +1652,41 @@ function ChapterNotesReaderContent() {
             )}
 
             {/* ============================================================ */}
+            {/* PAST QUESTIONS SECTION (Grades 8–12)                         */}
+            {/* ============================================================ */}
+            {['8', '9', '10', '11', '12'].includes(String(subject.grade)) && (
+              <section
+                id="section-past-questions"
+                aria-label="Past Questions"
+                className="rounded-2xl border border-[#E5E5EA] bg-white p-5 sm:p-6 space-y-3"
+              >
+                <h2 className="text-lg sm:text-xl font-bold text-[#1D1D1F]">
+                  Past Questions
+                </h2>
+                {chapterImportantQuestions.length === 0 ? (
+                  <p className="text-xs sm:text-sm text-[#6E6E73]">
+                    No verified past questions have been published for this lesson yet.
+                  </p>
+                ) : (
+                  <ul className="space-y-2.5">
+                    {chapterImportantQuestions.map((iq) => (
+                      <li key={iq.id} className="rounded-xl border border-[#E5E5EA] bg-[#FAF8F8] p-3.5 text-sm space-y-1">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#51645A]">
+                          <span className="font-semibold text-[#2E7D32]">{iq.category}</span>
+                          {iq.year && <span>· {iq.year}</span>}
+                          <span>· {iq.marks} Marks</span>
+                        </div>
+                        <div className="font-medium text-[#1D1D1F]">
+                          <MathRenderer content={iq.question} />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            )}
+
+            {/* ============================================================ */}
             {/* SECTION 6: PREVIOUS / NEXT LESSON NAVIGATION FOOTER          */}
             {/* ============================================================ */}
             <div className="pt-6 border-t border-[#E5E5EA] flex flex-col sm:flex-row items-center justify-between gap-4">

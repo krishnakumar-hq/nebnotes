@@ -1194,6 +1194,37 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
           />
         )}
 
+        {focusedUnit && (
+          <section
+            aria-label="Past Questions"
+            className="rounded-2xl border border-[#E5E5EA] bg-white p-5 sm:p-6 space-y-3"
+          >
+            <h3 className="text-base sm:text-lg font-bold text-[#1D1D1F]">
+              Past Questions
+            </h3>
+            {(() => {
+              const pastQs = activeUnitResources.filter((r) => r.resourceType === 'past-question' || r.resourceType === 'question-set');
+              if (pastQs.length === 0) {
+                return (
+                  <p className="text-xs sm:text-sm text-[#6E6E73]">
+                    No verified past questions have been published for this lesson yet.
+                  </p>
+                );
+              }
+              return (
+                <ul className="space-y-2.5">
+                  {pastQs.map((q) => (
+                    <li key={q.id} className="rounded-xl border border-[#E5E5EA] bg-[#FAF8F8] p-3.5 text-sm">
+                      <span className="font-semibold text-[#1D1D1F]">{q.title}</span>
+                      {q.summary && <p className="mt-1 text-xs text-[#53645A]">{q.summary}</p>}
+                    </li>
+                  ))}
+                </ul>
+              );
+            })()}
+          </section>
+        )}
+
         {/* Prev / Next Course Footer Navigation */}
         {!focusedUnit && (prevCourse || nextCourse) && (
           <nav className="pt-4 border-t border-[#E5E5EA] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
