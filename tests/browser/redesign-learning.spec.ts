@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
 
 test('public navigation is responsive and the theme preference survives reload', async ({ page }) => {
   test.setTimeout(60_000);
@@ -215,4 +217,68 @@ test('question detail preserves an MCQ prompt when its source has no gradeable k
   await expect(page.getByText(/सबैभन्दा मिल्दो उत्तरमा रेजा/)).toBeVisible();
   await expect(page.getByRole('status')).toContainText('gradeable options are not available');
   await expect(page.getByRole('button', { name: /Option / })).toHaveCount(0);
+});
+
+
+test('Pair of Straight Lines has one current Python lesson and readable dark-mode navigation/social links', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/subjects/g11-sci-math/chapters/g11-mat-text-c10');
+
+  await expect(page.getByRole('heading', { name: 'Pair of Straight Lines' })).toBeVisible();
+  const notesSection = page.locator('#section-lesson-text');
+  await expect(notesSection.getByText('Chapter Study Material', { exact: true })).toBeVisible();
+  await expect(notesSection.getByRole('heading', { name: 'Introduction', exact: true })).toHaveCount(0);
+
+  // Legacy chapter aliases remain in the editorial source library, not in this
+  // student-facing current Python Studio lesson.
+  await expect(page.getByRole('heading', { name: 'Textbook Exercises & Solutions' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Numericals & Derivations', exact: true })).toHaveCount(0);
+
+  const chapterNotes = page.getByRole('link', { name: 'Chapter Notes', exact: true });
+  await expect(chapterNotes).toHaveAttribute('aria-current', 'location');
+  await expect(chapterNotes).toHaveCSS('background-color', 'rgb(29, 29, 31)');
+  await expect(chapterNotes).toHaveCSS('color', 'rgb(255, 255, 255)');
+
+  // The second navigation item changes state, and returning to notes restores
+  // the active black selection rather than leaving a stale question filter.
+  const mcqPractice = page.getByRole('link', { name: 'MCQ Practice', exact: true });
+  await mcqPractice.click();
+  await expect(mcqPractice).toHaveAttribute('aria-current', 'location');
+  await chapterNotes.click();
+  await expect(chapterNotes).toHaveAttribute('aria-current', 'location');
+  await expect(chapterNotes).toHaveCSS('background-color', 'rgb(29, 29, 31)');
+
+  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(chapterNotes).toHaveCSS('background-color', 'rgb(230, 238, 232)');
+  await expect(chapterNotes).toHaveCSS('color', 'rgb(16, 26, 20)');
+
+  const topbar = page.locator('.chapter-topbar');
+  await expect(topbar).toHaveCSS('background-color', 'rgb(24, 37, 28)');
+  const backLink = page.locator('.chapter-back-link');
+  await expect(backLink).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(backLink).toHaveCSS('color', 'rgb(131, 194, 255)');
+  await expect(page.locator('.site-breadcrumb__current')).toHaveCSS('color', 'rgb(230, 238, 232)');
+
+  const screenshotDir = path.resolve(process.cwd(), 'artifacts/browser-screenshots');
+  fs.mkdirSync(screenshotDir, { recursive: true });
+  await page.screenshot({
+    path: path.join(screenshotDir, 'pair-of-straight-lines-dark-desktop-1440x900.png'),
+    fullPage: false,
+  });
+
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  const facebookLink = page.locator('footer [data-social-account="facebook"]');
+  await expect(facebookLink).toBeVisible();
+  await expect(facebookLink).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(facebookLink).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+  const facebookIconTile = facebookLink.locator('div').first();
+  await expect(facebookIconTile).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(facebookIconTile).toHaveCSS('color', 'rgb(24, 119, 242)');
+  await page.screenshot({
+    path: path.join(screenshotDir, 'social-footer-dark-desktop-1440x900.png'),
+    fullPage: true,
+  });
 });
