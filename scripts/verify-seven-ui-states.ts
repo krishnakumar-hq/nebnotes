@@ -82,7 +82,7 @@ assert.match(barrel, /SkeletonProfileForm/);
 const layout = read('web/app/layout.tsx');
 const feed = read('web/components/PublishedContentFeed.tsx');
 const search = read('web/components/SearchModal.tsx');
-const dashboard = read('web/app/dashboard/page.tsx');
+const dashboard = read('web/app/dashboard/DashboardClientOnly.tsx');
 const adminPanels = read('web/components/admin/AdminGovernancePanels.tsx');
 const studio = read('web/components/admin/SchoolContentManager.tsx');
 
