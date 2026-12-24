@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import { requirePrimaryAdminPage } from '../../../lib/adminPageAuth';
+import { AdminAccessGate } from '../../../components/admin/AdminAccessGate';
 import { ArrowLeft, FileQuestion } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminUnknownRoutePage() {
-  await requirePrimaryAdminPage();
+  const hasOwnerSession = await requirePrimaryAdminPage();
+  if (!hasOwnerSession) return <AdminAccessGate returnUrl="/admin" />;
 
   return (
     <div className="min-h-screen bg-[#F5F7F5] flex items-center justify-center px-4 py-16">
