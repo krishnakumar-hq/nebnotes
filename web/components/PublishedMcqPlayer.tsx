@@ -6,7 +6,7 @@ import { SkeletonMcqQuestion } from './ui/states';
 import { useAuth } from '../lib/authContext';
 import { auth } from '../lib/firebase';
 import { MathRenderer } from './MathRenderer';
-import { AnimatedCheckmark } from './ui/motion/AnimatedPrimitives';
+import { AnimatedCheckmark, NumberOdometer } from './ui/motion/AnimatedPrimitives';
 
 type ChapterOption = { id: string; title: string };
 type PublicOption = { key: string; text: string };
@@ -279,7 +279,7 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
           <Award className="mx-auto h-10 w-10 text-[#0071E3]" />
           <h4 className="text-xl font-semibold text-[#1D1D1F]">Chapter quiz completed</h4>
           <p className="text-sm text-[#6E6E73]">
-            Server-recorded score: {Number(quizSummary?.correct_answers ?? score)} / {Number(quizSummary?.total_questions ?? items.length)}
+            Server-recorded score: <NumberOdometer value={Number(quizSummary?.correct_answers ?? score)} className="inline-flex" /> / <NumberOdometer value={Number(quizSummary?.total_questions ?? items.length)} className="inline-flex" />
             {quizSummary?.accuracy_percent !== undefined ? ' · ' + Number(quizSummary.accuracy_percent) + '%' : ''}
           </p>
           <p className="text-xs text-[#6E6E73]">Your submitted answers were saved to your student learning record.</p>
@@ -293,7 +293,7 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
         <div key={current.id} className="published-mcq-question space-y-5">
           <div className="flex items-center justify-between text-xs text-[#6E6E73]">
             <span>Question {currentIndex + 1} of {items.length} · {current.marks} mark(s) · {current.difficulty}</span>
-            <span>Score: {score} / {currentIndex + (feedback ? 1 : 0)}</span>
+            <span className="inline-flex items-center gap-1">Score: <NumberOdometer value={score} className="inline-flex" /> / {currentIndex + (feedback ? 1 : 0)}</span>
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-[#F0F0F2]">
             <div className="h-full rounded-full bg-[#0071E3] transition-all" style={{ width: (((currentIndex + 1) / items.length) * 100) + '%' }} />
