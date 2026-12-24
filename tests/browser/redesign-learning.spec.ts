@@ -318,11 +318,13 @@ test('Pair of Straight Lines has one current Python lesson and readable dark-mod
   await sapanaStep.hover();
   await expect(sapanaStep).toHaveCSS('color', 'rgb(243, 248, 244)');
   const glossaryPanel = page.locator('.lesson-glossary-panel').first();
-  if (await glossaryPanel.count()) {
-    await expect(glossaryPanel).toHaveCSS('background-color', 'rgb(24, 37, 28)');
-    const glossaryEntry = glossaryPanel.locator('.lesson-glossary-entry').first();
-    await expect(glossaryEntry).toHaveCSS('background-color', 'rgb(34, 52, 42)');
-  }
+  await expect(glossaryPanel).toBeVisible();
+  await expect(glossaryPanel).toContainText('Definitions and abbreviations in this lesson');
+  await expect(glossaryPanel).toHaveCSS('background-color', 'rgb(24, 37, 28)');
+  const glossaryEntry = glossaryPanel.locator('.lesson-glossary-entry').first();
+  await expect(glossaryEntry).toBeVisible();
+  await expect(glossaryEntry).toHaveCSS('background-color', 'rgb(34, 52, 42)');
+  await expect(glossaryEntry.locator('dd').first()).toHaveCSS('color', 'rgb(230, 238, 232)');
 });
 
 
