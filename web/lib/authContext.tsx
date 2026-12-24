@@ -348,18 +348,19 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       return;
     }
 
-    // onIdTokenChanged fires on sign-in, sign-out, token refresh, and after user.reload()
+    // onIdTokenChanged fires on sign-in, sign-out, token refresh, and after user.reload().
+    // Resolve against auth.currentUser as well so an older initial null callback cannot
+    // erase a session that Firebase has already restored or just established.
     const unsubscribe = onIdTokenChanged(auth, (currentUser) => {
-      if (currentUser) {
-        clearPrivateStudyCache(currentUser.uid);
-        const cloned = cloneFirebaseUser(currentUser);
-        setUser(cloned);
-        // 1. Immediately provide baseline profile so user info is displayed without delay
-        setProfile((prev) => (prev && prev.uid === currentUser.uid ? prev : createBaselineProfile(currentUser)));
-        // 2. Immediately mark auth session initialization as complete!
+      const resolvedUser = currentUser ?? auth.currentUser;
+      if (resolvedUser) {
+        clearPrivateStudyCache(resolvedUser.uid);
+        setUser(cloneFirebaseUser(resolvedUser));
+        setProfile((prev) =>
+          prev && prev.uid === resolvedUser.uid ? prev : createBaselineProfile(resolvedUser)
+        );
         setLoading(false);
-        // 3. Asynchronously load/enrich profile data from Firestore without blocking UI
-        loadProfile(currentUser);
+        loadProfile(resolvedUser);
       } else {
         setUser(null);
         setProfile(null);
@@ -384,12 +385,16 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const passwordError = getRegistrationPasswordError(pass);
     if (passwordError) throw new Error(passwordError);
 
-    // 1. Create auth user
+    // Keep newly registered students signed in across page navigation and browser restarts.
+    await setPersistence(auth, browserLocalPersistence);
     const cred = await createUserWithEmailAndPassword(auth, email, pass);
     const newUser = cred.user;
 
-    // 2. Update display name in Firebase Auth
     await updateProfile(newUser, { displayName: name });
+    clearPrivateStudyCache(newUser.uid);
+    setUser(cloneFirebaseUser(newUser));
+    setProfile(createBaselineProfile(newUser));
+    setLoading(false);
 
     // 3. Send email verification safely without discarding the created account on mail-dispatch failure
     let verificationEmailSent = true;
@@ -568,12 +573,16 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const passwordError = getRegistrationPasswordError(input.password);
     if (passwordError) throw new Error(passwordError);
 
-    // 1. Create auth user
+    // Keep newly registered Bachelor's students signed in across page navigation and browser restarts.
+    await setPersistence(auth, browserLocalPersistence);
     const cred = await createUserWithEmailAndPassword(auth, cleanEmail, input.password);
     const newUser = cred.user;
 
-    // 2. Update display name in Firebase Auth
     await updateProfile(newUser, { displayName: cleanName });
+    clearPrivateStudyCache(newUser.uid);
+    setUser(cloneFirebaseUser(newUser));
+    setProfile(createBaselineProfile(newUser));
+    setLoading(false);
 
     // 3. Optional profile picture upload (non-blocking if omitted)
     let uploadedPhoto: { photoURL: string; profileImagePath: string } | null = null;
@@ -646,6 +655,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const signInWithEmail = async (email: string, pass: string, rememberMe = true) => {
     await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
     const cred = await signInWithEmailAndPassword(auth, email, pass);
+    clearPrivateStudyCache(cred.user.uid);
+    setUser(cloneFirebaseUser(cred.user));
+    setProfile((prev) =>
+      prev && prev.uid === cred.user.uid ? prev : createBaselineProfile(cred.user)
+    );
+    setLoading(false);
     await loadProfile(cred.user);
     trackAnalyticsEvent('login_success', { provider: 'email' });
   };
@@ -654,8 +669,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const signInWithGoogle = async (): Promise<{ isNewUser: boolean; needsPhone: boolean }> => {
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
+    await setPersistence(auth, browserLocalPersistence);
     const cred = await signInWithPopup(auth, provider);
     const googleUser = cred.user;
+    clearPrivateStudyCache(googleUser.uid);
+    setUser(cloneFirebaseUser(googleUser));
+    setProfile((prev) =>
+      prev && prev.uid === googleUser.uid ? prev : createBaselineProfile(googleUser)
+    );
+    setLoading(false);
     trackAnalyticsEvent('login_success', { provider: 'google' });
 
     const userDocRef = doc(db, 'users', googleUser.uid);
