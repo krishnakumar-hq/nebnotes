@@ -71,7 +71,7 @@ assert.match(navbar, /Student Dashboard/);
 assert.match(navbar, /Primary navigation/);
 assert.match(navbar, /Exam Preparation/);
 assert.match(navbar, /href="\/notices"/);
-const login = read('web/app/auth/login/page.tsx');
+const login = read('web/app/auth/login/LoginClient.tsx');
 assert.match(login, /Secure Administrator Sign In/);
 
 console.log('Website repair regressions passed.');
