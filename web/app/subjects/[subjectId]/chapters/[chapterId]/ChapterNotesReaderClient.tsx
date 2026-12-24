@@ -842,6 +842,9 @@ function ChapterNotesReaderContent() {
                   </div>
                 )}
                 <button
+                  type="button"
+                  aria-expanded={!isSidebarCollapsed}
+                  aria-label={isSidebarCollapsed ? 'Expand syllabus navigation' : 'Collapse syllabus navigation'}
                   onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
                   className="p-1.5 rounded-lg hover:bg-[#E5E5EA] text-[#6E6E73] transition-colors"
                   title={isSidebarCollapsed ? 'Expand syllabus navigation' : 'Collapse syllabus navigation'}
