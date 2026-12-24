@@ -85,7 +85,14 @@ assert.ok(
   'Academic Calendar is available from the secondary navigation, not the footer',
 );
 assert.ok(nav.includes('Updates &amp; Community') && nav.includes('href="/results"') && nav.includes('href="/about"') && nav.includes('href="/community"'), 'secondary routes remain accessible in the drawer');
-assert.ok(!home.includes('MiniNepalCalendar') && home.includes('Explore Bachelor&apos;s Portal'));
+assert.ok(
+  !home.includes('MiniNepalCalendar') &&
+    home.includes('TODAY&apos;S DATE · आजको मिति') &&
+    home.includes('Chapter Notes') &&
+    home.includes('Practice Questions') &&
+    home.includes('Contact Us'),
+  'homepage keeps compact bilingual date and the three approved quick links',
+);
 assert.ok(!home.includes('/images/csit/'), 'homepage does not use decorative CSIT course diagrams');
 for (const rejected of ['Notice Board', 'Smart Study Tools', 'Engineered for Exam Confidence', 'AI Question Solver', 'Active Recall Suite']) {
   assert.ok(!home.includes(rejected), `homepage excludes the rejected ${rejected} section`);
