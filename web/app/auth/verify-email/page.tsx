@@ -197,14 +197,14 @@ function VerifyEmailContent() {
           )}
 
           {error && (
-            <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 text-left flex items-start space-x-2">
+            <div role="alert" aria-live="assertive" className="auth-feedback-panel p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 text-left flex items-start space-x-2">
               <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
 
           {resendSuccess && (
-            <div className="p-3.5 rounded-2xl bg-[#34C759]/10 border border-[#34C759]/20 text-xs text-[#248A3D] text-left flex items-start space-x-2">
+            <div role="status" aria-live="polite" className="auth-feedback-panel p-3.5 rounded-2xl bg-[#34C759]/10 border border-[#34C759]/20 text-xs text-[#248A3D] text-left flex items-start space-x-2">
               <CheckCircle2 className="w-4 h-4 text-[#34C759] shrink-0 mt-0.5" />
               <span>A fresh verification link has been sent to your email. Please check your inbox and spam folder.</span>
             </div>
