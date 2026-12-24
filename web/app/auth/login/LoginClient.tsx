@@ -1,7 +1,7 @@
 'use client';
 
 
-import React, { useState, Suspense } from 'react';
+import React, { useEffect, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../../../lib/authContext';
@@ -19,7 +19,7 @@ function LoginContent() {
   // Enforce strictly relative URLs starting with a single '/' to prevent open redirect vulnerabilities
   const returnUrl = sanitizeReturnUrl(rawReturnUrl, '/');
 
-  const { signInWithEmail, signInWithGoogle, isConfigured } = useAuth();
+  const { user, loading: authLoading, signInWithEmail, signInWithGoogle, isConfigured } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -32,6 +32,19 @@ function LoginContent() {
   const [turnstileResetKey, setTurnstileResetKey] = useState<number>(0);
   const [error, setError] = useState<string | null>(null);
   const [loginSuccess, setLoginSuccess] = useState(false);
+
+  // Existing sessions should not see the sign-in form again. Wait for Firebase
+  // to finish restoring the session before choosing the safe destination.
+  useEffect(() => {
+    if (authLoading || !user) return;
+
+    // Keep an explicit, safe destination from protected pages. A direct visit to
+    // the student login portal should open the signed-in student's own profile.
+    const destination = rawReturnUrl && !returnUrl.startsWith('/auth/login')
+      ? returnUrl
+      : '/profile';
+    router.replace(destination);
+  }, [authLoading, user, rawReturnUrl, returnUrl, router]);
 
   const completeLoginNavigation = async (targetPath: string, isNewBachelorUser = false) => {
     const currentUser = auth.currentUser;
@@ -161,6 +174,14 @@ function LoginContent() {
       isGoogleSigningInRef.current = false;
     }
   };
+
+  if (authLoading || user) {
+    return (
+      <div role="status" aria-live="polite" className="student-auth-page min-h-screen bg-[#F5F5F7]/60 flex items-center justify-center px-4 text-sm text-[#6E6E73]">
+        {authLoading ? 'Checking your student session…' : 'You are already signed in. Opening your profile…'}
+      </div>
+    );
+  }
 
   return (
     <div className="student-auth-page min-h-screen bg-[#F5F5F7]/60 py-10 px-4 sm:px-6 lg:px-8 flex flex-col justify-center">

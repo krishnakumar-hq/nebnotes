@@ -454,6 +454,25 @@ async function runSecurityRegressionSuite() {
       'complete-profile uses sanitizeReturnUrl'
     );
 
+    const studentLoginSrc = fs.readFileSync(
+      path.join(rootDir, 'web/app/auth/login/LoginClient.tsx'),
+      'utf8'
+    );
+    assert.ok(
+      studentLoginSrc.includes('if (authLoading || !user) return;'),
+      'student login waits for Firebase session initialization before redirecting'
+    );
+    assert.ok(
+      studentLoginSrc.includes("rawReturnUrl && !returnUrl.startsWith('/auth/login')") &&
+        studentLoginSrc.includes("router.replace(destination)") &&
+        studentLoginSrc.includes(": '/profile'"),
+      'already signed-in students are redirected to their own profile while safe return URLs are preserved'
+    );
+    assert.ok(
+      studentLoginSrc.includes('You are already signed in. Opening your profile…'),
+      'student login does not render the sign-in form for an existing session'
+    );
+
     // Rate limiting on verify-turnstile
     let saw429 = false;
     const turnstileRateLimitTestIp = `198.51.100.${Math.floor(Math.random() * 254) + 1}`;
