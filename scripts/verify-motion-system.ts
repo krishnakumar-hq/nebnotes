@@ -20,8 +20,6 @@ const csitDashboard = read('web/components/bachelors/CsitSemesterDashboard.tsx')
 const csitCourseDetail = read('web/components/bachelors/CsitCourseDetailView.tsx');
 const flashcards = read('web/components/FlashcardDeck.tsx');
 const card3d = read('web/components/3d/Card3D.tsx');
-const csitCourseDetail = read('web/components/bachelors/CsitCourseDetailView.tsx');
-const flashcards = read('web/components/FlashcardDeck.tsx');
 const bookmark = read('web/components/BookmarkButton.tsx');
 const mcq = read('web/components/PublishedMcqPlayer.tsx');
 const analytics = read('web/components/StudentAnalyticsSection.tsx');
@@ -68,7 +66,6 @@ assert.match(navbar, /--theme-ink-y/);
 assert.match(navbar, /localStorage\.setItem\('nebnotes-theme'/);
 assert.match(css, /@keyframes theme-ink-reveal/);
 assert.match(css, /\.motion-toast-stack/);
-assert.match(css, /\.csit-course-nature-badge--warm[\s\S]*color: #FFDDAA/);
 assert.match(css, /\.csit-course-nature-badge--warm[\s\S]*color: #FFDDAA/);
 assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
 
