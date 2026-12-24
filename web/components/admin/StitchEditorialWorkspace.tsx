@@ -399,7 +399,7 @@ export function StitchEditorialWorkspace({
             </div>
 
             {/* Revision History */}
-            <div className="space-y-2 pt-2 border-t border-[#E5E5EA]">
+            <div className="admin-version-history space-y-2 pt-2 border-t border-[#E5E5EA]">
               <div className="flex items-center gap-1.5 text-xs font-bold text-[#1D1D1F]">
                 <History className="w-3.5 h-3.5 text-[#6E6E73]" />
                 Revision History ({historyRows.length})
