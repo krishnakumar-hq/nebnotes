@@ -560,6 +560,6 @@ test('dark theme remains legible across representative school, language, science
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/subjects/g11-sci-math/chapters/g11-mat-text-c20');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(16, 26, 20)');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(34, 52, 42)');
   await expect(page.getByRole('button', { name: 'Switch to light theme' })).toBeVisible();
 });
