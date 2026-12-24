@@ -21,6 +21,14 @@ test('public navigation is responsive and the theme preference survives reload',
     'href',
     '/auth/login?returnUrl=%2Fdashboard',
   );
+  await expect(page.getByText('Ctrl / ⌘ K')).toHaveCount(0);
+  await expect(page.locator('[title="Search (Ctrl/Command+K)"]')).toHaveCount(0);
+  const csitHeroLink = page.getByRole('link', { name: 'TU B.Sc. CSIT' }).first();
+  await expect(csitHeroLink).toHaveCSS('background-color', 'rgb(46, 125, 50)');
+  await expect(csitHeroLink).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await page.keyboard.press('Control+k');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('heading', { name: "TODAY'S DATE · आजको मिति" })).toBeVisible();
   const quickLinks = page.getByRole('navigation', { name: 'Quick learning links' });
   await expect(quickLinks.getByRole('link', { name: 'Chapter Notes' })).toBeVisible();
