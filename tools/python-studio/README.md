@@ -82,7 +82,7 @@ The branch link is:
 
 https://github.com/krishnakumar-hq/nebnotes/tree/python-studio-drafts
 
-**Do not merge `python-studio-drafts` into `master`.** It is a draft-data branch, not a software feature branch. Because this repository is public, any content on that branch is also publicly readable; audit its existing contents before assuming it contains only safe-to-share material.
+**Do not merge `python-studio-drafts` into `master`.** It is a draft-data branch, not a software feature branch. Because this repository is public, any content on that branch is also publicly readable; audit its existing contents before assuming it contains only safe-to-share material. Unpublished cloud-draft data is not student-facing curriculum, but it is not private while the repository is public.
 
 ### Local drafts versus cloud drafts — read this carefully
 
@@ -226,7 +226,7 @@ A GitHub pull request being created is not the same as a page being published. F
 - **D1 save returns a version conflict:** reload the current website record, compare versions, then re-apply the intended edit. Do not force an overwrite.
 - **Static PR cannot be prepared:** verify Git, GitHub CLI, Node.js, repository remote access, and the `tsx` dependency under root `node_modules` (npm workspace-hoisted) or `web/node_modules`. Run `npm ci --legacy-peer-deps` from the repository root if needed.
 - **Website preview does not open:** launch with `tools/python-studio/RUN_PYTHON_STUDIO.bat`. The renderer binds to a dedicated `127.0.0.1` port and uses the isolated `web/.next-python-studio-preview` output directory. Check `tools/python-studio/drafts/preview-server.log`. Run `npm ci --legacy-peer-deps` only if `npm ls --workspace web --depth=0` reports missing or invalid dependencies, or the package lock has changed.
-- **MCQ PR does not show the question yet:** private Cloud Drafts are not public. A school MCQ must be set to Published and sent with Create Public MCQ PR; a CSIT resource must be published from its exact Course/Unit. Merge the generated content PR and wait for a successful production deployment. Check that learning-progress recording is enabled for the student if attempt storage reports an opt-out.
+- **MCQ PR does not show the question yet:** saving a local private draft does not publish it, and cloud drafts are disabled while this repository is public. A school MCQ must be set to Published and sent with Create Public MCQ PR; a CSIT resource must be published from its exact Course/Unit. Merge the generated content PR and wait for a successful production deployment. Check that learning-progress recording is enabled for the student if attempt storage reports an opt-out.
 - **Launcher fails:** read tools/python-studio/logs/startup.log.
 
 Never paste access tokens into GitHub issues, pull-request descriptions, content drafts, screenshots, or this documentation.
