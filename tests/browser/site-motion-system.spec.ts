@@ -148,6 +148,26 @@ test('lesson reader copies the canonical lesson URL with visible confirmation', 
   expect(new URL(copiedUrl).pathname).toBe('/subjects/g11-nep/chapters/g11-nep-p01');
 });
 
+
+test('mobile lesson table of contents opens, selects the current lesson and closes with Escape', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/subjects/g11-nep/chapters/g11-nep-p01');
+
+  const contentsButton = page.getByRole('button', { name: 'Course contents' });
+  await expect(contentsButton).toBeVisible();
+  await expect(contentsButton).toHaveAttribute('aria-expanded', 'false');
+  await contentsButton.click();
+
+  const panel = page.getByRole('region', { name: 'Course table of contents' });
+  await expect(panel).toBeVisible();
+  await expect(contentsButton).toHaveAttribute('aria-expanded', 'true');
+  await expect(panel.getByRole('link', { name: /Lesson 1|CDC/ }).first()).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(contentsButton).toHaveAttribute('aria-expanded', 'false');
+  await expect(panel).toHaveCount(0);
+});
+
 test('grade, notice and calendar controls announce their selected state', async ({ page }) => {
   await page.goto('/grades/11');
   const allStreams = page.getByRole('button', { name: 'All Streams' });
