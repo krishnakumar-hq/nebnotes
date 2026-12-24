@@ -459,7 +459,7 @@ async function runSecurityRegressionSuite() {
       'utf8'
     );
     assert.ok(
-      studentLoginSrc.includes('if (authLoading || !user) return;'),
+      studentLoginSrc.includes('if (authLoading || loading || googleLoading || !user) return;'),
       'student login waits for Firebase session initialization before redirecting'
     );
     assert.ok(
