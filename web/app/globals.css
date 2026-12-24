@@ -147,7 +147,13 @@ html[data-theme="dark"] .site-header,
 html[data-theme="dark"] footer,
 html[data-theme="dark"] .bg-white,
 html[data-theme="dark"] [class~="bg-white/95"],
-html[data-theme="dark"] [class~="bg-white/90"] { background-color: #18251c !important; }
+html[data-theme="dark"] [class~="bg-white/90"],
+html[data-theme="dark"] [class~="bg-white/85"],
+html[data-theme="dark"] [class~="bg-white/80"],
+html[data-theme="dark"] [class~="bg-white/75"],
+html[data-theme="dark"] [class~="bg-white/70"],
+html[data-theme="dark"] [class~="bg-white/60"],
+html[data-theme="dark"] [class~="bg-white/50"] { background-color: #18251c !important; }
 html[data-theme="dark"] .site-home > section:first-child { background: linear-gradient(180deg, #18251c 0%, #1c3023 100%); }
 html[data-theme="dark"] .site-home > section:not(:first-child) { background-color: #101a14; }
 html[data-theme="dark"] [class~="bg-[#F5F5F7]"],
@@ -189,6 +195,102 @@ html[data-theme="dark"] [class~="border-[#DCE5DC]"],
 html[data-theme="dark"] [class~="divide-[#D5E0D7]"] > :not([hidden]) ~ :not([hidden]) { border-color: #32463a !important; }
 html[data-theme="dark"] .site-header a:hover,
 html[data-theme="dark"] .site-header button:hover { background-color: #22342a; }
+
+/* Chapter navigation uses explicit states so light and dark themes never
+   invert its active text/background into a low-contrast combination. */
+.chapter-section-nav {
+  background-color: rgba(255, 255, 255, 0.95);
+}
+.chapter-section-nav__item {
+  border-color: #E5E5EA;
+  background-color: #F5F5F7;
+  color: #1D1D1F;
+}
+.chapter-section-nav__item:hover {
+  background-color: #E5E5EA;
+}
+.chapter-section-nav__item[data-active="true"] {
+  border-color: #1D1D1F;
+  background-color: #1D1D1F;
+  color: #FFFFFF;
+}
+html[data-theme="dark"] .chapter-section-nav {
+  border-color: #32463a !important;
+  background-color: #18251c !important;
+}
+html[data-theme="dark"] .chapter-section-nav__item {
+  border-color: #32463a !important;
+  background-color: #22342a !important;
+  color: #b5c7ba !important;
+}
+html[data-theme="dark"] .chapter-section-nav__item:hover {
+  background-color: #2b4032 !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .chapter-section-nav__item[data-active="true"] {
+  border-color: #e6eee8 !important;
+  background-color: #e6eee8 !important;
+  color: #101a14 !important;
+}
+
+.site-breadcrumb { color: #6E6E73; }
+.site-breadcrumb__link { color: inherit; }
+.site-breadcrumb__current { color: #1D1D1F; }
+.site-breadcrumb__separator { color: #C7C7CC; }
+.chapter-back-link { background: transparent; }
+html[data-theme="dark"] .chapter-topbar {
+  border-color: #32463a !important;
+  background-color: #18251c !important;
+}
+html[data-theme="dark"] .chapter-back-link {
+  color: #83c2ff !important;
+  background-color: transparent !important;
+}
+html[data-theme="dark"] .site-breadcrumb {
+  color: #b5c7ba !important;
+}
+html[data-theme="dark"] .site-breadcrumb__link {
+  color: #b5c7ba !important;
+}
+html[data-theme="dark"] .site-breadcrumb__link:hover,
+html[data-theme="dark"] .site-breadcrumb__current {
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .site-breadcrumb__separator {
+  color: #718777 !important;
+}
+
+/* Social cards remain transparent in dark mode; the brand glyph carries
+   the identity instead of a pale opaque icon tile. */
+.social-link--footer {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.social-link--footer:hover {
+  background-color: transparent;
+  border-color: transparent;
+}
+html[data-theme="dark"] .social-link--footer {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] .social-link--footer:hover {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+html[data-theme="dark"] .social-link--contact {
+  border-color: #32463a !important;
+  background-color: #18251c !important;
+}
+html[data-theme="dark"] .social-link--compact:hover {
+  background-color: #22342a !important;
+}
+html[data-theme="dark"] .social-link[data-social-account="tiktok"]:hover {
+  color: #e6eee8 !important;
+  border-color: #718777 !important;
+}
 
 @media (max-width: 639px) {
   .site-home h1 { max-width: 13ch; }
