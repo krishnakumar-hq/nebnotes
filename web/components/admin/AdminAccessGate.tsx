@@ -22,11 +22,6 @@ export function AdminAccessGate({ returnUrl }: Props) {
       router.replace('/admin/login?returnUrl=' + encodeURIComponent(returnUrl));
       return;
     }
-    if (!user.emailVerified) {
-      router.replace('/auth/verify-email?returnUrl=' + encodeURIComponent(returnUrl));
-      return;
-    }
-
     const resolveAccess = async () => {
       try {
         let token = await user.getIdToken();
