@@ -6,7 +6,7 @@ import { ArrowRight, Atom, BookOpen, CircleHelp, FlaskConical, LockKeyhole } fro
 import { GRADE11_CHEMISTRY_AREAS, GRADE11_CHEMISTRY_UNITS, Grade11ChemistryUnit } from '../../shared/data/grade11ChemistryUnits';
 import { dataStore } from '../lib/dataStore';
 import { Breadcrumb } from './Breadcrumb';
-import { useNavigationMemoryState } from '../lib/useFreshSubjectEntry';
+import { useNavigationMemoryState } from '../lib/useNavigationMemoryState';
 
 const areaColors: Record<Grade11ChemistryUnit['area'], string> = {
   general: 'border-emerald-100 bg-emerald-50/45',
