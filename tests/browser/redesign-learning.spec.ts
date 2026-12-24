@@ -261,7 +261,7 @@ test('Pair of Straight Lines has one current Python lesson and readable dark-mod
   await expect(backLink).toHaveCSS('color', 'rgb(131, 194, 255)');
   await expect(page.locator('.site-breadcrumb__current')).toHaveCSS('color', 'rgb(230, 238, 232)');
 
-  const screenshotDir = path.resolve(process.cwd(), 'artifacts/browser-screenshots');
+  const screenshotDir = path.resolve(__dirname, '../../artifacts/browser-screenshots');
   fs.mkdirSync(screenshotDir, { recursive: true });
   await page.screenshot({
     path: path.join(screenshotDir, 'pair-of-straight-lines-dark-desktop-1440x900.png'),
