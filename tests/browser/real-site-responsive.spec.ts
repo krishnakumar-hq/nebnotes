@@ -110,6 +110,17 @@ for (const route of pages) {
       if (route.name === 'nepali-subject') {
         await expect(page.locator('body')).toContainText('अनिवार्य नेपाली');
       }
+      if (route.name === 'chapter-reading') {
+        // Do not save a passing screenshot while the client-only lesson reader
+        // is still showing its loading fallback.
+        await expect(page.getByRole('status', { name: /Loading lesson/i })).toHaveCount(0);
+        await expect(page.locator('.lesson-reader-page h1').first()).toBeVisible();
+      }
+      if (route.name === 'academic-reading') {
+        // Unit 1 is public, but its reader is dynamically imported on the client.
+        await expect(page.getByText('Preparing course materials…')).toHaveCount(0);
+        await expect(page.locator('h1').first()).toBeVisible();
+      }
       await expect(page.locator('body')).toBeVisible();
       if (route.name === 'question-bank') {
         await expect(page.getByRole('navigation', { name: 'Question bank pagination' })).toBeVisible();
@@ -154,6 +165,58 @@ for (const route of pages) {
     }
   });
 }
+
+test('representative Grade 11–12 lesson routes finish rendering on desktop and mobile', async ({ page }) => {
+  test.setTimeout(120_000);
+  const lessonRoutes = [
+    '/subjects/g11-eng/chapters/g11-eng-u01-l01',
+    '/subjects/g12-eng/chapters/g12-eng-u01-l01',
+    '/subjects/g11-nep/chapters/g11-nep-p01',
+    '/subjects/g12-nep/chapters/g12-nep-p01',
+    '/subjects/g11-sci-physics/chapters/g11-phy-c01',
+    '/subjects/g12-sci-physics/chapters/g12-phy-c01',
+    '/subjects/g11-sci-chem/chapters/g11-chem-c01',
+    '/subjects/g12-sci-chem/chapters/g12-chem-c01',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c01',
+    '/subjects/g12-sci-math/chapters/g12-mat-c01',
+    '/subjects/g11-mgmt-bmath/chapters/g11-bmath-c01',
+    '/subjects/g12-mgmt-bmath/chapters/g12-bmath-c01',
+  ];
+  const serverErrors: string[] = [];
+  const pageErrors: string[] = [];
+  page.on('response', (response) => {
+    if (response.url().startsWith('http://127.0.0.1:3000/') && response.status() >= 500) {
+      serverErrors.push(`${response.status()} ${response.url()}`);
+    }
+  });
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+
+  for (const route of lessonRoutes) {
+    for (const viewport of [
+      { width: 1440, height: 900 },
+      { width: 375, height: 812 },
+    ]) {
+      await page.setViewportSize(viewport);
+      const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
+      expect(response?.status() ?? 500, route).toBeLessThan(400);
+      await expect(page.getByRole('status', { name: /Loading lesson/i })).toHaveCount(0);
+      await expect(page.locator('.lesson-reader-page')).toBeVisible();
+      await expect(page.locator('.lesson-reader-page h1').first()).toBeVisible();
+    }
+  }
+
+  // Check a public B.Sc. CSIT Unit 1 page too: its client-side course reader
+  // must finish loading rather than leave the "Preparing course materials" fallback.
+  const courseResponse = await page.goto(
+    '/bachelors/csit/semester-1/csc114-introduction-to-information-technology/unit-1',
+    { waitUntil: 'domcontentloaded' },
+  );
+  expect(courseResponse?.status() ?? 500, 'public CSIT Unit 1').toBeLessThan(400);
+  await expect(page.getByText('Preparing course materials…')).toHaveCount(0);
+  await expect(page.locator('h1').first()).toBeVisible();
+  expect(serverErrors, 'Course/lesson requests must not return HTTP 5xx').toEqual([]);
+  expect(pageErrors, 'Course/lesson routes must not throw browser errors').toEqual([]);
+});
 
 test('site drawer supports keyboard focus, Escape dismissal and focus restoration', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
