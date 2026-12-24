@@ -15,6 +15,9 @@ function PdfPage({ document, pageNumber, width }: { document: pdfjs.PDFDocumentP
   const [isVisible, setIsVisible] = useState(pageNumber <= 2);
 
   useEffect(() => {
+    // Keep the first two pages mounted for immediate reading and assistive
+    // technology. Later pages can be released once they leave the viewport.
+    if (pageNumber <= 2) return;
     const el = containerRef.current;
     if (!el) return;
     const observer = new IntersectionObserver(
