@@ -93,6 +93,8 @@ export default function NoticesPage() {
         {CATEGORIES.map((cat) => (
           <button
             key={cat}
+            type="button"
+            aria-pressed={selectedCategory === cat}
             onClick={() => setSelectedCategory(cat)}
             className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all shrink-0 ${
               selectedCategory === cat
@@ -114,6 +116,7 @@ export default function NoticesPage() {
             <button
               key={audience}
               type="button"
+              aria-pressed={selectedAudience === audience}
               onClick={() => setSelectedAudience(audience)}
               className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
                 selectedAudience === audience
@@ -132,7 +135,7 @@ export default function NoticesPage() {
         {filteredNotices.map((notice) => (
           <article
             key={notice.id}
-            className={`bg-white rounded-2xl border transition-all duration-200 overflow-hidden ${
+            className={`notice-card-interactive bg-white rounded-2xl border transition-all duration-200 overflow-hidden ${
               notice.pinned
                 ? 'border-[#2E7D32]/40 shadow-apple-sm ring-1 ring-[#2E7D32]/20'
                 : 'border-[#E5E5EA] shadow-apple-sm hover:border-[#D2D2D7]'
@@ -262,7 +265,7 @@ export default function NoticesPage() {
       {/* Full Resolution Image Lightbox Modal */}
       {previewImage && (
         <div
-          className="fixed inset-0 z-[9999] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+          className="notice-image-lightbox fixed inset-0 z-[9999] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
           onClick={() => setPreviewImage(null)}
           role="dialog"
           aria-label={previewImage.title}

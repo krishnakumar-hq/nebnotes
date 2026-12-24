@@ -104,6 +104,9 @@ export function CalendarMonthGrid({
           return (
             <button
               key={`${day.isoDate}-${idx}`}
+              type="button"
+              aria-pressed={Boolean(isSelected)}
+              aria-label={`${day.isoDate}${isSelected ? ', selected date' : ''}${hasEvents ? ', has events' : ''}`}
               onClick={() => onSelectDate(day)}
               className={`relative min-h-[95px] sm:min-h-[110px] p-1.5 sm:p-2 text-left flex flex-col justify-between transition-all group focus:outline-none focus:ring-2 focus:ring-[#0071E3] ${
                 !day.isCurrentMonth

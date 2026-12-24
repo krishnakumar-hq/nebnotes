@@ -348,8 +348,9 @@ export function StitchEditorialWorkspace({
                 <button
                   key={item.key}
                   type="button"
+                  aria-pressed={selectedKey === item.key}
                   onClick={() => setSelectedKey(item.key)}
-                  className={`text-left p-3.5 rounded-xl border transition-all ${
+                  className={`admin-editor-queue-item text-left p-3.5 rounded-xl border transition-all ${
                     active
                       ? 'border-[#2E7D32] bg-[#F0F7F2] ring-1 ring-[#2E7D32]'
                       : 'border-[#E5E5EA] bg-white hover:bg-[#F7F7F5]'
