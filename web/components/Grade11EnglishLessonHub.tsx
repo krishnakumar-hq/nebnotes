@@ -964,7 +964,7 @@ export function Grade11EnglishLessonHub({ chapterId }: Grade11EnglishLessonHubPr
         <footer className="pt-8 border-t border-[#E6DDE4]">
           <div className="grid sm:grid-cols-2 gap-4">
             {prevChapter ? (
-              <Link
+              <Link prefetch={false}
                 href={`/subjects/g11-eng/chapters/${prevChapter.id}`}
                 className="group p-5 rounded-2xl border border-[#E6DDE4] bg-white hover:bg-[#FAF8F8] hover:border-[#C7ACBE] transition-all shadow-xs flex items-center gap-4"
               >
@@ -981,7 +981,7 @@ export function Grade11EnglishLessonHub({ chapterId }: Grade11EnglishLessonHubPr
             ) : <div />}
 
             {nextChapter ? (
-              <Link
+              <Link prefetch={false}
                 href={`/subjects/g11-eng/chapters/${nextChapter.id}`}
                 className="group p-5 rounded-2xl border border-[#E6DDE4] bg-white hover:bg-[#FAF8F8] hover:border-[#C7ACBE] transition-all shadow-xs flex items-center justify-between gap-4 text-right sm:ml-auto w-full"
               >
