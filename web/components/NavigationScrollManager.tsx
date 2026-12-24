@@ -112,13 +112,10 @@ export function NavigationScrollManager() {
       savePosition(from);
 
       const entry = readJson<StoredEntry>(ENTRY_PREFIX + from);
-      const currentHistoryKey = (window.history.state as { key?: string } | null)?.key;
-      const isRecordedParent = Boolean(
-        entry &&
-        entry.parent === to &&
-        entry.historyLength === window.history.length &&
-        (!entry.historyKey || entry.historyKey === currentHistoryKey)
-      );
+      // The route's recorded parent is created only when this entry is pushed
+      // by the app. Next.js may replace history state or adjust history metadata
+      // after navigation, so historyKey/historyLength equality is not reliable.
+      const isRecordedParent = Boolean(entry && entry.parent === to);
 
       if (isRecordedParent && window.history.length > 1) {
         event.preventDefault();
@@ -164,6 +161,13 @@ export function NavigationScrollManager() {
     if (!initializedRef.current) {
       initializedRef.current = true;
       currentRouteRef.current = nextRoute;
+      // A hard reload starts a new document entry; do not reuse stale parent
+      // metadata from an earlier visit to the same route.
+      try {
+        window.sessionStorage.removeItem(ENTRY_PREFIX + nextRoute);
+      } catch {
+        // History navigation still works without optional storage.
+      }
       const initialPathSegments = pathname.split('/').filter(Boolean);
       if (initialPathSegments.length === 2 && initialPathSegments[0] === 'subjects') {
         dispatchFreshNavigation(pathname);
