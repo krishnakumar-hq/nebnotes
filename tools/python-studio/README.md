@@ -9,7 +9,7 @@ Website: https://nebnotes.pages.dev
 
 ### 2.3.0 draft safety and Windows installation
 
-- The default local draft location is `%LOCALAPPDATA%\\NEBNotesNepal\\ContentStudio\\Drafts`, outside the repository checkout.
+- The default local draft location is `%LOCALAPPDATA%\NEBNotesNepal\ContentStudio\Drafts`, outside the repository checkout.
 - On first launch, legacy drafts in `tools/python-studio/drafts` and `%USERPROFILE%\\.nebnotes-content-editor\\drafts` are copied into the new location. Original files are retained; identical files are skipped and filename collisions are copied under `Legacy Imports` without overwriting the active draft.
 - Additions include the dedicated Windows PowerShell installation/update guide at `docs/PYTHON_STUDIO_WINDOWS_INSTALL_UPDATE.md`.
 - The repository is currently public. The app's GitHub authentication check disables cloud draft storage for public repositories; do not store unpublished questions, answers, answer keys or other private drafts on any branch of this repository.
