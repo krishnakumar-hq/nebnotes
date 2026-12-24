@@ -87,7 +87,7 @@ const feed = source('web/components/PublishedContentFeed.tsx');
 const calendarApi = source('web/app/api/admin/calendar-events/route.ts');
 const publicCalendarApi = source('web/app/api/public-calendar-events/route.ts');
 const calendarManager = source('web/components/admin/AdminCalendarManager.tsx');
-const calendarPage = source('web/app/calendar/page.tsx');
+const calendarPage = source('web/app/calendar/CalendarClient.tsx');
 const dashboard = source('web/app/admin/AdminDashboardClient.tsx');
 const adminPage = source('web/app/admin/page.tsx');
 
