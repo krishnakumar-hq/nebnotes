@@ -34,7 +34,7 @@ export function ChemistrySubjectIndex() {
 
   const renderUnit = (unit: Grade11ChemistryUnit) => {
     const canOpen = Boolean(unit.route);
-    const className = `group relative flex min-h-[230px] flex-col rounded-2xl border p-4 shadow-[0_12px_35px_-34px_rgba(15,23,42,.7)] transition duration-200 sm:p-5 ${areaColors[unit.area]} ${canOpen ? 'hover:-translate-y-0.5 hover:shadow-md' : ''}`;
+    const className = `chemistry-subject-index__unit-card group relative flex min-h-[230px] flex-col rounded-2xl border p-4 shadow-[0_12px_35px_-34px_rgba(15,23,42,.7)] transition duration-200 sm:p-5 ${areaColors[unit.area]} ${canOpen ? 'hover:-translate-y-0.5 hover:shadow-md' : ''}`;
     const content = (
       <>
         <div className="flex items-start justify-between gap-3">
