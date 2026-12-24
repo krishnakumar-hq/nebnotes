@@ -6,6 +6,7 @@ import { ArrowRight, Atom, BookOpen, CircleHelp, FlaskConical, LockKeyhole } fro
 import { GRADE11_CHEMISTRY_AREAS, GRADE11_CHEMISTRY_UNITS, Grade11ChemistryUnit } from '../../shared/data/grade11ChemistryUnits';
 import { dataStore } from '../lib/dataStore';
 import { Breadcrumb } from './Breadcrumb';
+import { useFreshSubjectEntry } from '../lib/useFreshSubjectEntry';
 
 const areaColors: Record<Grade11ChemistryUnit['area'], string> = {
   general: 'border-emerald-100 bg-emerald-50/45',
@@ -23,6 +24,7 @@ const badgeColors: Record<Grade11ChemistryUnit['status'], string> = {
 export function ChemistrySubjectIndex() {
   const subject = dataStore.getSubjectById('g11-sci-chem');
   const [activeArea, setActiveArea] = useState<string>('all');
+  useFreshSubjectEntry('g11-sci-chem', () => setActiveArea('all'));
   const visibleUnits = useMemo(
     () => activeArea === 'all' ? GRADE11_CHEMISTRY_UNITS : GRADE11_CHEMISTRY_UNITS.filter((unit) => unit.area === activeArea),
     [activeArea],
