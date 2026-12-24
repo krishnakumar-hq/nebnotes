@@ -15,12 +15,15 @@ import {
   LockKeyhole,
 } from 'lucide-react';
 import { Breadcrumb } from './Breadcrumb';
+import { useNavigationMemoryState } from '../lib/useNavigationMemoryState';
 import { dataStore } from '../lib/dataStore';
 import { GRADE11_NEPALI_CHAPTERS } from '../../shared/data/grade11NepaliCurriculum';
 
 export function NepaliSubjectIndex() {
   const subject = dataStore.getSubjectById('g11-nep');
-  const [activeFilter, setActiveFilter] = useState<'all' | 'published' | 'literature' | 'practical'>('all');
+  const [activeFilter, setActiveFilter] = useNavigationMemoryState<'all' | 'published' | 'literature' | 'practical'>(
+    'g11-nep', 'active-filter', 'all'
+  );
 
   const publishedChapters = useMemo(() => {
     return GRADE11_NEPALI_CHAPTERS.filter((c) => (c.lessonNumber || c.number) <= 9);
