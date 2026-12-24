@@ -4,11 +4,11 @@
 import React from 'react';
 import Link from 'next/link';
 import { Breadcrumb } from '../../components/Breadcrumb';
-import { dataStore } from '../../lib/dataStore';
+import { gradeCatalog } from '../../lib/gradeCatalog';
 import { ChevronRight, ArrowRight, ArrowLeft } from 'lucide-react';
 
 export default function GradesPage() {
-  const grades = dataStore.getGrades();
+  const grades = gradeCatalog.getGrades();
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 bg-white min-h-screen">
@@ -38,7 +38,7 @@ export default function GradesPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {grades.map((g) => {
-          const subjects = dataStore.getSubjects(g.id);
+          const subjects = gradeCatalog.getSubjects(g.id);
           return (
             <Link
               key={g.id}
