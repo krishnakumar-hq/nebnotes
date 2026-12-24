@@ -146,17 +146,18 @@ export interface DepthCarouselItem {
 export function DepthCarousel({ items, label = 'Recommended learning resources' }: { items: DepthCarouselItem[]; label?: string }) {
   const [activeIndex, setActiveIndex] = useState(items.length > 1 ? 1 : 0);
   const prefersReducedMotion = useReducedMotion();
+  const safeActiveIndex = Math.max(0, Math.min(activeIndex, items.length - 1));
   if (!items.length) return null;
 
   const visibleItems = items.length > 2
     ? [-1, 0, 1].map((offset) => ({
-        item: items[(activeIndex + offset + items.length) % items.length],
+        item: items[(safeActiveIndex + offset + items.length) % items.length],
         offset,
       }))
-    : items.map((item, index) => ({ item, offset: index === activeIndex ? 0 : index === 0 ? -1 : 1 }));
+    : items.map((item, index) => ({ item, offset: index === safeActiveIndex ? 0 : index === 0 ? -1 : 1 }));
 
   const move = (direction: -1 | 1) => {
-    setActiveIndex((current) => (current + direction + items.length) % items.length);
+    setActiveIndex((current) => (Math.max(0, Math.min(current, items.length - 1)) + direction + items.length) % items.length);
   };
 
   return (
@@ -202,7 +203,7 @@ export function DepthCarousel({ items, label = 'Recommended learning resources' 
           );
         })}
       </div>
-      <p className="sr-only" aria-live="polite">{items[activeIndex]?.title} selected</p>
+      <p className="sr-only" aria-live="polite">{items[safeActiveIndex]?.title} selected</p>
     </section>
   );
 }
@@ -221,6 +222,11 @@ export function SwipeActionRow({
   const touchStart = React.useRef<number | null>(null);
 
   const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('[data-swipe-ignore]')) {
+      touchStart.current = null;
+      return;
+    }
     touchStart.current = event.touches[0]?.clientX ?? null;
   };
   const handleTouchMove = (event: React.TouchEvent<HTMLDivElement>) => {

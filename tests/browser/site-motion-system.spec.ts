@@ -55,3 +55,38 @@ test('reduced-motion preference keeps the homepage headline readable and stable'
   const animationName = await page.locator('#main-content').evaluate((element) => getComputedStyle(element).animationName);
   expect(animationName).toBe('none');
 });
+
+
+test('CSIT Project and Internship badges retain readable dark-theme contrast', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+  await page.goto('/bachelors/csit/semester-7');
+  const badge = page.locator('.csit-course-nature-badge--warm').first();
+  await expect(badge).toBeVisible();
+  const contrast = await badge.evaluate((element) => {
+    const parse = (value: string) => value.match(/[\\d.]+/g)?.map(Number) ?? [];
+    const [fr, fg, fb] = parse(getComputedStyle(element).color);
+    const [br, bg, bb] = parse(getComputedStyle(element).backgroundColor);
+    const luminance = (r: number, g: number, b: number) => {
+      const channels = [r, g, b].map((channel) => {
+        const value = channel / 255;
+        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+      });
+      return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+    };
+    const light = Math.max(luminance(fr, fg, fb), luminance(br, bg, bb));
+    const dark = Math.min(luminance(fr, fg, fb), luminance(br, bg, bb));
+    return (light + 0.05) / (dark + 0.05);
+  });
+  expect(contrast).toBeGreaterThanOrEqual(4.5);
+});
+
+test('existing 3D grade cards stay static when reduced motion is requested', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const card = page.locator('.will-change-transform').first();
+  await expect(card).toBeVisible();
+  await card.hover();
+  const transform = await card.evaluate((element) => getComputedStyle(element).transform);
+  expect(transform).toBe('none');
+});
