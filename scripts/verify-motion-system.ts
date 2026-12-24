@@ -41,7 +41,8 @@ assert.match(primitives, /export function AvatarFanout/);
 assert.match(primitives, /export function DepthCarousel/);
 assert.match(primitives, /export function SwipeActionRow/);
 assert.match(primitives, /data-swipe-ignore/);
-assert.match(toast, /onMouseEnter=\{\(\) => setPaused\(true\)\}/);
+assert.match(toast, /onMouseEnter=\{\(\) => setHovered\(true\)\}/);
+assert.match(toast, /onFocusCapture=\{\(\) => setFocused\(true\)\}/);
 assert.match(primitives, /role="img"/);
 
 assert.match(toast, /export function ToastProvider/);
