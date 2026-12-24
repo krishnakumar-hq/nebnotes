@@ -83,9 +83,47 @@ assert.match(u4.CHEMISTRY_UNIT4_EXERCISES[8].question, /S\s*\|/);
 assert.equal(u4.CHEMISTRY_UNIT4_EXERCISES[8].solution.includes('Sulfur'), true, 'Unit 4 electron-attachment table answer identifies sulfur');
 assert.equal(u4.CHEMISTRY_UNIT4_MCQS.length, 12, 'Unit 4 rendered MCQ array count is source-data derived');
 
+function hasCanonicalChemistryChapterRoute(source, chapterId) {
+  const sourceFile = ts.createSourceFile(
+    'ChapterNotesReaderClient.tsx',
+    source,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  );
+  const isExactEquality = (node, identifier, expectedValue) => (
+    ts.isBinaryExpression(node)
+    && node.operatorToken.kind === ts.SyntaxKind.EqualsEqualsEqualsToken
+    && ts.isIdentifier(node.left)
+    && node.left.text === identifier
+    && ts.isStringLiteral(node.right)
+    && node.right.text === expectedValue
+  );
+  let found = false;
+  const visit = (node) => {
+    if (ts.isIfStatement(node)) {
+      const condition = node.expression;
+      if (
+        ts.isBinaryExpression(condition)
+        && condition.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken
+        && isExactEquality(condition.left, 'subjectId', 'g11-sci-chem')
+        && isExactEquality(condition.right, 'chapterId', chapterId)
+      ) {
+        found = true;
+      }
+    }
+    if (!found) ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
+  return found;
+}
+
 for (const route of ['g11-chem-c01', 'g11-chem-stoich-practice', 'g11-chem-c02', 'g11-chem-c03']) {
   assert.ok(curriculum.includes(`route: '/subjects/g11-sci-chem/chapters/${route}'`), `${route} is in the Chemistry index`);
-  assert.ok(router.includes(`chapterId === '${route}'`), `${route} is handled by the canonical chapter renderer`);
+  assert.ok(
+    hasCanonicalChemistryChapterRoute(router, route),
+    `${route} has an exact subject/chapter condition in the canonical chapter renderer`,
+  );
 }
 assert.ok(!/Project Work/i.test(JSON.stringify(arrays.map(([, items]) => items))), 'Project Work is excluded from question data');
 
