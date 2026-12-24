@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, GripVertical } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 
 export function NumberOdometer({
@@ -37,7 +37,6 @@ export function NumberOdometer({
           );
         })}
       </span>
-      <span className="sr-only">{display}</span>
     </span>
   );
 }
@@ -172,10 +171,10 @@ export function DepthCarousel({ items, label = 'Recommended learning resources' 
               key={item.id}
               layout
               animate={{
-                scale: isActive ? 1 : 0.92,
-                opacity: isActive ? 1 : 0.78,
-                filter: isActive ? 'blur(0px)' : 'blur(0.7px)',
-                y: isActive ? -2 : 0,
+                scale: prefersReducedMotion || isActive ? 1 : 0.92,
+                opacity: prefersReducedMotion || isActive ? 1 : 0.78,
+                filter: prefersReducedMotion || isActive ? 'blur(0px)' : 'blur(0.7px)',
+                y: prefersReducedMotion || isActive ? 0 : 0,
               }}
               transition={{ duration: prefersReducedMotion ? 0 : 0.32, ease: [0.2, 0.7, 0.2, 1] }}
               className="min-w-0"
@@ -254,20 +253,3 @@ export function SwipeActionRow({
   );
 }
 
-export function SortableCourseGrip({ label, onMove }: { label: string; onMove: (direction: -1 | 1) => void }) {
-  const controls = React.useMemo(() => ({ start: () => undefined }), []);
-  void controls;
-  return (
-    <button
-      type="button"
-      className="sortable-course-grip"
-      aria-label={`Reorder ${label}. Use the up and down arrow keys to move it.`}
-      onKeyDown={(event) => {
-        if (event.key === 'ArrowUp') { event.preventDefault(); onMove(-1); }
-        if (event.key === 'ArrowDown') { event.preventDefault(); onMove(1); }
-      }}
-    >
-      <GripVertical className="h-4 w-4" aria-hidden="true" />
-    </button>
-  );
-}

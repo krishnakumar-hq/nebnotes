@@ -28,6 +28,7 @@ import {
 import { bachelorStore } from '../../lib/bachelorStore';
 import { useAuth } from '../../lib/authContext';
 import { BachelorSubnav } from './BachelorSubnav';
+import { useToast } from '../ui/motion/ToastProvider';
 
 interface CsitSemesterDashboardProps {
   programme: BachelorProgramme;
@@ -46,6 +47,7 @@ export const CsitSemesterDashboard: React.FC<CsitSemesterDashboardProps> = ({
 }) => {
   const router = useRouter();
   const { user, profile, updateBachelorPreferences } = useAuth();
+  const toast = useToast();
 
   const [studentState, setStudentState] = useState<StudentBachelorState>(() =>
     bachelorStore.getDefaultStudentState()
@@ -138,6 +140,9 @@ export const CsitSemesterDashboard: React.FC<CsitSemesterDashboardProps> = ({
           bachelorSemester: semNum,
         });
       }
+      toast(`Current semester set to Semester ${semNum}.`, 'success');
+    } catch (error) {
+      toast(error instanceof Error ? error.message : 'Could not update your current semester.', 'error');
     } finally {
       setSavingPref(false);
     }
@@ -151,6 +156,11 @@ export const CsitSemesterDashboard: React.FC<CsitSemesterDashboardProps> = ({
     try {
       const next = await bachelorStore.toggleSavedCourse(courseId, user?.uid);
       setStudentState(next);
+      const course = semesterCourses.find((item) => item.id === courseId);
+      const isSaved = next.savedCourseIds.includes(courseId);
+      toast(isSaved ? `${course?.courseCode || 'CSIT course'} saved.` : `${course?.courseCode || 'CSIT course'} removed from saved courses.`, 'success');
+    } catch (error) {
+      toast(error instanceof Error ? error.message : 'Could not update this saved course.', 'error');
     } finally {
       setSavingCourseIds((current) => {
         const next = new Set(current);

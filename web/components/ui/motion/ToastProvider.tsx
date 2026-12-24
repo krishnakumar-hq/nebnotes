@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { AlertCircle, X } from 'lucide-react';
 import { AnimatedCheckmark } from './AnimatedPrimitives';
@@ -43,17 +43,16 @@ function ToastItem({ toast, onDismiss }: { toast: ToastEntry; onDismiss: (id: nu
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastEntry[]>([]);
-  const [nextId, setNextId] = useState(1);
+  const nextId = useRef(1);
 
   const dismiss = useCallback((id: number) => {
     setToasts((current) => current.filter((toast) => toast.id !== id));
   }, []);
 
   const notify = useCallback<ToastContextValue>((message, variant = 'success') => {
-    const id = nextId;
-    setNextId((current) => current + 1);
+    const id = nextId.current++;
     setToasts((current) => [...current, { id, message, variant }].slice(-4));
-  }, [nextId]);
+  }, []);
 
   return (
     <ToastContext.Provider value={notify}>

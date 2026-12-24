@@ -32,6 +32,7 @@ import {
 import type { StudentDashboardData } from '../lib/analytics/types';
 import { Skeleton, SkeletonAnalyticsPanel } from './ui/states';
 import { NumberOdometer } from './ui/motion/AnimatedPrimitives';
+import { useToast } from './ui/motion/ToastProvider';
 
 function formatDuration(seconds: number): string {
   if (seconds < 60) return `${seconds}s`;
@@ -44,6 +45,7 @@ function formatDuration(seconds: number): string {
 
 export const StudentAnalyticsSection: React.FC = () => {
   const { user } = useAuth();
+  const toast = useToast();
   const [data, setData] = useState<StudentDashboardData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -114,6 +116,7 @@ export const StudentAnalyticsSection: React.FC = () => {
       });
       if (res.ok) {
         setStatusMsg('Weekly study goal updated.');
+        toast('Weekly study goal updated.', 'success');
         await loadAnalytics();
       }
     } finally {
@@ -146,6 +149,7 @@ export const StudentAnalyticsSection: React.FC = () => {
           ? 'Learning analytics enabled for your student account.'
           : 'Optional learning analytics paused. Your existing history remains visible below.'
       );
+      toast(accept ? 'Learning analytics enabled.' : 'Learning analytics paused.', 'success');
       await loadAnalytics();
     } catch {
       setError('Could not update analytics preference right now.');
