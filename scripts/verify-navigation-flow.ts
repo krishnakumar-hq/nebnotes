@@ -29,7 +29,7 @@ function runVerification() {
   assert(gradeExplorerCode.includes('href={`/grades/${grade.id}`}'), 'Homepage Grade cards link directly to /grades/${grade.id}');
 
   // 2. Check GradeDetailPage (web/app/grades/[grade]/page.tsx)
-  const gradePagePath = path.join(__dirname, '../web/app/grades/[grade]/page.tsx');
+  const gradePagePath = path.join(__dirname, '../web/app/grades/[grade]/GradeDetailClient.tsx');
   const gradePageCode = fs.readFileSync(gradePagePath, 'utf8');
 
   assert(gradePageCode.includes('{grade.name} Subjects'), 'Grade page heading shows "{grade.name} Subjects" prominently');
