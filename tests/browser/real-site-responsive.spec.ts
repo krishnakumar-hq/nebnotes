@@ -199,9 +199,17 @@ test('representative Grade 11–12 lesson routes finish rendering on desktop and
       await page.setViewportSize(viewport);
       const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
       expect(response?.status() ?? 500, route).toBeLessThan(400);
-      await expect(page.getByRole('status', { name: /Loading lesson/i })).toHaveCount(0);
-      await expect(page.locator('.lesson-reader-page')).toBeVisible();
-      await expect(page.locator('.lesson-reader-page h1').first()).toBeVisible();
+      // English, Nepali, science and mathematics routes can render through
+      // dedicated subject hubs rather than the shared .lesson-reader-page
+      // wrapper. Assert the user-visible lesson heading instead of coupling
+      // this cross-subject smoke test to one implementation-specific class.
+      await expect(page.getByRole('status', { name: /Loading lesson/i })).toHaveCount(0, {
+        timeout: 15_000,
+      });
+      const lessonHeading = page.locator('main h1').first();
+      await expect(lessonHeading).toBeVisible({ timeout: 15_000 });
+      await expect(lessonHeading).not.toHaveText(/loading|not found/i);
+      await expect(page.getByRole('heading', { name: /Lesson or Chapter Not Found/i })).toHaveCount(0);
     }
   }
 
