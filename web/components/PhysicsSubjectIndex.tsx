@@ -169,7 +169,7 @@ export function PhysicsSubjectIndex() {
 
     if (isAvailable && chapter.route) {
       return (
-        <Link
+        <Link prefetch={false}
           key={chapter.number}
           href={chapter.route}
           className="physics-subject-index__card group relative flex min-h-[260px] flex-col rounded-2xl border border-sky-100 bg-white p-5 shadow-[0_8px_30px_-16px_rgba(2,132,199,0.12)] transition duration-200 hover:-translate-y-1 hover:border-sky-300 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-600"
@@ -245,7 +245,7 @@ export function PhysicsSubjectIndex() {
 
               {/* Quick Jump Call to Action */}
               <div className="mt-6 flex flex-wrap items-center gap-4">
-                <Link
+                <Link prefetch={false}
                   href="/subjects/g11-sci-physics/chapters/g11-phy-c01"
                   className="inline-flex items-center gap-2 rounded-full bg-sky-600 px-6 py-3 text-sm font-bold text-white shadow-md hover:bg-sky-700 hover:shadow-lg transition-all"
                 >
