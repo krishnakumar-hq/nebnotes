@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Breadcrumb } from '../../../components/Breadcrumb';
 import { dataStore } from '../../../lib/dataStore';
+import { useStaticContentVisibility } from '../../../lib/useStaticContentVisibility';
 import { PublishedContentFeed } from '../../../components/PublishedContentFeed';
 
 const SubjectHeader3D = dynamic(() => import('../../../components/3d/SubjectHeader3D').then((m) => m.SubjectHeader3D), { ssr: false });
@@ -28,13 +29,14 @@ import {
 } from 'lucide-react';
 
 export default function SubjectDetailPage() {
+  const hiddenIds = useStaticContentVisibility();
   const params = useParams();
   const subjectId = params?.subjectId as string;
 
   const subject = dataStore.getSubjectById(subjectId);
   const chapters = dataStore.getChaptersBySubject(subjectId);
   const curriculumSections = useMemo(() => dataStore.getCurriculumStructureBySubject(subjectId), [subjectId]);
-  const questions = dataStore.getQuestions({ subjectId });
+  const questions = dataStore.getQuestions({ subjectId }).filter((question) => hiddenIds && !hiddenIds.has(question.id));
   const assignments = dataStore.getAssignments({ subjectId });
   const importantQs = dataStore.getImportantQuestions({ subjectId });
 
@@ -407,9 +409,10 @@ export default function SubjectDetailPage() {
                   {/* Lessons List in this Group */}
                   <div className="space-y-3">
                     {group.chapters.map((chap) => {
-                      const note = dataStore.getChapterNote(chap.id, subject.id);
+                      const sourceNote = dataStore.getChapterNote(chap.id, subject.id);
+                      const note = sourceNote && hiddenIds && !hiddenIds.has(sourceNote.id) ? sourceNote : null;
                       const isNoteReady = Boolean(note && note.sections && note.sections.length > 0);
-                      const chapQs = dataStore.getQuestions({ chapterId: chap.id, subjectId: subject.id });
+                      const chapQs = dataStore.getQuestions({ chapterId: chap.id, subjectId: subject.id }).filter((question) => hiddenIds && !hiddenIds.has(question.id));
                       const chapIqs = dataStore.getImportantQuestions({ chapterId: chap.id, subjectId: subject.id });
 
                       // Format specific badge for Literature vs Language Development

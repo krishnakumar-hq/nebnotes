@@ -5,6 +5,7 @@ import { CHAPTERS, SUBJECTS } from '../../../../shared/data/curriculum';
 import { safeManagedAttachments } from '../../../lib/managedContentAttachments';
 import type { ManagedContentAttachment } from '../../../../shared/data/managedSiteContent';
 import { safeManagedContentBlocks } from '../../../../shared/data/managedContentBlocks';
+import { getHiddenSchoolContentIds } from '../../../lib/staticContentVisibility';
 
 
 const limiter = new BoundedRateLimiter(60_000, 120);
@@ -27,6 +28,14 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Too many requests.' }, { status: 429, headers: HEADERS });
   }
   const params = new URL(req.url).searchParams;
+  if (params.get('visibility') === 'school') {
+    try {
+      return NextResponse.json({ hiddenStaticContentIds: Array.from(await getHiddenSchoolContentIds()) }, { headers: HEADERS });
+    } catch (error) {
+      logD1Failure('school-visibility', error);
+      return NextResponse.json({ error: 'Content visibility is temporarily unavailable.' }, { status: 503, headers: HEADERS });
+    }
+  }
   const destinationType = params.get('destinationType') || '';
   const destinationId = params.get('destinationId') || '';
   if (!DESTINATIONS.has(destinationType) || !destinationId || destinationId.length > 128) {
@@ -44,6 +53,20 @@ export async function GET(req: NextRequest) {
   const db = getAnalyticsDb();
   if (!db) return NextResponse.json({ items: [], source: 'static-only', unavailable: true }, { headers: HEADERS });
   try {
+    let hiddenStaticContentIds: string[] = [];
+    try {
+      const visibility = await db.prepare(
+        'SELECT source_content_id FROM managed_static_content_visibility WHERE destination_type=?1 AND destination_id=?2 AND is_visible=0'
+      ).bind(destinationType, destinationId).all<{ source_content_id: string }>();
+      hiddenStaticContentIds = (visibility.results || []).map((row) => row.source_content_id);
+    } catch (error) {
+      // Migration 0014 is additive. Keep static content visible until an override
+      // table exists; do not mistake an unavailable override for a hide request.
+      logD1Failure('public-content-static-visibility', error);
+      if (!(error instanceof Error && /no such table.*managed_static_content_visibility/i.test(error.message))) {
+        return NextResponse.json({ items: [], unavailable: true }, { status: 503, headers: HEADERS });
+      }
+    }
     const sql = (includeBlocks: boolean) => `SELECT id, content_type AS contentType, subtype, metadata_json AS metadataJson, attachments_json AS attachmentsJson${includeBlocks ? ', blocks_json AS blocksJson' : ''}, destination_type AS destinationType,
        destination_id AS destinationId, title, summary, body, status, version,
        updated_at AS updatedAt, published_at AS publishedAt
@@ -92,7 +115,7 @@ export async function GET(req: NextRequest) {
       const { metadataJson: _metadataJson, attachmentsJson: _attachmentsJson, blocksJson: _blocksJson, ...item } = row;
       return [{ ...item, metadata, attachments, blocks }];
     });
-    return NextResponse.json({ items, source: 'cloudflare-d1' }, { headers: HEADERS });
+    return NextResponse.json({ items, source: 'cloudflare-d1', hiddenStaticContentIds }, { headers: HEADERS });
   } catch (error) {
     logD1Failure('public-content', error);
     return NextResponse.json({ items: [], source: 'static-only', unavailable: true }, { headers: HEADERS });

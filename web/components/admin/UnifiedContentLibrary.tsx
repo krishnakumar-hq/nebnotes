@@ -3,12 +3,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { RefreshCw, Search } from 'lucide-react';
+import { MathRenderer } from '../MathRenderer';
+import { ReauthModal } from './AdminGovernancePanels';
+import { GRADES, SUBJECTS, CHAPTERS } from '../../../shared/data/curriculum';
+import { ALL_BACHELOR_COURSES } from '../../../shared/data/bachelors';
+import { staticContentBody } from '../../lib/staticContentAdoption';
 
 type LibraryItem = {
   id: string;
   sourceIdentifier: string;
   contentType: string;
-  source: 'cloudflare-d1' | 'static-registry' | 'static-server-registry';
+  source: 'cloudflare-d1' | 'static-registry' | 'static-server-registry' | 'static-json';
   title: string;
   grade?: string;
   stream?: string;
@@ -22,6 +27,8 @@ type LibraryItem = {
   updatedAt?: string;
   attachmentCount: number;
   academicPath?: string;
+  duplicateCandidates?: string[];
+  publicVisible?: boolean;
 };
 
 type LibraryResponse = {
@@ -35,20 +42,42 @@ const SOURCE_LABELS: Record<LibraryItem['source'], string> = {
   'cloudflare-d1': 'Managed D1',
   'static-registry': 'Static registry',
   'static-server-registry': 'Protected static registry',
+  'static-json': 'Static lesson file',
 };
 
-export function UnifiedContentLibrary({ user }: { user: User }) {
+export function UnifiedContentLibrary({
+  user,
+  canCreate,
+  canPublish,
+  onOpenManagedSchoolContent,
+}: {
+  user: User;
+  canCreate: boolean;
+  canPublish: boolean;
+  onOpenManagedSchoolContent: (id: string) => void;
+}) {
   const [items, setItems] = useState<LibraryItem[]>([]);
   const [sources, setSources] = useState<LibraryResponse['sources']>({});
   const [query, setQuery] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [sourceFilter, setSourceFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [gradeFilter, setGradeFilter] = useState('');
+  const [subjectFilter, setSubjectFilter] = useState('');
+  const [chapterFilter, setChapterFilter] = useState('');
+  const [courseFilter, setCourseFilter] = useState('');
+  const [sort, setSort] = useState('updated-desc');
   const [cursor, setCursor] = useState<string | null>(null);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selected, setSelected] = useState<LibraryItem | null>(null);
+  const [selectedRecord, setSelectedRecord] = useState<Record<string, unknown> | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [adopting, setAdopting] = useState(false);
+  const [duplicateReviewed, setDuplicateReviewed] = useState(false);
+  const [visibilityAction, setVisibilityAction] = useState<{ item: LibraryItem; visible: boolean } | null>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setSearchTerm(query.trim()), 300);
@@ -63,6 +92,11 @@ export function UnifiedContentLibrary({ user }: { user: User }) {
       if (searchTerm) params.set('q', searchTerm);
       if (sourceFilter) params.set('source', sourceFilter);
       if (statusFilter) params.set('status', statusFilter);
+      if (gradeFilter) params.set('grade', gradeFilter);
+      if (subjectFilter) params.set('subjectId', subjectFilter);
+      if (chapterFilter) params.set('chapterId', chapterFilter);
+      if (courseFilter) params.set('courseId', courseFilter);
+      params.set('sort', sort);
       if (append && cursor) params.set('cursor', cursor);
       const token = await user.getIdToken();
       const response = await fetch(`/api/admin/studio-library?${params}`, {
@@ -81,17 +115,134 @@ export function UnifiedContentLibrary({ user }: { user: User }) {
     } finally {
       setLoading(false);
     }
-  }, [cursor, searchTerm, sourceFilter, statusFilter, user]);
+  }, [cursor, searchTerm, sort, sourceFilter, statusFilter, gradeFilter, subjectFilter, chapterFilter, courseFilter, user]);
+
+  const openRecord = async (item: LibraryItem) => {
+    setSelected(item);
+    setSelectedRecord(null);
+    setDuplicateReviewed(false);
+    setError(null);
+    setDetailLoading(true);
+    try {
+      const params = new URLSearchParams({
+        action: 'record', id: item.id, type: item.contentType, source: item.source,
+        sourceIdentifier: item.sourceIdentifier,
+      });
+      const token = await user.getIdToken();
+      const response = await fetch(`/api/admin/studio-library?${params}`, {
+        headers: { Authorization: `Bearer ${token}` }, cache: 'no-store',
+      });
+      const data = await response.json() as { record?: Record<string, unknown>; error?: string };
+      if (!response.ok) throw new Error(data.error || 'Could not open this source record.');
+      setSelectedRecord(data.record || {});
+    } catch (detailError) {
+      setError(detailError instanceof Error ? detailError.message : 'Could not open this source record.');
+    } finally {
+      setDetailLoading(false);
+    }
+  };
+
+  const adoptStaticRecord = async () => {
+    if (!selected || selected.source !== 'static-json' || !selectedRecord) return;
+    const body = staticContentBody(selectedRecord, selected.contentType.startsWith('csit:') ? 'csit-resource' : selected.contentType);
+    if (!body.trim()) {
+      setError('This source record has no supported editable text. Its original JSON remains unchanged.');
+      return;
+    }
+    if (body.length > 80_000) {
+      setError('This source is larger than the managed editor limit of 80,000 characters. The original remains unchanged.');
+      return;
+    }
+    const destinationType = selected.chapterId ? 'chapter' : 'subject';
+    const destinationId = selected.chapterId || selected.subjectId;
+    if (!destinationId || !['note', 'question'].includes(selected.contentType)) {
+      setError('This source type or destination is not yet supported by the school managed-content workflow.');
+      return;
+    }
+    setAdopting(true);
+    setError(null);
+    try {
+      const token = await user.getIdToken(true);
+      const response = await fetch('/api/admin/site-content', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contentType: selected.contentType,
+          destinationType,
+          destinationId,
+          title: selected.title.slice(0, 200),
+          summary: String(selectedRecord.summary || '').slice(0, 800),
+          body,
+          status: 'draft',
+          metadata: {
+            sourceType: 'static-json',
+            sourceIdentifier: selected.sourceIdentifier,
+            sourceContentId: String(selectedRecord.id || selected.sourceIdentifier),
+            ...(typeof selectedRecord.topicTitle === 'string' ? { topicTitle: selectedRecord.topicTitle } : {}),
+            ...(typeof selectedRecord.subtopicTitle === 'string' ? { subtopicTitle: selectedRecord.subtopicTitle } : {}),
+            ...(typeof selectedRecord.difficulty === 'string' ? { difficulty: selectedRecord.difficulty } : {}),
+            ...(typeof selectedRecord.exerciseNumber === 'string' ? { exerciseNumber: selectedRecord.exerciseNumber } : {}),
+          },
+          attachments: [],
+          blocks: [{ id: 'source-text', type: 'text', text: body }],
+        }),
+      });
+      const data = await response.json() as { item?: { id?: string }; error?: string; existingId?: string };
+      if (response.status === 409 && data.existingId) {
+        onOpenManagedSchoolContent(data.existingId);
+        return;
+      }
+      if (!response.ok || !data.item?.id) throw new Error(data.error || 'Could not create the managed draft.');
+      onOpenManagedSchoolContent(data.item.id);
+    } catch (adoptionError) {
+      setError(adoptionError instanceof Error ? adoptionError.message : 'Could not create the managed draft.');
+    } finally {
+      setAdopting(false);
+    }
+  };
+
+  const saveVisibility = async () => {
+    if (!visibilityAction) return;
+    const { item, visible } = visibilityAction;
+    if (!window.confirm(`${visible ? 'Show' : 'Hide'} "${item.title}" ${visible ? 'to' : 'from'} students? The source file will not be changed.`)) return;
+    const token = await user.getIdToken();
+    const response = await fetch('/api/admin/studio-library', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'visibility', sourceIdentifier: item.sourceIdentifier, visible }),
+    });
+    const data = await response.json() as { error?: string };
+    if (!response.ok) throw new Error(data.error || 'Could not save the visibility override.');
+    const update = (candidate: LibraryItem) => candidate.id === item.id ? { ...candidate, publicVisible: visible } : candidate;
+    setItems((current) => current.map(update));
+    setSelected((current) => current ? update(current) : current);
+  };
 
   useEffect(() => {
     setCursor(null);
     void load(false);
     // Filter changes load the first page; cursor is intentionally reset here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchTerm, sourceFilter, statusFilter, user]);
+  }, [searchTerm, sort, sourceFilter, statusFilter, gradeFilter, subjectFilter, chapterFilter, courseFilter, user]);
 
   return (
     <section className="space-y-5" aria-label="Unified content library">
+      <ReauthModal
+        open={Boolean(visibilityAction)}
+        user={user}
+        actionLabel={visibilityAction ? `${visibilityAction.visible ? 'Show' : 'Hide'} ${visibilityAction.item.title} for students` : 'Update static content visibility'}
+        onClose={() => setVisibilityAction(null)}
+        onSuccess={async () => {
+          try {
+            setError(null);
+            await saveVisibility();
+          } catch (visibilityError) {
+            setError(visibilityError instanceof Error ? visibilityError.message : 'Could not save the visibility override.');
+          } finally {
+            setVisibilityAction(null);
+          }
+        }}
+      />
       <div className="rounded-2xl border border-[#E5E5EA] bg-white p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -103,7 +254,30 @@ export function UnifiedContentLibrary({ user }: { user: User }) {
           </button>
         </div>
 
-        <div className="grid gap-3 md:grid-cols-[minmax(14rem,1fr)_12rem_12rem]">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Academic filters">
+          <label className="text-xs font-semibold text-[#53645A]">Grade
+            <select value={gradeFilter} onChange={(event) => { setGradeFilter(event.target.value); setSubjectFilter(''); setChapterFilter(''); }} className="mt-1 min-h-10 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 text-sm">
+              <option value="">All grades</option>{GRADES.map((grade) => <option key={grade.id} value={String(grade.id)}>{grade.name}</option>)}
+            </select>
+          </label>
+          <label className="text-xs font-semibold text-[#53645A]">Subject
+            <select value={subjectFilter} onChange={(event) => { setSubjectFilter(event.target.value); setChapterFilter(''); }} className="mt-1 min-h-10 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 text-sm">
+              <option value="">All subjects</option>{SUBJECTS.filter((subject) => !gradeFilter || String(subject.grade) === gradeFilter).map((subject) => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
+            </select>
+          </label>
+          <label className="text-xs font-semibold text-[#53645A]">Chapter
+            <select value={chapterFilter} onChange={(event) => setChapterFilter(event.target.value)} className="mt-1 min-h-10 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 text-sm">
+              <option value="">All chapters</option>{CHAPTERS.filter((chapter) => !subjectFilter || chapter.subjectId === subjectFilter).map((chapter) => <option key={chapter.id} value={chapter.id}>{chapter.title}</option>)}
+            </select>
+          </label>
+          <label className="text-xs font-semibold text-[#53645A]">CSIT course
+            <select value={courseFilter} onChange={(event) => setCourseFilter(event.target.value)} className="mt-1 min-h-10 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 text-sm">
+              <option value="">All courses</option>{ALL_BACHELOR_COURSES.map((course) => <option key={course.id} value={course.id}>{course.courseCode} {course.title}</option>)}
+            </select>
+          </label>
+        </div>
+
+        <div className="grid gap-3 md:grid-cols-[minmax(14rem,1fr)_12rem_12rem_12rem]">
           <label className="relative block">
             <span className="sr-only">Search content records</span>
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6E73]" aria-hidden="true" />
@@ -116,6 +290,7 @@ export function UnifiedContentLibrary({ user }: { user: User }) {
               <option value="cloudflare-d1">Managed D1</option>
               <option value="static-registry">Static registry</option>
               <option value="static-server-registry">Protected static registry</option>
+              <option value="static-json">Static lesson file</option>
             </select>
           </label>
           <label className="text-xs font-semibold text-[#53645A]">
@@ -129,6 +304,14 @@ export function UnifiedContentLibrary({ user }: { user: User }) {
               <option value="unpublished">Unpublished</option>
               <option value="archived">Archived</option>
               <option value="verified">Verified</option>
+            </select>
+          </label>
+          <label className="text-xs font-semibold text-[#53645A]">
+            <span className="sr-only">Sort records</span>
+            <select value={sort} onChange={(event) => setSort(event.target.value)} className="min-h-10 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 text-sm text-[#1D1D1F]">
+              <option value="updated-desc">Recently updated</option>
+              <option value="title-asc">Title A–Z</option>
+              <option value="title-desc">Title Z–A</option>
             </select>
           </label>
         </div>
@@ -159,7 +342,7 @@ export function UnifiedContentLibrary({ user }: { user: User }) {
               <tbody className="divide-y divide-[#E5E5EA]">
                 {items.map((item) => (
                   <tr key={`${item.source}:${item.id}`} className="align-top">
-                    <td className="px-4 py-3"><div className="font-semibold text-[#1D1D1F]">{item.title}</div><div className="mt-1 font-mono text-[11px] text-[#6E6E73]">{item.sourceIdentifier}</div></td>
+                    <td className="px-4 py-3"><button type="button" onClick={() => void openRecord(item)} className="text-left"><span className="font-semibold text-[#1D1D1F] underline decoration-[#AAB9AD] underline-offset-2">{item.title}</span><span className="mt-1 block font-mono text-[11px] text-[#6E6E73]">{item.sourceIdentifier}</span></button>{item.duplicateCandidates?.length ? <span className="mt-2 block text-[11px] font-semibold text-amber-800">Possible duplicate · {item.duplicateCandidates.length} candidate(s)</span> : null}</td>
                     <td className="px-4 py-3 text-xs text-[#53645A]">{item.academicPath || item.subjectId || item.courseId || '—'}</td>
                     <td className="px-4 py-3 text-xs text-[#53645A]">{SOURCE_LABELS[item.source]}</td>
                     <td className="px-4 py-3 text-xs text-[#53645A]">{item.contentType}</td>
@@ -177,6 +360,21 @@ export function UnifiedContentLibrary({ user }: { user: User }) {
           </div>
         )}
       </div>
+      {selected && (
+        <section className="rounded-2xl border border-[#D2D2D7] bg-white p-5 sm:p-6 space-y-4" aria-label={`Selected record ${selected.title}`}>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div><p className="text-xs font-semibold uppercase tracking-wide text-[#2E7D32]">{SOURCE_LABELS[selected.source]} · {selected.status}{selected.source === 'static-json' ? ` · Students ${selected.publicVisible === false ? 'cannot see this source' : 'can see this source'}` : ''}</p><h3 className="mt-1 text-lg font-bold text-[#1D1D1F]">{selected.title}</h3><p className="mt-1 text-xs text-[#6E6E73]">{selected.academicPath || selected.sourceIdentifier}</p></div>
+            <div className="flex flex-wrap gap-2">
+              {selected.source === 'cloudflare-d1' && ['note', 'question', 'important_question', 'assignment', 'resource', 'notice', 'result'].includes(selected.contentType) ? <button type="button" onClick={() => onOpenManagedSchoolContent(selected.id)} className="min-h-10 rounded-xl bg-[#2E7D32] px-4 text-sm font-semibold text-white hover:bg-[#1B5E20]">Open in school editor</button> : null}
+              {selected.source === 'static-json' && canPublish && selected.chapterId && ['note', 'question'].includes(selected.contentType) ? <button type="button" onClick={() => setVisibilityAction({ item: selected, visible: selected.publicVisible === false })} className="min-h-10 rounded-xl border border-[#D2D2D7] px-4 text-sm font-semibold text-[#424245]">{selected.publicVisible === false ? 'Show to students' : 'Hide from students'}</button> : null}
+              {selected.source === 'static-json' && canCreate && selected.chapterId && ['note', 'question'].includes(selected.contentType) ? <button type="button" disabled={adopting || detailLoading || Boolean(selected.duplicateCandidates?.length && !duplicateReviewed)} onClick={() => void adoptStaticRecord()} className="min-h-10 rounded-xl bg-[#2E7D32] px-4 text-sm font-semibold text-white hover:bg-[#1B5E20] disabled:opacity-50">{adopting ? 'Creating draft…' : 'Adopt as managed draft'}</button> : null}
+              <button type="button" onClick={() => { setSelected(null); setSelectedRecord(null); }} className="min-h-10 rounded-xl border border-[#D2D2D7] px-4 text-sm font-semibold text-[#424245]">Close</button>
+            </div>
+          </div>
+          {selected.duplicateCandidates?.length ? <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"><strong>Possible duplicate candidates. Review before adoption; no records are changed automatically.</strong><ul className="mt-1 list-inside list-disc font-mono text-xs">{selected.duplicateCandidates.map((id) => <li key={id}>{id}</li>)}</ul><label className="mt-2 flex items-start gap-2 text-xs"><input type="checkbox" checked={duplicateReviewed} onChange={(event) => setDuplicateReviewed(event.target.checked)} className="mt-0.5" />I reviewed these candidates and want to create a separate draft.</label></div> : null}
+          {detailLoading ? <p role="status" className="text-sm text-[#6E6E73]">Loading source record…</p> : selectedRecord ? <div className="max-h-[65vh] overflow-y-auto rounded-xl border border-[#E5E5EA] bg-white p-4"><MathRenderer content={staticContentBody(selectedRecord, selected.contentType.startsWith('csit:') ? 'csit-resource' : selected.contentType) || JSON.stringify(selectedRecord, null, 2)} /></div> : <p className="text-sm text-[#6E6E73]">No record detail is available.</p>}
+        </section>
+      )}
     </section>
   );
 }

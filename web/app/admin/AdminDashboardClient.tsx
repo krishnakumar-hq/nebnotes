@@ -81,6 +81,7 @@ function AdminDashboardContent() {
   const [reauthActionLabel, setReauthActionLabel] = useState<string>('');
   const [pendingReauthAction, setPendingReauthAction] = useState<(() => void) | null>(null);
   const [globalSearch, setGlobalSearch] = useState<string>('');
+  const [libraryContentId, setLibraryContentId] = useState<string | undefined>();
   const [pendingReviewCount, setPendingReviewCount] = useState<number>(0);
   const isAdmin = Boolean(user && serverAdminVerified);
 
@@ -835,13 +836,22 @@ function AdminDashboardContent() {
         <SchoolContentManager
           user={user}
           canCreate={hasPerm('content.create')}
-          canEdit={hasPerm('content.edit')}
           canPublish={hasPerm('content.publish')}
+          canEdit={hasPerm('content.edit')}
+          initialContentId={libraryContentId}
         />
       )}
 
       {activeTab === 'library' && hasPerm('content.read') && user && (
-        <UnifiedContentLibrary user={user} />
+        <UnifiedContentLibrary
+          user={user}
+          canCreate={hasPerm('content.create')}
+          canPublish={hasPerm('content.publish')}
+          onOpenManagedSchoolContent={(id) => {
+            setLibraryContentId(id);
+            setActiveTab('schoolContent');
+          }}
+        />
       )}
 
       {activeTab === 'calendar' && isPrimarySuperAdmin && hasPerm('content.read') && user && (

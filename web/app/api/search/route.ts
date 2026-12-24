@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchStaticAsset } from '../../../lib/cloudflareStaticAssets';
 import { preetiToUnicode } from '../../../../shared/utils/preetiToUnicode';
+import { getHiddenSchoolContentIds, unavailableSchoolVisibilityIds } from '../../../lib/staticContentVisibility';
 
 
 interface CompactSearchRecord {
@@ -91,9 +92,13 @@ export async function GET(req: NextRequest) {
     );
   }
 
+  let hiddenIds: Set<string>;
+  try { hiddenIds = await getHiddenSchoolContentIds(); }
+  catch { hiddenIds = unavailableSchoolVisibilityIds(); }
   const results = [];
   for (const item of searchIndex) {
     if (item.l === 'school') {
+      if ((item.c === 'notes' || item.c === 'solutions') && hiddenIds.has(item.id)) continue;
       if (!includeSchool) continue;
       if (grade && item.g !== grade) continue;
       if (subjectId && item.sid !== subjectId) continue;

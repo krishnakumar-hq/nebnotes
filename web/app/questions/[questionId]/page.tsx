@@ -10,6 +10,7 @@ import { QuizPlayer } from '../../../components/QuizPlayer';
 import { BookmarkButton } from '../../../components/BookmarkButton';
 import { Card3D, Card3DLayer } from '../../../components/3d/Card3D';
 import { dataStore } from '../../../lib/dataStore';
+import { useStaticContentVisibility } from '../../../lib/useStaticContentVisibility';
 import {
   ArrowLeft,
   BookOpen,
@@ -27,9 +28,11 @@ function QuestionDetailContent() {
   const params = useParams();
   const router = useRouter();
   const questionId = params?.questionId as string;
+  const hiddenIds = useStaticContentVisibility();
 
   // Search in both SOLVED_QUESTIONS and IMPORTANT_QUESTIONS
   const question = useMemo(() => {
+    if (!hiddenIds || hiddenIds.has(questionId)) return null;
     const solved = dataStore.getQuestionById(questionId);
     if (solved) {
       return {
@@ -68,7 +71,7 @@ function QuestionDetailContent() {
       };
     }
     return null;
-  }, [questionId]);
+  }, [questionId, hiddenIds]);
 
   const chapter = useMemo(() => {
     if (!question?.chapterId) return null;
@@ -85,9 +88,9 @@ function QuestionDetailContent() {
     if (!question?.chapterId) return [];
     return dataStore
       .getQuestions({ chapterId: question.chapterId, subjectId: question.subjectId })
-      .filter((q) => q.id !== questionId)
+      .filter((q) => q.id !== questionId && hiddenIds && !hiddenIds.has(q.id))
       .slice(0, 4);
-  }, [question, questionId]);
+  }, [question, questionId, hiddenIds]);
 
   if (!question) {
     return (

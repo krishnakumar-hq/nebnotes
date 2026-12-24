@@ -6,6 +6,7 @@ import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { ingestAnalyticsBatch } from '../../../../lib/analytics/service';
 import type { CurriculumContext, AnalyticsBatchPayload } from '../../../../lib/analytics/types';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
+import { getHiddenSchoolContentIds, unavailableSchoolVisibilityIds } from '../../../../lib/staticContentVisibility';
 
 export const dynamic = 'force-dynamic';
 
@@ -88,6 +89,12 @@ export async function POST(req: NextRequest) {
   const record = (publishedMcqs as PublishedMcqRecord[]).find((item) =>
     item.id === questionId && item.status === 'published' && (item.programme || 'school') === programme
   );
+  let hiddenIds = new Set<string>();
+  try { if (programme === 'school') hiddenIds = await getHiddenSchoolContentIds(); }
+  catch { hiddenIds = unavailableSchoolVisibilityIds(); }
+  if (hiddenIds.has(questionId)) {
+    return NextResponse.json({ ok: false, error: 'This question is no longer published.' }, { status: 404, headers: NO_STORE });
+  }
   if (!record || !record.correctOptionKey || !Array.isArray(record.options) || record.options.length !== 4) {
     return NextResponse.json({ ok: false, error: 'This question is not currently published or cannot be graded.' }, { status: 404, headers: NO_STORE });
   }

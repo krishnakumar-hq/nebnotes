@@ -76,8 +76,17 @@ These findings are source-level; they do not prove live bindings, applied migrat
 ## Implemented in this branch so far
 
 - The owner-only `studio-library` summary now indexes the static grade, subject, chapter, CSIT course, public resource and protected server resource registries together with school/CSIT/calendar D1 summaries. Static entries carry stable registry IDs and a source label; protected resource bodies are not returned.
-- `/admin` now has a unified searchable library view with source/status filters, pagination and source availability counts.
+- A generated catalog indexes the static editor-content JSON files in `shared/data/editor-content` and `shared/data/bachelors/editor-content`. The owner-only library can return an authenticated source record, list its real content title and source path, and show title/destination duplicate candidates alongside managed D1 records.
+- `/admin` now has a unified searchable library view with source/status filters, sorting, pagination, academic paths, per-record detail, and links into the managed school editor. Eligible static notes and questions can be adopted as managed drafts after duplicate candidates are reviewed; original JSON remains unchanged.
+- Static source visibility can be hidden or restored through an owner-only, reauthenticated operation with a D1 history table. Chapter lesson rendering consumes hidden IDs. Publishing an adopted managed copy is rejected until the corresponding static source is hidden, avoiding accidental simultaneous student display.
+- `npm run admin:generate-editor-catalog` regenerates the static editor-content index after source-file changes.
 - System Health D1 failure details now distinguish common missing-table, missing-column, permission, network and query failures. It no longer prescribes migrations 0005/0006/0007 for unrelated errors.
 
-The library is currently a source-aware browser, not a complete reconciliation or editing workflow. Repository-backed `shared/data/editor-content` JSON records are not indexed yet, static records cannot yet be adopted or hidden through D1, and rows do not yet deep-link to an exact edit record. These remain Phase 1 work.
+The library now supports source inspection and safe draft adoption, but it is not yet a complete CMS. Visibility and publication behavior still require isolated database and authenticated student-renderer verification. Static CSIT course content is not adopted through the school editor, and static visibility consumption has only been wired into the chapter lesson reader so far; other routes that render static content need review before broad use.
+
+## Continuation checkpoint and verification status
+
+- A local checkpoint commit `0e13222665128c19d384fe549bfaa8dcf57576c3` preserves the reviewed baseline Admin CMS work. It is local and unpushed.
+- Migration `0014_static_content_visibility_overrides.sql` was applied to an isolated local Wrangler D1 instance only. See the [Phase 1 verification report](admin-cms-phase-1-verification.md).
+- This audit does not claim that the authenticated acceptance workflows, a live preview database, or production behavior have been verified.
 

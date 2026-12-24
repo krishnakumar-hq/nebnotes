@@ -57,7 +57,7 @@ import {
   useNetworkStatus,
 } from '../ui/states';
 
-type Props = { user: User; canCreate: boolean; canEdit: boolean; canPublish: boolean };
+type Props = { user: User; canCreate: boolean; canEdit: boolean; canPublish: boolean; initialContentId?: string };
 type HistoryRow = { version: number; action: string; snapshot_json: string; actor_email: string | null; created_at: string };
 type MediaAsset = ManagedContentAttachment & { uploadedAt?: string | null };
 type MediaQuota = {
@@ -135,7 +135,7 @@ function getFileMime(file: File): string {
   return extension ? mapping[extension] || '' : '';
 }
 
-export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: Props) {
+export function SchoolContentManager({ user, canCreate, canEdit, canPublish, initialContentId }: Props) {
   const [items, setItems] = useState<ManagedSiteContent[]>([]);
   const [selectedId, setSelectedId] = useState('');
   const [contentType, setContentType] = useState<ManagedContentType>('note');
@@ -145,6 +145,8 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   const [summary, setSummary] = useState('');
   const [body, setBody] = useState('');
   const [subtype, setSubtype] = useState('');
+  const [contentSourceIdentifier, setContentSourceIdentifier] = useState('');
+  const [preservedMetadata, setPreservedMetadata] = useState<Record<string, string | number | boolean>>({});
   const [attachments, setAttachments] = useState<ManagedContentAttachment[]>([]);
   const [blocks, setBlocks] = useState<ManagedContentBlock[]>([{ id: 'text-main', type: 'text', text: '' }]);
   const [status, setStatus] = useState<ManagedContentStatus>('draft');
@@ -190,6 +192,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const pendingActionRef = useRef<ReauthAction | null>(null);
   const objectUrlsRef = useRef<Map<string, string>>(new Map());
+  const initialSelectionAppliedRef = useRef('');
 
   const canUsePassword = user.providerData.some((provider) => provider.providerId === 'password');
   const canUseGoogle = user.providerData.some((provider) => provider.providerId === 'google.com');
@@ -229,7 +232,11 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     ? (blocks.find((block) => block.type === 'text') as Extract<ManagedContentBlock, { type: 'text' }>).text
     : '';
   const autoSavePayload = useMemo(() => {
-    const metadata: Record<string, string | number | boolean> = {};
+    const metadata: Record<string, string | number | boolean> = { ...preservedMetadata };
+    if (contentSourceIdentifier) {
+      metadata.sourceType = 'static-json';
+      metadata.sourceIdentifier = contentSourceIdentifier;
+    }
     if (contentType === 'notice') {
       metadata.priority = priority;
       const publishIso = toIsoDateTime(publishAt);
@@ -243,7 +250,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
       body: blocks.filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text').map((block) => block.text).join('\n\n'),
       subtype, metadata, attachments, blocks, status: 'draft' as const,
     };
-  }, [selectedId, version, contentType, destinationType, destinationId, title, summary, blocks, subtype, attachments, priority, publishAt, expiresAt]);
+  }, [selectedId, version, contentType, destinationType, destinationId, title, summary, blocks, subtype, attachments, priority, publishAt, expiresAt, contentSourceIdentifier, preservedMetadata]);
   const autoSaveSignature = status === 'draft' && title.trim() && body.trim() && attachments.length <= 20
     ? JSON.stringify({ ...autoSavePayload, id: undefined, version: undefined })
     : '';
@@ -481,6 +488,8 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     setSummary('');
     setBody('');
     setSubtype('');
+    setContentSourceIdentifier('');
+    setPreservedMetadata({});
     setAttachments([]);
     setBlocks([{ id: 'text-main', type: 'text', text: '' }]);
     autoSaveCompletedSignatureRef.current = '';
@@ -508,6 +517,8 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     setSummary(item.summary);
     setBody(item.body);
     setSubtype(item.subtype || '');
+    setContentSourceIdentifier(typeof item.metadata?.sourceIdentifier === 'string' ? item.metadata.sourceIdentifier : '');
+    setPreservedMetadata(item.metadata || {});
     const selectedAttachments = Array.isArray(item.attachments) ? item.attachments : [];
     const selectedBlocks = Array.isArray(item.blocks) && item.blocks.length ? item.blocks : legacyManagedContentBlocks(item.body, selectedAttachments);
     setAttachments(selectedAttachments);
@@ -519,7 +530,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     setPriority(selectedPriority);
     setPublishAt(selectedPublishAt);
     setExpiresAt(selectedExpiresAt);
-    const selectedMetadata: Record<string, string | number | boolean> = {};
+    const selectedMetadata: Record<string, string | number | boolean> = { ...(item.metadata || {}) };
     if (item.contentType === 'notice') {
       selectedMetadata.priority = selectedPriority;
       const publishIso = toIsoDateTime(selectedPublishAt);
@@ -560,6 +571,16 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
       setError('The version history could not be loaded. The saved content remains unchanged.');
     }
   };
+
+  useEffect(() => {
+    if (!initialContentId || loading || initialSelectionAppliedRef.current === initialContentId) return;
+    const item = items.find((candidate) => candidate.id === initialContentId);
+    if (!item) return;
+    initialSelectionAppliedRef.current = initialContentId;
+    void selectItem(item);
+    // selectItem is intentionally invoked with the current render's state after the list arrives.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialContentId, items, loading]);
 
   const saveRequest = async (payload: Record<string, unknown>) => {
     const token = await user.getIdToken();
@@ -622,7 +643,11 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     setSaving(true);
     setError(null);
     setNotice(null);
-    const metadata: Record<string, string | number | boolean> = {};
+    const metadata: Record<string, string | number | boolean> = { ...preservedMetadata };
+    if (contentSourceIdentifier) {
+      metadata.sourceType = 'static-json';
+      metadata.sourceIdentifier = contentSourceIdentifier;
+    }
     if (contentType === 'notice') {
       metadata.priority = priority;
       const publishIso = toIsoDateTime(publishAt);

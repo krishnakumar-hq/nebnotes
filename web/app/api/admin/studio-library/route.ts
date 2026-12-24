@@ -5,6 +5,7 @@ import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 import { CHAPTERS, GRADES, SUBJECTS } from '../../../../../shared/data/curriculum';
 import { ALL_BACHELOR_COURSES, BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors';
 import { SERVER_PROTECTED_BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors/serverProtectedResources';
+import { STATIC_EDITOR_CONTENT_RECORDS } from '../../../../../shared/data/editorContentCatalog.generated';
 
 /**
  * The desktop Python Studio reads repository-backed TypeScript registries from
@@ -21,7 +22,7 @@ type StudioLibraryItem = {
   id: string;
   sourceIdentifier: string;
   contentType: string;
-  source: 'cloudflare-d1' | 'static-registry' | 'static-server-registry';
+  source: 'cloudflare-d1' | 'static-registry' | 'static-server-registry' | 'static-json';
   title: string;
   grade?: string;
   stream?: string;
@@ -35,6 +36,8 @@ type StudioLibraryItem = {
   updatedAt?: string;
   attachmentCount: number;
   academicPath?: string;
+  duplicateCandidates?: string[];
+  publicVisible?: boolean;
 };
 
 function safeParse(raw: unknown, fallback: unknown): unknown {
@@ -48,6 +51,57 @@ function safeParse(raw: unknown, fallback: unknown): unknown {
 
 function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' ? value as Record<string, unknown> : {};
+}
+
+export async function POST(req: NextRequest) {
+  const ip = getClientIp(req.headers);
+  if (!limiter.check(ip)) return NextResponse.json({ error: 'Too many requests.' }, { status: 429, headers: NO_STORE });
+  const body = await req.json().catch(() => null) as Record<string, unknown> | null;
+  if (!body || body.action !== 'visibility') {
+    return NextResponse.json({ error: 'Unsupported library action.' }, { status: 400, headers: NO_STORE });
+  }
+  const sourceIdentifier = typeof body.sourceIdentifier === 'string' ? body.sourceIdentifier : '';
+  const visible = body.visible;
+  const sourceRecord = STATIC_EDITOR_CONTENT_RECORDS.find((item) => item.sourceIdentifier === sourceIdentifier);
+  if (!sourceRecord || !['note', 'question'].includes(sourceRecord.type) || typeof visible !== 'boolean') {
+    return NextResponse.json({ error: 'A registered static source and visibility value are required.' }, { status: 400, headers: NO_STORE });
+  }
+  const record = sourceRecord.record;
+  const destinationId = typeof record.chapterId === 'string' ? record.chapterId : typeof record.subjectId === 'string' ? record.subjectId : '';
+  const destinationType = typeof record.chapterId === 'string' ? 'chapter' : 'subject';
+  if (!destinationId || destinationType !== 'chapter' || !CHAPTERS.some((chapter) => chapter.id === destinationId)) return NextResponse.json({ error: 'The source has no registered chapter destination.' }, { status: 400, headers: NO_STORE });
+  const auth = await requirePermission(req.headers, 'content.publish', {
+    primaryOwnerOnly: true,
+    requireReauth: true,
+    auditAction: visible ? 'static_content_show' : 'static_content_hide',
+    auditTarget: '/api/admin/studio-library',
+  });
+  if (!auth.authorized || !auth.uid || !auth.role) {
+    return NextResponse.json({ error: auth.error || 'Forbidden', code: auth.code }, { status: auth.status, headers: NO_STORE });
+  }
+  const db = getAnalyticsDb();
+  if (!db) return NextResponse.json({ error: 'ANALYTICS_DB binding is unavailable.', code: 'ANALYTICS_DB_UNAVAILABLE' }, { status: 503, headers: NO_STORE });
+  const recordId = String(record.id || sourceIdentifier);
+  const now = new Date().toISOString();
+  try {
+    await db.batch([
+      db.prepare(`INSERT INTO managed_static_content_visibility_history(source_identifier,source_content_id,previous_visible,next_visible,actor_uid,actor_email,created_at)
+        VALUES(?1,?2,(SELECT is_visible FROM managed_static_content_visibility WHERE source_identifier=?1),?3,?4,?5,?6)`)
+        .bind(sourceIdentifier, recordId, visible ? 1 : 0, auth.uid, auth.email || null, now),
+      db.prepare(`INSERT INTO managed_static_content_visibility(source_identifier,source_content_id,destination_type,destination_id,is_visible,updated_by_uid,updated_by_email,updated_at)
+        VALUES(?1,?2,?3,?4,?5,?6,?7,?8)
+        ON CONFLICT(source_identifier) DO UPDATE SET source_content_id=excluded.source_content_id,destination_type=excluded.destination_type,destination_id=excluded.destination_id,is_visible=excluded.is_visible,updated_by_uid=excluded.updated_by_uid,updated_by_email=excluded.updated_by_email,updated_at=excluded.updated_at`)
+        .bind(sourceIdentifier, recordId, destinationType, destinationId, visible ? 1 : 0, auth.uid, auth.email || null, now),
+    ]);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '';
+    const missingTable = /no such table/i.test(message);
+    if (/no such column/i.test(message)) return NextResponse.json({ error: 'The visibility schema is incomplete. Verify migration 0014 in the configured database.', code: 'STATIC_VISIBILITY_SCHEMA_INVALID' }, { status: 503, headers: NO_STORE });
+    if (/unpublish the managed copy/i.test(message)) return NextResponse.json({ error: 'Unpublish the managed copy before restoring the static source.', code: 'MANAGED_COPY_PUBLISHED' }, { status: 409, headers: NO_STORE });
+    return NextResponse.json({ error: missingTable ? 'Static visibility tables are not present in this database. Verify migration status for the configured ANALYTICS_DB.' : 'Static visibility update failed in the configured ANALYTICS_DB.', code: missingTable ? 'STATIC_VISIBILITY_MIGRATION_REQUIRED' : 'STATIC_VISIBILITY_WRITE_FAILED' }, { status: 503, headers: NO_STORE });
+  }
+  await logSecurityAudit({ actorUid: auth.uid, actorRole: auth.role, action: visible ? 'static_content_show' : 'static_content_hide', targetResource: '/api/admin/studio-library', result: 'success', context: { sourceIdentifier, sourceContentId: recordId }, ip });
+  return NextResponse.json({ ok: true, sourceIdentifier, visible, updatedAt: now }, { headers: NO_STORE });
 }
 
 export async function GET(req: NextRequest) {
@@ -72,8 +126,24 @@ export async function GET(req: NextRequest) {
   if (action === 'record') {
     const id = (url.searchParams.get('id') || '').trim();
     const type = (url.searchParams.get('type') || '').trim();
+    const source = (url.searchParams.get('source') || 'cloudflare-d1').trim();
+    const sourceIdentifier = (url.searchParams.get('sourceIdentifier') || '').trim();
     if (!id || !type || id.includes('..') || id.includes('/') || id.includes('\\')) {
       return NextResponse.json({ error: 'Valid id and type are required.' }, { status: 400, headers: NO_STORE });
+    }
+    if (source === 'static-json') {
+      const item = STATIC_EDITOR_CONTENT_RECORDS.find((entry) => entry.sourceIdentifier === sourceIdentifier);
+      if (!item || id !== `static-json:${String(item.record.id || item.sourceIdentifier)}`) {
+        return NextResponse.json({ error: 'Static source record was not found.', code: 'RECORD_NOT_FOUND' }, { status: 404, headers: NO_STORE });
+      }
+      let publicVisible: boolean | null = null;
+      if (db) {
+        try {
+          const row = await db.prepare('SELECT is_visible FROM managed_static_content_visibility WHERE source_identifier=?1').bind(sourceIdentifier).first<{ is_visible: number }>();
+          publicVisible = row ? Number(row.is_visible) === 1 : true;
+        } catch { /* missing override table is reported by System Health and shown as unknown here */ }
+      }
+      return NextResponse.json({ source, id, type, sourceIdentifier, record: item.record, publicVisible }, { headers: NO_STORE });
     }
     if (!db) {
       return NextResponse.json({ error: 'Cloudflare ANALYTICS_DB binding is unavailable.' }, { status: 503, headers: NO_STORE });
@@ -172,12 +242,15 @@ export async function GET(req: NextRequest) {
   }
 
   const allItems: StudioLibraryItem[] = [];
+  const managedSourceById = new Map<string, string>();
   const sources: Record<string, { ok: boolean; count: number; error?: string }> = {
+    'static-editor-json': { ok: true, count: STATIC_EDITOR_CONTENT_RECORDS.length },
     'static-school-registry': { ok: true, count: GRADES.length + SUBJECTS.length + CHAPTERS.length },
     'static-csit-registry': { ok: true, count: ALL_BACHELOR_COURSES.length + BACHELOR_RESOURCES.length + SERVER_PROTECTED_BACHELOR_RESOURCES.length },
     'd1-site-content': { ok: false, count: 0 },
     'd1-bachelor': { ok: false, count: 0 },
     'd1-calendar': { ok: false, count: 0 },
+    'static-visibility-overrides': { ok: false, count: 0 },
   };
 
   if (db) {
@@ -190,16 +263,24 @@ export async function GET(req: NextRequest) {
       for (const row of list) {
         const attachments = safeParse(row.attachments_json, []);
         const metadata = asRecord(safeParse(row.metadata_json, {}));
+        if (metadata.sourceType === 'static-json' && typeof metadata.sourceIdentifier === 'string') {
+          managedSourceById.set(String(row.id), metadata.sourceIdentifier);
+        }
+        const chapterId = row.destination_type === 'chapter' ? String(row.destination_id) : metadata.chapterId ? String(metadata.chapterId) : undefined;
+        const chapter = CHAPTERS.find((entry) => entry.id === chapterId);
+        const subjectId = chapter?.subjectId || (row.destination_type === 'subject' ? String(row.destination_id) : metadata.subjectId ? String(metadata.subjectId) : undefined);
+        const subject = SUBJECTS.find((entry) => entry.id === subjectId);
         allItems.push({
           id: String(row.id),
           sourceIdentifier: String(row.id),
           contentType: String(row.content_type),
           source: 'cloudflare-d1',
           title: String(row.title),
-          grade: metadata.grade ? String(metadata.grade) : undefined,
-          stream: metadata.stream ? String(metadata.stream) : undefined,
-          subjectId: metadata.subjectId ? String(metadata.subjectId) : row.destination_type === 'subject' ? String(row.destination_id) : undefined,
-          chapterId: metadata.chapterId ? String(metadata.chapterId) : row.destination_type === 'chapter' ? String(row.destination_id) : undefined,
+          grade: subject?.grade || (metadata.grade ? String(metadata.grade) : undefined),
+          stream: subject?.stream || (metadata.stream ? String(metadata.stream) : undefined),
+          subjectId,
+          chapterId,
+          academicPath: subject ? `School / Grade ${subject.grade} / ${subject.name}${chapter ? ` / ${chapter.title}` : ''}` : undefined,
           status: String(row.status),
           version: Number(row.version || 1),
           updatedAt: String(row.updated_at || ''),
@@ -264,6 +345,19 @@ export async function GET(req: NextRequest) {
     sources['d1-site-content'].error = error;
     sources['d1-bachelor'].error = error;
     sources['d1-calendar'].error = error;
+    sources['static-visibility-overrides'].error = error;
+  }
+
+  const visibilityBySource = new Map<string, boolean>();
+  if (db) {
+    try {
+      const rows = await db.prepare('SELECT source_identifier,is_visible FROM managed_static_content_visibility').all<{ source_identifier: string; is_visible: number }>();
+      for (const row of rows.results || []) visibilityBySource.set(row.source_identifier, Number(row.is_visible) === 1);
+      sources['static-visibility-overrides'] = { ok: true, count: visibilityBySource.size };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : '';
+      sources['static-visibility-overrides'] = { ok: false, count: 0, error: /no such table/i.test(message) ? 'Visibility table is missing; verify migration 0014 in this database.' : 'Visibility query failed in the configured ANALYTICS_DB.' };
+    }
   }
 
   for (const grade of GRADES) {
@@ -356,6 +450,72 @@ export async function GET(req: NextRequest) {
     }
   }
 
+  for (const entry of STATIC_EDITOR_CONTENT_RECORDS) {
+    const record = entry.record;
+    const id = String(record.id || entry.sourceIdentifier);
+    const contentType = entry.type === 'csit-resource'
+      ? `csit:${String(record.resourceType || 'resource')}`
+      : entry.type === 'question' ? 'question'
+        : entry.type === 'note' ? 'note' : String(record.contentType || 'resource');
+    const subjectId = typeof record.subjectId === 'string' ? record.subjectId : undefined;
+    const chapterId = typeof record.chapterId === 'string' ? record.chapterId : undefined;
+    const courseId = typeof record.courseId === 'string' ? record.courseId : undefined;
+    const grade = typeof record.grade === 'string' ? record.grade : undefined;
+    const semesterNumber = Number.isFinite(Number(record.semesterNumber)) ? Number(record.semesterNumber) : undefined;
+    const unitNumber = Number.isFinite(Number(record.unitNumber)) ? Number(record.unitNumber) : undefined;
+    const title = String(record.title || record.questionText || record.resourceTitle || id);
+    const academicPath = courseId
+      ? `TU B.Sc. CSIT / Semester ${semesterNumber ?? '?'} / ${courseId}${unitNumber ? ` / Unit ${unitNumber}` : ''}`
+      : `School / Grade ${grade || '?'} / ${subjectId || 'Unmapped subject'}${chapterId ? ` / ${chapterId}` : ''}`;
+    allItems.push({
+      id: `static-json:${id}`,
+      sourceIdentifier: entry.sourceIdentifier,
+      contentType,
+      source: 'static-json',
+      title,
+      grade,
+      stream: typeof record.stream === 'string' ? record.stream : undefined,
+      subjectId,
+      chapterId,
+      courseId,
+      semesterNumber,
+      unitNumber,
+      status: typeof record.status === 'string' ? record.status : 'registered',
+      version: Number(record.version || 1),
+      updatedAt: typeof record.updatedAt === 'string' ? record.updatedAt : typeof record.lastUpdated === 'string' ? record.lastUpdated : undefined,
+      attachmentCount: Array.isArray(record.attachments) ? record.attachments.length : 0,
+      academicPath,
+      publicVisible: visibilityBySource.get(entry.sourceIdentifier) ?? true,
+    });
+  }
+
+  // Title, destination and type are used only to surface candidates for human review.
+  // No candidate is automatically merged, hidden, or deleted.
+  const duplicateGroups = new Map<string, StudioLibraryItem[]>();
+  for (const item of allItems) {
+    if (!['note', 'question', 'important_question'].includes(item.contentType)) continue;
+    const destination = item.chapterId || item.subjectId;
+    if (!destination) continue;
+    const normalizedTitle = item.title.normalize('NFKC').toLocaleLowerCase().trim().replace(/\s+/g, ' ');
+    if (!normalizedTitle) continue;
+    const key = `${item.contentType}:${destination}:${normalizedTitle}`;
+    duplicateGroups.set(key, [...(duplicateGroups.get(key) || []), item]);
+  }
+  duplicateGroups.forEach((group) => {
+    if (new Set(group.map((item) => item.source)).size < 2) return;
+    const ids = group.map((item) => item.id);
+    for (const item of group) item.duplicateCandidates = ids.filter((id) => id !== item.id);
+  });
+  // Source associations identify a copy even after either title is edited.
+  managedSourceById.forEach((sourceIdentifier, managedId) => {
+    const managed = allItems.find((item) => item.source === 'cloudflare-d1' && item.id === managedId);
+    const original = allItems.find((item) => item.source === 'static-json' && item.sourceIdentifier === sourceIdentifier);
+    if (managed && original) {
+      managed.duplicateCandidates = Array.from(new Set([...(managed.duplicateCandidates || []), original.id]));
+      original.duplicateCandidates = Array.from(new Set([...(original.duplicateCandidates || []), managed.id]));
+    }
+  });
+
   const gradeFilter = (url.searchParams.get('grade') || '').trim();
   const streamFilter = (url.searchParams.get('stream') || '').trim();
   const subjectFilter = (url.searchParams.get('subjectId') || '').trim();
@@ -364,6 +524,7 @@ export async function GET(req: NextRequest) {
   const courseFilter = (url.searchParams.get('courseId') || '').trim();
   const unitFilter = (url.searchParams.get('unitNumber') || '').trim();
   const typeFilter = (url.searchParams.get('type') || '').trim();
+  const sort = (url.searchParams.get('sort') || 'updated-desc').trim();
   const statusFilter = (url.searchParams.get('status') || '').trim();
   const sourceFilter = (url.searchParams.get('source') || '').trim();
   const queryFilter = (url.searchParams.get('q') || '').trim().toLowerCase();
@@ -380,10 +541,16 @@ export async function GET(req: NextRequest) {
     if (statusFilter && item.status !== statusFilter) return false;
     if (sourceFilter && item.source !== sourceFilter) return false;
     if (queryFilter) {
-      const haystack = `${item.id} ${item.title} ${item.contentType} ${item.subjectId || ''} ${item.chapterId || ''} ${item.courseId || ''}`.toLowerCase();
+      const haystack = `${item.id} ${item.sourceIdentifier} ${item.title} ${item.academicPath || ''} ${item.contentType} ${item.subjectId || ''} ${item.chapterId || ''} ${item.courseId || ''}`.toLowerCase();
       if (!haystack.includes(queryFilter)) return false;
     }
     return true;
+  });
+
+  filtered.sort((a, b) => {
+    if (sort === 'title-asc') return a.title.localeCompare(b.title, undefined, { sensitivity: 'base' });
+    if (sort === 'title-desc') return b.title.localeCompare(a.title, undefined, { sensitivity: 'base' });
+    return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')) || a.title.localeCompare(b.title, undefined, { sensitivity: 'base' });
   });
 
   const counts = {

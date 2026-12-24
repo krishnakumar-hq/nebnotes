@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useEffect, Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
+import { useStaticContentVisibility } from '../../../../../lib/useStaticContentVisibility';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Breadcrumb } from '../../../../../components/Breadcrumb';
@@ -110,7 +111,9 @@ function ChapterNotesReaderContent() {
 
   const subject = dataStore.getSubjectById(subjectId);
   const chapter = dataStore.getChapterById(chapterId, subjectId);
-  const note = dataStore.getChapterNote(chapterId, subjectId);
+  const sourceNote = dataStore.getChapterNote(chapterId, subjectId);
+  const hiddenStaticContentIds = useStaticContentVisibility();
+  const note = sourceNote && hiddenStaticContentIds && !hiddenStaticContentIds.has(sourceNote.id) ? sourceNote : null;
   const isGrade11MathChapter1 = subjectId === 'g11-sci-math' && chapterId === getGrade11MathTextbookChapterId(1);
   const isGrade11MathFunctions = subjectId === 'g11-sci-math' && chapterId === getGrade11MathTextbookChapterId(2);
   const isGrade11MathCurveSketching = subjectId === 'g11-sci-math' && chapterId === getGrade11MathTextbookChapterId(3);
@@ -121,7 +124,7 @@ function ChapterNotesReaderContent() {
     () => {
       if (isGrade11MathChapter1) return [];
       const questions = dataStore.getQuestions({ chapterId, subjectId })
-        .filter((question) => question.type !== 'mcq');
+        .filter((question) => hiddenStaticContentIds && question.type !== 'mcq' && !hiddenStaticContentIds.has(question.id));
       if (isGrade11MathFunctions) return questions.filter((question) => question.status === 'verified');
       if (subjectId === 'g11-sci-math' && chapter?.number === 2) {
         return questions.sort((left, right) => (
@@ -131,7 +134,7 @@ function ChapterNotesReaderContent() {
       }
       return questions;
     },
-    [chapter?.number, chapterId, subjectId, isGrade11MathChapter1, isGrade11MathFunctions],
+    [chapter?.number, chapterId, subjectId, isGrade11MathChapter1, isGrade11MathFunctions, hiddenStaticContentIds],
   );
   const chapterImportantQuestions = useMemo(() => dataStore.getImportantQuestions({ chapterId, subjectId }), [chapterId, subjectId]);
   const questionSections = useMemo(() => dataStore.getQuestionSectionsByChapter(chapterId), [chapterId]);
@@ -1743,9 +1746,14 @@ function ChapterNotesReaderContent() {
         </div>
       </div>
 
-      <PublishedContentFeed destinationType="chapter" destinationId={chapter.id} />
     </div>
   );
+}
+
+function ChapterPublishedContent() {
+  const params = useParams<{ subjectId: string; chapterId: string }>();
+  const chapter = dataStore.getChapterById(params.chapterId, params.subjectId);
+  return chapter ? <PublishedContentFeed destinationType="chapter" destinationId={chapter.id} /> : null;
 }
 
 export default function ChapterNotesReaderPage() {
@@ -1771,6 +1779,7 @@ export default function ChapterNotesReaderPage() {
     >
       <div className="academic-reading">
         <ChapterNotesReaderContent />
+        <ChapterPublishedContent />
       </div>
     </Suspense>
   );
