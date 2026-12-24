@@ -93,6 +93,7 @@ import {
   Search,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   Layers,
   BookCheck,
   Star,
@@ -870,7 +871,7 @@ function ChapterNotesReaderContent() {
                             {group.chapters.map((ch) => {
                               const isActive = ch.id === chapterId;
                               const label = group.isLiterature
-                                ? `${group.categoryTitle || 'Selection'} ${ch.chapterNumberInCategory || ch.number}: ${ch.title.replace(/^[^:]+:\\s*/, '')}`
+                                ? `${group.categoryTitle || 'Selection'} ${ch.chapterNumberInCategory || ch.number}: ${ch.title.replace(/^[^:]+:\s*/, '')}`
                                 : ch.lessonTitle
                                   ? `${ch.curriculumRef ? `CDC ${ch.curriculumRef}` : `L${ch.lessonNumber || ch.number}`}: ${ch.lessonTitle || ch.title}`
                                   : ch.title;
