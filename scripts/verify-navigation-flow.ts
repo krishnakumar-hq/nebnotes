@@ -35,7 +35,7 @@ function runVerification() {
   assert(gradePageCode.includes('{grade.name} Subjects'), 'Grade page heading shows "{grade.name} Subjects" prominently');
   assert(gradePageCode.includes('href="/"') && gradePageCode.includes('Back to Home'), 'Grade page has prominent Back to Home button');
   assert(gradePageCode.includes('{ label: `${grade.name} Subjects` }'), 'Grade page breadcrumb includes "${grade.name} Subjects"');
-  assert(gradePageCode.includes('dataStore.getSubjects('), 'Grade page filters subjects strictly by gradeId');
+  assert(gradePageCode.includes('gradeCatalog.getSubjects('), 'Grade page filters subjects through the lightweight curriculum catalog');
 
   // Verify Grade 11 and Grade 12 subjects in dataStore
   const g11Subjects = dataStore.getSubjects('11');
