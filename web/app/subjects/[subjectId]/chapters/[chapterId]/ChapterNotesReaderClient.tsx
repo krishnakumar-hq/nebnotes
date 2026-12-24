@@ -251,6 +251,55 @@ function ChapterNotesReaderContent() {
   // Font size toggle for prescribed lesson text
   const [readingTextFontSize, setReadingTextFontSize] = useState<'base' | 'lg'>('base');
   const [isReadingTextCollapsed, setIsReadingTextCollapsed] = useState<boolean>(false);
+  const [readingProgress, setReadingProgress] = useState(0);
+
+  // Measure only prescribed lesson text, not the whole page or the later question bank.
+  useEffect(() => {
+    if (!note?.lessonText || typeof window === 'undefined') {
+      setReadingProgress(0);
+      return;
+    }
+    let frame = 0;
+    const updateProgress = () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        const section = document.getElementById('section-lesson-text');
+        if (!section) { setReadingProgress(0); return; }
+        const rect = section.getBoundingClientRect();
+        const sectionTop = window.scrollY + rect.top;
+        const sectionBottom = sectionTop + rect.height;
+        const readingLine = window.scrollY + Math.min(window.innerHeight * 0.72, window.innerHeight - 80);
+        const distance = Math.max(1, sectionBottom - sectionTop);
+        setReadingProgress(Math.round(Math.max(0, Math.min(100, ((readingLine - sectionTop) / distance) * 100))));
+      });
+    };
+    updateProgress();
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress);
+    return () => {
+      window.removeEventListener('scroll', updateProgress);
+      window.removeEventListener('resize', updateProgress);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [note?.lessonText, isReadingTextCollapsed]);
+
+  // Keep the sticky section navigation synchronized with the section currently in view.
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
+    const sectionMap: Record<string, 'notes' | 'questions' | 'important' | 'mcqs'> = {
+      'section-lesson-text': 'notes', 'section-questions': 'questions',
+      'section-important': 'important', 'section-mcqs': 'mcqs',
+    };
+    const targets = Object.keys(sectionMap).map((id) => document.getElementById(id)).filter((node): node is HTMLElement => Boolean(node));
+    if (!targets.length) return;
+    const observer = new IntersectionObserver((entries) => {
+      const current = entries.filter((entry) => entry.isIntersecting).sort((left, right) => left.boundingClientRect.top - right.boundingClientRect.top)[0];
+      const next = current ? sectionMap[current.target.id] : undefined;
+      if (next) setActiveLearningSection(next);
+    }, { rootMargin: '-18% 0px -68% 0px', threshold: 0 });
+    targets.forEach((target) => observer.observe(target));
+    return () => observer.disconnect();
+  }, [allChapterQuestions.length, chapterImportantQuestions.length, note?.lessonText]);
 
   // Chapters of current subject grouped by structure for sidebar navigation
   const curriculumSections = useMemo(() => {
@@ -733,6 +782,13 @@ function ChapterNotesReaderContent() {
             />
           </div>
         </div>
+        {note?.lessonText ? (
+          <div className="lesson-reading-progress" aria-label="Lesson reading progress">
+            <div className="lesson-reading-progress__track">
+              <div className="lesson-reading-progress__fill" role="progressbar" aria-label="Lesson text reading progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={readingProgress} aria-valuetext={`${readingProgress}% through lesson text`} style={{ transform: `scaleX(${readingProgress / 100})` }} />
+            </div>
+          </div>
+        ) : null}
       </div>
 
       {chapterHistoryUnavailable && (
@@ -1034,6 +1090,8 @@ function ChapterNotesReaderContent() {
                       {/* Font Size Toggle */}
                       <div className="flex items-center bg-[#F5F5F7] rounded-full p-0.5 border border-[#E5E5EA] text-xs">
                         <button
+                          type="button"
+                          aria-pressed={readingTextFontSize === 'base'}
                           onClick={() => setReadingTextFontSize('base')}
                           className={`px-3 py-1 rounded-full font-semibold transition-all ${
                             readingTextFontSize === 'base' ? 'bg-white text-[#1D1D1F] shadow-apple-sm' : 'text-[#86868B]'
@@ -1042,6 +1100,8 @@ function ChapterNotesReaderContent() {
                           A
                         </button>
                         <button
+                          type="button"
+                          aria-pressed={readingTextFontSize === 'lg'}
                           onClick={() => setReadingTextFontSize('lg')}
                           className={`px-3 py-1 rounded-full font-semibold transition-all ${
                             readingTextFontSize === 'lg' ? 'bg-white text-[#1D1D1F] shadow-apple-sm' : 'text-[#86868B]'
@@ -1052,6 +1112,8 @@ function ChapterNotesReaderContent() {
                       </div>
 
                       <button
+                        type="button"
+                        aria-expanded={!isReadingTextCollapsed}
                         onClick={() => setIsReadingTextCollapsed(!isReadingTextCollapsed)}
                         className="px-3.5 py-1.5 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-xs font-semibold border border-[#E5E5EA] transition-colors"
                       >

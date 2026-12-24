@@ -136,6 +136,7 @@ export const Navbar: React.FC = () => {
             <div className="relative flex items-center">
               <button
                 type="button"
+                data-nav-active={pathname.startsWith('/grades') || pathname.startsWith('/subjects') || pathname.startsWith('/bachelors')}
                 aria-expanded={gradesOpen}
                 aria-controls="grades-menu"
                 onClick={() => { setGradesOpen((open) => !open); setExamPrepOpen(false); }}
@@ -145,7 +146,7 @@ export const Navbar: React.FC = () => {
                 <ChevronDown aria-hidden="true" className={`h-4 w-4 shrink-0 transition-transform ${gradesOpen ? 'rotate-180' : ''}`} />
               </button>
               {gradesOpen && (
-                <div id="grades-menu" className="absolute left-0 top-full z-[60] mt-2 w-72 rounded-2xl border border-[#E5E5EA] bg-white p-2 shadow-2xl" role="menu" aria-label="Grades">
+                <div id="grades-menu" className="site-nav-menu absolute left-0 top-full z-[60] mt-2 w-72 rounded-2xl border border-[#E5E5EA] bg-white p-2 shadow-2xl" role="menu" aria-label="Grades">
                   {grades.map((grade) => <Link prefetch={false} role="menuitem" key={grade} href={`/grades/${grade}`} onClick={() => setGradesOpen(false)} className={linkStyle}>Grade {grade}</Link>)}
                   <Link prefetch={false} role="menuitem" href="/grades" onClick={() => setGradesOpen(false)} className={`${linkStyle} mt-1 border-t border-[#E5E5EA] pt-3 text-[#2E7D32]`}>All Grades</Link>
                   <Link prefetch={false} role="menuitem" href="/bachelors" onClick={() => setGradesOpen(false)} className="mt-2 flex items-center gap-2 rounded-xl border-t border-[#E5E5EA] px-3 py-3 text-sm font-semibold text-[#21652A] hover:bg-green-50"><GraduationCap aria-hidden="true" className="h-4 w-4" /> Bachelor&apos;s — TU B.Sc. CSIT</Link>
@@ -155,23 +156,23 @@ export const Navbar: React.FC = () => {
             </div>
 
             <div className="relative flex items-center">
-              <button type="button" aria-expanded={examPrepOpen} aria-controls="exam-prep-menu" onClick={() => { setExamPrepOpen((open) => !open); setGradesOpen(false); }} className="inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32]">
+              <button type="button" data-nav-active={pathname.startsWith('/solutions') || pathname.startsWith('/important-questions') || pathname.startsWith('/model-papers')} aria-expanded={examPrepOpen} aria-controls="exam-prep-menu" onClick={() => { setExamPrepOpen((open) => !open); setGradesOpen(false); }} className="inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32]">
                 Exam Preparation
                 <ChevronDown aria-hidden="true" className={`h-4 w-4 shrink-0 transition-transform ${examPrepOpen ? 'rotate-180' : ''}`} />
               </button>
-              {examPrepOpen && <div id="exam-prep-menu" className="absolute left-0 top-full z-[60] mt-2 w-72 rounded-2xl border border-[#E5E5EA] bg-white p-2 shadow-2xl" role="menu" aria-label="Exam Preparation">
+              {examPrepOpen && <div id="exam-prep-menu" className="site-nav-menu absolute left-0 top-full z-[60] mt-2 w-72 rounded-2xl border border-[#E5E5EA] bg-white p-2 shadow-2xl" role="menu" aria-label="Exam Preparation">
                 <Link prefetch={false} role="menuitem" href="/solutions" onClick={() => setExamPrepOpen(false)} className={linkStyle}>Question Bank &amp; Solutions</Link>
                 <Link prefetch={false} role="menuitem" href="/important-questions" onClick={() => setExamPrepOpen(false)} className={linkStyle}>Important Questions</Link>
                 <Link prefetch={false} role="menuitem" href="/model-papers" onClick={() => setExamPrepOpen(false)} className={linkStyle}>Model Question Papers</Link>
               </div>}
             </div>
-            <Link prefetch={false} href="/notices" className="inline-flex h-10 items-center whitespace-nowrap rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7]">
+            <Link prefetch={false} href="/notices" data-nav-active={pathname.startsWith('/notices')} aria-current={pathname.startsWith('/notices') ? 'page' : undefined} className="inline-flex h-10 items-center whitespace-nowrap rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7]">
               Notices &amp; Announcements
             </Link>
-            <Link prefetch={false} href="/calendar" className="inline-flex h-10 items-center whitespace-nowrap rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7]">
+            <Link prefetch={false} href="/calendar" data-nav-active={pathname.startsWith('/calendar')} aria-current={pathname.startsWith('/calendar') ? 'page' : undefined} className="inline-flex h-10 items-center whitespace-nowrap rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7]">
               Calendar
             </Link>
-            <Link prefetch={false} href={user ? '/dashboard' : '/auth/login?returnUrl=%2Fdashboard'} className="inline-flex h-10 items-center whitespace-nowrap rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32]">
+            <Link prefetch={false} href={user ? '/dashboard' : '/auth/login?returnUrl=%2Fdashboard'} data-nav-active={pathname.startsWith('/dashboard')} aria-current={pathname.startsWith('/dashboard') ? 'page' : undefined} className="inline-flex h-10 items-center whitespace-nowrap rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32]">
               Student Dashboard
             </Link>
           </nav>
@@ -187,7 +188,7 @@ export const Navbar: React.FC = () => {
                 {user.photoURL ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={user.photoURL} alt="" referrerPolicy="no-referrer" className="h-7 w-7 shrink-0 rounded-full object-cover" /> : <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-100 text-xs text-green-900">{(user.displayName || user.email || 'S').charAt(0).toUpperCase()}</span>}
                 <span className="hidden truncate sm:inline">{user.displayName?.split(' ')[0] || 'Account'}</span><ChevronDown aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
               </button>
-              {accountOpen && <div id="account-menu" className="absolute right-0 top-full z-[60] mt-2 w-56 rounded-2xl border border-[#E5E5EA] bg-white p-2 shadow-2xl" role="menu" aria-label="Student account">
+              {accountOpen && <div id="account-menu" className="site-nav-menu absolute right-0 top-full z-[60] mt-2 w-56 rounded-2xl border border-[#E5E5EA] bg-white p-2 shadow-2xl" role="menu" aria-label="Student account">
                 <Link prefetch={false} role="menuitem" href="/dashboard" onClick={() => setAccountOpen(false)} className={linkStyle}><span className="flex items-center gap-2"><Bookmark aria-hidden="true" className="h-4 w-4" /> Student Dashboard</span></Link>
                 <Link prefetch={false} role="menuitem" href="/profile" onClick={() => setAccountOpen(false)} className={linkStyle}><span className="flex items-center gap-2"><UserIcon aria-hidden="true" className="h-4 w-4" /> Student Profile</span></Link>
               </div>}
@@ -208,9 +209,9 @@ export const Navbar: React.FC = () => {
       </header>
       {themePreferenceNotice && <span role="status" className="sr-only">{themePreferenceNotice}</span>}
 
-      {drawerOpen && <div className="fixed inset-0 z-[70]" aria-label="Site navigation">
-        <button type="button" aria-label="Close navigation menu" onClick={closeDrawer} className="absolute inset-0 h-full w-full bg-black/35" />
-        <aside ref={drawerRef} id="site-navigation-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" className="absolute right-0 top-0 flex h-full w-[min(90vw,420px)] flex-col overflow-y-auto border-l border-[#E5E5EA] bg-white p-5 shadow-2xl sm:p-6">
+      {drawerOpen && <div className="site-navigation-overlay fixed inset-0 z-[70]" aria-label="Site navigation">
+        <button type="button" aria-label="Close navigation menu" onClick={closeDrawer} className="site-navigation-backdrop absolute inset-0 h-full w-full bg-black/35" />
+        <aside ref={drawerRef} id="site-navigation-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" className="site-navigation-drawer absolute right-0 top-0 flex h-full w-[min(90vw,420px)] flex-col overflow-y-auto border-l border-[#E5E5EA] bg-white p-5 shadow-2xl sm:p-6">
           <div className="mb-5 flex items-center justify-between border-b border-[#E5E5EA] pb-4"><h2 id="drawer-title" className="text-lg font-bold text-[#1D1D1F]">Explore NEB Notes Nepal</h2><button type="button" aria-label="Close navigation menu" onClick={closeDrawer} className="rounded-full p-2 hover:bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32]"><X aria-hidden="true" className="h-5 w-5" /></button></div>
           <nav className="space-y-5" aria-label="Secondary navigation">
             <section><h3 className="px-3 text-xs font-bold uppercase tracking-wider text-[#6E6E73]">Student Resources</h3><div className="mt-1"><Link prefetch={false} href="/study-tools" onClick={closeDrawer} className={linkStyle}>Study Tools &amp; Resources</Link><Link prefetch={false} href="/solutions" onClick={closeDrawer} className={linkStyle}>Question Bank &amp; Solutions</Link><Link prefetch={false} href="/important-questions" onClick={closeDrawer} className={linkStyle}>Important Questions</Link><Link prefetch={false} href="/model-papers" onClick={closeDrawer} className={linkStyle}>Model Question Papers</Link><Link prefetch={false} href="/bachelors/csit" onClick={closeDrawer} className={linkStyle}>TU B.Sc. CSIT</Link><Link prefetch={false} href="/guides" onClick={closeDrawer} className={linkStyle}>Student Guides &amp; Help</Link><Link prefetch={false} href="/glossary" onClick={closeDrawer} className={linkStyle}>Glossary &amp; Abbreviations</Link></div></section>

@@ -241,6 +241,7 @@ export default function SubjectDetailPage() {
 
           <div className="flex flex-wrap gap-2">
             <button
+              aria-pressed={selectedFilter === 'all'}
               onClick={() => setSelectedFilter('all')}
               className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${
                 selectedFilter === 'all'
@@ -251,6 +252,7 @@ export default function SubjectDetailPage() {
               All Sections ({chapters.length})
             </button>
             <button
+              aria-pressed={selectedFilter === 'section:language'}
               onClick={() => setSelectedFilter('section:language')}
               className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${
                 selectedFilter === 'section:language'
@@ -261,6 +263,7 @@ export default function SubjectDetailPage() {
               Section I: Language Development (20 Units)
             </button>
             <button
+              aria-pressed={selectedFilter === 'section:literature'}
               onClick={() => setSelectedFilter('section:literature')}
               className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${
                 selectedFilter === 'section:literature'
@@ -271,6 +274,7 @@ export default function SubjectDetailPage() {
               Section II: Literature (20 Chapters)
             </button>
             <button
+              aria-pressed={selectedFilter === 'cat:short-stories'}
               onClick={() => setSelectedFilter('cat:short-stories')}
               className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${
                 selectedFilter === 'cat:short-stories'
@@ -281,6 +285,7 @@ export default function SubjectDetailPage() {
               Short Stories (7)
             </button>
             <button
+              aria-pressed={selectedFilter === 'cat:poems'}
               onClick={() => setSelectedFilter('cat:poems')}
               className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${
                 selectedFilter === 'cat:poems'
@@ -291,6 +296,7 @@ export default function SubjectDetailPage() {
               Poems (5)
             </button>
             <button
+              aria-pressed={selectedFilter === 'cat:essays'}
               onClick={() => setSelectedFilter('cat:essays')}
               className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${
                 selectedFilter === 'cat:essays'

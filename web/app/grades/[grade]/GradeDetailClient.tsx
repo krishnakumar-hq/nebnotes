@@ -111,6 +111,7 @@ function GradeDetailContent({ gradeId }: { gradeId: GradeId }) {
           {isHigherSec ? (
             <div className="max-w-full shrink-0 overflow-x-auto overscroll-x-contain bg-[#F5F5F7] p-1 rounded-full border border-[#E5E5EA] flex items-center space-x-1">
               <button
+                aria-pressed={selectedStream === 'all'}
                 onClick={() => setSelectedStream('all')}
                 className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
                   selectedStream === 'all'
@@ -121,6 +122,7 @@ function GradeDetailContent({ gradeId }: { gradeId: GradeId }) {
                 All Streams
               </button>
               <button
+                aria-pressed={selectedStream === 'science'}
                 onClick={() => setSelectedStream('science')}
                 className={`flex items-center space-x-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
                   selectedStream === 'science'
@@ -132,6 +134,7 @@ function GradeDetailContent({ gradeId }: { gradeId: GradeId }) {
                 <span>Science</span>
               </button>
               <button
+                aria-pressed={selectedStream === 'management'}
                 onClick={() => setSelectedStream('management')}
                 className={`flex items-center space-x-1.5 px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
                   selectedStream === 'management'
@@ -143,6 +146,7 @@ function GradeDetailContent({ gradeId }: { gradeId: GradeId }) {
                 <span>Management</span>
               </button>
               <button
+                aria-pressed={selectedStream === 'humanities'}
                 onClick={() => setSelectedStream('humanities')}
                 className={`flex items-center space-x-1.5 px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
                   selectedStream === 'humanities'
@@ -154,6 +158,7 @@ function GradeDetailContent({ gradeId }: { gradeId: GradeId }) {
                 <span>Humanities</span>
               </button>
               <button
+                aria-pressed={selectedStream === 'education'}
                 onClick={() => setSelectedStream('education')}
                 className={`flex items-center space-x-1.5 px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
                   selectedStream === 'education'
@@ -165,6 +170,7 @@ function GradeDetailContent({ gradeId }: { gradeId: GradeId }) {
                 <span>Education</span>
               </button>
               <button
+                aria-pressed={selectedStream === 'law'}
                 onClick={() => setSelectedStream('law')}
                 className={`flex items-center space-x-1.5 px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
                   selectedStream === 'law'
@@ -194,18 +200,21 @@ function GradeDetailContent({ gradeId }: { gradeId: GradeId }) {
         {isHigherSec && (
           <div className="flex items-center space-x-2">
             <button
+              aria-pressed={selectedCategory === 'all'}
               onClick={() => setSelectedCategory('all')}
               className={`grade-detail-filter-pill rounded-full px-3 py-1 text-xs font-semibold transition-all ${selectedCategory === 'all' ? 'is-active bg-[#1D1D1F] text-white' : 'is-inactive bg-[#F5F5F7] text-[#6E6E73] hover:text-[#1D1D1F]'}`}
             >
               All Types
             </button>
             <button
+              aria-pressed={selectedCategory === 'compulsory'}
               onClick={() => setSelectedCategory('compulsory')}
               className={`grade-detail-filter-pill rounded-full px-3 py-1 text-xs font-semibold transition-all ${selectedCategory === 'compulsory' ? 'is-active bg-[#1D1D1F] text-white' : 'is-inactive bg-[#F5F5F7] text-[#6E6E73] hover:text-[#1D1D1F]'}`}
             >
               Compulsory Only
             </button>
             <button
+              aria-pressed={selectedCategory === 'optional'}
               onClick={() => setSelectedCategory('optional')}
               className={`grade-detail-filter-pill rounded-full px-3 py-1 text-xs font-semibold transition-all ${selectedCategory === 'optional' ? 'is-active bg-[#1D1D1F] text-white' : 'is-inactive bg-[#F5F5F7] text-[#6E6E73] hover:text-[#1D1D1F]'}`}
             >
@@ -237,7 +246,7 @@ function GradeDetailContent({ gradeId }: { gradeId: GradeId }) {
             <Link
               key={sub.id}
               href={`/subjects/${sub.id}`}
-              className="bg-white rounded-2xl p-6 border border-[#E5E5EA] hover:border-[#D2D2D7] hover:shadow-apple-card hover:-translate-y-0.5 transition-all flex flex-col justify-between group"
+              className="grade-subject-card bg-white rounded-2xl p-6 border border-[#E5E5EA] hover:border-[#D2D2D7] hover:shadow-apple-card hover:-translate-y-0.5 transition-all flex flex-col justify-between group"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
