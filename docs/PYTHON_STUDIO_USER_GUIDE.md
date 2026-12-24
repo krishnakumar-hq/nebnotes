@@ -27,7 +27,7 @@ Launch the desktop app:
 & ".\tools\python-studio\RUN_PYTHON_STUDIO.bat"
 ```
 
-The Windows launcher prepares the Python virtual environment and installs the required Python packages. New installations store local drafts under `%LOCALAPPDATA%\\NEBNotesNepal\\ContentStudio\\Drafts`. On first launch, legacy draft folders are copied without deleting their originals. Startup diagnostics are written to `tools/python-studio/logs/startup.log`.
+The Windows launcher prepares the Python virtual environment and installs the required Python packages. New installations store local drafts under `%LOCALAPPDATA%\NEBNotesNepal\ContentStudio\Drafts`. On first launch, legacy draft folders are copied without deleting their originals. Startup diagnostics are written to `tools/python-studio/logs/startup.log`.
 
 ## 2. Understand the lesson location first
 
