@@ -91,3 +91,22 @@ test('existing 3D grade cards stay static when reduced motion is requested', asy
   const transform = await card.evaluate((element) => getComputedStyle(element).transform);
   expect(transform).toBe('none');
 });
+
+
+test('CSIT course and unit study actions confirm successful saves with animated feedback', async ({ page }) => {
+  await page.goto('/bachelors/csit/semester-1/csc114-introduction-to-information-technology');
+
+  const saveCourse = page.getByRole('button', { name: 'Save Course' });
+  await expect(saveCourse).toBeVisible();
+  await saveCourse.click();
+  await expect(
+    page.locator('.motion-toast').filter({ hasText: 'CSC114 saved to My Courses.' })
+  ).toBeVisible();
+
+  const markStudied = page.getByRole('button', { name: 'Mark Studied' }).first();
+  await expect(markStudied).toBeVisible();
+  await markStudied.click();
+  await expect(
+    page.locator('.motion-toast').filter({ hasText: 'Unit 1 marked as studied.' })
+  ).toBeVisible();
+});
