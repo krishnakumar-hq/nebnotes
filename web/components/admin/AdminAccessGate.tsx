@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../lib/authContext';
 
@@ -10,6 +10,8 @@ type VerifyPayload = { authorized?: boolean; error?: string };
 export function AdminAccessGate({ returnUrl }: Props) {
   const router = useRouter();
   const { user, loading, signOutUser } = useAuth();
+  const signOutUserRef = useRef(signOutUser);
+  signOutUserRef.current = signOutUser;
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -68,7 +70,7 @@ export function AdminAccessGate({ returnUrl }: Props) {
         }
 
         if (response.status === 401) {
-          await signOutUser();
+          await signOutUserRef.current();
           if (active) router.replace('/admin/login?returnUrl=' + encodeURIComponent(returnUrl));
           return;
         }
@@ -85,7 +87,7 @@ export function AdminAccessGate({ returnUrl }: Props) {
     return () => {
       active = false;
     };
-  }, [loading, user, returnUrl, router, signOutUser]);
+  }, [loading, user, returnUrl, router]);
 
   return (
     <main className="min-h-screen bg-[#F5F7F5] flex items-center justify-center px-4 py-16">
