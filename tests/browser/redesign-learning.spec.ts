@@ -343,7 +343,86 @@ test('dark theme remains legible across representative school, language, science
     const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
     expect(response?.status() ?? 500, route + ' should load successfully').toBeLessThan(400);
     await expect(page.locator('html'), route + ' should retain dark theme').toHaveAttribute('data-theme', 'dark');
-    await expect(page.locator('#main-content')).toBeVisible();
+    const contrastIssues = await page.evaluate(() => {
+      const parseColor = (value: string) => {
+        const match = value.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/);
+        if (!match) return null;
+        return {
+          r: Number(match[1]),
+          g: Number(match[2]),
+          b: Number(match[3]),
+          a: match[4] === undefined ? 1 : Number(match[4]),
+        };
+      };
+      const composite = (front: NonNullable<ReturnType<typeof parseColor>>, back: NonNullable<ReturnType<typeof parseColor>>) => ({
+        r: front.r * front.a + back.r * (1 - front.a),
+        g: front.g * front.a + back.g * (1 - front.a),
+        b: front.b * front.a + back.b * (1 - front.a),
+        a: 1,
+      });
+      const luminance = (color: NonNullable<ReturnType<typeof parseColor>>) => {
+        const channels = [color.r, color.g, color.b].map((channel) => {
+          const value = channel / 255;
+          return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+        });
+        return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+      };
+      const issues: Array<{ tag: string; className: string; text: string; foreground: string; background: string; ratio: number; required: number }> = [];
+      const candidates = Array.from(document.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,a,button,label,td,th,small,strong,span,code,blockquote'));
+      const rootColor = parseColor(getComputedStyle(document.documentElement).backgroundColor) || { r: 16, g: 26, b: 20, a: 1 };
+
+      for (const element of candidates) {
+        if (element.closest('[aria-hidden="true"],svg,script,style')) continue;
+        const directText = Array.from(element.childNodes)
+          .filter((child) => child.nodeType === Node.TEXT_NODE)
+          .map((child) => child.textContent || '')
+          .join(' ')
+          .trim();
+        if (!directText) continue;
+        const style = getComputedStyle(element);
+        if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) < 0.5) continue;
+        const rect = element.getBoundingClientRect();
+        if (rect.width < 1 || rect.height < 1) continue;
+        const foreground = parseColor(style.color);
+        if (!foreground) continue;
+
+        const chain: Element[] = [];
+        let ancestor: Element | null = element;
+        while (ancestor) {
+          chain.unshift(ancestor);
+          ancestor = ancestor.parentElement;
+        }
+        let background = rootColor;
+        for (const node of chain) {
+          const layer = parseColor(getComputedStyle(node).backgroundColor);
+          if (layer && layer.a > 0) background = composite(layer, background);
+        }
+        const visibleForeground = foreground.a < 1 ? composite(foreground, background) : foreground;
+        const high = Math.max(luminance(visibleForeground), luminance(background));
+        const low = Math.min(luminance(visibleForeground), luminance(background));
+        const ratio = (high + 0.05) / (low + 0.05);
+        const fontSize = Number.parseFloat(style.fontSize);
+        const bold = Number.parseInt(style.fontWeight, 10) >= 700;
+        const required = fontSize >= 24 || (fontSize >= 18.66 && bold) ? 3 : 4.5;
+        if (ratio + 0.01 < required) {
+          issues.push({
+            tag: element.tagName.toLowerCase(),
+            className: typeof element.className === 'string' ? element.className.slice(0, 120) : '',
+            text: directText.slice(0, 90),
+            foreground: style.color,
+            background: 'rgb(' + Math.round(background.r) + ', ' + Math.round(background.g) + ', ' + Math.round(background.b) + ')',
+            ratio: Math.round(ratio * 100) / 100,
+            required,
+          });
+        }
+        if (issues.length >= 25) break;
+      }
+      return issues;
+    });
+    expect(
+      contrastIssues,
+      route + ' has text below WCAG contrast thresholds: ' + JSON.stringify(contrastIssues.slice(0, 8)),
+    ).toEqual([]);
   }
 
   await page.goto('/subjects/g11-eng/chapters/g11-eng-u01-l01');
