@@ -164,7 +164,8 @@ export function NavigationScrollManager() {
     if (!initializedRef.current) {
       initializedRef.current = true;
       currentRouteRef.current = nextRoute;
-      if (/^\\/subjects\\/[^/]+$/.test(pathname)) {
+      const initialPathSegments = pathname.split('/').filter(Boolean);
+      if (initialPathSegments.length === 2 && initialPathSegments[0] === 'subjects') {
         dispatchFreshNavigation(pathname);
       }
       return;
