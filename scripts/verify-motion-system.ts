@@ -152,6 +152,13 @@ const notices = read('web/app/notices/page.tsx');
 const signInCard = read('web/components/ui/sign-in-card-2.tsx');
 const login = read('web/app/auth/login/LoginClient.tsx');
 const adminEditor = read('web/components/admin/StitchEditorialWorkspace.tsx');
+const adminMedia = read('web/components/admin/AdminMediaManager.tsx');
+const managedContentManager = read('web/components/admin/SchoolContentManager.tsx');
+const breadcrumb = read('web/components/Breadcrumb.tsx');
+const mathSolution = read('web/components/MathSolutionLayout.tsx');
+const calendarDayModal = read('web/components/calendar/CalendarDayModal.tsx');
+const homepage = read('web/app/HomeClient.tsx');
+const gradesDirectory = read('web/app/grades/page.tsx');
 
 assert.match(lessonReader, /Lesson text reading progress/);
 assert.match(lessonReader, /aria-valuenow=\{readingProgress\}/);
@@ -175,6 +182,22 @@ assert.match(css, /prefers-reduced-motion:reduce/);
 assert.match(signInCard, /aria-pressed=\{showPassword\}/);
 assert.match(register, /aria-pressed=\{showPassword\}/);
 assert.match(adminEditor, /aria-pressed=\{selectedKey === item.key\}/);
+assert.match(dashboard, /dashboard-undo-banner/);
+assert.match(dashboard, /handleUndoRemoval/);
+assert.match(dashboard, /dataStore\.toggleBookmark\(bookmark\)/);
+assert.match(lessonReader, /handleCopyLessonLink/);
+assert.match(lessonReader, /Lesson link copied/);
+assert.match(adminMedia, /aria-valuenow=\{uploadPercent \?\? 0\}/);
+assert.match(adminMedia, /admin-media-dropzone/);
+assert.match(managedContentManager, /data-save-state=\{autoSaveState\}/);
+assert.match(managedContentManager, /admin-student-preview/);
+assert.match(managedContentManager, /admin-version-history/);
+assert.match(breadcrumb, /aria-current=\{isLast \? 'page' : undefined\}/);
+assert.match(mathSolution, /math-solution-step/);
+assert.match(calendarDayModal, /calendar-day-modal-panel/);
+assert.match(homepage, /homepage-search-trigger/);
+assert.match(homepage, /homepage-notice-card/);
+assert.match(gradesDirectory, /grade-directory-card/);
 
 // These are intentional non-regression checks: motion work must not weaken either auth flow.
 assert.match(login, /\/api\/auth\/verify-turnstile/);
