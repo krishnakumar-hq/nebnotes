@@ -1656,3 +1656,246 @@ html[data-theme="dark"] .social-link[data-social-account="tiktok"]:hover {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* ========================================================================
+   SITE-WIDE DARK THEME COMPLETION
+   Shared overrides for learning, question, table and subject systems.
+   Keep diagrams/media unchanged; only text surfaces and UI chrome are themed.
+   ======================================================================== */
+html[data-theme="dark"] {
+  --g12-nep-bg: #101a14;
+  --g12-nep-surface: #18251c;
+  --g12-nep-soft: #22342a;
+  --g12-nep-parchment: #1b2a20;
+  --g12-nep-saffron-soft: #332b1d;
+  --g12-nep-slate: #b5c7ba;
+  --g12-nep-deep-slate: #e6eee8;
+  --g12-nep-text: #e6eee8;
+  --g12-nep-muted: #a8b8ac;
+  --g12-nep-border: #32463a;
+  --g12-eng-background: #101a14;
+  --g12-eng-surface: #18251c;
+  --g12-eng-soft: #22342a;
+  --g12-eng-warm: #29281f;
+  --g12-eng-primary: #a7d6c6;
+  --g12-eng-deep: #c1e6dc;
+  --g12-eng-text: #e6eee8;
+  --g12-eng-secondary: #b5c7ba;
+  --g12-eng-muted: #9aab9f;
+  --g12-eng-border: #32463a;
+  --g12-eng-focus: #73bb79;
+  --g12-eng-highlight: #332b1d;
+  --g11-eng-background: #101a14;
+  --g11-eng-surface: #18251c;
+  --g11-eng-mauve-soft: #2b2530;
+  --g11-eng-warm-pale: #30291f;
+  --g11-eng-mauve-primary: #d2b6cb;
+  --g11-eng-mauve-deep: #e6d4e2;
+  --g11-eng-text: #e6eee8;
+  --g11-eng-text-secondary: #b5c7ba;
+  --g11-eng-text-muted: #9aab9f;
+  --g11-eng-border: #3d4a40;
+  --g11-eng-focus: #a98da1;
+  --g11-eng-highlight: #332b2c;
+  --g11-eng-lavender: #29232d;
+}
+
+/* Neutral panels and cards used across curriculum, account, calendar and tools. */
+html[data-theme="dark"] :is(
+  [class~="bg-slate-50"], [class~="bg-slate-50/70"], [class~="bg-slate-50/80"],
+  [class~="bg-slate-100"], [class~="bg-slate-100/70"], [class~="bg-slate-100/90"],
+  [class~="bg-gray-50"], [class~="bg-gray-100"],
+  [class~="bg-zinc-50"], [class~="bg-zinc-100"],
+  [class~="bg-stone-50"], [class~="bg-stone-100"],
+  [class~="bg-neutral-50"], [class~="bg-neutral-100"],
+  [class~="bg-[#FCFCFE]"], [class~="bg-[#F8FAFC]"], [class~="bg-[#F1F5F9]"],
+  [class~="bg-[#F9FAFB]"], [class~="bg-[#FAFAFA]"], [class~="bg-[#F7F7F8]"]
+) { background-color: #22342a !important; }
+
+/* Preserve meaning while deepening pastel informational panels. */
+html[data-theme="dark"] :is([class~="bg-emerald-50"], [class~="bg-emerald-50/70"], [class~="bg-green-50"], [class~="bg-green-50/70"]) { background-color: #183529 !important; }
+html[data-theme="dark"] :is([class~="bg-sky-50"], [class~="bg-sky-50/70"], [class~="bg-blue-50"], [class~="bg-blue-50/70"], [class~="bg-cyan-50"]) { background-color: #172f40 !important; }
+html[data-theme="dark"] :is([class~="bg-amber-50"], [class~="bg-amber-50/70"], [class~="bg-yellow-50"], [class~="bg-orange-50"], [class~="bg-orange-50/70"]) { background-color: #382f1d !important; }
+html[data-theme="dark"] :is([class~="bg-indigo-50"], [class~="bg-indigo-50/70"], [class~="bg-purple-50"], [class~="bg-purple-50/70"], [class~="bg-violet-50"]) { background-color: #2b2340 !important; }
+html[data-theme="dark"] :is([class~="bg-rose-50"], [class~="bg-rose-50/70"], [class~="bg-red-50"], [class~="bg-red-50/70"], [class~="bg-pink-50"]) { background-color: #3b2328 !important; }
+html[data-theme="dark"] :is([class~="bg-teal-50"], [class~="bg-teal-50/70"]) { background-color: #173432 !important; }
+
+/* Neutral text utilities used throughout independently built lessons. */
+html[data-theme="dark"] :is(
+  [class~="text-slate-950"], [class~="text-slate-900"], [class~="text-slate-800"], [class~="text-slate-700"],
+  [class~="text-gray-950"], [class~="text-gray-900"], [class~="text-gray-800"], [class~="text-gray-700"],
+  [class~="text-zinc-950"], [class~="text-zinc-900"], [class~="text-zinc-800"], [class~="text-zinc-700"],
+  [class~="text-neutral-950"], [class~="text-neutral-900"], [class~="text-neutral-800"], [class~="text-neutral-700"],
+  [class~="text-stone-950"], [class~="text-stone-900"], [class~="text-stone-800"], [class~="text-stone-700"],
+  [class~="text-[#0f172a]"], [class~="text-[#1e293b]"], [class~="text-[#243244]"],
+  [class~="text-[#263445]"], [class~="text-[#344456]"], [class~="text-[#1D3557]"],
+  [class~="text-[#302A30]"], [class~="text-[#334155]"], [class~="text-[#475569]"],
+  [class~="text-[#53657A]"], [class~="text-[#36434A]"], [class~="text-[#2C3033]"]
+) { color: #e6eee8 !important; }
+html[data-theme="dark"] :is(
+  [class~="text-slate-600"], [class~="text-slate-500"],
+  [class~="text-gray-600"], [class~="text-gray-500"],
+  [class~="text-zinc-600"], [class~="text-zinc-500"],
+  [class~="text-stone-600"], [class~="text-stone-500"],
+  [class~="text-neutral-600"], [class~="text-neutral-500"],
+  [class~="text-[#64748b]"], [class~="text-[#6b7280]"], [class~="text-[#78858A]"],
+  [class~="text-[#59666B]"], [class~="text-[#625A62]"], [class~="text-[#817882]"]
+) { color: #b5c7ba !important; }
+
+/* Semantic status colors remain distinct and readable. */
+html[data-theme="dark"] :is([class~="text-emerald-950"], [class~="text-emerald-900"], [class~="text-green-950"], [class~="text-green-900"]) { color: #b7e7c4 !important; }
+html[data-theme="dark"] :is([class~="text-sky-950"], [class~="text-sky-900"], [class~="text-blue-950"], [class~="text-blue-900"], [class~="text-cyan-950"]) { color: #b7dcf5 !important; }
+html[data-theme="dark"] :is([class~="text-amber-950"], [class~="text-amber-900"], [class~="text-yellow-950"], [class~="text-orange-950"], [class~="text-orange-900"]) { color: #f3d69a !important; }
+html[data-theme="dark"] :is([class~="text-indigo-950"], [class~="text-indigo-900"], [class~="text-purple-950"], [class~="text-purple-900"], [class~="text-violet-950"]) { color: #d5c5ff !important; }
+html[data-theme="dark"] :is([class~="text-rose-950"], [class~="text-rose-900"], [class~="text-red-950"], [class~="text-red-900"], [class~="text-pink-950"]) { color: #ffc2ca !important; }
+
+/* Common neutral dividers and borders. */
+html[data-theme="dark"] :is(
+  [class~="border-slate-100"], [class~="border-slate-200"], [class~="border-slate-300"],
+  [class~="border-gray-100"], [class~="border-gray-200"], [class~="border-gray-300"],
+  [class~="border-zinc-100"], [class~="border-zinc-200"], [class~="border-stone-200"],
+  [class~="border-[#9aaeb5]"], [class~="border-[#E9DDDF]"], [class~="border-[#DCE5E4]"]
+) { border-color: #3a5041 !important; }
+
+/* Math output must remain readable; legacy light-theme rules force black glyphs. */
+html[data-theme="dark"] .math-content,
+html[data-theme="dark"] .answer-body,
+html[data-theme="dark"] .math-solution-area { color: #e6eee8 !important; }
+html[data-theme="dark"] .math-content .lesson-heading,
+html[data-theme="dark"] .math-content .lesson-paragraph,
+html[data-theme="dark"] .math-content .lesson-list,
+html[data-theme="dark"] .math-content .lesson-list li,
+html[data-theme="dark"] .math-content .lesson-blockquote,
+html[data-theme="dark"] .math-solution-area,
+html[data-theme="dark"] .answer-body { color: #e6eee8 !important; }
+html[data-theme="dark"] .math-content .lesson-blockquote { border-left-color: #718777 !important; }
+html[data-theme="dark"] .math-content .lesson-divider { border-top-color: #3a5041 !important; }
+html[data-theme="dark"] .math-content .lesson-table-wrap,
+html[data-theme="dark"] .math-content .lesson-table,
+html[data-theme="dark"] .accounting-table,
+html[data-theme="dark"] .question-card {
+  background-color: #18251c !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .math-content .lesson-table th,
+html[data-theme="dark"] .accounting-table th,
+html[data-theme="dark"] .math-solution-area table thead tr {
+  background-color: #263a2d !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .math-content .lesson-table td,
+html[data-theme="dark"] .accounting-table td,
+html[data-theme="dark"] .math-solution-area table td,
+html[data-theme="dark"] .math-solution-area table th {
+  color: #e6eee8 !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .math-content .lesson-table tr:nth-child(even) td,
+html[data-theme="dark"] .math-solution-area table tbody tr:nth-child(even) td { background-color: #1d2d22 !important; }
+html[data-theme="dark"] .math-content .lesson-table tr:hover td,
+html[data-theme="dark"] .math-solution-area table tbody tr:hover td { background-color: #263a2d !important; }
+html[data-theme="dark"] .math-content .katex,
+html[data-theme="dark"] .math-content .katex .mrel,
+html[data-theme="dark"] .math-content .katex .mbin,
+html[data-theme="dark"] .math-content .katex .mop,
+html[data-theme="dark"] .math-content .katex .minner,
+html[data-theme="dark"] .math-content .katex .mopen,
+html[data-theme="dark"] .math-content .katex .mclose,
+html[data-theme="dark"] .math-content .katex .mord {
+  color: #e6eee8 !important;
+  opacity: 1 !important;
+}
+html[data-theme="dark"] .accounting-table .narration { color: #b5c7ba !important; }
+html[data-theme="dark"] ::-webkit-scrollbar-track { background: #101a14; }
+html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #465d4c; }
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: #718777; }
+
+/* Subject-specific light palettes resolve to their dark semantic tokens. */
+html[data-theme="dark"] .g12-nepali,
+html[data-theme="dark"] .g12-nepali.chemistry-reference-pilot,
+html[data-theme="dark"] .g12-nepali.chemistry-reference-index {
+  background: #101a14 !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .g12-nepali :is(h1,h2,h3,h4,h5,p,li,td,th,strong),
+html[data-theme="dark"] .g12-nepali.chemistry-reference-pilot :is(h1,h2,h3,p,li,td,th),
+html[data-theme="dark"] .g12-nepali.chemistry-reference-index :is(h1,h2,h3,p,li,td,th) { color: #e6eee8 !important; }
+html[data-theme="dark"] .g12-english,
+html[data-theme="dark"] .g11-english { background-color: #101a14 !important; color: #e6eee8 !important; }
+html[data-theme="dark"] .g12-english :is(h1,h2,h3,h4,p,li,td,th),
+html[data-theme="dark"] .g11-english :is(h1,h2,h3,h4,p,li,td,th) { color: #e6eee8 !important; }
+html[data-theme="dark"] .g12-english table,
+html[data-theme="dark"] .g11-english table,
+html[data-theme="dark"] .english-table-container table,
+html[data-theme="dark"] .nepali-table-container,
+html[data-theme="dark"] .nepali-table-container table,
+html[data-theme="dark"] .font-nepali table,
+html[data-theme="dark"] .chemistry-grid-table {
+  background-color: #18251c !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .g12-english th,
+html[data-theme="dark"] .g11-english th,
+html[data-theme="dark"] .english-table-container th,
+html[data-theme="dark"] .nepali-table-container th,
+html[data-theme="dark"] .font-nepali table th,
+html[data-theme="dark"] .chemistry-grid-table th {
+  background-color: #263a2d !important;
+  color: #e6eee8 !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .g12-english td,
+html[data-theme="dark"] .g11-english td,
+html[data-theme="dark"] .english-table-container td,
+html[data-theme="dark"] .nepali-table-container td,
+html[data-theme="dark"] .font-nepali table td,
+html[data-theme="dark"] .chemistry-grid-table td {
+  background-color: #18251c !important;
+  color: #e6eee8 !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .g12-english tr:nth-child(even) td,
+html[data-theme="dark"] .g11-english tr:nth-child(even) td,
+html[data-theme="dark"] .english-table-container tr:nth-child(even) td,
+html[data-theme="dark"] .nepali-table-container tr:nth-child(even) td,
+html[data-theme="dark"] .font-nepali table tr:nth-child(even) td { background-color: #1d2d22 !important; }
+
+/* Visual cards retain diagrams and accents while darkening paper surfaces. */
+html[data-theme="dark"] .lesson-content-visual {
+  border-color: #3a5041 !important;
+  background: linear-gradient(90deg, rgba(24, 53, 41, .94), rgba(24, 37, 28, .96)) !important;
+}
+html[data-theme="dark"] .lesson-content-visual strong,
+html[data-theme="dark"] .lesson-content-visual p,
+html[data-theme="dark"] .lesson-content-visual h3 { color: #e6eee8 !important; }
+html[data-theme="dark"] .chemistry-reference-pilot,
+html[data-theme="dark"] .chemistry-reference-index { background: #101a14 !important; color: #e6eee8 !important; }
+html[data-theme="dark"] .chemistry-reference-hero {
+  border-color: #3a5041 !important;
+  background: linear-gradient(118deg, #183529 0%, #18251c 52%, #332b1d 100%) !important;
+}
+html[data-theme="dark"] .chemistry-reference-hero :is(h1,h2,h3,p),
+html[data-theme="dark"] .chemistry-reference-learning-block :is(h3,p),
+html[data-theme="dark"] .chemistry-reference-node :is(strong,small,span),
+html[data-theme="dark"] .chemistry-reference-stats,
+html[data-theme="dark"] .chemistry-reference-visual-caption { color: #e6eee8 !important; }
+html[data-theme="dark"] .chemistry-reference-visual,
+html[data-theme="dark"] .chemistry-reference-learning-block,
+html[data-theme="dark"] .chemistry-reference-node,
+html[data-theme="dark"] .chemistry-reference-index .bg-white,
+html[data-theme="dark"] .chemistry-reference-pilot .bg-white,
+html[data-theme="dark"] .chemistry-reference-topic-list span {
+  border-color: #3a5041 !important;
+  background-color: #18251c !important;
+}
+html[data-theme="dark"] .chemistry-reference-learning-block-status { border-color: #465d4c !important; color: #b5c7ba !important; }
+html[data-theme="dark"] .chemistry-reference-learning-block-status.is-available {
+  border-color: #3a7850 !important;
+  background-color: #183529 !important;
+  color: #b7e7c4 !important;
+}
+html[data-theme="dark"] .g12-nepali-sapana-detail {
+  background-color: rgba(24, 37, 28, .92) !important;
+  color: #e6eee8 !important;
+}
