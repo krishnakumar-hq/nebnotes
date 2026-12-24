@@ -433,13 +433,15 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
     if (savingCourse) return;
     setSavingCourse(true);
     try {
-      const next = await bachelorStore.toggleSavedCourse(course.id, user?.uid);
+      const { state: next, remoteSynced } = await bachelorStore.toggleSavedCourseWithSyncStatus(course.id, user?.uid);
       setStudentState(next);
       const nowSaved = next.savedCourseIds.includes(course.id);
-      toast(
-        nowSaved ? `${course.courseCode} saved to My Courses.` : `${course.courseCode} removed from My Courses.`,
-        'success'
-      );
+      const message = remoteSynced
+        ? (nowSaved ? `${course.courseCode} saved to your account.` : `${course.courseCode} removed from your account’s saved courses.`)
+        : user?.uid
+          ? (nowSaved ? `${course.courseCode} saved on this device; cloud sync could not be confirmed.` : `${course.courseCode} removed on this device; cloud sync could not be confirmed.`)
+          : (nowSaved ? `${course.courseCode} saved on this device only. Sign in to sync across devices.` : `${course.courseCode} removed on this device only.`);
+      toast(message, remoteSynced ? 'success' : 'info');
     } catch (error) {
       toast(error instanceof Error ? error.message : 'Could not update this saved course.', 'error');
     } finally {
@@ -451,28 +453,33 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
     if (savingUnitIds.has(unitId)) return;
     setSavingUnitIds((current) => new Set(current).add(unitId));
     try {
-      const next = await bachelorStore.toggleUnitCompleted(unitId, user?.uid);
+      const { state: next, remoteSynced } = await bachelorStore.toggleUnitCompletedWithSyncStatus(unitId, user?.uid);
       setStudentState(next);
       const unitObj = course.units.find((u) => u.id === unitId);
       const isNowCompleted = next.completedUnitIds.includes(unitId);
-      toast(
-        isNowCompleted
-          ? `Unit ${unitObj?.unitNumber ?? ''} marked as studied.`
-          : `Unit ${unitObj?.unitNumber ?? ''} removed from completed units.`,
-        'success'
-      );
-      analyticsTracker.trackEvent(isNowCompleted ? 'lesson_completed' : 'lesson_uncompleted', {
-        immediate: true,
-        progressPercent: isNowCompleted ? 100 : 0,
-        context: {
-          educationLevel: 'bachelors',
-          gradeOrProgramme: course.programmeId || 'csit',
-          semester: course.semesterNumber,
-          subjectId: course.courseCode.toLowerCase(),
-          unitId: unitObj ? `unit-${unitObj.unitNumber}` : unitId,
-          lessonId: unitId,
-        },
-      });
+      const unitLabel = `Unit ${unitObj?.unitNumber ?? ''}`;
+      const localOrRemoteMessage = remoteSynced
+        ? (isNowCompleted ? `${unitLabel} marked as studied in your account.` : `${unitLabel} removed from your account’s completed units.`)
+        : user?.uid
+          ? (isNowCompleted ? `${unitLabel} marked on this device; cloud sync could not be confirmed.` : `${unitLabel} progress changed on this device; cloud sync could not be confirmed.`)
+          : (isNowCompleted ? `${unitLabel} marked on this device only. Sign in to sync across devices.` : `${unitLabel} progress changed on this device only.`);
+      toast(localOrRemoteMessage, remoteSynced ? 'success' : 'info');
+      try {
+        analyticsTracker.trackEvent(isNowCompleted ? 'lesson_completed' : 'lesson_uncompleted', {
+          immediate: true,
+          progressPercent: isNowCompleted ? 100 : 0,
+          context: {
+            educationLevel: 'bachelors',
+            gradeOrProgramme: course.programmeId || 'csit',
+            semester: course.semesterNumber,
+            subjectId: course.courseCode.toLowerCase(),
+            unitId: unitObj ? `unit-${unitObj.unitNumber}` : unitId,
+            lessonId: unitId,
+          },
+        });
+      } catch {
+        // Analytics is best-effort; it must not turn a saved study action into a false error.
+      }
     } catch (error) {
       toast(error instanceof Error ? error.message : 'Could not update this unit’s study progress.', 'error');
     } finally {

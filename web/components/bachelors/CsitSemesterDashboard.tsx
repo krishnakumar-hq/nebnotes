@@ -155,11 +155,17 @@ export const CsitSemesterDashboard: React.FC<CsitSemesterDashboardProps> = ({
     if (savingCourseIds.has(courseId)) return;
     setSavingCourseIds((current) => new Set(current).add(courseId));
     try {
-      const next = await bachelorStore.toggleSavedCourse(courseId, user?.uid);
+      const { state: next, remoteSynced } = await bachelorStore.toggleSavedCourseWithSyncStatus(courseId, user?.uid);
       setStudentState(next);
       const course = semesterCourses.find((item) => item.id === courseId);
+      const courseCode = course?.courseCode || 'CSIT course';
       const isSaved = next.savedCourseIds.includes(courseId);
-      toast(isSaved ? `${course?.courseCode || 'CSIT course'} saved.` : `${course?.courseCode || 'CSIT course'} removed from saved courses.`, 'success');
+      const message = remoteSynced
+        ? (isSaved ? `${courseCode} saved to your account.` : `${courseCode} removed from your account’s saved courses.`)
+        : user?.uid
+          ? (isSaved ? `${courseCode} saved on this device; cloud sync could not be confirmed.` : `${courseCode} removed on this device; cloud sync could not be confirmed.`)
+          : (isSaved ? `${courseCode} saved on this device only. Sign in to sync across devices.` : `${courseCode} removed on this device only.`);
+      toast(message, remoteSynced ? 'success' : 'info');
     } catch (error) {
       toast(error instanceof Error ? error.message : 'Could not update this saved course.', 'error');
     } finally {

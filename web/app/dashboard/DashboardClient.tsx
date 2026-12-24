@@ -260,10 +260,16 @@ function DashboardContent() {
     if (removingBachelorCourseIds.has(courseId)) return;
     setRemovingBachelorCourseIds((current) => new Set(current).add(courseId));
     try {
-      const next = await bachelorStore.toggleSavedCourse(courseId, user?.uid);
+      const { state: next, remoteSynced } = await bachelorStore.toggleSavedCourseWithSyncStatus(courseId, user?.uid);
       setBachelorState(next);
       const course = bachelorStore.getCourseById(courseId);
-      toast(`${course?.courseCode || 'CSIT course'} removed from saved courses.`, 'success');
+      const courseCode = course?.courseCode || 'CSIT course';
+      toast(
+        remoteSynced
+          ? `${courseCode} removed from your account’s saved courses.`
+          : `${courseCode} removed on this device; cloud sync could not be confirmed.`,
+        remoteSynced ? 'success' : 'info'
+      );
     } catch (error) {
       toast(error instanceof Error ? error.message : 'Could not remove this saved course. Please retry.', 'error');
     } finally {
