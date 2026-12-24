@@ -233,7 +233,7 @@ for (const question of mathQuestions) {
   promptGroupsAcrossSubjects.set(crossSubjectKey, crossSubjectGroup);
 }
 
-const repeatedMathPromptsWithinChapter = [...promptGroupsWithinChapter.entries()]
+const allRepeatedMathPromptsWithinChapter = [...promptGroupsWithinChapter.entries()]
   .filter(([, group]) => group.length > 1)
   .map(([, group]) => ({
     subjectId: group[0].subjectId,
@@ -245,6 +245,22 @@ const repeatedMathPromptsWithinChapter = [...promptGroupsWithinChapter.entries()
       source: question.curriculumRef || 'No curriculum reference',
     })),
   }));
+
+// A question can legitimately appear first as a worked example and again in
+// the matching textbook exercise. Keep both source records and classify these
+// separately from accidental duplicate exercise entries.
+const intentionalWorkedExampleReuses = allRepeatedMathPromptsWithinChapter.filter((group) => (
+  group.records.some((record) => /^worked examples?$/i.test(record.exercise))
+  && group.records.some((record) => !/^worked examples?$/i.test(record.exercise))
+));
+const intentionalWorkedExampleKeys = new Set(intentionalWorkedExampleReuses.map((group) =>
+  group.subjectId + '|' + group.chapterId + '|' + normalizedPrompt(group.records[0].question),
+));
+const repeatedMathPromptsWithinChapter = allRepeatedMathPromptsWithinChapter.filter((group) =>
+  !intentionalWorkedExampleKeys.has(
+    group.subjectId + '|' + group.chapterId + '|' + normalizedPrompt(group.records[0].question),
+  )
+);
 const repeatedMathPromptsAcrossChapters = [...promptGroupsAcrossChapters.entries()]
   .filter(([, group]) => new Set(group.map(getCanonicalMathChapter)).size > 1)
   .map(([, group]) => ({
@@ -317,7 +333,8 @@ for (const subject of mathSubjects) {
 console.log('Mathematics records without worked steps or final answers: ' + mathQuestionsMissingSolution.length);
 console.log('Grade 11 Mathematics records not mapped to a verified canonical chapter: ' + mathQuestionsUnmapped.length);
 console.log('Mathematics records marked needs_review: ' + mathQuestionsNeedingReview.length);
-console.log('Potential exact duplicate prompts within the same chapter (across exercises): ' + repeatedMathPromptsWithinChapter.length);
+console.log('Intentional Worked Example + textbook exercise repeats: ' + intentionalWorkedExampleReuses.length);
+console.log('Potential accidental exact duplicate prompts within the same chapter: ' + repeatedMathPromptsWithinChapter.length);
 console.log('Potential exact duplicate prompts repeated across chapters: ' + repeatedMathPromptsAcrossChapters.length);
 console.log('Potential exact duplicate prompts repeated across different maths subjects: ' + repeatedMathPromptsAcrossSubjects.length);
 console.log('Maths subjects with no solved-question records: ' + (mathSubjectsWithoutQuestions.map((subject) => subject.id).join(', ') || 'none'));
@@ -327,8 +344,11 @@ if (mathQuestionsMissingSolution.length > 0) {
 if (mathQuestionsUnmapped.length > 0) {
   console.log('Grade 11 records needing chapter/source verification:', mathQuestionsUnmapped.slice(0, 30).map((question) => question.id));
 }
+if (intentionalWorkedExampleReuses.length > 0) {
+  console.log('Expected worked-example/exercise repeats retained as separate sourced records:', JSON.stringify(intentionalWorkedExampleReuses.slice(0, 30), null, 2));
+}
 if (repeatedMathPromptsWithinChapter.length > 0) {
-  console.log('Repeated prompts within chapters for editorial review:', JSON.stringify(repeatedMathPromptsWithinChapter.slice(0, 30), null, 2));
+  console.log('Potential accidental repeats within chapters for editorial review:', JSON.stringify(repeatedMathPromptsWithinChapter.slice(0, 30), null, 2));
 }
 if (repeatedMathPromptsAcrossChapters.length > 0) {
   console.log('Repeated prompts across chapters for editorial review:', JSON.stringify(repeatedMathPromptsAcrossChapters.slice(0, 30), null, 2));
