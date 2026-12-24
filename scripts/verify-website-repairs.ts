@@ -28,10 +28,11 @@ assert.doesNotMatch(home, /MiniNepalCalendar|ACADEMIC_CALENDAR_EVENTS|Nepal Acad
 assert.match(home, /bachelors-feature-title/);
 assert.match(home, /TU B\.Sc\. CSIT/);
 assert.doesNotMatch(home, /Authoritative Platform|सिक्ने नयाँ तरिका, सफलताको सुनौलो बाटो/);
-assert.match(home, /getCurrentNepalDate/);
+assert.match(home, /NepaliDate\.today\('Asia\\/Kathmandu'\)/);
 assert.match(home, /TODAY&apos;S DATE · आजको मिति/);
-assert.match(home, /toNepaliNumber\(today\.day\)/);
+assert.match(home, /toNepaliDigits\(nepaliToday\.day\)/);
 assert.match(home, /window\.setInterval\(refreshNepalDate, 60_000\)/);
+assert.match(home, /toLocaleDateString\('en-US'/, 'English calendar date is formatted explicitly');
 const quickAccessStart = home.indexOf('<section aria-labelledby="quick-start-heading"');
 const quickAccessEnd = home.indexOf('</section>', quickAccessStart);
 assert.ok(quickAccessStart >= 0 && quickAccessEnd > quickAccessStart, 'homepage quick-access card exists');
