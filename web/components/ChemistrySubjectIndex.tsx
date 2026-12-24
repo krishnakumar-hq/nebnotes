@@ -61,7 +61,7 @@ export function ChemistrySubjectIndex() {
     );
 
     return canOpen ? (
-      <Link key={unit.number} href={unit.route!} className={`${className} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700`} aria-label={`Unit ${unit.number}: ${unit.title}. ${unit.statusLabel}. ${unit.route === '/questions/q-g11-chem-stoich-01' ? 'Open the supplementary practice question.' : 'Open the lesson.'}`}>
+      <Link prefetch={false} key={unit.number} href={unit.route!} className={`${className} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700`} aria-label={`Unit ${unit.number}: ${unit.title}. ${unit.statusLabel}. ${unit.route === '/questions/q-g11-chem-stoich-01' ? 'Open the supplementary practice question.' : 'Open the lesson.'}`}>
         {content}
       </Link>
     ) : (
