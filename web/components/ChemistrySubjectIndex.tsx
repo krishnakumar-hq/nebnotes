@@ -72,7 +72,7 @@ export function ChemistrySubjectIndex() {
   };
 
   return (
-    <main className="min-h-screen bg-[#fbfaf5] pb-16">
+    <main className="chemistry-subject-index min-h-screen bg-[#fbfaf5] pb-16">
       <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Link href="/grades/11" className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-800 hover:text-emerald-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">← Back to Grade 11</Link>
