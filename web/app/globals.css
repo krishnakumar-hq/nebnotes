@@ -1955,3 +1955,45 @@ html[data-theme="dark"] .chemistry-reference-index [class~="text-[#0071E3]"] {
 html[data-theme="dark"] .chemistry-reference-index [class~="border-[#0071E3]"] {
   border-color: #5c9870 !important;
 }
+
+
+/* Dedicated dark surfaces for independent Grade 11/12 English and Nepali hubs. */
+html[data-theme="dark"] :is(.g11-english, .g12-english, .font-nepali) {
+  background-color: #101a14 !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] :is(.g11-english, .g12-english, .font-nepali) :is(
+  [class~="bg-white"], [class~="bg-white/95"], [class~="bg-white/90"], [class~="bg-white/85"],
+  [class~="bg-white/80"], [class~="bg-white/75"], [class~="bg-white/70"],
+  [class~="bg-[#FAF8F8]"], [class~="bg-[#F8F8F5]"], [class~="bg-[#FFFCF8]"],
+  [class~="bg-[#FFFDFC]"], [class~="bg-[#FFF6EA]"], [class~="bg-[#FFF0F1]"],
+  [class~="bg-[#F2ECF1]"], [class~="bg-[#FAF8F5]"]
+) {
+  background-color: #18251c !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] :is(.g11-english, .g12-english, .font-nepali) :is(
+  [class~="text-[#302A30]"], [class~="text-[#29252A]"], [class~="text-[#263238]"],
+  [class~="text-[#554052]"], [class~="text-[#625A62]"], [class~="text-[#625A5D]"],
+  [class~="text-[#817882]"], [class~="text-[#81777A]"], [class~="text-[#59666B]"],
+  [class~="text-[#78858A]"], [class~="text-[#244A50]"], [class~="text-[#36434A]"],
+  [class~="text-[#53657A]"], [class~="text-[#475569]"], [class~="text-[#334155]"],
+  [class~="text-[#64748b]"], [class~="text-[#6b7280]"]
+) { color: #e6eee8 !important; }
+html[data-theme="dark"] :is(.g11-english, .g12-english, .font-nepali) :is(
+  [class~="text-[#817882]"], [class~="text-[#81777A]"], [class~="text-[#78858A]"],
+  [class~="text-[#625A62]"], [class~="text-[#625A5D]"], [class~="text-[#59666B]"]
+) { color: #b5c7ba !important; }
+html[data-theme="dark"] .font-nepali :is(
+  [class~="border-[#E9DDDF]"], [class~="border-[#F3EAEA]"], [class~="border-[#E5E9E8]"]
+) { border-color: #3a5041 !important; }
+html[data-theme="dark"] .font-nepali :is(
+  [class~="bg-[#FFF0F1]"], [class~="bg-[#F3EAEA]"]
+) { background-color: #3b2328 !important; }
+html[data-theme="dark"] .font-nepali :is(
+  [class~="text-[#B42332]"], [class~="text-[#891C2B]"]
+) { color: #ffc2ca !important; }
+html[data-theme="dark"] .g11-english :is(
+  [class~="text-[#B77B58]"], [class~="text-[#795D73]"], [class~="text-[#35636A]"],
+  [class~="text-[#B88746]"]
+) { color: #d8c0d2 !important; }
