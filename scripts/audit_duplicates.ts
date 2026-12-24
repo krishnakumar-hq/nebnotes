@@ -122,21 +122,23 @@ for (const g of ['6', '7', '8', '9', '10', '11', '12']) {
 const mathSubjects = subjects.filter((subject) => /math/i.test(subject.id + ' ' + subject.name));
 const mathSubjectIds = new Set(mathSubjects.map((subject) => subject.id));
 const mathQuestions = questions.filter((question) => mathSubjectIds.has(question.subjectId));
-const normalizedPrompt = (value: string): string => value
-  .normalize('NFKC')
-  .toLowerCase()
-  .replace(/\\(?:left|right|displaystyle|text|mathrm|mathbf|mathit|operatorname)\b/g, ' ')
-  .replace(/\\(?:begin|end)\{[^}]+\}/g, ' ')
-  .replace(/\\[,;!:\s]/g, ' ')
-  .replace(/[−–—]/g, '-')
-  .replace(/×/g, '*')
-  .replace(/÷/g, '/')
-  // Keep mathematical operators and grouping punctuation. Removing them
-  // incorrectly equates ¬(p ∧ q) with (¬p ∧ q), or x=2 with x=-2.
-  .replace(/\s*([()[\]{}])\s*/g, '$1')
-  .replace(/\s*([+\-*/=<>|,:])\s*/g, '$1')
-  .replace(/\s+/g, ' ')
-  .trim();
+const normalizedPrompt = (value: string): string => {
+  const normalized = value
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/\\(?:left|right|displaystyle)\b/g, '')
+    .replace(/\$\$?/g, ' ')
+    .replace(/\\\(/g, ' ')
+    .replace(/\\\)/g, ' ')
+    .replace(/\\\[/g, ' ')
+    .replace(/\\\]/g, ' ')
+    .trim();
+
+  // Tokenize without dropping mathematical meaning: LaTeX commands, letters,
+  // digits, signs, relations, delimiters, parentheses and grouping all survive.
+  // Only whitespace and display delimiters are normalized.
+  return (normalized.match(/\\[a-z]+|[\p{L}\p{N}]+|[^\s]/gu) || []).join('|');
+};
 
 const getCanonicalMathChapter = (question: (typeof mathQuestions)[number]): string =>
   question.subjectId === 'g11-sci-math'
