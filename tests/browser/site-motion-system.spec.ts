@@ -134,6 +134,20 @@ test('lesson reader tracks lesson-text progress and the visible learning section
   ).toBe('#section-important');
 });
 
+
+test('lesson reader copies the canonical lesson URL with visible confirmation', async ({ page }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/subjects/g11-nep/chapters/g11-nep-p01');
+
+  const copyButton = page.getByRole('button', { name: 'Copy lesson link' });
+  await expect(copyButton).toBeVisible();
+  await copyButton.click();
+  await expect(page.getByRole('button', { name: 'Lesson link copied' })).toBeVisible();
+
+  const copiedUrl = await page.evaluate(() => navigator.clipboard.readText());
+  expect(new URL(copiedUrl).pathname).toBe('/subjects/g11-nep/chapters/g11-nep-p01');
+});
+
 test('grade, notice and calendar controls announce their selected state', async ({ page }) => {
   await page.goto('/grades/11');
   const allStreams = page.getByRole('button', { name: 'All Streams' });
