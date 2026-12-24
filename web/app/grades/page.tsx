@@ -13,7 +13,7 @@ export default function GradesPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 bg-white min-h-screen">
       <div className="flex items-center justify-between">
-        <Link
+        <Link prefetch={false}
           href="/"
           className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#0071E3] hover:underline transition-colors"
         >
@@ -40,7 +40,7 @@ export default function GradesPage() {
         {grades.map((g) => {
           const subjects = gradeCatalog.getSubjects(g.id);
           return (
-            <Link
+            <Link prefetch={false}
               key={g.id}
               href={`/grades/${g.id}`}
               className="bg-white rounded-2xl p-7 border border-[#E5E5EA] shadow-apple-sm hover:border-[#D2D2D7] hover:shadow-apple-card hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between group space-y-5"
