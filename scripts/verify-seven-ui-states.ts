@@ -93,7 +93,7 @@ assert.match(search, /LoadingState/);
 assert.match(search, /ErrorState/);
 assert.match(search, /EmptyState/);
 assert.match(dashboard, /SkeletonDashboard/);
-assert.match(dashboard, /EmptyState/);
+assert.match(studentDashboard, /EmptyState/);
 assert.match(adminPanels, /SkeletonDashboard/);
 assert.match(adminPanels, /ErrorState/);
 assert.match(adminPanels, /EmptyState/);
