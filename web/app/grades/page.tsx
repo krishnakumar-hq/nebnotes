@@ -43,7 +43,7 @@ export default function GradesPage() {
             <Link prefetch={false}
               key={g.id}
               href={`/grades/${g.id}`}
-              className="bg-white rounded-2xl p-7 border border-[#E5E5EA] shadow-apple-sm hover:border-[#D2D2D7] hover:shadow-apple-card hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between group space-y-5"
+              className="grade-directory-card bg-white rounded-2xl p-7 border border-[#E5E5EA] shadow-apple-sm hover:border-[#D2D2D7] hover:shadow-apple-card hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between group space-y-5"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
