@@ -78,7 +78,7 @@ export async function POST(req: NextRequest) {
     // Avoid expensive Firebase signature verification when authenticated analytics
     // cannot be enabled because its required pseudonym secret is not configured.
     try {
-      getAnalyticsPepper();
+      getAnalyticsPepper(req.headers, req.url);
     } catch {
       return NextResponse.json(
         { ok: false, error: 'Authenticated analytics is not configured.' },
@@ -87,7 +87,7 @@ export async function POST(req: NextRequest) {
     }
     try {
       const verified = await verifyFirebaseIdToken(match[1]);
-      const studentKey = await deriveStudentKey(verified.uid);
+      const studentKey = await deriveStudentKey(verified.uid, req.headers, req.url);
       authStudent = { studentKey };
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Invalid or expired authentication token.';
