@@ -128,8 +128,14 @@ const normalizedPrompt = (value: string): string => value
   .replace(/\\(?:left|right|displaystyle|text|mathrm|mathbf|mathit|operatorname)\b/g, ' ')
   .replace(/\\(?:begin|end)\{[^}]+\}/g, ' ')
   .replace(/\\[,;!:\s]/g, ' ')
+  .replace(/[−–—]/g, '-')
+  .replace(/×/g, '*')
+  .replace(/÷/g, '/')
+  // Keep mathematical operators and grouping punctuation. Removing them
+  // incorrectly equates ¬(p ∧ q) with (¬p ∧ q), or x=2 with x=-2.
+  .replace(/\s*([()[\]{}])\s*/g, '$1')
+  .replace(/\s*([+\-*/=<>|,:])\s*/g, '$1')
   .replace(/\s+/g, ' ')
-  .replace(/[^\p{L}\p{N}]+/gu, ' ')
   .trim();
 
 const getCanonicalMathChapter = (question: (typeof mathQuestions)[number]): string =>
@@ -139,18 +145,23 @@ const getCanonicalMathChapter = (question: (typeof mathQuestions)[number]): stri
 
 const promptGroupsWithinChapter = new Map<string, typeof mathQuestions>();
 const promptGroupsAcrossChapters = new Map<string, typeof mathQuestions>();
+const promptGroupsAcrossSubjects = new Map<string, typeof mathQuestions>();
 for (const question of mathQuestions) {
   const promptKey = normalizedPrompt(question.questionText || '');
   if (promptKey.length < 24) continue;
   const chapterId = getCanonicalMathChapter(question);
   const withinChapterKey = [question.subjectId, chapterId, question.type || 'unknown', promptKey].join('|');
   const crossChapterKey = [question.subjectId, question.type || 'unknown', promptKey].join('|');
+  const crossSubjectKey = [question.type || 'unknown', promptKey].join('|');
   const chapterGroup = promptGroupsWithinChapter.get(withinChapterKey) || [];
   chapterGroup.push(question);
   promptGroupsWithinChapter.set(withinChapterKey, chapterGroup);
   const crossGroup = promptGroupsAcrossChapters.get(crossChapterKey) || [];
   crossGroup.push(question);
   promptGroupsAcrossChapters.set(crossChapterKey, crossGroup);
+  const crossSubjectGroup = promptGroupsAcrossSubjects.get(crossSubjectKey) || [];
+  crossSubjectGroup.push(question);
+  promptGroupsAcrossSubjects.set(crossSubjectKey, crossSubjectGroup);
 }
 
 const repeatedMathPromptsWithinChapter = [...promptGroupsWithinChapter.entries()]
@@ -178,6 +189,21 @@ const repeatedMathPromptsAcrossChapters = [...promptGroupsAcrossChapters.entries
     })),
   }));
 
+
+const repeatedMathPromptsAcrossSubjects = [...promptGroupsAcrossSubjects.entries()]
+  .filter(([, group]) => new Set(group.map((question) => question.subjectId)).size > 1)
+  .map(([, group]) => ({
+    subjects: [...new Set(group.map((question) => question.subjectId))],
+    chapters: [...new Set(group.map(getCanonicalMathChapter))],
+    records: group.map((question) => ({
+      id: question.id,
+      subjectId: question.subjectId,
+      chapterId: getCanonicalMathChapter(question),
+      exercise: question.exerciseNumber || question.curriculumRef || 'unmapped',
+      question: question.questionText.slice(0, 180),
+    })),
+  }));
+
 const mathQuestionsMissingSolution = mathQuestions.filter((question) =>
   !Array.isArray(question.intermediateSteps)
   || question.intermediateSteps.length === 0
@@ -185,7 +211,12 @@ const mathQuestionsMissingSolution = mathQuestions.filter((question) =>
 );
 const mathQuestionsNeedingReview = mathQuestions.filter((question) => question.status === 'needs_review');
 const mathQuestionsUnmapped = mathQuestions.filter((question) =>
-  question.subjectId === 'g11-sci-math' && !getGrade11MathTextbookChapterForRecord(question)
+  question.subjectId === 'g11-sci-math'
+  && question.status !== 'needs_review'
+  && !getGrade11MathTextbookChapterForRecord(question)
+);
+const mathSubjectsWithoutQuestions = mathSubjects.filter((subject) =>
+  !mathQuestions.some((question) => question.subjectId === subject.id)
 );
 
 console.log('\n--- Cross-grade Mathematics Content Audit ---');
@@ -205,6 +236,8 @@ console.log('Grade 11 Mathematics records not mapped to a verified canonical cha
 console.log('Mathematics records marked needs_review: ' + mathQuestionsNeedingReview.length);
 console.log('Potential exact duplicate prompts within the same chapter (across exercises): ' + repeatedMathPromptsWithinChapter.length);
 console.log('Potential exact duplicate prompts repeated across chapters: ' + repeatedMathPromptsAcrossChapters.length);
+console.log('Potential exact duplicate prompts repeated across different maths subjects: ' + repeatedMathPromptsAcrossSubjects.length);
+console.log('Maths subjects with no solved-question records: ' + (mathSubjectsWithoutQuestions.map((subject) => subject.id).join(', ') || 'none'));
 if (mathQuestionsMissingSolution.length > 0) {
   console.log('Records missing worked steps or final answers:', mathQuestionsMissingSolution.slice(0, 30).map((question) => question.id));
 }
@@ -216,4 +249,7 @@ if (repeatedMathPromptsWithinChapter.length > 0) {
 }
 if (repeatedMathPromptsAcrossChapters.length > 0) {
   console.log('Repeated prompts across chapters for editorial review:', JSON.stringify(repeatedMathPromptsAcrossChapters.slice(0, 30), null, 2));
+}
+if (repeatedMathPromptsAcrossSubjects.length > 0) {
+  console.log('Repeated prompts across maths subjects for editorial review:', JSON.stringify(repeatedMathPromptsAcrossSubjects.slice(0, 30), null, 2));
 }
