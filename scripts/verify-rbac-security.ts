@@ -78,7 +78,7 @@ function assertEveryAdminApiIsOwnerOnly() {
   assert.match(scrollManager, /nebnotes:fresh-navigation/);
   const englishIndex = fs.readFileSync(path.resolve(__dirname, '../web/components/Grade11EnglishSubjectIndex.tsx'), 'utf8');
   assert.match(englishIndex, /useNavigationMemoryState\('g11-eng', 'selected-category', 'all'\)/);
-  const navigationMemory = fs.readFileSync(path.resolve(__dirname, '../web/lib/useFreshSubjectEntry.ts'), 'utf8');
+  const navigationMemory = fs.readFileSync(path.resolve(__dirname, '../web/lib/useNavigationMemoryState.ts'), 'utf8');
   assert.match(navigationMemory, /stored\.entryId === getEntryId\(route\)/);
   assert.match(navigationMemory, /nebnotes:navigation:state:/);
   assert.match(adminGate, /response\.status === 403/);
