@@ -2114,3 +2114,31 @@ html[data-theme="dark"] .calendar-day-modal [class~="border-[#E5E5EA]"],
 html[data-theme="dark"] .mini-nepal-calendar [class~="border-[#E5E5EA]"] {
   border-color: #32463a !important;
 }
+
+
+/* Academic calendar: dark surfaces for weekday headers, out-of-month cells,
+   and pale neutral panels. Keep semantic holiday colors distinct. */
+html[data-theme="dark"] .calendar-page [class~="bg-[#FBFBFD]"],
+html[data-theme="dark"] .calendar-page [class~="bg-[#FAFAFC]"],
+html[data-theme="dark"] .calendar-page [class~="bg-[#FCFCFE]"] {
+  background-color: #22342a !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .calendar-page [class~="bg-[#FEF2F2]"] {
+  background-color: #3b2328 !important;
+  border-color: #684047 !important;
+}
+html[data-theme="dark"] .calendar-page [class~="bg-[#EFEFF2]"],
+html[data-theme="dark"] .calendar-page [class~="bg-[#E5E5EA]"] {
+  background-color: #293b2f !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .calendar-page [class~="divide-[#E5E5EA]"] > :not([hidden]) ~ :not([hidden]) {
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .calendar-page [class~="text-[#D32F2F]"] {
+  color: #ff9a9a !important;
+}
+html[data-theme="dark"] .calendar-page [class~="text-[#D97706]"] {
+  color: #f3d69a !important;
+}
