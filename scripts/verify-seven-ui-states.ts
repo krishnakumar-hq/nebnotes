@@ -122,7 +122,9 @@ assert.match(studentDashboard, /removingBachelorCourseIds/);
 assert.match(studentDashboard, /Syncing your saved CSIT courses/);
 assert.match(profile, /SkeletonProfileForm/);
 assert.match(login, /SkeletonSignInCard/);
-assert.match(login, /Checking your student session/);
+assert.match(login, /if \(authLoading\)/);
+assert.match(login, /LoadingState/);
+assert.match(login, /You are already signed in\. Opening your profile/);
 
 // 4. Explicitly protect authentication and form safeguards while loading feedback changes.
 assert.match(login, /isSubmittingRef\.current \|\| loading/);

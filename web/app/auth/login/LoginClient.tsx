@@ -10,7 +10,7 @@ import { sanitizeReturnUrl } from '../../../lib/securityUtils';
 import { TurnstileWidget } from '../../../components/TurnstileWidget';
 import { Breadcrumb } from '../../../components/Breadcrumb';
 import { SignInCard } from '../../../components/ui/sign-in-card-2';
-import { SkeletonSignInCard } from '../../../components/ui/states';
+import { LoadingState, SkeletonSignInCard } from '../../../components/ui/states';
 import { Sparkles } from 'lucide-react';
 
 function LoginContent() {
@@ -178,10 +178,15 @@ function LoginContent() {
     }
   };
 
-  if (authLoading || user) {
+  if (authLoading) {
+    return <SkeletonSignInCard label="Checking your student session" />;
+  }
+
+  if (user) {
     return (
-      <SkeletonSignInCard
-        label={authLoading ? 'Checking your student session' : 'You are already signed in. Opening your profile'}
+      <LoadingState
+        variant="page"
+        message="You are already signed in. Opening your profile…"
       />
     );
   }
