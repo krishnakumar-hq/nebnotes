@@ -98,12 +98,16 @@ import {
   Star,
   X,
   AlertCircle,
+  Copy,
+  Check,
 } from 'lucide-react';
+import { useToast } from '../../../../../components/ui/motion/ToastProvider';
 
 function ChapterNotesReaderContent() {
   const params = useParams();
   const searchParams = useSearchParams();
   const router = useRouter();
+  const toast = useToast();
 
   const subjectId = params?.subjectId as string;
   const chapterId = params?.chapterId as string;
@@ -252,6 +256,22 @@ function ChapterNotesReaderContent() {
   const [readingTextFontSize, setReadingTextFontSize] = useState<'base' | 'lg'>('base');
   const [isReadingTextCollapsed, setIsReadingTextCollapsed] = useState<boolean>(false);
   const [readingProgress, setReadingProgress] = useState(0);
+  const [copiedLessonLink, setCopiedLessonLink] = useState(false);
+
+  const handleCopyLessonLink = async () => {
+    if (typeof navigator === 'undefined' || typeof navigator.clipboard?.writeText !== 'function') {
+      toast('Clipboard access is unavailable in this browser.', 'error');
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedLessonLink(true);
+      toast('Lesson link copied to clipboard.', 'success');
+      window.setTimeout(() => setCopiedLessonLink(false), 1800);
+    } catch {
+      toast('Could not copy this lesson link. Copy the address from your browser instead.', 'error');
+    }
+  };
 
   // Measure only prescribed lesson text, not the whole page or the later question bank.
   useEffect(() => {
@@ -997,6 +1017,16 @@ function ChapterNotesReaderContent() {
               >
                 MCQ Practice
               </a>
+              <button
+                type="button"
+                onClick={() => void handleCopyLessonLink()}
+                className="chapter-copy-link-button inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#E5E5EA] bg-white px-3.5 py-2 text-xs font-semibold text-[#53645A] hover:border-[#BFD3C2] hover:bg-[#F1F8F2] hover:text-[#205D2A]"
+                aria-label={copiedLessonLink ? 'Lesson link copied' : 'Copy lesson link'}
+                title="Copy lesson link"
+              >
+                {copiedLessonLink ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
+                <span>{copiedLessonLink ? 'Copied' : 'Copy link'}</span>
+              </button>
             </nav>
 
             {chemistryReferenceVariant && (
