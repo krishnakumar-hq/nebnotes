@@ -77,8 +77,12 @@ function assertEveryAdminApiIsOwnerOnly() {
   assert.match(scrollManager, /window\.history\.back\(\)/);
   assert.match(scrollManager, /nebnotes:fresh-navigation/);
   const englishIndex = fs.readFileSync(path.resolve(__dirname, '../web/components/Grade11EnglishSubjectIndex.tsx'), 'utf8');
-  assert.match(englishIndex, /useFreshSubjectEntry\('g11-eng'/);
-  assert.match(englishIndex, /setSelectedCategory\('all'\)/);
+  assert.match(englishIndex, /useNavigationMemoryState\('g11-eng', 'selected-category', 'all'\)/);
+  const navigationMemory = fs.readFileSync(path.resolve(__dirname, '../web/lib/useFreshSubjectEntry.ts'), 'utf8');
+  assert.match(navigationMemory, /stored\.entryId === getEntryId\(route\)/);
+  assert.match(navigationMemory, /nebnotes:navigation:state:/);
+  assert.match(adminGate, /response\.status === 403/);
+  assert.doesNotMatch(adminGate, /!user\.emailVerified/, 'Signed-in non-admins are sent directly through the owner-only 403 gate');
 
   for (const page of ['web/app/admin/page.tsx', 'web/app/admin/profile/page.tsx']) {
     const source = fs.readFileSync(path.resolve(__dirname, '..', page), 'utf8');
