@@ -140,7 +140,7 @@ export function ComputerSubjectIndex() {
             return (
               <div
                 key={unit.id}
-                className="group relative flex flex-col justify-between rounded-3xl border border-indigo-100/80 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#5B4BCE]/40 hover:shadow-xl"
+                className="computer-subject-index__unit-card group relative flex flex-col justify-between rounded-3xl border border-indigo-100/80 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#5B4BCE]/40 hover:shadow-xl"
               >
                 <div>
                   {/* Top Bar */}
