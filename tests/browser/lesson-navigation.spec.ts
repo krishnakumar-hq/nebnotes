@@ -2,6 +2,15 @@ import { expect, test } from '@playwright/test';
 
 test('fresh English entry starts at the first lesson while Back restores the previous list position', async ({ page }) => {
   await page.goto('/grades/11');
+
+  // Dismiss the privacy notice so it cannot cover lesson cards or trigger
+  // Playwright's click retry/auto-scroll behavior during the scroll assertion.
+  const rejectOptionalCookies = page.getByRole('button', { name: /Reject Optional Cookies/i });
+  await rejectOptionalCookies.waitFor({ state: 'visible', timeout: 3000 }).catch(() => undefined);
+  if (await rejectOptionalCookies.isVisible().catch(() => false)) {
+    await rejectOptionalCookies.click();
+  }
+
   const englishSubjectLink = page.locator('a[href="/subjects/g11-eng"]').first();
   await expect(englishSubjectLink).toBeVisible({ timeout: 20_000 });
   await englishSubjectLink.click();
@@ -23,6 +32,8 @@ test('fresh English entry starts at the first lesson while Back restores the pre
   const listScrollY = await page.evaluate(() => window.scrollY);
   expect(listScrollY).toBeGreaterThan(0);
 
+  // The card is already in view and the consent overlay is gone. Keep the
+  // real pointer click; it should not move the list before the route changes.
   await secondStory.click();
   await expect(page).toHaveURL(/\/subjects\/g11-eng\/chapters\//);
   await expect(page.locator('h1').first()).toBeVisible({ timeout: 20_000 });
