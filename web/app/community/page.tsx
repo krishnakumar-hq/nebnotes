@@ -130,7 +130,7 @@ export default function CommunityPage() {
     };
 
     setPosts([newPost, ...posts]);
-    toast('Your question was added to this discussion feed.', 'success');
+    toast('Your question is visible in this session only; community publishing is not connected yet.', 'info');
     setTitle('');
     setQuestion('');
     setIsPosting(false);

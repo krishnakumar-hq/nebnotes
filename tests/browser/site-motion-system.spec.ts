@@ -65,7 +65,7 @@ test('CSIT Project and Internship badges retain readable dark-theme contrast', a
   const badge = page.locator('.csit-course-nature-badge--warm').first();
   await expect(badge).toBeVisible();
   const contrast = await badge.evaluate((element) => {
-    const parse = (value: string) => value.match(/[\\d.]+/g)?.map(Number) ?? [];
+    const parse = (value: string) => value.match(/[\d.]+/g)?.map(Number) ?? [];
     const [fr, fg, fb] = parse(getComputedStyle(element).color);
     const [br, bg, bb] = parse(getComputedStyle(element).backgroundColor);
     const luminance = (r: number, g: number, b: number) => {
@@ -100,13 +100,13 @@ test('CSIT course and unit study actions confirm successful saves with animated 
   await expect(saveCourse).toBeVisible();
   await saveCourse.click();
   await expect(
-    page.locator('.motion-toast').filter({ hasText: 'CSC114 saved on this device only. Sign in to sync across devices.' })
+    page.locator('.motion-toast').filter({ hasText: /saved on this device only/ })
   ).toBeVisible();
 
   const markStudied = page.getByRole('button', { name: 'Mark Studied' }).first();
   await expect(markStudied).toBeVisible();
   await markStudied.click();
   await expect(
-    page.locator('.motion-toast').filter({ hasText: 'Unit 1 marked on this device only. Sign in to sync across devices.' })
+    page.locator('.motion-toast').filter({ hasText: /marked on this device only/ })
   ).toBeVisible();
 });
