@@ -60,7 +60,7 @@ The launcher creates a Python virtual environment under tools/python-studio/.ven
 
 ## 2. Sync the release before launching
 
-Use the latest `master` branch in the integration checkout. PR #84 and PR #89 are already merged. Do not switch back to the old feature branch. The current application version is Python Studio 2.3.0. Chapter Notes is free-form for both School and CSIT. The optional School Q&A importer provides a complete answer preview, Markdown copy and an insert-into-notes action; separate question records are created only when explicitly selected.
+Use the latest `master` branch in the dedicated installation checkout. PR #84 and PR #93 are merged; do not use the stale `feature/nebnotes-cloud-first-python-studio` branch. The current application release is Python Studio 2.3.0. Chapter Notes is free-form for both School and CSIT. The optional School Q&A importer provides a complete answer preview, Markdown copy and an insert-into-notes action; separate question records are created only when explicitly selected.
 
 ## 3. Launch the app
 
@@ -74,7 +74,7 @@ Do not launch the old Python editor from a different checkout. The application d
 
 ## 4. Connect to GitHub cloud drafts
 
-The Studio can authenticate with GitHub CLI or the GH_TOKEN / GITHUB_TOKEN process environment. Cloud draft storage is intentionally allowed only when the target GitHub repository is **private**.
+The Studio can authenticate with GitHub CLI or the GH_TOKEN / GITHUB_TOKEN process environment. Cloud draft storage is intentionally allowed only when the target GitHub repository is **private**; this repository is currently public, so that feature is blocked.
 
 **Current repository visibility (verified 2026-12-24):** GitHub reports `krishnakumar-hq/nebnotes` as **public**. The `python-studio-drafts` branch is therefore publicly readable. The existing `check_github_connection` implementation rejects cloud-draft sessions when the repository is public. Keep unpublished/private material in the LocalAppData draft folder; do not place it on any repository branch.
 
@@ -82,7 +82,7 @@ The branch link is:
 
 https://github.com/krishnakumar-hq/nebnotes/tree/python-studio-drafts
 
-**Do not merge `python-studio-drafts` into `master`.** It is a draft-data branch, not a software feature branch. Private cloud drafts are not public curriculum content.
+**Do not merge `python-studio-drafts` into `master`.** It is a draft-data branch, not a software feature branch. Because this repository is public, any content on that branch is also publicly readable; audit its existing contents before assuming it contains only safe-to-share material.
 
 ### Local drafts versus cloud drafts — read this carefully
 
@@ -103,7 +103,7 @@ When you need help reviewing your unfinished work, use the one-click exporter:
 3. Double-click `EXPORT_PYTHON_STUDIO_DRAFTS.bat`.
 4. Attach the resulting `NEBNotes-Python-Drafts.zip` from your Desktop (or Documents) in ChatGPT.
 
-The ZIP gathers JSON drafts from the configured Studio draft folder, the preserved LocalAppData folder, the older editor draft folder, and the repository-local draft folder. It can also download JSON from the private `python-studio-drafts` branch. Those contents are visible to repository collaborators; inspect the archive carefully before sharing it. A cloud-network failure does not stop the local export. It never changes, deletes, uploads or publishes your drafts. Review the ZIP before sharing; it contains unpublished content. Tokens, passwords, environment variables and Git credentials are excluded.
+The ZIP gathers JSON drafts from the configured Studio draft folder, the LocalAppData folder, the older editor draft folder, and the repository-local draft folder. It can also download JSON from the `python-studio-drafts` branch. That branch is publicly readable because the repository is public; audit existing content before downloading or sharing it. A cloud-network failure does not stop the local export. It never changes, deletes, uploads or publishes your drafts. Review the ZIP before sharing; it contains unpublished content. Tokens, passwords, environment variables and Git credentials are excluded.
 
 ## 5. Sync existing website content
 
@@ -162,7 +162,7 @@ Accepted starts include `Question 1:`, `Q1:`, or numbered headings such as `1. Q
 
 Use **MCQ bank for this chapter…** from the lesson composer. It inherits the selected Grade, Stream, Subject, Chapter, Topic and Subtopic. In **Import batch…**, paste all numbered questions and A–D options into the first box. Paste the separate answer-key and explanation source into the second box. Click **Parse questions + options + answer sheet**, inspect the complete queue, then click **Create one public MCQ PR**. The importer matches answer rows by the question numbers, not by list order.
 
-- **Save Cloud Draft**, **Save ALL as Cloud Drafts** and **Load private drafts** require private-repository access and valid GitHub authentication. This repository is currently private, so these actions should be available to authorized collaborators. Recheck repository visibility before storing unpublished content.
+- **Save Cloud Draft**, **Save ALL as Cloud Drafts** and **Load private drafts** require private-repository access and valid GitHub authentication. They are disabled while this repository is public. Do not store unpublished MCQ questions, correct answers or answer keys on any branch here.
 - **Create one public MCQ PR** publishes the complete validated import queue in one reviewable PR without using cloud drafts. It generates a unique ID for each MCQ and retains its source question number.
 - **NEEDS REVIEW** items (missing A–D option, answer key, explanation or other validation issue) block the public batch.
 - The publisher validates the exact Grade/Stream/Subject/Chapter destination, adds the questions to `shared/data/publishedMcqs.json`, regenerates the server-only answer-key map, and opens one GitHub PR. Correct answers are not sent to the student browser.
@@ -221,7 +221,7 @@ A GitHub pull request being created is not the same as a page being published. F
 
 ## 8. Authentication and troubleshooting
 
-- **GitHub cloud save is disabled:** verify that the repository is still private and that `gh auth status` shows the correct account with repository access. If the repository has become public, stop storing unpublished answers and answer keys on its branches.
+- **GitHub cloud save is disabled:** this repository is currently public, so the application rejects cloud-draft connections. `gh auth status` only verifies CLI authentication; it does not make public branches private.
 - **Site Library shows unavailable sources:** connect a fresh Admin Firebase ID token and sync again. Do not interpret an unavailable source as zero records.
 - **D1 save returns a version conflict:** reload the current website record, compare versions, then re-apply the intended edit. Do not force an overwrite.
 - **Static PR cannot be prepared:** verify Git, GitHub CLI, Node.js, repository remote access, and the `tsx` dependency under root `node_modules` (npm workspace-hoisted) or `web/node_modules`. Run `npm ci --legacy-peer-deps` from the repository root if needed.
@@ -233,7 +233,7 @@ Never paste access tokens into GitHub issues, pull-request descriptions, content
 
 ## 9. Current verification limits
 
-This documentation is maintained with the current Python Studio source. The new whole-chapter importer, two-source MCQ batch import, question-category tabs and reader spacing changes are in draft PR #93 and are not yet part of master. Cloud draft storage requires private-repository access. A green CI run verifies automated tests/builds; it is not a substitute for checking your actual lesson in the local browser preview.
+This documentation describes the current Python Studio source. The whole-chapter importer, two-source MCQ batch import, question-category tabs and reader spacing work from PR #93 are merged into master. Cloud draft storage requires private-repository access and remains disabled while this repository is public. A green CI run verifies automated tests/builds; it is not a substitute for checking your actual lesson in the local browser preview.
 
 Still not verified end-to-end:
 
