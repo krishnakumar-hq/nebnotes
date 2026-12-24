@@ -5,6 +5,7 @@ import { AuthProvider } from '../lib/authContext';
 import { AnalyticsTrackerProvider } from '../components/AnalyticsTrackerProvider';
 import { CookieConsent } from '../components/CookieConsent';
 import { OfflineIndicator } from '../components/ui/states';
+import { ToastProvider } from '../components/ui/motion/ToastProvider';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://nebnotes.pages.dev'),
@@ -78,11 +79,13 @@ export default function RootLayout({
           { '@context': 'https://schema.org', '@type': 'WebSite', name: 'NEB Notes Nepal', url: 'https://nebnotes.pages.dev', description: 'School and TU B.Sc. CSIT learning resources.' },
         ]).replace(/</g, '\\u003c') }} />
         <AuthProvider>
-          <AnalyticsTrackerProvider>
+          <ToastProvider>
+            <AnalyticsTrackerProvider>
             <OfflineIndicator />
             <PublicSiteChrome>{children}</PublicSiteChrome>
             <CookieConsent />
-          </AnalyticsTrackerProvider>
+            </AnalyticsTrackerProvider>
+          </ToastProvider>
         </AuthProvider>
       </body>
     </html>

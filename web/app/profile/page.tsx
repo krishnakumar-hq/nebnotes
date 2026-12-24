@@ -5,6 +5,7 @@ import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../lib/authContext';
+import { useToast } from '../../components/ui/motion/ToastProvider';
 import { PhoneInput } from '../../components/PhoneInput';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { ProfilePhotoUploader } from '../../components/ProfilePhotoUploader';
@@ -82,6 +83,7 @@ function ProfileContent() {
     uploadProfilePicture,
     removeProfilePicture,
   } = useAuth();
+  const toast = useToast();
 
   // Verification & action state
   const [resending, setResending] = useState(false);
@@ -289,6 +291,7 @@ function ProfileContent() {
     try {
       await uploadProfilePicture(file);
       setSaveSuccess(true);
+      toast('Profile picture updated.', 'success');
     } catch (err: unknown) {
       const errObj = err as { message?: string };
       setActionError(errObj.message || 'Could not upload profile picture.');
@@ -303,6 +306,7 @@ function ProfileContent() {
     try {
       await removeProfilePicture();
       setSaveSuccess(true);
+      toast('Profile picture removed.', 'success');
     } catch (err: unknown) {
       const errObj = err as { message?: string };
       setActionError(errObj.message || 'Could not remove profile picture.');
@@ -457,6 +461,7 @@ function ProfileContent() {
       setDateOfBirth(dobTrimmed);
       setPreferredSubjects(validPreferredSubjects);
       setSaveSuccess(true);
+      toast('Student profile saved successfully.', 'success');
       setIsDirty(false);
     } catch (err: unknown) {
       console.error('Failed to update student profile:', err);

@@ -28,6 +28,8 @@ import {
 import { bachelorStore } from '../../lib/bachelorStore';
 import { useAuth } from '../../lib/authContext';
 import { BachelorSubnav } from './BachelorSubnav';
+import { AnimatedCheckmark } from '../ui/motion/AnimatedPrimitives';
+import { useToast } from '../ui/motion/ToastProvider';
 
 interface CsitSemesterDashboardProps {
   programme: BachelorProgramme;
@@ -46,6 +48,7 @@ export const CsitSemesterDashboard: React.FC<CsitSemesterDashboardProps> = ({
 }) => {
   const router = useRouter();
   const { user, profile, updateBachelorPreferences } = useAuth();
+  const toast = useToast();
 
   const [studentState, setStudentState] = useState<StudentBachelorState>(() =>
     bachelorStore.getDefaultStudentState()
@@ -138,6 +141,9 @@ export const CsitSemesterDashboard: React.FC<CsitSemesterDashboardProps> = ({
           bachelorSemester: semNum,
         });
       }
+      toast(`Current semester set to Semester ${semNum}.`, 'success');
+    } catch (error) {
+      toast(error instanceof Error ? error.message : 'Could not update your current semester.', 'error');
     } finally {
       setSavingPref(false);
     }
@@ -149,8 +155,19 @@ export const CsitSemesterDashboard: React.FC<CsitSemesterDashboardProps> = ({
     if (savingCourseIds.has(courseId)) return;
     setSavingCourseIds((current) => new Set(current).add(courseId));
     try {
-      const next = await bachelorStore.toggleSavedCourse(courseId, user?.uid);
+      const { state: next, remoteSynced } = await bachelorStore.toggleSavedCourseWithSyncStatus(courseId, user?.uid);
       setStudentState(next);
+      const course = semesterCourses.find((item) => item.id === courseId);
+      const courseCode = course?.courseCode || 'CSIT course';
+      const isSaved = next.savedCourseIds.includes(courseId);
+      const message = remoteSynced
+        ? (isSaved ? `${courseCode} saved to your account.` : `${courseCode} removed from your account’s saved courses.`)
+        : user?.uid
+          ? (isSaved ? `${courseCode} saved on this device; cloud sync could not be confirmed.` : `${courseCode} removed on this device; cloud sync could not be confirmed.`)
+          : (isSaved ? `${courseCode} saved on this device only. Sign in to sync across devices.` : `${courseCode} removed on this device only.`);
+      toast(message, remoteSynced ? 'success' : 'info');
+    } catch (error) {
+      toast(error instanceof Error ? error.message : 'Could not update this saved course.', 'error');
     } finally {
       setSavingCourseIds((current) => {
         const next = new Set(current);
@@ -200,11 +217,11 @@ export const CsitSemesterDashboard: React.FC<CsitSemesterDashboardProps> = ({
                 </span>
               )}
               <span
-                className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                className={`csit-course-nature-badge text-[11px] font-semibold px-2 py-0.5 rounded-full ${
                   course.nature === 'Theory + Lab'
                     ? 'bg-[#2E7D32]/10 text-[#2E7D32]'
                     : course.nature === 'Project' || course.nature === 'Internship'
-                    ? 'bg-[#D97706]/10 text-[#B45309]'
+                    ? 'csit-course-nature-badge--warm bg-[#D97706]/10 text-[#B45309]'
                     : 'bg-[#0071E3]/10 text-[#0071E3]'
                 }`}
               >
@@ -258,7 +275,7 @@ export const CsitSemesterDashboard: React.FC<CsitSemesterDashboardProps> = ({
                     : 'bg-white border-[#E5E5EA] text-[#86868B] hover:text-[#1D1D1F]'
                 }`}
               >
-                {isSavingCourse ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-[#2E7D32]' : ''}`} />}
+                {isSavingCourse ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : isSaved ? <AnimatedCheckmark size={15} className="text-[#2E7D32]" /> : <Bookmark className="w-3.5 h-3.5" />}
               </button>
               <ChevronRight className="w-4 h-4 text-[#86868B] group-hover:text-[#2E7D32] group-hover:translate-x-0.5 transition-all" />
             </div>

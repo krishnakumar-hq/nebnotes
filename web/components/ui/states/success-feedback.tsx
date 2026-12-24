@@ -2,7 +2,8 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { CheckCircle2, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import { AnimatedCheckmark } from '../motion/AnimatedPrimitives';
 import { cn } from '../../../lib/utils';
 
 export interface SuccessFeedbackProps {
@@ -32,7 +33,7 @@ export function SuccessFeedback({
       )}
     >
       <div className="flex items-start gap-2.5 min-w-0 flex-1">
-        <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
+        <AnimatedCheckmark size={18} className="shrink-0 mt-0.5 text-emerald-700" />
         <div className="space-y-0.5 min-w-0">
           <p className="font-semibold">{message}</p>
           {detail && <p className="text-xs text-emerald-800">{detail}</p>}

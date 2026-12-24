@@ -126,18 +126,20 @@ export const bachelorStore = {
     }
   },
 
-  async syncRemoteStudentState(uid: string | undefined, state: StudentBachelorState): Promise<void> {
+  async syncRemoteStudentState(uid: string | undefined, state: StudentBachelorState): Promise<boolean> {
     bachelorStore.saveLocalStudentState(state);
-    if (!uid) return;
+    if (!uid) return false;
     try {
       const ref = doc(db, 'users', uid, 'bachelor_state', 'default');
       await setDoc(ref, removeUndefined({ ...state, updatedAt: new Date().toISOString() }), { merge: true });
+      return true;
     } catch {
-      // keep local state if offline or permissions unavailable
+      // The local copy remains usable. Callers that show feedback can distinguish this fallback.
+      return false;
     }
   },
 
-  async toggleSavedCourse(courseId: string, uid?: string): Promise<StudentBachelorState> {
+  async toggleSavedCourseWithSyncStatus(courseId: string, uid?: string): Promise<{ state: StudentBachelorState; remoteSynced: boolean }> {
     const current = bachelorStore.getLocalStudentState();
     const exists = current.savedCourseIds.includes(courseId);
     const next: StudentBachelorState = {
@@ -146,11 +148,16 @@ export const bachelorStore = {
         ? current.savedCourseIds.filter((id) => id !== courseId)
         : [courseId, ...current.savedCourseIds],
     };
-    await bachelorStore.syncRemoteStudentState(uid, next);
-    return next;
+    const remoteSynced = await bachelorStore.syncRemoteStudentState(uid, next);
+    return { state: next, remoteSynced };
   },
 
-  async toggleUnitCompleted(unitId: string, uid?: string): Promise<StudentBachelorState> {
+  async toggleSavedCourse(courseId: string, uid?: string): Promise<StudentBachelorState> {
+    const result = await bachelorStore.toggleSavedCourseWithSyncStatus(courseId, uid);
+    return result.state;
+  },
+
+  async toggleUnitCompletedWithSyncStatus(unitId: string, uid?: string): Promise<{ state: StudentBachelorState; remoteSynced: boolean }> {
     const current = bachelorStore.getLocalStudentState();
     const exists = current.completedUnitIds.includes(unitId);
     const next: StudentBachelorState = {
@@ -159,8 +166,13 @@ export const bachelorStore = {
         ? current.completedUnitIds.filter((id) => id !== unitId)
         : [...current.completedUnitIds, unitId],
     };
-    await bachelorStore.syncRemoteStudentState(uid, next);
-    return next;
+    const remoteSynced = await bachelorStore.syncRemoteStudentState(uid, next);
+    return { state: next, remoteSynced };
+  },
+
+  async toggleUnitCompleted(unitId: string, uid?: string): Promise<StudentBachelorState> {
+    const result = await bachelorStore.toggleUnitCompletedWithSyncStatus(unitId, uid);
+    return result.state;
   },
 
   async recordRecentCourse(courseId: string, uid?: string): Promise<StudentBachelorState> {

@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { RotateCw, ChevronLeft, ChevronRight, Lightbulb, Check, RotateCcw } from 'lucide-react';
 import { Flashcard } from '../../shared';
 import { MathRenderer } from './MathRenderer';
+import { AnimatedCheckmark, NumberOdometer } from './ui/motion/AnimatedPrimitives';
 
 interface FlashcardDeckProps {
   cards: Flashcard[];
@@ -68,10 +69,15 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({ cards }) => {
           Flashcard Recall • {current.category}
         </span>
         <div className="flex items-center gap-3">
-          <span className="font-medium" aria-live="polite">
-            {knownCards.size} known · {reviewCards.size} to review
+          <span
+            className="font-medium"
+            role="status"
+            aria-live="polite"
+            aria-label={`${knownCards.size} known · ${reviewCards.size} to review`}
+          >
+            <NumberOdometer value={knownCards.size} /> known · <NumberOdometer value={reviewCards.size} /> to review
           </span>
-          <span className="font-bold">{currentIndex + 1} / {cards.length}</span>
+          <span className="font-bold"><NumberOdometer value={currentIndex + 1} /> / <NumberOdometer value={cards.length} /></span>
         </div>
       </div>
 
@@ -108,7 +114,7 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({ cards }) => {
             <span>{isFlipped ? 'Answer revealed' : 'Think of your answer before revealing'}</span>
             {currentStatus && isFlipped && (
               <span className="inline-flex items-center gap-1 font-semibold text-nepal-teal">
-                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                {currentStatus === 'known' ? <AnimatedCheckmark size={15} /> : <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />}
                 {currentStatus === 'known' ? 'Marked known' : 'Marked to review'}
               </span>
             )}
@@ -161,7 +167,7 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({ cards }) => {
                 : 'border-cream-300 bg-white text-nepal-navy hover:bg-cream-50'
             }`}
           >
-            <Check className="h-4 w-4" aria-hidden="true" />
+            {currentStatus === 'known' ? <AnimatedCheckmark size={17} /> : <Check className="h-4 w-4" aria-hidden="true" />}
             I knew this
           </button>
         </div>

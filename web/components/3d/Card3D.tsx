@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useRef, useState, useEffect } from 'react';
+import { useReducedMotion } from 'framer-motion';
 
 interface Card3DProps {
   children: React.ReactNode;
@@ -25,13 +26,15 @@ export const Card3D: React.FC<Card3DProps> = ({
   const [glarePos, setGlarePos] = useState<{ x: number; y: number }>({ x: 50, y: 50 });
   const [isHovered, setIsHovered] = useState<boolean>(false);
   const [isTouchDevice, setIsTouchDevice] = useState<boolean>(false);
+  const prefersReducedMotion = useReducedMotion();
+  const motionDisabled = isTouchDevice || Boolean(prefersReducedMotion);
 
   useEffect(() => {
     setIsTouchDevice('ontouchstart' in window || navigator.maxTouchPoints > 0);
   }, []);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (isTouchDevice) return;
+    if (motionDisabled) return;
     const card = cardRef.current;
     if (!card) return;
 
@@ -49,19 +52,19 @@ export const Card3D: React.FC<Card3DProps> = ({
   };
 
   const handleMouseEnter = () => {
-    if (isTouchDevice) return;
+    if (motionDisabled) return;
     setIsHovered(true);
   };
 
   const handleMouseLeave = () => {
-    if (isTouchDevice) return;
+    if (motionDisabled) return;
     setIsHovered(false);
     setRotateX(0);
     setRotateY(0);
   };
 
   // Dynamic 3D transform style
-  const transformStyle: React.CSSProperties = isTouchDevice
+  const transformStyle: React.CSSProperties = motionDisabled
     ? {}
     : {
         transformStyle: 'preserve-3d',
@@ -82,19 +85,22 @@ export const Card3D: React.FC<Card3DProps> = ({
       onMouseMove={handleMouseMove}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className={`relative rounded-3xl overflow-hidden will-change-transform ${className}`}
+      className={`card-3d-motion relative rounded-3xl overflow-hidden will-change-transform ${className}`}
       style={{
         ...transformStyle,
         ...style,
       }}
     >
       {/* 3D Content Container */}
-      <div style={{ transformStyle: 'preserve-3d' }} className="relative z-10 w-full h-full">
+      <div
+        style={motionDisabled ? {} : { transformStyle: 'preserve-3d' }}
+        className="relative z-10 w-full h-full"
+      >
         {children}
       </div>
 
       {/* Subtle Specular Glare / Light Reflection */}
-      {glare && isHovered && !isTouchDevice && (
+      {glare && isHovered && !motionDisabled && (
         <div
           className="absolute inset-0 pointer-events-none rounded-3xl z-20 transition-opacity duration-300"
           style={{
@@ -113,10 +119,12 @@ export const Card3DLayer: React.FC<{
   depth?: number;
   className?: string;
 }> = ({ children, depth = 24, className = '' }) => {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
     <div
-      className={`transition-transform duration-200 ${className}`}
-      style={{
+      className={`card-3d-layer transition-transform duration-200 ${className}`}
+      style={prefersReducedMotion ? {} : {
         transform: `translateZ(${depth}px)`,
         transformStyle: 'preserve-3d',
       }}
