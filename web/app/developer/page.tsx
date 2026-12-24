@@ -1,4 +1,4 @@
-import DeveloperClientOnly from './DeveloperClientOnly.tsx';
+import DeveloperClientOnly from './DeveloperClientOnly';
 
 export default function DeveloperClientPage() {
   return <DeveloperClientOnly />;
