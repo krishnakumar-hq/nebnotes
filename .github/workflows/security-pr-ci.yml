@@ -70,6 +70,9 @@ jobs:
       - name: Verify consent, navigation and approved homepage content
         run: npm run test:consent-navigation
 
+      - name: Verify homepage quick access, bilingual date and contact destinations
+        run: npm run test:website-repairs
+
       - name: Run LaTeX / KaTeX regression checks
         run: node scripts/run-tsx.cjs web/scripts/test-math-rendering.ts
 
