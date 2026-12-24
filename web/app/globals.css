@@ -2142,3 +2142,83 @@ html[data-theme="dark"] .calendar-page [class~="text-[#D32F2F]"] {
 html[data-theme="dark"] .calendar-page [class~="text-[#D97706]"] {
   color: #f3d69a !important;
 }
+
+
+/* Public-site semantic text tokens: convert remaining light-theme colors that
+   appear in policy, notice, glossary, guide, study-tool and CSIT content. */
+html[data-theme="dark"] :is(
+  [class~="text-[#3A3A3C]"], [class~="text-[#424245]"], [class~="text-[#303038]"],
+  [class~="text-[#29252A]"], [class~="text-[#263238]"], [class~="text-[#52657B]"],
+  [class~="text-[#596579]"], [class~="text-[#777]"], [class~="text-[#555]"]
+) {
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] :is(
+  [class~="text-[#596579]"], [class~="text-[#52657B]"],
+  [class~="text-[#555]"], [class~="text-[#777]"]
+) {
+  color: #b5c7ba !important;
+}
+
+/* Site-specific design tokens used by About and Study Tools. */
+html[data-theme="dark"] [class~="text-nepal-navy"] {
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] [class~="text-nepal-slate"] {
+  color: #c3d2c8 !important;
+}
+html[data-theme="dark"] [class~="text-nepal-teal"] {
+  color: #b7e7c4 !important;
+}
+
+/* Semantic badge and helper colors must stay readable on dark pastel panels. */
+html[data-theme="dark"] :is(
+  [class~="text-emerald-700"], [class~="text-emerald-800"],
+  [class~="text-green-700"], [class~="text-green-800"]
+) {
+  color: #b7e7c4 !important;
+}
+html[data-theme="dark"] :is(
+  [class~="text-indigo-700"], [class~="text-indigo-800"],
+  [class~="text-violet-700"], [class~="text-purple-700"]
+) {
+  color: #d5c5ff !important;
+}
+html[data-theme="dark"] :is(
+  [class~="text-amber-700"], [class~="text-amber-800"],
+  [class~="text-orange-700"], [class~="text-orange-800"],
+  [class~="text-[#D97706]"]
+) {
+  color: #f3d69a !important;
+}
+html[data-theme="dark"] [class~="text-rose-500"],
+html[data-theme="dark"] [class~="text-red-500"],
+html[data-theme="dark"] [class~="text-pink-500"] {
+  color: #ffb4c0 !important;
+}
+
+/* Pale information panels used by editorial guides and summary badges. */
+html[data-theme="dark"] :is(
+  [class~="bg-[#F0FDF4]"], [class~="bg-[#F0F9FF]"],
+  [class~="bg-[#FEF3C7]"], [class~="bg-[#FFF7ED]"],
+  [class~="bg-[#F5F3FF]"], [class~="bg-[#EEF2FF]"],
+  [class~="bg-[#FDF2F8]"], [class~="bg-[#FFF1F2]"]
+) {
+  background-color: #18251c !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] [class~="bg-[#F0FDF4]"] {
+  background-color: #183529 !important;
+}
+html[data-theme="dark"] [class~="bg-[#F0F9FF]"] {
+  background-color: #172f40 !important;
+}
+html[data-theme="dark"] :is([class~="bg-[#FEF3C7]"], [class~="bg-[#FFF7ED]"]) {
+  background-color: #382f1d !important;
+}
+html[data-theme="dark"] :is([class~="bg-[#F5F3FF]"], [class~="bg-[#EEF2FF]"]) {
+  background-color: #2b2340 !important;
+}
+html[data-theme="dark"] :is([class~="bg-[#FDF2F8]"], [class~="bg-[#FFF1F2]"]) {
+  background-color: #3b2328 !important;
+}
