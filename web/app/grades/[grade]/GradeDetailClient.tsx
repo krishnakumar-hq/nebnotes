@@ -5,6 +5,7 @@ import React, { useState, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Breadcrumb } from '../../../components/Breadcrumb';
+import { NumberOdometer } from '../../../components/ui/motion/AnimatedPrimitives';
 import { gradeCatalog } from '../../../lib/gradeCatalog';
 import type { GradeId, StreamId } from '../../../../shared/types';
 import {
@@ -192,8 +193,8 @@ function GradeDetailContent({ gradeId }: { gradeId: GradeId }) {
 
       {/* Scope Counter & Secondary Filter */}
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm px-1">
-        <span className="text-sm font-semibold text-[#1D1D1F]">
-          Showing {subjects.length} Subjects for {grade.name}
+        <span className="text-sm font-semibold text-[#1D1D1F]" role="status" aria-live="polite">
+          Showing <NumberOdometer value={subjects.length} className="inline-flex" /> Subjects for {grade.name}
           {selectedStream !== 'all' ? ` (${selectedStream.charAt(0).toUpperCase() + selectedStream.slice(1)} Stream)` : ''}
         </span>
 
@@ -241,7 +242,7 @@ function GradeDetailContent({ gradeId }: { gradeId: GradeId }) {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div key={`${selectedStream}-${selectedCategory}`} className="grade-subject-results grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {subjects.map((sub) => (
             <Link
               key={sub.id}
