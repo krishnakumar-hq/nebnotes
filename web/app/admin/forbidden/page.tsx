@@ -19,10 +19,10 @@ export default function AdminForbiddenPage() {
             403 · Access Denied
           </p>
           <h1 className="text-2xl font-bold tracking-tight text-[#1D1D1F]">
-            You do not have permission to access this area
+            This area is only for the authorised administrator
           </h1>
           <p className="text-sm text-[#53645A] leading-relaxed">
-            This administrative workspace is restricted to authorised staff. You can return to the public learning platform below.
+            Your current signed-in account is not authorised to use the Admin Portal. No administrator content has been opened. Return to the public learning platform below.
           </p>
         </div>
         <div className="pt-2">

@@ -19,13 +19,16 @@ import {
   Filter,
 } from 'lucide-react';
 import { Breadcrumb } from './Breadcrumb';
+import { useNavigationMemoryState } from '../lib/useNavigationMemoryState';
 import { GRADE11_ENGLISH_CHAPTERS } from '../../shared/data/grade11EnglishCurriculum';
 import { GRADE11_ENGLISH_QUESTIONS } from '../../shared/data/grade11EnglishQuestions';
 import { GRADE11_ENGLISH_IMPORTANT_QUESTIONS } from '../../shared/data/grade11EnglishImportantQuestions';
 
 export function Grade11EnglishSubjectIndex() {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<'all' | 'language' | 'stories' | 'poems' | 'essays' | 'plays'>('all');
+  const [searchQuery, setSearchQuery] = useNavigationMemoryState('g11-eng', 'search-query', '');
+  const [selectedCategory, setSelectedCategory] = useNavigationMemoryState<'all' | 'language' | 'stories' | 'poems' | 'essays' | 'plays'>(
+    'g11-eng', 'selected-category', 'all'
+  );
 
   // Map question counts by chapterId
   const questionCountMap = useMemo(() => {

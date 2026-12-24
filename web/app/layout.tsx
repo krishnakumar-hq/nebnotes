@@ -6,6 +6,7 @@ import { AnalyticsTrackerProvider } from '../components/AnalyticsTrackerProvider
 import { CookieConsent } from '../components/CookieConsent';
 import { OfflineIndicator } from '../components/ui/states';
 import { ToastProvider } from '../components/ui/motion/ToastProvider';
+import { NavigationScrollManager } from '../components/NavigationScrollManager';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://nebnotes.pages.dev'),
@@ -81,6 +82,7 @@ export default function RootLayout({
         <AuthProvider>
           <ToastProvider>
             <AnalyticsTrackerProvider>
+            <NavigationScrollManager />
             <OfflineIndicator />
             <PublicSiteChrome>{children}</PublicSiteChrome>
             <CookieConsent />

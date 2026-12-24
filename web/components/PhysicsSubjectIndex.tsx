@@ -45,6 +45,7 @@ import {
 } from '../../shared/data/grade11PhysicsChapters';
 import { dataStore } from '../lib/dataStore';
 import { Breadcrumb } from './Breadcrumb';
+import { useNavigationMemoryState } from '../lib/useNavigationMemoryState';
 
 // Icon map for all 26 Physics chapters
 const CHAPTER_ICONS: Record<string, React.ElementType> = {
@@ -78,8 +79,8 @@ const CHAPTER_ICONS: Record<string, React.ElementType> = {
 
 export function PhysicsSubjectIndex() {
   const subject = dataStore.getSubjectById('g11-sci-physics');
-  const [selectedArea, setSelectedArea] = useState<string>('all');
-  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [selectedArea, setSelectedArea] = useNavigationMemoryState('g11-sci-physics', 'selected-area', 'all');
+  const [searchQuery, setSearchQuery] = useNavigationMemoryState('g11-sci-physics', 'search-query', '');
 
   const completedCount = GRADE11_PHYSICS_CHAPTERS.filter((c) => c.status === 'complete').length;
 

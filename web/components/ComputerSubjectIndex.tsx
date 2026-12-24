@@ -16,6 +16,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { Breadcrumb } from './Breadcrumb';
+import { useNavigationMemoryState } from '../lib/useNavigationMemoryState';
 import { GRADE11_COMPUTER_UNITS_META } from '../../shared/data/grade11ComputerChapters';
 
 const UNIT_ICONS = [
@@ -29,8 +30,8 @@ const UNIT_ICONS = [
   ShieldCheck,    // Unit 8: Information Security & Cyber Law
 ];
 
-export function ComputerSubjectIndex() {
-  const [streamFilter, setStreamFilter] = useState<'all' | 'science' | 'management'>('all');
+export function ComputerSubjectIndex({ subjectId = 'g11-sci-cs' }: { subjectId?: string }) {
+  const [streamFilter, setStreamFilter] = useNavigationMemoryState<'all' | 'science' | 'management'>(subjectId, 'stream-filter', 'all');
 
   const units = GRADE11_COMPUTER_UNITS_META;
 
