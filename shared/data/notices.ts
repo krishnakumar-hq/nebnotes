@@ -73,8 +73,8 @@ export const NOTICES: NoticeItem[] = [
     image: '/notices/website-coming-soon.jpg',
     source: 'NEB Notes Nepal Editorial Directorate',
     sourceUrl: 'https://nebnotes.pages.dev',
-    pinned: true,
-    status: 'active',
+    pinned: false,
+    status: 'archived',
     badgeLabel: 'Official Announcement',
   },
   {
