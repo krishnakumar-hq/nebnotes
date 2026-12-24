@@ -320,8 +320,10 @@ assert.ok(subjectPageSource.includes('PhysicsSubjectIndex'), 'PhysicsSubjectInde
 assert.ok(subjectPageSource.includes("subjectId === 'g11-sci-physics'"), 'g11-sci-physics condition must be present in subjects/[subjectId]/page.tsx');
 
 const chapterPageSource = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx'), 'utf8');
-assert.ok(chapterPageSource.includes('PhysicsChapter1Hub'), 'PhysicsChapter1Hub must be integrated into chapters/[chapterId]/page.tsx');
-assert.ok(chapterPageSource.includes("chapterId === 'g11-phy-c01'"), 'g11-phy-c01 condition must be present in chapters/[chapterId]/page.tsx');
+assert.ok(chapterPageSource.includes('ChapterNotesReaderClient'), 'Canonical chapter route must delegate to ChapterNotesReaderClient.');
+const chapterReaderSource = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx'), 'utf8');
+assert.ok(chapterReaderSource.includes('PhysicsChapter1Hub'), 'PhysicsChapter1Hub must be integrated into the canonical chapter reader.');
+assert.ok(chapterReaderSource.includes("chapterId === 'g11-phy-c01'"), 'g11-phy-c01 condition must be present in the canonical chapter reader.');
 
 console.log('✓ Routing integration into subject page and chapter page verified.');
 
