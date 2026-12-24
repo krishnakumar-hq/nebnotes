@@ -4,6 +4,7 @@
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { Breadcrumb } from '../../components/Breadcrumb';
+import { NumberOdometer } from '../../components/ui/motion/AnimatedPrimitives';
 import { dataStore } from '../../lib/dataStore';
 import { GradeId, StreamId } from '../../../shared';
 import { Search, ChevronRight, ArrowLeft } from 'lucide-react';
@@ -100,7 +101,7 @@ export default function SubjectsCatalogPage() {
       </div>
 
       <p className="subject-results-count text-xs font-semibold text-[#6E6E73]" role="status" aria-live="polite">
-        {filteredSubjects.length} {filteredSubjects.length === 1 ? 'subject' : 'subjects'} found
+        <NumberOdometer value={filteredSubjects.length} className="inline-flex" /> {filteredSubjects.length === 1 ? 'subject' : 'subjects'} found
       </p>
 
       {/* Grid of Subjects */}
@@ -110,7 +111,7 @@ export default function SubjectsCatalogPage() {
           <button type="button" onClick={() => { setSelectedGrade('all'); setSelectedStream('all'); setSearchQuery(''); }} className="mt-3 rounded-full bg-[#0071E3] px-4 py-2 text-xs font-semibold text-white">Reset filters</button>
         </div>
       ) : (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div key={`${selectedGrade}-${selectedStream}-${searchQuery.trim().toLowerCase()}`} className="subject-directory-results grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {filteredSubjects.map((sub) => (
           <Link
             key={sub.id}
