@@ -275,7 +275,7 @@ function ChapterNotesReaderContent() {
 
   // Measure only prescribed lesson text, not the whole page or the later question bank.
   useEffect(() => {
-    if (!note?.lessonText || typeof window === 'undefined') {
+    if (!note?.lessonText || isReadingTextCollapsed || typeof window === 'undefined') {
       setReadingProgress(0);
       return;
     }
@@ -802,7 +802,7 @@ function ChapterNotesReaderContent() {
             />
           </div>
         </div>
-        {note?.lessonText ? (
+        {note?.lessonText && !isReadingTextCollapsed ? (
           <div className="lesson-reading-progress" aria-label="Lesson reading progress">
             <div className="lesson-reading-progress__track">
               <div className="lesson-reading-progress__fill" role="progressbar" aria-label="Lesson text reading progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={readingProgress} aria-valuetext={`${readingProgress}% through lesson text`} style={{ transform: `scaleX(${readingProgress / 100})` }} />
