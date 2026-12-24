@@ -1,3 +1,5 @@
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import { dataStore } from '../web/lib/dataStore';
 import { getGrade11MathTextbookChapterForRecord } from '../shared';
 
@@ -121,7 +123,72 @@ for (const g of ['6', '7', '8', '9', '10', '11', '12']) {
 // is diagnostic: repetitions are surfaced for editorial review, never deleted.
 const mathSubjects = subjects.filter((subject) => /math/i.test(subject.id + ' ' + subject.name));
 const mathSubjectIds = new Set(mathSubjects.map((subject) => subject.id));
-const mathQuestions = questions.filter((question) => mathSubjectIds.has(question.subjectId));
+
+const collectJsonFiles = (directory: string): string[] => {
+  if (!fs.existsSync(directory)) return [];
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const fullPath = path.join(directory, entry.name);
+    if (entry.isDirectory()) return collectJsonFiles(fullPath);
+    return entry.isFile() && entry.name.endsWith('.json') ? [fullPath] : [];
+  });
+};
+
+const studioQuestionsDirectory = path.resolve(
+  process.cwd(),
+  'shared/data/editor-content/universal-studio/school/questions',
+);
+const studioNotesDirectory = path.resolve(
+  process.cwd(),
+  'shared/data/editor-content/universal-studio/school/notes',
+);
+const studioMathQuestions: Array<(typeof questions)[number]> = [];
+const studioMathNotes: Array<{ id: string; subjectId: string; title: string; status?: string }> = [];
+const studioMathQuestionParseErrors: string[] = [];
+const studioMathNoteParseErrors: string[] = [];
+
+for (const filePath of collectJsonFiles(studioQuestionsDirectory)) {
+  try {
+    const record = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    if (typeof record?.subjectId === 'string' && mathSubjectIds.has(record.subjectId)) {
+      studioMathQuestions.push(record as (typeof questions)[number]);
+    }
+  } catch {
+    studioMathQuestionParseErrors.push(path.relative(process.cwd(), filePath));
+  }
+}
+
+for (const filePath of collectJsonFiles(studioNotesDirectory)) {
+  try {
+    const record = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    if (typeof record?.subjectId === 'string' && mathSubjectIds.has(record.subjectId)) {
+      studioMathNotes.push(record);
+    }
+  } catch {
+    studioMathNoteParseErrors.push(path.relative(process.cwd(), filePath));
+  }
+}
+
+// Prefer the canonical registry record when a Studio file has the same ID.
+// Keep different IDs; the audit reports exact repeated prompts separately.
+const mathQuestionsById = new Map<string, (typeof questions)[number]>();
+const mathQuestionIdConflicts: Array<{ id: string; existing: string; studio: string }> = [];
+for (const question of questions) {
+  if (!mathSubjectIds.has(question.subjectId)) continue;
+  mathQuestionsById.set(question.id, question);
+}
+for (const question of studioMathQuestions) {
+  const existing = mathQuestionsById.get(question.id);
+  if (!existing) {
+    mathQuestionsById.set(question.id, question);
+  } else if (existing.questionText !== question.questionText) {
+    mathQuestionIdConflicts.push({
+      id: question.id,
+      existing: existing.questionText.slice(0, 140),
+      studio: question.questionText.slice(0, 140),
+    });
+  }
+}
+const mathQuestions = [...mathQuestionsById.values()];
 const normalizedPrompt = (value: string): string => {
   const normalized = value
     .normalize('NFKC')
@@ -223,7 +290,21 @@ const mathSubjectsWithoutQuestions = mathSubjects.filter((subject) =>
 
 console.log('\n--- Cross-grade Mathematics Content Audit ---');
 console.log('Mathematics subjects in catalogue: ' + (mathSubjects.map((subject) => subject.name + ' (' + subject.id + ')').join(', ') || 'none'));
-console.log('Total Mathematics solved-question records: ' + mathQuestions.length);
+console.log('Total Mathematics solved-question records (canonical registry + unique Studio JSON IDs): ' + mathQuestions.length);
+console.log('Additional Mathematics questions stored in Python Studio JSON: ' + studioMathQuestions.length);
+console.log('Published Mathematics Python Studio notes: ' + studioMathNotes.filter((note) => note.status === 'published').length);
+console.log('Duplicate IDs with conflicting registry/Studio question wording: ' + mathQuestionIdConflicts.length);
+console.log('Studio Mathematics question JSON parse errors: ' + studioMathQuestionParseErrors.length);
+console.log('Studio Mathematics note JSON parse errors: ' + studioMathNoteParseErrors.length);
+if (mathQuestionIdConflicts.length > 0) {
+  console.log('Conflicting registry/Studio question IDs:', JSON.stringify(mathQuestionIdConflicts.slice(0, 20), null, 2));
+}
+if (studioMathQuestionParseErrors.length > 0) {
+  console.log('Unreadable Studio Mathematics question files:', studioMathQuestionParseErrors.slice(0, 20));
+}
+if (studioMathNoteParseErrors.length > 0) {
+  console.log('Unreadable Studio Mathematics note files:', studioMathNoteParseErrors.slice(0, 20));
+}
 for (const subject of mathSubjects) {
   const subjectQuestions = mathQuestions.filter((question) => question.subjectId === subject.id);
   const chapters = new Set(subjectQuestions.map(getCanonicalMathChapter));
