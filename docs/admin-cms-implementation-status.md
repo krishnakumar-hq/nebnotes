@@ -13,7 +13,8 @@ The existing feature branch remains the only working branch. The fetched master 
 ### Verification and limitations
 
 - Web TypeScript and targeted ESLint passed before the final minor preview adjustments. The production build also completed its TypeScript stage. Browser rendering and interaction remain UNVERIFIED.
-- The security regression suite passed. Content-studio checks required updates for the changed component locations. See the final verification record below for subsequent results.
+- The security, content-studio, site-content, calendar and media suites passed. Content-studio wiring assertions were updated for the changed component locations. The production build compiled, passed TypeScript and generated all 5,365 static pages. OpenNext packaging was still running at the last check.
+- The checkpoint containing the preview work is `55bd3836`. After that checkpoint the branch is six commits ahead and ten behind fetched master.
 - Earlier local D1 and public-delivery tests are recorded in the previous iteration below. They have not been repeated against the current build. Authenticated owner/student browser acceptance remains UNVERIFIED. No authorized test-account environment was identified and Playwright browser binaries were unavailable.
 - Full-page contest preview and adoption of existing static school MCQs remain outstanding. Independent workflows for model papers, media, editorial decisions, imports and exports, calendar and contest mutations still need authorized acceptance coverage. Broader hidden-content delivery coverage remains incomplete.
 - The current master changes the chapter reader, MCQ player, CSIT view, data store, solutions page and CSIT verification script. It also changes student session and login behavior, shared loading and contrast, and Python Studio release files. No integration was performed because these overlapping changes need reconciliation and acceptance testing. The feature work is preserved.
