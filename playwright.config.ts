@@ -30,7 +30,7 @@ const localServerCommand =
     ? 'node web/.next/standalone/web/server.js'
     : serverMode === 'dev'
       ? `npm --prefix web run dev -- --hostname 127.0.0.1 --port ${e2ePort}`
-      : `npm --prefix web run cloudflare:preview -- --config wrangler.toml --env preview --port ${e2ePort} --persist-to "${path.join(...persistPathParts)}"`;
+      : `npm --prefix web run cloudflare:preview -- --env preview --port ${e2ePort} --persist-to "${path.join(...persistPathParts)}"`;
 
 export default defineConfig({
   testDir: './tests/browser',

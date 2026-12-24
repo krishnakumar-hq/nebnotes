@@ -10,16 +10,18 @@ test('public navigation is responsive and the theme preference survives reload',
     'Grades',
     'Exam Preparation',
     'Notices & Announcements',
+    'Calendar',
     'Student Dashboard',
   ]);
   await expect(primaryNavigation.getByRole('button', { name: 'Grades' })).toBeVisible();
   await expect(primaryNavigation.getByRole('button', { name: 'Exam Preparation' })).toBeVisible();
   await expect(primaryNavigation.getByRole('link', { name: 'Notices & Announcements' })).toBeVisible();
+  await expect(primaryNavigation.getByRole('link', { name: 'Calendar' })).toBeVisible();
   await expect(primaryNavigation.getByRole('link', { name: 'Student Dashboard' })).toHaveAttribute(
     'href',
     '/auth/login?returnUrl=%2Fdashboard',
   );
-  await expect(page.getByRole('heading', { name: 'Choose your study path' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Start from your curriculum' })).toBeVisible();
   const mobileMenuButton = page.getByRole('button', { name: 'Open navigation menu' });
   const tabletNavigation = page.getByRole('navigation', { name: 'Tablet primary navigation' });
   for (const viewport of [
@@ -40,6 +42,7 @@ test('public navigation is responsive and the theme preference survives reload',
         'Grades',
         'Exam Preparation',
         'Notices & Announcements',
+        'Calendar',
         'Student Dashboard',
       ]);
     } else {
@@ -55,11 +58,6 @@ test('public navigation is responsive and the theme preference survives reload',
   await primaryNavigation.getByRole('button', { name: 'Exam Preparation' }).click();
   await expect(page.getByRole('menu', { name: 'Exam Preparation' }).getByRole('menuitem', { name: 'Model Question Papers' })).toBeVisible();
   await primaryNavigation.getByRole('button', { name: 'Exam Preparation' }).click();
-
-  const streamSection = page.locator('section[aria-labelledby="academic-stream-heading"]');
-  await expect(streamSection.locator('li')).toHaveCount(6);
-  await expect(streamSection.getByRole('link', { name: 'Grade 11 Nepali' })).toHaveAttribute('href', '/subjects/g11-nep');
-  await expect(streamSection.getByRole('link', { name: 'Grade 12 Nepali' })).toHaveAttribute('href', '/subjects/g12-nep');
 
   await page.getByRole('button', { name: 'Switch to dark theme' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -179,67 +177,13 @@ test('calendar reports unavailable published events and supports retry', async (
   expect(attempts).toBe(2);
 });
 
-test('solver presets set the matching subject and label AI output honestly', async ({ page }) => {
-  await page.route('**/api/solver', async (route) => {
-    const request = route.request().postDataJSON();
-    expect(request.subject).toBe('Principles of Accounting');
-    expect(request.stream).toBe('Management');
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        subject: 'Principles of Accounting',
-        grade: '12',
-        identifiedTopic: 'Share capital',
-        conceptOrLaw: 'Accounting concept',
-        givenData: [],
-        stepByStepWorking: ['Step 1: Check the published course material.'],
-        finalAnswer: 'Example study guidance.',
-        unit: 'N/A',
-        explanationNote: 'Review the relevant lesson.',
-        isAiAssisted: true,
-        disclaimer: 'This output claims it is verified.',
-      }),
-    });
-  });
-
+test('retired AI solver route displays a non-interactive Coming Soon state without exposing environment details', async ({ page }) => {
   await page.goto('/ai-solver');
-  await page.getByRole('button', { name: 'Forfeiture of shares and capital reserve' }).click();
-  await page.getByRole('button', { name: 'Add context: Grade, Subject, Stream (Optional)' }).click();
-  await expect(page.getByLabel('Subject')).toHaveValue('Principles of Accounting');
-  await expect(page.getByLabel('Stream')).toHaveValue('Management');
-  await page.getByRole('button', { name: 'Solve Question' }).click();
-
-  await expect(page.getByText('AI-generated solution')).toBeVisible();
-  await expect(page.getByRole('note')).toContainText('not independently verified');
-  await expect(page.getByText('This output claims it is verified.', { exact: true })).toHaveCount(0);
-
-  await page.getByRole('button', { name: 'Save discrepancy note' }).click();
-  await page.getByLabel('What seems incorrect or missing?').fill('Check the calculation steps.');
-  await page.getByRole('button', { name: 'Save Note on This Device' }).click();
-  await expect(page.getByRole('status')).toContainText('It has not been sent to an academic moderator.');
-  await expect(page.getByRole('link', { name: 'Open Contact & Feedback' })).toBeVisible();
-});
-
-test('solver configuration errors offer published resources without exposing environment details', async ({ page }) => {
-  await page.route('**/api/solver', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        error: 'config_missing',
-        message: 'AI-generated answers are unavailable in this environment. Published learning materials remain available.',
-      }),
-    });
-  });
-
-  await page.goto('/ai-solver');
-  await page.getByLabel('Ask any NEB question or paste a problem:').fill('Explain a sample concept.');
-  await page.getByRole('button', { name: 'Solve Question' }).click();
-
-  const unavailableAlert = page.locator('div[role="alert"]').filter({ hasText: 'AI Solver Unavailable' });
-  await expect(unavailableAlert).toContainText('AI-generated answers are unavailable');
-  await expect(unavailableAlert.getByRole('link', { name: 'Open question bank' })).toBeVisible();
+  await expect(page.getByText('Coming Soon')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'AI Question Solver is currently unavailable' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Solve Question' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Browse Question Bank' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Explore Subjects' })).toBeVisible();
   await expect(page.getByText('GEMINI_API_KEY', { exact: false })).toHaveCount(0);
 });
 

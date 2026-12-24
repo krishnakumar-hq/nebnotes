@@ -170,19 +170,18 @@ test('site drawer supports keyboard focus, Escape dismissal and focus restoratio
   await expect(page.getByRole('button', { name: 'Open navigation menu' })).toBeFocused();
 });
 
-test('homepage quick jumps prefill the real search dialog and Escape restores focus', async ({ page }) => {
+test('homepage search dialog opens from the hero trigger and Escape restores focus', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
   await dismissOptionalCookies(page);
-  const quickJump = page.getByRole('button', { name: 'Class 11 Chemistry' });
-  await quickJump.click();
+  const searchTrigger = page.getByRole('button', { name: 'Search grades, subjects, chapters, or questions' });
+  await searchTrigger.click();
   const dialog = page.getByRole('dialog', { name: 'Search learning resources' });
   await expect(dialog).toBeVisible();
-  await expect(dialog.locator('input[type="text"]')).toHaveValue('Class 11 Chemistry');
   await expect(dialog.locator('input[type="text"]')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
-  await expect(quickJump).toBeFocused();
+  await expect(searchTrigger).toBeFocused();
 });
 
 test('student and administrator forms expose labelled fields and visible keyboard focus', async ({ page }) => {
@@ -190,19 +189,21 @@ test('student and administrator forms expose labelled fields and visible keyboar
   await dismissOptionalCookies(page);
   for (const route of ['/auth/login', '/auth/register', '/auth/forgot-password', '/admin/login']) {
     await page.goto(route, { waitUntil: 'domcontentloaded' });
-    const email = page.locator('input[type="email"]').first();
-    await expect(email).toBeVisible();
-    await expect(email).toHaveAttribute('id', /.+/);
-    const id = await email.getAttribute('id');
+    const firstField = route === '/auth/register'
+      ? page.locator('#student-name')
+      : page.locator('input[type="email"]').first();
+    await expect(firstField).toBeVisible();
+    await expect(firstField).toHaveAttribute('id', /.+/);
+    const id = await firstField.getAttribute('id');
     const visibleLabels = page.locator(`label[for="${id}"]`).filter({ visible: true });
     await expect(visibleLabels).toHaveCount(1);
-    await expect(email).toHaveAccessibleName(/Email Address/i);
+    await expect(firstField).toHaveAccessibleName(route === '/auth/register' ? /Full Name/i : /Email Address/i);
     for (let attempt = 0; attempt < 30; attempt += 1) {
-      if (await email.evaluate((element) => element === document.activeElement)) break;
+      if (await firstField.evaluate((element) => element === document.activeElement)) break;
       await page.keyboard.press('Tab');
     }
-    await expect(email).toBeFocused();
-    const focusStyle = await email.evaluate((element) => {
+    await expect(firstField).toBeFocused();
+    const focusStyle = await firstField.evaluate((element) => {
       const style = getComputedStyle(element);
       return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth };
     });
