@@ -241,7 +241,7 @@ export function EnglishSubjectIndex() {
               const qCount = questionCountMap.get(c.id) || 8;
               const iqCount = iqCountMap.get(c.id) || 1;
               return (
-                <Link
+                <Link prefetch={false}
                   key={c.id}
                   href={`/subjects/g12-eng/chapters/${c.id}`}
                   className="group rounded-2xl border border-[#DCE5E4] bg-white p-5 sm:p-6 shadow-sm hover:border-[#35636A] hover:shadow-md transition-all flex flex-col justify-between"
@@ -324,7 +324,7 @@ export function EnglishSubjectIndex() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {shortStories.map((c) => (
-                <Link
+                <Link prefetch={false}
                   key={c.id}
                   href={`/subjects/g12-eng/chapters/${c.id}`}
                   className="group rounded-2xl border border-[#DCE5E4] bg-white p-5 sm:p-6 shadow-sm hover:border-[#35636A] hover:shadow-md transition-all flex flex-col justify-between"
@@ -368,7 +368,7 @@ export function EnglishSubjectIndex() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {poems.map((c) => (
-                <Link
+                <Link prefetch={false}
                   key={c.id}
                   href={`/subjects/g12-eng/chapters/${c.id}`}
                   className="group rounded-2xl border border-[#DCE5E4] bg-white p-5 sm:p-6 shadow-sm hover:border-[#B88746] hover:shadow-md transition-all flex flex-col justify-between"
@@ -412,7 +412,7 @@ export function EnglishSubjectIndex() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {essays.map((c) => (
-                <Link
+                <Link prefetch={false}
                   key={c.id}
                   href={`/subjects/g12-eng/chapters/${c.id}`}
                   className="group rounded-2xl border border-[#DCE5E4] bg-white p-5 sm:p-6 shadow-sm hover:border-[#35636A] hover:shadow-md transition-all flex flex-col justify-between"
@@ -456,7 +456,7 @@ export function EnglishSubjectIndex() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {plays.map((c) => (
-                <Link
+                <Link prefetch={false}
                   key={c.id}
                   href={`/subjects/g12-eng/chapters/${c.id}`}
                   className="group rounded-2xl border border-[#DCE5E4] bg-white p-5 sm:p-6 shadow-sm hover:border-[#B88746] hover:shadow-md transition-all flex flex-col justify-between"

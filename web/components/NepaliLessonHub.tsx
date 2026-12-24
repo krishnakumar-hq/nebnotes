@@ -756,7 +756,7 @@ export function NepaliLessonHub({ chapterId }: NepaliLessonHubProps) {
         <footer className="pt-8 border-t border-[#E9DDDF]">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             {prevChapter ? (
-              <Link
+              <Link prefetch={false}
                 href={`/subjects/g11-nep/chapters/${prevChapter.id}`}
                 className="w-full sm:w-auto inline-flex items-center gap-3 rounded-2xl border border-[#E9DDDF] bg-white p-4 shadow-2xs hover:border-[#B42332] hover:bg-[#FFFDFC] transition-all"
               >
@@ -773,7 +773,7 @@ export function NepaliLessonHub({ chapterId }: NepaliLessonHubProps) {
             )}
 
             {nextChapter ? (
-              <Link
+              <Link prefetch={false}
                 href={`/subjects/g11-nep/chapters/${nextChapter.id}`}
                 className="w-full sm:w-auto inline-flex items-center justify-end gap-3 rounded-2xl border border-[#E9DDDF] bg-white p-4 shadow-2xs hover:border-[#B42332] hover:bg-[#FFFDFC] transition-all"
               >

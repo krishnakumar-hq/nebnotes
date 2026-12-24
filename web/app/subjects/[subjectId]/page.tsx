@@ -471,7 +471,7 @@ export default function SubjectDetailPage() {
                           </div>
 
                           <div className="shrink-0 flex items-center">
-                            <Link
+                            <Link prefetch={false}
                               href={`/subjects/${subject.id}/chapters/${chap.id}`}
                               className="w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-[#0071E3] text-[#1D1D1F] hover:text-white border border-[#D2D2D7] text-xs font-semibold shadow-apple-sm transition-all"
                             >

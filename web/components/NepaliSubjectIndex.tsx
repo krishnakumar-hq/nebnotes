@@ -214,7 +214,7 @@ export function NepaliSubjectIndex() {
 
                 <div className="pt-5 mt-4 border-t border-[#E9DDDF]">
                   {isAvailable ? (
-                    <Link
+                    <Link prefetch={false}
                       href={`/subjects/g11-nep/chapters/${ch.id}`}
                       className="inline-flex items-center justify-between w-full px-4 py-2.5 rounded-xl bg-[#FFF0F1] text-[#891C2B] font-bold text-xs sm:text-sm hover:bg-[#B42332] hover:text-white transition-all shadow-2xs group"
                     >
