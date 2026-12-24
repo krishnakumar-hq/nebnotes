@@ -1,4 +1,4 @@
-import RegisterClientOnly from './RegisterClientOnly.tsx';
+import RegisterClientOnly from './RegisterClientOnly';
 
 export default function RegisterClientPage() {
   return <RegisterClientOnly />;
