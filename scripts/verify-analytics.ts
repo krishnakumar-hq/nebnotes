@@ -437,11 +437,40 @@ async function runTests() {
   assert.equal(dashAAfterDelete.overview.totalMcqAttempted, 0);
   console.log('PASS [8]: Retention policy & student analytics deletion verified');
 
-  // 9. Secret fail-closed & missing ANALYTICS_DB 503 check
+  // 9. Secret fail-closed, trusted Pages forwarding, and missing ANALYTICS_DB 503 check
   const { getAnalyticsPepper } = await import('../web/lib/analytics/d1Client');
   const prevMock = (globalThis as unknown as Record<string, unknown>).__MOCK_ANALYTICS_DB__;
+  const prevPepper = process.env.ANALYTICS_PSEUDONYM_PEPPER;
   delete (globalThis as unknown as Record<string, unknown>).__MOCK_ANALYTICS_DB__;
+  delete process.env.ANALYTICS_PSEUDONYM_PEPPER;
   assert.throws(() => getAnalyticsPepper(), /ANALYTICS_PSEUDONYM_PEPPER/);
+
+  const forwardedPepper = 'test-only-pages-forwarded-pepper-value';
+  const forwardedHeaders = new Headers({
+    'x-nebnotes-internal-analytics-pepper': forwardedPepper,
+  });
+  assert.equal(
+    getAnalyticsPepper(forwardedHeaders, 'https://nebnotes.pages.dev/api/analytics/events'),
+    forwardedPepper,
+  );
+  assert.throws(
+    () => getAnalyticsPepper(forwardedHeaders, 'https://nebnotes.thisiskrishnashah.workers.dev/api/analytics/events'),
+    /ANALYTICS_PSEUDONYM_PEPPER/,
+  );
+  assert.throws(
+    () => getAnalyticsPepper(forwardedHeaders, 'https://attacker.example/api/analytics/events'),
+    /ANALYTICS_PSEUDONYM_PEPPER/,
+  );
+
+  const gatewaySource = fs.readFileSync(path.resolve('web/pages-gateway/_worker.js'), 'utf8');
+  assert.match(gatewaySource, /headers\.delete\(ANALYTICS_PEPPER_HEADER\)/);
+  assert.match(gatewaySource, /headers\.set\(ANALYTICS_PEPPER_HEADER, pepper\.trim\(\)\)/);
+  assert.match(gatewaySource, /pathname\.startsWith\("\/api\/analytics\/"\)/);
+  assert.match(gatewaySource, /pathname === "\/api\/admin\/auth-events"/);
+  assert.match(gatewaySource, /pathname === "\/api\/published-mcqs\/attempts"/);
+
+  if (prevPepper === undefined) delete process.env.ANALYTICS_PSEUDONYM_PEPPER;
+  else process.env.ANALYTICS_PSEUDONYM_PEPPER = prevPepper;
 
   const missingDbReq = new NextRequest('https://nebnotes.pages.dev/api/analytics/events', {
     method: 'POST',
