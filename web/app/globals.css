@@ -2940,3 +2940,13 @@ html[data-theme="dark"] .csit-course-nature-badge--warm {
   .admin-media-dropzone[data-drag-over="true"] { transform: none !important; box-shadow: none !important; }
   .calendar-day-modal-panel { animation: none !important; }
 }
+
+
+/* Preserve feedback contrast when the optional dark theme is enabled. */
+html[data-theme="dark"] .dashboard-undo-banner { border-color: #477b54; background-color: #1e3325; }
+html[data-theme="dark"] .dashboard-undo-banner p { color: #c4e5c8; }
+html[data-theme="dark"] .dashboard-undo-banner button { border-color: #6b9c73; background-color: #223a2a; color: #e1f4e3; }
+html[data-theme="dark"] .admin-autosave-status[data-save-state="saving"] { color: #f1d08b; }
+html[data-theme="dark"] .admin-autosave-status[data-save-state="saved"] { color: #a9dcaf; }
+html[data-theme="dark"] .admin-autosave-status[data-save-state="error"] { color: #ffb6ae; }
+html[data-theme="dark"] .admin-media-dropzone[data-drag-over="true"] { border-color: #79b983; background-color: #223a2a; }
