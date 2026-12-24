@@ -72,7 +72,7 @@ export default async function CsitCoursePage({
   );
 
   return (
-    <CsitCourseDetailViewClientOnly
+    <CsitCourseDetailClientOnly
       course={course}
       profileData={profileData}
       semesterCourses={semesterCourses}
