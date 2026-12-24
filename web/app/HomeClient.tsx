@@ -1,19 +1,22 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   Search,
   ArrowRight,
   ChevronRight,
   BookOpen,
-  GraduationCap,
+  ListChecks,
+  Mail,
 } from 'lucide-react';
 import { SearchModal } from '../components/SearchModal';
 import { GradeExplorer3D } from '../components/3d/GradeExplorer3D';
 import { NOTICES } from '../../shared/data/notices';
+import { getCurrentNepalDate, toNepaliNumber } from '../../shared/utils/bikramSambat';
 
 export default function HomePage() {
+  const [today, setToday] = useState<ReturnType<typeof getCurrentNepalDate> | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const openSearch = (query = '') => {
@@ -21,6 +24,13 @@ export default function HomePage() {
     setSearchOpen(true);
   };
   const currentNotices = NOTICES.filter((n) => n.status === 'active').slice(0, 2);
+
+  useEffect(() => {
+    const refreshNepalDate = () => setToday(getCurrentNepalDate());
+    refreshNepalDate();
+    const intervalId = window.setInterval(refreshNepalDate, 60_000);
+    return () => window.clearInterval(intervalId);
+  }, []);
 
   return (
     <div className="site-home min-h-screen selection:bg-[#2E7D32]/15 selection:text-[#2E7D32]">
@@ -61,59 +71,65 @@ export default function HomePage() {
               <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3">
                 <Link prefetch={false}
                   href="/grades"
-                  className="inline-flex items-center space-x-2 bg-[#2E7D32] hover:bg-[#1B5E20] text-white px-6 py-3 rounded-full text-[14px] font-semibold transition-all shadow-apple-sm hover:-translate-y-0.5"
+                  className="inline-flex items-center space-x-2 border border-[#B8DCC6] bg-white hover:bg-[#F1F7F3] hover:border-[#8FBFA0] text-[#246B45] px-6 py-3 rounded-full text-[14px] font-semibold transition-all shadow-apple-sm hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
                 >
                   <span>Explore All Grades (6–12)</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link prefetch={false}
                   href="/bachelors/csit"
-                  className="inline-flex items-center space-x-2 border border-[#D2D2D7] bg-white hover:bg-[#F5F5F7] text-[#1D1D1F] px-5 py-3 rounded-full text-[14px] font-semibold transition-all"
+                  className="inline-flex items-center space-x-2 border border-[#B8DCC6] bg-[#EAF5EE] hover:bg-[#DFF0E5] text-[#14532D] px-5 py-3 rounded-full text-[14px] font-semibold transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
                 >
                   <span>TU B.Sc. CSIT</span>
+                  <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
             </div>
 
             <div className="lg:col-span-5 flex flex-col items-center justify-center">
-              <section aria-labelledby="quick-start-heading" className="w-full max-w-md rounded-3xl border border-[#D5E0D7] bg-white p-6 shadow-apple-sm sm:p-7">
-                <div className="flex items-center gap-3">
+              <section aria-labelledby="quick-start-heading" className="w-full max-w-md rounded-3xl border border-[#D5E0D7] bg-white p-5 shadow-apple-sm sm:p-6">
+                <div className="flex flex-col items-center gap-1.5 text-center">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/neb-notes-logo.png" alt="NEB Notes Nepal" width={40} height={40} className="h-10 w-10 rounded-full object-contain border border-[#E5E5EA]" />
-                  <div>
-                    <h2 id="quick-start-heading" className="text-lg font-bold tracking-tight text-[#172A20]">
-                      Start from your curriculum
+                  <img src="/neb-notes-logo.png" alt="NEB Notes Nepal official logo" width={32} height={32} className="h-8 w-8 rounded-full object-contain" />
+                  <div className="space-y-0.5">
+                    <h2 id="quick-start-heading" className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#51645A]">
+                      TODAY&apos;S DATE · आजको मिति
                     </h2>
-                    <p className="text-xs text-[#51645A]">School &amp; University Directories</p>
+                    <p className="text-sm font-semibold leading-5 text-[#172A20]" aria-live="polite">
+                      {today
+                        ? `${today.weekdayEn}, ${today.formattedAD.split(', ').slice(0, 2).join(', ')}`
+                        : 'Loading date…'}
+                    </p>
+                    <p className="font-nepali text-sm font-semibold leading-5 text-[#172A20]">
+                      {today
+                        ? `${today.weekdayNe}, ${toNepaliNumber(today.day)} ${today.monthNameNe} ${toNepaliNumber(today.year)}`
+                        : 'मिति लोड हुँदैछ…'}
+                    </p>
                   </div>
                 </div>
-                <div className="mt-5 divide-y divide-[#D5E0D7] border-y border-[#D5E0D7]">
-                  <Link prefetch={false} href="/grades" className="group flex min-h-14 items-center justify-between gap-4 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]">
+                <nav aria-label="Quick learning links" className="mt-3 divide-y divide-[#D5E0D7] border-y border-[#D5E0D7]">
+                  <Link prefetch={false} href="/subjects" className="group flex min-h-11 items-center justify-between gap-3 py-2.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]">
                     <span className="flex items-center gap-3">
-                      <GraduationCap className="h-5 w-5 shrink-0 text-[#2E7D32]" aria-hidden="true" />
-                      <span>
-                        <span className="block font-semibold text-[#172A20]">Grades 6–12</span>
-                        <span className="block text-xs text-[#51645A]">Subjects, units, and lesson notes</span>
-                      </span>
+                      <BookOpen className="h-4 w-4 shrink-0 text-[#2E7D32]" aria-hidden="true" />
+                      <span className="text-sm font-semibold text-[#172A20]">Chapter Notes</span>
                     </span>
                     <ArrowRight className="h-4 w-4 shrink-0 text-[#2E7D32] transition-transform group-hover:translate-x-1" aria-hidden="true" />
                   </Link>
-                  <Link prefetch={false} href="/bachelors/csit" className="group flex min-h-14 items-center justify-between gap-4 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]">
+                  <Link prefetch={false} href="/solutions?type=mcq#question-bank-mcq-practice" className="group flex min-h-11 items-center justify-between gap-3 py-2.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]">
                     <span className="flex items-center gap-3">
-                      <BookOpen className="h-5 w-5 shrink-0 text-[#2E7D32]" aria-hidden="true" />
-                      <span>
-                        <span className="block font-semibold text-[#172A20]">TU B.Sc. CSIT</span>
-                        <span className="block text-xs text-[#51645A]">Eight semesters, courses, and units</span>
-                      </span>
+                      <ListChecks className="h-4 w-4 shrink-0 text-[#2E7D32]" aria-hidden="true" />
+                      <span className="text-sm font-semibold text-[#172A20]">Practice Questions</span>
                     </span>
                     <ArrowRight className="h-4 w-4 shrink-0 text-[#2E7D32] transition-transform group-hover:translate-x-1" aria-hidden="true" />
                   </Link>
-                </div>
-                <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
-                  <Link prefetch={false} href="/bachelors" className="text-[#005A96] hover:underline">Explore Bachelor&apos;s Portal</Link>
-                  <Link prefetch={false} href="/solutions" className="text-[#005A96] hover:underline">Question Bank</Link>
-                  <Link prefetch={false} href="/model-papers" className="text-[#005A96] hover:underline">Model Papers</Link>
-                </div>
+                  <Link prefetch={false} href="/contact#contact-form" className="group flex min-h-11 items-center justify-between gap-3 py-2.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]">
+                    <span className="flex items-center gap-3">
+                      <Mail className="h-4 w-4 shrink-0 text-[#2E7D32]" aria-hidden="true" />
+                      <span className="text-sm font-semibold text-[#172A20]">Contact Us</span>
+                    </span>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-[#2E7D32] transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                  </Link>
+                </nav>
               </section>
             </div>
           </div>
