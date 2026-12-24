@@ -36,7 +36,7 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const adminKey = await deriveStudentKey(auth.uid);
+  const adminKey = await deriveStudentKey(auth.uid, req.headers, req.url);
   const { searchParams } = new URL(req.url);
 
   const inspectStudentKey = searchParams.get('studentKey')?.trim();
