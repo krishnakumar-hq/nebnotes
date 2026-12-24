@@ -14,6 +14,7 @@ import { SearchModal } from '../components/SearchModal';
 import { GradeExplorer3D } from '../components/3d/GradeExplorer3D';
 import { NOTICES } from '../../shared/data/notices';
 import { NepaliDate } from 'nepdate-core';
+import { ScrambleText } from '../components/ui/motion/AnimatedPrimitives';
 
 const BS_MONTHS_NE = ['वैशाख', 'जेठ', 'असार', 'साउन', 'भदौ', 'असोज', 'कात्तिक', 'मंसिर', 'पुस', 'माघ', 'फागुन', 'चैत'] as const;
 const WEEKDAYS_NE = ['आइतबार', 'सोमबार', 'मंगलबार', 'बुधबार', 'बिहीबार', 'शुक्रबार', 'शनिबार'] as const;
@@ -65,8 +66,8 @@ export default function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
               <h1 className="text-4xl sm:text-5xl lg:text-[58px] font-bold text-[#1D1D1F] tracking-tight leading-[1.08]">
-                Learn Clearly. <br className="hidden sm:inline" />
-                <span className="text-[#2E7D32]">Practice Smartly.</span>
+                <ScrambleText text="Learn Clearly." /> <br className="hidden sm:inline" />
+                <ScrambleText text="Practice Smartly." className="text-[#2E7D32]" />
               </h1>
 
               <p className="text-[17px] sm:text-lg text-[#51645A] max-w-xl mx-auto lg:mx-0 font-normal leading-relaxed">

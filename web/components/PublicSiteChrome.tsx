@@ -24,8 +24,9 @@ export function PublicSiteChrome({ children }: { children: React.ReactNode }) {
         children
       ) : (
         <main
+          key={pathname || '/'}
           id="main-content"
-          className={isPrivatePortal ? 'portal-site-main' : 'public-site-main'}
+          className={isPrivatePortal ? 'portal-site-main' : 'public-site-main public-route-enter'}
         >
           {children}
         </main>

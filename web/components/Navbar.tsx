@@ -86,10 +86,32 @@ export const Navbar: React.FC = () => {
   }, [drawerOpen]);
 
   const closeDrawer = () => setDrawerOpen(false);
-  const toggleTheme = () => {
+  const toggleTheme = (event: React.MouseEvent<HTMLButtonElement>) => {
     const nextTheme = theme === 'light' ? 'dark' : 'light';
-    document.documentElement.dataset.theme = nextTheme;
-    setTheme(nextTheme);
+    const root = document.documentElement;
+    const buttonRect = event.currentTarget.getBoundingClientRect();
+    root.style.setProperty('--theme-ink-x', `${buttonRect.left + buttonRect.width / 2}px`);
+    root.style.setProperty('--theme-ink-y', `${buttonRect.top + buttonRect.height / 2}px`);
+
+    const applyTheme = () => {
+      root.dataset.theme = nextTheme;
+      setTheme(nextTheme);
+    };
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const transitionDocument = document as Document & {
+      startViewTransition?: (update: () => void) => { finished?: Promise<void> };
+    };
+
+    if (!prefersReducedMotion && typeof transitionDocument.startViewTransition === 'function') {
+      try {
+        transitionDocument.startViewTransition(applyTheme);
+      } catch {
+        applyTheme();
+      }
+    } else {
+      applyTheme();
+    }
+
     try {
       window.localStorage.setItem('nebnotes-theme', nextTheme);
       setThemePreferenceNotice('');

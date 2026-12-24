@@ -2765,3 +2765,66 @@ html[data-theme="dark"] :is(.font-nepali, .g11-english, .g12-english) .prose {
   --tw-prose-th-borders: #3a5041;
   --tw-prose-td-borders: #32463a;
 }
+
+
+/* Shared, restrained motion primitives for the public learning experience. */
+.public-route-enter { animation: public-route-enter 180ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes public-route-enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+.number-odometer { display: inline-flex; align-items: baseline; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.number-odometer__visual { display: inline-flex; align-items: baseline; }
+.number-odometer__digit { display: inline-block; height: 1em; width: .64em; overflow: hidden; vertical-align: bottom; }
+.number-odometer__column { display: flex; flex-direction: column; line-height: 1em; transition: transform 560ms cubic-bezier(.2, .7, .2, 1); will-change: transform; }
+.number-odometer__number { display: block; height: 1em; line-height: 1em; text-align: center; }
+.number-odometer__separator { display: inline-block; }
+
+.animated-checkmark { display: inline-block; flex: none; }
+.animated-checkmark__circle { stroke-dasharray: 57; stroke-dashoffset: 57; animation: animated-check-circle 420ms ease-out 40ms forwards; }
+.animated-checkmark__tick { stroke-dasharray: 16; stroke-dashoffset: 16; animation: animated-check-tick 240ms ease-out 390ms forwards; }
+@keyframes animated-check-circle { to { stroke-dashoffset: 0; } }
+@keyframes animated-check-tick { to { stroke-dashoffset: 0; } }
+
+.avatar-fanout { display: inline-flex; align-items: center; padding: .15rem; }
+.avatar-fanout__item { display: inline-flex; position: relative; width: 2rem; height: 2rem; margin-left: -.62rem; align-items: center; justify-content: center; overflow: hidden; border: 2px solid #fff; border-radius: 9999px; background: #e7f0e8; color: #225b2a; font-size: .65rem; font-weight: 800; transition: transform 240ms cubic-bezier(.2, .7, .2, 1), margin 240ms ease; }
+.avatar-fanout__item:first-child { margin-left: 0; }
+.avatar-fanout__item img { width: 100%; height: 100%; object-fit: cover; }
+.avatar-fanout:hover .avatar-fanout__item, .avatar-fanout:focus-within .avatar-fanout__item { margin-left: .18rem; transform: translateY(-.2rem); }
+
+.depth-carousel__control { display: inline-flex; width: 2rem; height: 2rem; align-items: center; justify-content: center; border: 1px solid var(--color-border, #d5e0d7); border-radius: 9999px; background: var(--color-surface, #fff); color: var(--color-foreground, #1d1d1f); transition: background-color 160ms ease, transform 160ms ease; }
+.depth-carousel__control:hover { transform: translateY(-1px); }
+.depth-carousel__card { transition: border-color 180ms ease, box-shadow 180ms ease; }
+.depth-carousel__card.is-active { border-color: #8fbf98; box-shadow: 0 10px 24px rgb(28 75 37 / 10%); }
+
+.swipe-action-row { position: relative; overflow: hidden; border-radius: 1rem; touch-action: pan-y; }
+.swipe-action-row__action { position: absolute; inset: 0 0 0 auto; display: flex; width: 6.5rem; align-items: center; justify-content: center; background: #b42318; color: white; font-size: .75rem; font-weight: 800; }
+.swipe-action-row__content { position: relative; z-index: 1; transition: transform 220ms cubic-bezier(.2, .7, .2, 1); will-change: transform; }
+
+.sortable-course-grip { display: inline-flex; width: 2rem; height: 2rem; flex: none; align-items: center; justify-content: center; border: 1px solid var(--color-border, #e5e5ea); border-radius: .6rem; background: var(--color-surface, #fff); color: var(--color-muted, #6e6e73); cursor: grab; touch-action: none; }
+.sortable-course-grip:active { cursor: grabbing; }
+
+.motion-toast-stack { position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 120; display: flex; width: min(23rem, calc(100vw - 2rem)); flex-direction: column; gap: .55rem; pointer-events: none; }
+.motion-toast { display: flex; align-items: center; gap: .7rem; min-width: 0; padding: .85rem .9rem; border: 1px solid #d7e7d9; border-radius: 1rem; background: #fff; color: #183d20; box-shadow: 0 14px 38px rgb(20 40 24 / 16%); pointer-events: auto; }
+.motion-toast--error { border-color: #f1c5c2; background: #fff7f6; color: #8e1d17; }
+.motion-toast--info { border-color: #c8dced; background: #f5faff; color: #174a70; }
+.motion-toast__icon { display: inline-flex; flex: none; align-items: center; justify-content: center; }
+.motion-toast__dismiss { display: inline-flex; width: 1.9rem; height: 1.9rem; flex: none; align-items: center; justify-content: center; border-radius: 9999px; color: currentColor; opacity: .7; }
+.motion-toast__dismiss:hover { background: rgb(0 0 0 / 6%); opacity: 1; }
+
+html { view-transition-name: root; }
+::view-transition-old(root) { animation: theme-ink-old 560ms ease-out both; }
+::view-transition-new(root) { animation: theme-ink-reveal 560ms cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes theme-ink-reveal { from { clip-path: circle(0 at var(--theme-ink-x, 50vw) var(--theme-ink-y, 50vh)); } to { clip-path: circle(150vmax at var(--theme-ink-x, 50vw) var(--theme-ink-y, 50vh)); } }
+@keyframes theme-ink-old { to { opacity: .88; } }
+
+html[data-theme="dark"] .motion-toast { border-color: #3c5844; background: #18251c; color: #e6eee8; box-shadow: 0 16px 42px rgb(0 0 0 / 32%); }
+html[data-theme="dark"] .motion-toast--error { border-color: #744047; background: #302126; color: #ffd4d8; }
+html[data-theme="dark"] .motion-toast--info { border-color: #36536a; background: #182b39; color: #d1e8ff; }
+html[data-theme="dark"] .avatar-fanout__item { border-color: #18251c; background: #284632; color: #d5f0d7; }
+
+@media (prefers-reduced-motion: reduce) {
+  .public-route-enter { animation: none !important; }
+  .number-odometer__column { transition: none !important; }
+  .animated-checkmark__circle, .animated-checkmark__tick { animation: none !important; stroke-dashoffset: 0; }
+  .avatar-fanout__item, .depth-carousel__control, .depth-carousel__card, .swipe-action-row__content { transition: none !important; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+}
