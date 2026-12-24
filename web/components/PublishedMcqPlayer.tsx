@@ -290,7 +290,7 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
       )}
 
       {!completed && current && (
-        <div className="space-y-5">
+        <div key={current.id} className="published-mcq-question space-y-5">
           <div className="flex items-center justify-between text-xs text-[#6E6E73]">
             <span>Question {currentIndex + 1} of {items.length} · {current.marks} mark(s) · {current.difficulty}</span>
             <span>Score: {score} / {currentIndex + (feedback ? 1 : 0)}</span>
@@ -311,7 +311,7 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
               if (feedback && isCorrect) style = 'border-emerald-500 bg-emerald-50 text-emerald-900';
               else if (feedback && isSelected) style = 'border-rose-400 bg-rose-50 text-rose-900';
               return (
-                <button key={option.key} type="button" onClick={() => void submitAnswer(option.key)} disabled={Boolean(selectedOption) || submitting || !verifiedStudent} aria-busy={isSelected && submitting} className={'flex w-full items-start justify-between gap-3 rounded-xl border p-4 text-left text-sm disabled:cursor-not-allowed disabled:opacity-70 ' + style}>
+                <button key={option.key} type="button" aria-pressed={isSelected} onClick={() => void submitAnswer(option.key)} disabled={Boolean(selectedOption) || submitting || !verifiedStudent} aria-busy={isSelected && submitting} className={'published-mcq-option flex w-full items-start justify-between gap-3 rounded-xl border p-4 text-left text-sm disabled:cursor-not-allowed disabled:opacity-70 ' + style}>
                   <span className="flex items-start gap-3">
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[#D2D2D7] bg-white text-xs font-bold">{option.key}</span>
                     <span className="pt-0.5"><MathRenderer content={option.text} /></span>
