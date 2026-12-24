@@ -282,3 +282,59 @@ test('Pair of Straight Lines has one current Python lesson and readable dark-mod
     fullPage: true,
   });
 });
+
+
+test('dark theme remains legible across representative school, language, science, maths and CSIT routes', async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+  const routes = [
+    '/grades',
+    '/grades/11',
+    '/grades/12',
+    '/subjects',
+    '/subjects/g11-sci-math',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c01',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c02',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c03',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c15',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c17',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c19',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c20',
+    '/subjects/g11-sci-physics',
+    '/subjects/g12-sci-physics',
+    '/subjects/g11-sci-chem',
+    '/subjects/g12-sci-chem',
+    '/subjects/g11-nep',
+    '/subjects/g12-nep',
+    '/subjects/g11-eng',
+    '/subjects/g12-eng',
+    '/calendar',
+    '/notices',
+    '/solutions',
+    '/model-papers',
+    '/bachelors/csit',
+    '/auth/login',
+  ];
+
+  for (const route of routes) {
+    const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
+    expect(response?.status() ?? 500, route + ' should load successfully').toBeLessThan(400);
+    await expect(page.locator('html'), route + ' should retain dark theme').toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('#main-content')).toBeVisible();
+  }
+
+  await page.goto('/subjects/g11-sci-math/chapters/g11-mat-text-c01');
+  const mathGlyph = page.locator('.math-content .katex .mord').first();
+  await expect(mathGlyph).toBeVisible();
+  await expect(mathGlyph).toHaveCSS('color', 'rgb(230, 238, 232)');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/subjects/g11-sci-math/chapters/g11-mat-text-c20');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(16, 26, 20)');
+  await expect(page.getByRole('button', { name: 'Switch to light theme' })).toBeVisible();
+});
