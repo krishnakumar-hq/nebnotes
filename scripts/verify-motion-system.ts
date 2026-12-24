@@ -142,4 +142,47 @@ assert.match(analytics, /DurationOdometer seconds=\{ov\.weeklyStudySeconds\}/);
 assert.match(analytics, /if \(!response\.ok\)/);
 assert.match(analytics, /analyticsTracker\.setOptedOut\(optedOut\)/);
 
-console.log('PASS: Motion components, route destinations, theme persistence, reorder/swap actions, animated success feedback, and protected auth/MCQ/Turnstile flows verified.');
+const lessonReader = read('web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx');
+const gradeDetail = read('web/app/grades/[grade]/GradeDetailClient.tsx');
+const subjectsDirectory = read('web/app/subjects/page.tsx');
+const subjectDetail = read('web/app/subjects/[subjectId]/page.tsx');
+const calendar = read('web/app/calendar/CalendarClient.tsx');
+const calendarGrid = read('web/components/calendar/CalendarMonthGrid.tsx');
+const notices = read('web/app/notices/page.tsx');
+const signInCard = read('web/components/ui/sign-in-card-2.tsx');
+const login = read('web/app/auth/login/LoginClient.tsx');
+const adminEditor = read('web/components/admin/StitchEditorialWorkspace.tsx');
+
+assert.match(lessonReader, /Lesson text reading progress/);
+assert.match(lessonReader, /aria-valuenow=\{readingProgress\}/);
+assert.match(lessonReader, /new IntersectionObserver/);
+assert.match(lessonReader, /aria-pressed=\{readingTextFontSize === 'base'\}/);
+assert.match(gradeDetail, /aria-pressed=\{selectedStream === 'science'\}/);
+assert.match(gradeDetail, /grade-subject-card/);
+assert.match(subjectsDirectory, /Clear subject search/);
+assert.match(subjectsDirectory, /subject-results-count/);
+assert.match(subjectDetail, /aria-pressed=\{selectedFilter === 'section:language'\}/);
+assert.match(calendar, /aria-pressed=\{systemMode === 'BS'\}/);
+assert.match(calendar, /calendar-content-transition/);
+assert.match(calendarGrid, /aria-pressed=\{Boolean\(isSelected\)\}/);
+assert.match(notices, /aria-pressed=\{selectedCategory === cat\}/);
+assert.match(notices, /notice-card-interactive/);
+assert.match(navbar, /site-navigation-drawer/);
+assert.match(navbar, /site-nav-menu/);
+assert.match(css, /micro-drawer-enter/);
+assert.match(css, /lesson-reading-progress__fill/);
+assert.match(css, /prefers-reduced-motion:reduce/);
+assert.match(signInCard, /aria-pressed=\{showPassword\}/);
+assert.match(register, /aria-pressed=\{showPassword\}/);
+assert.match(adminEditor, /aria-pressed=\{selectedKey === item.key\}/);
+
+// These are intentional non-regression checks: motion work must not weaken either auth flow.
+assert.match(login, /\/api\/auth\/verify-turnstile/);
+assert.match(login, /if \(!turnstileToken\)/);
+assert.match(login, /signInWithEmail\(email\.trim\(\), password, rememberMe\)/);
+assert.match(register, /\/api\/auth\/verify-turnstile/);
+assert.match(register, /if \(!turnstileToken\)/);
+assert.match(register, /signUpBachelorWithEmail/);
+assert.match(register, /verificationEmailSent/);
+
+console.log('PASS: Shared motion system, reader progress, active navigation, grade/subject filters, calendar/notices, admin selection, reduced motion, and protected auth flows verified.');

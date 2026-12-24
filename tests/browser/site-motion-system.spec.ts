@@ -118,3 +118,52 @@ test('CSIT course and unit study actions confirm successful saves with animated 
     page.locator('.motion-toast').filter({ hasText: /marked on this device only/ })
   ).toBeVisible();
 });
+
+
+test('lesson reader tracks lesson-text progress and the visible learning section', async ({ page }) => {
+  await page.goto('/subjects/g11-nep/chapters/g11-nep-p08');
+
+  const progress = page.getByRole('progressbar', { name: 'Lesson text reading progress' });
+  await expect(progress).toBeVisible();
+  await expect(progress).toHaveAttribute('aria-valuemin', '0');
+  await expect(progress).toHaveAttribute('aria-valuemax', '100');
+
+  await page.locator('#section-questions').scrollIntoViewIfNeeded();
+  await expect.poll(async () =>
+    page.locator('.chapter-section-nav__item[data-active="true"]').first().getAttribute('href')
+  ).toBe('#section-questions');
+});
+
+test('grade, notice and calendar controls announce their selected state', async ({ page }) => {
+  await page.goto('/grades/11');
+  const allStreams = page.getByRole('button', { name: 'All Streams' });
+  const science = page.getByRole('button', { name: 'Science' });
+  await expect(allStreams).toHaveAttribute('aria-pressed', 'true');
+  await science.click();
+  await expect(science).toHaveAttribute('aria-pressed', 'true');
+  await expect(allStreams).toHaveAttribute('aria-pressed', 'false');
+
+  await page.goto('/notices');
+  const allNotices = page.getByRole('button', { name: 'All', exact: true });
+  const nebNotices = page.getByRole('button', { name: 'NEB Notices', exact: true });
+  await expect(allNotices).toHaveAttribute('aria-pressed', 'true');
+  await nebNotices.click();
+  await expect(nebNotices).toHaveAttribute('aria-pressed', 'true');
+
+  await page.goto('/calendar');
+  const bsMode = page.getByRole('button', { name: /B\.S\./ });
+  const adMode = page.getByRole('button', { name: /A\.D\./ });
+  await expect(bsMode).toHaveAttribute('aria-pressed', 'true');
+  await adMode.click();
+  await expect(adMode).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('sign-in password visibility is a semantic toggle and does not submit credentials', async ({ page }) => {
+  await page.goto('/auth/login');
+  const password = page.getByLabel('Password');
+  const toggle = page.getByRole('button', { name: 'Show password' });
+  await expect(password).toHaveAttribute('type', 'password');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByLabel('Password')).toHaveAttribute('type', 'text');
+});
