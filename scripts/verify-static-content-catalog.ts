@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict';
 import { STATIC_EDITOR_CONTENT_RECORDS as records } from '../shared/data/editorContentCatalog.generated';
 import { staticContentBody } from '../web/lib/staticContentAdoption';
-import { CHAPTER_NOTES } from '../shared/data/notes';
+import { EDITOR_SCHOOL_NOTES } from '../shared/data/editorGeneratedSchoolNotes';
+import { EDITOR_STUDIO_SCHOOL_NOTES } from '../shared/data/editorGeneratedStudioSchoolNotes';
 import { SOLVED_QUESTIONS } from '../shared/data/questions';
 import { CHAPTERS } from '../shared/data/curriculum';
 
 assert.equal(new Set(records.map((entry) => entry.sourceIdentifier)).size, records.length);
 const physics = records.find((entry) => entry.type === 'note' && entry.record.subjectId === 'g12-sci-physics');
 assert.ok(physics);
-assert.ok(CHAPTER_NOTES.some((note) => note.id === physics.record.id));
+const controlledNotes = [...EDITOR_SCHOOL_NOTES, ...EDITOR_STUDIO_SCHOOL_NOTES];
+assert.ok(controlledNotes.some((note) => note.id === physics.record.id));
 assert.equal(staticContentBody(physics.record, 'note'), physics.record.lessonText);
 const question = records.find((entry) => entry.type === 'question' && typeof entry.record.questionText === 'string');
 assert.ok(question);
@@ -24,7 +26,7 @@ assert.ok(eligible.some((entry) => entry.type === 'note'));
 assert.ok(eligible.some((entry) => entry.type === 'question'));
 for (const entry of eligible) {
   if (entry.type === 'note') {
-    for (const note of CHAPTER_NOTES.filter((note) => note.id === entry.record.id)) assert.equal(note.title, entry.record.title);
+    for (const note of controlledNotes.filter((note) => note.id === entry.record.id)) assert.equal(note.title, entry.record.title);
   } else {
     for (const item of SOLVED_QUESTIONS.filter((item) => item.id === entry.record.id)) assert.equal(item.questionText, entry.record.questionText);
   }

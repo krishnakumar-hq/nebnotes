@@ -28,7 +28,6 @@ import {
   getGrade11MathTextbookChapterForRecord,
   getGrade11MathTextbookChapterId,
   ALL_BACHELOR_COURSES,
-  BACHELOR_RESOURCES,
 } from '../../shared';
 import { supabase, isSupabaseConfigured } from './supabase';
 
@@ -679,28 +678,6 @@ export const dataStore = {
         }
       });
 
-      BACHELOR_RESOURCES.forEach((res) => {
-        if (res.status !== 'published' && res.status !== 'verified') return;
-        if (filters?.programmeId && res.programmeId !== filters.programmeId) return;
-        if (targetSem && res.semesterNumber !== targetSem) return;
-        const course = ALL_BACHELOR_COURSES.find((c) => c.id === res.courseId);
-        if (!course) return;
-        if (matchesQuery(res.title) || matchesQuery(res.summary) || matchesQuery(res.content)) {
-          results.push({
-            id: res.id,
-            title: `${course.courseCode}: ${res.title}`,
-            snippet: (res.summary || res.content).slice(0, 150) + '...',
-            category: 'bachelors_course',
-            learningSection: 'bachelors',
-            url: `/bachelors/csit/semester-${course.semesterNumber}/${course.slug}`,
-            subjectName: `B.Sc. CSIT • Semester ${course.semesterNumber}`,
-            badgeText: `Bachelor's • ${res.resourceType.replace('_', ' ')}`,
-            programmeId: res.programmeId,
-            semesterNumber: res.semesterNumber,
-            courseCode: course.courseCode,
-          });
-        }
-      });
     }
 
     return results;

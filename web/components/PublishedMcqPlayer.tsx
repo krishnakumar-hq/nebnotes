@@ -31,6 +31,7 @@ type Feedback = {
 };
 
 interface PublishedMcqPlayerProps {
+  previewOnly?: boolean;
   programme?: 'school' | 'csit';
   grade?: string;
   stream?: string;
@@ -50,6 +51,7 @@ function makeId(prefix: string): string {
 }
 
 export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
+  previewOnly = false,
   programme = 'school',
   grade = '',
   stream = '',
@@ -147,7 +149,7 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
   const current = items[currentIndex];
 
   const submitAnswer = async (optionKey: string) => {
-    if (!current || selectedOption || submitting) return;
+    if (previewOnly || !current || selectedOption || submitting) return;
     setSubmitError('');
     if (!verifiedStudent || !user) {
       setSubmitError('Sign in with a verified student account to submit answers and save your result.');
@@ -309,7 +311,7 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
               if (feedback && isCorrect) style = 'border-emerald-500 bg-emerald-50 text-emerald-900';
               else if (feedback && isSelected) style = 'border-rose-400 bg-rose-50 text-rose-900';
               return (
-                <button key={option.key} type="button" onClick={() => void submitAnswer(option.key)} disabled={Boolean(selectedOption) || submitting || !verifiedStudent} className={'flex w-full items-start justify-between gap-3 rounded-xl border p-4 text-left text-sm disabled:cursor-not-allowed disabled:opacity-70 ' + style}>
+                <button key={option.key} type="button" onClick={() => void submitAnswer(option.key)} disabled={previewOnly || Boolean(selectedOption) || submitting || !verifiedStudent} className={'flex w-full items-start justify-between gap-3 rounded-xl border p-4 text-left text-sm disabled:cursor-not-allowed disabled:opacity-70 ' + style}>
                   <span className="flex items-start gap-3">
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[#D2D2D7] bg-white text-xs font-bold">{option.key}</span>
                     <span className="pt-0.5"><MathRenderer content={option.text} /></span>
@@ -321,12 +323,13 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
             })}
           </div>
 
-          {!verifiedStudent && (
+          {!verifiedStudent && !previewOnly && (
             <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
               <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0" />
               <span>Sign in with a verified email account to answer and save your progress. <a className="font-semibold underline" href="/auth/login">Sign in / verify email</a>.</span>
             </div>
           )}
+          {previewOnly && <p className="text-sm text-[#6E6E73]">Practice submissions are disabled in preview.</p>}
           {submitError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{submitError}</p>}
           {submitting && <p className="text-sm text-[#6E6E73]">Checking your answer and saving your attempt…</p>}
 

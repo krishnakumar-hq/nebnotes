@@ -410,7 +410,8 @@ assert.match(editor, /reauthenticateWithCredential/);
 assert.match(editor, /Media library/);
 assert.match(editor, /Free D1 Media Storage Quota/);
 assert.ok(renderer.includes(String.raw`\/api\/media\/school`));
-assert.match(feed, /ManagedContentBlocksRenderer/);
+assert.match(feed, /PublishedContentCard/);
+assert.match(source('web/components/PublishedContentCard.tsx'), /ManagedContentBlocksRenderer/);
 assert.match(health, /school-media-storage/);
 
 void verifyD1MediaAdapter()

@@ -1,3 +1,5 @@
+import publishedMcqs from '../../../../../shared/data/publishedMcqs.json';
+import { validManagedMcqMetadata } from '../../../../lib/managedSchoolMcqs';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
@@ -124,6 +126,9 @@ export async function POST(req: NextRequest) {
       Date.parse(metadata.expiresAt) <= Date.parse(metadata.publishAt)) {
     return jsonError('The notice expiry must be later than its scheduled publication time.', 400, 'INVALID_NOTICE_SCHEDULE');
   }
+  if (subtype === 'mcq' && (contentType !== 'question' || destinationType !== 'chapter' || !validManagedMcqMetadata(metadata))) {
+    return jsonError('An MCQ requires a chapter, four nonempty options and a correct answer.', 400, 'INVALID_MCQ');
+  }
   const status = raw.status;
   const makePrimary = raw.makePrimary === true;
   const id = typeof raw.id === 'string' ? raw.id.trim() : '';
@@ -168,6 +173,17 @@ export async function POST(req: NextRequest) {
 
   const now = new Date().toISOString();
   const resourceId = id || `site_${crypto.randomUUID().replace(/-/g, '')}`;
+  if (subtype === 'mcq') {
+    const index = await db.prepare("SELECT name FROM sqlite_master WHERE type='index' AND name='idx_managed_school_mcq_prompt'").first();
+    if (!index) return jsonError('MCQ editing requires schema migration 0016 in this environment.', 503, 'MCQ_MIGRATION_REQUIRED');
+    const legacyDuplicate = publishedMcqs.some((item) =>
+      item.status === 'published' && item.chapterId === destinationId && item.questionText?.trim() === body
+    );
+    if (legacyDuplicate) return jsonError('This prompt already exists in the published question bank.', 409, 'DUPLICATE_MCQ');
+    const duplicate = await db.prepare("SELECT id FROM managed_site_content WHERE content_type='question' AND subtype='mcq' AND destination_type='chapter' AND destination_id=?1 AND body=?2 AND id<>?3")
+      .bind(destinationId, body, id).first();
+    if (duplicate) return jsonError('This chapter already contains this MCQ prompt.', 409, 'DUPLICATE_MCQ');
+  }
   const previous = id ? await db.prepare(`SELECT * FROM managed_site_content WHERE id = ?1`).bind(id).first<ContentRow>() : null;
   if (id && !previous) return jsonError('Content was not found. Refresh the list and try again.', 404);
   if (previous && previous.version !== Number(version)) return jsonError('This content changed in another session. Reload the latest version before saving.', 409);

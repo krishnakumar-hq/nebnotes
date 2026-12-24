@@ -1,3 +1,4 @@
+import { BACHELOR_RESOURCES } from '../shared/data/bachelors/csitResources';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -5,7 +6,6 @@ import { NextRequest } from 'next/server';
 import { verifyVerifiedStudentRequest } from '../web/lib/firebaseServerAuth';
 import { GET as bachelorResourcesGet } from '../web/app/api/bachelors/resources/route';
 import { GET as publishedMcqsGet } from '../web/app/api/published-mcqs/route';
-import { BACHELOR_RESOURCES } from '../shared/data/bachelors';
 import {
   validateFullName,
   validateEmailAddress,
@@ -264,7 +264,7 @@ async function runTests() {
   // 3. Static bundle & public asset hygiene
   assert.ok(
     BACHELOR_RESOURCES.every((r) => r.unitNumber === 1),
-    'Client-exported BACHELOR_RESOURCES must never contain Unit 2+ items'
+    'Public static BACHELOR_RESOURCES must never contain Unit 2+ items'
   );
   const bachelorsIndexSrc = fs.readFileSync(
     path.join(rootDir, 'shared/data/bachelors/index.ts'),

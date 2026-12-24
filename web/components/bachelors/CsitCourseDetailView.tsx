@@ -29,7 +29,6 @@ import {
   CurriculumProfile,
   StudentBachelorState,
 } from '../../../shared/types/bachelors';
-import { getBachelorResourcesForCourse } from '../../../shared/data/bachelors';
 import { bachelorStore, BACHELOR_RESOURCE_TYPE_META } from '../../lib/bachelorStore';
 import { useAuth } from '../../lib/authContext';
 import { useServerAdminCheck } from '../../lib/useServerAdminCheck';
@@ -237,6 +236,7 @@ interface CsitCourseDetailViewProps {
   profileData: CurriculumProfile;
   semesterCourses: BachelorCourse[];
   focusedUnitSlug?: string;
+  previewResource?: BachelorCourseResource;
 }
 
 export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
@@ -244,6 +244,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
   profileData,
   semesterCourses,
   focusedUnitSlug,
+  previewResource,
 }) => {
   const { user } = useAuth();
   const isServerAdmin = useServerAdminCheck(user);
@@ -257,10 +258,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
     );
   }, [course.units, focusedUnitSlug]);
 
-  const initialStaticResources = useMemo(
-    () => getBachelorResourcesForCourse(course.id, course.curriculumProfileId),
-    [course.id, course.curriculumProfileId]
-  );
+  const initialStaticResources = useMemo<BachelorCourseResource[]>(() => [], []);
 
   const isVerifiedStudent = Boolean(user && user.emailVerified);
   const isRestrictedUnitFocused = Boolean(focusedUnit && focusedUnit.unitNumber >= 2);
@@ -269,12 +267,14 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
   const currentUnitPath = focusedUnit ? `${currentCoursePath}/${focusedUnit.slug}` : currentCoursePath;
   const unit1Url = course.units[0] ? `${currentCoursePath}/${course.units[0].slug}` : currentCoursePath;
 
-  const [resources, setResources] = useState<BachelorCourseResource[]>(initialStaticResources);
+  const previewResources = useMemo(() => previewResource ? [previewResource, ...initialStaticResources.filter((r) => r.id !== previewResource.id)] : initialStaticResources, [previewResource, initialStaticResources]);
+  const [resources, setResources] = useState<BachelorCourseResource[]>(previewResources);
   const [mediaIdToken, setMediaIdToken] = useState<string | undefined>(undefined);
   const [loadingResources, setLoadingResources] = useState(
     !(isRestrictedUnitFocused && !isVerifiedStudent) && initialStaticResources.length === 0
   );
   const [activeTab, setActiveTab] = useState<'syllabus' | 'materials' | 'practicals'>(() => {
+    if (previewResource) return 'materials';
     if (focusedUnit) {
       if (focusedUnit.unitNumber >= 2) return 'materials';
       const hasFocusedMaterials = initialStaticResources.some(
@@ -317,6 +317,12 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
 
   useEffect(() => {
     let active = true;
+    if (previewResource) {
+      setResources(previewResources);
+      setLoadingResources(false);
+      if (user) void user.getIdToken().then(setMediaIdToken).catch(() => setMediaIdToken(undefined));
+      return;
+    }
     bachelorStore.recordRecentCourse(course.id, user?.uid).then((next) => {
       if (active) setStudentState(next);
     });
@@ -353,6 +359,8 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
   }, [
     course.id,
     course.curriculumProfileId,
+    previewResource,
+    previewResources,
     user,
     user?.uid,
     user?.emailVerified,
@@ -362,10 +370,10 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
   ]);
 
   useEffect(() => {
-    if (user?.uid) {
+    if (user?.uid && !previewResource) {
       bachelorStore.loadRemoteStudentState(user.uid).then(setStudentState);
     }
-  }, [user?.uid]);
+  }, [user?.uid, previewResource]);
 
   const isSaved = studentState.savedCourseIds.includes(course.id);
   const completedCount = course.units.filter((u) =>
@@ -416,11 +424,13 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
   const visibleResources = activeTab === 'practicals' ? practicalResources : filteredResources;
 
   const handleToggleSave = async () => {
+    if (previewResource) return;
     const next = await bachelorStore.toggleSavedCourse(course.id, user?.uid);
     setStudentState(next);
   };
 
   const handleToggleUnitDone = async (unitId: string) => {
+    if (previewResource) return;
     const next = await bachelorStore.toggleUnitCompleted(unitId, user?.uid);
     setStudentState(next);
     const unitObj = course.units.find((u) => u.id === unitId);
@@ -932,7 +942,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
               </div>
             )}
 
-            {isRestrictedUnitFocused && !isVerifiedStudent ? (
+            {isRestrictedUnitFocused && !isVerifiedStudent && !previewResource ? (
               <BachelorUnitAccessGate
                 unitNumber={focusedUnit!.unitNumber}
                 unitTitle={focusedUnit!.title}
@@ -1122,7 +1132,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
                                         disabled={selected === undefined}
                                         onClick={() => {
                                           setMcqChecked((prev) => ({ ...prev, [key]: true }));
-                                          analyticsTracker.trackMcqAttempt({
+                                          if (!previewResource) analyticsTracker.trackMcqAttempt({
                                             questionId: `${course.courseCode.toLowerCase()}-u${res.unitNumber || 1}-${key}`,
                                             selectedOption: String(selected),
                                             timeTakenMs: 0,
@@ -1181,6 +1191,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
 
         {focusedUnit && activeTab === 'materials' && (
           <PublishedMcqPlayer
+            previewOnly={Boolean(previewResource)}
             key={course.id + ':' + focusedUnit.id}
             programme="csit"
             courseId={course.id}

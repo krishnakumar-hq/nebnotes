@@ -1,9 +1,10 @@
+import { BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors/csitResources';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 import { CHAPTERS, GRADES, SUBJECTS } from '../../../../../shared/data/curriculum';
-import { ALL_BACHELOR_COURSES, BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors';
+import { ALL_BACHELOR_COURSES } from '../../../../../shared/data/bachelors';
 import { SERVER_PROTECTED_BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors/serverProtectedResources';
 import { STATIC_EDITOR_CONTENT_RECORDS } from '../../../../../shared/data/editorContentCatalog.generated';
 
@@ -38,6 +39,7 @@ type StudioLibraryItem = {
   academicPath?: string;
   duplicateCandidates?: string[];
   publicVisible?: boolean;
+  managedCopyId?: string;
 };
 
 function safeParse(raw: unknown, fallback: unknown): unknown {
@@ -146,6 +148,12 @@ export async function GET(req: NextRequest) {
         } catch { /* missing override table is reported by System Health and shown as unknown here */ }
       }
       return NextResponse.json({ source, id, type, sourceIdentifier, record: item.record, publicVisible }, { headers: NO_STORE });
+    }
+    if ((source === 'static-registry' || source === 'static-server-registry') && type.startsWith('csit:')) {
+      const registry = source === 'static-registry' ? BACHELOR_RESOURCES : SERVER_PROTECTED_BACHELOR_RESOURCES;
+      const item = registry.find((entry) => entry.id === sourceIdentifier && id === source + ':' + entry.id && type === 'csit:' + entry.resourceType);
+      if (!item) return NextResponse.json({ error: 'CSIT source record not found.' }, { status: 404, headers: NO_STORE });
+      return NextResponse.json({ source, id, type, record: item }, { headers: NO_STORE });
     }
     if (!db) {
       return NextResponse.json({ error: 'Cloudflare ANALYTICS_DB binding is unavailable.' }, { status: 503, headers: NO_STORE });
@@ -364,6 +372,19 @@ export async function GET(req: NextRequest) {
     }
   }
 
+  const csitLinks = new Map<string, { managed_id: string; is_visible: number }>();
+  let csitVisibilityKnown = false;
+  if (db) {
+    try {
+      const links = await db.prepare('SELECT source_id,managed_id,is_visible FROM managed_csit_source_links')
+        .all<{ source_id: string; managed_id: string; is_visible: number }>();
+      for (const link of links.results || []) csitLinks.set(link.source_id, link);
+      csitVisibilityKnown = true;
+    } catch (error) {
+      if (error instanceof Error && /no such table:\s*managed_csit_source_links/i.test(error.message)) csitVisibilityKnown = true;
+    }
+  }
+
   for (const grade of GRADES) {
     allItems.push({
       id: `static:grade:${grade.id}`,
@@ -436,10 +457,13 @@ export async function GET(req: NextRequest) {
     [SERVER_PROTECTED_BACHELOR_RESOURCES, 'static-server-registry'],
   ] as const) {
     for (const resource of resources) {
+      const link = csitLinks.get(resource.id);
       allItems.push({
         id: `${source}:${resource.id}`,
         sourceIdentifier: resource.id,
         contentType: `csit:${resource.resourceType}`,
+        publicVisible: csitVisibilityKnown ? !link || link.is_visible === 1 : undefined,
+        managedCopyId: link?.managed_id,
         source,
         title: resource.title,
         courseId: resource.courseId,
@@ -522,6 +546,15 @@ export async function GET(req: NextRequest) {
       original.duplicateCandidates = Array.from(new Set([...(original.duplicateCandidates || []), managed.id]));
     }
   });
+
+  for (const item of allItems) {
+    if (!item.managedCopyId) continue;
+    const managed = allItems.find((candidate) => candidate.source === 'cloudflare-d1' && candidate.id === item.managedCopyId);
+    if (managed) {
+      item.duplicateCandidates = Array.from(new Set([...(item.duplicateCandidates || []), managed.id]));
+      managed.duplicateCandidates = Array.from(new Set([...(managed.duplicateCandidates || []), item.id]));
+    }
+  }
 
   const gradeFilter = (url.searchParams.get('grade') || '').trim();
   const streamFilter = (url.searchParams.get('stream') || '').trim();

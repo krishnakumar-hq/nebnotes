@@ -1,8 +1,9 @@
+import { BACHELOR_RESOURCES } from '../shared/data/bachelors/csitResources';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { SOLVED_QUESTIONS } from '../shared/data/questions';
-import { ALL_BACHELOR_COURSES, BACHELOR_RESOURCES } from '../shared/data/bachelors';
+import { ALL_BACHELOR_COURSES } from '../shared/data/bachelors';
 import { SERVER_PROTECTED_BACHELOR_RESOURCES } from '../shared/data/bachelors/serverProtectedResources';
 
 const root = path.resolve(process.cwd());

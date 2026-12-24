@@ -85,12 +85,15 @@ export async function GET(req: NextRequest) {
     }
     const now = Date.now();
     const items = rows.flatMap((row) => {
+      // MCQ keys are only available to the server-side grading endpoint.
+      if (row.subtype === 'mcq') return [];
       let metadata: Record<string, string | number | boolean> = {};
       let attachments: ManagedContentAttachment[] = [];
       try {
         const value = JSON.parse(String(row.metadataJson || '{}'));
         if (value && typeof value === 'object' && !Array.isArray(value)) {
           for (const [key, entry] of Object.entries(value as Record<string, unknown>).slice(0, 30)) {
+            if (key.startsWith('mcq')) continue;
             if (/^[a-zA-Z][a-zA-Z0-9_-]{0,39}$/.test(key) &&
               (typeof entry === 'boolean' || (typeof entry === 'number' && Number.isFinite(entry)) ||
                 (typeof entry === 'string' && entry.length <= 500))) {

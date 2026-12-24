@@ -6,7 +6,6 @@ import {
 import { CSIT_COURSES_SEM_1_TO_4 } from './csitCoursesSem1to4';
 import { CSIT_COURSES_SEM_5_TO_6 } from './csitCoursesSem5to6';
 import { CSIT_COURSES_SEM_7_TO_8 } from './csitCoursesSem7to8';
-import { BACHELOR_RESOURCES } from './csitResources';
 import {
   BachelorProgramme,
   CurriculumProfile,
@@ -22,7 +21,6 @@ export {
   CSIT_COURSES_SEM_1_TO_4,
   CSIT_COURSES_SEM_5_TO_6,
   CSIT_COURSES_SEM_7_TO_8,
-  BACHELOR_RESOURCES,
 };
 
 export const ALL_BACHELOR_COURSES: BachelorCourse[] = [
@@ -88,16 +86,4 @@ export function getBachelorCourseBySlugOrCode(
     if (c.alternateCourseCodes?.some((alt) => alt.toLowerCase() === needle)) return true;
     return false;
   });
-}
-
-export function getBachelorResourcesForCourse(
-  courseId: string,
-  profileId?: string
-): BachelorCourseResource[] {
-  return BACHELOR_RESOURCES.filter(
-    (r) =>
-      r.courseId === courseId &&
-      (!profileId || r.curriculumProfileId === profileId) &&
-      (r.status === 'published' || r.status === 'verified')
-  );
 }

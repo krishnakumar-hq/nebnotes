@@ -1,15 +1,17 @@
+import { BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors/csitResources';
 import { NextRequest, NextResponse } from 'next/server';
 import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
 import { recordAdminActivity } from '../../../../lib/adminActivity';
 import { readEnvVar } from '../../../../lib/edgeEnv';
 import { BoundedRateLimiter, getClientIp, sanitizeSafeUrl } from '../../../../lib/securityUtils';
-import { ALL_BACHELOR_COURSES, BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors';
+import { ALL_BACHELOR_COURSES } from '../../../../../shared/data/bachelors';
 import { SERVER_PROTECTED_BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors/serverProtectedResources';
 import type { BachelorCourseResource, BachelorResourceType } from '../../../../../shared/types/bachelors';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { safeManagedAttachments } from '../../../../lib/managedContentAttachments';
 import { safeManagedContentBlocks } from '../../../../../shared/data/managedContentBlocks';
 import { getMediaBucket } from '../../../../lib/mediaBucket';
+import { adminStorageDiagnostic } from '../../../../lib/adminStorageDiagnostics';
 
 
 const ALLOWED_RESOURCE_TYPES: readonly BachelorResourceType[] = [
@@ -288,8 +290,11 @@ export async function POST(req: NextRequest) {
     const history = db.prepare('INSERT INTO managed_bachelor_content_history(content_id,version,action,snapshot_json,actor_uid,actor_email,created_at) VALUES(?1,?2,?3,?4,?5,?6,?7)').bind(resourceId,nextVersion,action,JSON.stringify(snapshot),auth.uid,auth.email || null,now);
     const results = await db.batch([...statements, history]);
     if (results.some((r) => !r.success) || (existing && Number((results[0]?.meta as {changes?:number})?.changes || 0) !== 1)) throw new Error('D1 transaction failed');
-  } catch {
-    return NextResponse.json({error:'CSIT content was not saved. Confirm migration 0006 and reload the current version.'}, {status:503,headers:NO_STORE_HEADERS});
+  } catch (error) {
+    if (error instanceof Error && /hide the static CSIT source before publication/i.test(error.message)) {
+      return NextResponse.json({ error: 'Hide the original CSIT source before publishing this copy.', code: 'STATIC_SOURCE_VISIBLE' }, { status: 409, headers: NO_STORE_HEADERS });
+    }
+    return NextResponse.json(adminStorageDiagnostic(error, 'CSIT'), {status:503,headers:NO_STORE_HEADERS});
   }
 
   await logSecurityAudit({

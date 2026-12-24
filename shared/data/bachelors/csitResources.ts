@@ -14,3 +14,8 @@ export const BACHELOR_RESOURCES: BachelorCourseResource[] = [
   ...MTH117_UNIT1_RESOURCES,
   ...EDITOR_PUBLIC_BACHELOR_RESOURCES,
 ];
+
+export function getBachelorResourcesForCourse(courseId: string, profileId?: string): BachelorCourseResource[] {
+  return BACHELOR_RESOURCES.filter((resource) => resource.courseId === courseId &&
+    (!profileId || resource.curriculumProfileId === profileId));
+}

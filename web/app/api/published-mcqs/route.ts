@@ -1,3 +1,4 @@
+import { getManagedSchoolMcqs } from '../../../lib/managedSchoolMcqs';
 import { NextRequest, NextResponse } from 'next/server';
 import publishedMcqs from '../../../../shared/data/publishedMcqs.json';
 import { ALL_BACHELOR_COURSES } from '../../../../shared/data/bachelors';
@@ -55,7 +56,12 @@ export async function GET(req: NextRequest) {
   let hiddenIds = new Set<string>();
   try { if (programme === 'school') hiddenIds = await getHiddenSchoolContentIds(); }
   catch { hiddenIds = unavailableSchoolVisibilityIds(); }
-  const items = filterPublishedMcqs(publishedMcqs as PublishedMcqRecord[], {
+  let records = publishedMcqs as PublishedMcqRecord[];
+  if (programme === 'school') {
+    try { records = [...records, ...await getManagedSchoolMcqs(chapterId)]; }
+    catch { return NextResponse.json({ ok: false, error: 'Question storage is unavailable.' }, { status: 503, headers: NO_STORE }); }
+  }
+  const items = filterPublishedMcqs(records, {
     programme,
     grade,
     stream,

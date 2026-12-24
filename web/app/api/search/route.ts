@@ -1,3 +1,6 @@
+import controlledIndex from '../../../../shared/data/controlledSearchIndex.generated.json';
+import { BACHELOR_RESOURCES } from '../../../../shared/data/bachelors/csitResources';
+import { getHiddenCsitSourceIds } from '../../../lib/csitContentVisibility';
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchStaticAsset } from '../../../lib/cloudflareStaticAssets';
 import { preetiToUnicode } from '../../../../shared/utils/preetiToUnicode';
@@ -95,8 +98,15 @@ export async function GET(req: NextRequest) {
   let hiddenIds: Set<string>;
   try { hiddenIds = await getHiddenSchoolContentIds(); }
   catch { hiddenIds = unavailableSchoolVisibilityIds(); }
+  let hiddenCsit: Set<string> | null = null;
+  try { hiddenCsit = await getHiddenCsitSourceIds(); } catch { /* Withhold controlled CSIT records. */ }
+  const publicCsitIds = new Set(BACHELOR_RESOURCES.filter((item) => item.unitNumber === 1).map((item) => item.id));
+  const controlled = (controlledIndex as CompactSearchRecord[]).filter((item) =>
+    item.l === 'school' ? !hiddenIds.has(item.id) : Boolean(hiddenCsit && publicCsitIds.has(item.id) && !hiddenCsit.has(item.id))
+  );
   const results = [];
-  for (const item of searchIndex) {
+  const emittedIds = new Set<string>();
+  for (const item of [...searchIndex, ...controlled]) {
     if (item.l === 'school') {
       if ((item.c === 'notes' || item.c === 'solutions') && hiddenIds.has(item.id)) continue;
       if (!includeSchool) continue;
@@ -130,7 +140,8 @@ export async function GET(req: NextRequest) {
           haySnippet.includes(unicodeCandidate) ||
           hayKey.includes(unicodeCandidate)));
 
-    if (matched) {
+    if (matched && !emittedIds.has(item.id)) {
+      emittedIds.add(item.id);
       results.push({
         id: item.id,
         title: item.t,

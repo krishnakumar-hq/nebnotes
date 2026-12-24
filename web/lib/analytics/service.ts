@@ -1,5 +1,5 @@
 import { getNepalDateString } from '../studyStreak';
-import { resolveAssessmentDefinition } from './assessmentManifest';
+import { resolveAssessmentDefinition, type AuthoritativeAssessmentDefinition } from './assessmentManifest';
 import { checkAndIncrementUsage, getAnalyticsDb } from './d1Client';
 import { validateMcqAttemptServer } from './mcqAnswerKey';
 import { buildStreakBadges, computeStreakFromDates, isMeaningfulStudyDay } from './streakEngine';
@@ -59,14 +59,15 @@ function getNepalDateDaysAgo(daysAgo: number): string {
 export async function ingestAnalyticsBatch(
   payload: AnalyticsBatchPayload,
   authStudent: { studentKey: string; educationLevel?: string; gradeOrProgramme?: string; semester?: number | null } | null,
-  dbOverride?: D1DatabaseLike | null
+  dbOverride?: D1DatabaseLike | null,
+  serverDefinitions?: { mcqKeys: Map<string, string>; assessments: Map<string, AuthoritativeAssessmentDefinition> }
 ): Promise<{
   ok: boolean;
   storedEvents: number;
   storedMcqs: number;
   storedQuizzes: number;
   degradedMode: boolean;
-  results?: Array<{ attemptId: string; isCorrect: boolean; correctOption: string | null }>;
+  results?: Array<{ attemptId: string; isCorrect: boolean; correctOption: string | null; verificationSource: string }>;
 }> {
   const db = dbOverride ?? getAnalyticsDb();
   const sessionId = safeId(payload.sessionId, 100);
@@ -86,7 +87,12 @@ export async function ingestAnalyticsBatch(
       const selectedOption = safeShortText(m.selectedOption, 32);
       const subjectId = safeId(m.context?.subjectId) || 'general';
       if (!attemptId || !questionId || !selectedOption) return null;
-      const check = validateMcqAttemptServer(questionId, selectedOption);
+      const serverKey = serverDefinitions?.mcqKeys.get(questionId);
+      const check = serverKey ? {
+        isCorrect: serverKey.toLowerCase() === selectedOption.toLowerCase(),
+        correctOption: serverKey.toLowerCase(),
+        verificationSource: 'server_registry' as const,
+      } : validateMcqAttemptServer(questionId, selectedOption);
       return { raw: m, attemptId, questionId, selectedOption, subjectId, check };
     })
     .filter((item): item is NonNullable<typeof item> => item !== null);
@@ -381,7 +387,7 @@ export async function ingestAnalyticsBatch(
       const quizAttemptId = safeId(q.quizAttemptId);
       if (!quizAttemptId) continue;
       const quizSessionId = safeId(q.quizSessionId);
-      const assessmentDef = resolveAssessmentDefinition(q.assessmentId);
+      const assessmentDef = serverDefinitions?.assessments.get(q.assessmentId || '') || resolveAssessmentDefinition(q.assessmentId);
       const quizTitle = safeShortText(q.quizTitle, 120) || assessmentDef?.title || 'Practice Quiz';
       const durationSec = clampInt(q.durationSeconds, 0, 7200, 0);
       const status = q.status === 'started' || q.status === 'abandoned' ? q.status : 'completed';

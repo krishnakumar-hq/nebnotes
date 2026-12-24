@@ -1,5 +1,9 @@
+import { EDITOR_SCHOOL_NOTES } from '../shared/data/editorGeneratedSchoolNotes';
+import { EDITOR_STUDIO_SCHOOL_NOTES } from '../shared/data/editorGeneratedStudioSchoolNotes';
+import { BACHELOR_RESOURCES } from '../shared/data/bachelors/csitResources';
 import * as fs from 'fs';
 import * as path from 'path';
+import { EDITOR_SCHOOL_CONTENT_IDS } from '../shared/data/editorSchoolContentIds.generated';
 import {
   CHAPTER_NOTES,
   SOLVED_QUESTIONS,
@@ -7,7 +11,6 @@ import {
   IMPORTANT_QUESTIONS,
   SUBJECTS,
   ALL_BACHELOR_COURSES,
-  BACHELOR_RESOURCES,
   getGrade11MathTextbookChapterForRecord,
   getGrade11MathTextbookChapterId,
 } from '../shared';
@@ -59,7 +62,7 @@ function buildSearchIndex(): CompactSearchItem[] {
   const subjectById = new Map(SUBJECTS.map((s) => [s.id, s]));
   const items: CompactSearchItem[] = [];
 
-  for (const note of CHAPTER_NOTES) {
+  for (const note of [...EDITOR_SCHOOL_NOTES, ...EDITOR_STUDIO_SCHOOL_NOTES, ...CHAPTER_NOTES]) {
     const subject = subjectById.get(note.subjectId);
     const mcid =
       note.subjectId === 'g11-sci-math' ? getGrade11MathChapterForRecord(note) : undefined;
@@ -212,8 +215,12 @@ function buildSearchIndex(): CompactSearchItem[] {
 
 const outPath = path.join(__dirname, '../web/public/search-index.json');
 const index = buildSearchIndex();
-const serialized = JSON.stringify(index);
+// Potentially hidden records must never be included in the public asset.
+const controlledIds = new Set([...EDITOR_SCHOOL_CONTENT_IDS, ...BACHELOR_RESOURCES.map((item) => item.id)]);
+const controlled = index.filter((item) => controlledIds.has(item.id));
+const serialized = JSON.stringify(index.filter((item) => !controlledIds.has(item.id)));
 fs.writeFileSync(outPath, serialized, 'utf8');
+fs.writeFileSync(path.join(__dirname, '../shared/data/controlledSearchIndex.generated.json'), JSON.stringify(controlled), 'utf8');
 console.log(
   `Generated ${index.length} search index items -> ${path.relative(process.cwd(), outPath)} (${(
     Buffer.byteLength(serialized) / 1024

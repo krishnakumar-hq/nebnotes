@@ -1,4 +1,6 @@
 'use client';
+import { EDITOR_SCHOOL_NOTE_CHAPTERS } from '../../../../../../shared/data/editorSchoolNoteChapters.generated';
+import type { ChapterNote } from '../../../../../../shared/types';
 
 import React, { useState, useMemo, useEffect, Suspense } from 'react';
 import dynamic from 'next/dynamic';
@@ -14,6 +16,7 @@ import { ChapterNoteGlossary } from '../../../../../components/ChapterNoteGlossa
 import { MathSolutionLayout } from '../../../../../components/MathSolutionLayout';
 import { BookmarkButton } from '../../../../../components/BookmarkButton';
 import { ChapterProgressTracker } from '../../../../../components/ChapterProgressTracker';
+import type { ManagedSiteContent } from '../../../../../../shared/data/managedSiteContent';
 import { PublishedContentFeed } from '../../../../../components/PublishedContentFeed';
 import { PublishedMcqPlayer } from '../../../../../components/PublishedMcqPlayer';
 const MathChapter1Hub = dynamic(() => import('../../../../../components/MathChapter1Hub').then((m) => m.MathChapter1Hub));
@@ -101,17 +104,31 @@ import {
   AlertCircle,
 } from 'lucide-react';
 
-function ChapterNotesReaderContent() {
+function ChapterNotesReaderContent({ previewSubjectId, previewChapterId }: { previewSubjectId?: string; previewChapterId?: string } = {}) {
   const params = useParams();
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  const subjectId = params?.subjectId as string;
-  const chapterId = params?.chapterId as string;
+  const subjectId = previewSubjectId || params?.subjectId as string;
+  const chapterId = previewChapterId || params?.chapterId as string;
 
   const subject = dataStore.getSubjectById(subjectId);
   const chapter = dataStore.getChapterById(chapterId, subjectId);
-  const sourceNote = dataStore.getChapterNote(chapterId, subjectId);
+  const baseNote = dataStore.getChapterNote(chapterId, subjectId);
+  const controlledChapter = EDITOR_SCHOOL_NOTE_CHAPTERS.includes(chapterId);
+  const [loadedNote, setLoadedNote] = useState<{ chapterId: string; note: ChapterNote | null } | null>(null);
+  useEffect(() => {
+    if (!controlledChapter) return;
+    const controller = new AbortController();
+    fetch('/api/school-static-note?' + new URLSearchParams({ chapterId, subjectId }), { cache: 'no-store', signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('School note unavailable');
+        const data = await response.json() as { note: ChapterNote | null };
+        setLoadedNote({ chapterId, note: data.note });
+      }).catch(() => { /* Withhold controlled content if visibility cannot be checked. */ });
+    return () => controller.abort();
+  }, [chapterId, subjectId, controlledChapter]);
+  const sourceNote = controlledChapter ? (loadedNote?.chapterId === chapterId ? loadedNote.note : null) : baseNote;
   const hiddenStaticContentIds = useStaticContentVisibility();
   const note = sourceNote && hiddenStaticContentIds && !hiddenStaticContentIds.has(sourceNote.id) ? sourceNote : null;
   const isGrade11MathChapter1 = subjectId === 'g11-sci-math' && chapterId === getGrade11MathTextbookChapterId(1);
@@ -148,6 +165,7 @@ function ChapterNotesReaderContent() {
   const crossSubject = crossSubjectChapter ? dataStore.getSubjectById(crossSubjectChapter.subjectId) : null;
 
   useEffect(() => {
+    if (previewChapterId) return;
     if (legacyMathChapter?.compatibility === 'redirect') {
       router.replace(`/subjects/${subjectId}/chapters/${getGrade11MathTextbookChapterId(legacyMathChapter.canonicalChapterNumbers[0])}`);
       return;
@@ -155,17 +173,17 @@ function ChapterNotesReaderContent() {
   if (crossSubjectChapter && crossSubjectChapter.subjectId !== subjectId) {
       router.replace(`/subjects/${crossSubjectChapter.subjectId}/chapters/${crossSubjectChapter.id}`);
     }
-  }, [crossSubjectChapter, defaultMathExerciseHref, isChapterOverview, isGrade11MathChapter1, legacyMathChapter, subjectId, router]);
+  }, [crossSubjectChapter, defaultMathExerciseHref, isChapterOverview, isGrade11MathChapter1, legacyMathChapter, subjectId, router, previewChapterId]);
 
   useEffect(() => {
     if (!chapter || !subject || legacyMathChapter?.compatibility === 'redirect') return;
-    if (crossSubjectChapter && crossSubjectChapter.subjectId !== subjectId) return;
+    if (previewChapterId || (crossSubjectChapter && crossSubjectChapter.subjectId !== subjectId)) return;
     try {
       setChapterHistoryUnavailable(!dataStore.recordChapterView(chapter.id, subject.id));
     } catch {
       setChapterHistoryUnavailable(true);
     }
-  }, [chapter, crossSubjectChapter, legacyMathChapter, subject, subjectId]);
+  }, [chapter, crossSubjectChapter, legacyMathChapter, subject, subjectId, previewChapterId]);
 
   // Read initial filter params
   const initialSection = searchParams.get('section') || 'all';
@@ -779,14 +797,14 @@ function ChapterNotesReaderContent() {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-start sm:justify-end gap-2 min-w-0 max-w-full">
-                  <BookmarkButton
+                  {!previewChapterId && <BookmarkButton
                     resourceId={note?.id || chapter.id}
                     resourceType="notes"
                     title={`${subject.name} - ${chapter.lessonTitle || chapter.title}`}
                     subjectId={subject.id}
                     chapterId={chapter.id}
-                  />
-                  <ChapterProgressTracker chapterId={chapter.id} subjectId={subject.id} />
+                  />}
+                  {!previewChapterId && <ChapterProgressTracker chapterId={chapter.id} subjectId={subject.id} />}
                 </div>
               </div>
 
@@ -1443,6 +1461,7 @@ function ChapterNotesReaderContent() {
                 </div>
               </div>
               <PublishedMcqPlayer
+                previewOnly={Boolean(previewChapterId)}
                 key={`${subject.id}-${chapter.id}`}
                 programme="school"
                 grade={String(subject.grade)}
@@ -1754,6 +1773,18 @@ function ChapterPublishedContent() {
   const params = useParams<{ subjectId: string; chapterId: string }>();
   const chapter = dataStore.getChapterById(params.chapterId, params.subjectId);
   return chapter ? <PublishedContentFeed destinationType="chapter" destinationId={chapter.id} /> : null;
+}
+
+/** Render the same chapter reader with an in-memory draft supplied by the authorized editor. */
+export function ChapterNotesReaderPreview({ subjectId, chapterId, item }: { subjectId: string; chapterId: string; item: ManagedSiteContent }) {
+  return (
+    <Suspense fallback={<p role="status">Loading lesson preview...</p>}>
+      <div className="academic-reading">
+        <ChapterNotesReaderContent previewSubjectId={subjectId} previewChapterId={chapterId} />
+        <PublishedContentFeed destinationType="chapter" destinationId={chapterId} previewItem={item} />
+      </div>
+    </Suspense>
+  );
 }
 
 export default function ChapterNotesReaderPage() {

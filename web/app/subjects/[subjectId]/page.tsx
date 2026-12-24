@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Breadcrumb } from '../../../components/Breadcrumb';
 import { dataStore } from '../../../lib/dataStore';
+import { EDITOR_SCHOOL_NOTE_IDS_BY_CHAPTER } from '../../../../shared/data/editorSchoolNoteChapters.generated';
 import { useStaticContentVisibility } from '../../../lib/useStaticContentVisibility';
 import { PublishedContentFeed } from '../../../components/PublishedContentFeed';
 
@@ -411,7 +412,8 @@ export default function SubjectDetailPage() {
                     {group.chapters.map((chap) => {
                       const sourceNote = dataStore.getChapterNote(chap.id, subject.id);
                       const note = sourceNote && hiddenIds && !hiddenIds.has(sourceNote.id) ? sourceNote : null;
-                      const isNoteReady = Boolean(note && note.sections && note.sections.length > 0);
+                      const isNoteReady = Boolean((note && note.sections && note.sections.length > 0) ||
+                          (hiddenIds && EDITOR_SCHOOL_NOTE_IDS_BY_CHAPTER[chap.id]?.some((id) => !hiddenIds.has(id))));
                       const chapQs = dataStore.getQuestions({ chapterId: chap.id, subjectId: subject.id }).filter((question) => hiddenIds && !hiddenIds.has(question.id));
                       const chapIqs = dataStore.getImportantQuestions({ chapterId: chap.id, subjectId: subject.id });
 

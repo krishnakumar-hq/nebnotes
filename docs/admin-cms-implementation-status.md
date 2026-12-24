@@ -1,42 +1,43 @@
 # Admin CMS implementation status
 
-## Current scope
+## Scope and Git state
 
-Work continues on `feature/nebnotes-unified-admin-cms-20261224` in the existing Codex worktree. The original checkpoints `0e13222` and `72b9e82` remain in history.
+Work continues in the existing Codex checkout on `feature/nebnotes-unified-admin-cms-20261224`. The four earlier checkpoints `0e13222`, `72b9e82`, `5440cb1` and `c26d54b` are preserved. At the start of this iteration the branch was four commits ahead and three behind fetched `origin/master` at `3b05343`. The three upstream commits were inspected and their changed paths did not overlap the Admin CMS changes. No merge or rebase was performed.
 
-The latest fetched master is `3b05343`. It contains three commits absent from the feature branch. Their changed paths were compared with the feature diff and did not overlap. No synchronization has been performed.
+## Implemented in this iteration
 
-## Completed in this iteration
+- Reused the chapter reader and CSIT course view for in-memory draft previews with desktop and narrow-width controls. Preview suppresses the reader bookmark, progress and view writes and disables published MCQ submissions. The CSIT preview suppresses MCQ analytics writes and permits an authorized editor to view an in-memory draft for a restricted unit.
+- Added owner-only CSIT source adoption, source identifiers, duplicate checks, version history, visibility history and hide/restore controls. Migration 0015 guards publication until the original is hidden, guards source restoration while the copy is published, and retains the source academic location.
+- Moved controlled school notes and CSIT source bodies out of client imports and public search assets. Visibility-aware APIs serve controlled notes, CSIT resources and search results. Subject badges and study tools use source IDs or visibility-aware responses. Original source records remain intact.
+- Added a structured CSIT MCQ editor with option and answer editing. Existing question data is retained across content-type changes and version restoration.
+- Added structured school MCQ import into managed school content and its editorial review queue. The editor can change options and explanations. Published MCQs use the existing student player and server grading path with server-derived answer keys and assessment definitions. Answer keys are excluded from public content responses. Migration 0016 adds a unique index on chapter and prompt for managed MCQs.
+- Preserved the last academic destination when switching between school content and notices or results. Updated regression assertions for the shared published card and current CSIT navigation.
 
-- Added content-body search for static JSON and managed school and CSIT records. Protected registry bodies are not added to search.
-- Exposed stream, semester, content type and static visibility filters in the library.
-- Added block-specific formula diagnostics using KaTeX and the same normalization as the student renderer. The original source is retained.
-- Added desktop and narrow-width controls to the existing renderer preview.
-- Shared the published content card between the student feed and Admin preview. This reproduces the content card, and does not yet reproduce the full destination page.
-- Replaced blanket calendar and contest migration advice with specific storage diagnostics.
+## Verification completed
 
-## Verification
+- Web TypeScript and ESLint on changed web files passed.
+- Full repository lint ran and failed on an existing `react/no-unescaped-entities` error in unchanged `web/components/Footer.tsx:51`. Eleven warnings were also reported.
+- Admin Portal Stitch/security, Content Studio, site-content, media, calendar, SEO, analytics, bachelor content and bachelor authentication regression suites passed. The full security suite passed after correcting the stale test imports.
+- Static catalog, source-link SQL guards, visibility and managed MCQ integration tests passed against isolated SQLite.
+- Wrangler applied migrations through 0016 to an isolated local D1 database under the workspace cache. No remote migration was applied.
+- The OpenNext production build completed. A scan of 315 generated public text assets found no matches for the sampled controlled source markers. Eighty selected Grade 12 Physics HTML/RSC files also had no matches. This sample does not prove every route or encoding is covered.
+- The built worker was exercised over localhost with local D1. School note hide/restore, public CSIT Unit 1 filtering, unauthenticated Admin rejection, managed MCQ draft/publish/unpublish and answer-key exclusion passed. An isolated analytics test also verified server-side grading of a managed MCQ. Test data was confined to the local test database.
+- `git diff --check` passed. A credential-pattern scan covered changed files and the branch diff and found no matches for the checked private-key, token and credential patterns.
 
-- Web TypeScript and targeted ESLint passed.
-- Editor math and storage diagnostic assertions passed.
-- Static catalog, local SQLite visibility and publication guards passed.
-- Calendar date verification passed all 167 checks.
-- Content Studio, site-content and Admin Portal security checks passed.
-- OpenNext completed the production build after the shared content-card change, using workspace-local temporary and Wrangler configuration directories. Windows compatibility and React 18 deprecation warnings remain.
-- A sample scan of generated static JavaScript and assets found no literal matches for the sampled school source text. This does not establish that all public HTML, payloads or other bundles exclude hidden content.
-- Authenticated browser acceptance workflows remain unverified.
+## Remaining work and limitations
 
-## Release and database boundaries
+- Authenticated owner and student browser acceptance remains UNVERIFIED. Verify real Grade 12 and CSIT editing, preview layout, media rendering, protected CSIT access, reauthentication and restoration with approved test accounts.
+- Full-page preview is implemented for chapter and CSIT destinations. Notices, results and subject destinations still use the shared content-card preview. Verify specialized chapter hubs and preview interactions in a browser.
+- Static CSIT adoption rejects sources exceeding current editor limits. Review larger or unsupported records individually. Existing static school MCQs have not been given a dedicated adoption workflow.
+- Verify complete independent content-type switching, all question-bank and model-paper workflows, media browsing and attachment, editorial decisions, import/export round trips, calendar and contest mutations, and report behavior in authorized sessions. Existing automated checks cover portions of these workflows.
+- Complete broader public-delivery auditing for all routes and source representations. Current scans cover generated public assets and selected lesson HTML/RSC, and HTTP tests cover the endpoints listed above.
+- Confirm System Health reports schema and binding failures for migrations 0014–0016. Existing remote migration status is UNKNOWN. Migration 0016 may need a duplicate review before application to an existing database.
+- Resolve the pre-existing full-lint error if a clean repository-wide lint gate is required.
 
-The remote feature branch was absent at the latest check. A push remains gated because Cloudflare deployment settings could not be confirmed. GitHub workflow triggers were inspected. No deployment, PR or remote migration was performed.
+## Release boundaries
 
-Migration 0014 was previously tested on isolated local D1 only. Preview and production migration status remain UNKNOWN. No remote migrations were applied.
+No push, PR, merge, deployment or remote migration was performed. The target feature branch was absent at the last remote check. GitHub workflow triggers were inspected, but Cloudflare deployment settings could not be positively verified. Keep the push blocked until implementation and acceptance are complete and deployment behavior is confirmed.
 
-## Remaining work
+## Next task
 
-1. Complete source-aware editing and adoption for eligible CSIT and other resource types, including reconciliation and revision history.
-2. Audit all public routes and generated assets for hidden source exposure. The existing visibility overlays do not remove source from public bundles.
-3. Complete independent content-type editing and real destination-page previews, including unpublished content and media.
-4. Verify notice, calendar, contest, media, MCQ, review and import workflows against isolated storage and authorized test sessions.
-5. Resolve remaining system health and SEO gaps, run the full acceptance suite and production build, then review the complete diff.
-6. Verify deployment triggers before any push. Prepare a review PR only when acceptance criteria are met.
+Verify the authenticated owner and student workflows in an approved test environment. Complete destination-page previews for remaining destination types and exercise the outstanding mutation workflows. Then rerun the acceptance suite and confirm the deployment gate before preparing a review PR.

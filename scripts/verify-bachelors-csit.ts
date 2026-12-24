@@ -1,3 +1,5 @@
+import { BACHELOR_RESOURCES } from '../shared/data/bachelors/csitResources';
+import { getBachelorResourcesForCourse } from '../shared/data/bachelors/csitResources';
 import * as fs from 'fs';
 import * as path from 'path';
 import { createRequire } from 'module';
@@ -9,11 +11,9 @@ import {
   CURRICULUM_PROFILES,
   BACHELOR_SEMESTERS,
   ALL_BACHELOR_COURSES,
-  BACHELOR_RESOURCES,
   getSemestersForProfile,
   getCoursesForSemester,
   getBachelorCourseBySlugOrCode,
-  getBachelorResourcesForCourse,
 } from '../shared';
 import { SERVER_PROTECTED_BACHELOR_RESOURCES } from '../shared/data/bachelors/serverProtectedResources';
 import { MathRenderer } from '../web/components/MathRenderer';
@@ -58,7 +58,7 @@ function runVerification() {
   );
   const homeCode = fs.readFileSync(path.join(__dirname, '../web/app/HomeClient.tsx'), 'utf8');
   assert(
-    homeCode.includes('href="/bachelors"') && homeCode.includes('href="/bachelors/csit"') && homeCode.includes('Explore CSIT'),
+    homeCode.includes('href="/bachelors"') && homeCode.includes('href="/bachelors/csit"') && homeCode.includes('Explore Bachelor') && homeCode.includes('/bachelors/csit'),
     'Homepage includes Bachelor\'s and CSIT portal entry'
   );
 

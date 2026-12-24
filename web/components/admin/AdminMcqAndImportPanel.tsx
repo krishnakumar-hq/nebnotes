@@ -142,21 +142,32 @@ export function AdminMcqAndImportPanel({
       actionLabel: `Queue ${parsedMcqs.length} parsed MCQ(s) for editorial review`,
       run: async () => {
         const token = await user.getIdToken(true);
-        const res = await fetch('/api/admin/content-reviews', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-          body: JSON.stringify({
-            action: 'submit',
-            title: `MCQ Batch (${parsedMcqs.length} items) — ${subjectId}`,
-            educationLevel: 'school',
-            subjectOrCourse: subjectId,
-            resourceType: 'mcq',
-            status: 'pending_review',
-          }),
-        });
-        const json = (await res.json().catch(() => null)) as { error?: string } | null;
-        if (!res.ok) throw new Error(json?.error || 'Failed to queue MCQ batch.');
-        setNotice(`Queued ${parsedMcqs.length} MCQ(s) into Editorial Review.`);
+        const destination = chapterId || subjectChapters[0]?.id;
+        if (!destination || parsedMcqs.some((item) => item.needsReview || item.question.length > 80000 ||
+          Object.values(item.options).some((option) => option.length > 500) || item.explanation.length > 500)) {
+          throw new Error('Select a chapter and complete every prompt, option and answer. Options and explanations may contain up to 500 characters.');
+        }
+        let saved = 0;
+        const failures: string[] = [];
+        for (const [index, item] of Array.from(parsedMcqs.entries())) {
+          const res = await fetch('/api/admin/site-content', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({
+              contentType: 'question', subtype: 'mcq', destinationType: 'chapter', destinationId: destination,
+              title: item.question.slice(0, 200), body: item.question, summary: '', status: 'needs_review',
+              metadata: { mcqA: item.options.A, mcqB: item.options.B, mcqC: item.options.C, mcqD: item.options.D,
+                mcqCorrect: item.correctOptionKey, mcqExplanation: item.explanation, mcqMarks: item.marks },
+            }),
+          });
+          if (res.ok) saved++;
+          else {
+            const json = await res.json().catch(() => null) as { error?: string } | null;
+            failures.push(`Question ${index + 1}: ${json?.error || 'Save failed'}`);
+          }
+        }
+        setNotice(`Queued ${saved} MCQ(s) for editorial review.`);
+        if (failures.length) setError(failures.join(' · '));
       },
     });
   };
@@ -272,7 +283,7 @@ export function AdminMcqAndImportPanel({
               <button
                 type="button"
                 onClick={handleQueueMcqForReview}
-                disabled={parsedMcqs.length === 0}
+                disabled={parsedMcqs.length === 0 || parsedMcqs.some((item) => item.needsReview)}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2E7D32] text-white text-xs font-semibold disabled:opacity-50"
               >
                 <Send className="w-3.5 h-3.5" />

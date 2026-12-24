@@ -1,8 +1,10 @@
+import { BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors/csitResources';
+import { getHiddenCsitSourceIds } from '../../../../lib/csitContentVisibility';
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyVerifiedStudentRequest } from '../../../../lib/firebaseServerAuth';
 import { readEnvVar } from '../../../../lib/edgeEnv';
 import { BoundedRateLimiter, getClientIp, sanitizeSafeUrl } from '../../../../lib/securityUtils';
-import { ALL_BACHELOR_COURSES, BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors';
+import { ALL_BACHELOR_COURSES } from '../../../../../shared/data/bachelors';
 import { SERVER_PROTECTED_BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors/serverProtectedResources';
 import { filterCourseWideResources } from '../../../../../shared/data/bachelors/resourceAccessPolicy';
 import type { BachelorCourseResource, BachelorResourceAttachment, BachelorResourceQuestion } from '../../../../../shared/types/bachelors';
@@ -45,11 +47,11 @@ function managedContentUnavailable() {
 
 function safeJson(value: string): unknown[] { try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed : []; } catch { return []; } }
 
-function mergeWithD1Precedence(legacy: BachelorCourseResource[], managed: ResourceWithSource[], unitNumber?: number) {
+function mergeWithD1Precedence(legacy: BachelorCourseResource[], managed: ResourceWithSource[], hidden: Set<string>, unitNumber?: number) {
   const byId = new Map<string, ResourceWithSource>();
   // Include drafts in the suppression set so an older published legacy copy cannot leak.
   for (const item of managed) byId.set(item.id, item);
-  for (const item of legacy) if (!byId.has(item.id)) byId.set(item.id, { ...item, source: 'legacy-firestore' });
+  for (const item of legacy) if (!hidden.has(item.id) && !byId.has(item.id)) byId.set(item.id, { ...item, source: 'legacy-firestore' });
   return Array.from(byId.values()).filter((item) =>
     (unitNumber === undefined || item.unitNumber === unitNumber) &&
     (item.status === 'published' || item.status === 'verified')
@@ -217,6 +219,9 @@ export async function GET(req: NextRequest) {
     requestedUnit = parsed;
   }
 
+  let hidden: Set<string>;
+  try { hidden = await getHiddenCsitSourceIds(); } catch { return managedContentUnavailable(); }
+
   // Unit 2 and onward strictly require verified Firebase Auth ID token + email_verified === true
   if (requestedUnit !== undefined && requestedUnit >= 2) {
     const authResult = await verifyVerifiedStudentRequest(req.headers);
@@ -241,7 +246,7 @@ export async function GET(req: NextRequest) {
         (r.status === 'published' || r.status === 'verified')
     );
 
-    const resources = mergeWithD1Precedence([...protectedStatic, ...remoteItems], managedItems, requestedUnit);
+    const resources = mergeWithD1Precedence([...protectedStatic, ...remoteItems], managedItems, hidden, requestedUnit);
 
     return NextResponse.json(
       {
@@ -265,7 +270,7 @@ export async function GET(req: NextRequest) {
         (!profileId || r.curriculumProfileId === profileId) &&
         (r.status === 'published' || r.status === 'verified')
     );
-    const resources = mergeWithD1Precedence([...publicStatic, ...remoteItems], managedItems, 1);
+    const resources = mergeWithD1Precedence([...publicStatic, ...remoteItems], managedItems, hidden, 1);
 
     return NextResponse.json(
       {
@@ -309,7 +314,7 @@ export async function GET(req: NextRequest) {
   const byId = new Map<string, BachelorCourseResource>();
   mergeWithD1Precedence(
     filterCourseWideResources([...publicUnit1Static, ...protectedStatic, ...remoteItems], isVerifiedUser),
-    managedItems.filter((item) => isVerifiedUser || item.unitNumber === 1)
+    managedItems.filter((item) => isVerifiedUser || item.unitNumber === 1), hidden
   ).forEach((item) => byId.set(item.id, item));
 
   return NextResponse.json(

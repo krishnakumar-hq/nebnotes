@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import {
   EmailAuthProvider,
   GoogleAuthProvider,
@@ -57,6 +58,11 @@ import {
   SuccessFeedback,
   useNetworkStatus,
 } from '../ui/states';
+
+const ChapterNotesReaderPreview = dynamic(
+  () => import('../../app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient').then((module) => module.ChapterNotesReaderPreview),
+  { ssr: false, loading: () => <p role="status">Loading student lesson...</p> }
+);
 
 type Props = { user: User; canCreate: boolean; canEdit: boolean; canPublish: boolean; initialContentId?: string };
 type HistoryRow = { version: number; action: string; snapshot_json: string; actor_email: string | null; created_at: string };
@@ -195,6 +201,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
   const pendingActionRef = useRef<ReauthAction | null>(null);
   const objectUrlsRef = useRef<Map<string, string>>(new Map());
   const initialSelectionAppliedRef = useRef('');
+  const academicDestinationRef = useRef<{ type: 'subject' | 'chapter'; id: string } | null>(null);
 
   const canUsePassword = user.providerData.some((provider) => provider.providerId === 'password');
   const canUseGoogle = user.providerData.some((provider) => provider.providerId === 'google.com');
@@ -329,6 +336,17 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
     objectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
     objectUrlsRef.current.clear();
   }, []);
+
+  const changeContentType = (next: ManagedContentType) => {
+    if (destinationType === 'subject' || destinationType === 'chapter') {
+      academicDestinationRef.current = { type: destinationType, id: destinationId };
+    }
+    if (next !== 'notice' && next !== 'result' && academicDestinationRef.current) {
+      setDestinationType(academicDestinationRef.current.type);
+      setDestinationId(academicDestinationRef.current.id);
+    }
+    setContentType(next);
+  };
 
   const showReauthentication = (actionLabel: string, retry: ReauthAction) => {
     setPendingActionLabel(actionLabel);
@@ -514,6 +532,8 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
     closeStudentPreview();
     setSelectedId(item.id);
     setVersion(item.version);
+    academicDestinationRef.current = item.destinationType === 'subject' || item.destinationType === 'chapter'
+      ? { type: item.destinationType, id: item.destinationId } : null;
     setContentType(item.contentType);
     setDestinationType(item.destinationType);
     setDestinationId(item.destinationId);
@@ -1114,7 +1134,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <label className="block text-xs font-semibold text-[#53645A]">Content category
-                  <select value={contentType} onChange={(event) => setContentType(event.target.value as ManagedContentType)} disabled={Boolean(selectedId) && !canEdit} className="mt-1 min-h-11 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 text-sm text-[#1D1D1F]">
+                  <select value={contentType} onChange={(event) => changeContentType(event.target.value as ManagedContentType)} disabled={Boolean(selectedId) && !canEdit} className="mt-1 min-h-11 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 text-sm text-[#1D1D1F]">
                     {Object.entries(TYPE_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
                   </select>
                 </label>
@@ -1144,6 +1164,30 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
               <label className="block text-xs font-semibold text-[#53645A]">Short summary (optional)
                 <textarea maxLength={800} rows={2} value={summary} onChange={(event) => setSummary(event.target.value)} disabled={!canChangeSelected} placeholder="A short description for the listing" className="mt-1 w-full rounded-xl border border-[#D2D2D7] px-3 py-2 text-sm text-[#1D1D1F]" />
               </label>
+
+              {contentType === 'question' && subtype === 'mcq' && (
+                <fieldset className="space-y-3 rounded-xl border border-emerald-200 p-4">
+                  <legend className="text-sm font-bold">Multiple-choice options</legend>
+                  {(['A', 'B', 'C', 'D'] as const).map((key) => <label key={key} className="block text-xs font-semibold">
+                    <span className="mr-2">{key}</span>
+                    <input maxLength={500} value={String(preservedMetadata['mcq' + key] || '')} disabled={!canChangeSelected}
+                      onChange={(event) => setPreservedMetadata((current) => ({ ...current, ['mcq' + key]: event.target.value }))}
+                      className="mt-1 w-full rounded-lg border p-2 text-sm" />
+                  </label>)}
+                  <label className="block text-xs font-semibold">Correct option
+                    <select value={String(preservedMetadata.mcqCorrect || '')} disabled={!canChangeSelected}
+                      onChange={(event) => setPreservedMetadata((current) => ({ ...current, mcqCorrect: event.target.value }))}
+                      className="mt-1 w-full rounded-lg border p-2">
+                      <option value="">Select an option</option>{['A', 'B', 'C', 'D'].map((key) => <option key={key} value={key}>{key}</option>)}
+                    </select>
+                  </label>
+                  <label className="block text-xs font-semibold">Explanation
+                    <textarea maxLength={500} value={String(preservedMetadata.mcqExplanation || '')} disabled={!canChangeSelected}
+                      onChange={(event) => setPreservedMetadata((current) => ({ ...current, mcqExplanation: event.target.value }))}
+                      className="mt-1 w-full rounded-lg border p-2 text-sm" />
+                  </label>
+                </fieldset>
+              )}
 
               {contentType === 'notice' ? (
                 <section className="rounded-xl border border-amber-200 bg-amber-50/60 p-4">
@@ -1258,6 +1302,26 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
                   {(['desktop', 'narrow'] as const).map((width) => <button key={width} type="button" aria-pressed={previewWidth === width} onClick={() => setPreviewWidth(width)} className="rounded-lg border px-3 py-1 text-xs font-semibold aria-pressed:bg-emerald-100">{width === 'desktop' ? 'Desktop' : 'Narrow screen'}</button>)}
                 </div>
                 <div className={previewWidth === 'narrow' ? 'mx-auto max-w-sm' : 'w-full'}>
+                {destinationType === 'chapter' && CHAPTERS.some((chapter) => chapter.id === destinationId) ? (
+                  <ChapterNotesReaderPreview subjectId={CHAPTERS.find((chapter) => chapter.id === destinationId)!.subjectId}
+                    chapterId={destinationId} item={{
+                      id: selectedId || 'admin-preview-draft', contentType, destinationType, destinationId,
+                      title: title || 'Untitled content', summary, subtype, body: previewBody || body,
+                      blocks: blocks.map((block) => {
+                        if (block.type !== 'text') return block;
+                        let text = block.text;
+                        attachments.forEach((attachment) => {
+                          const url = attachment.storageKey ? objectUrlsRef.current.get(attachment.storageKey) : undefined;
+                          if (url) text = text.split(attachment.url).join(url);
+                        });
+                        return { ...block, text };
+                      }),
+                      attachments: previewAttachments.length ? previewAttachments : attachments,
+                      metadata: autoSavePayload.metadata, status: 'draft', version,
+                      updatedAt: '', updatedBy: '', createdAt: '', createdBy: '', publishedAt: null,
+                    }} />
+                ) : (
+                <>
                 <p className="mb-3 text-[11px] font-bold uppercase tracking-[.14em] text-[#2E7D32]">Published content card preview</p>
                 <PublishedContentCard preview item={{
                   title: title || 'Untitled content', summary, contentType, subtype, body: previewBody || body,
@@ -1273,6 +1337,8 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
                   attachments: previewAttachments.length ? previewAttachments : attachments,
                   metadata: { priority, ...(expiresAt ? { expiresAt: toIsoDateTime(expiresAt) } : {}) },
                 }} />
+                </>
+                )}
                 </div>
               </section>
             ) : null}

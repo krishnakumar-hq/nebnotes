@@ -1,5 +1,5 @@
 import { SUBJECTS, CHAPTERS } from '../../../shared/data/curriculum';
-import { ALL_BACHELOR_COURSES, BACHELOR_RESOURCES } from '../../../shared/data/bachelors';
+import { ALL_BACHELOR_COURSES } from '../../../shared/data/bachelors';
 import { SOLVED_QUESTIONS } from '../../../shared/data/questions';
 
 export interface ResolvedQuestionDetail {
@@ -99,35 +99,6 @@ export function resolveQuestionDetailSync(
     };
   }
 
-  // Check public Unit 1 Bachelor resources
-  for (const res of BACHELOR_RESOURCES) {
-    if (!Array.isArray(res.questions)) continue;
-    const course = ALL_BACHELOR_COURSES.find((c) => c.id === res.courseId);
-    if (!course) continue;
-    for (let i = 0; i < res.questions.length; i++) {
-      const key = `${course.courseCode.toLowerCase()}-u${res.unitNumber || 1}-${res.id}-${i}`;
-      if (key === questionId) {
-        const q = res.questions[i];
-        const options = (q.options || []).map((text, idx) => ({
-          key: String(idx),
-          text: `${String.fromCharCode(65 + idx)}. ${text}`,
-        }));
-        const selIdx = Number(selectedOption);
-        const corIdx = correctOption !== null ? Number(correctOption) : q.correctIndex;
-        return {
-          questionText: q.question,
-          options,
-          selectedOptionText:
-            Number.isInteger(selIdx) && options[selIdx] ? options[selIdx].text : selectedOption,
-          correctOptionText:
-            typeof corIdx === 'number' && Number.isInteger(corIdx) && options[corIdx]
-              ? options[corIdx].text
-              : correctOption,
-          explanation: q.answer || null,
-        };
-      }
-    }
-  }
 
   return null;
 }
@@ -144,6 +115,31 @@ export async function loadQuestionDetailAsync(
   const corIdx = correctOption !== null ? Number(correctOption) : NaN;
 
   try {
+    // Public CSIT resource bodies are delivered through the visibility-aware API.
+    const csitMatch = questionId.match(/^(.+)-u1-(.+)-(\d+)$/);
+    if (csitMatch) {
+      const course = ALL_BACHELOR_COURSES.find((item) => item.courseCode.toLowerCase() === csitMatch[1]);
+      if (course) {
+        const response = await fetch('/api/bachelors/resources?' + new URLSearchParams({
+          courseId: course.id, profileId: course.curriculumProfileId,
+        }), { cache: 'no-store' });
+        if (response.ok) {
+          const data = await response.json() as { resources?: Array<{
+            id: string; questions?: Array<{ question: string; options?: string[]; correctIndex?: number; answer?: string }>;
+          }> };
+          const question = data.resources?.find((item) => item.id === csitMatch[2])?.questions?.[Number(csitMatch[3])];
+          if (question) {
+            const options = (question.options || []).map((text, index) => ({ key: String(index), text: `${String.fromCharCode(65 + index)}. ${text}` }));
+            return {
+              questionText: question.question, options,
+              selectedOptionText: options[selIdx]?.text || selectedOption,
+              correctOptionText: options[Number.isNaN(corIdx) ? (question.correctIndex ?? -1) : corIdx]?.text || correctOption,
+              explanation: question.answer || null,
+            };
+          }
+        }
+      }
+    }
     const chemMatch = questionId.match(/^chem-u(\d+)-mcq-(\d+)$/);
     if (chemMatch) {
       const unitNum = Number(chemMatch[1]);

@@ -6,7 +6,6 @@ import {
   BACHELOR_PROGRAMMES,
   CURRICULUM_PROFILES,
   ALL_BACHELOR_COURSES,
-  BACHELOR_RESOURCES,
   getBachelorProgrammeById,
   getCurriculumProfilesForProgramme,
   getCurriculumProfileById,
@@ -14,7 +13,6 @@ import {
   getSemesterByNumberOrSlug,
   getCoursesForSemester,
   getBachelorCourseBySlugOrCode,
-  getBachelorResourcesForCourse,
 } from '../../shared/data/bachelors';
 import {
   BachelorCourseResource,
@@ -235,15 +233,9 @@ export const bachelorStore = {
         }
       }
     } catch {
-      // Fallback to Unit 1 public static resources only (never expose Unit 2+ unauthenticated)
+      // Visibility cannot be checked while the API is unavailable.
     }
-
-    if (unitNumber !== undefined && unitNumber >= 2) {
-      return [];
-    }
-    return getBachelorResourcesForCourse(cleanCourseId, profileId).filter(
-      (r) => r.unitNumber === 1
-    );
+    return [];
   },
 
   async getAllAdminResources(idToken?: string): Promise<BachelorCourseResource[]> {
@@ -266,7 +258,7 @@ export const bachelorStore = {
       }
     } else throw new Error('A server-verified administrator token is required to load the CSIT registry.');
     const byId = new Map<string, BachelorCourseResource>();
-    [...BACHELOR_RESOURCES.map((item) => ({...item, source:'static' as const})), ...serverSeededItems].forEach((item) =>
+    serverSeededItems.forEach((item) =>
       byId.set(item.id, item)
     );
     return Array.from(byId.values());

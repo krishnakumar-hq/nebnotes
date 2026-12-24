@@ -1,3 +1,4 @@
+import { BACHELOR_RESOURCES } from '../shared/data/bachelors/csitResources';
 import { SEE_RESOURCE_DOCUMENTS } from '../shared/data/curriculum';
 import { CHAPTER_NOTES } from '../shared/data/notes';
 import { SOLVED_QUESTIONS } from '../shared/data/questions';
