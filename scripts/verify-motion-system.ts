@@ -102,6 +102,10 @@ assert.match(bookmark, /useToast/);
 assert.match(csitCourseDetail, /bachelorStore\.toggleSavedCourse/);
 assert.match(csitCourseDetail, /bachelorStore\.toggleUnitCompleted/);
 assert.match(card3d, /useReducedMotion/);
+assert.match(card3d, /card-3d-layer/);
+assert.match(card3d, /prefersReducedMotion \? \{\} :/);
+assert.match(flashcards, /role="status"/);
+assert.match(flashcards, /aria-label=\{\`\$\{knownCards\.size\} known/);
 
 assert.match(community, /<AvatarFanout/);
 assert.match(community, /community publishing is not connected yet/i);

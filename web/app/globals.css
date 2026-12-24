@@ -2822,6 +2822,13 @@ html[data-theme="dark"] .motion-toast--info { border-color: #36536a; background:
 html[data-theme="dark"] .avatar-fanout__item { border-color: #18251c; background: #284632; color: #d5f0d7; }
 
 @media (prefers-reduced-motion: reduce) {
+  .card-3d-motion,
+  .card-3d-motion .card-3d-layer {
+    transform: none !important;
+    transform-style: flat !important;
+    perspective: none !important;
+    transition: none !important;
+  }
   .public-route-enter { animation: none !important; }
   .number-odometer__column { transition: none !important; }
   .animated-checkmark__circle, .animated-checkmark__tick { animation: none !important; stroke-dashoffset: 0; }

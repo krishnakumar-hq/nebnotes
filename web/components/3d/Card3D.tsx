@@ -85,14 +85,17 @@ export const Card3D: React.FC<Card3DProps> = ({
       onMouseMove={handleMouseMove}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className={`relative rounded-3xl overflow-hidden will-change-transform ${className}`}
+      className={`card-3d-motion relative rounded-3xl overflow-hidden will-change-transform ${className}`}
       style={{
         ...transformStyle,
         ...style,
       }}
     >
       {/* 3D Content Container */}
-      <div style={{ transformStyle: 'preserve-3d' }} className="relative z-10 w-full h-full">
+      <div
+        style={motionDisabled ? {} : { transformStyle: 'preserve-3d' }}
+        className="relative z-10 w-full h-full"
+      >
         {children}
       </div>
 
@@ -116,10 +119,12 @@ export const Card3DLayer: React.FC<{
   depth?: number;
   className?: string;
 }> = ({ children, depth = 24, className = '' }) => {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
     <div
-      className={`transition-transform duration-200 ${className}`}
-      style={{
+      className={`card-3d-layer transition-transform duration-200 ${className}`}
+      style={prefersReducedMotion ? {} : {
         transform: `translateZ(${depth}px)`,
         transformStyle: 'preserve-3d',
       }}

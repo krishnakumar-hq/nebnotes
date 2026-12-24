@@ -82,14 +82,22 @@ test('CSIT Project and Internship badges retain readable dark-theme contrast', a
   expect(contrast).toBeGreaterThanOrEqual(4.5);
 });
 
-test('existing 3D grade cards stay static when reduced motion is requested', async ({ page }) => {
+test('3D grade cards and their depth layers stay static when reduced motion is requested', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  const card = page.locator('.will-change-transform').first();
+  expect(await page.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
+
+  const card = page.locator('.card-3d-motion').first();
   await expect(card).toBeVisible();
   await card.hover();
-  const transform = await card.evaluate((element) => getComputedStyle(element).transform);
-  expect(transform).toBe('none');
+  await expect(card).toHaveCSS('transform', 'none');
+
+  const layers = card.locator('.card-3d-layer');
+  expect(await layers.count()).toBeGreaterThan(0);
+  const layerTransforms = await layers.evaluateAll((elements) =>
+    elements.map((element) => getComputedStyle(element).transform)
+  );
+  expect(layerTransforms.every((transform) => transform === 'none')).toBe(true);
 });
 
 

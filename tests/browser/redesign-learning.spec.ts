@@ -114,7 +114,7 @@ test('flashcard recall feedback and revision checklist persist', async ({ page }
   await page.getByRole('button', { name: 'Reveal Answer', exact: true }).click();
   await expect(page.getByRole('button', { name: 'I knew this' })).toBeVisible();
   await page.getByRole('button', { name: 'I knew this' }).click();
-  await expect(page.getByText('1 known · 0 to review')).toBeVisible();
+  await expect(page.getByRole('status', { name: '1 known · 0 to review' })).toBeVisible();
 
   await page.getByRole('button', { name: /Revision Checklist/ }).click();
   const firstTask = page.locator('input[type="checkbox"]').first();

@@ -69,7 +69,12 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({ cards }) => {
           Flashcard Recall • {current.category}
         </span>
         <div className="flex items-center gap-3">
-          <span className="font-medium" aria-live="polite">
+          <span
+            className="font-medium"
+            role="status"
+            aria-live="polite"
+            aria-label={`${knownCards.size} known · ${reviewCards.size} to review`}
+          >
             <NumberOdometer value={knownCards.size} /> known · <NumberOdometer value={reviewCards.size} /> to review
           </span>
           <span className="font-bold"><NumberOdometer value={currentIndex + 1} /> / <NumberOdometer value={cards.length} /></span>
