@@ -229,3 +229,27 @@ export function SkeletonProfileForm({ label = 'Loading your profile form' }: { l
     </div>
   );
 }
+
+export function SkeletonSignInCard({ label = 'Checking your student session' }: { label?: string } = {}) {
+  return (
+    <div role="status" aria-live="polite" aria-label={label} className="student-auth-page min-h-screen bg-[#F5F5F7]/60 px-4 py-10 flex flex-col justify-center">
+      <span className="sr-only">{label}</span>
+      <div className="mx-auto w-full max-w-md space-y-6">
+        <Skeleton className="h-4 w-24" />
+        <div className="space-y-5 rounded-3xl border border-[#E5E5EA] bg-white p-6 shadow-apple-sm sm:p-8">
+          <div className="space-y-2 text-center">
+            <Skeleton className="mx-auto h-7 w-48" />
+            <Skeleton className="mx-auto h-4 w-full" />
+            <Skeleton className="mx-auto h-4 w-5/6" />
+          </div>
+          <Skeleton className="h-11 w-full rounded-2xl" />
+          <div className="flex items-center gap-3"><Skeleton className="h-px flex-1" /><Skeleton className="h-3 w-20" /><Skeleton className="h-px flex-1" /></div>
+          <div className="space-y-2"><Skeleton className="h-3 w-24" /><Skeleton className="h-11 w-full rounded-xl" /></div>
+          <div className="space-y-2"><Skeleton className="h-3 w-20" /><Skeleton className="h-11 w-full rounded-xl" /></div>
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-11 w-full rounded-full" />
+        </div>
+      </div>
+    </div>
+  );
+}

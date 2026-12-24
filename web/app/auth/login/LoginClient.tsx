@@ -10,6 +10,7 @@ import { sanitizeReturnUrl } from '../../../lib/securityUtils';
 import { TurnstileWidget } from '../../../components/TurnstileWidget';
 import { Breadcrumb } from '../../../components/Breadcrumb';
 import { SignInCard } from '../../../components/ui/sign-in-card-2';
+import { SkeletonSignInCard } from '../../../components/ui/states';
 import { Sparkles } from 'lucide-react';
 
 function LoginContent() {
@@ -179,9 +180,9 @@ function LoginContent() {
 
   if (authLoading || user) {
     return (
-      <div role="status" aria-live="polite" className="student-auth-page min-h-screen bg-[#F5F5F7]/60 flex items-center justify-center px-4 text-sm text-[#6E6E73]">
-        {authLoading ? 'Checking your student session…' : 'You are already signed in. Opening your profile…'}
-      </div>
+      <SkeletonSignInCard
+        label={authLoading ? 'Checking your student session' : 'You are already signed in. Opening your profile'}
+      />
     );
   }
 

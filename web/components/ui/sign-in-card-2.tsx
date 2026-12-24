@@ -131,6 +131,7 @@ export function SignInCard({
               type="button"
               onClick={onGoogleSignIn}
               disabled={googleLoading || loading}
+              aria-busy={googleLoading}
               className="w-full flex items-center justify-center gap-3 min-h-[44px] py-2.5 px-4 rounded-2xl border border-[#D2D2D7] bg-white hover:bg-[#F5F5F7] text-sm font-semibold text-[#1D1D1F] transition-colors disabled:opacity-50"
             >
               {googleLoading ? (
@@ -250,6 +251,7 @@ export function SignInCard({
           <button
             type="submit"
             disabled={loading || googleLoading || success || submitDisabled}
+            aria-busy={loading}
             className={cn(
               'w-full min-h-[46px] py-3 px-4 rounded-full text-sm font-semibold transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-apple-sm group',
               primaryBtnClass

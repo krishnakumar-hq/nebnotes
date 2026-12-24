@@ -144,6 +144,7 @@ function ForgotPasswordContent() {
               <button
                 type="submit"
                 disabled={loading || !turnstileToken}
+                aria-busy={loading}
                 className="w-full py-3 px-4 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-sm font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2 shadow-apple-sm"
               >
                 {loading ? (

@@ -121,6 +121,8 @@ assert.match(studentDashboard, /bachelorSyncing/);
 assert.match(studentDashboard, /removingBachelorCourseIds/);
 assert.match(studentDashboard, /Syncing your saved CSIT courses/);
 assert.match(profile, /SkeletonProfileForm/);
+assert.match(login, /SkeletonSignInCard/);
+assert.match(login, /Checking your student session/);
 
 // 4. Explicitly protect authentication and form safeguards while loading feedback changes.
 assert.match(login, /isSubmittingRef\.current \|\| loading/);
@@ -131,6 +133,11 @@ assert.match(register, /verify-turnstile/);
 assert.match(register, /signUpBachelorWithEmail/);
 assert.match(register, /setRegistrationStage\('Verifying security check/);
 assert.match(signInCard, /googleLoading \? 'Connecting to Google/);
+assert.match(signInCard, /aria-busy=\{googleLoading\}/);
+assert.match(register, /aria-busy=\{loading\}/);
+assert.match(contact, /aria-busy=\{isSubmitting\}/);
+assert.match(verifyEmail, /aria-busy=\{checkingStatus\}/);
+assert.match(verifyEmail, /aria-busy=\{resending\}/);
 assert.match(contact, /disabled=\{isSubmitting \|\| !turnstileToken\}/);
 assert.match(contact, /Delivering Suggestion/);
 assert.match(verifyEmail, /resendVerificationEmail/);

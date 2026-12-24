@@ -23,4 +23,5 @@ export {
   SkeletonCalendarEvents,
   SkeletonAnalyticsPanel,
   SkeletonProfileForm,
+  SkeletonSignInCard,
 } from './skeleton';

@@ -73,6 +73,9 @@ jobs:
       - name: Verify homepage quick access, bilingual date and contact destinations
         run: npm run test:website-repairs
 
+      - name: Verify shared UI states and progressive loading safeguards
+        run: npm run test:ui-states
+
       - name: Run LaTeX / KaTeX regression checks
         run: node scripts/run-tsx.cjs web/scripts/test-math-rendering.ts
 
