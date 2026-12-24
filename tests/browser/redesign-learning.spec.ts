@@ -310,8 +310,12 @@ test('dark theme remains legible across representative school, language, science
     '/subjects/g12-sci-chem',
     '/subjects/g11-nep',
     '/subjects/g12-nep',
+    '/subjects/g11-nep/chapters/g11-nep-p01',
+    '/subjects/g12-nep/chapters/g12-nep-p01',
     '/subjects/g11-eng',
     '/subjects/g12-eng',
+    '/subjects/g11-eng/chapters/g11-eng-u01-l01',
+    '/subjects/g12-eng/chapters/g12-eng-u01-l01',
     '/calendar',
     '/notices',
     '/solutions',
@@ -326,6 +330,19 @@ test('dark theme remains legible across representative school, language, science
     await expect(page.locator('html'), route + ' should retain dark theme').toHaveAttribute('data-theme', 'dark');
     await expect(page.locator('#main-content')).toBeVisible();
   }
+
+  await page.goto('/subjects/g11-eng/chapters/g11-eng-u01-l01');
+  const learningNode = page.locator('.chemistry-reference-node').first();
+  await expect(learningNode).toBeVisible();
+  await expect(learningNode).toHaveCSS('background-color', 'rgb(24, 37, 28)');
+  await expect(learningNode.locator('strong')).toHaveCSS('color', 'rgb(230, 238, 232)');
+  const learningBadge = page.locator('.chemistry-reference-badges span').first();
+  await expect(learningBadge).toHaveCSS('background-color', 'rgb(38, 58, 45)');
+  await expect(learningBadge).toHaveCSS('color', 'rgb(230, 238, 232)');
+
+  await page.goto('/subjects/g12-nep/chapters/g12-nep-p01');
+  await expect(page.locator('.g12-nepali')).toBeVisible();
+  await expect(page.locator('.chemistry-reference-node').first()).toHaveCSS('background-color', 'rgb(24, 37, 28)');
 
   await page.goto('/subjects/g11-sci-math/chapters/g11-mat-text-c01');
   const mathGlyph = page.locator('.math-content .katex .mord').first();
