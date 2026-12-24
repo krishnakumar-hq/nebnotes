@@ -121,7 +121,7 @@ test('CSIT course and unit study actions confirm successful saves with animated 
 
 
 test('lesson reader tracks lesson-text progress and the visible learning section', async ({ page }) => {
-  await page.goto('/subjects/g11-nep/chapters/g11-nep-p08');
+  await page.goto('/subjects/g11-nep/chapters/g11-nep-p01');
 
   const progress = page.getByRole('progressbar', { name: 'Lesson text reading progress' });
   await expect(progress).toBeVisible();
@@ -160,7 +160,7 @@ test('grade, notice and calendar controls announce their selected state', async 
 
 test('sign-in password visibility is a semantic toggle and does not submit credentials', async ({ page }) => {
   await page.goto('/auth/login');
-  const password = page.getByLabel('Password');
+  const password = page.locator('#student-password');
   const showPassword = page.getByRole('button', { name: 'Show password' });
   await expect(password).toHaveAttribute('type', 'password');
   await showPassword.click();
