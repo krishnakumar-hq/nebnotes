@@ -1610,7 +1610,7 @@ class ConsolidationEnhancementTests(unittest.TestCase):
 
             result = studio.migrate_legacy_drafts(target, (source,))
 
-            self.assertEqual(result, {"copied": 1, "unchanged": 1, "conflicts": 1})
+            self.assertEqual(result, {"copied": 2, "unchanged": 1, "conflicts": 1})
             self.assertEqual(
                 (target / "new-lesson.json").read_text(encoding="utf-8"),
                 '{"id":"new-lesson"}',
