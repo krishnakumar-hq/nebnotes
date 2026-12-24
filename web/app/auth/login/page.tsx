@@ -1,4 +1,4 @@
-import LoginClientOnly from './LoginClientOnly.tsx';
+import LoginClientOnly from './LoginClientOnly';
 
 export default function LoginClientPage() {
   return <LoginClientOnly />;
