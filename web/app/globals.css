@@ -2873,7 +2873,6 @@ html[data-theme="dark"] .csit-course-nature-badge--warm {
 .lesson-reader-page .lesson-reading-progress__track { height:2px;overflow:hidden;background:rgb(0 113 227 / 10%); }
 .lesson-reader-page .lesson-reading-progress__fill { width:100%;height:100%;border-radius:0 999px 999px 0;background:linear-gradient(90deg,#2e7d32,#0071e3);transform-origin:left center;transition:transform 100ms linear; }
 .lesson-reader-page #section-lesson-text article { animation:micro-content-enter 180ms var(--micro-motion-ease) both; }
-.lesson-reader-page .chapter-section-nav__item[aria-current="location"] { border-color:#8ebc98;background:#edf6ef;color:#205d2a;box-shadow:0 2px 8px rgb(32 93 42 / 8%); }
 .subject-results-count { font-variant-numeric:tabular-nums;animation:micro-content-enter 140ms ease both; }
 .admin-editor-queue-item[aria-pressed="true"] { border-color:#4b8b58;background:#f1f8f2;box-shadow:0 4px 14px rgb(30 90 42 / 8%); }
 @keyframes micro-panel-enter { from {opacity:0;transform:translateY(-5px) scale(.985)} to {opacity:1;transform:translateY(0) scale(1)} }
