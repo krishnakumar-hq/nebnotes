@@ -73,7 +73,7 @@ console.log('\n====================================================');
 console.log('2. VERIFYING CHAPTER 4 STRUCTURAL INVENTORY');
 console.log('====================================================');
 
-const ch4Data = loadData('shared/data/physicsChapter4Learning.ts');
+const ch4Data = { ...loadData('shared/data/physicsChapter4Learning.ts'), ...loadData('shared/data/physicsChapter4Mcqs.server.ts') };
 const {
   PHYSICS_CHAPTER4_NOTES: sections,
   PHYSICS_CHAPTER4_WORKED_EXAMPLES: examples,
@@ -230,7 +230,7 @@ console.log('\n====================================================');
 console.log('6. VERIFYING ROUTING & COMPONENT INTEGRATION');
 console.log('====================================================');
 
-const routerFile = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx'), 'utf8');
+const routerFile = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx'), 'utf8');
 assert.ok(routerFile.includes('PhysicsChapter4Hub'), 'Router must import PhysicsChapter4Hub');
 assert.ok(routerFile.includes('g11-phy-c04'), 'Router must mount PhysicsChapter4Hub on g11-phy-c04');
 console.log('✓ Chapter 4 routing and component wiring verified.');

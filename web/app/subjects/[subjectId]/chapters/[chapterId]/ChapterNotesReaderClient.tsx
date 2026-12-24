@@ -482,143 +482,143 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
     return <ChemistryUnit17Hub />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c01' || chapterId === 'chapter-1')) {
-    return <PhysicsChapter1Hub />;
+    return <PhysicsChapter1Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c02' || chapterId === 'chapter-2')) {
-    return <PhysicsChapter2Hub />;
+    return <PhysicsChapter2Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c03' || chapterId === 'chapter-3')) {
-    return <PhysicsChapter3Hub />;
+    return <PhysicsChapter3Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c04' || chapterId === 'chapter-4')) {
-    return <PhysicsChapter4Hub />;
+    return <PhysicsChapter4Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c05' || chapterId === 'chapter-5')) {
-    return <PhysicsChapter5Hub />;
+    return <PhysicsChapter5Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c06' || chapterId === 'chapter-6')) {
-    return <PhysicsChapter6Hub />;
+    return <PhysicsChapter6Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c07' || chapterId === 'chapter-7')) {
-    return <PhysicsChapter7Hub />;
+    return <PhysicsChapter7Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c08' || chapterId === 'chapter-8')) {
-    return <PhysicsChapter8Hub />;
+    return <PhysicsChapter8Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c09' || chapterId === 'chapter-9')) {
-    return <PhysicsChapter9Hub />;
+    return <PhysicsChapter9Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c10' || chapterId === 'chapter-10')) {
-    return <PhysicsChapter10Hub />;
+    return <PhysicsChapter10Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c11' || chapterId === 'chapter-11')) {
-    return <PhysicsChapter11Hub />;
+    return <PhysicsChapter11Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c12' || chapterId === 'chapter-12')) {
-    return <PhysicsChapter12Hub />;
+    return <PhysicsChapter12Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c13' || chapterId === 'chapter-13')) {
-    return <PhysicsChapter13Hub />;
+    return <PhysicsChapter13Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c14' || chapterId === 'chapter-14')) {
-    return <PhysicsChapter14Hub />;
+    return <PhysicsChapter14Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c15' || chapterId === 'chapter-15')) {
-    return <PhysicsChapter15Hub />;
+    return <PhysicsChapter15Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c16' || chapterId === 'chapter-16')) {
-    return <PhysicsChapter16Hub />;
+    return <PhysicsChapter16Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c17' || chapterId === 'chapter-17')) {
-    return <PhysicsChapter17Hub />;
+    return <PhysicsChapter17Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c18' || chapterId === 'chapter-18')) {
-    return <PhysicsChapter18Hub />;
+    return <PhysicsChapter18Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c19' || chapterId === 'chapter-19')) {
-    return <PhysicsChapter19Hub />;
+    return <PhysicsChapter19Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c20' || chapterId === 'chapter-20')) {
-    return <PhysicsChapter20Hub />;
+    return <PhysicsChapter20Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c21' || chapterId === 'chapter-21')) {
-    return <PhysicsChapter21Hub />;
+    return <PhysicsChapter21Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c22' || chapterId === 'chapter-22')) {
-    return <PhysicsChapter22Hub />;
+    return <PhysicsChapter22Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c23' || chapterId === 'chapter-23')) {
-    return <PhysicsChapter23Hub />;
+    return <PhysicsChapter23Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c24' || chapterId === 'chapter-24')) {
-    return <PhysicsChapter24Hub />;
+    return <PhysicsChapter24Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c25' || chapterId === 'chapter-25')) {
-    return <PhysicsChapter25Hub />;
+    return <PhysicsChapter25Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c26' || chapterId === 'chapter-26')) {
-    return <PhysicsChapter26Hub />;
+    return <PhysicsChapter26Hub previewItem={previewItem} />;
   }
 
   // Grade 11 Computer Science Units 1 to 8 (Shared across Science & Management)
   if (chapterId === 'g11-cs-c01' || chapterId === 'computer-unit-1') {
-    return <ComputerUnitHub unitNumber={1} />;
+    return <ComputerUnitHub unitNumber={1} previewItem={previewItem} />;
   }
   if (chapterId === 'g11-cs-c02' || chapterId === 'computer-unit-2') {
-    return <ComputerUnitHub unitNumber={2} />;
+    return <ComputerUnitHub unitNumber={2} previewItem={previewItem} />;
   }
   if (chapterId === 'g11-cs-c03' || chapterId === 'computer-unit-3') {
-    return <ComputerUnitHub unitNumber={3} />;
+    return <ComputerUnitHub unitNumber={3} previewItem={previewItem} />;
   }
   if (chapterId === 'g11-cs-c04' || chapterId === 'computer-unit-4') {
-    return <ComputerUnitHub unitNumber={4} />;
+    return <ComputerUnitHub unitNumber={4} previewItem={previewItem} />;
   }
   if (chapterId === 'g11-cs-c05' || chapterId === 'computer-unit-5') {
-    return <ComputerUnitHub unitNumber={5} />;
+    return <ComputerUnitHub unitNumber={5} previewItem={previewItem} />;
   }
   if (chapterId === 'g11-cs-c06' || chapterId === 'computer-unit-6') {
-    return <ComputerUnitHub unitNumber={6} />;
+    return <ComputerUnitHub unitNumber={6} previewItem={previewItem} />;
   }
   if (chapterId === 'g11-cs-c07' || chapterId === 'computer-unit-7') {
-    return <ComputerUnitHub unitNumber={7} />;
+    return <ComputerUnitHub unitNumber={7} previewItem={previewItem} />;
   }
   if (chapterId === 'g11-cs-c08' || chapterId === 'computer-unit-8') {
-    return <ComputerUnitHub unitNumber={8} />;
+    return <ComputerUnitHub unitNumber={8} previewItem={previewItem} />;
   }
 
   // Grade 11 Mathematics Chapter 1: Logic, Sets and Real Number System Hub
   if (subjectId === 'g11-sci-math' && (chapterId === 'g11-mat-text-c01' || chapterId === 'g11-mat-c01' || chapterId === 'chapter-1')) {
-    return <MathChapter1Hub />;
+    return <MathChapter1Hub previewItem={previewItem} />;
   }
 
   // Grade 11 Mathematics Chapter 2: Unit 2 — Functions Hub
   if (subjectId === 'g11-sci-math' && (chapterId === 'g11-mat-text-c02' || chapterId === 'chapter-2')) {
-    return <MathChapter2Hub />;
+    return <MathChapter2Hub previewItem={previewItem} />;
   }
 
   // Grade 11 Mathematics Chapter 3: Curve Sketching Hub
   if (subjectId === 'g11-sci-math' && (chapterId === 'g11-mat-text-c03' || chapterId === 'chapter-3')) {
-    return <MathChapter3Hub />;
+    return <MathChapter3Hub previewItem={previewItem} />;
   }
 
   // Grade 11 Mathematics Chapter 15: Limits and Continuity Hub
   if (subjectId === 'g11-sci-math' && (chapterId === 'g11-mat-text-c15' || chapterId === 'g11-mat-c13' || chapterId === 'chapter-15')) {
-    return <MathChapter15Hub />;
+    return <MathChapter15Hub previewItem={previewItem} />;
   }
 
   // Grade 11 Mathematics Chapter 17: Application of Derivatives Hub
   if (subjectId === 'g11-sci-math' && (chapterId === 'g11-mat-text-c17' || chapterId === 'chapter-17')) {
-    return <MathChapter17Hub />;
+    return <MathChapter17Hub previewItem={previewItem} />;
   }
 
   // Grade 11 Mathematics Chapter 19: Numerical Computation Hub
   if (subjectId === 'g11-sci-math' && (chapterId === 'g11-mat-text-c19' || chapterId === 'chapter-19')) {
-    return <MathChapter19Hub />;
+    return <MathChapter19Hub previewItem={previewItem} />;
   }
 
   // Grade 11 Mathematics Chapter 20: Numerical Integration Hub
   if (subjectId === 'g11-sci-math' && (chapterId === 'g11-mat-text-c20' || chapterId === 'chapter-20')) {
-    return <MathChapter20Hub />;
+    return <MathChapter20Hub previewItem={previewItem} />;
   }
 
 
@@ -1463,7 +1463,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
               <PublishedMcqPlayer
                 previewOnly={Boolean(previewChapterId)}
                 previewQuestion={previewItem?.subtype === 'mcq' ? {
-                  questionText: previewItem.title,
+                  questionText: previewItem.body || previewItem.title,
                   options: ['A', 'B', 'C', 'D'].map((key) => ({ key, text: String(previewItem.metadata?.['mcq' + key] || '') })),
                   correctOption: String(previewItem.metadata?.mcqCorrect || ''),
                   explanation: String(previewItem.metadata?.mcqExplanation || previewItem.body || ''),

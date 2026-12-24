@@ -6,6 +6,7 @@ import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 import { CHAPTERS, GRADES, SUBJECTS } from '../../../../../shared/data/curriculum';
 import { ALL_BACHELOR_COURSES } from '../../../../../shared/data/bachelors';
 import { SERVER_PROTECTED_BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors/serverProtectedResources';
+import { getStaticSchoolMcqs, staticSchoolSource } from '../../../../lib/staticSchoolMcqs';
 import { STATIC_EDITOR_CONTENT_RECORDS } from '../../../../../shared/data/editorContentCatalog.generated';
 
 /**
@@ -23,6 +24,7 @@ type StudioLibraryItem = {
   id: string;
   sourceIdentifier: string;
   contentType: string;
+  subtype?: string;
   source: 'cloudflare-d1' | 'static-registry' | 'static-server-registry' | 'static-json';
   title: string;
   grade?: string;
@@ -40,6 +42,7 @@ type StudioLibraryItem = {
   duplicateCandidates?: string[];
   publicVisible?: boolean;
   managedCopyId?: string;
+  adoptable?: boolean;
 };
 
 function safeParse(raw: unknown, fallback: unknown): unknown {
@@ -64,7 +67,7 @@ export async function POST(req: NextRequest) {
   }
   const sourceIdentifier = typeof body.sourceIdentifier === 'string' ? body.sourceIdentifier : '';
   const visible = body.visible;
-  const sourceRecord = STATIC_EDITOR_CONTENT_RECORDS.find((item) => item.sourceIdentifier === sourceIdentifier);
+  const sourceRecord = STATIC_EDITOR_CONTENT_RECORDS.find((item) => item.sourceIdentifier === sourceIdentifier) || staticSchoolSource(sourceIdentifier);
   if (!sourceRecord || !['note', 'question'].includes(sourceRecord.type) || typeof visible !== 'boolean') {
     return NextResponse.json({ error: 'A registered static source and visibility value are required.' }, { status: 400, headers: NO_STORE });
   }
@@ -126,6 +129,20 @@ export async function GET(req: NextRequest) {
   const db = getAnalyticsDb();
   const searchTextById = new Map<string, string>();
   const needsContentSearch = Boolean(url.searchParams.get('q')?.trim());
+  if (action === 'visibility-history') {
+    const sourceIdentifier = url.searchParams.get('sourceIdentifier') || '';
+    if (!STATIC_EDITOR_CONTENT_RECORDS.some((item) => item.sourceIdentifier === sourceIdentifier) && !staticSchoolSource(sourceIdentifier)) {
+      return NextResponse.json({ error: 'Static source not found.' }, { status: 404, headers: NO_STORE });
+    }
+    if (!db) return NextResponse.json({ error: 'Content storage is unavailable.' }, { status: 503, headers: NO_STORE });
+    try {
+      const rows = await db.prepare('SELECT previous_visible,next_visible,created_at FROM managed_static_content_visibility_history WHERE source_identifier=?1 ORDER BY id DESC LIMIT 100')
+        .bind(sourceIdentifier).all();
+      return NextResponse.json({ history: rows.results || [] }, { headers: NO_STORE });
+    } catch {
+      return NextResponse.json({ error: 'Visibility history is unavailable. Verify migration 0014.' }, { status: 503, headers: NO_STORE });
+    }
+  }
 
   if (action === 'record') {
     const id = (url.searchParams.get('id') || '').trim();
@@ -136,7 +153,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Valid id and type are required.' }, { status: 400, headers: NO_STORE });
     }
     if (source === 'static-json') {
-      const item = STATIC_EDITOR_CONTENT_RECORDS.find((entry) => entry.sourceIdentifier === sourceIdentifier);
+      const item = STATIC_EDITOR_CONTENT_RECORDS.find((entry) => entry.sourceIdentifier === sourceIdentifier) || staticSchoolSource(sourceIdentifier);
       if (!item || id !== `static-json:${String(item.record.id || item.sourceIdentifier)}`) {
         return NextResponse.json({ error: 'Static source record was not found.', code: 'RECORD_NOT_FOUND' }, { status: 404, headers: NO_STORE });
       }
@@ -254,7 +271,7 @@ export async function GET(req: NextRequest) {
   const allItems: StudioLibraryItem[] = [];
   const managedSourceById = new Map<string, string>();
   const sources: Record<string, { ok: boolean; count: number; error?: string }> = {
-    'static-editor-json': { ok: true, count: STATIC_EDITOR_CONTENT_RECORDS.length },
+    'static-editor-json': { ok: true, count: STATIC_EDITOR_CONTENT_RECORDS.length + getStaticSchoolMcqs().length },
     'static-school-registry': { ok: true, count: GRADES.length + SUBJECTS.length + CHAPTERS.length },
     'static-csit-registry': { ok: true, count: ALL_BACHELOR_COURSES.length + BACHELOR_RESOURCES.length + SERVER_PROTECTED_BACHELOR_RESOURCES.length },
     'd1-site-content': { ok: false, count: 0 },
@@ -266,7 +283,7 @@ export async function GET(req: NextRequest) {
   if (db) {
     try {
       const siteRows = await db.prepare(
-        'SELECT id, content_type, destination_type, destination_id, title, status, version, updated_at, attachments_json, metadata_json' + (needsContentSearch ? ', summary, body, blocks_json' : '') + ' FROM managed_site_content ORDER BY updated_at DESC'
+        'SELECT id, content_type, subtype, destination_type, destination_id, title, status, version, updated_at, attachments_json, metadata_json' + (needsContentSearch ? ', summary, body, blocks_json' : '') + ' FROM managed_site_content ORDER BY updated_at DESC'
       ).all<Record<string, unknown>>();
       const list = siteRows.results ?? [];
       sources['d1-site-content'] = { ok: true, count: list.length };
@@ -285,6 +302,7 @@ export async function GET(req: NextRequest) {
           id: String(row.id),
           sourceIdentifier: String(row.id),
           contentType: String(row.content_type),
+          subtype: String(row.subtype || ''),
           source: 'cloudflare-d1',
           title: String(row.title),
           grade: subject?.grade || (metadata.grade ? String(metadata.grade) : undefined),
@@ -478,6 +496,20 @@ export async function GET(req: NextRequest) {
     }
   }
 
+  for (const mcq of getStaticSchoolMcqs()) {
+    const sourceIdentifier = String(mcq.id);
+    const id = 'static-json:' + sourceIdentifier;
+    if (needsContentSearch) searchTextById.set(id, JSON.stringify(mcq).toLowerCase());
+    allItems.push({
+      id, sourceIdentifier, source: 'static-json', contentType: 'question', subtype: 'mcq',
+      title: String(mcq.questionText || '').slice(0, 200), grade: mcq.grade, stream: mcq.stream,
+      subjectId: mcq.subjectId, chapterId: mcq.chapterId, status: 'published', version: 1, attachmentCount: 0,
+      academicPath: 'School / Grade 11 / Physics / ' + String(mcq.topicTitle || mcq.chapterId),
+      adoptable: Boolean(staticSchoolSource(sourceIdentifier)?.adoptable),
+      publicVisible: sources['static-visibility-overrides'].ok ? visibilityBySource.get(sourceIdentifier) ?? true : undefined,
+    });
+  }
+
   for (const entry of STATIC_EDITOR_CONTENT_RECORDS) {
     const record = entry.record;
     const id = String(record.id || entry.sourceIdentifier);
@@ -542,6 +574,7 @@ export async function GET(req: NextRequest) {
     const managed = allItems.find((item) => item.source === 'cloudflare-d1' && item.id === managedId);
     const original = allItems.find((item) => item.source === 'static-json' && item.sourceIdentifier === sourceIdentifier);
     if (managed && original) {
+      original.managedCopyId = managed.id;
       managed.duplicateCandidates = Array.from(new Set([...(managed.duplicateCandidates || []), original.id]));
       original.duplicateCandidates = Array.from(new Set([...(original.duplicateCandidates || []), managed.id]));
     }
@@ -578,7 +611,7 @@ export async function GET(req: NextRequest) {
     if (semesterFilter && String(item.semesterNumber ?? '') !== semesterFilter) return false;
     if (courseFilter && item.courseId !== courseFilter) return false;
     if (unitFilter && String(item.unitNumber ?? '') !== unitFilter) return false;
-    if (typeFilter && item.contentType !== typeFilter) return false;
+    if (typeFilter && (typeFilter === 'mcq' ? item.subtype !== 'mcq' : item.contentType !== typeFilter)) return false;
     if (statusFilter && item.status !== statusFilter) return false;
     if (sourceFilter && item.source !== sourceFilter) return false;
     if (visibilityFilter === 'visible' && item.publicVisible !== true) return false;
@@ -604,7 +637,7 @@ export async function GET(req: NextRequest) {
     unpublished: filtered.filter((item) => item.status === 'unpublished').length,
     archived: filtered.filter((item) => item.status === 'archived').length,
     expired: filtered.filter((item) => item.status === 'expired').length,
-    mcqs: filtered.filter((item) => item.contentType === 'mcq' || item.contentType === 'csit:mcqs').length,
+    mcqs: filtered.filter((item) => item.subtype === 'mcq' || item.contentType === 'csit:mcqs').length,
   };
 
   const cursor = Math.max(0, Number.parseInt(url.searchParams.get('cursor') || '0', 10) || 0);

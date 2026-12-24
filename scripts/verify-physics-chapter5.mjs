@@ -73,7 +73,7 @@ console.log('\n====================================================');
 console.log('2. VERIFYING CHAPTER 5 STRUCTURAL INVENTORY');
 console.log('====================================================');
 
-const ch5Data = loadData('shared/data/physicsChapter5Learning.ts');
+const ch5Data = { ...loadData('shared/data/physicsChapter5Learning.ts'), ...loadData('shared/data/physicsChapter5Mcqs.server.ts') };
 
 const notes = ch5Data.PHYSICS_CHAPTER5_NOTES;
 const examples = ch5Data.PHYSICS_CHAPTER5_WORKED_EXAMPLES;
@@ -241,7 +241,7 @@ console.log('\n====================================================');
 console.log('6. VERIFYING ROUTING & COMPONENT INTEGRATION');
 console.log('====================================================');
 
-const routerFile = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx'), 'utf8');
+const routerFile = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx'), 'utf8');
 assert.ok(routerFile.includes('PhysicsChapter5Hub'), 'Router must import PhysicsChapter5Hub');
 assert.ok(routerFile.includes("chapterId === 'g11-phy-c05'"), 'Router must handle g11-phy-c05 route');
 assert.ok(routerFile.includes("chapterId === 'chapter-5'"), 'Router must handle legacy chapter-5 alias');

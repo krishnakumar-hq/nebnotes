@@ -834,8 +834,24 @@ async function runTests() {
         resolveLessonHref({ educationLevel: 'bachelors', subjectId: 'csc115', unitId: 'unit-6', semester: 1 }),
         '/bachelors/csit/semester-1/csc115-c-programming/unit-6'
       );
-      const resolvedPhy = await loadQuestionDetailAsync('phy-c1-mcq-1', '1', '0');
-      assert.ok(resolvedPhy && resolvedPhy.questionText.length > 5, 'Should resolve Physics question text');
+      const originalFetch = globalThis.fetch;
+      globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+        if (String(input).startsWith('/api/school-lesson-mcqs?')) {
+          return Response.json({ items: [{ id: 'physics:g11-phy-c01:mcq-1-1', questionText: 'Physics test question',
+            options: [{ key: 'A', text: 'First' }, { key: 'B', text: 'Second' }] }] });
+        }
+        if (String(input) === '/api/school-lesson-mcqs' && init?.method === 'POST') {
+          return Response.json({ correctOption: 'A', explanation: 'Physics test explanation' });
+        }
+        return originalFetch(input, init);
+      }) as typeof fetch;
+      try {
+        const resolvedPhy = await loadQuestionDetailAsync('phy-c1-mcq-1', '1', '0');
+        assert.ok(resolvedPhy && resolvedPhy.questionText.length > 5, 'Should resolve Physics question text');
+        assert.equal(resolvedPhy.explanation, 'Physics test explanation');
+      } finally {
+        globalThis.fetch = originalFetch;
+      }
 
       console.log('PASS [11]: Anonymous allowlist, unverified quiz fallback, and mistake/curriculum lookup verified');
     }

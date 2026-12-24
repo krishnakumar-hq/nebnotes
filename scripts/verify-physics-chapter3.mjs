@@ -70,7 +70,7 @@ console.log('\n====================================================');
 console.log('2. VERIFYING CHAPTER 3 STRUCTURAL INVENTORY');
 console.log('====================================================');
 
-const ch3Data = loadData('shared/data/physicsChapter3Learning.ts');
+const ch3Data = { ...loadData('shared/data/physicsChapter3Learning.ts'), ...loadData('shared/data/physicsChapter3Mcqs.server.ts') };
 const {
   PHYSICS_CHAPTER3_NOTES: sections,
   PHYSICS_CHAPTER3_WORKED_EXAMPLES: examples,
@@ -257,7 +257,7 @@ console.log('\n====================================================');
 console.log('6. VERIFYING ROUTING & COMPONENT INTEGRATION');
 console.log('====================================================');
 
-const pageFile = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx'), 'utf8');
+const pageFile = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx'), 'utf8');
 assert.ok(pageFile.includes("components/PhysicsChapter3Hub"), 'page.tsx must import PhysicsChapter3Hub');
 assert.ok(pageFile.includes("PhysicsChapter3Hub"), 'page.tsx must reference PhysicsChapter3Hub');
 assert.ok(pageFile.includes("g11-phy-c03"), 'page.tsx must match g11-phy-c03');

@@ -1,3 +1,4 @@
+import { getStaticSchoolMcqs, staticSchoolSource } from '../../../../lib/staticSchoolMcqs';
 import publishedMcqs from '../../../../../shared/data/publishedMcqs.json';
 import { validManagedMcqMetadata } from '../../../../lib/managedSchoolMcqs';
 import { NextRequest, NextResponse } from 'next/server';
@@ -109,7 +110,7 @@ export async function POST(req: NextRequest) {
   const metadata: Record<string, string | number | boolean> = {};
   if (raw.metadata && typeof raw.metadata === 'object' && !Array.isArray(raw.metadata)) {
     for (const [key, value] of Object.entries(raw.metadata as Record<string, unknown>).slice(0, 30)) {
-      if (/^[a-zA-Z][a-zA-Z0-9_-]{0,39}$/.test(key) && (typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value)) || (typeof value === 'string' && value.length <= 500))) metadata[key] = value;
+      if (/^[a-zA-Z][a-zA-Z0-9_-]{0,39}$/.test(key) && (typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value)) || (typeof value === 'string' && value.length <= (key === 'mcqExplanation' ? 8000 : 500)))) metadata[key] = value;
     }
   }
   if (raw.attachments !== undefined && !Array.isArray(raw.attachments)) return jsonError('Attachments must be an array.', 400);
@@ -187,13 +188,22 @@ export async function POST(req: NextRequest) {
   const previous = id ? await db.prepare(`SELECT * FROM managed_site_content WHERE id = ?1`).bind(id).first<ContentRow>() : null;
   if (id && !previous) return jsonError('Content was not found. Refresh the list and try again.', 404);
   if (previous && previous.version !== Number(version)) return jsonError('This content changed in another session. Reload the latest version before saving.', 409);
+  if (subtype === 'mcq') {
+    const sameSource = String(metadata.sourceIdentifier || safeObject(previous?.metadata_json).sourceIdentifier || '');
+    const duplicateSource = getStaticSchoolMcqs(String(destinationId)).find((item) =>
+      item.questionText?.trim() === body && item.id !== sameSource);
+    if (duplicateSource) return jsonError('This prompt already exists in the static lesson. Adopt that source instead.', 409, 'DUPLICATE_MCQ');
+  }
   const previousMetadata = safeObject(previous?.metadata_json);
   if (previousMetadata.sourceType === 'static-json') {
     metadata.sourceType = 'static-json';
     metadata.sourceIdentifier = previousMetadata.sourceIdentifier;
   }
   if (metadata.sourceType === 'static-json') {
-    const source = STATIC_EDITOR_CONTENT_RECORDS.find((entry) => entry.sourceIdentifier === metadata.sourceIdentifier);
+    const source = STATIC_EDITOR_CONTENT_RECORDS.find((entry) => entry.sourceIdentifier === metadata.sourceIdentifier) || staticSchoolSource(String(metadata.sourceIdentifier || ''));
+    if (source && staticSchoolSource(source.sourceIdentifier) && (!staticSchoolSource(source.sourceIdentifier)?.adoptable || subtype !== 'mcq')) {
+      return jsonError('This static MCQ must retain its question type and have four supported options.', 400, 'INVALID_STATIC_SOURCE');
+    }
     if (!source || !['note', 'question'].includes(source.type) || contentType !== source.type ||
         !source.record.chapterId || destinationType !== 'chapter' || destinationId !== source.record.chapterId) {
       return jsonError('The static source or its destination is not supported for adoption.', 400, 'INVALID_STATIC_SOURCE');

@@ -1188,6 +1188,12 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
               {contentType === 'question' && subtype === 'mcq' && (
                 <fieldset className="space-y-3 rounded-xl border border-emerald-200 p-4">
                   <legend className="text-sm font-bold">Multiple-choice options</legend>
+                  {(['topicTitle', 'subtopicTitle'] as const).map((key) => <label key={key} className="block text-xs font-semibold">
+                    {key === 'topicTitle' ? 'Topic' : 'Subtopic'}
+                    <input maxLength={500} value={String(preservedMetadata[key] || '')} disabled={!canChangeSelected}
+                      onChange={(event) => setPreservedMetadata((current) => ({ ...current, [key]: event.target.value }))}
+                      className="mt-1 w-full rounded-lg border p-2 text-sm" />
+                  </label>)}
                   {(['A', 'B', 'C', 'D'] as const).map((key) => <label key={key} className="block text-xs font-semibold">
                     <span className="mr-2">{key}</span>
                     <input maxLength={500} value={String(preservedMetadata['mcq' + key] || '')} disabled={!canChangeSelected}
@@ -1202,7 +1208,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
                     </select>
                   </label>
                   <label className="block text-xs font-semibold">Explanation
-                    <textarea maxLength={500} value={String(preservedMetadata.mcqExplanation || '')} disabled={!canChangeSelected}
+                    <textarea maxLength={8000} value={String(preservedMetadata.mcqExplanation || '')} disabled={!canChangeSelected}
                       onChange={(event) => setPreservedMetadata((current) => ({ ...current, mcqExplanation: event.target.value }))}
                       className="mt-1 w-full rounded-lg border p-2 text-sm" />
                   </label>

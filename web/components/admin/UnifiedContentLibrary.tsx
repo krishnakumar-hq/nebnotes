@@ -13,6 +13,7 @@ type LibraryItem = {
   id: string;
   sourceIdentifier: string;
   contentType: string;
+  subtype?: string;
   source: 'cloudflare-d1' | 'static-registry' | 'static-server-registry' | 'static-json';
   title: string;
   grade?: string;
@@ -30,6 +31,7 @@ type LibraryItem = {
   duplicateCandidates?: string[];
   publicVisible?: boolean;
   managedCopyId?: string;
+  adoptable?: boolean;
 };
 
 type LibraryResponse = {
@@ -157,7 +159,8 @@ export function UnifiedContentLibrary({
 
   const adoptStaticRecord = async () => {
     if (!selected || selected.source !== 'static-json' || !selectedRecord) return;
-    const body = staticContentBody(selectedRecord, selected.contentType.startsWith('csit:') ? 'csit-resource' : selected.contentType);
+    const isPhysicsMcq = selected.sourceIdentifier.startsWith('physics:g11-phy-c');
+    const body = isPhysicsMcq ? String(selectedRecord.questionText || '') : staticContentBody(selectedRecord, selected.contentType.startsWith('csit:') ? 'csit-resource' : selected.contentType);
     if (!body.trim()) {
       setError('This source record has no supported editable text. Its original JSON remains unchanged.');
       return;
@@ -181,6 +184,7 @@ export function UnifiedContentLibrary({
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contentType: selected.contentType,
+          ...(isPhysicsMcq ? { subtype: 'mcq' } : {}),
           destinationType,
           destinationId,
           title: selected.title.slice(0, 200),
@@ -188,6 +192,12 @@ export function UnifiedContentLibrary({
           body,
           status: 'draft',
           metadata: {
+            ...(isPhysicsMcq && Array.isArray(selectedRecord.options) ? {
+              ...Object.fromEntries((selectedRecord.options as Array<{ key: string; text: string }>).map((option) => ['mcq' + option.key, option.text])),
+              mcqCorrect: String(selectedRecord.correctOptionKey || ''),
+              mcqExplanation: String(selectedRecord.mcqExplanation || ''),
+              ...(typeof selectedRecord.ruleCitation === 'string' ? { mcqRuleCitation: selectedRecord.ruleCitation } : {}),
+            } : {}),
             sourceType: 'static-json',
             sourceIdentifier: selected.sourceIdentifier,
             sourceContentId: String(selectedRecord.id || selected.sourceIdentifier),
@@ -234,7 +244,10 @@ export function UnifiedContentLibrary({
   const loadCsitVisibilityHistory = async () => {
     if (!selected) return;
     try {
-      const response = await fetch('/api/admin/csit-static-content?sourceId=' + encodeURIComponent(selected.sourceIdentifier), {
+      const historyUrl = selected.source === 'static-json'
+        ? '/api/admin/studio-library?action=visibility-history&sourceIdentifier=' + encodeURIComponent(selected.sourceIdentifier)
+        : '/api/admin/csit-static-content?sourceId=' + encodeURIComponent(selected.sourceIdentifier);
+      const response = await fetch(historyUrl, {
         headers: { Authorization: 'Bearer ' + await user.getIdToken() }, cache: 'no-store',
       });
       const data = await response.json() as { history?: Array<{ previous_visible: number; next_visible: number; created_at: string }>; error?: string };
@@ -324,7 +337,7 @@ export function UnifiedContentLibrary({
           {[
             { label: 'Stream', value: streamFilter, change: setStreamFilter, options: ['Science', 'Management', 'Humanities', 'Education', 'Law'] },
             { label: 'CSIT semester', value: semesterFilter, change: setSemesterFilter, options: Array.from({ length: 8 }, (_, i) => String(i + 1)) },
-            { label: 'Content type', value: typeFilter, change: setTypeFilter, options: ['note', 'question', 'important_question', 'assignment', 'resource', 'notice', 'result', 'calendar', 'csit:notes', 'csit:mcqs'] },
+            { label: 'Content type', value: typeFilter, change: setTypeFilter, options: ['note', 'question', 'mcq', 'important_question', 'assignment', 'resource', 'notice', 'result', 'calendar', 'csit:notes', 'csit:mcqs'] },
           ].map((filter) => (
             <label key={filter.label} className="text-xs font-semibold text-[#53645A]">{filter.label}
               <select value={filter.value} onChange={(event) => filter.change(event.target.value)} className="mt-1 min-h-10 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 text-sm">
@@ -406,7 +419,7 @@ export function UnifiedContentLibrary({
                     <td className="px-4 py-3"><button type="button" onClick={() => void openRecord(item)} className="text-left"><span className="font-semibold text-[#1D1D1F] underline decoration-[#AAB9AD] underline-offset-2">{item.title}</span><span className="mt-1 block font-mono text-[11px] text-[#6E6E73]">{item.sourceIdentifier}</span></button>{item.duplicateCandidates?.length ? <span className="mt-2 block text-[11px] font-semibold text-amber-800">Possible duplicate · {item.duplicateCandidates.length} candidate(s)</span> : null}</td>
                     <td className="px-4 py-3 text-xs text-[#53645A]">{item.academicPath || item.subjectId || item.courseId || '—'}</td>
                     <td className="px-4 py-3 text-xs text-[#53645A]">{SOURCE_LABELS[item.source]}</td>
-                    <td className="px-4 py-3 text-xs text-[#53645A]">{item.contentType}</td>
+                    <td className="px-4 py-3 text-xs text-[#53645A]">{item.subtype === 'mcq' ? 'MCQ' : item.contentType}</td>
                     <td className="px-4 py-3"><span className="rounded-full bg-[#F1F3F2] px-2 py-1 text-xs font-medium text-[#34463A]">{item.status}</span></td>
                     <td className="px-4 py-3 text-xs tabular-nums text-[#53645A]">v{item.version}{item.attachmentCount ? ` · ${item.attachmentCount} files` : ''}</td>
                   </tr>
@@ -431,15 +444,17 @@ export function UnifiedContentLibrary({
                   ? <button type="button" onClick={() => onOpenManagedCsitContent(selected.managedCopyId!)} className="rounded-xl border px-4 py-2 text-sm">Open managed copy</button>
                   : <button type="button" disabled={adopting} onClick={() => void adoptCsit()} className="rounded-xl bg-[#2E7D32] px-4 py-2 text-sm font-semibold text-white">Adopt CSIT draft</button>
               )}
-              {selected.managedCopyId && canPublish && <button type="button" onClick={() => setVisibilityAction({ item: selected, visible: selected.publicVisible === false })} className="rounded-xl border px-4 py-2 text-sm">{selected.publicVisible === false ? 'Show source to students' : 'Hide source from students'}</button>}
-              {selected.managedCopyId && <button type="button" onClick={() => void loadCsitVisibilityHistory()} className="rounded-xl border px-4 py-2 text-sm">Visibility history</button>}
+              {selected.managedCopyId && canPublish && selected.source !== 'static-json' && <button type="button" onClick={() => setVisibilityAction({ item: selected, visible: selected.publicVisible === false })} className="rounded-xl border px-4 py-2 text-sm">{selected.publicVisible === false ? 'Show source to students' : 'Hide source from students'}</button>}
+              {(selected.managedCopyId || selected.source === 'static-json') && <button type="button" onClick={() => void loadCsitVisibilityHistory()} className="rounded-xl border px-4 py-2 text-sm">Visibility history</button>}
               {selected.source === 'cloudflare-d1' && selected.contentType.startsWith('csit:') ? <button type="button" onClick={() => onOpenManagedCsitContent(selected.id)} className="min-h-10 rounded-xl bg-[#2E7D32] px-4 text-sm font-semibold text-white">Open in CSIT editor</button> : null}
               {selected.source === 'cloudflare-d1' && ['note', 'question', 'important_question', 'assignment', 'resource', 'notice', 'result'].includes(selected.contentType) ? <button type="button" onClick={() => onOpenManagedSchoolContent(selected.id)} className="min-h-10 rounded-xl bg-[#2E7D32] px-4 text-sm font-semibold text-white hover:bg-[#1B5E20]">Open in school editor</button> : null}
+              {selected.source === 'static-json' && selected.managedCopyId && <button type="button" onClick={() => onOpenManagedSchoolContent(selected.managedCopyId!)} className="rounded-xl border px-4 py-2 text-sm">Open managed copy</button>}
               {selected.source === 'static-json' && canPublish && selected.chapterId && ['note', 'question'].includes(selected.contentType) ? <button type="button" onClick={() => setVisibilityAction({ item: selected, visible: selected.publicVisible === false })} className="min-h-10 rounded-xl border border-[#D2D2D7] px-4 text-sm font-semibold text-[#424245]">{selected.publicVisible === false ? 'Show to students' : 'Hide from students'}</button> : null}
-              {selected.source === 'static-json' && canCreate && selected.chapterId && ['note', 'question'].includes(selected.contentType) ? <button type="button" disabled={adopting || detailLoading || Boolean(selected.duplicateCandidates?.length && !duplicateReviewed)} onClick={() => void adoptStaticRecord()} className="min-h-10 rounded-xl bg-[#2E7D32] px-4 text-sm font-semibold text-white hover:bg-[#1B5E20] disabled:opacity-50">{adopting ? 'Creating draft…' : 'Adopt as managed draft'}</button> : null}
+              {selected.source === 'static-json' && canCreate && selected.chapterId && selected.adoptable !== false && !selected.managedCopyId && ['note', 'question'].includes(selected.contentType) ? <button type="button" disabled={adopting || detailLoading || Boolean(selected.duplicateCandidates?.length && !duplicateReviewed)} onClick={() => void adoptStaticRecord()} className="min-h-10 rounded-xl bg-[#2E7D32] px-4 text-sm font-semibold text-white hover:bg-[#1B5E20] disabled:opacity-50">{adopting ? 'Creating draft…' : 'Adopt as managed draft'}</button> : null}
               <button type="button" onClick={() => { setSelected(null); setSelectedRecord(null); }} className="min-h-10 rounded-xl border border-[#D2D2D7] px-4 text-sm font-semibold text-[#424245]">Close</button>
             </div>
           </div>
+          {selected.adoptable === false && <p className="text-sm text-amber-800">This source has an unsupported option count. Its original remains available for viewing and visibility management.</p>}
           {csitVisibilityHistory && <div className="rounded-xl border p-3 text-sm"><strong>Visibility history</strong>
             {csitVisibilityHistory.length ? <ul className="mt-2 list-inside list-disc">{csitVisibilityHistory.map((entry, index) => <li key={index}>{entry.next_visible ? 'Shown' : 'Hidden'} · {new Date(entry.created_at).toLocaleString()}</li>)}</ul> : <p>No visibility changes recorded.</p>}
           </div>}

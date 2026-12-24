@@ -39,7 +39,7 @@ console.log('====================================================');
 console.log('1. VERIFYING CHAPTER 26 STRUCTURAL INVENTORY');
 console.log('====================================================');
 
-const ch26Data = loadData('shared/data/physicsChapter26Learning.ts');
+const ch26Data = { ...loadData('shared/data/physicsChapter26Learning.ts'), ...loadData('shared/data/physicsChapter26Mcqs.server.ts') };
 
 const metadata = ch26Data.PHYSICS_CHAPTER26_METADATA;
 assert.equal(metadata.title, 'Solids', 'Chapter 26 official title must be Solids');

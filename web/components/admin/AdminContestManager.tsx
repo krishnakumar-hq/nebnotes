@@ -3,6 +3,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { Trophy, Plus, RefreshCw, Award, Users, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { ContestBoard } from '../ContestBoard';
+import { StudentPreviewFrame } from './StudentPreviewFrame';
 import { ReauthModal } from './AdminGovernancePanels';
 
 interface ContestRecord {
@@ -62,6 +64,10 @@ export function AdminContestManager({ user }: { user: User }) {
   const [eligibleStreams, setEligibleStreams] = useState<string[]>(['science']);
   const [subjectId, setSubjectId] = useState('');
   const [rules, setRules] = useState('');
+  const [preview, setPreview] = useState(false);
+  const [previewWidth, setPreviewWidth] = useState<'desktop' | 'narrow'>('desktop');
+  const [registrationStart, setRegistrationStart] = useState('');
+  const [registrationEnd, setRegistrationEnd] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [status, setStatus] = useState<ContestRecord['status']>('draft');
@@ -129,6 +135,8 @@ export function AdminContestManager({ user }: { user: User }) {
     setEligibleStreams(c.eligibleStreams);
     setSubjectId(c.subjectId || '');
     setRules(c.rules);
+    setRegistrationStart(c.registrationStart || '');
+    setRegistrationEnd(c.registrationEnd || '');
     setStartDate(c.startDate);
     setEndDate(c.endDate);
     setStatus(c.status);
@@ -144,6 +152,9 @@ export function AdminContestManager({ user }: { user: User }) {
     setEligibleStreams(['science']);
     setSubjectId('');
     setRules('');
+    setRegistrationStart('');
+    setRegistrationEnd('');
+    setPreview(false);
     setStartDate('');
     setEndDate('');
     setStatus('draft');
@@ -175,6 +186,8 @@ export function AdminContestManager({ user }: { user: User }) {
             rules: rules.trim(),
             startDate,
             endDate,
+            registrationStart: registrationStart || null,
+            registrationEnd: registrationEnd || null,
             status,
           }),
         });
@@ -547,6 +560,18 @@ export function AdminContestManager({ user }: { user: User }) {
             </div>
           </div>
 
+          <div className="grid grid-cols-2 gap-3">
+            <label className="text-xs font-semibold">Registration start
+              <input type="date" value={registrationStart} onChange={(event) => setRegistrationStart(event.target.value)} className="mt-1 w-full rounded-xl border p-2" />
+            </label>
+            <label className="text-xs font-semibold">Registration end
+              <input type="date" min={registrationStart || undefined} value={registrationEnd} onChange={(event) => setRegistrationEnd(event.target.value)} className="mt-1 w-full rounded-xl border p-2" />
+            </label>
+            <label className="col-span-2 text-xs font-semibold">Subject ID
+              <input value={subjectId} onChange={(event) => setSubjectId(event.target.value)} placeholder="Optional curriculum subject ID" className="mt-1 w-full rounded-xl border p-2" />
+            </label>
+          </div>
+
           <div>
             <div className="text-xs font-semibold text-[#1D1D1F] mb-1.5">Eligible Grades</div>
             <div className="flex flex-wrap gap-1.5">
@@ -621,6 +646,19 @@ export function AdminContestManager({ user }: { user: User }) {
             />
           </div>
 
+          <button type="button" onClick={() => setPreview((value) => !value)} className="rounded-xl border px-4 py-2 text-xs font-semibold">
+            {preview ? 'Close student preview' : 'Preview student contest page'}
+          </button>
+          {preview && <section aria-label="Contest student preview" className="space-y-3">
+            <div className="flex gap-2">{(['desktop', 'narrow'] as const).map((width) =>
+              <button key={width} type="button" aria-pressed={previewWidth === width} onClick={() => setPreviewWidth(width)}
+                className="rounded-lg border px-3 py-1 text-xs aria-pressed:bg-emerald-100">{width === 'desktop' ? 'Desktop' : 'Narrow screen'}</button>)}</div>
+            <StudentPreviewFrame width={previewWidth}><ContestBoard previewContest={{
+              id: editId || 'admin-preview-contest', title: title || 'Untitled contest', description, category,
+              eligibleGrades, eligibleStreams, subjectId: subjectId || null, rules,
+              registrationStart: registrationStart || null, registrationEnd: registrationEnd || null, startDate, endDate, status,
+            }} /></StudentPreviewFrame>
+          </section>}
           <button
             type="submit"
             className="w-full py-2.5 px-4 rounded-xl bg-[#2E7D32] hover:bg-[#256628] text-white text-xs font-semibold"

@@ -1,5 +1,8 @@
 'use client';
 
+import type { ManagedSiteContent } from '../../shared/data/managedSiteContent';
+import { usePhysicsLessonMcqs } from '../hooks/usePhysicsLessonMcqs';
+
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import {
@@ -7,7 +10,6 @@ import {
   PHYSICS_CHAPTER8_NOTES,
   PHYSICS_CHAPTER8_WORKED_EXAMPLES,
   PHYSICS_CHAPTER8_PROJECT_WORK,
-  PHYSICS_CHAPTER8_MCQS,
   PHYSICS_CHAPTER8_EXERCISES_WRITTEN,
   PHYSICS_CHAPTER8_REVISION_CONCEPTS,
   PhysicsChapter8Module,
@@ -81,7 +83,8 @@ const MODULE_TABS: ModuleTab[] = [
   },
 ];
 
-export function PhysicsChapter8Hub() {
+export function PhysicsChapter8Hub({ previewItem }: { previewItem?: ManagedSiteContent }) {
+  const { items: PHYSICS_CHAPTER8_MCQS, check: checkLessonMcq, error: lessonMcqError } = usePhysicsLessonMcqs('g11-phy-c08', previewItem);
   const [activeModule, setActiveModule] = useState<PhysicsChapter8Module>('notes');
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
   const [checkedMcqs, setCheckedMcqs] = useState<Record<string, boolean>>({});
@@ -108,11 +111,16 @@ export function PhysicsChapter8Hub() {
     setCheckedMcqs((prev) => ({ ...prev, [mcqId]: false }));
   };
 
-  const handleCheckAnswer = (mcqId: string) => {
+  const handleCheckAnswer = async (mcqId: string) => {
+    const selected = selectedAnswers[mcqId];
+    if (selected !== undefined && await checkLessonMcq(mcqId, selected)) handleCheckAnswerLocal(mcqId);
+  };
+
+  const handleCheckAnswerLocal = (mcqId: string) => {
     setCheckedMcqs((prev) => ({ ...prev, [mcqId]: true }));
     const sel = selectedAnswers[mcqId];
     if (sel !== undefined) {
-      analyticsTracker.trackMcqAttempt({
+      if (!previewItem && mcqId.startsWith('mcq-')) analyticsTracker.trackMcqAttempt({
         questionId: `phy-c8-${mcqId}`,
         selectedOption: String(sel),
         timeTakenMs: 0,
@@ -135,7 +143,7 @@ export function PhysicsChapter8Hub() {
       }
     });
     return score;
-  }, [checkedMcqs, selectedAnswers]);
+  }, [checkedMcqs, selectedAnswers, PHYSICS_CHAPTER8_MCQS]);
 
   return (
     <div className={`min-h-screen bg-[#F8FAFC] text-slate-800 ${fontSize === 'large' ? 'text-lg' : 'text-base'}`}>
@@ -404,6 +412,7 @@ export function PhysicsChapter8Hub() {
               </div>
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {lessonMcqError && <p role="alert" className="text-sm text-rose-700">{lessonMcqError}</p>}
                 {PHYSICS_CHAPTER8_MCQS.map((mcq) => {
                   const selectedIdx = selectedAnswers[mcq.id];
                   const isChecked = checkedMcqs[mcq.id];

@@ -20,6 +20,7 @@ export interface PublishedMcqRecord {
   correctOptionKey?: string;
   finalAnswer?: string;
   mcqExplanation?: string;
+  ruleCitation?: string;
   marks?: number;
   difficulty?: string;
   curriculumRef?: string;

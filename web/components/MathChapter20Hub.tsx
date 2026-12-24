@@ -1,40 +1,25 @@
 'use client';
+import { SchoolLessonMcqs, type SchoolLessonHubProps } from './SchoolLessonMcqs';
+
 
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
-import {
-  ArrowLeft,
-  BookOpen,
-  Calculator,
-  Search,
-  RotateCcw,
-  Check,
-  X,
-  ChevronDown,
-  ChevronUp,
-  Award,
-  BookCheck,
-  Star,
-} from 'lucide-react';
+import { ArrowLeft, BookOpen, Calculator, Search, Award, BookCheck, Star } from 'lucide-react';
 import {
   MATH_CHAPTER20_METADATA,
   MATH_CHAPTER20_NOTES,
   MATH_CHAPTER20_WORKED_EXAMPLES,
   MATH_CHAPTER20_EXERCISE_20_1,
-  MATH_CHAPTER20_EXERCISE_20_2,
-  MATH_CHAPTER20_MCQS,
-  MATH_CHAPTER20_IMPORTANT_QUESTIONS,
+  MATH_CHAPTER20_EXERCISE_20_2,  MATH_CHAPTER20_IMPORTANT_QUESTIONS,
   MathChapter20Module,
-  MathChapter20QuestionItem,
-  MathChapter20McqItem,
-} from '../../shared/data/grade11MathChapter20Learning';
+  MathChapter20QuestionItem,} from '../../shared/data/grade11MathChapter20Learning';
 import { MathRenderer } from './MathRenderer';
 import { MathSolutionLayout } from './MathSolutionLayout';
 import { Breadcrumb } from './Breadcrumb';
 import { BookmarkButton } from './BookmarkButton';
 import { ChapterProgressTracker } from './ChapterProgressTracker';
 import { QuadratureVisualizer } from './MathChapter20Visuals';
-import { analyticsTracker } from '../lib/analytics/tracker';
+
 
 function formatBoxedAnswer(ans: string): string {
   if (!ans) return '';
@@ -53,20 +38,20 @@ const MODULES: { id: MathChapter20Module; label: string; icon: React.ElementType
   { id: 'notes', label: 'Notes & Concepts', icon: BookOpen, countBadge: `${MATH_CHAPTER20_NOTES.length} Sections` },
   { id: 'exercises', label: 'Textbook Exercises', icon: BookCheck, countBadge: `${MATH_CHAPTER20_METADATA.totalExerciseProblems} Problems` },
   { id: 'worked', label: 'Solved Examples', icon: Calculator, countBadge: `${MATH_CHAPTER20_METADATA.totalWorkedExamples} Models` },
-  { id: 'mcqs', label: 'Interactive MCQs', icon: Award, countBadge: `${MATH_CHAPTER20_METADATA.totalMcqs} MCQs` },
+  { id: 'mcqs', label: 'Interactive MCQs', icon: Award, countBadge: `Interactive practice` },
   { id: 'important', label: 'Important Questions', icon: Star, countBadge: `${MATH_CHAPTER20_METADATA.totalImportantQuestions} Board Qs` },
 ];
 
-export function MathChapter20Hub() {
+export function MathChapter20Hub({ previewItem }: SchoolLessonHubProps) {
   const [activeExercise, setActiveExercise] = useState<'20.1' | '20.2'>('20.1');
   const [searchQuery, setSearchQuery] = useState('');
   const [difficultyFilter, setDifficultyFilter] = useState<'all' | 'easy' | 'medium' | 'hard'>('all');
   const [expandedQuestionIds, setExpandedQuestionIds] = useState<Set<string>>(
     new Set(['ex20-1-q1a', 'ex20-1-q3a', 'ex20-2-q1a']),
   );
-  const [mcqCategory, setMcqCategory] = useState<'all' | MathChapter20McqItem['category']>('all');
-  const [mcqAnswers, setMcqAnswers] = useState<Record<string, 'A' | 'B' | 'C' | 'D'>>({});
-  const [mcqChecked, setMcqChecked] = useState<Record<string, boolean>>({});
+
+
+
   const [expandedImpIds, setExpandedImpIds] = useState<Set<string>>(new Set(['imp-20-1']));
 
   const currentExerciseList = activeExercise === '20.1' ? MATH_CHAPTER20_EXERCISE_20_1 : MATH_CHAPTER20_EXERCISE_20_2;
@@ -85,22 +70,9 @@ export function MathChapter20Hub() {
     });
   }, [currentExerciseList, searchQuery, difficultyFilter]);
 
-  const filteredMcqs = useMemo(() => {
-    if (mcqCategory === 'all') return MATH_CHAPTER20_MCQS;
-    return MATH_CHAPTER20_MCQS.filter((m) => m.category === mcqCategory);
-  }, [mcqCategory]);
 
-  const mcqScore = useMemo(() => {
-    let correct = 0;
-    let attempted = 0;
-    for (const m of MATH_CHAPTER20_MCQS) {
-      if (mcqChecked[m.id]) {
-        attempted++;
-        if (mcqAnswers[m.id] === m.correctOptionKey) correct++;
-      }
-    }
-    return { correct, attempted };
-  }, [mcqAnswers, mcqChecked]);
+
+
 
   const toggleQuestion = (id: string) => {
     setExpandedQuestionIds((prev) => {
@@ -169,7 +141,7 @@ export function MathChapter20Hub() {
           <p className="text-sm sm:text-base text-[#424245] max-w-3xl leading-relaxed">
             Complete NEB Grade 11 Lesson 20 covering the <strong>Trapezoidal Rule</strong> (Exercise 20.1 — 18 problems)
             and <strong>Simpson’s 1/3 Rule & Error Bounds</strong> (Exercise 20.2 — 21 problems), with interactive quadrature
-            visualizations and {MATH_CHAPTER20_METADATA.totalMcqs} MCQs.
+            visualizations and interactive MCQ practice.
           </p>
           <div className="flex flex-wrap gap-2 pt-1">
             {MODULES.map((m) => {
@@ -366,125 +338,7 @@ export function MathChapter20Hub() {
         </section>
 
         {/* MODULE 4: INTERACTIVE MCQS */}
-        <section id="section-mcqs" className="scroll-mt-28 space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5EA] pb-3">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-purple-50 text-purple-800 border border-purple-200">
-                <Award className="w-5 h-5" />
-              </div>
-              <div>
-                <h2 className="text-2xl font-bold tracking-tight text-[#1D1D1F]">Interactive MCQs</h2>
-                <p className="text-xs sm:text-sm text-[#86868B]">
-                  Score: {mcqScore.correct}/{mcqScore.attempted} checked (out of {MATH_CHAPTER20_MCQS.length})
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {(['all', 'trapezoidal', 'simpson', 'error-bound', 'comparison'] as const).map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setMcqCategory(cat)}
-                  className={`px-3 py-1 rounded-lg text-xs font-semibold capitalize ${
-                    mcqCategory === cat ? 'bg-[#1D1D1F] text-white' : 'bg-white border border-[#E5E5EA] text-[#424245]'
-                  }`}
-                >
-                  {cat.replace('-', ' ')}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {filteredMcqs.map((m) => {
-              const selected = mcqAnswers[m.id];
-              const isChecked = !!mcqChecked[m.id];
-              const isCorrect = selected === m.correctOptionKey;
-              return (
-                <div key={m.id} className="rounded-2xl border border-[#E5E5EA] bg-white p-5 shadow-xs space-y-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-[#0071E3]">MCQ {m.questionNumber}</span>
-                    <span className="text-xs text-[#6E6E73]">{m.conceptTag}</span>
-                  </div>
-                  <div className="text-sm font-medium text-[#1D1D1F]">
-                    <MathRenderer content={m.questionText} />
-                  </div>
-                  <div className="space-y-2">
-                    {m.options.map((opt) => {
-                      const active = selected === opt.key;
-                      let style = 'border-[#E5E5EA] bg-[#FAF8F5] text-[#1D1D1F]';
-                      if (isChecked) {
-                        if (opt.key === m.correctOptionKey) style = 'border-emerald-500 bg-emerald-50 text-emerald-950';
-                        else if (active) style = 'border-rose-500 bg-rose-50 text-rose-950';
-                      } else if (active) {
-                        style = 'border-[#0071E3] bg-blue-50 text-[#1D1D1F]';
-                      }
-                      return (
-                        <button
-                          key={opt.key}
-                          type="button"
-                          onClick={() => !isChecked && setMcqAnswers((prev) => ({ ...prev, [m.id]: opt.key }))}
-                          className={`w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center gap-2.5 transition-colors ${style}`}
-                        >
-                          <span className="font-bold">{opt.key}.</span>
-                          <span className="flex-1"><MathRenderer content={opt.text} /></span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {!isChecked ? (
-                      <button
-                        type="button"
-                        disabled={!selected}
-                        onClick={() => {
-                          setMcqChecked((prev) => ({ ...prev, [m.id]: true }));
-                          if (selected) {
-                            analyticsTracker.trackMcqAttempt({
-                              questionId: `math-c20-${m.id}`,
-                              selectedOption: selected.toLowerCase(),
-                              timeTakenMs: 0,
-                              context: { educationLevel: 'school', subjectId: 'mathematics', unitId: 'chapter-20', topicId: 'chapter-20' },
-                            });
-                          }
-                        }}
-                        className="px-3.5 py-1.5 rounded-lg bg-[#1D1D1F] text-white text-xs font-semibold disabled:opacity-40"
-                      >
-                        Check Answer
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMcqChecked((prev) => ({ ...prev, [m.id]: false }));
-                          setMcqAnswers((prev) => {
-                            const copy = { ...prev };
-                            delete copy[m.id];
-                            return copy;
-                          });
-                        }}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#F5F5F7] text-[#1D1D1F] text-xs font-semibold"
-                      >
-                        <RotateCcw className="w-3.5 h-3.5" /> Retry
-                      </button>
-                    )}
-                    {isChecked && (
-                      <span className={`inline-flex items-center gap-1 text-xs font-bold ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}`}>
-                        {isCorrect ? <Check className="w-4 h-4" /> : <X className="w-4 h-4" />}
-                        {isCorrect ? 'Correct' : `Answer: ${m.correctOptionKey}`}
-                      </span>
-                    )}
-                  </div>
-                  {isChecked && (
-                    <div className="rounded-xl bg-[#F5F5F7] p-3 text-xs text-[#424245]">
-                      <MathRenderer content={m.explanation} />
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </section>
+        <section id="section-mcqs" className="scroll-mt-20"><SchoolLessonMcqs chapterId="g11-mat-text-c20" previewItem={previewItem} /></section>
 
         {/* MODULE 5: IMPORTANT QUESTIONS */}
         <section id="section-important" className="scroll-mt-28 space-y-5">

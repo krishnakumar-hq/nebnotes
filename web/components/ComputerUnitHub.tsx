@@ -1,30 +1,14 @@
 'use client';
+import { SchoolLessonMcqs, type SchoolLessonHubProps } from './SchoolLessonMcqs';
 
-import React, { useState, useMemo, useRef } from 'react';
+
+import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  Calculator,
-  CheckCircle2,
-  HelpCircle,
-  Sparkles,
-  RotateCcw,
-  Check,
-  X,
-  CheckCircle,
-  AlertCircle,
-  Layers,
-  Copy,
-  Terminal,
-  Code,
-  FileCode,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Calculator, HelpCircle, Sparkles, Check, Layers, Copy, FileCode } from 'lucide-react';
 
 import { Breadcrumb } from './Breadcrumb';
 import { MathRenderer } from './MathRenderer';
-import { analyticsTracker } from '../lib/analytics/tracker';
+
 import { AbbreviationPanel } from './AbbreviationPanel';
 import { extractAbbreviationsFromText } from '../../shared/lib/abbreviations';
 
@@ -44,72 +28,56 @@ import {
 import {
   COMPUTER_UNIT1_METADATA,
   COMPUTER_UNIT1_NOTES,
-  COMPUTER_UNIT1_WORKED_EXAMPLES,
-  COMPUTER_UNIT1_MCQS,
-  COMPUTER_UNIT1_EXERCISES_WRITTEN,
+  COMPUTER_UNIT1_WORKED_EXAMPLES,  COMPUTER_UNIT1_EXERCISES_WRITTEN,
   COMPUTER_UNIT1_REVISION_CONCEPTS,
 } from '../../shared/data/computerUnit1Learning';
 
 import {
   COMPUTER_UNIT2_METADATA,
   COMPUTER_UNIT2_NOTES,
-  COMPUTER_UNIT2_WORKED_EXAMPLES,
-  COMPUTER_UNIT2_MCQS,
-  COMPUTER_UNIT2_EXERCISES_WRITTEN,
+  COMPUTER_UNIT2_WORKED_EXAMPLES,  COMPUTER_UNIT2_EXERCISES_WRITTEN,
   COMPUTER_UNIT2_REVISION_CONCEPTS,
 } from '../../shared/data/computerUnit2Learning';
 
 import {
   COMPUTER_UNIT3_METADATA,
   COMPUTER_UNIT3_NOTES,
-  COMPUTER_UNIT3_WORKED_EXAMPLES,
-  COMPUTER_UNIT3_MCQS,
-  COMPUTER_UNIT3_EXERCISES_WRITTEN,
+  COMPUTER_UNIT3_WORKED_EXAMPLES,  COMPUTER_UNIT3_EXERCISES_WRITTEN,
   COMPUTER_UNIT3_REVISION_CONCEPTS,
 } from '../../shared/data/computerUnit3Learning';
 
 import {
   COMPUTER_UNIT4_METADATA,
   COMPUTER_UNIT4_NOTES,
-  COMPUTER_UNIT4_WORKED_EXAMPLES,
-  COMPUTER_UNIT4_MCQS,
-  COMPUTER_UNIT4_EXERCISES_WRITTEN,
+  COMPUTER_UNIT4_WORKED_EXAMPLES,  COMPUTER_UNIT4_EXERCISES_WRITTEN,
   COMPUTER_UNIT4_REVISION_CONCEPTS,
 } from '../../shared/data/computerUnit4Learning';
 
 import {
   COMPUTER_UNIT5_METADATA,
   COMPUTER_UNIT5_NOTES,
-  COMPUTER_UNIT5_WORKED_EXAMPLES,
-  COMPUTER_UNIT5_MCQS,
-  COMPUTER_UNIT5_EXERCISES_WRITTEN,
+  COMPUTER_UNIT5_WORKED_EXAMPLES,  COMPUTER_UNIT5_EXERCISES_WRITTEN,
   COMPUTER_UNIT5_REVISION_CONCEPTS,
 } from '../../shared/data/computerUnit5Learning';
 
 import {
   COMPUTER_UNIT6_METADATA,
   COMPUTER_UNIT6_NOTES,
-  COMPUTER_UNIT6_WORKED_EXAMPLES,
-  COMPUTER_UNIT6_MCQS,
-  COMPUTER_UNIT6_EXERCISES_WRITTEN,
+  COMPUTER_UNIT6_WORKED_EXAMPLES,  COMPUTER_UNIT6_EXERCISES_WRITTEN,
   COMPUTER_UNIT6_REVISION_CONCEPTS,
 } from '../../shared/data/computerUnit6Learning';
 
 import {
   COMPUTER_UNIT7_METADATA,
   COMPUTER_UNIT7_NOTES,
-  COMPUTER_UNIT7_WORKED_EXAMPLES,
-  COMPUTER_UNIT7_MCQS,
-  COMPUTER_UNIT7_EXERCISES_WRITTEN,
+  COMPUTER_UNIT7_WORKED_EXAMPLES,  COMPUTER_UNIT7_EXERCISES_WRITTEN,
   COMPUTER_UNIT7_REVISION_CONCEPTS,
 } from '../../shared/data/computerUnit7Learning';
 
 import {
   COMPUTER_UNIT8_METADATA,
   COMPUTER_UNIT8_NOTES,
-  COMPUTER_UNIT8_WORKED_EXAMPLES,
-  COMPUTER_UNIT8_MCQS,
-  COMPUTER_UNIT8_EXERCISES_WRITTEN,
+  COMPUTER_UNIT8_WORKED_EXAMPLES,  COMPUTER_UNIT8_EXERCISES_WRITTEN,
   COMPUTER_UNIT8_REVISION_CONCEPTS,
 } from '../../shared/data/computerUnit8Learning';
 
@@ -244,13 +212,13 @@ function ComputerContentRenderer({ content }: { content: string }) {
   );
 }
 
-export function ComputerUnitHub({ unitNumber }: ComputerUnitHubProps) {
+export function ComputerUnitHub({ unitNumber, previewItem }: ComputerUnitHubProps & SchoolLessonHubProps) {
   const [activeModule, setActiveModule] = useState<ComputerUnitModule>('notes');
   const [fontSize, setFontSize] = useState<'normal' | 'large'>('normal');
 
   // MCQ interactive state
-  const [mcqSelected, setMcqSelected] = useState<Record<string, number>>({});
-  const [mcqChecked, setMcqChecked] = useState<Record<string, boolean>>({});
+
+
 
   // Resolve unit dataset
   const unitData = useMemo(() => {
@@ -259,9 +227,7 @@ export function ComputerUnitHub({ unitNumber }: ComputerUnitHubProps) {
         return {
           meta: COMPUTER_UNIT1_METADATA,
           notes: COMPUTER_UNIT1_NOTES,
-          examples: COMPUTER_UNIT1_WORKED_EXAMPLES,
-          mcqs: COMPUTER_UNIT1_MCQS,
-          written: COMPUTER_UNIT1_EXERCISES_WRITTEN,
+          examples: COMPUTER_UNIT1_WORKED_EXAMPLES,          written: COMPUTER_UNIT1_EXERCISES_WRITTEN,
           revision: COMPUTER_UNIT1_REVISION_CONCEPTS,
           visual: <VonNeumannArchitectureVisual />,
         };
@@ -269,9 +235,7 @@ export function ComputerUnitHub({ unitNumber }: ComputerUnitHubProps) {
         return {
           meta: COMPUTER_UNIT2_METADATA,
           notes: COMPUTER_UNIT2_NOTES,
-          examples: COMPUTER_UNIT2_WORKED_EXAMPLES,
-          mcqs: COMPUTER_UNIT2_MCQS,
-          written: COMPUTER_UNIT2_EXERCISES_WRITTEN,
+          examples: COMPUTER_UNIT2_WORKED_EXAMPLES,          written: COMPUTER_UNIT2_EXERCISES_WRITTEN,
           revision: COMPUTER_UNIT2_REVISION_CONCEPTS,
           visual: <LogicGatesVisual />,
         };
@@ -279,9 +243,7 @@ export function ComputerUnitHub({ unitNumber }: ComputerUnitHubProps) {
         return {
           meta: COMPUTER_UNIT3_METADATA,
           notes: COMPUTER_UNIT3_NOTES,
-          examples: COMPUTER_UNIT3_WORKED_EXAMPLES,
-          mcqs: COMPUTER_UNIT3_MCQS,
-          written: COMPUTER_UNIT3_EXERCISES_WRITTEN,
+          examples: COMPUTER_UNIT3_WORKED_EXAMPLES,          written: COMPUTER_UNIT3_EXERCISES_WRITTEN,
           revision: COMPUTER_UNIT3_REVISION_CONCEPTS,
           visual: <OperatingSystemLayersVisual />,
         };
@@ -289,9 +251,7 @@ export function ComputerUnitHub({ unitNumber }: ComputerUnitHubProps) {
         return {
           meta: COMPUTER_UNIT4_METADATA,
           notes: COMPUTER_UNIT4_NOTES,
-          examples: COMPUTER_UNIT4_WORKED_EXAMPLES,
-          mcqs: COMPUTER_UNIT4_MCQS,
-          written: COMPUTER_UNIT4_EXERCISES_WRITTEN,
+          examples: COMPUTER_UNIT4_WORKED_EXAMPLES,          written: COMPUTER_UNIT4_EXERCISES_WRITTEN,
           revision: COMPUTER_UNIT4_REVISION_CONCEPTS,
           visual: <SpreadsheetCalculatorVisual />,
         };
@@ -299,9 +259,7 @@ export function ComputerUnitHub({ unitNumber }: ComputerUnitHubProps) {
         return {
           meta: COMPUTER_UNIT5_METADATA,
           notes: COMPUTER_UNIT5_NOTES,
-          examples: COMPUTER_UNIT5_WORKED_EXAMPLES,
-          mcqs: COMPUTER_UNIT5_MCQS,
-          written: COMPUTER_UNIT5_EXERCISES_WRITTEN,
+          examples: COMPUTER_UNIT5_WORKED_EXAMPLES,          written: COMPUTER_UNIT5_EXERCISES_WRITTEN,
           revision: COMPUTER_UNIT5_REVISION_CONCEPTS,
           visual: <FlowchartCompilationVisual />,
         };
@@ -309,9 +267,7 @@ export function ComputerUnitHub({ unitNumber }: ComputerUnitHubProps) {
         return {
           meta: COMPUTER_UNIT6_METADATA,
           notes: COMPUTER_UNIT6_NOTES,
-          examples: COMPUTER_UNIT6_WORKED_EXAMPLES,
-          mcqs: COMPUTER_UNIT6_MCQS,
-          written: COMPUTER_UNIT6_EXERCISES_WRITTEN,
+          examples: COMPUTER_UNIT6_WORKED_EXAMPLES,          written: COMPUTER_UNIT6_EXERCISES_WRITTEN,
           revision: COMPUTER_UNIT6_REVISION_CONCEPTS,
           visual: <WebTechnologyVisual />,
         };
@@ -319,9 +275,7 @@ export function ComputerUnitHub({ unitNumber }: ComputerUnitHubProps) {
         return {
           meta: COMPUTER_UNIT7_METADATA,
           notes: COMPUTER_UNIT7_NOTES,
-          examples: COMPUTER_UNIT7_WORKED_EXAMPLES,
-          mcqs: COMPUTER_UNIT7_MCQS,
-          written: COMPUTER_UNIT7_EXERCISES_WRITTEN,
+          examples: COMPUTER_UNIT7_WORKED_EXAMPLES,          written: COMPUTER_UNIT7_EXERCISES_WRITTEN,
           revision: COMPUTER_UNIT7_REVISION_CONCEPTS,
           visual: <MultimediaTimelineVisual />,
         };
@@ -330,71 +284,30 @@ export function ComputerUnitHub({ unitNumber }: ComputerUnitHubProps) {
         return {
           meta: COMPUTER_UNIT8_METADATA,
           notes: COMPUTER_UNIT8_NOTES,
-          examples: COMPUTER_UNIT8_WORKED_EXAMPLES,
-          mcqs: COMPUTER_UNIT8_MCQS,
-          written: COMPUTER_UNIT8_EXERCISES_WRITTEN,
+          examples: COMPUTER_UNIT8_WORKED_EXAMPLES,          written: COMPUTER_UNIT8_EXERCISES_WRITTEN,
           revision: COMPUTER_UNIT8_REVISION_CONCEPTS,
           visual: <InformationSecurityVisual />,
         };
     }
   }, [unitNumber]);
 
-  const { meta, notes, examples, mcqs, written, revision, visual } = unitData;
+
+  const { meta, notes, examples, written, revision, visual } = unitData;
   const unitAbbreviations = useMemo(
-    () => extractAbbreviationsFromText(String(JSON.stringify({ notes, examples, mcqs, written, revision }) || '')),
-    [notes, examples, mcqs, written, revision],
+    () => extractAbbreviationsFromText(String(JSON.stringify({ notes, examples, written, revision }) || '')),
+    [notes, examples, written, revision],
   );
 
   // MCQ score calculations
-  const mcqScore = useMemo(() => {
-    let correct = 0;
-    let attempted = 0;
-    mcqs.forEach((m) => {
-      if (mcqChecked[m.id]) {
-        attempted += 1;
-        if (mcqSelected[m.id] === m.correctIndex) {
-          correct += 1;
-        }
-      }
-    });
-    return { correct, attempted, total: mcqs.length };
-  }, [mcqs, mcqSelected, mcqChecked]);
 
-  const mcqSelectTimeRef = useRef<Record<string, number>>({});
 
-  const handleMcqSelect = (id: string, index: number) => {
-    setMcqSelected((prev) => ({ ...prev, [id]: index }));
-    setMcqChecked((prev) => ({ ...prev, [id]: false }));
-    mcqSelectTimeRef.current[id] = Date.now();
-  };
 
-  const handleMcqCheck = (id: string) => {
-    setMcqChecked((prev) => ({ ...prev, [id]: true }));
-    const chosen = mcqSelected[id];
-    const mcq = mcqs.find((m) => m.id === id);
-    if (chosen !== undefined && mcq) {
-      const startedAt = mcqSelectTimeRef.current[id] ?? Date.now();
-      analyticsTracker.trackMcqAttempt({
-        questionId: `comp-u${unitNumber}-${id}`,
-        selectedOption: String(chosen),
-        timeTakenMs: Math.max(0, Date.now() - startedAt),
-        isCorrect: chosen === mcq.correctIndex,
-        context: {
-          educationLevel: 'school',
-          gradeOrProgramme: '11',
-          subjectId: 'g11-sci-cs',
-          unitId: `g11-cs-c0${unitNumber}`,
-          lessonId: `g11-cs-c0${unitNumber}`,
-          topicId: `unit-${unitNumber}`,
-        },
-      });
-    }
-  };
 
-  const handleMcqResetAll = () => {
-    setMcqSelected({});
-    setMcqChecked({});
-  };
+
+
+
+
+
 
   // Next / Prev unit links
   const prevUnit = unitNumber > 1 ? `/subjects/g11-sci-cs/chapters/g11-cs-c0${unitNumber - 1}` : null;
@@ -420,7 +333,7 @@ export function ComputerUnitHub({ unitNumber }: ComputerUnitHubProps) {
       label: 'Exercises & Practice',
       icon: HelpCircle,
       desc: 'Interactive MCQs with instant checks plus complete curriculum written questions answered.',
-      badge: `${mcqs.length} MCQs + ${written.length} Q-Sets`,
+      badge: `MCQ practice + ${written.length} Q-Sets`,
     },
     {
       id: 'important',
@@ -749,147 +662,7 @@ export function ComputerUnitHub({ unitNumber }: ComputerUnitHubProps) {
           {activeModule === 'exercises' && (
             <div className="space-y-8">
               {/* Interactive MCQs Section */}
-              <div className="rounded-3xl border border-[#E5E1EF] bg-white p-6 sm:p-8 shadow-sm space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
-                  <div>
-                    <h2 className="text-xl sm:text-2xl font-black text-[#24213A]">
-                      Interactive Multiple Choice Questions (MCQs)
-                    </h2>
-                    <p className="text-xs sm:text-sm text-slate-600 mt-1">
-                      Select the single best answer, click &quot;Check Answer&quot; for instant feedback, or reset to retry.
-                    </p>
-                  </div>
-
-                  {/* Score Counter */}
-                  <div className="flex items-center gap-3">
-                    <div className="rounded-xl bg-[#F0EDFF] px-4 py-2 border border-[#E5E1EF] text-xs sm:text-sm font-bold text-[#40359B]">
-                      Score: {mcqScore.correct} / {mcqScore.attempted} (Total: {mcqScore.total})
-                    </div>
-                    <button
-                      onClick={handleMcqResetAll}
-                      className="flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 transition shadow-2xs"
-                    >
-                      <RotateCcw className="h-3.5 w-3.5" />
-                      Reset All
-                    </button>
-                  </div>
-                </div>
-
-                {/* MCQ Cards */}
-                <div className="space-y-5">
-                  {mcqs.map((mcq, idx) => {
-                    const isChecked = mcqChecked[mcq.id];
-                    const userChoice = mcqSelected[mcq.id];
-                    const isCorrect = userChoice === mcq.correctIndex;
-
-                    return (
-                      <div
-                        key={mcq.id}
-                        className={`rounded-2xl border p-5 transition ${
-                          isChecked
-                            ? isCorrect
-                              ? 'border-emerald-300 bg-emerald-50/30'
-                            : 'border-rose-300 bg-rose-50/30'
-                            : 'border-[#E5E1EF] bg-white'
-                        }`}
-                      >
-                        <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                          Question {idx + 1}
-                        </p>
-                        <div className="mt-1 text-sm sm:text-base font-bold text-[#24213A]">
-                          <MathRenderer content={mcq.question} />
-                        </div>
-
-                        {/* Options */}
-                        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                          {mcq.choices.map((choice, cIdx) => {
-                            const isSelected = userChoice === cIdx;
-                            let optionClass =
-                              'border-[#E5E1EF] bg-[#F8F7FF] text-[#24213A] hover:bg-[#F0EDFF] hover:border-[#5B4BCE]';
-
-                            if (isSelected) {
-                              optionClass = 'border-[#5B4BCE] bg-[#F0EDFF] text-[#40359B] font-bold shadow-xs';
-                            }
-
-                            if (isChecked) {
-                              if (cIdx === mcq.correctIndex) {
-                                optionClass = 'border-emerald-500 bg-emerald-100 text-emerald-950 font-bold';
-                              } else if (isSelected && !isCorrect) {
-                                optionClass = 'border-rose-500 bg-rose-100 text-rose-950';
-                              }
-                            }
-
-                            return (
-                              <button
-                                key={cIdx}
-                                type="button"
-                                disabled={isChecked}
-                                onClick={() => handleMcqSelect(mcq.id, cIdx)}
-                                className={`flex items-center justify-between rounded-xl border p-3.5 text-left text-xs sm:text-sm transition-all ${optionClass}`}
-                              >
-                                <span className="flex items-center gap-2.5">
-                                  <span className="grid h-6 w-6 place-items-center rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700 shrink-0">
-                                    {String.fromCharCode(65 + cIdx)}
-                                  </span>
-                                  <span>{choice}</span>
-                                </span>
-                                {isChecked && cIdx === mcq.correctIndex && (
-                                  <Check className="h-4 w-4 text-emerald-700 shrink-0" />
-                                )}
-                                {isChecked && isSelected && !isCorrect && (
-                                  <X className="h-4 w-4 text-rose-700 shrink-0" />
-                                )}
-                              </button>
-                            );
-                          })}
-                        </div>
-
-                        {/* Actions & Feedback */}
-                        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                          {!isChecked ? (
-                            <button
-                              disabled={userChoice === undefined}
-                              onClick={() => handleMcqCheck(mcq.id)}
-                              className="rounded-xl bg-[#5B4BCE] px-5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#40359B] disabled:opacity-40"
-                            >
-                              Check Answer
-                            </button>
-                          ) : (
-                            <div className="flex items-center gap-3">
-                              <span
-                                className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${
-                                  isCorrect
-                                    ? 'bg-emerald-100 text-emerald-800'
-                                    : 'bg-rose-100 text-rose-800'
-                                }`}
-                              >
-                                {isCorrect ? <CheckCircle className="h-3.5 w-3.5" /> : <AlertCircle className="h-3.5 w-3.5" />}
-                                {isCorrect ? 'Correct!' : 'Incorrect'}
-                              </span>
-                              <button
-                                onClick={() => {
-                                  setMcqChecked((prev) => ({ ...prev, [mcq.id]: false }));
-                                }}
-                                className="text-xs font-bold text-[#5B4BCE] hover:underline"
-                              >
-                                Retry
-                              </button>
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Explanation */}
-                        {isChecked && mcq.explanation && (
-                          <div className="mt-3 rounded-xl bg-indigo-50/70 p-3.5 border border-indigo-100 text-xs text-indigo-950">
-                            <span className="font-bold text-[#5B4BCE] block mb-0.5">Explanation:</span>
-                            <MathRenderer content={mcq.explanation} />
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
+              <SchoolLessonMcqs chapterId={"g11-cs-c0" + unitNumber} previewItem={previewItem} />
 
               {/* Complete Curriculum Written Questions */}
               <div className="rounded-3xl border border-[#E5E1EF] bg-white p-6 sm:p-8 shadow-sm space-y-6">

@@ -65,5 +65,31 @@ assert db.execute('SELECT previous_visible,next_visible FROM managed_static_cont
 assert db.execute("SELECT body FROM managed_site_content WHERE id='managed-1'").fetchone() == ('Original text',)
 assert db.execute('SELECT is_visible FROM managed_static_content_visibility WHERE source_identifier=?', (source,)).fetchone() == (1,)
 rejects(lambda: db.execute('UPDATE managed_static_content_visibility SET is_visible=2'), 'CHECK constraint failed')
-print(f'PASS: migrations 0001–0014, schema, indexes, duplicate and publication guards, visibility history and restore (SQLite {sqlite3.sqlite_version}, memory only)')
+# Exercise the same guards with a real Physics source identifier and MCQ subtype.
+for migration in sorted((ROOT / 'migrations').glob('001[5-6]_*.sql')):
+    db.executescript(migration.read_text(encoding='utf-8-sig'))
+physics_id = 'physics:g11-phy-c25:mcq-25-1'
+physics_metadata = json.dumps({'sourceType': 'static-json', 'sourceIdentifier': physics_id,
+                               'mcqA': 'One', 'mcqB': 'Two', 'mcqC': 'Three', 'mcqD': 'Four', 'mcqCorrect': 'B'})
+db.execute('''INSERT INTO managed_site_content
+  (id,content_type,destination_type,destination_id,title,body,status,version,created_by_uid,updated_by_uid,
+   created_at,updated_at,subtype,metadata_json)
+  VALUES ('physics-managed','question','chapter','g11-phy-c25','Question','Prompt','draft',1,'owner','owner','now','now','mcq',?)''',
+  (physics_metadata,))
+rejects(lambda: db.execute("UPDATE managed_site_content SET status='published' WHERE id='physics-managed'"), 'static source must be hidden')
+db.execute('''INSERT INTO managed_static_content_visibility
+  (source_identifier,source_content_id,destination_type,destination_id,is_visible,updated_by_uid,updated_at)
+  VALUES (?,?,'chapter','g11-phy-c25',0,'owner','now')''', (physics_id, physics_id))
+db.execute("UPDATE managed_site_content SET status='published' WHERE id='physics-managed'")
+rejects(lambda: db.execute('UPDATE managed_static_content_visibility SET is_visible=1 WHERE source_identifier=?', (physics_id,)), 'unpublish the managed copy')
+db.execute("UPDATE managed_site_content SET status='unpublished' WHERE id='physics-managed'")
+db.execute('UPDATE managed_static_content_visibility SET is_visible=1 WHERE source_identifier=?', (physics_id,))
+assert db.execute("SELECT body FROM managed_site_content WHERE id='physics-managed'").fetchone() == ('Prompt',)
+rejects(lambda: db.execute('''INSERT INTO managed_site_content
+  (id,content_type,destination_type,destination_id,title,body,status,version,created_by_uid,updated_by_uid,
+   created_at,updated_at,subtype,metadata_json)
+  VALUES ('physics-duplicate','question','chapter','g11-phy-c25','Question','Prompt','draft',1,'owner','owner','now','now','mcq',?)''',
+  (physics_metadata,)), 'UNIQUE constraint failed')
+
+print(f'PASS: migrations 0001–0016, schema, indexes, duplicate and publication guards, visibility history and restore (SQLite {sqlite3.sqlite_version}, memory only)')
 db.close()

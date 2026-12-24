@@ -1,5 +1,8 @@
 'use client';
 
+import type { ManagedSiteContent } from '../../shared/data/managedSiteContent';
+import { usePhysicsLessonMcqs } from '../hooks/usePhysicsLessonMcqs';
+
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { analyticsTracker } from '../lib/analytics/tracker';
@@ -8,7 +11,6 @@ import {
   PHYSICS_CHAPTER6_NOTES,
   PHYSICS_CHAPTER6_WORKED_EXAMPLES,
   PHYSICS_CHAPTER6_PROJECT_WORK,
-  PHYSICS_CHAPTER6_MCQS,
   PHYSICS_CHAPTER6_EXERCISES_WRITTEN,
   PHYSICS_CHAPTER6_REVISION_CONCEPTS,
   PhysicsChapter6Module,
@@ -84,7 +86,8 @@ const MODULE_TABS: ModuleTab[] = [
   },
 ];
 
-export function PhysicsChapter6Hub() {
+export function PhysicsChapter6Hub({ previewItem }: { previewItem?: ManagedSiteContent }) {
+  const { items: PHYSICS_CHAPTER6_MCQS, check: checkLessonMcq, error: lessonMcqError } = usePhysicsLessonMcqs('g11-phy-c06', previewItem);
   const [activeModule, setActiveModule] = useState<PhysicsChapter6Module>('notes');
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
   const [checkedMcqs, setCheckedMcqs] = useState<Record<string, boolean>>({});
@@ -108,11 +111,16 @@ export function PhysicsChapter6Hub() {
     setSelectedAnswers((prev) => ({ ...prev, [mcqId]: choiceIdx }));
   };
 
-  const handleMcqCheck = (mcqId: string) => {
+  const handleMcqCheck = async (mcqId: string) => {
+    const selected = selectedAnswers[mcqId];
+    if (selected !== undefined && await checkLessonMcq(mcqId, selected)) handleMcqCheckLocal(mcqId);
+  };
+
+  const handleMcqCheckLocal = (mcqId: string) => {
     setCheckedMcqs((prev) => ({ ...prev, [mcqId]: true }));
     const sel = selectedAnswers[mcqId];
     if (sel !== undefined) {
-      analyticsTracker.trackMcqAttempt({
+      if (!previewItem && mcqId.startsWith('mcq-')) analyticsTracker.trackMcqAttempt({
         questionId: `phy-c6-${mcqId}`,
         selectedOption: String(sel),
         timeTakenMs: 0,
@@ -152,7 +160,7 @@ export function PhysicsChapter6Hub() {
       }
     });
     return { attempted, correct, total: PHYSICS_CHAPTER6_MCQS.length };
-  }, [checkedMcqs, selectedAnswers]);
+  }, [checkedMcqs, selectedAnswers, PHYSICS_CHAPTER6_MCQS]);
 
   return (
     <div className="min-h-screen bg-slate-50/50 pb-20 font-sans text-slate-800">
@@ -482,7 +490,8 @@ export function PhysicsChapter6Hub() {
                 </div>
 
                 <div className="grid gap-6 sm:grid-cols-2">
-                  {PHYSICS_CHAPTER6_MCQS.map((mcq, idx) => {
+                  {lessonMcqError && <p role="alert" className="text-sm text-rose-700">{lessonMcqError}</p>}
+                {PHYSICS_CHAPTER6_MCQS.map((mcq, idx) => {
                     const isChecked = checkedMcqs[mcq.id];
                     const selected = selectedAnswers[mcq.id];
                     const isCorrect = selected === mcq.correctIndex;

@@ -1,43 +1,18 @@
 'use client';
+import { SchoolLessonMcqs, type SchoolLessonHubProps } from './SchoolLessonMcqs';
+
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import {
-  ArrowLeft,
-  BookOpen,
-  Calculator,
-  CheckCircle2,
-  Sparkles,
-  Search,
-  RotateCcw,
-  Check,
-  X,
-  ChevronDown,
-  ChevronUp,
-  Clock,
-  Award,
-  BookCheck,
-  Star,
-  AlertCircle
-} from 'lucide-react';
-import {
-  MATH_CHAPTER17_METADATA,
-  MATH_CHAPTER17_NOTES,
-  MATH_CHAPTER17_WORKED_EXAMPLES,
-  MATH_CHAPTER17_EXERCISE_17_1,
-  MATH_CHAPTER17_MCQS,
-  MATH_CHAPTER17_IMPORTANT_QUESTIONS,
-  MathChapter17Module,
-  MathChapter17QuestionItem,
-  MathChapter17McqItem
-} from '../../shared/data/grade11MathChapter17Learning';
+import { ArrowLeft, BookOpen, Calculator, Search, Clock, Award, BookCheck, Star } from 'lucide-react';
+import { MATH_CHAPTER17_METADATA, MATH_CHAPTER17_NOTES, MATH_CHAPTER17_WORKED_EXAMPLES, MATH_CHAPTER17_EXERCISE_17_1, MATH_CHAPTER17_IMPORTANT_QUESTIONS, MathChapter17Module } from '../../shared/data/grade11MathChapter17Learning';
 import { MathRenderer } from './MathRenderer';
 import { MathSolutionLayout } from './MathSolutionLayout';
 import { MathChapter17QuestionFigure } from './MathChapter17QuestionFigures';
 import { Breadcrumb } from './Breadcrumb';
 import { BookmarkButton } from './BookmarkButton';
 import { ChapterProgressTracker } from './ChapterProgressTracker';
-import { analyticsTracker } from '../lib/analytics/tracker';
+
 import {
   MonotonicityVisualizer,
   ConcavityVisualizer,
@@ -92,7 +67,7 @@ const MODULES: { id: MathChapter17Module; label: string; icon: React.ElementType
     id: 'mcqs',
     label: 'Interactive MCQs',
     icon: Award,
-    countBadge: `${MATH_CHAPTER17_METADATA.totalMcqs} MCQs`
+    countBadge: `Interactive practice`
   },
   {
     id: 'important',
@@ -102,13 +77,13 @@ const MODULES: { id: MathChapter17Module; label: string; icon: React.ElementType
   }
 ];
 
-export function MathChapter17Hub() {
+export function MathChapter17Hub({ previewItem }: SchoolLessonHubProps) {
   const [activeSection, setActiveSection] = useState<MathChapter17Module>('notes');
-  const [mcqCategoryFilter, setMcqCategoryFilter] = useState<'all' | 'monotonicity' | 'extrema' | 'concavity' | 'optimization'>('all');
+
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedQuestions, setExpandedQuestions] = useState<Record<string, boolean>>({});
-  const [userMcqAnswers, setUserMcqAnswers] = useState<Record<string, 'A' | 'B' | 'C' | 'D'>>({});
-  const [showMcqResults, setShowMcqResults] = useState<Record<string, boolean>>({});
+
+
 
   // Smart scroll-direction detection: hide on scroll down, show compact nav on scroll up
   const [showNav, setShowNav] = useState(true);
@@ -190,25 +165,10 @@ export function MathChapter17Hub() {
   }, [searchQuery]);
 
   // Filtered MCQs
-  const filteredMcqs = useMemo(() => {
-    if (mcqCategoryFilter === 'all') return MATH_CHAPTER17_MCQS;
-    return MATH_CHAPTER17_MCQS.filter((m) => m.category === mcqCategoryFilter);
-  }, [mcqCategoryFilter]);
+
 
   // MCQ Stats
-  const mcqScore = useMemo(() => {
-    let correct = 0;
-    let attempted = 0;
-    filteredMcqs.forEach((m) => {
-      if (userMcqAnswers[m.id]) {
-        attempted++;
-        if (userMcqAnswers[m.id] === m.correctOptionKey) {
-          correct++;
-        }
-      }
-    });
-    return { correct, attempted, total: filteredMcqs.length };
-  }, [filteredMcqs, userMcqAnswers]);
+
 
   const toggleQuestion = (id: string) => {
     setExpandedQuestions((prev) => ({
@@ -229,24 +189,9 @@ export function MathChapter17Hub() {
     setExpandedQuestions((prev) => ({ ...prev, ...updated }));
   };
 
-  const handleSelectOption = (mcqId: string, optionKey: 'A' | 'B' | 'C' | 'D') => {
-    const alreadyRevealed = Boolean(showMcqResults[mcqId]);
-    setUserMcqAnswers((prev) => ({ ...prev, [mcqId]: optionKey }));
-    setShowMcqResults((prev) => ({ ...prev, [mcqId]: true }));
-    if (!alreadyRevealed) {
-      analyticsTracker.trackMcqAttempt({
-        questionId: `math-c17-${mcqId}`,
-        selectedOption: optionKey.toLowerCase(),
-        timeTakenMs: 0,
-        context: { educationLevel: 'school', subjectId: 'mathematics', unitId: 'chapter-17', topicId: 'chapter-17' },
-      });
-    }
-  };
 
-  const resetAllMcqs = () => {
-    setUserMcqAnswers({});
-    setShowMcqResults({});
-  };
+
+
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] pb-24 text-[#1D1D1F]">
@@ -375,7 +320,7 @@ export function MathChapter17Hub() {
             </div>
             <div className="rounded-2xl bg-[#F5F5F7] p-3.5 border border-[#E5E5EA]/70">
               <span className="text-[11px] font-semibold text-[#86868B] block">Practice Items</span>
-              <span className="text-base sm:text-lg font-bold text-[#1D1D1F]">24 MCQs + 8 Board Qs</span>
+              <span className="text-base sm:text-lg font-bold text-[#1D1D1F]">Practice + board questions</span>
               <span className="text-[11px] text-emerald-700 block font-medium">Interactive Self-Check</span>
             </div>
           </div>
@@ -575,154 +520,7 @@ export function MathChapter17Hub() {
         {/* ========================================================================= */}
         {/* MODULE 4: INTERACTIVE MCQS (24 SOURCE QUESTIONS) */}
         {/* ========================================================================= */}
-        <section id="section-mcqs" className="scroll-mt-28 space-y-6">
-          <div className="flex items-center justify-between gap-3 border-b border-[#E5E5EA] pb-3">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200">
-                <Award className="w-5 h-5" />
-              </div>
-              <div>
-                <h2 className="text-2xl font-bold tracking-tight text-[#1D1D1F]">Interactive Multiple-Choice Questions</h2>
-                <p className="text-xs sm:text-sm text-[#86868B]">Source Textbook Manual MCQs (pp. 340–342) with Explanations</p>
-              </div>
-            </div>
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
-              24 MCQs
-            </span>
-          </div>
-
-          {/* Category Filter & Score Card */}
-          <div className="rounded-2xl border border-[#E5E5EA] bg-white p-5 space-y-4 shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {(['all', 'monotonicity', 'extrema', 'concavity', 'optimization'] as const).map((cat) => (
-                  <button
-                    key={cat}
-                    onClick={() => setMcqCategoryFilter(cat)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors capitalize ${
-                      mcqCategoryFilter === cat
-                        ? 'bg-[#1D1D1F] text-white shadow-xs'
-                        : 'bg-[#F5F5F7] text-[#424245] hover:bg-[#E5E5EA]'
-                    }`}
-                  >
-                    {cat === 'all' ? 'All Questions (24)' : cat}
-                  </button>
-                ))}
-              </div>
-
-              <div className="flex items-center gap-3">
-                <div className="text-xs font-semibold text-slate-700 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl">
-                  Score: <span className="font-bold text-amber-900">{mcqScore.correct}</span> / {mcqScore.attempted} attempted
-                </div>
-                <button
-                  onClick={resetAllMcqs}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-xs font-semibold text-[#1D1D1F] transition-colors cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Reset</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* MCQs List */}
-          <div className="grid grid-cols-1 gap-5">
-            {filteredMcqs.map((mcq) => {
-              const selectedOption = userMcqAnswers[mcq.id];
-              const isSubmitted = showMcqResults[mcq.id];
-              const isCorrect = selectedOption === mcq.correctOptionKey;
-
-              return (
-                <div
-                  key={mcq.id}
-                  className="rounded-2xl border border-[#E5E5EA] bg-white p-6 shadow-xs space-y-4"
-                >
-                  <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-                    <span className="px-2.5 py-0.5 rounded-full bg-slate-900 text-white text-xs font-bold font-mono">
-                      MCQ {mcq.questionNumber}
-                    </span>
-                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 capitalize">
-                      {mcq.category}
-                    </span>
-                  </div>
-
-                  <div className="text-sm sm:text-base font-semibold text-[#1D1D1F] leading-relaxed">
-                    <MathRenderer content={mcq.questionText} />
-                  </div>
-
-                  {/* Options Grid */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                    {mcq.options.map((opt) => {
-                      const isOptionSelected = selectedOption === opt.key;
-                      const isOptionCorrect = opt.key === mcq.correctOptionKey;
-
-                      let btnStyle = 'border-[#E5E5EA] bg-[#F5F5F7] hover:bg-slate-100 text-[#1D1D1F]';
-                      if (isSubmitted) {
-                        if (isOptionCorrect) {
-                          btnStyle = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
-                        } else if (isOptionSelected) {
-                          btnStyle = 'border-rose-400 bg-rose-50 text-rose-900';
-                        } else {
-                          btnStyle = 'border-slate-200 bg-slate-50 text-slate-400 opacity-60';
-                        }
-                      } else if (isOptionSelected) {
-                        btnStyle = 'border-sky-500 bg-sky-50 text-sky-900 font-semibold';
-                      }
-
-                      return (
-                        <button
-                          key={opt.key}
-                          onClick={() => handleSelectOption(mcq.id, opt.key)}
-                          className={`text-left p-3 rounded-xl border text-xs sm:text-sm transition-all flex items-start gap-2.5 cursor-pointer ${btnStyle}`}
-                        >
-                          <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${
-                            isSubmitted && isOptionCorrect
-                              ? 'bg-emerald-600 text-white'
-                              : isSubmitted && isOptionSelected
-                              ? 'bg-rose-600 text-white'
-                              : 'bg-white border border-slate-300 text-slate-700'
-                          }`}>
-                            {opt.key}
-                          </span>
-                          <span className="flex-1">
-                            <MathRenderer content={opt.text} inline />
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Feedback and Explanation */}
-                  {isSubmitted && (
-                    <div className={`p-4 rounded-xl border space-y-2 animate-fadeIn ${
-                      isCorrect ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950' : 'bg-rose-50/70 border-rose-200 text-rose-950'
-                    }`}>
-                      <div className="flex items-center gap-2">
-                        {isCorrect ? (
-                          <>
-                            <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                            <span className="text-xs font-bold text-emerald-900">Correct! Well done.</span>
-                          </>
-                        ) : (
-                          <>
-                            <X className="w-4 h-4 text-rose-600 shrink-0" />
-                            <span className="text-xs font-bold text-rose-900">
-                              Incorrect. The correct option is ({mcq.correctOptionKey}).
-                            </span>
-                          </>
-                        )}
-                      </div>
-                      <div className="text-xs leading-relaxed pt-1 border-t border-slate-200/50">
-                        <span className="font-semibold block mb-0.5">Explanation:</span>
-                        <MathRenderer content={mcq.explanation} />
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </section>
+        <section id="section-mcqs" className="scroll-mt-20"><SchoolLessonMcqs chapterId="g11-mat-text-c17" previewItem={previewItem} /></section>
 
         {/* ========================================================================= */}
         {/* MODULE 5: IMPORTANT BOARD QUESTIONS */}

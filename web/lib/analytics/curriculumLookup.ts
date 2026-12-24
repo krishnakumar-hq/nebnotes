@@ -170,88 +170,51 @@ export async function loadQuestionDetailAsync(
 
     const phyMatch = questionId.match(/^phy-c(\d+)-(.+)$/);
     if (phyMatch) {
-      const chNum = Number(phyMatch[1]);
+      const chapterNumber = Number(phyMatch[1]);
+      if (chapterNumber < 1 || chapterNumber > 26) return null;
+      const chapterId = 'g11-phy-c' + String(chapterNumber).padStart(2, '0');
       const idPart = phyMatch[2];
-      const mod = await import(`../../../shared/data/physicsChapter${chNum}Learning`);
-      const mcqs = mod[`PHYSICS_CHAPTER${chNum}_MCQS`] as Array<{
-        id?: string;
-        questionNumber?: number;
-        question: string;
-        choices: string[];
-        correctIndex: number;
-        explanation?: string;
-      }>;
-      const item = mcqs?.find((m) => m.id === idPart || `mcq-${m.questionNumber}` === idPart);
-      if (item) {
-        const options = item.choices.map((t, i) => ({
-          key: String(i),
-          text: `${String.fromCharCode(65 + i)}. ${t}`,
-        }));
-        return {
-          questionText: item.question,
-          options,
-          selectedOptionText: options[selIdx]?.text || selectedOption,
-          correctOptionText: options[Number.isNaN(corIdx) ? item.correctIndex : corIdx]?.text || correctOption,
-          explanation: item.explanation || null,
-        };
-      }
+      const numbered = /^mcq-(\d+)$/.exec(idPart);
+      const sourceId = 'physics:' + chapterId + ':' + (numbered ? 'mcq-' + chapterNumber + '-' + numbered[1] : idPart);
+      const response = await fetch('/api/school-lesson-mcqs?chapterId=' + encodeURIComponent(chapterId), { cache: 'no-store' });
+      if (!response.ok) return null;
+      const data = await response.json() as { items?: Array<{ id: string; questionText: string; options: Array<{ key: string; text: string }> }> };
+      const item = data.items?.find((entry) => entry.id === sourceId);
+      if (!item) return null;
+      const option = item.options[selIdx]?.key || selectedOption;
+      if (!['A', 'B', 'C', 'D', 'E'].includes(option)) return null;
+      const checked = await fetch('/api/school-lesson-mcqs', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chapterId, id: item.id, option }) });
+      if (!checked.ok) return null;
+      const result = await checked.json() as { correctOption: string; explanation: string };
+      const options = item.options.map((entry, index) => ({ key: String(index), text: entry.key + '. ' + entry.text }));
+      const correct = item.options.find((entry) => entry.key === result.correctOption);
+      return { questionText: item.questionText, options, selectedOptionText: options[selIdx]?.text || selectedOption,
+        correctOptionText: correct ? correct.key + '. ' + correct.text : correctOption, explanation: result.explanation || null };
     }
 
-    const mathMatch = questionId.match(/^math-c(\d+)-(.+)$/);
-    if (mathMatch) {
-      const chNum = Number(mathMatch[1]);
-      const idPart = mathMatch[2];
-      const mod = await import(`../../../shared/data/grade11MathChapter${chNum}Learning`);
-      const mcqs = mod[`MATH_CHAPTER${chNum}_MCQS`] as Array<{
-        id: string;
-        questionText: string;
-        options: Array<{ key: string; text: string }>;
-        correctOptionKey: string;
-        explanation?: string;
-      }>;
-      const item = mcqs?.find((m) => m.id === idPart);
-      if (item) {
-        const selOpt = item.options.find((o) => o.key.toLowerCase() === selectedOption.toLowerCase());
-        const corOpt = item.options.find(
-          (o) => o.key.toLowerCase() === (correctOption || item.correctOptionKey).toLowerCase()
-        );
-        return {
-          questionText: item.questionText,
-          options: item.options,
-          selectedOptionText: selOpt ? `${selOpt.key}. ${selOpt.text}` : selectedOption,
-          correctOptionText: corOpt ? `${corOpt.key}. ${corOpt.text}` : correctOption,
-          explanation: item.explanation || null,
-        };
-      }
-    }
-
-    const compMatch = questionId.match(/^comp-u(\d+)-(.+)$/);
-    if (compMatch) {
-      const unitNum = Number(compMatch[1]);
-      const idPart = compMatch[2];
-      const mod = await import(`../../../shared/data/computerUnit${unitNum}Learning`);
-      const mcqs = mod[`COMPUTER_UNIT${unitNum}_MCQS`] as Array<{
-        id?: string;
-        questionNumber?: number;
-        question: string;
-        choices: string[];
-        correctIndex: number;
-        explanation?: string;
-      }>;
-      const item = mcqs?.find((m) => m.id === idPart || `mcq-${m.questionNumber}` === idPart);
-      if (item) {
-        const options = item.choices.map((t, i) => ({
-          key: String(i),
-          text: `${String.fromCharCode(65 + i)}. ${t}`,
-        }));
-        return {
-          questionText: item.question,
-          options,
-          selectedOptionText: options[selIdx]?.text || selectedOption,
-          correctOptionText: options[Number.isNaN(corIdx) ? item.correctIndex : corIdx]?.text || correctOption,
-          explanation: item.explanation || null,
-        };
-      }
+    const schoolMatch = questionId.match(/^(math-c|comp-u)(\d+)-(.+)$/);
+    if (schoolMatch) {
+      const number = Number(schoolMatch[2]);
+      const kind = schoolMatch[1] === 'math-c' ? 'math' : 'computer';
+      const chapterId = kind === 'math' ? 'g11-mat-text-c' + String(number).padStart(2, '0') : 'g11-cs-c0' + number;
+      const id = kind + ':' + chapterId + ':' + schoolMatch[3];
+      const response = await fetch('/api/school-lesson-mcqs?chapterId=' + encodeURIComponent(chapterId), { cache: 'no-store' });
+      if (!response.ok) return null;
+      const data = await response.json() as { items?: Array<{ id: string; questionText: string; options: Array<{ key: string; text: string }> }> };
+      const item = data.items?.find((entry) => entry.id === id);
+      if (!item) return null;
+      const option = item.options.find((entry) => entry.key.toLowerCase() === selectedOption.toLowerCase())?.key || item.options[selIdx]?.key;
+      if (!option) return null;
+      const checked = await fetch('/api/school-lesson-mcqs', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chapterId, id, option }) });
+      if (!checked.ok) return null;
+      const result = await checked.json() as { correctOption: string; explanation: string };
+      const options = item.options.map((entry) => ({ key: entry.key, text: entry.key + '. ' + entry.text }));
+      return { questionText: item.questionText, options,
+        selectedOptionText: options.find((entry) => entry.key === option)?.text || selectedOption,
+        correctOptionText: options.find((entry) => entry.key === result.correctOption)?.text || correctOption,
+        explanation: result.explanation || null };
     }
   } catch {
     // Unavailable or protected resource; caller renders explicit unavailable-content notice

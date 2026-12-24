@@ -19,10 +19,12 @@ function toRecord(row: Row): PublishedMcqRecord | null {
   if (!chapter || !subject) return null;
   return {
     id: row.id, programme: 'school', grade: String(subject.grade), stream: String(subject.stream || ''),
-    subjectId: subject.id, chapterId: chapter.id, topicTitle: row.title, questionText: row.body,
+    subjectId: subject.id, chapterId: chapter.id, topicTitle: String(metadata.topicTitle || row.title),
+    subtopicTitle: String(metadata.subtopicTitle || ''), questionText: row.body,
     options: ['A', 'B', 'C', 'D'].map((key) => ({ key, text: String(metadata['mcq' + key]) })),
     correctOptionKey: String(metadata.mcqCorrect),
     mcqExplanation: typeof metadata.mcqExplanation === 'string' ? metadata.mcqExplanation : '',
+    ruleCitation: typeof metadata.mcqRuleCitation === 'string' ? metadata.mcqRuleCitation : undefined,
     marks: typeof metadata.mcqMarks === 'number' ? metadata.mcqMarks : 1,
     difficulty: 'medium', status: 'published',
   };

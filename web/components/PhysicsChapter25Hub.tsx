@@ -1,13 +1,12 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import {
   PHYSICS_CHAPTER25_METADATA,
   PHYSICS_CHAPTER25_NOTES,
   PHYSICS_CHAPTER25_WORKED_EXAMPLES,
   PHYSICS_CHAPTER25_PROJECT_WORK,
-  PHYSICS_CHAPTER25_MCQS,
   PHYSICS_CHAPTER25_EXERCISES_WRITTEN,
   PHYSICS_CHAPTER25_REVISION_CONCEPTS,
 } from '../../shared/data/physicsChapter25Learning';
@@ -18,6 +17,7 @@ import {
   EnergyBandStructureComparisonSVG,
   PNJunctionDepletionLayerSVG,
 } from './PhysicsChapter25Visuals';
+import type { ManagedSiteContent } from '../../shared/data/managedSiteContent';
 import { analyticsTracker } from '../lib/analytics/tracker';
 import {
   BookOpen,
@@ -70,7 +70,32 @@ const MODULE_TABS: ModuleTab[] = [
   },
 ];
 
-export function PhysicsChapter25Hub() {
+type LessonMcq = { id: string; question: string; choices: string[]; correctIndex: number; explanation: string };
+
+export function PhysicsChapter25Hub({ previewItem }: { previewItem?: ManagedSiteContent }) {
+  const [remoteMcqs, setRemoteMcqs] = useState<LessonMcq[]>([]);
+  const [mcqError, setMcqError] = useState('');
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/school-lesson-mcqs?chapterId=g11-phy-c25', { cache: 'no-store', signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('Lesson questions are temporarily unavailable.');
+        const data = await response.json() as { items: Array<{ id: string; questionText: string; options: Array<{ text: string }> }> };
+        setRemoteMcqs(data.items.map((item) => ({ id: item.id, question: item.questionText,
+          choices: item.options.map((option) => option.text), correctIndex: -1, explanation: '' })));
+      }).catch((error: Error) => { if (!controller.signal.aborted) setMcqError(error.message); });
+    return () => controller.abort();
+  }, []);
+  const PHYSICS_CHAPTER25_MCQS = useMemo(() => {
+    if (previewItem?.subtype !== 'mcq') return remoteMcqs;
+    const metadata = previewItem.metadata || {};
+    const sourceId = String(metadata.sourceIdentifier || previewItem.id);
+    const draft: LessonMcq = { id: sourceId, question: previewItem.body || previewItem.title,
+      choices: ['A', 'B', 'C', 'D'].map((key) => String(metadata['mcq' + key] || '')),
+      correctIndex: ['A', 'B', 'C', 'D'].indexOf(String(metadata.mcqCorrect || '')),
+      explanation: String(metadata.mcqExplanation || '') };
+    return [...remoteMcqs.filter((item) => item.id !== sourceId && item.id !== previewItem.id), draft];
+  }, [remoteMcqs, previewItem]);
   const [activeTab, setActiveTab] = useState<PhysicsChapter25Module>('notes');
   const [expandedNotes, setExpandedNotes] = useState<Record<string, boolean>>({
     'note-25-1': true,
@@ -108,18 +133,30 @@ export function PhysicsChapter25Hub() {
     setSelectedAnswers((prev) => ({ ...prev, [mcqId]: choiceIdx }));
   };
 
-  const handleSubmitMCQ = (mcqId: string) => {
-    if (selectedAnswers[mcqId] !== undefined) {
+  const handleSubmitMCQ = async (mcqId: string) => {
+    const selected = selectedAnswers[mcqId];
+    if (selected === undefined) return;
+    if (previewItem?.subtype === 'mcq' && mcqId === String(previewItem.metadata?.sourceIdentifier || previewItem.id)) {
       setSubmittedAnswers((prev) => ({ ...prev, [mcqId]: true }));
-    const sel = selectedAnswers[mcqId];
-    if (sel !== undefined) {
-      analyticsTracker.trackMcqAttempt({
-        questionId: `phy-c25-${mcqId}`,
-        selectedOption: String(sel),
-        timeTakenMs: 0,
+      return;
+    }
+    setMcqError('');
+    try {
+      const response = await fetch('/api/school-lesson-mcqs', { method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chapterId: 'g11-phy-c25', id: mcqId, option: String.fromCharCode(65 + selected) }) });
+      if (!response.ok) throw new Error('This question is no longer available.');
+      const data = await response.json() as { correctOption: string; explanation: string };
+      setRemoteMcqs((items) => items.map((item) => item.id === mcqId
+        ? { ...item, correctIndex: data.correctOption.charCodeAt(0) - 65, explanation: data.explanation } : item));
+      setSubmittedAnswers((prev) => ({ ...prev, [mcqId]: true }));
+      const originalId = mcqId.startsWith('physics:g11-phy-c25:') ? mcqId.slice('physics:g11-phy-c25:'.length) : '';
+      if (!previewItem && originalId) analyticsTracker.trackMcqAttempt({
+        questionId: 'phy-c25-' + originalId, selectedOption: String(selected), timeTakenMs: 0,
         context: { educationLevel: 'school', subjectId: 'physics', unitId: 'chapter-25', topicId: 'chapter-25' },
       });
-    }
+    } catch (error) {
+      setMcqError(error instanceof Error ? error.message : 'Could not check this answer.');
     }
   };
 
@@ -148,7 +185,7 @@ export function PhysicsChapter25Hub() {
       total: PHYSICS_CHAPTER25_MCQS.length,
       attempted: Object.keys(submittedAnswers).length,
     };
-  }, [selectedAnswers, submittedAnswers]);
+  }, [PHYSICS_CHAPTER25_MCQS, selectedAnswers, submittedAnswers]);
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
@@ -405,6 +442,7 @@ export function PhysicsChapter25Hub() {
                 )}
               </div>
 
+              {mcqError && <p role="alert" className="text-sm text-rose-700">{mcqError}</p>}
               <div className="space-y-4">
                 {PHYSICS_CHAPTER25_MCQS.map((mcq, mIdx) => {
                   const isSubmitted = submittedAnswers[mcq.id] ?? false;
@@ -468,7 +506,7 @@ export function PhysicsChapter25Hub() {
                             {!isSubmitted ? (
                               <button
                                 type="button"
-                                onClick={() => handleSubmitMCQ(mcq.id)}
+                                onClick={() => void handleSubmitMCQ(mcq.id)}
                                 disabled={selectedIdx === undefined}
                                 className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
                                   selectedIdx !== undefined
