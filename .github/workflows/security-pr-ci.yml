@@ -123,6 +123,9 @@ jobs:
       - name: Run standard Next.js build
         run: npm run build
 
+      - name: Verify every curriculum lesson is pre-rendered for Workers Free
+        run: node scripts/run-tsx.cjs scripts/verify-static-lesson-prerender.ts
+
       - name: Build OpenNext Cloudflare Worker
         env:
           WORKERS_CI: '1'
