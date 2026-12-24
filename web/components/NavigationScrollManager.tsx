@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
-import { NAVIGATION_ENTRY_ID_PREFIX } from '../lib/useFreshSubjectEntry';
+import { NAVIGATION_ENTRY_ID_PREFIX } from '../lib/useNavigationMemoryState';
 
 type StoredScroll = { left: number; top: number };
 type StoredEntry = { parent: string; historyLength: number; historyKey?: string };
