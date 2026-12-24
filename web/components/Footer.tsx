@@ -26,7 +26,6 @@ const resourceLinks = [
   { href: '/important-questions', label: 'Important Exam Questions' },
   { href: '/model-papers', label: 'Model Question Papers' },
   { href: '/notices', label: 'Notices & Announcements' },
-  { href: '/calendar', label: 'Academic Calendar' },
   { href: '/guides', label: 'Student Guides & Help' },
 ] as const;
 
