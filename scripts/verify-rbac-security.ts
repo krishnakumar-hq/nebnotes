@@ -54,6 +54,32 @@ function assertEveryAdminApiIsOwnerOnly() {
   assert.match(sessionRoute, /httpOnly:\s*true/);
   assert.match(sessionRoute, /secure:\s*true/);
   assert.match(sessionRoute, /sameSite:\s*'strict'/);
+
+  const adminGate = fs.readFileSync(path.resolve(__dirname, '../web/components/admin/AdminAccessGate.tsx'), 'utf8');
+  assert.match(adminGate, /\/api\/admin\/verify/);
+  assert.match(adminGate, /\/api\/admin\/session/);
+  assert.match(adminGate, /\/admin\/forbidden/);
+  const forbiddenBranch = adminGate.match(/if \(response\.status === 403\)[\s\S]*?\n        \}/)?.[0] || '';
+  assert.ok(forbiddenBranch, 'A signed-in non-admin must have an explicit 403 route');
+  assert.doesNotMatch(forbiddenBranch, /signOutUser/, 'A non-admin must remain signed in after an Admin Portal denial');
+
+  const adminLogin = fs.readFileSync(path.resolve(__dirname, '../web/app/admin/login/AdminLoginClient.tsx'), 'utf8');
+  assert.match(adminLogin, /loading: authLoading/);
+  assert.match(adminLogin, /router\.replace\('\/admin\/forbidden'\)/);
+  const adminPage = fs.readFileSync(path.resolve(__dirname, '../web/app/admin/page.tsx'), 'utf8');
+  assert.ok(adminPage.indexOf('<AdminAccessGate') < adminPage.indexOf('<AdminDashboardClientOnly'), 'The owner gate must run before dashboard rendering');
+  const adminPageAuth = fs.readFileSync(path.resolve(__dirname, '../web/lib/adminPageAuth.ts'), 'utf8');
+  assert.match(adminPageAuth, /Promise<boolean>/);
+  assert.doesNotMatch(adminPageAuth, /redirect\(/, 'Missing client Firebase state must not be mistaken for a signed-out visitor');
+
+  const scrollManager = fs.readFileSync(path.resolve(__dirname, '../web/components/NavigationScrollManager.tsx'), 'utf8');
+  assert.match(scrollManager, /history\.scrollRestoration = 'manual'/);
+  assert.match(scrollManager, /window\.history\.back\(\)/);
+  assert.match(scrollManager, /nebnotes:fresh-navigation/);
+  const englishIndex = fs.readFileSync(path.resolve(__dirname, '../web/components/Grade11EnglishSubjectIndex.tsx'), 'utf8');
+  assert.match(englishIndex, /useFreshSubjectEntry\('g11-eng'/);
+  assert.match(englishIndex, /setSelectedCategory\('all'\)/);
+
   for (const page of ['web/app/admin/page.tsx', 'web/app/admin/profile/page.tsx']) {
     const source = fs.readFileSync(path.resolve(__dirname, '..', page), 'utf8');
     assert.doesNotMatch(source, /^['"]use client['"]/);
