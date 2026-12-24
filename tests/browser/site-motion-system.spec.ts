@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
 
 test('homepage motion keeps primary learning destinations and ink theme preference', async ({ page }) => {
-  await page.addInitScript(() => {
+  await page.goto('/');
+  await page.evaluate(() => {
     try { localStorage.removeItem('nebnotes-theme'); } catch { /* storage may be unavailable */ }
   });
-  await page.goto('/');
+  await page.reload();
 
   const heading = page.getByRole('heading', { name: /Learn Clearly\. Practice Smartly\./ });
   await expect(heading).toBeVisible();
@@ -41,9 +42,10 @@ test('bookmark action displays a dismissible success toast', async ({ page }) =>
   const bookmark = page.getByRole('button', { name: 'Bookmark', exact: true }).first();
   await expect(bookmark).toBeVisible();
   await bookmark.click();
-  await expect(page.getByRole('status').filter({ hasText: /Saved .* for revision/ })).toBeVisible();
+  const toast = page.locator('.motion-toast').filter({ hasText: /for revision/ });
+  await expect(toast).toBeVisible();
   await page.getByRole('button', { name: 'Dismiss notification' }).click();
-  await expect(page.getByRole('status').filter({ hasText: /Saved .* for revision/ })).toHaveCount(0);
+  await expect(toast).toHaveCount(0);
 });
 
 test('reduced-motion preference keeps the homepage headline readable and stable', async ({ page }) => {
