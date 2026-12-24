@@ -34,6 +34,9 @@ import {
   GraduationCap,
   Camera,
   X,
+  ArrowRight,
+  ArrowLeft,
+  BookOpenCheck,
 } from 'lucide-react';
 
 function RegisterContent() {
@@ -61,10 +64,13 @@ function RegisterContent() {
     [csitSemesters]
   );
 
-  // Common required fields
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [academicLevel, setAcademicLevel] = useState<string>(isBachelorsFlow ? 'csit' : '12');
+  const effectiveBachelorsFlow = isBachelorsFlow || academicLevel === 'csit';
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [registerSuccess, setRegisterSuccess] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState('+977 ');
   const [showPassword, setShowPassword] = useState(false);
   const [agreePrivacy, setAgreePrivacy] = useState(false);
@@ -142,7 +148,7 @@ function RegisterContent() {
     }
 
     let normalizedPhone = phoneNumber.trim();
-    if (isBachelorsFlow) {
+    if (effectiveBachelorsFlow) {
       const phoneCheck = validateAndNormalizePhoneNumber(phoneNumber);
       if (!phoneCheck.valid || !phoneCheck.value) {
         setError(phoneCheck.error || 'Please provide a complete and valid mobile number.');
@@ -205,11 +211,15 @@ function RegisterContent() {
               policyVersion: '2026-12-13',
             })
           );
+          window.localStorage.setItem(
+            'nebnotes_pending_academic_level',
+            academicLevel
+          );
         } catch {
           // Ignore storage unavailability
         }
       }
-      if (isBachelorsFlow) {
+      if (effectiveBachelorsFlow) {
         const regResult = await signUpBachelorWithEmail({
           fullName: nameCheck.value,
           email: emailCheck.value,
@@ -222,30 +232,36 @@ function RegisterContent() {
           previousCollege: previousCollege.trim() || undefined,
           profilePictureFile,
         });
-        const nextParams = new URLSearchParams({
-          email: emailCheck.value,
-          returnUrl,
-        });
-        if (!regResult.verificationEmailSent) {
-          nextParams.set('emailSent', '0');
-          if (regResult.verificationEmailError) {
-            nextParams.set('sendError', regResult.verificationEmailError.slice(0, 180));
+        if (!regResult.verificationEmailSent && typeof window !== 'undefined') {
+          try {
+            window.sessionStorage.setItem(
+              'nebnotes_verification_notice',
+              regResult.verificationEmailError || 'Account created. Please check your email to verify your address.'
+            );
+          } catch {
+            // ignore
           }
         }
-        router.push(`/auth/verify-email?${nextParams.toString()}`);
       } else {
         const regResult = await signUpWithEmail(emailCheck.value, password, nameCheck.value, normalizedPhone);
-        const nextParams = new URLSearchParams({
-          email: emailCheck.value,
-        });
-        if (!regResult.verificationEmailSent) {
-          nextParams.set('emailSent', '0');
-          if (regResult.verificationEmailError) {
-            nextParams.set('sendError', regResult.verificationEmailError.slice(0, 180));
+        if (!regResult.verificationEmailSent && typeof window !== 'undefined') {
+          try {
+            window.sessionStorage.setItem(
+              'nebnotes_verification_notice',
+              regResult.verificationEmailError || 'Account created. Please check your email to verify your address.'
+            );
+          } catch {
+            // ignore
           }
         }
-        router.push(`/auth/verify-email?${nextParams.toString()}`);
       }
+
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setRegisterSuccess(true);
+      await new Promise((resolve) => setTimeout(resolve, prefersReduced ? 60 : 320));
+      router.push('/');
     } catch (err: unknown) {
       // Turnstile tokens are single-use; reset widget so user gets a fresh token on retry
       setTurnstileToken('');
@@ -419,81 +435,218 @@ function RegisterContent() {
             </span>
           </div>
 
+          {/* Step Progress Header */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-xs font-semibold text-[#51645A]">
+              <span>Step {step} of 4</span>
+              <span>
+                {step === 1
+                  ? 'Your Name'
+                  : step === 2
+                    ? 'Grade / Academic Level'
+                    : step === 3
+                      ? 'Email Address'
+                      : 'Password & Details'}
+              </span>
+            </div>
+            <div className="grid grid-cols-4 gap-1.5" aria-hidden="true">
+              {[1, 2, 3, 4].map((s) => (
+                <div
+                  key={s}
+                  className={`h-1.5 rounded-full transition-colors ${
+                    s <= step ? 'bg-[#2E7D32]' : 'bg-[#E5E5EA]'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+
           {/* Form */}
-          <form onSubmit={handleRegister} className="space-y-4">
-            {/* Optional Profile Picture (Bachelor's flow) */}
-            {isBachelorsFlow && (
-              <div className="flex items-center gap-4 p-3 rounded-2xl bg-[#F5F5F7] border border-[#E5E5EA]">
-                <div className="relative w-14 h-14 rounded-full bg-white border border-[#D2D2D7] overflow-hidden flex items-center justify-center shrink-0">
-                  {profilePicturePreview ? (
-                    <img
-                      src={profilePicturePreview}
-                      alt="Profile preview"
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <Camera className="w-5 h-5 text-[#86868B]" />
-                  )}
-                </div>
-                <div className="flex-1 min-w-0 space-y-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#1D1D1F]">
-                      Profile Picture <span className="text-[#86868B] font-normal">(Optional)</span>
-                    </span>
-                    {profilePicturePreview && (
-                      <button
-                        type="button"
-                        onClick={clearSelectedPicture}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 hover:text-rose-700"
-                      >
-                        <X className="w-3 h-3" />
-                        <span>Remove</span>
-                      </button>
-                    )}
-                  </div>
-                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#D2D2D7] hover:bg-[#FAF8F8] text-xs font-medium text-[#1D1D1F] cursor-pointer transition-colors">
-                    <span>{profilePicturePreview ? 'Change Photo' : 'Upload Photo'}</span>
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/jpg,image/png,image/webp"
-                      onChange={handlePictureSelect}
-                      className="hidden"
-                    />
+          <form
+            onSubmit={(e) => {
+              if (step < 4) {
+                e.preventDefault();
+                setError(null);
+                if (step === 1) {
+                  const nameCheck = validateFullName(fullName);
+                  if (!nameCheck.valid || !nameCheck.value) {
+                    setError(nameCheck.error || 'Please enter your full name.');
+                    return;
+                  }
+                  setStep(2);
+                } else if (step === 2) {
+                  if (!academicLevel) {
+                    setError('Please select your grade or academic programme.');
+                    return;
+                  }
+                  setStep(3);
+                } else if (step === 3) {
+                  const emailCheck = validateEmailAddress(email);
+                  if (!emailCheck.valid || !emailCheck.value) {
+                    setError(emailCheck.error || 'Please enter a valid email address.');
+                    return;
+                  }
+                  const registrationEmailError = getRegistrationEmailError(emailCheck.value);
+                  if (registrationEmailError) {
+                    setError(registrationEmailError);
+                    return;
+                  }
+                  setStep(4);
+                }
+                return;
+              }
+              void handleRegister(e);
+            }}
+            className="space-y-4"
+          >
+            {step === 1 && (
+              <div className="space-y-4">
+                <div>
+                  <label htmlFor="student-name" className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
+                    Full Name <span className="text-rose-500">*</span>
                   </label>
-                  <p className="text-[10px] text-[#86868B]">JPG, PNG, or WebP up to 5 MB.</p>
+                  <input
+                    id="student-name"
+                    type="text"
+                    required
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Aayush Sharma"
+                    className="w-full min-h-[44px] bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-sm text-[#1D1D1F] placeholder:text-[#86868B] focus:outline-none focus:border-[#2E7D32] transition-colors"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="w-full min-h-[46px] py-3 px-4 rounded-full bg-[#2E7D32] hover:bg-[#1B5E20] text-white text-sm font-semibold transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+                >
+                  <span>Continue</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+            )}
+
+            {step === 2 && (
+              <div className="space-y-4">
+                <div>
+                  <label htmlFor="academic-level" className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
+                    Grade / Academic Programme <span className="text-rose-500">*</span>
+                  </label>
+                  <select
+                    id="academic-level"
+                    value={academicLevel}
+                    onChange={(e) => setAcademicLevel(e.target.value)}
+                    className="w-full min-h-[44px] bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-sm text-[#1D1D1F] focus:outline-none focus:border-[#2E7D32] transition-colors"
+                  >
+                    <option value="12">Grade 12 (NEB)</option>
+                    <option value="11">Grade 11 (NEB)</option>
+                    <option value="10">Grade 10 (SEE)</option>
+                    <option value="9">Grade 9</option>
+                    <option value="8">Grade 8 (BLE)</option>
+                    <option value="7">Grade 7</option>
+                    <option value="6">Grade 6</option>
+                    <option value="csit">TU B.Sc. CSIT</option>
+                  </select>
+                </div>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => { setError(null); setStep(1); }}
+                    className="min-h-[46px] px-5 py-3 rounded-full border border-[#D2D2D7] bg-white hover:bg-[#F5F5F7] text-sm font-semibold text-[#1D1D1F] inline-flex items-center gap-1.5"
+                  >
+                    <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                    <span>Back</span>
+                  </button>
+                  <button
+                    type="submit"
+                    className="flex-1 min-h-[46px] py-3 px-4 rounded-full bg-[#2E7D32] hover:bg-[#1B5E20] text-white text-sm font-semibold transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+                  >
+                    <span>Continue</span>
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </button>
                 </div>
               </div>
             )}
 
-            <div>
-              <label htmlFor="student-name" className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
-                Full Name <span className="text-rose-500">*</span>
-              </label>
-              <input
-                id="student-name"
-                type="text"
-                required
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="Aayush Sharma"
-                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-[#1D1D1F] placeholder:text-[#86868B] focus:outline-none focus:border-[#0071E3] transition-colors"
-              />
-            </div>
+            {step === 3 && (
+              <div className="space-y-4">
+                <div>
+                  <label htmlFor="student-email" className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
+                    Email Address <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    id="student-email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="student@example.com"
+                    className="w-full min-h-[44px] bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-sm text-[#1D1D1F] placeholder:text-[#86868B] focus:outline-none focus:border-[#2E7D32] transition-colors"
+                  />
+                </div>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => { setError(null); setStep(2); }}
+                    className="min-h-[46px] px-5 py-3 rounded-full border border-[#D2D2D7] bg-white hover:bg-[#F5F5F7] text-sm font-semibold text-[#1D1D1F] inline-flex items-center gap-1.5"
+                  >
+                    <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                    <span>Back</span>
+                  </button>
+                  <button
+                    type="submit"
+                    className="flex-1 min-h-[46px] py-3 px-4 rounded-full bg-[#2E7D32] hover:bg-[#1B5E20] text-white text-sm font-semibold transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+                  >
+                    <span>Continue</span>
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            )}
 
-            <div>
-              <label htmlFor="student-email" className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
-                Email Address <span className="text-rose-500">*</span>
-              </label>
-              <input
-                id="student-email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="student@example.com"
-                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-[#1D1D1F] placeholder:text-[#86868B] focus:outline-none focus:border-[#0071E3] transition-colors"
-              />
-            </div>
+            {step === 4 && (
+              <div className="space-y-4">
+                {effectiveBachelorsFlow && (
+                  <div className="flex items-center gap-4 p-3 rounded-2xl bg-[#F5F5F7] border border-[#E5E5EA]">
+                    <div className="relative w-14 h-14 rounded-full bg-white border border-[#D2D2D7] overflow-hidden flex items-center justify-center shrink-0">
+                      {profilePicturePreview ? (
+                        <img
+                          src={profilePicturePreview}
+                          alt="Profile preview"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <Camera className="w-5 h-5 text-[#86868B]" />
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0 space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-[#1D1D1F]">
+                          Profile Picture <span className="text-[#86868B] font-normal">(Optional)</span>
+                        </span>
+                        {profilePicturePreview && (
+                          <button
+                            type="button"
+                            onClick={clearSelectedPicture}
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 hover:text-rose-700"
+                          >
+                            <X className="w-3 h-3" />
+                            <span>Remove</span>
+                          </button>
+                        )}
+                      </div>
+                      <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#D2D2D7] hover:bg-[#FAF8F8] text-xs font-medium text-[#1D1D1F] cursor-pointer transition-colors">
+                        <span>{profilePicturePreview ? 'Change Photo' : 'Upload Photo'}</span>
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/jpg,image/png,image/webp"
+                          onChange={handlePictureSelect}
+                          className="hidden"
+                        />
+                      </label>
+                      <p className="text-[10px] text-[#86868B]">JPG, PNG, or WebP up to 5 MB.</p>
+                    </div>
+                  </div>
+                )}
 
             <div>
               <label htmlFor="student-password" className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
@@ -547,7 +700,7 @@ function RegisterContent() {
             />
 
             {/* Bachelor's Required & Optional Academic Fields */}
-            {isBachelorsFlow && (
+            {effectiveBachelorsFlow && (
               <>
                 <div>
                   <label htmlFor="current-college" className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
@@ -671,27 +824,45 @@ function RegisterContent() {
               onError={(err) => setError(`Bot check error: ${err}`)}
             />
 
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={loading || googleLoading || !turnstileToken}
-              className={`w-full py-3 px-4 rounded-full text-white text-sm font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2 shadow-apple-sm ${
-                isBachelorsFlow
-                  ? 'bg-[#2E7D32] hover:bg-[#256628]'
-                  : 'bg-[#0071E3] hover:bg-[#0077ED]'
-              }`}
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Creating Account...</span>
-                </>
-              ) : (
-                <span>
-                  {isBachelorsFlow ? "Create Bachelor's Account" : 'Register Student Account'}
-                </span>
-              )}
-            </button>
+            {/* Submit Row (Step 4) */}
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                disabled={loading || registerSuccess}
+                onClick={() => { setError(null); setStep(3); }}
+                className="min-h-[46px] px-5 py-3 rounded-full border border-[#D2D2D7] bg-white hover:bg-[#F5F5F7] text-sm font-semibold text-[#1D1D1F] inline-flex items-center gap-1.5 disabled:opacity-50"
+              >
+                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                <span>Back</span>
+              </button>
+              <button
+                type="submit"
+                disabled={loading || googleLoading || registerSuccess || !turnstileToken}
+                className={`flex-1 min-h-[46px] py-3 px-4 rounded-full text-white text-sm font-semibold transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2 shadow-apple-sm ${
+                  registerSuccess
+                    ? 'bg-[#1B5E20] scale-[1.01]'
+                    : 'bg-[#2E7D32] hover:bg-[#1B5E20]'
+                }`}
+              >
+                {registerSuccess ? (
+                  <>
+                    <BookOpenCheck className="w-4 h-4" aria-hidden="true" />
+                    <span>Account created — opening NEB Notes…</span>
+                  </>
+                ) : loading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                    <span>Creating Account...</span>
+                  </>
+                ) : (
+                  <span>
+                    {effectiveBachelorsFlow ? "Create Bachelor's Account" : 'Register Student Account'}
+                  </span>
+                )}
+              </button>
+            </div>
+              </div>
+            )}
 
             {!turnstileToken && !loading && (
               <p className="text-center text-[11px] text-[#86868B]">
