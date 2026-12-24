@@ -40,9 +40,10 @@ function runVerification() {
     ['Footer', '../web/components/Footer.tsx'],
     ['Homepage', '../web/app/HomeClient.tsx'],
     ['Homepage grade cards', '../web/components/3d/GradeExplorer3D.tsx'],
+    ['Grades directory', '../web/app/grades/page.tsx'],
   ] as const) {
     const source = fs.readFileSync(path.join(__dirname, sourcePath), 'utf8');
-    const openings = source.match(/<Link\\b[^>]*>/gs) || [];
+    const openings = source.match(/<Link\b[^>]*>/gs) || [];
     assert(openings.length > 0 && openings.every((opening) => opening.includes('prefetch={false}')), `${label} links do not trigger automatic route prefetches`);
   }
 
