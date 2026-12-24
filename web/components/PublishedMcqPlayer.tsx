@@ -6,6 +6,7 @@ import { SkeletonMcqQuestion } from './ui/states';
 import { useAuth } from '../lib/authContext';
 import { auth } from '../lib/firebase';
 import { MathRenderer } from './MathRenderer';
+import { AnimatedCheckmark } from './ui/motion/AnimatedPrimitives';
 
 type ChapterOption = { id: string; title: string };
 type PublicOption = { key: string; text: string };
@@ -321,7 +322,7 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
                       <span className="sr-only">Submitting answer…</span>
                     </span>
                   ) : feedback && isCorrect ? (
-                    <CheckCircle className="h-5 w-5 shrink-0 text-emerald-600" />
+                    <AnimatedCheckmark size={22} className="shrink-0 text-emerald-600" />
                   ) : feedback && isSelected && !isCorrect ? (
                     <XCircle className="h-5 w-5 shrink-0 text-rose-600" />
                   ) : null}
@@ -341,7 +342,7 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
 
           {feedback && (
             <div className={'space-y-2 rounded-xl border p-4 ' + (feedback.isCorrect ? 'border-emerald-200 bg-emerald-50' : 'border-rose-200 bg-rose-50')}>
-              <p className={'text-sm font-bold ' + (feedback.isCorrect ? 'text-emerald-800' : 'text-rose-800')}>{feedback.isCorrect ? 'Correct answer' : 'Incorrect answer'}</p>
+              <p className={'flex items-center gap-2 text-sm font-bold ' + (feedback.isCorrect ? 'text-emerald-800' : 'text-rose-800')}>{feedback.isCorrect && <AnimatedCheckmark size={20} />}<span>{feedback.isCorrect ? 'Correct answer' : 'Incorrect answer'}</span></p>
               <p className="text-sm text-[#1D1D1F]">Correct option: {feedback.correctOption}. <MathRenderer content={feedback.correctOptionText} /></p>
               {feedback.explanation && <div className="border-t border-black/10 pt-2 text-sm leading-relaxed text-[#374151]"><MathRenderer content={feedback.explanation} /></div>}
               <p className="text-xs font-medium text-emerald-800">Attempt saved to your student learning record.</p>

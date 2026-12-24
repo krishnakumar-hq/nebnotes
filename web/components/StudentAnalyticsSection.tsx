@@ -31,6 +31,7 @@ import {
 } from '../lib/analytics/curriculumLookup';
 import type { StudentDashboardData } from '../lib/analytics/types';
 import { Skeleton, SkeletonAnalyticsPanel } from './ui/states';
+import { NumberOdometer } from './ui/motion/AnimatedPrimitives';
 
 function formatDuration(seconds: number): string {
   if (seconds < 60) return `${seconds}s`;
@@ -452,9 +453,9 @@ export const StudentAnalyticsSection: React.FC = () => {
                   <Target className="w-4 h-4 text-emerald-600" />
                   <span>Verified MCQ Accuracy</span>
                 </div>
-                <p className="text-2xl font-extrabold text-nepal-navy mt-2">{kpiAccuracy}%</p>
+                <p className="text-2xl font-extrabold text-nepal-navy mt-2"><NumberOdometer value={kpiAccuracy} />%</p>
                 <p className="text-[11px] text-nepal-slate mt-1">
-                  {kpiCorrect}✓ · {kpiIncorrect}✗ · {kpiAttempted} total
+                  <NumberOdometer value={kpiCorrect} />✓ · <NumberOdometer value={kpiIncorrect} />✗ · <NumberOdometer value={kpiAttempted} /> total
                   {kpiUnverified > 0 ? ` (${kpiUnverified} unverified)` : ''}
                 </p>
               </div>
@@ -468,7 +469,7 @@ export const StudentAnalyticsSection: React.FC = () => {
                   {kpiQuizAvg !== null ? `${kpiQuizAvg}%` : '—'}
                 </p>
                 <p className="text-[11px] text-nepal-slate mt-1">
-                  {filteredVerifiedQuizzes.length} verified / {filteredQuizzes.length} quizzes
+                  <NumberOdometer value={filteredVerifiedQuizzes.length} /> verified / <NumberOdometer value={filteredQuizzes.length} /> quizzes
                 </p>
               </div>
 
@@ -477,7 +478,7 @@ export const StudentAnalyticsSection: React.FC = () => {
                   <Flame className="w-4 h-4 text-orange-500" />
                   <span>Daily Study Streak</span>
                 </div>
-                <p className="text-2xl font-extrabold text-nepal-navy mt-2">{ov.currentStreak} days</p>
+                <p className="text-2xl font-extrabold text-nepal-navy mt-2"><NumberOdometer value={ov.currentStreak} /> days</p>
                 <p className="text-[11px] text-nepal-slate mt-1">
                   Best: {ov.longestStreak}d · {ov.totalActiveDays} meaningful days
                 </p>
@@ -488,7 +489,7 @@ export const StudentAnalyticsSection: React.FC = () => {
                   <BookOpen className="w-4 h-4 text-violet-600" />
                   <span>Lessons Progress</span>
                 </div>
-                <p className="text-2xl font-extrabold text-nepal-navy mt-2">{kpiLessonsCompleted}</p>
+                <p className="text-2xl font-extrabold text-nepal-navy mt-2"><NumberOdometer value={kpiLessonsCompleted} /></p>
                 <p className="text-[11px] text-nepal-slate mt-1">
                   Completed · {kpiLessonsInProgress} in progress
                 </p>
