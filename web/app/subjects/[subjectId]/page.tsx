@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { useNavigationMemoryState } from '../../../lib/useFreshSubjectEntry';
+import { useNavigationMemoryState } from '../../../lib/useNavigationMemoryState';
 import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
