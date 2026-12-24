@@ -377,15 +377,15 @@ const editor = source('web/components/admin/SchoolContentManager.tsx');
 const renderer = source('web/components/MathRenderer.tsx');
 const feed = source('web/components/PublishedContentFeed.tsx');
 const health = source('web/app/api/admin/data-sources/route.ts');
-const pagesConfig = source('web/wrangler.toml');
+const workerConfig = source('web/wrangler.worker.toml');
 
 // Verify R2 is completely removed and MEDIA_DB prod/preview are configured
-assert.equal(pagesConfig.includes('MEDIA_BUCKET'), false, 'MEDIA_BUCKET must be removed from wrangler.toml');
-assert.equal(pagesConfig.includes('r2_buckets'), false, 'r2_buckets must be removed from wrangler.toml');
-assert.match(pagesConfig, /binding = "MEDIA_DB"/);
-assert.match(pagesConfig, /nebnotes-media-prod/);
-assert.match(pagesConfig, /\[env\.preview\]/);
-assert.match(pagesConfig, /nebnotes-media-preview/);
+assert.equal(workerConfig.includes('MEDIA_BUCKET'), false, 'MEDIA_BUCKET must be removed from wrangler.worker.toml');
+assert.equal(workerConfig.includes('r2_buckets'), false, 'r2_buckets must be removed from wrangler.worker.toml');
+assert.match(workerConfig, /binding = "MEDIA_DB"/);
+assert.match(workerConfig, /nebnotes-media-prod/);
+assert.match(workerConfig, /\[env\.preview\]/);
+assert.match(workerConfig, /nebnotes-media-preview/);
 
 assert.match(adminMedia, /primaryOwnerOnly:\s*true/);
 assert.match(adminMedia, /requireReauth:\s*permission !== 'content\.read'/);
