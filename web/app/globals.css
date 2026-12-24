@@ -1997,3 +1997,11 @@ html[data-theme="dark"] .g11-english :is(
   [class~="text-[#B77B58]"], [class~="text-[#795D73]"], [class~="text-[#35636A]"],
   [class~="text-[#B88746]"]
 ) { color: #d8c0d2 !important; }
+
+
+/* Inverted dark-theme neutral buttons use a light surface; their white text
+   must invert as well or active filters and step selectors become unreadable. */
+html[data-theme="dark"] [class~="bg-[#1D1D1F]"][class*="text-white"],
+html[data-theme="dark"] [class~="bg-[#1D1D1F]"] [class*="text-white"] {
+  color: #101a14 !important;
+}
