@@ -8,7 +8,7 @@ import {
   getSemestersForProfile,
   getSemesterByNumberOrSlug,
 } from '../../../../../shared/data/bachelors';
-import { CsitSemesterDashboard } from '../../../../components/bachelors/CsitSemesterDashboard';
+import { CsitSemesterDashboardClientOnly } from '../../../../components/bachelors/CsitSemesterDashboardClientOnly';
 
 export const dynamicParams = false;
 
@@ -49,7 +49,7 @@ export default async function CsitSemesterPage({
   }
 
   return (
-    <CsitSemesterDashboard
+    <CsitSemesterDashboardClientOnly
       programme={programme}
       profileData={profileData}
       semesters={semesters}
