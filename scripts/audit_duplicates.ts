@@ -125,11 +125,11 @@ const mathQuestions = questions.filter((question) => mathSubjectIds.has(question
 const normalizedPrompt = (value: string): string => value
   .normalize('NFKC')
   .toLocaleLowerCase()
-  .replace(/\\(?:left|right|displaystyle|text|mathrm|mathbf|mathit|operatorname)\\b/g, ' ')
-  .replace(/\\(?:begin|end)\\{[^}]+\\}/g, ' ')
-  .replace(/\\\\[,;!:\\s]/g, ' ')
-  .replace(/\\s+/g, ' ')
-  .replace(/[^\\p{L}\\p{N}]+/gu, ' ')
+  .replace(/\\(?:left|right|displaystyle|text|mathrm|mathbf|mathit|operatorname)\b/g, ' ')
+  .replace(/\\(?:begin|end)\{[^}]+\}/g, ' ')
+  .replace(/\\[,;!:\s]/g, ' ')
+  .replace(/\s+/g, ' ')
+  .replace(/[^\p{L}\p{N}]+/gu, ' ')
   .trim();
 
 const mathPromptGroups = new Map<string, typeof mathQuestions>();
