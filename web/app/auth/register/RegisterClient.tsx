@@ -261,7 +261,7 @@ function RegisterContent() {
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       setRegisterSuccess(true);
       await new Promise((resolve) => setTimeout(resolve, prefersReduced ? 60 : 320));
-      router.push('/');
+      router.replace('/');
     } catch (err: unknown) {
       // Turnstile tokens are single-use; reset widget so user gets a fresh token on retry
       setTurnstileToken('');
@@ -310,7 +310,7 @@ function RegisterContent() {
           `/auth/complete-profile?track=bachelors&returnUrl=${encodeURIComponent(returnUrl)}`
         );
       } else {
-        router.push('/');
+        router.replace('/');
       }
     } catch (err: unknown) {
       const e = err as { code?: string; message?: string };

@@ -459,7 +459,7 @@ async function runSecurityRegressionSuite() {
       'utf8'
     );
     assert.ok(
-      studentLoginSrc.includes('if (authLoading || !user) return;'),
+      studentLoginSrc.includes('if (authLoading || loading || googleLoading || !user) return;'),
       'student login waits for Firebase session initialization before redirecting'
     );
     assert.ok(
@@ -471,6 +471,78 @@ async function runSecurityRegressionSuite() {
     assert.ok(
       studentLoginSrc.includes('You are already signed in. Opening your profile…'),
       'student login does not render the sign-in form for an existing session'
+    );
+
+    const authContextSrc = fs.readFileSync(
+      path.join(rootDir, 'web/lib/authContext.tsx'),
+      'utf8'
+    );
+    assert.ok(
+      authContextSrc.includes('const resolvedUser = currentUser ?? auth.currentUser;'),
+      'Firebase session observer does not let a stale null callback clear an active browser session'
+    );
+    assert.ok(
+      authContextSrc.split('setUser(cloneFirebaseUser(newUser));').length === 3 &&
+        authContextSrc.includes('setUser(cloneFirebaseUser(cred.user));') &&
+        authContextSrc.includes('await setPersistence(auth, browserLocalPersistence);'),
+      'email registration and sign-in immediately synchronize the shared authenticated student state'
+    );
+    assert.ok(
+      authContextSrc.includes('setUser(cloneFirebaseUser(googleUser));'),
+      'Google sign-in immediately synchronizes the shared authenticated student state'
+    );
+
+    const navbarSrc = fs.readFileSync(
+      path.join(rootDir, 'web/components/Navbar.tsx'),
+      'utf8'
+    );
+    assert.ok(
+      navbarSrc.includes('href="/profile"') &&
+        !navbarSrc.includes('Sign Out') &&
+        !navbarSrc.includes('signOutUser'),
+      'navbar account menu links to the profile without exposing a sign-out action'
+    );
+
+    const searchModalSrc = fs.readFileSync(
+      path.join(rootDir, 'web/components/SearchModal.tsx'),
+      'utf8'
+    );
+    const globalCssSrc = fs.readFileSync(
+      path.join(rootDir, 'web/app/globals.css'),
+      'utf8'
+    );
+    assert.ok(
+      searchModalSrc.includes('search-overlay-enter') &&
+        searchModalSrc.includes('search-dialog-enter') &&
+        globalCssSrc.includes('@keyframes search-dialog-expand') &&
+        globalCssSrc.includes('@media (prefers-reduced-motion: reduce)'),
+      'global curriculum search opens with a restrained expansion animation and respects reduced-motion preferences'
+    );
+
+    const studentProfileSrc = fs.readFileSync(
+      path.join(rootDir, 'web/app/profile/page.tsx'),
+      'utf8'
+    );
+    assert.ok(
+      studentProfileSrc.indexOf('Sign out of this device') >
+        studentProfileSrc.indexOf('Section 7: Account Privacy & Support'),
+      'student profile keeps sign-out at the bottom after privacy and support information'
+    );
+
+    const registerSrc = fs.readFileSync(
+      path.join(rootDir, 'web/app/auth/register/RegisterClient.tsx'),
+      'utf8'
+    );
+    assert.ok(
+      registerSrc.split("router.replace('/')").length === 3,
+      'email and standard Google registration return students to the homepage'
+    );
+
+    assert.ok(
+      studentLoginSrc.includes("let destination = sanitizeReturnUrl(targetPath, '/')") &&
+        !studentLoginSrc.includes('void targetPath') &&
+        studentLoginSrc.includes('authLoading || loading || googleLoading || !user'),
+      'login preserves safe return destinations and avoids redirect races during active sign-in'
     );
 
     // Rate limiting on verify-turnstile
