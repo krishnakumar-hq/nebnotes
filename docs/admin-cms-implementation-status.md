@@ -1,5 +1,76 @@
 # Admin CMS implementation status
 
+## Local verification checkpoint — 24 December 2026
+
+Release acceptance remains incomplete. No push, PR, merge, deployment, remote migration or production configuration change was made.
+
+### Repository state
+
+- Root `C:/Users/thisi/.codex/worktrees/dc70/EduAPP`
+- Origin `https://github.com/krishnakumar-hq/nebnotes.git`
+- Branch `feature/nebnotes-unified-admin-cms-20261224`
+- Verified code checkpoint `63cddfa018149a7cfbd603dd065b596b2b3167bb`. This report-only commit follows it.
+- The code checkpoint was clean and 10 commits ahead and 10 behind the locally fetched `origin/master` at `c447cfa717db923d0c7832230210e83149f3691b`. The report-only commit adds one ahead.
+- The original nine local commits are preserved. PR #86, the Python preservation worktree, and the unrelated project directories were not accessed.
+
+### Chemistry and content delivery
+
+- The school question manager now indexes 922 source questions across four subjects. Chemistry contributes 366 questions in 17 chapters, alongside 294 Physics, 187 Mathematics and 75 Computer Science questions.
+- All 366 Chemistry declarations were compared with the original checkpoint and matched. Source IDs, topic information, choices, explanations and figure references are retained. Public IDs avoid source-page labels.
+- Chemistry uses the visibility-aware student endpoint and the existing adoption workflow. 351 items qualify for the four-option editor. The remaining 15 include four multiple-answer items, six without a unique source answer, two missing source diagrams and three non-four-option items. These remain viewable with their source limitations and cannot be adopted through that editor.
+- Six figure references are supported, including the gas schematics, sodium-potassium pump, alkane masses and Haber process. The two missing diagrams remain explicitly unavailable.
+- A previously public PDF linked from a controlled Mathematics lesson was moved byte-for-byte to private source storage. Its original URL now checks visibility and permits access for an explicitly published managed copy that retains the link. Local tests verified hidden, published-copy and unpublished-copy responses and the PDF hash.
+- The built worker was checked for hidden MCQs across all four subjects, answer-key exclusion, grading, draft isolation, public contest and calendar filtering, a hidden note through lesson/list/search APIs, selected grade/subject/chapter HTML, and unauthenticated access to protected CSIT resources. These checks cover representative paths and fixtures. Exhaustive delivery verification across all content and related-content paths remains open.
+- Public build inspection found no sampled explanation markers in 2,359 files and no controlled-PDF lesson markers in 21,328 rendered pages. This is a sampled check and does not establish absence of every possible encoding or source.
+
+### Previews and authenticated acceptance
+
+- Existing previews reuse the chapter, subject, notice, result, calendar, contest and CSIT student renderers in desktop/narrow frames. Chemistry MCQ previews use the actual Chemistry hubs and local draft answer checking. Preview interactions suppress student analytics.
+- Public browser checks passed for contest visibility and MCQ check/retry across the four subjects, including Chemistry at 390 and 1280 pixels.
+- **UNVERIFIED** — authenticated owner/student acceptance and actual editor preview interaction. The browser inventory exposed no authorized browser session, and no test account was available. Owner entry, edit/save, publish, hide/restore, reauthentication, unauthorized role actions and protected student access still need authorized acceptance.
+- **UNVERIFIED** — end-to-end authenticated destination previews and mutations for school and CSIT content, notices, results, calendar, contests, media, editorial review, imports/exports and System Health. Existing automated tests cover portions of these workflows.
+
+### Verification
+
+| Check | Result |
+| --- | --- |
+| Web TypeScript and targeted ESLint | Passed |
+| Security, Content Studio, site content, calendar, media, bachelors, analytics and admin-account suites | Passed |
+| Static visibility SQLite guards, CMS catalog and Chemistry integration checks | Passed |
+| Chemistry verification scripts and source comparison | Passed |
+| Physics chapters 1–26 and selected Mathematics lesson/standard suites | Passed |
+| Isolated local D1 and public Chromium acceptance | Passed |
+| Next.js production build and OpenNext packaging | Passed, 5,368 static pages |
+| OpenNext standalone layout and Wrangler preview dry-run | Passed |
+| Diff whitespace and credential-pattern scan | Passed |
+| Full `npm test` | Failed at the pre-existing Mathematics chapter-map assertion expecting `<MathChapter1Hub />`. The starting checkpoint already rendered it with a preview prop. Later suites were run separately where listed. |
+| Worker contract script | Failed at its pre-existing assertion forbidding static registry imports in the Studio Library API. The starting checkpoint already imported those registries. The remaining Wrangler dry-run was executed separately and passed. |
+
+OpenNext warned about Windows compatibility and Next.js warned about React 18 deprecation. Neither prevented packaging. Wrangler dry-run did not deploy.
+
+### Incoming master classification
+
+| Commit | Classification |
+| --- | --- |
+| `c447cfa7` | Shared student rendering and dark-mode contrast, including the chapter reader |
+| `62748f58` | Shared loading/UI and student MCQ/CSIT rendering, authentication pages and security CI; overlaps CMS-facing components |
+| `ff364384` | Python Studio release marker with no changed paths |
+| `4ae20708` | Mathematics source/data, chapter reader, shared student UI, CSIT and calendar; overlaps CMS reader and verification work |
+| `4e51deff` | Python Studio release, Windows tooling/docs and CSIT verification |
+| `f868a375` | Homepage/navigation presentation, unrelated to CMS |
+| `519e021c` | Homepage, contact and solutions presentation, shared CI and consent test |
+| `3b053439` | Shared search dialog animation and security test changes |
+| `f9301654` | Student session, authentication, profile and navigation security changes |
+| `f707344a` | Login redirect and security test changes |
+
+No incoming commit adds a database migration. Automatic approval review previously rejected the proposed master merge because it included Python Studio and authentication/security changes. That rejection was not bypassed. The merge-tree inspection identified conflicts in `scripts/verify-bachelors-csit.ts`, the chapter reader and `web/components/PublishedMcqPlayer.tsx`. Full synchronization requires resolving those conflicts and authorization for the security-sensitive and Python Studio changes. No safe full synchronization was performed.
+
+### Release safety
+
+- Wrangler reported no authenticated Cloudflare session. GitHub workflow inspection found no deployment or remote migration triggered by the target feature branch in the checked workflows. Cloudflare Git deployment settings remain **UNKNOWN**, including whether a push could start a preview or production release.
+- Remote D1 migration status, including 0014, remains **UNKNOWN**. Migrations were applied only to disposable local D1/SQLite databases. Production and preview bindings and credentials were unchanged.
+- Keep the branch local until authenticated acceptance, remaining hidden-delivery coverage, synchronization decisions and deployment safety are resolved.
+
 ## Verification checkpoint — 24 December 2026
 
 This is a local checkpoint. Release acceptance remains incomplete.
