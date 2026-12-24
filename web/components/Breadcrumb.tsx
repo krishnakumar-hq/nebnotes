@@ -36,7 +36,7 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({ items }) => {
                 {item.label}
               </Link>
             ) : (
-              <span className={`site-breadcrumb__current font-semibold ${isLast ? 'text-[#1D1D1F]' : 'text-[#6E6E73]'}`}>
+              <span aria-current={isLast ? 'page' : undefined} className={`site-breadcrumb__current font-semibold ${isLast ? 'text-[#1D1D1F]' : 'text-[#6E6E73]'}`}>
                 {item.label}
               </span>
             )}
