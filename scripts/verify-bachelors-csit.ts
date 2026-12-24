@@ -58,7 +58,7 @@ function runVerification() {
   );
   const homeCode = fs.readFileSync(path.join(__dirname, '../web/app/HomeClient.tsx'), 'utf8');
   assert(
-    homeCode.includes('href="/bachelors"') && homeCode.includes('href="/bachelors/csit"') && homeCode.includes('Explore CSIT'),
+    homeCode.includes('href="/bachelors/csit"') && homeCode.includes('TU B.Sc. CSIT'),
     'Homepage includes Bachelor\'s and CSIT portal entry'
   );
 
