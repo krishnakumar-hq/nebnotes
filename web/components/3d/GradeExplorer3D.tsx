@@ -4,10 +4,10 @@ import React from 'react';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { Card3D, Card3DLayer } from './Card3D';
-import { dataStore } from '../../lib/dataStore';
+import { gradeCatalog } from '../../lib/gradeCatalog';
 
 export const GradeExplorer3D: React.FC = () => {
-  const grades = dataStore.getGrades();
+  const grades = gradeCatalog.getGrades();
 
   const getBadge = (id: string) => {
     switch (id) {
@@ -26,10 +26,10 @@ export const GradeExplorer3D: React.FC = () => {
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3 sm:gap-4">
       {grades.map((grade) => {
         const badge = getBadge(grade.id);
-        const subjectsCount = dataStore.getSubjects(grade.id).length;
+        const subjectsCount = gradeCatalog.getSubjects(grade.id).length;
 
         return (
-          <Link
+          <Link prefetch={false}
             key={grade.id}
             href={`/grades/${grade.id}`}
             className="block group focus:outline-none"
