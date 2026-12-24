@@ -21,7 +21,11 @@ test('public navigation is responsive and the theme preference survives reload',
     'href',
     '/auth/login?returnUrl=%2Fdashboard',
   );
-  await expect(page.getByRole('heading', { name: 'Start from your curriculum' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: "TODAY'S DATE · आजको मिति" })).toBeVisible();
+  const quickLinks = page.getByRole('navigation', { name: 'Quick learning links' });
+  await expect(quickLinks.getByRole('link', { name: 'Chapter Notes' })).toBeVisible();
+  await expect(quickLinks.getByRole('link', { name: 'Practice Questions' })).toBeVisible();
+  await expect(quickLinks.getByRole('link', { name: 'Contact Us' })).toBeVisible();
   const mobileMenuButton = page.getByRole('button', { name: 'Open navigation menu' });
   const tabletNavigation = page.getByRole('navigation', { name: 'Tablet primary navigation' });
   for (const viewport of [
@@ -133,7 +137,9 @@ test('question filters sync with browser history and MCQ feedback waits for an a
 
   await expect(page.getByText('Detailed Conceptual Explanation:', { exact: true })).toHaveCount(0);
   await expect(page.getByText('C (The solid sphere)', { exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Start MCQ practice' }).click();
+  const practiceToggle = page.getByRole('button', { name: 'Close practice' });
+  await expect(practiceToggle).toBeVisible();
+  await expect(practiceToggle).toHaveAttribute('aria-expanded', 'true');
   const answerOption = page.getByRole('button', { name: 'Option A: The thin circular ring' });
   await answerOption.click();
   await expect(answerOption).toHaveAttribute('aria-pressed', 'true');

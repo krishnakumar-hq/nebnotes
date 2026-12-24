@@ -289,7 +289,7 @@ export default function ContactPage() {
                 </div>
               ) : (
                 /* FORM INPUTS */
-                <form onSubmit={handleSubmit} className="space-y-5">
+                <form id="contact-form" onSubmit={handleSubmit} className="scroll-mt-24 space-y-5">
                   {/* Honeypot anti-spam field (hidden from humans) */}
                   <div className="hidden" aria-hidden="true">
                     <label htmlFor="website_url">Do not fill this</label>
