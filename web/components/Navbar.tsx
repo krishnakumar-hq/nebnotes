@@ -155,7 +155,7 @@ export const Navbar: React.FC = () => {
           </nav>
 
           <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search learning resources" title="Search (Ctrl/Command+K)" className="inline-flex h-10 items-center gap-2 rounded-full border border-[#E5E5EA] bg-[#F5F5F7] px-3 text-sm leading-none text-[#555] hover:bg-[#EAEAEF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32]"><Search aria-hidden="true" className="h-4 w-4 shrink-0" /><span className="hidden sm:inline">Search</span></button>
+            <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search learning resources" title="Search learning resources" className="inline-flex h-10 items-center gap-2 rounded-full border border-[#E5E5EA] bg-[#F5F5F7] px-3 text-sm leading-none text-[#555] hover:bg-[#EAEAEF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32]"><Search aria-hidden="true" className="h-4 w-4 shrink-0" /><span className="hidden sm:inline">Search</span></button>
             <button type="button" onClick={toggleTheme} aria-pressed={theme === 'dark'} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`} className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E5E5EA] bg-white text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32]">
               {theme === 'light' ? <Moon aria-hidden="true" className="h-4 w-4" /> : <Sun aria-hidden="true" className="h-4 w-4" />}
             </button>
