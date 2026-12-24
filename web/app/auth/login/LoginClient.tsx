@@ -36,7 +36,7 @@ function LoginContent() {
   // Existing sessions should not see the sign-in form again. Wait for Firebase
   // to finish restoring the session before choosing the safe destination.
   useEffect(() => {
-    if (authLoading || !user) return;
+    if (authLoading || loading || googleLoading || !user) return;
 
     // Keep an explicit, safe destination from protected pages. A direct visit to
     // the student login portal should open the signed-in student's own profile.
@@ -44,7 +44,7 @@ function LoginContent() {
       ? returnUrl
       : '/profile';
     router.replace(destination);
-  }, [authLoading, user, rawReturnUrl, returnUrl, router]);
+  }, [authLoading, loading, googleLoading, user, rawReturnUrl, returnUrl, router]);
 
   const completeLoginNavigation = async (targetPath: string, isNewBachelorUser = false) => {
     const currentUser = auth.currentUser;
@@ -53,7 +53,7 @@ function LoginContent() {
       return;
     }
 
-    let destination = '/';
+    let destination = sanitizeReturnUrl(targetPath, '/');
 
     if (currentUser?.emailVerified && !rawReturnUrl) {
       try {
@@ -71,15 +71,13 @@ function LoginContent() {
         // Default to student homepage destination '/'
       }
     }
-    void targetPath;
-
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     setLoginSuccess(true);
     await new Promise((resolve) => setTimeout(resolve, prefersReduced ? 60 : 320));
-    router.push(destination);
+    router.replace(destination);
   };
 
   const handleEmailLogin = async (e: React.FormEvent) => {
