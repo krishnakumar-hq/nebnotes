@@ -1059,7 +1059,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
               {loading ? <p role="status" className="p-4 text-sm text-[#6E6E73]">Loading saved content…</p> : null}
               {!loading && visibleItems.length === 0 ? <div className="rounded-xl bg-[#F8FAF8] p-4 text-sm text-[#53645A]">No content matches these filters. Create a new item to get started.</div> : null}
               {visibleItems.map((item) => (
-                <button key={item.id} type="button" onClick={() => void selectItem(item)} className={selectedId === item.id ? 'w-full rounded-xl border border-[#2E7D32] bg-[#F2F8F2] p-3 text-left ring-1 ring-[#2E7D32]/20' : 'w-full rounded-xl border border-[#E5E5EA] bg-white p-3 text-left transition hover:border-[#B9CFBC] hover:bg-[#FAFCFA]'}>
+                <button key={item.id} type="button" aria-pressed={selectedId === item.id} onClick={() => void selectItem(item)} className={`admin-content-library-item w-full rounded-xl border p-3 text-left transition-all ${selectedId === item.id ? 'border-[#2E7D32] bg-[#F2F8F2] ring-1 ring-[#2E7D32]/20' : 'border-[#E5E5EA] bg-white hover:border-[#B9CFBC] hover:bg-[#FAFCFA]'}`}>
                   <span className="flex items-start justify-between gap-2">
                     <span className="min-w-0 text-sm font-semibold leading-5 text-[#1D1D1F]">{item.title}</span>
                     <span className={item.status === 'published' ? 'shrink-0 rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-800' : item.status === 'draft' ? 'shrink-0 rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-900' : 'shrink-0 rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-700'}>{item.status}</span>
