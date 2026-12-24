@@ -128,10 +128,10 @@ test('lesson reader tracks lesson-text progress and the visible learning section
   await expect(progress).toHaveAttribute('aria-valuemin', '0');
   await expect(progress).toHaveAttribute('aria-valuemax', '100');
 
-  await page.locator('#section-questions').scrollIntoViewIfNeeded();
+  await page.locator('#section-important').scrollIntoViewIfNeeded();
   await expect.poll(async () =>
     page.locator('.chapter-section-nav__item[data-active="true"]').first().getAttribute('href')
-  ).toBe('#section-questions');
+  ).toBe('#section-important');
 });
 
 test('grade, notice and calendar controls announce their selected state', async ({ page }) => {
@@ -161,9 +161,10 @@ test('grade, notice and calendar controls announce their selected state', async 
 test('sign-in password visibility is a semantic toggle and does not submit credentials', async ({ page }) => {
   await page.goto('/auth/login');
   const password = page.getByLabel('Password');
-  const toggle = page.getByRole('button', { name: 'Show password' });
+  const showPassword = page.getByRole('button', { name: 'Show password' });
   await expect(password).toHaveAttribute('type', 'password');
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await showPassword.click();
+  const hidePassword = page.getByRole('button', { name: 'Hide password' });
+  await expect(hidePassword).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByLabel('Password')).toHaveAttribute('type', 'text');
 });
