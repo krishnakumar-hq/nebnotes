@@ -73,7 +73,7 @@ for (const [label, source] of [
   ['Homepage grade cards', gradeExplorer],
   ['Grades directory', gradesIndex],
 ] as const) {
-  const linkTags = source.match(/<Link\\b[^>]*>/gs) ?? [];
+  const linkTags = source.match(/<Link\b[^>]*>/gs) ?? [];
   assert.ok(linkTags.length > 0 && linkTags.every((tag) => tag.includes('prefetch={false}')), `${label} links must not automatically prefetch routes`);
 }
 
