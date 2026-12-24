@@ -2005,3 +2005,34 @@ html[data-theme="dark"] [class~="bg-[#1D1D1F]"][class*="text-white"],
 html[data-theme="dark"] [class~="bg-[#1D1D1F]"] [class*="text-white"] {
   color: #101a14 !important;
 }
+
+
+/* Grade 11–12 subject category filters use explicit semantic classes.
+   This avoids dynamic Tailwind class extraction gaps and guarantees dark contrast. */
+.grade-detail-filter-pill {
+  border: 1px solid #1d1d1f;
+  background-color: #1d1d1f;
+  color: #ffffff;
+}
+.grade-detail-filter-pill.is-inactive {
+  border-color: #e5e5ea;
+  background-color: #f5f5f7;
+  color: #6e6e73;
+}
+.grade-detail-filter-pill.is-inactive:hover {
+  color: #1d1d1f;
+}
+html[data-theme="dark"] .grade-detail-filter-pill.is-active {
+  border-color: #dbe7de !important;
+  background-color: #dbe7de !important;
+  color: #142119 !important;
+}
+html[data-theme="dark"] .grade-detail-filter-pill.is-inactive {
+  border-color: #3a5041 !important;
+  background-color: #22342a !important;
+  color: #c3d2c8 !important;
+}
+html[data-theme="dark"] .grade-detail-filter-pill.is-inactive:hover {
+  background-color: #2d4335 !important;
+  color: #e6eee8 !important;
+}
