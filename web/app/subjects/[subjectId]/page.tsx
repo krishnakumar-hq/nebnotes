@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { useFreshSubjectEntry } from '../../../lib/useFreshSubjectEntry';
 import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
@@ -48,6 +49,7 @@ export default function SubjectDetailPage() {
 
   // Filter states
   const [selectedFilter, setSelectedFilter] = useState<string>('all');
+  useFreshSubjectEntry(subjectId, () => setSelectedFilter('all'));
 
   const filteredSections = useMemo(() => {
     if (selectedFilter === 'all') return curriculumSections;
@@ -116,7 +118,7 @@ export default function SubjectDetailPage() {
   }
 
   if (subjectId === 'g11-sci-cs' || subjectId === 'g11-mgmt-cs' || subjectId === 'g11-cs') {
-    return <ComputerSubjectIndex />;
+    return <ComputerSubjectIndex subjectId={subjectId} />;
   }
 
   if (subjectId === 'g11-eng') {
