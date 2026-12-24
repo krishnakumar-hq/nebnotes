@@ -111,6 +111,19 @@ function runVerification() {
   const engChapters = dataStore.getChaptersBySubject('g11-eng');
   assert(engChapters.length === 40, `Grade 11 English has 40 chapters (found: ${engChapters.length})`);
 
+  // 8. Footer keeps the full resource directory, contact route, and official social channels visible.
+  const footerCode = fs.readFileSync(path.join(__dirname, '../web/components/Footer.tsx'), 'utf8');
+  const socialLinksCode = fs.readFileSync(path.join(__dirname, '../web/components/SocialLinks.tsx'), 'utf8');
+  assert(footerCode.includes('Study Resources'), 'Footer includes a visible Study Resources section');
+  assert(footerCode.includes('Platform & Support'), 'Footer includes platform updates and support links');
+  assert(footerCode.includes('href: \'/contact\''), 'Footer retains the Contact Us destination');
+  assert(footerCode.includes('<SocialLinks variant="footer" showLabels />'), 'Footer visibly renders labelled social links');
+  assert(footerCode.includes('worked examples') && footerCode.includes('solved numericals'), 'Footer explains the available study content');
+  assert(socialLinksCode.includes('https://www.facebook.com/share/14oKZmyumpr/'), 'Official Facebook page is linked');
+  assert(socialLinksCode.includes('https://www.instagram.com/nebnotesnepal/'), 'Official Instagram account is linked');
+  assert(socialLinksCode.includes('https://www.tiktok.com/@nebnotesnepal'), 'Official TikTok account is linked');
+  assert(socialLinksCode.includes('nebnotes1@gmail.com'), 'Official contact email is linked');
+
   console.log('====================================================');
   console.log(`TOTAL SCENARIOS CHECKED: ${passed + failed} (${passed} PASSED, ${failed} FAILED)`);
   console.log('====================================================');
