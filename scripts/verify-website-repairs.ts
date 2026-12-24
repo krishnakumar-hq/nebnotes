@@ -28,7 +28,7 @@ assert.doesNotMatch(home, /MiniNepalCalendar|ACADEMIC_CALENDAR_EVENTS|Nepal Acad
 assert.match(home, /bachelors-feature-title/);
 assert.match(home, /TU B\.Sc\. CSIT/);
 assert.doesNotMatch(home, /Authoritative Platform|सिक्ने नयाँ तरिका, सफलताको सुनौलो बाटो/);
-assert.match(home, /NepaliDate\.today\('Asia\\/Kathmandu'\)/);
+assert.ok(home.includes("NepaliDate.today('Asia/Kathmandu')"), 'homepage date is calculated in Nepal time');
 assert.match(home, /TODAY&apos;S DATE · आजको मिति/);
 assert.match(home, /toNepaliDigits\(nepaliToday\.day\)/);
 assert.match(home, /window\.setInterval\(refreshNepalDate, 60_000\)/);
