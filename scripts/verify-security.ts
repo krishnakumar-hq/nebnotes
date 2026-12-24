@@ -503,6 +503,22 @@ async function runSecurityRegressionSuite() {
       'navbar account menu links to the profile without exposing a sign-out action'
     );
 
+    const searchModalSrc = fs.readFileSync(
+      path.join(rootDir, 'web/components/SearchModal.tsx'),
+      'utf8'
+    );
+    const globalCssSrc = fs.readFileSync(
+      path.join(rootDir, 'web/app/globals.css'),
+      'utf8'
+    );
+    assert.ok(
+      searchModalSrc.includes('search-overlay-enter') &&
+        searchModalSrc.includes('search-dialog-enter') &&
+        globalCssSrc.includes('@keyframes search-dialog-expand') &&
+        globalCssSrc.includes('@media (prefers-reduced-motion: reduce)'),
+      'global curriculum search opens with a restrained expansion animation and respects reduced-motion preferences'
+    );
+
     const studentProfileSrc = fs.readFileSync(
       path.join(rootDir, 'web/app/profile/page.tsx'),
       'utf8'
