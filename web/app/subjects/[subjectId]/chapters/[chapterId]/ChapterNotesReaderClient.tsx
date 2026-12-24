@@ -181,7 +181,7 @@ function ChapterNotesReaderContent() {
     const entries = new Map<string, { exerciseNumber: string; count: number; topicTitle?: string; sectionName?: string; label?: string }>();
     allChapterQuestions.forEach((question) => {
       const exerciseNumber = question.exerciseNumber
-        || question.curriculumRef?.match(/Exercise\\s+([\\d.]+)/i)?.[1];
+        || question.curriculumRef?.match(/Exercise\s+([\d.]+)/i)?.[1];
       if (!exerciseNumber) return;
       const key = question.sectionName ? `${question.sectionName}:::${exerciseNumber}` : exerciseNumber;
       const existing = entries.get(key);
