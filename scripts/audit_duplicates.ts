@@ -135,7 +135,7 @@ const normalizedPrompt = (value: string): string => value
 const mathPromptGroups = new Map<string, typeof mathQuestions>();
 for (const question of mathQuestions) {
   const exerciseNumber = question.exerciseNumber
-    || question.curriculumRef?.match(/exercise\\s+([\\d.]+)/i)?.[1];
+    || question.curriculumRef?.match(/exercise\s+([\d.]+)/i)?.[1];
   if (!exerciseNumber) continue;
   const canonicalChapterId = question.subjectId === 'g11-sci-math'
     ? getGrade11MathTextbookChapterForRecord(question) || question.chapterId
