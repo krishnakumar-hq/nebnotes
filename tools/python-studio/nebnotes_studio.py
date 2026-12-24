@@ -58,7 +58,16 @@ STUDIO_DIR = Path(__file__).resolve().parent
 ROOT = STUDIO_DIR.parents[1]
 TEMPLATES_DIR = STUDIO_DIR / "templates"
 CONFIG_PATH = STUDIO_DIR / ".studio-config.json"
-DEFAULT_DRAFT_ROOT = STUDIO_DIR / "drafts"
+
+
+def default_draft_root() -> Path:
+    """Return the per-user draft directory outside the public repository checkout."""
+    local_app_data = os.environ.get("LOCALAPPDATA", "").strip()
+    base = Path(local_app_data).expanduser() if local_app_data else Path.home() / "AppData" / "Local"
+    return base / "NEBNotesNepal" / "ContentStudio" / "Drafts"
+
+
+DEFAULT_DRAFT_ROOT = default_draft_root()
 REPO = "krishnakumar-hq/nebnotes"
 SCHOOL_CATALOG = Path(os.environ.get("NEBNOTES_EDITOR_CATALOG_PATH", str(Path.home() / ".nebnotes-notes-editor-catalog.json")))
 MEDIA_TOOLBAR_ACTIONS = (
@@ -92,25 +101,83 @@ COURSE_FILES = [
     Path("shared/data/bachelors/csitCoursesSem7to8.ts"),
 ]
 def resolve_draft_root() -> Path:
-    """Resolve the active local drafts directory without touching external defaults automatically."""
+    """Resolve the active local drafts directory, respecting explicit user overrides."""
     env_dir = os.environ.get("NEBNOTES_STUDIO_DRAFTS_DIR", "").strip()
     if env_dir:
-        return Path(env_dir)
+        return Path(env_dir).expanduser()
     if CONFIG_PATH.is_file():
         try:
             cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
             custom = cfg.get("draftsDir")
             if isinstance(custom, str) and custom.strip():
-                return Path(custom.strip())
+                return Path(custom.strip()).expanduser()
         except (OSError, ValueError):
             pass
-    return DEFAULT_DRAFT_ROOT
+    return default_draft_root()
+
+
+def legacy_draft_roots() -> tuple[Path, ...]:
+    """Known pre-2.3 draft locations. They are copied, never moved or deleted."""
+    return (
+        STUDIO_DIR / "drafts",
+        Path.home() / ".nebnotes-content-editor" / "drafts",
+    )
+
+
+def migrate_legacy_drafts(
+    target_root: Path | None = None,
+    source_roots: tuple[Path, ...] | list[Path] | None = None,
+) -> dict[str, int]:
+    """Copy legacy draft files to the active root without overwriting or deleting anything.
+
+    Identical files are skipped. Name collisions are preserved under
+    Legacy Imports/<source-folder>/; the original files are never removed.
+    """
+    target = Path(target_root) if target_root is not None else DRAFT_ROOT
+    sources = legacy_draft_roots() if source_roots is None else tuple(Path(p) for p in source_roots)
+    copied = unchanged = conflicts = 0
+
+    for source in sources:
+        source = Path(source)
+        if not source.is_dir() or source.resolve() == target.resolve():
+            continue
+        for original in sorted(source.rglob("*")):
+            if not original.is_file():
+                continue
+            relative = original.relative_to(source)
+            destination = target / relative
+            source_digest = sha256_file(original)
+            if destination.is_file():
+                if sha256_file(destination) == source_digest:
+                    unchanged += 1
+                    continue
+                destination = target / "Legacy Imports" / source.parent.name / relative
+                if destination.is_file() and sha256_file(destination) == source_digest:
+                    unchanged += 1
+                    continue
+                if destination.exists():
+                    stem, suffix = destination.stem, destination.suffix
+                    candidate = destination.with_name(f"{stem}.{source_digest[:10]}{suffix}")
+                    serial = 2
+                    while candidate.exists() and sha256_file(candidate) != source_digest:
+                        candidate = destination.with_name(f"{stem}.{source_digest[:10]}-{serial}{suffix}")
+                        serial += 1
+                    destination = candidate
+                conflicts += 1
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            if not destination.exists():
+                shutil.copy2(original, destination)
+                copied += 1
+            else:
+                unchanged += 1
+
+    return {"copied": copied, "unchanged": unchanged, "conflicts": conflicts}
 
 
 def save_draft_root_setting(folder: Path | None) -> Path:
     """Persist a user-selected drafts directory in the local studio config."""
     global DRAFT_ROOT
-    target = folder if folder is not None else DEFAULT_DRAFT_ROOT
+    target = Path(folder).expanduser() if folder is not None else default_draft_root()
     cfg = {}
     if CONFIG_PATH.is_file():
         try:
@@ -5391,6 +5458,13 @@ class ContentStudio(tk.Tk):
 def main() -> int:
     if sys.version_info < (3, 10):
         raise RuntimeError("NEB Notes Nepal Content Studio requires Python 3.10 or newer")
+    migration = migrate_legacy_drafts()
+    if migration["copied"] or migration["conflicts"]:
+        print(
+            "Legacy draft copy completed: "
+            f"{migration['copied']} copied, {migration['unchanged']} identical, "
+            f"{migration['conflicts']} name conflicts preserved under Legacy Imports."
+        )
     app=ContentStudio();app.mainloop();return 0
 
 if __name__=="__main__":
