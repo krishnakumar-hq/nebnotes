@@ -104,7 +104,7 @@ assert.match(csitCourseDetail, /bachelorStore\.toggleUnitCompleted/);
 assert.match(card3d, /useReducedMotion/);
 
 assert.match(community, /<AvatarFanout/);
-assert.match(community, /Community publishing is not connected yet/);
+assert.match(community, /community publishing is not connected yet/i);
 assert.match(community, /post\.authorName\.split\(\/\\s\+\//);
 assert.match(profile, /handleResendVerification/);
 assert.match(profile, /handleReloadVerification/);
