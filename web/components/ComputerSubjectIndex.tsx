@@ -195,7 +195,7 @@ export function ComputerSubjectIndex() {
                     <span className="font-bold text-slate-700">{unit.theoryMarks} Theory Marks</span>
                   </div>
 
-                  <Link
+                  <Link prefetch={false}
                     href={route}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-[#5B4BCE] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#40359B]"
                   >
