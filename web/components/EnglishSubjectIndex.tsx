@@ -19,14 +19,13 @@ import {
   Filter,
 } from 'lucide-react';
 import { Breadcrumb } from './Breadcrumb';
-import { useFreshSubjectEntry } from '../lib/useFreshSubjectEntry';
+import { useNavigationMemoryState } from '../lib/useFreshSubjectEntry';
 import { GRADE12_ENGLISH_CHAPTERS } from '../../shared/data/grade12EnglishCurriculum';
 import { GRADE12_ENGLISH_QUESTIONS } from '../../shared/data/grade12EnglishQuestions';
 import { GRADE12_ENGLISH_IMPORTANT_QUESTIONS } from '../../shared/data/grade12EnglishImportantQuestions';
 
 export function EnglishSubjectIndex() {
-  const [searchQuery, setSearchQuery] = useState('');
-  useFreshSubjectEntry('g12-eng', () => setSearchQuery(''));
+  const [searchQuery, setSearchQuery] = useNavigationMemoryState('g12-eng', 'search-query', '');
 
   // Map question counts by chapterId
   const questionCountMap = useMemo(() => {
