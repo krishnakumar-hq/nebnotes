@@ -2362,3 +2362,98 @@ html[data-theme="dark"] .chemistry-subject-index [class~="border-emerald-100"],
 html[data-theme="dark"] .chemistry-subject-index [class~="border-emerald-200"] {
   border-color: #3a5041 !important;
 }
+
+
+/* Targeted corrections from the public-sitemap WCAG scan. */
+html[data-theme="dark"] .physics-subject-index__card {
+  background-color: #18251c !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .physics-subject-index :is(
+  [class~="bg-sky-50/80"], [class~="bg-sky-50"], [class~="bg-sky-100"],
+  [class~="bg-emerald-50"], [class~="bg-emerald-100"],
+  [class~="bg-slate-100"], [class~="bg-white/80"], [class~="bg-white/90"]
+) { background-color: #203a4b !important; }
+html[data-theme="dark"] .physics-subject-index [class~="bg-emerald-100"] {
+  background-color: #183529 !important;
+}
+html[data-theme="dark"] .physics-subject-index [class~="bg-slate-100"] {
+  background-color: #263a2d !important;
+}
+html[data-theme="dark"] .physics-subject-index a[class~="bg-sky-600"] {
+  background-color: #00699f !important;
+}
+html[data-theme="dark"] .physics-subject-index a[class~="bg-sky-600"]:hover {
+  background-color: #00527f !important;
+}
+html[data-theme="dark"] .physics-subject-index :is(
+  [class~="text-sky-900"], [class~="text-sky-800"], [class~="text-sky-700"],
+  [class~="text-slate-900"], [class~="text-slate-700"], [class~="text-slate-600"],
+  [class~="text-slate-500"]
+) { color: #c3dcf1 !important; }
+html[data-theme="dark"] .physics-subject-index [class~="text-emerald-900"],
+html[data-theme="dark"] .physics-subject-index [class~="text-emerald-700"] {
+  color: #b7e7c4 !important;
+}
+
+html[data-theme="dark"] .chemistry-subject-index__unit-card {
+  background-color: #18251c !important;
+  background-image: none !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .chemistry-subject-index :is(
+  [class~="bg-white/70"], [class~="bg-white/80"], [class~="bg-white/90"],
+  [class~="bg-white/95"], [class~="bg-emerald-100"], [class~="bg-emerald-50"],
+  [class~="bg-slate-100"], [class~="bg-amber-50"], [class~="bg-sky-50/45"]
+) { background-color: #22342a !important; }
+html[data-theme="dark"] .chemistry-subject-index [class~="bg-emerald-100"] {
+  background-color: #183529 !important;
+}
+html[data-theme="dark"] .chemistry-subject-index [class~="bg-slate-100"] {
+  background-color: #263a2d !important;
+}
+html[data-theme="dark"] .chemistry-subject-index :is(
+  [class~="text-slate-950"], [class~="text-slate-900"], [class~="text-slate-800"],
+  [class~="text-slate-700"], [class~="text-slate-600"], [class~="text-slate-500"],
+  [class~="text-emerald-950"], [class~="text-emerald-900"], [class~="text-emerald-800"]
+) { color: #c5e4ce !important; }
+html[data-theme="dark"] .chemistry-subject-index [class~="text-amber-950"] {
+  color: #f3d69a !important;
+}
+
+html[data-theme="dark"] .computer-subject-index__unit-card {
+  background-color: #18251c !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .computer-subject-index [class~="bg-[#F0EDFF]"],
+html[data-theme="dark"] .computer-subject-index [class~="bg-[#F7F5FF]"] {
+  background-color: #2b2340 !important;
+  border-color: #514277 !important;
+}
+html[data-theme="dark"] .computer-subject-index [class~="text-[#5B4BCE]"] {
+  color: #c8bdff !important;
+}
+html[data-theme="dark"] .computer-subject-index [class~="bg-emerald-50"] {
+  background-color: #183529 !important;
+}
+html[data-theme="dark"] .computer-subject-index [class~="text-emerald-700"] {
+  color: #b7e7c4 !important;
+}
+
+/* The section-number marker retains gold identity but switches to a darker fill. */
+html[data-theme="dark"] .g12-english-gold-marker {
+  background-color: #76531f !important;
+  color: #ffffff !important;
+}
+
+/* Answer/working labels use a light green on dark exercise surfaces. */
+html[data-theme="dark"] [class~="text-[#287D3C]"] {
+  color: #91d392 !important;
+}
+
+/* The CSIT unit-1 public access badge uses a contrast-safe green-on-green palette. */
+html[data-theme="dark"] .csit-access-status {
+  background-color: #183529 !important;
+  color: #b7e7c4 !important;
+  border-color: #477b54 !important;
+}
