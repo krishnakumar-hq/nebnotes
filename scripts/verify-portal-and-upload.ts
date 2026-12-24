@@ -106,7 +106,7 @@ function run() {
     assert.ok(overlaySrc.includes('motion-reduce:'));
 
     const studentLoginSrc = fs.readFileSync(
-      path.resolve(process.cwd(), 'web/app/auth/login/page.tsx'),
+      path.resolve(process.cwd(), 'web/app/auth/login/LoginClient.tsx'),
       'utf8'
     );
     assert.ok(
