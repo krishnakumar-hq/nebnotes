@@ -18,7 +18,11 @@ export function InlinePdfMarkerHydrator({ containerRef }: { containerRef: { curr
     const roots: Root[] = [];
     container.querySelectorAll<HTMLElement>('[data-inline-pdf-src]').forEach(node => {
       const src = node.dataset.inlinePdfSrc;
-      const title = node.dataset.inlinePdfTitle || 'PDF document';
+      const title = (node.dataset.inlinePdfTitle || 'PDF document')
+        .replace(/^NEB_Notes_Nepal_Grade_\d+_Chapter_\d+_/i, '')
+        .replace(/[_-]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim() || 'PDF document';
       if (src && /^(?:\/documents\/[A-Za-z0-9._/-]+\.pdf|\/api\/media\/school\/[A-Za-z0-9._/-]+\.pdf|blob:[A-Za-z0-9:/._-]+)$/i.test(src) && !src.includes('..') && (src.startsWith('blob:') || !src.includes('//'))) {
         const root = createRoot(node);
         root.render(<InlinePdfViewer src={src} title={title} />);

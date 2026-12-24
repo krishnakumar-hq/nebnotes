@@ -11,6 +11,17 @@ const limiter = new BoundedRateLimiter(60_000, 120);
 const HEADERS = { 'Cache-Control': 'no-store, no-cache, must-revalidate, public' };
 const DESTINATIONS = new Set(['subject', 'chapter', 'notices', 'results']);
 
+function logD1Failure(operation: string, error: unknown) {
+  if (process.env.NEB_RUNTIME_DIAGNOSTICS !== '1') return;
+  const value = error instanceof Error ? error : new Error('Unknown database error');
+  const safeMessage = value.message
+    .replace(/AIza[0-9A-Za-z_-]{30,}/g, '[redacted]')
+    .replace(/Bearer\s+\S+/gi, 'Bearer [redacted]')
+    .replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g, '[redacted-email]')
+    .slice(0, 240);
+  console.error(JSON.stringify({ tag: 'NEB_NOTES_D1_FAILURE', operation, errorName: value.name, errorMessage: safeMessage }));
+}
+
 export async function GET(req: NextRequest) {
   if (!limiter.check(getClientIp(req.headers))) {
     return NextResponse.json({ error: 'Too many requests.' }, { status: 429, headers: HEADERS });
@@ -33,15 +44,24 @@ export async function GET(req: NextRequest) {
   const db = getAnalyticsDb();
   if (!db) return NextResponse.json({ items: [], source: 'static-only', unavailable: true }, { headers: HEADERS });
   try {
-    const result = await db.prepare(
-      `SELECT id, content_type AS contentType, subtype, metadata_json AS metadataJson, attachments_json AS attachmentsJson, blocks_json AS blocksJson, destination_type AS destinationType,
+    const sql = (includeBlocks: boolean) => `SELECT id, content_type AS contentType, subtype, metadata_json AS metadataJson, attachments_json AS attachmentsJson${includeBlocks ? ', blocks_json AS blocksJson' : ''}, destination_type AS destinationType,
        destination_id AS destinationId, title, summary, body, status, version,
        updated_at AS updatedAt, published_at AS publishedAt
        FROM managed_site_content WHERE destination_type=?1 AND destination_id=?2
-       AND status='published' ORDER BY updated_at DESC LIMIT 200`
-    ).bind(destinationType, destinationId).all<Record<string, unknown>>();
+       AND status='published' ORDER BY updated_at DESC LIMIT 200`;
+    let rows: Record<string, unknown>[];
+    try {
+      const result = await db.prepare(sql(true)).bind(destinationType, destinationId).all<Record<string, unknown>>();
+      rows = result.results ?? [];
+    } catch (error) {
+      // Migration 0008 added ordered blocks. Keep published body content readable
+      // on databases that have the base 0005–0007 schema while reporting drift.
+      logD1Failure('public-content-ordered-blocks', error);
+      const result = await db.prepare(sql(false)).bind(destinationType, destinationId).all<Record<string, unknown>>();
+      rows = result.results ?? [];
+    }
     const now = Date.now();
-    const items = (result.results ?? []).flatMap((row) => {
+    const items = rows.flatMap((row) => {
       let metadata: Record<string, string | number | boolean> = {};
       let attachments: ManagedContentAttachment[] = [];
       try {
@@ -73,8 +93,8 @@ export async function GET(req: NextRequest) {
       return [{ ...item, metadata, attachments, blocks }];
     });
     return NextResponse.json({ items, source: 'cloudflare-d1' }, { headers: HEADERS });
-  } catch {
-    // Static content remains available until migration 0005 is applied.
+  } catch (error) {
+    logD1Failure('public-content', error);
     return NextResponse.json({ items: [], source: 'static-only', unavailable: true }, { headers: HEADERS });
   }
 }

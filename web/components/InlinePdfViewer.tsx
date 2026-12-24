@@ -16,19 +16,16 @@ function PdfPage({ document, pageNumber, width }: { document: pdfjs.PDFDocumentP
 
   useEffect(() => {
     const el = containerRef.current;
-    if (!el || isVisible) return;
+    if (!el) return;
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setIsVisible(true);
-          observer.disconnect();
-        }
+        setIsVisible(Boolean(entries[0]?.isIntersecting));
       },
       { rootMargin: '400px 0px' }
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [isVisible]);
+  }, []);
 
   useEffect(() => {
     if (!isVisible) return;

@@ -5,8 +5,8 @@ import React, { useState, useMemo, Suspense } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Breadcrumb } from '../../../components/Breadcrumb';
-import { dataStore } from '../../../lib/dataStore';
-import { GradeId, StreamId } from '../../../../shared';
+import { gradeCatalog } from '../../../lib/gradeCatalog';
+import type { GradeId, StreamId } from '../../../../shared/types';
 import {
   BookOpen,
   ArrowRight,
@@ -29,12 +29,12 @@ function GradeDetailContent() {
   const [selectedStream, setSelectedStream] = useState<string>(initialStream);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
-  const grade = dataStore.getGradeById(gradeId);
+  const grade = gradeCatalog.getGradeById(gradeId);
   const isHigherSec = gradeId === '11' || gradeId === '12';
 
   // Strictly filter subjects with zero stream leakage
   const rawSubjects = useMemo(() => {
-    return dataStore.getSubjects(
+    return gradeCatalog.getSubjects(
       gradeId,
       selectedStream !== 'all' ? (selectedStream as StreamId) : undefined
     );
