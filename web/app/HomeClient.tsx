@@ -13,10 +13,35 @@ import {
 import { SearchModal } from '../components/SearchModal';
 import { GradeExplorer3D } from '../components/3d/GradeExplorer3D';
 import { NOTICES } from '../../shared/data/notices';
-import { getCurrentNepalDate, toNepaliNumber } from '../../shared/utils/bikramSambat';
+import { NepaliDate } from 'nepdate-core';
+
+const BS_MONTHS_NE = ['वैशाख', 'जेठ', 'असार', 'साउन', 'भदौ', 'असोज', 'कात्तिक', 'मंसिर', 'पुस', 'माघ', 'फागुन', 'चैत'] as const;
+const WEEKDAYS_NE = ['आइतबार', 'सोमबार', 'मंगलबार', 'बुधबार', 'बिहीबार', 'शुक्रबार', 'शनिबार'] as const;
+
+const toNepaliDigits = (value: number): string =>
+  String(value).replace(/\d/g, (digit) => String.fromCharCode(0x0966 + Number(digit)));
+
+function getHomepageDateLabels() {
+  const nepaliToday = NepaliDate.today('Asia/Kathmandu');
+  const gregorianToday = nepaliToday.toGregorian();
+  const englishDate = new Date(
+    Date.UTC(gregorianToday.year, gregorianToday.month - 1, gregorianToday.day)
+  ).toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+
+  return {
+    englishDate,
+    nepaliDate: `${WEEKDAYS_NE[nepaliToday.weekday]}, ${toNepaliDigits(nepaliToday.day)} ${BS_MONTHS_NE[nepaliToday.month - 1]} ${toNepaliDigits(nepaliToday.year)}`,
+  };
+}
 
 export default function HomePage() {
-  const [today, setToday] = useState<ReturnType<typeof getCurrentNepalDate> | null>(null);
+  const [today, setToday] = useState<ReturnType<typeof getHomepageDateLabels> | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const openSearch = (query = '') => {
@@ -96,14 +121,10 @@ export default function HomePage() {
                       TODAY&apos;S DATE · आजको मिति
                     </h2>
                     <p className="text-sm font-semibold leading-5 text-[#172A20]" aria-live="polite">
-                      {today
-                        ? `${today.weekdayEn}, ${today.formattedAD.split(', ').slice(0, 2).join(', ')}`
-                        : 'Loading date…'}
+                      {today ? today.englishDate : 'Loading date…'}
                     </p>
                     <p className="font-nepali text-sm font-semibold leading-5 text-[#172A20]">
-                      {today
-                        ? `${today.weekdayNe}, ${toNepaliNumber(today.day)} ${today.monthNameNe} ${toNepaliNumber(today.year)}`
-                        : 'मिति लोड हुँदैछ…'}
+                      {today ? today.nepaliDate : 'मिति लोड हुँदैछ…'}
                     </p>
                   </div>
                 </div>
