@@ -2,8 +2,8 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { Bookmark, ChevronDown, GraduationCap, Menu, Search, User as UserIcon, LogIn, LogOut, X, Moon, Sun } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { Bookmark, ChevronDown, GraduationCap, Menu, Search, User as UserIcon, LogIn, X, Moon, Sun } from 'lucide-react';
 import { SearchModal } from './SearchModal';
 import { useAuth } from '../lib/authContext';
 
@@ -12,8 +12,7 @@ const linkStyle = 'block rounded-xl px-3 py-2.5 text-sm font-medium text-[#1D1D1
 
 export const Navbar: React.FC = () => {
   const pathname = usePathname();
-  const router = useRouter();
-  const { user, loading, signOutUser } = useAuth();
+  const { user, loading } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [gradesOpen, setGradesOpen] = useState(false);
   const [examPrepOpen, setExamPrepOpen] = useState(false);
@@ -169,7 +168,6 @@ export const Navbar: React.FC = () => {
               {accountOpen && <div id="account-menu" className="absolute right-0 top-full z-[60] mt-2 w-56 rounded-2xl border border-[#E5E5EA] bg-white p-2 shadow-2xl" role="menu" aria-label="Student account">
                 <Link prefetch={false} role="menuitem" href="/dashboard" onClick={() => setAccountOpen(false)} className={linkStyle}><span className="flex items-center gap-2"><Bookmark aria-hidden="true" className="h-4 w-4" /> Student Dashboard</span></Link>
                 <Link prefetch={false} role="menuitem" href="/profile" onClick={() => setAccountOpen(false)} className={linkStyle}><span className="flex items-center gap-2"><UserIcon aria-hidden="true" className="h-4 w-4" /> Student Profile</span></Link>
-                <button role="menuitem" type="button" onClick={async () => { await signOutUser(); setAccountOpen(false); router.push('/'); }} className={`${linkStyle} w-full text-left text-red-700`}><span className="flex items-center gap-2"><LogOut aria-hidden="true" className="h-4 w-4" /> Sign Out</span></button>
               </div>}
             </div> : <Link prefetch={false} href="/auth/login" className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32]"><LogIn aria-hidden="true" className="h-4 w-4 shrink-0" /><span className="hidden sm:inline">Sign In</span></Link>}
 
@@ -196,7 +194,7 @@ export const Navbar: React.FC = () => {
             <section><h3 className="px-3 text-xs font-bold uppercase tracking-wider text-[#6E6E73]">Student Resources</h3><div className="mt-1"><Link prefetch={false} href="/study-tools" onClick={closeDrawer} className={linkStyle}>Study Tools &amp; Resources</Link><Link prefetch={false} href="/solutions" onClick={closeDrawer} className={linkStyle}>Question Bank &amp; Solutions</Link><Link prefetch={false} href="/important-questions" onClick={closeDrawer} className={linkStyle}>Important Questions</Link><Link prefetch={false} href="/model-papers" onClick={closeDrawer} className={linkStyle}>Model Question Papers</Link><Link prefetch={false} href="/bachelors/csit" onClick={closeDrawer} className={linkStyle}>TU B.Sc. CSIT</Link><Link prefetch={false} href="/guides" onClick={closeDrawer} className={linkStyle}>Student Guides &amp; Help</Link><Link prefetch={false} href="/glossary" onClick={closeDrawer} className={linkStyle}>Glossary &amp; Abbreviations</Link></div></section>
             <section><h3 className="px-3 text-xs font-bold uppercase tracking-wider text-[#6E6E73]">Updates &amp; Community</h3><div className="mt-1"><Link prefetch={false} href="/results" onClick={closeDrawer} className={linkStyle}>Results</Link><Link prefetch={false} href="/calendar" onClick={closeDrawer} className={linkStyle}>Academic Calendar</Link><Link prefetch={false} href="/notices" onClick={closeDrawer} className={linkStyle}>Notices &amp; Announcements</Link><Link prefetch={false} href="/community" onClick={closeDrawer} className={linkStyle}>Community / Q&amp;A</Link><Link prefetch={false} href="/about" onClick={closeDrawer} className={linkStyle}>About</Link><Link prefetch={false} href="/contact" onClick={closeDrawer} className={linkStyle}>Contact</Link></div></section>
             <section><h3 className="px-3 text-xs font-bold uppercase tracking-wider text-[#6E6E73]">Grades</h3><div className="mt-1"><Link prefetch={false} href="/grades" onClick={closeDrawer} className={linkStyle}>All Grades</Link>{grades.map((grade) => <Link prefetch={false} key={grade} href={`/grades/${grade}`} onClick={closeDrawer} className={linkStyle}>Grade {grade}</Link>)}</div></section>
-            <section><h3 className="px-3 text-xs font-bold uppercase tracking-wider text-[#6E6E73]">Account</h3><div className="mt-1"><Link prefetch={false} href={user ? '/dashboard' : '/auth/login?returnUrl=%2Fdashboard'} onClick={closeDrawer} className={linkStyle}>Student Dashboard</Link>{user ? <><Link prefetch={false} href="/profile" onClick={closeDrawer} className={linkStyle}>Student Profile</Link><button type="button" onClick={async () => { await signOutUser(); closeDrawer(); router.push('/'); }} className={`${linkStyle} w-full text-left`}>Sign Out</button></> : <><Link prefetch={false} href="/auth/login" onClick={closeDrawer} className={linkStyle}>Sign In</Link><Link prefetch={false} href="/auth/register" onClick={closeDrawer} className={linkStyle}>Create Student Account</Link></>}</div></section>
+            <section><h3 className="px-3 text-xs font-bold uppercase tracking-wider text-[#6E6E73]">Account</h3><div className="mt-1"><Link prefetch={false} href={user ? '/dashboard' : '/auth/login?returnUrl=%2Fdashboard'} onClick={closeDrawer} className={linkStyle}>Student Dashboard</Link>{user ? <><Link prefetch={false} href="/profile" onClick={closeDrawer} className={linkStyle}>Student Profile</Link></> : <><Link prefetch={false} href="/auth/login" onClick={closeDrawer} className={linkStyle}>Sign In</Link><Link prefetch={false} href="/auth/register" onClick={closeDrawer} className={linkStyle}>Create Student Account</Link></>}</div></section>
           </nav>
         </aside>
       </div>}
