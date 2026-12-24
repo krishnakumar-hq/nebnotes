@@ -633,27 +633,29 @@ function DashboardContent() {
                 </Link>
               </div>
             ) : (
-              <p className="text-[11px] text-[#6E6E73]">Drag the grip to arrange your personal course list. This order is saved on this device for your account; course records remain unchanged.</p>
-              <Reorder.Group
-                axis="y"
-                as="div"
-                values={orderedSavedBachelorCourses}
-                onReorder={handleReorderSavedCourses}
-                className="space-y-3"
-                aria-label="Reorder saved CSIT courses"
-              >
-                <AnimatePresence initial={false}>
-                  {orderedSavedBachelorCourses.map((course) => (
-                    <SortableSavedCourseCard
-                      key={course.id}
-                      course={course}
-                      removing={removingBachelorCourseIds.has(course.id)}
-                      onRemove={() => void handleRemoveBachelorCourse(course.id)}
-                      onMove={(direction) => handleMoveSavedCourse(course.id, direction)}
-                    />
-                  ))}
-                </AnimatePresence>
-              </Reorder.Group>
+              <>
+                <p className="text-[11px] text-[#6E6E73]">Drag the grip to arrange your personal course list. This order is saved on this device for your account; course records remain unchanged.</p>
+                <Reorder.Group
+                  axis="y"
+                  as="div"
+                  values={orderedSavedBachelorCourses}
+                  onReorder={handleReorderSavedCourses}
+                  className="space-y-3"
+                  aria-label="Reorder saved CSIT courses"
+                >
+                  <AnimatePresence initial={false}>
+                    {orderedSavedBachelorCourses.map((course) => (
+                      <SortableSavedCourseCard
+                        key={course.id}
+                        course={course}
+                        removing={removingBachelorCourseIds.has(course.id)}
+                        onRemove={() => void handleRemoveBachelorCourse(course.id)}
+                        onMove={(direction) => handleMoveSavedCourse(course.id, direction)}
+                      />
+                    ))}
+                  </AnimatePresence>
+                </Reorder.Group>
+              </>
             )}
           </div>
 
