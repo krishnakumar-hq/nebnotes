@@ -146,7 +146,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-150"
+      className="search-overlay-enter fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/40 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
@@ -154,7 +154,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label="Search learning resources"
-        className="relative w-full max-w-2xl bg-white rounded-2xl shadow-apple-elevated border border-[#E5E5EA] overflow-hidden flex flex-col max-h-[80vh]"
+        className="search-dialog-enter relative w-full max-w-2xl bg-white rounded-2xl shadow-apple-elevated border border-[#E5E5EA] overflow-hidden flex flex-col max-h-[80vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Input Header */}
