@@ -12,6 +12,7 @@ The latest fetched master is `3b05343`. It contains three commits absent from th
 - Exposed stream, semester, content type and static visibility filters in the library.
 - Added block-specific formula diagnostics using KaTeX and the same normalization as the student renderer. The original source is retained.
 - Added desktop and narrow-width controls to the existing renderer preview.
+- Shared the published content card between the student feed and Admin preview. This reproduces the content card, and does not yet reproduce the full destination page.
 - Replaced blanket calendar and contest migration advice with specific storage diagnostics.
 
 ## Verification
@@ -20,6 +21,9 @@ The latest fetched master is `3b05343`. It contains three commits absent from th
 - Editor math and storage diagnostic assertions passed.
 - Static catalog, local SQLite visibility and publication guards passed.
 - Calendar date verification passed all 167 checks.
+- Content Studio, site-content and Admin Portal security checks passed.
+- OpenNext completed the production build after the shared content-card change, using workspace-local temporary and Wrangler configuration directories. Windows compatibility and React 18 deprecation warnings remain.
+- A sample scan of generated static JavaScript and assets found no literal matches for the sampled school source text. This does not establish that all public HTML, payloads or other bundles exclude hidden content.
 - Authenticated browser acceptance workflows remain unverified.
 
 ## Release and database boundaries

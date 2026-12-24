@@ -86,6 +86,9 @@ The library now supports source inspection and safe draft adoption, but it is no
 
 ## Continuation checkpoint and verification status
 
+The current continuation results and remaining acceptance work are recorded in
+[Admin CMS implementation status](admin-cms-implementation-status.md).
+
 - A local checkpoint commit `0e13222665128c19d384fe549bfaa8dcf57576c3` preserves the reviewed baseline Admin CMS work. It is local and unpushed.
 - Migration `0014_static_content_visibility_overrides.sql` was applied to an isolated local Wrangler D1 instance only. See the [Phase 1 verification report](admin-cms-phase-1-verification.md).
 - This audit does not claim that the authenticated acceptance workflows, a live preview database, or production behavior have been verified.

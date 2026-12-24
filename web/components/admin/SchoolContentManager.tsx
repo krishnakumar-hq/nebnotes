@@ -47,7 +47,7 @@ import { legacyManagedContentBlocks, managedAttachmentKey, insertManagedAttachme
 import { sanitizeSafeUrl } from '../../lib/securityUtils';
 import { editorMathIssues } from '../../lib/editorMathDiagnostics';
 import { ManagedContentAttachments } from '../ManagedContentAttachments';
-import { ManagedContentBlocksRenderer } from '../ManagedContentBlocksRenderer';
+import { PublishedContentCard } from '../PublishedContentCard';
 import {
   DisabledReason,
   EmptyState,
@@ -1258,10 +1258,21 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
                   {(['desktop', 'narrow'] as const).map((width) => <button key={width} type="button" aria-pressed={previewWidth === width} onClick={() => setPreviewWidth(width)} className="rounded-lg border px-3 py-1 text-xs font-semibold aria-pressed:bg-emerald-100">{width === 'desktop' ? 'Desktop' : 'Narrow screen'}</button>)}
                 </div>
                 <div className={previewWidth === 'narrow' ? 'mx-auto max-w-sm' : 'w-full'}>
-                <p className="text-[11px] font-bold uppercase tracking-[.14em] text-[#2E7D32]">Student page preview · {destinationLabel}</p>
-                <h3 className="mt-2 text-xl font-bold text-[#1D1D1F]">{title || 'Untitled content'}</h3>
-                {summary ? <p className="mt-2 text-sm text-[#53645A]">{summary}</p> : null}
-                <div className="mt-4 text-sm leading-7"><ManagedContentBlocksRenderer body={previewBody || body} blocks={blocks} attachments={previewAttachments.length ? previewAttachments : attachments} /></div>
+                <p className="mb-3 text-[11px] font-bold uppercase tracking-[.14em] text-[#2E7D32]">Published content card preview</p>
+                <PublishedContentCard preview item={{
+                  title: title || 'Untitled content', summary, contentType, subtype, body: previewBody || body,
+                  blocks: blocks.map((block) => {
+                    if (block.type !== 'text') return block;
+                    let text = block.text;
+                    attachments.forEach((attachment) => {
+                      const url = attachment.storageKey ? objectUrlsRef.current.get(attachment.storageKey) : undefined;
+                      if (url) text = text.split(attachment.url).join(url);
+                    });
+                    return { ...block, text };
+                  }),
+                  attachments: previewAttachments.length ? previewAttachments : attachments,
+                  metadata: { priority, ...(expiresAt ? { expiresAt: toIsoDateTime(expiresAt) } : {}) },
+                }} />
                 </div>
               </section>
             ) : null}
