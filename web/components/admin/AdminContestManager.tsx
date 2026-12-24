@@ -246,7 +246,7 @@ export function AdminContestManager({ user }: { user: User }) {
 
       {migrationPending && (
         <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-          D1 migration <code>0013_admin_portal_contests_and_activity.sql</code> has not been applied to this database yet. Apply it via Wrangler to persist school contests.
+          Contest storage is unavailable. Verify the configured database and its migration history.
         </div>
       )}
       {notice && (

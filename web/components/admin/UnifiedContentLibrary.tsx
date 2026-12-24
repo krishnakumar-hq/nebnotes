@@ -66,6 +66,10 @@ export function UnifiedContentLibrary({
   const [subjectFilter, setSubjectFilter] = useState('');
   const [chapterFilter, setChapterFilter] = useState('');
   const [courseFilter, setCourseFilter] = useState('');
+  const [streamFilter, setStreamFilter] = useState('');
+  const [semesterFilter, setSemesterFilter] = useState('');
+  const [typeFilter, setTypeFilter] = useState('');
+  const [visibilityFilter, setVisibilityFilter] = useState('');
   const [sort, setSort] = useState('updated-desc');
   const [cursor, setCursor] = useState<string | null>(null);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
@@ -96,6 +100,10 @@ export function UnifiedContentLibrary({
       if (subjectFilter) params.set('subjectId', subjectFilter);
       if (chapterFilter) params.set('chapterId', chapterFilter);
       if (courseFilter) params.set('courseId', courseFilter);
+      if (streamFilter) params.set('stream', streamFilter);
+      if (semesterFilter) params.set('semesterNumber', semesterFilter);
+      if (typeFilter) params.set('type', typeFilter);
+      if (visibilityFilter) params.set('visibility', visibilityFilter);
       params.set('sort', sort);
       if (append && cursor) params.set('cursor', cursor);
       const token = await user.getIdToken();
@@ -115,7 +123,7 @@ export function UnifiedContentLibrary({
     } finally {
       setLoading(false);
     }
-  }, [cursor, searchTerm, sort, sourceFilter, statusFilter, gradeFilter, subjectFilter, chapterFilter, courseFilter, user]);
+  }, [cursor, searchTerm, sort, sourceFilter, statusFilter, gradeFilter, subjectFilter, chapterFilter, courseFilter, streamFilter, semesterFilter, typeFilter, visibilityFilter, user]);
 
   const openRecord = async (item: LibraryItem) => {
     setSelected(item);
@@ -223,7 +231,7 @@ export function UnifiedContentLibrary({
     void load(false);
     // Filter changes load the first page; cursor is intentionally reset here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchTerm, sort, sourceFilter, statusFilter, gradeFilter, subjectFilter, chapterFilter, courseFilter, user]);
+  }, [searchTerm, sort, sourceFilter, statusFilter, gradeFilter, subjectFilter, chapterFilter, courseFilter, streamFilter, semesterFilter, typeFilter, visibilityFilter, user]);
 
   return (
     <section className="space-y-5" aria-label="Unified content library">
@@ -277,6 +285,24 @@ export function UnifiedContentLibrary({
           </label>
         </div>
 
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { label: 'Stream', value: streamFilter, change: setStreamFilter, options: ['Science', 'Management', 'Humanities', 'Education', 'Law'] },
+            { label: 'CSIT semester', value: semesterFilter, change: setSemesterFilter, options: Array.from({ length: 8 }, (_, i) => String(i + 1)) },
+            { label: 'Content type', value: typeFilter, change: setTypeFilter, options: ['note', 'question', 'important_question', 'assignment', 'resource', 'notice', 'result', 'calendar', 'csit:notes', 'csit:mcqs'] },
+          ].map((filter) => (
+            <label key={filter.label} className="text-xs font-semibold text-[#53645A]">{filter.label}
+              <select value={filter.value} onChange={(event) => filter.change(event.target.value)} className="mt-1 min-h-10 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 text-sm">
+                <option value="">All</option>{filter.options.map((option) => <option key={option} value={option}>{option}</option>)}
+              </select>
+            </label>
+          ))}
+          <label className="text-xs font-semibold text-[#53645A]">Static visibility
+            <select value={visibilityFilter} onChange={(event) => setVisibilityFilter(event.target.value)} className="mt-1 min-h-10 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 text-sm">
+              <option value="">All records</option><option value="visible">Visible</option><option value="hidden">Hidden</option>
+            </select>
+          </label>
+        </div>
         <div className="grid gap-3 md:grid-cols-[minmax(14rem,1fr)_12rem_12rem_12rem]">
           <label className="relative block">
             <span className="sr-only">Search content records</span>

@@ -45,6 +45,7 @@ import type {
 import { managedDestinationHref } from '../../../shared/data/managedSiteContent';
 import { legacyManagedContentBlocks, managedAttachmentKey, insertManagedAttachmentsAtCursor } from '../../../shared/data/managedContentBlocks';
 import { sanitizeSafeUrl } from '../../lib/securityUtils';
+import { editorMathIssues } from '../../lib/editorMathDiagnostics';
 import { ManagedContentAttachments } from '../ManagedContentAttachments';
 import { ManagedContentBlocksRenderer } from '../ManagedContentBlocksRenderer';
 import {
@@ -155,6 +156,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
   const [publishAt, setPublishAt] = useState('');
   const [expiresAt, setExpiresAt] = useState('');
   const [preview, setPreview] = useState(false);
+  const [previewWidth, setPreviewWidth] = useState<'desktop' | 'narrow'>('desktop');
   const [preparingPreview, setPreparingPreview] = useState(false);
   const [previewBody, setPreviewBody] = useState('');
   const [previewAttachments, setPreviewAttachments] = useState<ManagedContentAttachment[]>([]);
@@ -228,6 +230,8 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
   const destinationLabel = destinationOptions.find((option) => option.id === destinationId)?.label || destinationId;
   const destinationLink = selectedId ? managedDestinationHref({ contentType, destinationType, destinationId }) : null;
   const attachedKeys = new Set(attachments.map((item) => item.storageKey).filter(Boolean));
+  const mathIssues = useMemo(() => blocks.flatMap((block, index) => block.type === 'text'
+    ? editorMathIssues(block.text).map((issue) => ({ ...issue, block: index + 1 })) : []), [blocks]);
   const primaryText = blocks.find((block) => block.type === 'text')?.type === 'text'
     ? (blocks.find((block) => block.type === 'text') as Extract<ManagedContentBlock, { type: 'text' }>).text
     : '';
@@ -1229,7 +1233,15 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
                     <option value="archived" disabled={!canPublish}>Archived — removed from active library</option>
                   </select>
                 </label>
-                <div className="flex flex-wrap gap-2">
+                {mathIssues.length > 0 ? (
+                <div role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+                  <p className="font-semibold">Check the formulas before publishing</p>
+                  <ul className="mt-2 list-disc space-y-1 pl-5">
+                    {mathIssues.map((issue) => <li key={issue.block + ':' + issue.offset}>Block {issue.block}, character {issue.offset + 1} - {issue.message}</li>)}
+                  </ul>
+                </div>
+              ) : null}
+              <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={() => void prepareStudentPreview()} disabled={preparingPreview} className="min-h-10 rounded-lg border border-[#D2D2D7] px-4 text-xs font-semibold text-[#424245] hover:bg-[#F5F9F5] disabled:opacity-50">{preparingPreview ? 'Preparing preview…' : preview ? 'Close preview' : 'Preview student view'}</button>
                   <button type="submit" disabled={saving || !canChangeSelected || !title.trim() || !body.trim() || attachments.length > 20} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#2E7D32] px-4 text-xs font-bold text-white hover:bg-[#1B5E20] disabled:cursor-not-allowed disabled:opacity-45">
                     {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : status === 'published' ? <ShieldCheck className="h-4 w-4" /> : <Save className="h-4 w-4" />}
@@ -1242,10 +1254,15 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
 
             {preview ? (
               <section className="rounded-2xl border border-[#BFD3C2] bg-white p-5 shadow-sm sm:p-6" aria-label="Student preview">
+                <div className="mb-3 flex gap-2" aria-label="Preview width">
+                  {(['desktop', 'narrow'] as const).map((width) => <button key={width} type="button" aria-pressed={previewWidth === width} onClick={() => setPreviewWidth(width)} className="rounded-lg border px-3 py-1 text-xs font-semibold aria-pressed:bg-emerald-100">{width === 'desktop' ? 'Desktop' : 'Narrow screen'}</button>)}
+                </div>
+                <div className={previewWidth === 'narrow' ? 'mx-auto max-w-sm' : 'w-full'}>
                 <p className="text-[11px] font-bold uppercase tracking-[.14em] text-[#2E7D32]">Student page preview · {destinationLabel}</p>
                 <h3 className="mt-2 text-xl font-bold text-[#1D1D1F]">{title || 'Untitled content'}</h3>
                 {summary ? <p className="mt-2 text-sm text-[#53645A]">{summary}</p> : null}
                 <div className="mt-4 text-sm leading-7"><ManagedContentBlocksRenderer body={previewBody || body} blocks={blocks} attachments={previewAttachments.length ? previewAttachments : attachments} /></div>
+                </div>
               </section>
             ) : null}
 

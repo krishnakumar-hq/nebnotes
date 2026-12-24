@@ -1,3 +1,4 @@
+import { adminStorageDiagnostic } from '../../../../lib/adminStorageDiagnostics';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { requirePermission, logSecurityAudit } from '../../../../lib/rbacServer';
@@ -126,11 +127,8 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ configured: true, contests, participants }, { status: 200, headers: NO_STORE_HEADERS });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : '';
-    if (msg.includes('no such table')) {
-      return NextResponse.json({ configured: true, migrationPending: true, contests: [], participants: [] }, { status: 200, headers: NO_STORE_HEADERS });
-    }
-    return NextResponse.json({ error: 'Unable to load school contests.' }, { status: 500, headers: NO_STORE_HEADERS });
+    const diagnostic = adminStorageDiagnostic(err, 'Contest');
+    return NextResponse.json(diagnostic, { status: 503, headers: NO_STORE_HEADERS });
   }
 }
 
@@ -340,10 +338,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ error: 'Unsupported contest action.' }, { status: 400, headers: NO_STORE_HEADERS });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : '';
-    if (msg.includes('no such table')) {
-      return NextResponse.json({ error: 'Contest migration 0013 has not been applied to D1 yet.' }, { status: 503, headers: NO_STORE_HEADERS });
-    }
-    return NextResponse.json({ error: 'Unable to save contest update.' }, { status: 500, headers: NO_STORE_HEADERS });
+    const diagnostic = adminStorageDiagnostic(err, 'Contest');
+    return NextResponse.json(diagnostic, { status: 503, headers: NO_STORE_HEADERS });
   }
 }

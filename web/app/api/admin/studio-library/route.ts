@@ -122,6 +122,8 @@ export async function GET(req: NextRequest) {
   const url = new URL(req.url);
   const action = (url.searchParams.get('action') || 'summary').trim();
   const db = getAnalyticsDb();
+  const searchTextById = new Map<string, string>();
+  const needsContentSearch = Boolean(url.searchParams.get('q')?.trim());
 
   if (action === 'record') {
     const id = (url.searchParams.get('id') || '').trim();
@@ -256,11 +258,12 @@ export async function GET(req: NextRequest) {
   if (db) {
     try {
       const siteRows = await db.prepare(
-        'SELECT id, content_type, destination_type, destination_id, title, status, version, updated_at, attachments_json, metadata_json FROM managed_site_content ORDER BY updated_at DESC'
+        'SELECT id, content_type, destination_type, destination_id, title, status, version, updated_at, attachments_json, metadata_json' + (needsContentSearch ? ', summary, body, blocks_json' : '') + ' FROM managed_site_content ORDER BY updated_at DESC'
       ).all<Record<string, unknown>>();
       const list = siteRows.results ?? [];
       sources['d1-site-content'] = { ok: true, count: list.length };
       for (const row of list) {
+        if (needsContentSearch) searchTextById.set(String(row.id), [row.summary, row.body, row.blocks_json].join(' ').toLowerCase());
         const attachments = safeParse(row.attachments_json, []);
         const metadata = asRecord(safeParse(row.metadata_json, {}));
         if (metadata.sourceType === 'static-json' && typeof metadata.sourceIdentifier === 'string') {
@@ -293,11 +296,12 @@ export async function GET(req: NextRequest) {
 
     try {
       const bachelorRows = await db.prepare(
-        'SELECT id, course_id, semester_number, unit_number, resource_type, title, status, version, updated_at, attachments_json FROM managed_bachelor_content ORDER BY updated_at DESC'
+        'SELECT id, course_id, semester_number, unit_number, resource_type, title, status, version, updated_at, attachments_json' + (needsContentSearch ? ', summary, content, questions_json, blocks_json' : '') + ' FROM managed_bachelor_content ORDER BY updated_at DESC'
       ).all<Record<string, unknown>>();
       const list = bachelorRows.results ?? [];
       sources['d1-bachelor'] = { ok: true, count: list.length };
       for (const row of list) {
+        if (needsContentSearch) searchTextById.set(String(row.id), [row.summary, row.content, row.questions_json, row.blocks_json].join(' ').toLowerCase());
         const attachments = safeParse(row.attachments_json, []);
         allItems.push({
           id: String(row.id),
@@ -467,6 +471,7 @@ export async function GET(req: NextRequest) {
     const academicPath = courseId
       ? `TU B.Sc. CSIT / Semester ${semesterNumber ?? '?'} / ${courseId}${unitNumber ? ` / Unit ${unitNumber}` : ''}`
       : `School / Grade ${grade || '?'} / ${subjectId || 'Unmapped subject'}${chapterId ? ` / ${chapterId}` : ''}`;
+    if (needsContentSearch) searchTextById.set('static-json:' + id, JSON.stringify(record).toLowerCase());
     allItems.push({
       id: `static-json:${id}`,
       sourceIdentifier: entry.sourceIdentifier,
@@ -485,7 +490,9 @@ export async function GET(req: NextRequest) {
       updatedAt: typeof record.updatedAt === 'string' ? record.updatedAt : typeof record.lastUpdated === 'string' ? record.lastUpdated : undefined,
       attachmentCount: Array.isArray(record.attachments) ? record.attachments.length : 0,
       academicPath,
-      publicVisible: visibilityBySource.get(entry.sourceIdentifier) ?? true,
+      publicVisible: sources['static-visibility-overrides'].ok && ['note', 'question'].includes(contentType) && chapterId
+        ? visibilityBySource.get(entry.sourceIdentifier) ?? true
+        : undefined,
     });
   }
 
@@ -527,6 +534,7 @@ export async function GET(req: NextRequest) {
   const sort = (url.searchParams.get('sort') || 'updated-desc').trim();
   const statusFilter = (url.searchParams.get('status') || '').trim();
   const sourceFilter = (url.searchParams.get('source') || '').trim();
+  const visibilityFilter = (url.searchParams.get('visibility') || '').trim();
   const queryFilter = (url.searchParams.get('q') || '').trim().toLowerCase();
 
   const filtered = allItems.filter((item) => {
@@ -540,8 +548,10 @@ export async function GET(req: NextRequest) {
     if (typeFilter && item.contentType !== typeFilter) return false;
     if (statusFilter && item.status !== statusFilter) return false;
     if (sourceFilter && item.source !== sourceFilter) return false;
+    if (visibilityFilter === 'visible' && item.publicVisible !== true) return false;
+    if (visibilityFilter === 'hidden' && item.publicVisible !== false) return false;
     if (queryFilter) {
-      const haystack = `${item.id} ${item.sourceIdentifier} ${item.title} ${item.academicPath || ''} ${item.contentType} ${item.subjectId || ''} ${item.chapterId || ''} ${item.courseId || ''}`.toLowerCase();
+      const haystack = `${item.id} ${item.sourceIdentifier} ${item.title} ${item.academicPath || ''} ${item.contentType} ${item.subjectId || ''} ${item.chapterId || ''} ${item.courseId || ''} ${searchTextById.get(item.id) || ''}`.toLowerCase();
       if (!haystack.includes(queryFilter)) return false;
     }
     return true;
