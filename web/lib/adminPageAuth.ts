@@ -19,7 +19,16 @@ export async function verifyPrimaryAdminToken(
 
 export async function requirePrimaryAdminPage(): Promise<void> {
   const token = (await cookies()).get(ADMIN_SESSION_COOKIE)?.value;
-  if (!token || !(await verifyPrimaryAdminToken(token))) {
+  if (!token) {
+    redirect('/admin/login?reason=owner-session-required');
+  }
+  try {
+    const verified = await verifyFirebaseIdToken(token);
+    if (verified.uid === PRIMARY_SUPER_ADMIN_UID && verified.emailVerified) {
+      return;
+    }
+    redirect('/admin/forbidden');
+  } catch {
     redirect('/admin/login?reason=owner-session-required');
   }
 }
