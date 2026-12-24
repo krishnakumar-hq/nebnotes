@@ -1673,11 +1673,11 @@ function ChapterNotesReaderContent() {
                       <li key={iq.id} className="rounded-xl border border-[#E5E5EA] bg-[#FAF8F8] p-3.5 text-sm space-y-1">
                         <div className="flex flex-wrap items-center gap-2 text-xs text-[#51645A]">
                           <span className="font-semibold text-[#2E7D32]">{iq.category}</span>
-                          {iq.year && <span>· {iq.year}</span>}
+                          {iq.frequencyLabel && <span>· {iq.frequencyLabel}</span>}
                           <span>· {iq.marks} Marks</span>
                         </div>
                         <div className="font-medium text-[#1D1D1F]">
-                          <MathRenderer content={iq.question} />
+                          <MathRenderer content={iq.questionText} />
                         </div>
                       </li>
                     ))}

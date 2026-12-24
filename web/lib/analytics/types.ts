@@ -17,6 +17,7 @@ export type LearningEventType =
   | 'lesson_completed'
   | 'lesson_uncompleted'
   | 'lesson_bookmarked'
+  | 'lesson_unbookmarked'
   | 'exercise_opened'
   | 'question_viewed'
   | 'solution_viewed'

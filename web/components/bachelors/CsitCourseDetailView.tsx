@@ -1203,7 +1203,11 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
               Past Questions
             </h3>
             {(() => {
-              const pastQs = activeUnitResources.filter((r) => r.resourceType === 'past-question' || r.resourceType === 'question-set');
+              const pastQs = resources.filter(
+                (r) =>
+                  (r.unitId === focusedUnit.id || r.unitNumber === focusedUnit.unitNumber) &&
+                  (r.resourceType === 'past_questions' || r.resourceType === 'important_questions')
+              );
               if (pastQs.length === 0) {
                 return (
                   <p className="text-xs sm:text-sm text-[#6E6E73]">
