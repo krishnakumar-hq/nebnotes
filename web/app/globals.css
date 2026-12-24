@@ -2036,3 +2036,81 @@ html[data-theme="dark"] .grade-detail-filter-pill.is-inactive:hover {
   background-color: #2d4335 !important;
   color: #e6eee8 !important;
 }
+
+
+/* Calendar dark palette: preserve weekday, holiday, today and event semantics. */
+html[data-theme="dark"] :is(.calendar-page, .mini-nepal-calendar, .calendar-day-modal) [class~="bg-[#FBFBFD]"],
+html[data-theme="dark"] :is(.calendar-page, .mini-nepal-calendar, .calendar-day-modal) [class~="bg-[#FCFCFE]"],
+html[data-theme="dark"] :is(.calendar-page, .mini-nepal-calendar, .calendar-day-modal) [class~="bg-[#FAFAFC]"] {
+  background-color: #18251c !important;
+}
+html[data-theme="dark"] .calendar-page [class~="bg-[#FEF2F2]"],
+html[data-theme="dark"] .calendar-page [class~="bg-[#FEF2F2]/60"],
+html[data-theme="dark"] .calendar-page [class~="bg-[#D32F2F]/10"],
+html[data-theme="dark"] .calendar-day-modal [class~="bg-[#D32F2F]/10"] {
+  background-color: #3b2328 !important;
+}
+html[data-theme="dark"] .calendar-page [class~="bg-[#0071E3]/10"],
+html[data-theme="dark"] .calendar-day-modal [class~="bg-[#0071E3]/10"] {
+  background-color: #172f40 !important;
+}
+html[data-theme="dark"] .calendar-page [class~="bg-[#D97706]/10"] {
+  background-color: #382f1d !important;
+}
+html[data-theme="dark"] .calendar-page [class~="bg-[#2E7D32]/10"] {
+  background-color: #183529 !important;
+}
+html[data-theme="dark"] .calendar-page [class~="bg-[#0071E3]/5"] {
+  background-color: #172f40 !important;
+}
+html[data-theme="dark"] .calendar-page [class~="bg-[#EFEFF2]"] {
+  background-color: #2d4335 !important;
+}
+
+html[data-theme="dark"] .calendar-page [class~="text-[#D32F2F]"],
+html[data-theme="dark"] .calendar-day-modal [class~="text-[#D32F2F]"] {
+  color: #ffb4b4 !important;
+}
+html[data-theme="dark"] .calendar-page [class~="text-[#D97706]"] {
+  color: #f3d69a !important;
+}
+html[data-theme="dark"] .calendar-page [class~="text-[#C7C7CC]"],
+html[data-theme="dark"] .mini-nepal-calendar [class~="text-[#C7C7CC]"] {
+  color: #9aab9f !important;
+}
+html[data-theme="dark"] .calendar-page [class~="border-[#FCA5A5]/40"] {
+  border-color: #78434a !important;
+}
+
+/* Bilingual weekday headings, date labels and calendar day cells. */
+html[data-theme="dark"] .calendar-page [class~="bg-[#FBFBFD]"] span,
+html[data-theme="dark"] .calendar-page [class~="bg-[#FCFCFE]"] span,
+html[data-theme="dark"] .calendar-page [class~="bg-[#FAFAFC]"] span,
+html[data-theme="dark"] .calendar-day-modal [class~="bg-[#FBFBFD]"] {
+  color: inherit;
+}
+html[data-theme="dark"] .calendar-page [class~="bg-[#FAFAFC]"] {
+  color: #9aab9f !important;
+}
+html[data-theme="dark"] .calendar-page [class~="bg-[#FAFAFC]"] span {
+  color: #9aab9f !important;
+}
+
+/* Mini calendar and day-detail modal are also used outside the full calendar route. */
+html[data-theme="dark"] .mini-nepal-calendar {
+  background-color: #18251c !important;
+  border-color: #32463a !important;
+}
+html[data-theme="dark"] .calendar-day-modal > div {
+  background-color: #18251c !important;
+  border-color: #32463a !important;
+}
+html[data-theme="dark"] .calendar-day-modal [class~="bg-[#FBFBFD]"] {
+  background-color: #22342a !important;
+  border-color: #32463a !important;
+}
+html[data-theme="dark"] .calendar-page [class~="border-[#E5E5EA]"],
+html[data-theme="dark"] .calendar-day-modal [class~="border-[#E5E5EA]"],
+html[data-theme="dark"] .mini-nepal-calendar [class~="border-[#E5E5EA]"] {
+  border-color: #32463a !important;
+}
