@@ -568,6 +568,11 @@ test('dark theme remains legible across representative school, language, science
   await expect(englishContentCard).toBeVisible();
   await expect(englishContentCard).toHaveCSS('background-color', 'rgb(24, 37, 28)');
   await expect(englishContentCard).toHaveCSS('border-color', 'rgb(58, 80, 65)');
+  const grade11EnglishNavLink = grade11EnglishRoot.locator('nav a').first();
+  await expect(grade11EnglishNavLink).toBeVisible();
+  await grade11EnglishNavLink.hover();
+  await expect(grade11EnglishNavLink).toHaveCSS('background-color', 'rgb(43, 64, 50)');
+  await expect(grade11EnglishNavLink).toHaveCSS('color', 'rgb(243, 248, 244)');
 
   await page.goto('/subjects/g11-nep/chapters/g11-nep-p01');
   const grade11NepaliRoot = page.locator('.font-nepali').first();
@@ -576,6 +581,11 @@ test('dark theme remains legible across representative school, language, science
   const nepaliContentCard = grade11NepaliRoot.locator('.bg-white').first();
   await expect(nepaliContentCard).toBeVisible();
   await expect(nepaliContentCard).toHaveCSS('background-color', 'rgb(24, 37, 28)');
+  const grade11NepaliNavButton = grade11NepaliRoot.locator('nav button').first();
+  await expect(grade11NepaliNavButton).toBeVisible();
+  await grade11NepaliNavButton.hover();
+  await expect(grade11NepaliNavButton).toHaveCSS('background-color', 'rgb(43, 64, 50)');
+  await expect(grade11NepaliNavButton).toHaveCSS('color', 'rgb(243, 248, 244)');
 
   await page.goto('/subjects/g12-nep/chapters/g12-nep-p01');
   await expect(page.locator('.g12-nepali')).toBeVisible();

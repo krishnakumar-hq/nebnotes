@@ -2732,3 +2732,14 @@ html[data-theme="dark"] .grade-detail-filter-pill.is-active {
   background-color: #285d3c !important;
   color: #f3f8f4 !important;
 }
+
+
+/* The older standalone Nepali/English lesson hubs use their own root classes.
+   Their Tailwind hover variants bypass the shared background-token selectors,
+   so give every interactive lesson link/button a readable dark hover and focus. */
+html[data-theme="dark"] :is(.font-nepali, .g11-english, .g12-english) :is(a, button):hover,
+html[data-theme="dark"] :is(.font-nepali, .g11-english, .g12-english) :is(a, button):focus-visible {
+  border-color: #55745e !important;
+  background-color: #2b4032 !important;
+  color: #f3f8f4 !important;
+}
