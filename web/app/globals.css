@@ -2743,3 +2743,25 @@ html[data-theme="dark"] :is(.font-nepali, .g11-english, .g12-english) :is(a, but
   background-color: #2b4032 !important;
   color: #f3f8f4 !important;
 }
+
+
+/* Standalone language hubs render prescribed text with prose-slate outside the
+   shared lesson-reader wrapper. Apply the same readable typography variables. */
+html[data-theme="dark"] :is(.font-nepali, .g11-english, .g12-english) .prose {
+  --tw-prose-body: #d2e1d6;
+  --tw-prose-headings: #f1f7f2;
+  --tw-prose-lead: #c3d5c8;
+  --tw-prose-links: #a7ddb9;
+  --tw-prose-bold: #f1f7f2;
+  --tw-prose-counters: #b5c7ba;
+  --tw-prose-bullets: #8ea595;
+  --tw-prose-hr: #3a5041;
+  --tw-prose-quotes: #d2e1d6;
+  --tw-prose-quote-borders: #55745e;
+  --tw-prose-captions: #a8b8ac;
+  --tw-prose-code: #f3d69a;
+  --tw-prose-pre-code: #e6eee8;
+  --tw-prose-pre-bg: #142119;
+  --tw-prose-th-borders: #3a5041;
+  --tw-prose-td-borders: #32463a;
+}
