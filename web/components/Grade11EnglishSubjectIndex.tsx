@@ -19,7 +19,7 @@ import {
   Filter,
 } from 'lucide-react';
 import { Breadcrumb } from './Breadcrumb';
-import { useNavigationMemoryState } from '../lib/useFreshSubjectEntry';
+import { useNavigationMemoryState } from '../lib/useNavigationMemoryState';
 import { GRADE11_ENGLISH_CHAPTERS } from '../../shared/data/grade11EnglishCurriculum';
 import { GRADE11_ENGLISH_QUESTIONS } from '../../shared/data/grade11EnglishQuestions';
 import { GRADE11_ENGLISH_IMPORTANT_QUESTIONS } from '../../shared/data/grade11EnglishImportantQuestions';
