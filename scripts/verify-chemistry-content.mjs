@@ -31,7 +31,9 @@ const u2 = loadData('shared/data/chemistryUnit2Learning.ts');
 const u3 = loadData('shared/data/chemistryUnit3Learning.ts');
 const u4 = loadData('shared/data/chemistryUnit4Learning.ts');
 const curriculum = fs.readFileSync(path.join(root, 'shared/data/grade11ChemistryUnits.ts'), 'utf8');
-const router = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx'), 'utf8');
+const routePage = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx'), 'utf8');
+const router = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx'), 'utf8');
+assert.match(routePage, /ChapterNotesReaderClient/, 'The canonical chapter route delegates rendering to ChapterNotesReaderClient.');
 
 const arrays = [
   ['Unit 1 MCQs', u1.CHEMISTRY_UNIT1_MCQS], ['Unit 1 short answers', u1.CHEMISTRY_UNIT1_SHORT_ANSWERS],
