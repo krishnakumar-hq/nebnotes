@@ -637,7 +637,6 @@ function DashboardContent() {
                 <p className="text-[11px] text-[#6E6E73]">Drag the grip to arrange your personal course list. This order is saved on this device for your account; course records remain unchanged.</p>
                 <Reorder.Group
                   axis="y"
-                  as="div"
                   values={orderedSavedBachelorCourses}
                   onReorder={handleReorderSavedCourses}
                   className="space-y-3"
