@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { useFreshSubjectEntry } from '../../../lib/useFreshSubjectEntry';
+import { useNavigationMemoryState } from '../../../lib/useFreshSubjectEntry';
 import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
@@ -48,8 +48,7 @@ export default function SubjectDetailPage() {
   const isGrade12Nepali = subjectId === 'g12-nep';
 
   // Filter states
-  const [selectedFilter, setSelectedFilter] = useState<string>('all');
-  useFreshSubjectEntry(subjectId, () => setSelectedFilter('all'));
+  const [selectedFilter, setSelectedFilter] = useNavigationMemoryState(subjectId, 'selected-filter', 'all');
 
   const filteredSections = useMemo(() => {
     if (selectedFilter === 'all') return curriculumSections;
