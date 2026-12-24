@@ -109,7 +109,7 @@ export default function HomePage() {
             </div>
 
             <div className="lg:col-span-5 flex flex-col items-center justify-center">
-              <section aria-labelledby="quick-start-heading" className="w-full max-w-md rounded-3xl border border-[#D5E0D7] bg-white p-5 shadow-apple-sm sm:p-6">
+              <section aria-labelledby="quick-start-heading" className="homepage-date-quick-card w-full max-w-md rounded-3xl border border-[#D5E0D7] bg-white p-5 shadow-apple-sm sm:p-6">
                 <div className="flex flex-col items-center gap-1.5 text-center">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/neb-notes-logo.png" alt="NEB Notes Nepal official logo" width={32} height={32} className="h-8 w-8 rounded-full object-contain" />

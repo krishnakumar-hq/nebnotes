@@ -21,7 +21,7 @@ export function AbbreviationPanel({
   return (
     <section
       aria-labelledby="lesson-glossary-heading"
-      className="my-8 rounded-2xl border border-[#DCE5F0] bg-[#F8FAFD] p-5 sm:p-7"
+      className="lesson-glossary-panel my-8 rounded-2xl border border-[#DCE5F0] bg-[#F8FAFD] p-5 sm:p-7"
     >
       <div className="mb-4">
         <h2 id="lesson-glossary-heading" className="text-lg sm:text-xl font-bold text-[#1D3557]">
@@ -34,11 +34,11 @@ export function AbbreviationPanel({
         {items.map((item) => (
           <div
             key={item.term + '-' + item.definition}
-            className="rounded-xl border border-[#E4EAF2] bg-white p-4"
+            className="lesson-glossary-entry rounded-xl border border-[#E4EAF2] bg-white p-4"
           >
             <dt className="flex flex-wrap items-center gap-2 font-semibold text-[#1D3557]">
               <span>{item.term}</span>
-              <span className="rounded-full bg-[#EEF3F9] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#52657B]">
+              <span className="lesson-glossary-badge rounded-full bg-[#EEF3F9] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#52657B]">
                 {isAbbreviationTerm(item.term) ? 'Abbreviation' : 'Key term'}
               </span>
             </dt>
