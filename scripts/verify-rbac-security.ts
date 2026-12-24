@@ -66,6 +66,7 @@ function assertEveryAdminApiIsOwnerOnly() {
   const adminLogin = fs.readFileSync(path.resolve(__dirname, '../web/app/admin/login/AdminLoginClient.tsx'), 'utf8');
   assert.match(adminLogin, /loading: authLoading/);
   assert.match(adminLogin, /router\.replace\('\/admin\/forbidden'\)/);
+  assert.doesNotMatch(adminLogin, /if\\s*\\(!currentUser\\.emailVerified\\)/, 'Every signed-in account must reach the owner-only server decision');
   const adminPage = fs.readFileSync(path.resolve(__dirname, '../web/app/admin/page.tsx'), 'utf8');
   assert.ok(adminPage.indexOf('<AdminAccessGate') < adminPage.indexOf('<AdminDashboardClientOnly'), 'The owner gate must run before dashboard rendering');
   const adminPageAuth = fs.readFileSync(path.resolve(__dirname, '../web/lib/adminPageAuth.ts'), 'utf8');
