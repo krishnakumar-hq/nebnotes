@@ -43,10 +43,10 @@ assert.match(quickAccess, /href="\/contact#contact-form"/, 'Contact Us targets t
 assert.doesNotMatch(quickAccess, /href="\/grades"|href="\/bachelors\/csit"|Start from your curriculum|School &amp; University Directories/);
 assert.match(home, /bg-white hover:bg-\[#F1F7F3\]/, 'Explore All Grades uses a light neutral/green treatment');
 assert.doesNotMatch(home, /Ctrl \/ ⌘ K/, 'homepage search button hides the keyboard shortcut hint');
-const navbar = read('web/components/Navbar.tsx');
-assert.doesNotMatch(navbar, /Ctrl\/Command\+K/, 'navbar search tooltip hides the keyboard shortcut hint');
-assert.match(navbar, /event\.metaKey \|\| event\.ctrlKey/);
-assert.match(navbar, /event\.key\.toLowerCase\(\) === 'k'/, 'Ctrl/Command+K search shortcut remains functional');
+const navbarSearch = read('web/components/Navbar.tsx');
+assert.doesNotMatch(navbarSearch, /Ctrl\/Command\+K/, 'navbar search tooltip hides the keyboard shortcut hint');
+assert.match(navbarSearch, /event\.metaKey \|\| event\.ctrlKey/);
+assert.match(navbarSearch, /event\.key\.toLowerCase\(\) === 'k'/, 'Ctrl/Command+K search shortcut remains functional');
 assert.match(home, /bg-\[#2E7D32\] hover:bg-\[#1B5E20\] text-white/, 'TU B.Sc. CSIT uses a solid dark-green background with white text');
 const solutions = read('web/app/solutions/page.tsx');
 assert.match(solutions, /useState\(initialType === 'mcq'\)/, 'MCQ filter opens the attempt panel by default');
