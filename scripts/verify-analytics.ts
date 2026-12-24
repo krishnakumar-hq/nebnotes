@@ -469,6 +469,42 @@ async function runTests() {
   assert.match(gatewaySource, /pathname === "\/api\/admin\/auth-events"/);
   assert.match(gatewaySource, /pathname === "\/api\/published-mcqs\/attempts"/);
 
+  // Exercise the real Pages gateway: it must replace a client-spoofed header
+  // with the encrypted Pages runtime value and preserve the POST body.
+  const gatewayModuleUrl = `data:text/javascript;base64,${Buffer.from(gatewaySource).toString('base64')}`;
+  const { default: pagesGateway } = await import(gatewayModuleUrl);
+  let forwardedRequest: Request | null = null;
+  const fakeService = {
+    async fetch(request: Request) {
+      forwardedRequest = request;
+      return new Response('ok');
+    },
+  };
+  const originalBody = JSON.stringify({ sessionId: 'gateway-secret-forwarding-test' });
+  const gatewayRequest = new Request('https://nebnotes.pages.dev/api/analytics/events', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-nebnotes-internal-analytics-pepper': 'attacker-value' },
+    body: originalBody,
+  });
+  await pagesGateway.fetch(gatewayRequest, {
+    NEB_NOTES_WORKER: fakeService,
+    ANALYTICS_PSEUDONYM_PEPPER: forwardedPepper,
+  });
+  assert.ok(forwardedRequest);
+  assert.equal(forwardedRequest.headers.get('x-nebnotes-internal-analytics-pepper'), forwardedPepper);
+  assert.equal(await forwardedRequest.text(), originalBody);
+
+  // When the Pages secret is absent, the gateway must strip a spoofed value.
+  forwardedRequest = null;
+  const noSecretRequest = new Request('https://nebnotes.pages.dev/api/analytics/events', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-nebnotes-internal-analytics-pepper': 'attacker-value' },
+    body: '{}',
+  });
+  await pagesGateway.fetch(noSecretRequest, { NEB_NOTES_WORKER: fakeService });
+  assert.ok(forwardedRequest);
+  assert.equal(forwardedRequest.headers.get('x-nebnotes-internal-analytics-pepper'), null);
+
   if (prevPepper === undefined) delete process.env.ANALYTICS_PSEUDONYM_PEPPER;
   else process.env.ANALYTICS_PSEUDONYM_PEPPER = prevPepper;
 
