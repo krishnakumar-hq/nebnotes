@@ -4,7 +4,7 @@ import React, { useState, useMemo, useEffect, Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Breadcrumb } from '../../../../../components/Breadcrumb';
 import { MathRenderer } from '../../../../../components/MathRenderer';
 import { StructuredNoteReader } from '../../../../../components/StructuredNoteReader';
@@ -108,6 +108,7 @@ function ChapterNotesReaderContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const toast = useToast();
+  const prefersReducedMotion = useReducedMotion();
 
   const subjectId = params?.subjectId as string;
   const chapterId = params?.chapterId as string;
@@ -304,6 +305,15 @@ function ChapterNotesReaderContent() {
   }, [note?.lessonText, isReadingTextCollapsed]);
 
   // Keep the sticky section navigation synchronized with the section currently in view.
+  useEffect(() => {
+    if (!isMobileDrawerOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsMobileDrawerOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isMobileDrawerOpen]);
+
   useEffect(() => {
     if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
     const sectionMap: Record<string, 'notes' | 'questions' | 'important' | 'mcqs'> = {
@@ -819,6 +829,74 @@ function ChapterNotesReaderContent() {
 
       {/* Main Study Container: Sidebar + Content */}
       <div className="w-full mx-auto px-2.5 sm:px-5 lg:px-7 pt-5 sm:pt-7">
+        <div className="lesson-mobile-toc mb-4 lg:hidden">
+          <button
+            type="button"
+            aria-expanded={isMobileDrawerOpen}
+            aria-controls="lesson-mobile-toc-panel"
+            onClick={() => setIsMobileDrawerOpen((open) => !open)}
+            className="inline-flex min-h-10 w-full items-center justify-between gap-3 rounded-xl border border-[#DCE5DC] bg-white px-4 py-2.5 text-sm font-semibold text-[#1D1D1F] shadow-sm transition-colors hover:border-[#BFD3C2] hover:bg-[#F8FAF8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
+          >
+            <span className="inline-flex items-center gap-2">
+              <Layers className="h-4 w-4 text-[#2E7D32]" aria-hidden="true" />
+              Course contents
+            </span>
+            <ChevronDown className={`h-4 w-4 transition-transform ${isMobileDrawerOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+          </button>
+          <AnimatePresence initial={false}>
+            {isMobileDrawerOpen ? (
+              <motion.div
+                key="lesson-mobile-toc"
+                id="lesson-mobile-toc-panel"
+                role="region"
+                aria-label="Course table of contents"
+                initial={prefersReducedMotion ? false : { opacity: 0, height: 0, y: -5 }}
+                animate={{ opacity: 1, height: 'auto', y: 0 }}
+                exit={{ opacity: 0, height: 0, y: -5 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.18, ease: 'easeOut' }}
+                className="lesson-mobile-toc-panel mt-2 overflow-hidden rounded-xl border border-[#E5E5EA] bg-white shadow-sm"
+              >
+                <div className="max-h-[55vh] overflow-y-auto p-3">
+                  <p className="px-2 pb-2 text-[11px] font-bold uppercase tracking-wide text-[#6E6E73]">Jump to a lesson</p>
+                  {curriculumSections.map((sec, secIdx) => (
+                    <section key={sec.sectionTitle || secIdx} className="mb-3 last:mb-0">
+                      {curriculumSections.length > 1 ? (
+                        <h3 className="px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-[#0071E3]">{sec.sectionTitle}</h3>
+                      ) : null}
+                      {sec.groups.map((group) => (
+                        <div key={group.groupKey} className="mb-2 last:mb-0">
+                          <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#86868B]">{group.groupTitle}</p>
+                          <div className="space-y-0.5">
+                            {group.chapters.map((ch) => {
+                              const isActive = ch.id === chapterId;
+                              const label = group.isLiterature
+                                ? `${group.categoryTitle || 'Selection'} ${ch.chapterNumberInCategory || ch.number}: ${ch.title.replace(/^[^:]+:\\s*/, '')}`
+                                : ch.lessonTitle
+                                  ? `${ch.curriculumRef ? `CDC ${ch.curriculumRef}` : `L${ch.lessonNumber || ch.number}`}: ${ch.lessonTitle || ch.title}`
+                                  : ch.title;
+                              return (
+                                <Link
+                                  key={ch.id}
+                                  href={`/subjects/${subject.id}/chapters/${ch.id}`}
+                                  aria-current={isActive ? 'page' : undefined}
+                                  onClick={() => setIsMobileDrawerOpen(false)}
+                                  className={`lesson-mobile-toc-link flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs transition-colors ${isActive ? 'bg-[#EAF3EC] font-bold text-[#205D2A]' : 'text-[#1D1D1F] hover:bg-[#F5F5F7]'}`}
+                                >
+                                  <span>{label}</span>
+                                  {isActive ? <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : null}
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </section>
+                  ))}
+                </div>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+        </div>
         <div className="flex gap-8 items-start">
           {/* ============================================================ */}
           {/* DESKTOP STICKY COLLAPSIBLE SIDEBAR                           */}
