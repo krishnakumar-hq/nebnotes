@@ -21,6 +21,7 @@ import {
   GraduationCap,
   Clock,
   BookOpen,
+  Sparkles,
 } from 'lucide-react';
 
 function DashboardContent() {
@@ -65,6 +66,25 @@ function DashboardContent() {
   }, [searchParams, profile?.preferences?.learningTrack]);
 
   const completedChaptersCount = Object.values(progress).filter((p) => p.notesRead).length;
+  const recentStudyChapters = Object.values(progress)
+    .filter((item) => item.lastStudiedAt)
+    .sort((left, right) => Date.parse(right.lastStudiedAt) - Date.parse(left.lastStudiedAt))
+    .slice(0, 4)
+    .map((item) => ({
+      progress: item,
+      chapter: dataStore.getChapterById(item.chapterId, item.subjectId),
+      subject: dataStore.getSubjectById(item.subjectId),
+    }))
+    .filter((item) => item.chapter && item.subject);
+  const targetGrade = profile?.preferences?.targetGrade;
+  const recommendedSubjects = targetGrade
+    ? dataStore.getSubjects(
+        targetGrade,
+        profile?.preferences?.targetStream === 'general'
+          ? undefined
+          : profile?.preferences?.targetStream
+      ).slice(0, 3)
+    : [];
   const savedBachelorCourses = bachelorState.savedCourseIds
     .map((id) => bachelorStore.getCourseById(id))
     .filter(Boolean);
@@ -93,9 +113,9 @@ function DashboardContent() {
 
   if (authLoading || !user) {
     return (
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8" aria-live="polite">
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8" aria-live="polite">
         <SkeletonDashboard label={authLoading ? 'Loading your study workspace' : 'Redirecting to sign in'} />
-      </main>
+      </div>
     );
   }
 
@@ -219,6 +239,86 @@ function DashboardContent() {
 
       {activeTab === 'school' ? (
         <>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.4fr_1fr]">
+            <section className="rounded-2xl border border-[#D5E0D7] bg-white p-5 shadow-soft" aria-labelledby="recent-chapters-heading">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <h2 id="recent-chapters-heading" className="flex items-center gap-2 text-sm font-bold text-nepal-navy">
+                  <Clock className="h-4 w-4 text-nepal-teal" />
+                  Recently viewed chapters
+                </h2>
+                <span className="text-[11px] text-nepal-slate">This browser</span>
+              </div>
+              {recentStudyChapters.length ? (
+                <ul className="divide-y divide-cream-200">
+                  {recentStudyChapters.map(({ progress: item, chapter, subject }) => (
+                    <li key={item.chapterId}>
+                      <Link
+                        href={`/subjects/${item.subjectId}/chapters/${item.chapterId}`}
+                        className="flex min-h-12 items-center justify-between gap-3 py-3 text-sm hover:text-nepal-teal"
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate font-semibold text-nepal-navy">{chapter?.title}</span>
+                          <span className="block text-xs text-nepal-slate">{subject?.name} · {new Date(item.lastStudiedAt).toLocaleDateString()}</span>
+                        </span>
+                        <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="rounded-xl bg-cream-50 p-4 text-xs text-nepal-slate">
+                  Chapters you open will appear here for quick return.
+                  <Link href="/grades" className="ml-1 font-semibold text-nepal-teal hover:underline">Browse grades</Link>
+                </div>
+              )}
+            </section>
+
+            <section className="rounded-2xl border border-[#D5E0D7] bg-[#EAF3EC] p-5" aria-labelledby="study-tip-heading">
+              <div className="mb-3 flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-nepal-teal" />
+                <h2 id="study-tip-heading" className="text-sm font-bold text-nepal-navy">A useful study habit</h2>
+              </div>
+              <p className="text-sm leading-relaxed text-nepal-slate">
+                After a section, close your notes and explain the main idea from memory. Then use the chapter questions to check what you understood.
+              </p>
+              <Link href="/solutions" className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-nepal-teal hover:underline">
+                Open Question Bank &amp; Solutions <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </section>
+          </div>
+
+          <section className="space-y-3" aria-labelledby="recommended-subjects-heading">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <h2 id="recommended-subjects-heading" className="text-lg font-bold text-nepal-navy">Recommended for your study track</h2>
+                <p className="text-xs text-nepal-slate">
+                  {targetGrade ? `Based on your saved Grade ${targetGrade} preference.` : 'Set a grade preference to personalize these links.'}
+                </p>
+              </div>
+              {!targetGrade && <Link href="/profile" className="text-xs font-semibold text-nepal-teal hover:underline">Update profile</Link>}
+            </div>
+            {recommendedSubjects.length ? (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {recommendedSubjects.map((subject) => (
+                  <Link
+                    key={subject.id}
+                    href={`/subjects/${subject.id}`}
+                    className="flex min-h-24 flex-col justify-between rounded-2xl border border-[#D5E0D7] bg-white p-4 shadow-soft transition hover:-translate-y-0.5 hover:shadow-card"
+                  >
+                    <span className="text-sm font-bold text-nepal-navy">{subject.name}</span>
+                    <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-nepal-teal">
+                      Explore materials <ArrowRight className="h-3.5 w-3.5" />
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <Link href="/grades" className="inline-flex items-center gap-2 rounded-xl border border-[#D5E0D7] bg-white px-4 py-3 text-sm font-semibold text-nepal-teal hover:bg-cream-50">
+                Browse the curriculum <ArrowRight className="h-4 w-4" />
+              </Link>
+            )}
+          </section>
+
           {/* Bookmarked Questions & Resources */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">

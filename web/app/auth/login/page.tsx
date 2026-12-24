@@ -9,7 +9,6 @@ import { auth } from '../../../lib/firebase';
 import { sanitizeReturnUrl } from '../../../lib/securityUtils';
 import { TurnstileWidget } from '../../../components/TurnstileWidget';
 import { Breadcrumb } from '../../../components/Breadcrumb';
-import { PostLoginWelcomeOverlay } from '../../../components/auth/PostLoginWelcomeOverlay';
 import { SignInCard } from '../../../components/ui/sign-in-card-2';
 import { Sparkles } from 'lucide-react';
 
@@ -18,7 +17,7 @@ function LoginContent() {
   const searchParams = useSearchParams();
   const rawReturnUrl = searchParams.get('returnUrl');
   // Enforce strictly relative URLs starting with a single '/' to prevent open redirect vulnerabilities
-  const returnUrl = sanitizeReturnUrl(rawReturnUrl, '/profile');
+  const returnUrl = sanitizeReturnUrl(rawReturnUrl, '/');
 
   const { signInWithEmail, signInWithGoogle, isConfigured } = useAuth();
 
@@ -32,11 +31,7 @@ function LoginContent() {
   const [turnstileToken, setTurnstileToken] = useState<string>('');
   const [turnstileResetKey, setTurnstileResetKey] = useState<number>(0);
   const [error, setError] = useState<string | null>(null);
-  const [welcomeState, setWelcomeState] = useState<{
-    visible: boolean;
-    variant: 'student' | 'admin';
-    userName?: string | null;
-  }>({ visible: false, variant: 'student' });
+  const [loginSuccess, setLoginSuccess] = useState(false);
 
   const completeLoginNavigation = async (targetPath: string, isNewBachelorUser = false) => {
     const currentUser = auth.currentUser;
@@ -45,8 +40,7 @@ function LoginContent() {
       return;
     }
 
-    let destination = targetPath;
-    let variant: 'student' | 'admin' = 'student';
+    let destination = '/';
 
     if (currentUser?.emailVerified && !rawReturnUrl) {
       try {
@@ -59,24 +53,19 @@ function LoginContent() {
         const adminData = (await adminRes.json().catch(() => null)) as { authorized?: boolean } | null;
         if (adminRes.ok && adminData?.authorized) {
           destination = '/admin';
-          variant = 'admin';
         }
       } catch {
-        // Default to student destination
+        // Default to student homepage destination '/'
       }
     }
+    void targetPath;
 
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    setWelcomeState({
-      visible: true,
-      variant,
-      userName: currentUser?.displayName || null,
-    });
-
-    await new Promise((resolve) => setTimeout(resolve, prefersReduced ? 120 : 720));
+    setLoginSuccess(true);
+    await new Promise((resolve) => setTimeout(resolve, prefersReduced ? 60 : 320));
     router.push(destination);
   };
 
@@ -175,16 +164,11 @@ function LoginContent() {
 
   return (
     <div className="student-auth-page min-h-screen bg-[#F5F5F7]/60 py-10 px-4 sm:px-6 lg:px-8 flex flex-col justify-center">
-      <PostLoginWelcomeOverlay
-        visible={welcomeState.visible}
-        variant={welcomeState.variant}
-        userName={welcomeState.userName}
-      />
       <div className="max-w-md w-full mx-auto space-y-6">
         <Breadcrumb items={[{ label: 'Sign In' }]} />
 
         <SignInCard
-          accentTone="blue"
+          accentTone="green"
           badge={
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0071E3]/10 text-[#0071E3] text-xs font-semibold">
               <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
@@ -208,6 +192,8 @@ function LoginContent() {
           submitLabel="Sign In to Account"
           loadingLabel="Signing In..."
           loading={loading}
+          success={loginSuccess}
+          successLabel="Signed in — opening NEB Notes…"
           submitDisabled={!turnstileToken}
           onGoogleSignIn={handleGoogleLogin}
           googleLoading={googleLoading}

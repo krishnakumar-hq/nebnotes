@@ -771,6 +771,25 @@ export const dataStore = {
     }
   },
 
+  recordChapterView: (chapterId: string, subjectId: string): boolean => {
+    if (typeof window === 'undefined') return false;
+    const progress = dataStore.getProgress();
+    const current = progress[chapterId] || {
+      userId: 'local-student',
+      chapterId,
+      subjectId,
+      notesRead: false,
+      questionsAttempted: 0,
+      flashcardsMastered: 0,
+      lastStudiedAt: new Date().toISOString(),
+    };
+    current.subjectId = subjectId;
+    current.lastStudiedAt = new Date().toISOString();
+    progress[chapterId] = current;
+    localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progress));
+    return true;
+  },
+
   toggleChapterCompleted: (chapterId: string, subjectId: string): boolean => {
     if (typeof window === 'undefined') return false;
     try {
@@ -796,16 +815,17 @@ export const dataStore = {
     }
   },
 
-  // Error Report Submission
+  // Keep discrepancy notes on this device; this does not submit them to staff.
   submitErrorReport: (report: {
     resourceId: string;
     resourceType: string;
     description: string;
     suggestedCorrection?: string;
-  }) => {
-    if (typeof window === 'undefined') return;
+  }): boolean => {
+    if (typeof window === 'undefined') return false;
     try {
       const current = JSON.parse(localStorage.getItem(ERROR_REPORTS_KEY) || '[]');
+      if (!Array.isArray(current)) throw new Error('Stored error reports are not a list.');
       current.push({
         ...report,
         id: `err-${Date.now()}`,
@@ -813,8 +833,10 @@ export const dataStore = {
         status: 'pending',
       });
       localStorage.setItem(ERROR_REPORTS_KEY, JSON.stringify(current));
-    } catch {
-      // ignore
+      return true;
+    } catch (error) {
+      console.warn('Could not save the error report in this browser:', error);
+      return false;
     }
   },
 

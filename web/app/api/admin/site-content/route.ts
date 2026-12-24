@@ -124,6 +124,7 @@ export async function POST(req: NextRequest) {
     return jsonError('The notice expiry must be later than its scheduled publication time.', 400, 'INVALID_NOTICE_SCHEDULE');
   }
   const status = raw.status;
+  const makePrimary = raw.makePrimary === true;
   const id = typeof raw.id === 'string' ? raw.id.trim() : '';
   const version = raw.version;
   if (!title || title.length > 200 || !body || body.length > 80_000 || summary.length > 800) {
@@ -229,6 +230,12 @@ export async function POST(req: NextRequest) {
     }
 
     if (results.some((result) => !result.success)) throw new Error('D1 content batch failed');
+    if (status === 'published' && makePrimary && destinationType === 'chapter') {
+      await db.prepare(
+        `UPDATE managed_site_content SET status = 'unpublished', updated_at = ?1, updated_by_uid = ?2, updated_by_email = ?3
+         WHERE destination_type = 'chapter' AND destination_id = ?4 AND content_type = ?5 AND id != ?6 AND status = 'published'`
+      ).bind(now, auth.uid, auth.email || null, destinationId, contentType, resourceId).run();
+    }
     await logSecurityAudit({
       actorUid: auth.uid, actorRole: auth.role, action: `managed_site_content_${action}`,
       targetResource: `managed_site_content/${resourceId}`, result: 'success',

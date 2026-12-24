@@ -42,6 +42,17 @@ export const BookmarkButton: React.FC<BookmarkButtonProps> = ({
     setIsSaved(newState);
     if (newState) {
       analyticsTracker.trackEvent('lesson_bookmarked', {
+        immediate: true,
+        context: {
+          subjectId,
+          unitId: chapterId ?? null,
+          lessonId: chapterId ?? null,
+          resourceId,
+        },
+      });
+    } else {
+      analyticsTracker.trackEvent('lesson_unbookmarked', {
+        immediate: true,
         context: {
           subjectId,
           unitId: chapterId ?? null,
@@ -55,7 +66,9 @@ export const BookmarkButton: React.FC<BookmarkButtonProps> = ({
 
   return (
     <button
+      type="button"
       onClick={handleToggle}
+      aria-pressed={isSaved}
       className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${
         isSaved
           ? 'bg-nepal-teal-soft border-nepal-teal/30 text-nepal-teal'

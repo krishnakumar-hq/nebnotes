@@ -3,7 +3,6 @@ import { verifyFirebaseIdToken } from '../../../../lib/firebaseServerAuth';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 import { deriveStudentKey } from '../../../../lib/analytics/pseudonym';
 import {
-  deleteStudentAnalyticsData,
   getStudentDashboardData,
   updateStudentPreferences,
 } from '../../../../lib/analytics/service';
@@ -128,12 +127,12 @@ export async function DELETE(req: NextRequest) {
   const auth = await authenticateStudent(req);
   if (!auth.ok) return auth.response;
 
-  const deleted = await deleteStudentAnalyticsData(auth.studentKey);
-  if (!deleted) {
-    return NextResponse.json(
-      { ok: false, error: 'Analytics database binding (ANALYTICS_DB) is not available.' },
-      { status: 503, headers: NO_STORE_HEADERS }
-    );
-  }
-  return NextResponse.json({ ok: deleted }, { status: 200, headers: NO_STORE_HEADERS });
+  return NextResponse.json(
+    {
+      ok: false,
+      error:
+        'Self-service learning activity deletion is disabled. Please email nebnotes1@gmail.com to request removal through an administrator.',
+    },
+    { status: 403, headers: NO_STORE_HEADERS }
+  );
 }

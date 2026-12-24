@@ -2,8 +2,8 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { motion, AnimatePresence, useMotionValue, useTransform, useReducedMotion } from 'framer-motion';
-import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2, AlertCircle, CheckCircle2, BookOpenCheck } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 export interface AuthCardProps {
@@ -25,6 +25,8 @@ export interface AuthCardProps {
   submitLabel?: string;
   loadingLabel?: string;
   loading?: boolean;
+  success?: boolean;
+  successLabel?: string;
   submitDisabled?: boolean;
   onGoogleSignIn?: () => void;
   googleLoading?: boolean;
@@ -59,6 +61,8 @@ export function SignInCard({
   submitLabel = 'Sign In',
   loadingLabel = 'Signing In...',
   loading = false,
+  success = false,
+  successLabel = 'Signed in — opening NEB Notes…',
   submitDisabled = false,
   onGoogleSignIn,
   googleLoading = false,
@@ -77,25 +81,9 @@ export function SignInCard({
   const [showPassword, setShowPassword] = useState(false);
   const [focusedInput, setFocusedInput] = useState<'email' | 'password' | null>(null);
 
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const rotateX = useTransform(mouseY, [-240, 240], [3, -3]);
-  const rotateY = useTransform(mouseX, [-240, 240], [-3, 3]);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (prefersReducedMotion) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    mouseX.set(e.clientX - rect.left - rect.width / 2);
-    mouseY.set(e.clientY - rect.top - rect.height / 2);
-  };
-
-  const handleMouseLeave = () => {
-    mouseX.set(0);
-    mouseY.set(0);
-  };
-
-  const primaryBtnClass =
-    accentTone === 'blue'
+  const primaryBtnClass = success
+    ? 'bg-[#1B5E20] text-white scale-[1.01]'
+    : accentTone === 'blue'
       ? 'bg-[#0071E3] hover:bg-[#0077ED] text-white'
       : accentTone === 'slate'
         ? 'bg-[#1D1D1F] hover:bg-[#333336] text-white'
@@ -107,17 +95,8 @@ export function SignInCard({
       : 'focus:border-[#2E7D32] focus:bg-white';
 
   return (
-    <motion.div
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className={cn('w-full max-w-md mx-auto', className)}
-      style={prefersReducedMotion ? undefined : { perspective: 1400 }}
-    >
-      <motion.div
-        style={prefersReducedMotion ? undefined : { rotateX, rotateY }}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
+    <div className={cn('w-full max-w-md mx-auto', className)}>
+      <div
         className="relative rounded-3xl border border-[#E5E5EA] bg-white p-6 sm:p-8 shadow-[0_14px_40px_rgba(22,52,28,0.07)]"
       >
         <div className="text-center space-y-2 mb-6">
@@ -270,19 +249,32 @@ export function SignInCard({
 
           <button
             type="submit"
-            disabled={loading || googleLoading || submitDisabled}
+            disabled={loading || googleLoading || success || submitDisabled}
             className={cn(
-              'w-full min-h-[46px] py-3 px-4 rounded-full text-sm font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-apple-sm group',
+              'w-full min-h-[46px] py-3 px-4 rounded-full text-sm font-semibold transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-apple-sm group',
               primaryBtnClass
             )}
           >
             <AnimatePresence mode="wait" initial={false}>
-              {loading ? (
+              {success ? (
+                <motion.span
+                  key="success"
+                  initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.94 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.18 }}
+                  className="inline-flex items-center gap-2"
+                >
+                  <BookOpenCheck className="w-4 h-4" aria-hidden="true" />
+                  <span>{successLabel}</span>
+                </motion.span>
+              ) : loading ? (
                 <motion.span
                   key="loading"
-                  initial={{ opacity: 0 }}
+                  initial={prefersReducedMotion ? false : { opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.12 }}
                   className="inline-flex items-center gap-2"
                 >
                   <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -291,9 +283,10 @@ export function SignInCard({
               ) : (
                 <motion.span
                   key="idle"
-                  initial={{ opacity: 0 }}
+                  initial={prefersReducedMotion ? false : { opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.12 }}
                   className="inline-flex items-center gap-2"
                 >
                   <span>{submitLabel}</span>
@@ -312,7 +305,7 @@ export function SignInCard({
             </Link>
           </div>
         )}
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 }

@@ -14,7 +14,9 @@ interface QuizPlayerProps {
 }
 
 export const QuizPlayer: React.FC<QuizPlayerProps> = ({ questions, quizTitle, assessmentId }) => {
-  const mcqQuestions = questions.filter((q) => q.type === 'mcq' && q.options && q.options.length > 0);
+  const mcqQuestions = questions.filter(
+    (q) => q.type === 'mcq' && q.options && q.options.length > 0 && q.correctOptionKey
+  );
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [isAnswered, setIsAnswered] = useState(false);
@@ -30,7 +32,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({ questions, quizTitle, as
       <div className="p-8 text-center bg-cream-50 rounded-2xl border border-cream-200">
         <HelpCircle className="w-10 h-10 text-gray-400 mx-auto mb-2" />
         <p className="text-sm font-semibold text-nepal-navy">
-          Practice questions for this unit are being prepared by the editorial committee.
+          No gradeable multiple-choice questions are available here yet. Questions without a published answer key are not included in scored practice.
         </p>
       </div>
     );
@@ -208,6 +210,9 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({ questions, quizTitle, as
           return (
             <button
               key={opt.key}
+              type="button"
+              aria-label={`Option ${opt.key}: ${opt.text}`}
+              aria-pressed={isSelected}
               onClick={() => handleSelect(opt.key)}
               disabled={isAnswered}
               className={`w-full text-left p-4 rounded-2xl border text-xs sm:text-sm transition-all flex items-start justify-between gap-3 ${btnClass}`}
@@ -236,7 +241,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({ questions, quizTitle, as
 
       {/* Answer Explanation Box */}
       {isAnswered && (
-        <div className="p-4 rounded-2xl bg-cream-50 border border-cream-200 animate-in fade-in duration-200 space-y-2">
+        <div role="status" className="p-4 rounded-2xl bg-cream-50 border border-cream-200 animate-in fade-in duration-200 space-y-2">
           <div className="flex items-center space-x-1.5 text-xs font-bold text-nepal-teal">
             <CheckCircle className="w-4 h-4" />
             <span>Detailed Conceptual Explanation:</span>

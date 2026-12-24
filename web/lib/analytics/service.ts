@@ -255,6 +255,7 @@ export async function ingestAnalyticsBatch(
       const isCompletion = ev.eventType === 'lesson_completed';
       const isUncompletion = ev.eventType === 'lesson_uncompleted';
       const isBookmark = ev.eventType === 'lesson_bookmarked' ? 1 : 0;
+      const isUnbookmark = ev.eventType === 'lesson_unbookmarked' ? 1 : 0;
       const isRevisit = ev.eventType === 'lesson_opened' || ev.eventType === 'notes_opened' ? 1 : 0;
       const milestone = progressPct ?? (isCompletion ? 100 : 0);
 
@@ -282,7 +283,11 @@ export async function ingestAnalyticsBatch(
                WHEN ?17 = 1 THEN 0
                ELSE lesson_progress.completed
              END,
-             bookmarked = MAX(lesson_progress.bookmarked, excluded.bookmarked),
+             bookmarked = CASE
+               WHEN ?18 = 1 THEN 1
+               WHEN ?19 = 1 THEN 0
+               ELSE lesson_progress.bookmarked
+             END,
              revisit_count = lesson_progress.revisit_count + ?15,
              active_seconds = lesson_progress.active_seconds + excluded.active_seconds,
              last_accessed_at = excluded.last_accessed_at,
@@ -309,7 +314,9 @@ export async function ingestAnalyticsBatch(
           isCompletion ? nowIso : null,
           isRevisit,
           isCompletion ? 1 : 0,
-          isUncompletion ? 1 : 0
+          isUncompletion ? 1 : 0,
+          isBookmark,
+          isUnbookmark
         )
         .run();
     }
@@ -812,7 +819,7 @@ export async function getStudentDashboardData(
 
   const recentLessonsRows = await db
     .prepare(
-      `SELECT lesson_id, subject_id, unit_id, education_level, grade_or_programme, semester, max_milestone, completed, active_seconds, last_accessed_at
+      `SELECT lesson_id, subject_id, unit_id, education_level, grade_or_programme, semester, max_milestone, completed, bookmarked, active_seconds, last_accessed_at
        FROM lesson_progress
        WHERE student_key = ?1
        ORDER BY last_accessed_at DESC
@@ -828,6 +835,7 @@ export async function getStudentDashboardData(
       semester: number | null;
       max_milestone: number;
       completed: number;
+      bookmarked?: number;
       active_seconds: number;
       last_accessed_at: string;
     }>();
@@ -1327,6 +1335,7 @@ export async function getStudentDashboardData(
       semester: l.semester,
       maxMilestone: l.max_milestone,
       completed: l.completed === 1,
+      bookmarked: l.bookmarked === 1,
       activeSeconds: l.active_seconds,
       lastAccessedAt: l.last_accessed_at,
     })),
@@ -1339,6 +1348,7 @@ export async function getStudentDashboardData(
       semester: l.semester,
       maxMilestone: l.max_milestone,
       completed: l.completed === 1,
+      bookmarked: l.bookmarked === 1,
       activeSeconds: l.active_seconds,
       lastAccessedAt: l.last_accessed_at,
     })),

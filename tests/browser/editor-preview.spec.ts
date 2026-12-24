@@ -98,9 +98,10 @@ test('Python Studio local preview loads the saved draft through the real website
   await expect(page.locator('.katex').first()).toBeVisible();
 
   await page.getByRole('button', { name: 'Mobile' }).click();
-  await expect(page.locator('main.mx-auto').first()).toHaveClass(/max-w-\[410px\]/);
+  const previewContainer = page.locator('main > div.mx-auto').first();
+  await expect(previewContainer).toHaveClass(/max-w-\[410px\]/);
   await page.getByRole('button', { name: 'Desktop' }).click();
-  await expect(page.locator('main.mx-auto').first()).not.toHaveClass(/max-w-\[410px\]/);
+  await expect(previewContainer).not.toHaveClass(/max-w-\[410px\]/);
 });
 
 test('note preview renders Markdown headings without exposing asterisks', async ({ page }) => {
@@ -116,7 +117,7 @@ test('note preview renders Markdown headings without exposing asterisks', async 
   await expect(page.getByRole('heading', { name: 'Answer:' })).toHaveCount(0);
   await expect(page.locator('strong', { hasText: 'Answer:' })).toBeVisible();
   await expect(page.locator('strong', { hasText: 'fault' })).toBeVisible();
-  const rendered = await page.locator('main.mx-auto').innerText();
+  const rendered = await page.locator('main').innerText();
   expect(rendered).not.toContain('**');
   await expect(page.getByText(/An earthquake is the sudden shaking of the Earth/)).toBeVisible();
 });

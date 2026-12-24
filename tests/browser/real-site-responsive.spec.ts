@@ -15,11 +15,21 @@ const pages = [
   { name: 'grade-12', path: '/grades/12' },
   { name: 'subject-index', path: '/subjects/g12-sci-chem' },
   { name: 'chapter-reading', path: '/subjects/g12-sci-chem/chapters/g12-chem-c01' },
+  { name: 'english-subject', path: '/subjects/g12-eng' },
+  { name: 'nepali-subject', path: '/subjects/g12-nep' },
   { name: 'academic-reading', path: '/bachelors/csit/semester-1/csc114-introduction-to-information-technology/unit-1' },
   { name: 'protected-csit-unit-gate', path: '/bachelors/csit/semester-1/csc114-introduction-to-information-technology/unit-2' },
   { name: 'dashboard-auth-gate', path: '/dashboard' },
+  { name: 'student-profile', path: '/profile' },
+  { name: 'question-bank', path: '/solutions' },
+  { name: 'model-papers', path: '/model-papers' },
+  { name: 'study-tools', path: '/study-tools' },
+  { name: 'ai-solver', path: '/ai-solver' },
+  { name: 'academic-calendar', path: '/calendar' },
   { name: 'student-sign-in', path: '/auth/login' },
   { name: 'admin-sign-in', path: '/admin/login' },
+  { name: 'developer-sign-in', path: '/developer/login' },
+  { name: 'developer-auth-gate', path: '/developer' },
 ];
 
 const screenshotDir = path.resolve(__dirname, '../../artifacts/browser-screenshots');
@@ -70,6 +80,15 @@ for (const route of pages) {
 
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await dismissOptionalCookies(page);
+    if (route.name === 'academic-calendar') {
+      await page.route('**/api/public-calendar-events*', async (requestRoute) => {
+        await requestRoute.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ events: [] }),
+        });
+      });
+    }
 
     for (const viewport of viewports) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
@@ -82,7 +101,20 @@ for (const route of pages) {
         await expect(page.getByRole('heading', { name: 'Sign In to Access Unit 2' })).toBeVisible();
         await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
       }
+      if (route.name === 'developer-auth-gate') {
+        await expect(page.getByRole('heading', { name: 'Developer Sign-In Required' })).toBeVisible();
+      }
+      if (route.name === 'english-subject') {
+        await expect(page.locator('body')).toContainText('Compulsory English');
+      }
+      if (route.name === 'nepali-subject') {
+        await expect(page.locator('body')).toContainText('अनिवार्य नेपाली');
+      }
       await expect(page.locator('body')).toBeVisible();
+      if (route.name === 'question-bank') {
+        await expect(page.getByRole('navigation', { name: 'Question bank pagination' })).toBeVisible();
+        await expect(page.locator('.question-bank-card')).toHaveCount(20);
+      }
       await page.screenshot({
         path: path.join(screenshotDir, `${route.name}-${viewport.name}.png`),
         fullPage: false,
@@ -138,19 +170,18 @@ test('site drawer supports keyboard focus, Escape dismissal and focus restoratio
   await expect(page.getByRole('button', { name: 'Open navigation menu' })).toBeFocused();
 });
 
-test('homepage quick jumps prefill the real search dialog and Escape restores focus', async ({ page }) => {
+test('homepage search dialog opens from the hero trigger and Escape restores focus', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
   await dismissOptionalCookies(page);
-  const quickJump = page.getByRole('button', { name: 'Class 11 Chemistry' });
-  await quickJump.click();
+  const searchTrigger = page.getByRole('button', { name: 'Search grades, subjects, chapters, or questions' });
+  await searchTrigger.click();
   const dialog = page.getByRole('dialog', { name: 'Search learning resources' });
   await expect(dialog).toBeVisible();
-  await expect(dialog.locator('input[type="text"]')).toHaveValue('Class 11 Chemistry');
   await expect(dialog.locator('input[type="text"]')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
-  await expect(quickJump).toBeFocused();
+  await expect(searchTrigger).toBeFocused();
 });
 
 test('student and administrator forms expose labelled fields and visible keyboard focus', async ({ page }) => {
@@ -158,21 +189,21 @@ test('student and administrator forms expose labelled fields and visible keyboar
   await dismissOptionalCookies(page);
   for (const route of ['/auth/login', '/auth/register', '/auth/forgot-password', '/admin/login']) {
     await page.goto(route, { waitUntil: 'domcontentloaded' });
-    const email = page.locator('input[type="email"]').first();
-    await expect(email).toBeVisible();
-    await expect(email).toHaveAttribute('id', /.+/);
-    const id = await email.getAttribute('id');
-    const associatedLabels = page.locator(`label[for="${id}"]`);
-    // A control may have more than one associated label. Verify that at least
-    // one is visible and that the computed accessible name remains meaningful.
-    await expect(associatedLabels.first()).toBeVisible();
-    await expect(email).toHaveAccessibleName(/Email Address/i);
+    const firstField = route === '/auth/register'
+      ? page.locator('#student-name')
+      : page.locator('input[type="email"]').first();
+    await expect(firstField).toBeVisible();
+    await expect(firstField).toHaveAttribute('id', /.+/);
+    const id = await firstField.getAttribute('id');
+    const visibleLabels = page.locator(`label[for="${id}"]`).filter({ visible: true });
+    await expect(visibleLabels).toHaveCount(1);
+    await expect(firstField).toHaveAccessibleName(route === '/auth/register' ? /Full Name/i : /Email Address/i);
     for (let attempt = 0; attempt < 30; attempt += 1) {
-      if (await email.evaluate((element) => element === document.activeElement)) break;
+      if (await firstField.evaluate((element) => element === document.activeElement)) break;
       await page.keyboard.press('Tab');
     }
-    await expect(email).toBeFocused();
-    const focusStyle = await email.evaluate((element) => {
+    await expect(firstField).toBeFocused();
+    const focusStyle = await firstField.evaluate((element) => {
       const style = getComputedStyle(element);
       return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth };
     });

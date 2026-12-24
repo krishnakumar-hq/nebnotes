@@ -1,20 +1,30 @@
 'use client';
 
 
-import React, { useState, useMemo, Suspense } from 'react';
+import React, { useState, useMemo, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { MathRenderer } from '../../components/MathRenderer';
 import { BookmarkButton } from '../../components/BookmarkButton';
+import { QuizPlayer } from '../../components/QuizPlayer';
 import { dataStore } from '../../lib/dataStore';
-import { GradeId, StreamId } from '../../../shared';
+import { GradeId, SolvedQuestion, StreamId } from '../../../shared';
 import {
   HelpCircle,
   Filter,
   Search,
   RotateCcw,
 } from 'lucide-react';
+
+const QUESTIONS_PER_PAGE = 20;
+
+const hasPublishedAnswer = (question: SolvedQuestion) => Boolean(
+  question.finalAnswer?.trim()
+  || question.intermediateSteps?.some((step) => step.trim())
+  || question.mcqExplanation?.trim()
+  || question.correctOptionKey
+);
 
 function SolutionsContent() {
   const searchParams = useSearchParams();
@@ -27,6 +37,8 @@ function SolutionsContent() {
   const initialExercise = searchParams?.get('exercise') || 'all';
   const initialTopic = searchParams?.get('topic') || 'all';
   const initialType = searchParams?.get('type') || 'all';
+  const initialMark = searchParams?.get('mark') || 'all';
+  const initialSolution = searchParams?.get('solution') || 'all';
   const initialQuery = searchParams?.get('q') || '';
 
   const [selectedGrade, setSelectedGrade] = useState<string>(initialGrade);
@@ -36,10 +48,29 @@ function SolutionsContent() {
   const [selectedExercise, setSelectedExercise] = useState<string>(initialExercise);
   const [selectedTopic, setSelectedTopic] = useState<string>(initialTopic);
   const [selectedType, setSelectedType] = useState<string>(initialType);
+  const [selectedMark, setSelectedMark] = useState<string>(initialMark);
+  const [selectedSolutionAvailability, setSelectedSolutionAvailability] = useState<string>(initialSolution);
   const [searchQuery, setSearchQuery] = useState<string>(initialQuery);
+  const [mcqPracticeOpen, setMcqPracticeOpen] = useState(false);
+  const [questionPage, setQuestionPage] = useState(1);
 
-  // Sync state to URL without full page reload
-  const updateUrl = (newParams: Record<string, string | undefined>) => {
+  useEffect(() => {
+    setSelectedGrade(searchParams.get('grade') || 'all');
+    setSelectedStream(searchParams.get('stream') || 'all');
+    setSelectedSubject(searchParams.get('subjectId') || 'all');
+    setSelectedChapter(searchParams.get('chapterId') || 'all');
+    setSelectedExercise(searchParams.get('exercise') || 'all');
+    setSelectedTopic(searchParams.get('topic') || 'all');
+    setSelectedType(searchParams.get('type') || 'all');
+    setSelectedMark(searchParams.get('mark') || 'all');
+    setSelectedSolutionAvailability(searchParams.get('solution') || 'all');
+    setSearchQuery(searchParams.get('q') || '');
+  }, [searchParams]);
+
+  const updateUrl = (
+    newParams: Record<string, string | undefined>,
+    historyMode: 'push' | 'replace' = 'push'
+  ) => {
     const p = new URLSearchParams(searchParams?.toString() || '');
     Object.entries(newParams).forEach(([k, v]) => {
       if (!v || v === 'all') {
@@ -50,7 +81,9 @@ function SolutionsContent() {
     });
     const queryString = p.toString();
     const newUrl = `/solutions${queryString ? `?${queryString}` : ''}`;
-    window.history.replaceState(null, '', newUrl);
+    if (`${window.location.pathname}${window.location.search}` === newUrl) return;
+    if (historyMode === 'push') window.history.pushState(null, '', newUrl);
+    else window.history.replaceState(null, '', newUrl);
   };
 
   // Cascading lists
@@ -198,6 +231,40 @@ function SolutionsContent() {
       exercise: selectedExercise,
       topic: selectedTopic,
       type: type === 'all' ? undefined : type,
+      mark: selectedMark,
+      solution: selectedSolutionAvailability,
+    });
+  };
+
+  const handleMarkChange = (mark: string) => {
+    setSelectedMark(mark);
+    updateUrl({
+      grade: selectedGrade,
+      stream: selectedStream,
+      subjectId: selectedSubject,
+      chapterId: selectedChapter,
+      exercise: selectedExercise,
+      topic: selectedTopic,
+      type: selectedType,
+      mark,
+      solution: selectedSolutionAvailability,
+      q: searchQuery || undefined,
+    });
+  };
+
+  const handleSolutionAvailabilityChange = (solution: string) => {
+    setSelectedSolutionAvailability(solution);
+    updateUrl({
+      grade: selectedGrade,
+      stream: selectedStream,
+      subjectId: selectedSubject,
+      chapterId: selectedChapter,
+      exercise: selectedExercise,
+      topic: selectedTopic,
+      type: selectedType,
+      mark: selectedMark,
+      solution,
+      q: searchQuery || undefined,
     });
   };
 
@@ -209,12 +276,14 @@ function SolutionsContent() {
     setSelectedExercise('all');
     setSelectedTopic('all');
     setSelectedType('all');
+    setSelectedMark('all');
+    setSelectedSolutionAvailability('all');
     setSearchQuery('');
+    setMcqPracticeOpen(false);
     updateUrl({});
   };
 
-  // Filter questions according to current strict hierarchy scope
-  const filteredQuestions = useMemo(() => {
+  const questionsInScope = useMemo(() => {
     return dataStore.getQuestions({
       grade: selectedGrade !== 'all' ? (selectedGrade as GradeId) : undefined,
       stream: selectedStream !== 'all' ? (selectedStream as StreamId) : undefined,
@@ -226,6 +295,44 @@ function SolutionsContent() {
       searchQuery: searchQuery || undefined,
     });
   }, [selectedGrade, selectedStream, selectedSubject, selectedChapter, selectedExercise, selectedTopic, selectedType, searchQuery]);
+
+  const availableMarks = useMemo(
+    () => Array.from(new Set(questionsInScope.map((question) => question.marks).filter((mark): mark is number => typeof mark === 'number'))).sort((a, b) => a - b),
+    [questionsInScope]
+  );
+  const filteredQuestions = useMemo(() => questionsInScope.filter((question) => {
+    if (selectedMark !== 'all' && String(question.marks ?? '') !== selectedMark) return false;
+    const hasAnswer = hasPublishedAnswer(question);
+    if (selectedSolutionAvailability === 'available' && !hasAnswer) return false;
+    if (selectedSolutionAvailability === 'unavailable' && hasAnswer) return false;
+    return true;
+  }), [questionsInScope, selectedMark, selectedSolutionAvailability]);
+
+  useEffect(() => {
+    setQuestionPage(1);
+  }, [filteredQuestions]);
+
+  const totalQuestionPages = Math.max(1, Math.ceil(filteredQuestions.length / QUESTIONS_PER_PAGE));
+  const paginatedQuestions = useMemo(() => {
+    const start = (questionPage - 1) * QUESTIONS_PER_PAGE;
+    return filteredQuestions.slice(start, start + QUESTIONS_PER_PAGE);
+  }, [filteredQuestions, questionPage]);
+  const firstQuestionNumber = filteredQuestions.length === 0 ? 0 : (questionPage - 1) * QUESTIONS_PER_PAGE + 1;
+  const lastQuestionNumber = Math.min(questionPage * QUESTIONS_PER_PAGE, filteredQuestions.length);
+  const displayQuestionNumbers = useMemo(() => {
+    const categoryCounts = new Map<string, number>();
+    const numbers = new Map<string, number>();
+    filteredQuestions.forEach((question) => {
+      const next = (categoryCounts.get(question.type) || 0) + 1;
+      categoryCounts.set(question.type, next);
+      numbers.set(question.id, next);
+    });
+    return numbers;
+  }, [filteredQuestions]);
+  const mcqQuestions = filteredQuestions.filter(
+    (question) => question.type === 'mcq' && question.options?.length && question.correctOptionKey
+  );
+  const mcqPracticeKey = mcqQuestions.map((question) => question.id).join(':');
 
   // Available question types in current filtered set
 
@@ -261,15 +368,15 @@ function SolutionsContent() {
   }, [selectedGrade, activeSubjectObj, activeChapterObj, selectedSubject, selectedExercise]);
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 bg-white min-h-screen">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 min-h-screen">
       <Breadcrumb items={breadcrumbItems} />
 
       <div className="border-b border-[#E5E5EA] pb-5 space-y-2">
         <h1 className="text-3xl sm:text-4xl font-bold text-[#1D1D1F] tracking-tight">
-          Question & Answer Solutions Directory
+          Question Bank &amp; Solutions
         </h1>
         <p className="text-[17px] text-[#6E6E73] leading-relaxed">
-          Strictly organized by Grade → Subject → Chapter → Exercise → Question. Filter content within your exact curriculum scope.
+          Explore curriculum questions by grade, subject, chapter, exercise, marks, and topic. MCQ answer keys stay hidden until you attempt them.
         </p>
 
         {/* Current Active Scope Pill */}
@@ -298,6 +405,16 @@ function SolutionsContent() {
               Exercise {selectedExercise}
             </span>
           )}
+          {selectedMark !== 'all' && (
+            <span className="px-3 py-1 rounded-full bg-[#F5F5F7] font-medium text-[#1D1D1F] border border-[#E5E5EA]">
+              {selectedMark} marks
+            </span>
+          )}
+          {selectedSolutionAvailability !== 'all' && (
+            <span className="px-3 py-1 rounded-full bg-[#EAF3EC] font-medium text-[#24633B]">
+              {selectedSolutionAvailability === 'available' ? 'Solution available' : 'No solution yet'}
+            </span>
+          )}
         </div>
       </div>
 
@@ -313,9 +430,9 @@ function SolutionsContent() {
 
           <div className="flex items-center space-x-3 text-sm">
             <span className="text-[#0071E3] font-semibold text-xs">
-              {filteredQuestions.length} Solutions in Scope
+              {filteredQuestions.length} Questions in Scope
             </span>
-            {(selectedGrade !== 'all' || selectedSubject !== 'all' || selectedChapter !== 'all' || selectedExercise !== 'all' || selectedTopic !== 'all' || selectedType !== 'all' || searchQuery) && (
+            {(selectedGrade !== 'all' || selectedStream !== 'all' || selectedSubject !== 'all' || selectedChapter !== 'all' || selectedExercise !== 'all' || selectedTopic !== 'all' || selectedType !== 'all' || selectedMark !== 'all' || selectedSolutionAvailability !== 'all' || searchQuery) && (
               <button
                 onClick={handleResetFilters}
                 className="text-[#86868B] hover:text-[#1D1D1F] font-medium flex items-center gap-1 transition-colors text-xs"
@@ -464,7 +581,7 @@ function SolutionsContent() {
         )}
 
         {/* Level 3: Question Type & Contextual Search */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-[#E5E5EA]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 pt-2 border-t border-[#E5E5EA]">
           <div>
             <label className="text-xs font-semibold uppercase text-[#86868B] block mb-1.5">
               7. Question Type
@@ -509,7 +626,7 @@ function SolutionsContent() {
                     topic: selectedTopic,
                     type: selectedType,
                     q: e.target.value || undefined,
-                  });
+                  }, 'replace');
                 }}
                 placeholder={
                   activeChapterObj
@@ -523,14 +640,75 @@ function SolutionsContent() {
               <Search className="w-3.5 h-3.5 text-[#86868B] absolute left-2.5 top-2.5" />
             </div>
           </div>
+
+          <div>
+            <label htmlFor="question-mark-filter" className="text-xs font-semibold uppercase text-[#86868B] block mb-1.5">
+              9. Marks
+            </label>
+            <select
+              id="question-mark-filter"
+              value={selectedMark}
+              onChange={(event) => handleMarkChange(event.target.value)}
+              className="w-full bg-white border border-[#D2D2D7] rounded-xl px-3 py-2 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+            >
+              <option value="all">All mark values</option>
+              {availableMarks.map((mark) => <option key={mark} value={mark}>{mark} {mark === 1 ? 'mark' : 'marks'}</option>)}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="question-solution-filter" className="text-xs font-semibold uppercase text-[#86868B] block mb-1.5">
+              10. Solution availability
+            </label>
+            <select
+              id="question-solution-filter"
+              value={selectedSolutionAvailability}
+              onChange={(event) => handleSolutionAvailabilityChange(event.target.value)}
+              className="w-full bg-white border border-[#D2D2D7] rounded-xl px-3 py-2 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+            >
+              <option value="all">All questions</option>
+              <option value="available">With a solution or key</option>
+              <option value="unavailable">Awaiting a solution</option>
+            </select>
+          </div>
         </div>
       </div>
+
+      {mcqQuestions.length > 0 && (
+        <section className="space-y-3" aria-label="Multiple-choice question practice">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D5E0D7] bg-[#EAF3EC] p-4">
+            <div>
+              <h2 className="text-sm font-bold text-[#172A20]">MCQ practice</h2>
+              <p className="text-xs text-[#51645A]">{mcqQuestions.length} interactive question{mcqQuestions.length === 1 ? '' : 's'} in the current filter. Answers appear after selection.</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMcqPracticeOpen((open) => !open)}
+              aria-expanded={mcqPracticeOpen}
+              aria-controls="question-bank-mcq-practice"
+              className="min-h-11 rounded-xl bg-[#2E7D32] px-4 py-2 text-xs font-semibold text-white hover:bg-[#21652A]"
+            >
+              {mcqPracticeOpen ? 'Close practice' : 'Start MCQ practice'}
+            </button>
+          </div>
+          {mcqPracticeOpen && (
+            <div id="question-bank-mcq-practice" className="space-y-3">
+              <QuizPlayer
+                key={mcqPracticeKey}
+                questions={mcqQuestions}
+                quizTitle="Question Bank MCQ Practice"
+                assessmentId="question-bank:filtered"
+              />
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Solutions Header */}
       {filteredQuestions.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <p className="text-sm font-medium text-[#6E6E73]">
-            Showing {filteredQuestions.length} solved questions
+            Showing {firstQuestionNumber}–{lastQuestionNumber} of {filteredQuestions.length} questions
           </p>
         </div>
       )}
@@ -554,7 +732,7 @@ function SolutionsContent() {
         </div>
       ) : (
         <div className="space-y-4">
-          {filteredQuestions.map((q) => {
+          {paginatedQuestions.map((q) => {
             const subject = dataStore.getSubjectById(q.subjectId);
             const chapter = dataStore.getChapterForQuestion(q);
             const isLanguageSubject = subject
@@ -564,24 +742,22 @@ function SolutionsContent() {
                     subject.name.toLowerCase().includes(l)
                 )
               : false;
-            const hasAnswer = !!(q.finalAnswer || (q.intermediateSteps && q.intermediateSteps.length > 0));
+            const hasAnswer = hasPublishedAnswer(q);
 
             return (
               <div
                 key={q.id}
-                className="bg-white rounded-2xl p-6 sm:p-7 border border-[#E5E5EA] shadow-apple-sm hover:border-[#D2D2D7] transition-all space-y-4"
+                className="question-bank-card min-w-0 max-w-full bg-white rounded-2xl p-6 sm:p-7 border border-[#E5E5EA] shadow-apple-sm hover:border-[#D2D2D7] transition-all space-y-4"
               >
                 {/* Question Header */}
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5EA] pb-3">
                   <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#EAF3EC] text-[#24633B]">
+                      Question {displayQuestionNumbers.get(q.id)}
+                    </span>
                     {q.exerciseNumber && (
                       <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA]">
                         Exercise {q.exerciseNumber}
-                      </span>
-                    )}
-                    {q.questionNumber && (
-                      <span className="text-xs font-medium text-[#86868B]">
-                        Q{q.questionNumber}{q.subQuestionNumber ? ` ${q.subQuestionNumber}` : ''}
                       </span>
                     )}
                     <span className="text-xs font-medium text-[#86868B]">
@@ -618,7 +794,6 @@ function SolutionsContent() {
 
                 {/* Reference & Link */}
                 <div className="flex flex-wrap items-center gap-3 text-xs text-[#86868B] italic">
-                  {q.curriculumRef && <span>Ref: {q.curriculumRef}</span>}
                   {chapter && (
                     <Link
                       href={`/subjects/${q.subjectId}/chapters/${chapter.id}${
@@ -631,8 +806,16 @@ function SolutionsContent() {
                   )}
                 </div>
 
-                {/* Answer — Always Visible by Default */}
-                {hasAnswer ? (
+                {/* MCQ keys stay in the attempt flow; written answers remain available below. */}
+                {q.type === 'mcq' ? (
+                  <div className="pt-4 border-t border-[#E5E5EA]">
+                    <p className="text-sm text-[#51645A]">
+                      {q.options?.length && q.correctOptionKey
+                        ? 'Answer key hidden. Start MCQ practice above and select an option to see feedback.'
+                        : 'Answer key hidden because no gradeable key is available. This item is not included in scored practice.'}
+                    </p>
+                  </div>
+                ) : hasAnswer ? (
                   <div className="pt-4 border-t border-[#E5E5EA] space-y-4">
                     {isLanguageSubject ? (
                       /* LANGUAGE SUBJECT ANSWER FORMAT */
@@ -723,6 +906,32 @@ function SolutionsContent() {
               </div>
             );
           })}
+          {totalQuestionPages > 1 && (
+            <nav
+              aria-label="Question bank pagination"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5E5EA] bg-white px-4 py-3"
+            >
+              <button
+                type="button"
+                onClick={() => setQuestionPage((current) => Math.max(1, current - 1))}
+                disabled={questionPage === 1}
+                className="min-h-10 rounded-xl border border-[#D2D2D7] px-4 text-sm font-semibold text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Previous
+              </button>
+              <p aria-live="polite" className="text-sm font-medium text-[#6E6E73]">
+                Page {questionPage} of {totalQuestionPages}
+              </p>
+              <button
+                type="button"
+                onClick={() => setQuestionPage((current) => Math.min(totalQuestionPages, current + 1))}
+                disabled={questionPage === totalQuestionPages}
+                className="min-h-10 rounded-xl border border-[#D2D2D7] px-4 text-sm font-semibold text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Next
+              </button>
+            </nav>
+          )}
         </div>
       )}
     </div>

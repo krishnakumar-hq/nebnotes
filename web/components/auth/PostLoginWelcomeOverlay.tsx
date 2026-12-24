@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { BookOpen, ShieldCheck } from 'lucide-react';
+import { GraduationCap, ShieldCheck } from 'lucide-react';
 
 interface PostLoginWelcomeOverlayProps {
   visible: boolean;
@@ -49,13 +49,13 @@ export function PostLoginWelcomeOverlay({
             className={`w-16 h-16 rounded-2xl flex items-center justify-center shadow-sm border ${
               isAdmin
                 ? 'bg-[#0F172A] border-slate-800 text-emerald-400'
-                : 'bg-[#0071E3] border-[#0077ED] text-white'
+                : 'bg-[#2E7D32] border-[#246628] text-white'
             }`}
           >
             {isAdmin ? (
               <ShieldCheck className="w-8 h-8" />
             ) : (
-              <BookOpen className="w-8 h-8" />
+              <GraduationCap className="w-8 h-8" />
             )}
           </div>
           <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">

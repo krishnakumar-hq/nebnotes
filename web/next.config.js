@@ -7,6 +7,10 @@ const path = require('path');
  */
 function loadWranglerPublicVars() {
   const vars = {};
+  // Next.js inlines these values; Worker Preview builds must not inherit production build secrets.
+  const isProductionBuild = process.env.WORKERS_CI_BRANCH === 'master';
+  const isWorkersPreviewBuild = process.env.WORKERS_CI_BRANCH !== undefined && !isProductionBuild;
+  const activeVarsSection = isProductionBuild ? '[vars]' : '[previews.vars]';
   try {
     const raw = fs.readFileSync(path.join(__dirname, 'wrangler.worker.toml'), 'utf8');
     let inVars = false;
@@ -14,14 +18,14 @@ function loadWranglerPublicVars() {
       const trimmed = line.trim();
       if (!trimmed || trimmed.startsWith('#')) continue;
       if (trimmed.startsWith('[')) {
-        inVars = trimmed === '[vars]';
+        inVars = trimmed === activeVarsSection;
         continue;
       }
       if (!inVars) continue;
       const match = trimmed.match(/^(NEXT_PUBLIC_[A-Z0-9_]+)\s*=\s*"([^"]*)"/);
       if (match) {
         const [, key, val] = match;
-        vars[key] = process.env[key] || val;
+        vars[key] = isWorkersPreviewBuild ? val : process.env[key] || val;
       }
     }
   } catch {

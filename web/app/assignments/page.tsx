@@ -5,7 +5,6 @@ import React, { useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { MathRenderer } from '../../components/MathRenderer';
-import { PdfDownloadButton } from '../../components/PdfDownloadButton';
 import { BookmarkButton } from '../../components/BookmarkButton';
 import { dataStore } from '../../lib/dataStore';
 import { GradeId } from '../../../shared';
@@ -37,7 +36,7 @@ function AssignmentsContent() {
           Curriculum Assignment Solutions
         </h1>
         <p className="text-[17px] text-[#6E6E73] leading-relaxed">
-          Comprehensive problem sets featuring multi-part subquestions, intermediate working steps, accounting tables, and clean PDF downloads.
+          Comprehensive problem sets featuring multi-part subquestions, intermediate working steps, and accounting tables for on-site study.
         </p>
       </div>
 
@@ -103,12 +102,6 @@ function AssignmentsContent() {
                     title={asg.title}
                     subjectId={asg.subjectId}
                     chapterId={chapter?.id || asg.chapterId}
-                  />
-                  <PdfDownloadButton
-                    type="assignment"
-                    assignment={asg}
-                    subject={subject}
-                    chapter={chapter}
                   />
                 </div>
               </div>

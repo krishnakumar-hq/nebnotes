@@ -512,7 +512,7 @@ function ProfileContent() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="student-profile-page min-h-screen bg-[#F1F5F0] flex items-center justify-center">
         <Loader2 className="w-6 h-6 animate-spin text-[#0071E3]" />
       </div>
     );
@@ -521,7 +521,7 @@ function ProfileContent() {
   // If user is not logged in, show sign-in prompt
   if (!user) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-16 text-center space-y-6">
+      <div className="student-profile-page max-w-4xl mx-auto px-4 py-16 text-center space-y-6">
         <Breadcrumb items={[{ label: 'Student Profile' }]} />
 
         <div className="bg-white rounded-3xl p-8 sm:p-12 border border-[#E5E5EA] shadow-apple-sm max-w-lg mx-auto space-y-6">
@@ -541,7 +541,7 @@ function ProfileContent() {
           <div className="space-y-3 pt-2">
             <Link
               href="/auth/login"
-              className="block w-full py-3 px-4 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-sm font-semibold transition-all shadow-apple-sm"
+              className="block w-full py-3 px-4 rounded-full bg-[#2E7D32] hover:bg-[#21652A] text-white text-sm font-semibold transition-all shadow-apple-sm"
             >
               Sign In to Account
             </Link>
@@ -549,7 +549,7 @@ function ProfileContent() {
               href="/auth/register"
               className="block w-full py-3 px-4 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold border border-[#E5E5EA] transition-all"
             >
-              Create Free Account ($0)
+              Create Student Account
             </Link>
           </div>
 
@@ -565,7 +565,7 @@ function ProfileContent() {
   const currentDisplayName = profile?.displayName || user.displayName || 'Student';
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 bg-white min-h-screen">
+    <div className="student-profile-page max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 bg-[#F1F5F0] min-h-screen">
       <Breadcrumb items={[{ label: 'Student Profile' }]} />
 
       {/* Header Profile Identity Card */}
@@ -585,7 +585,7 @@ function ProfileContent() {
                 className={`text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${
                   learningTrack === 'bachelors'
                     ? 'bg-[#2E7D32]/10 text-[#2E7D32]'
-                    : 'bg-[#0071E3]/10 text-[#0071E3]'
+                    : 'bg-[#2E7D32]/10 text-[#2E7D32]'
                 }`}
               >
                 {learningTrack === 'bachelors' ? "Bachelor's Profile" : 'Student Profile'}
@@ -625,28 +625,28 @@ function ProfileContent() {
 
       {/* Status Messages */}
       {actionError && (
-        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start space-x-2">
+        <div role="alert" aria-live="assertive" className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start space-x-2">
           <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
           <span>{actionError}</span>
         </div>
       )}
 
       {saveError && (
-        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start space-x-2">
+        <div role="alert" aria-live="assertive" className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start space-x-2">
           <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
           <span>{saveError}</span>
         </div>
       )}
 
       {saveSuccess && (
-        <div className="p-4 rounded-2xl bg-[#34C759]/10 border border-[#34C759]/20 text-xs text-[#248A3D] flex items-start space-x-2">
+        <div role="status" aria-live="polite" className="p-4 rounded-2xl bg-[#34C759]/10 border border-[#34C759]/20 text-xs text-[#248A3D] flex items-start space-x-2">
           <CheckCircle2 className="w-4 h-4 text-[#34C759] shrink-0 mt-0.5" />
           <span>Your student profile has been updated successfully!</span>
         </div>
       )}
 
       {resendSuccess && (
-        <div className="p-4 rounded-2xl bg-[#34C759]/10 border border-[#34C759]/20 text-xs text-[#248A3D] flex items-start space-x-2">
+        <div role="status" aria-live="polite" className="p-4 rounded-2xl bg-[#34C759]/10 border border-[#34C759]/20 text-xs text-[#248A3D] flex items-start space-x-2">
           <CheckCircle2 className="w-4 h-4 text-[#34C759] shrink-0 mt-0.5" />
           <span>Verification email dispatched. Please check your inbox and spam folder.</span>
         </div>
@@ -1289,7 +1289,7 @@ function ProfileContent() {
           <div className="text-xs text-[#6E6E73]">
             {isDirty ? (
               <span className="text-amber-600 font-semibold flex items-center space-x-1">
-                <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-amber-500" />
                 <span>You have unsaved changes in your profile.</span>
               </span>
             ) : (
@@ -1313,7 +1313,7 @@ function ProfileContent() {
             <button
               type="submit"
               disabled={saving}
-              className="flex-1 sm:flex-initial px-6 py-2.5 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-semibold transition-all shadow-apple-sm flex items-center justify-center space-x-1.5 disabled:opacity-50"
+              className="flex-1 sm:flex-initial px-6 py-2.5 rounded-full bg-[#2E7D32] hover:bg-[#21652A] text-white text-xs font-semibold transition-all shadow-apple-sm flex items-center justify-center space-x-1.5 disabled:opacity-50"
             >
               {saving ? (
                 <>

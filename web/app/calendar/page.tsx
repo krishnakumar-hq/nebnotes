@@ -4,7 +4,6 @@ import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import {
-  Calendar as CalendarIcon,
   Clock,
   ArrowLeft,
   ChevronLeft,
@@ -86,6 +85,9 @@ export default function CalendarPage() {
   const [selectedDayInfo, setSelectedDayInfo] = useState<DayDetailInfo | null>(null);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [managedCalendarEvents, setManagedCalendarEvents] = useState<ManagedPublicCalendarEvent[]>([]);
+  const [managedCalendarLoading, setManagedCalendarLoading] = useState(true);
+  const [managedCalendarError, setManagedCalendarError] = useState<string | null>(null);
+  const [managedCalendarRetry, setManagedCalendarRetry] = useState(0);
 
   // Sync today on mount
   useEffect(() => {
@@ -104,17 +106,29 @@ export default function CalendarPage() {
   useEffect(() => {
     const firstDate = baseGridData.days[0]?.isoDate;
     const lastDate = baseGridData.days[baseGridData.days.length - 1]?.isoDate;
-    if (!firstDate || !lastDate) return;
+    if (!firstDate || !lastDate) {
+      setManagedCalendarLoading(false);
+      return;
+    }
     const controller = new AbortController();
+    setManagedCalendarLoading(true);
+    setManagedCalendarError(null);
+    setManagedCalendarEvents([]);
     fetch('/api/public-calendar-events?from=' + encodeURIComponent(firstDate) + '&to=' + encodeURIComponent(lastDate), {
       cache: 'no-store', signal: controller.signal,
     }).then(async (response) => {
       if (!response.ok) throw new Error('Calendar event feed unavailable');
       const data = await response.json() as { events?: ManagedPublicCalendarEvent[] };
       if (!controller.signal.aborted) setManagedCalendarEvents(Array.isArray(data.events) ? data.events : []);
-    }).catch(() => { if (!controller.signal.aborted) setManagedCalendarEvents([]); });
+    }).catch(() => {
+      if (controller.signal.aborted) return;
+      setManagedCalendarEvents([]);
+      setManagedCalendarError('Published academic events could not be loaded.');
+    }).finally(() => {
+      if (!controller.signal.aborted) setManagedCalendarLoading(false);
+    });
     return () => controller.abort();
-  }, [baseGridData]);
+  }, [baseGridData, managedCalendarRetry]);
 
   const gridData: MonthGridData = useMemo(() => ({
     ...baseGridData,
@@ -256,7 +270,7 @@ export default function CalendarPage() {
   const isBoth = language === 'both';
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 bg-white min-h-screen">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 bg-[#F1F5F0] min-h-screen">
       {/* Back to Home Navigation */}
       <div className="flex items-center justify-between">
         <Link
@@ -280,16 +294,6 @@ export default function CalendarPage() {
       <div className="bg-white rounded-3xl p-6 sm:p-9 border border-[#E5E5EA] shadow-apple-sm space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-[#D97706]/10 text-[#D97706] border border-[#D97706]/20 uppercase tracking-wider">
-                <CalendarIcon className="w-3.5 h-3.5" />
-                <span>Bilingual Nepali Patro & Academic Calendar</span>
-              </span>
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#2E7D32]/10 text-[#2E7D32] border border-[#2E7D32]/20">
-                Official MOHA & Panchanga Verified (BS 2081–2083)
-              </span>
-            </div>
-
             <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-[#1D1D1F] tracking-tight leading-tight">
               {isEn
                 ? 'Nepali–English Calendar & Panchang'
@@ -297,6 +301,10 @@ export default function CalendarPage() {
                 ? 'नेपाली–अंग्रेजी क्यालेन्डर तथा पञ्चाङ्ग'
                 : 'Nepali–English Calendar • नेपाली पात्रो'}
             </h1>
+
+            <span className="inline-flex text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#2E7D32]/10 text-[#2E7D32] border border-[#2E7D32]/20">
+              Official MOHA & Panchanga Verified (BS 2081–2083)
+            </span>
 
             <p className="text-sm sm:text-base text-[#6E6E73] leading-relaxed">
               Complete Bikram Sambat (वि.सं.) and Gregorian (A.D.) calendar with official government holidays, daily Tithi, sunrise and sunset timings, and NEB/SEE examination schedules.
@@ -412,6 +420,27 @@ export default function CalendarPage() {
           <CalendarSearch language={language} onSelectResult={handleSelectSearchResult} />
         </div>
       </div>
+
+      {managedCalendarLoading && (
+        <p role="status" className="text-sm text-[#51645A]">
+          Loading published academic events…
+        </p>
+      )}
+      {managedCalendarError && (
+        <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            {managedCalendarError} Built-in calendar dates and observances remain available.
+          </p>
+          <button
+            type="button"
+            onClick={() => setManagedCalendarRetry((retry) => retry + 1)}
+            disabled={managedCalendarLoading}
+            className="min-h-11 shrink-0 rounded-full border border-amber-300 bg-white px-4 text-sm font-semibold text-amber-950 hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 disabled:opacity-60"
+          >
+            Retry event updates
+          </button>
+        </div>
+      )}
 
       {/* Month Navigation Bar (Shown on Month & Week Views) */}
       {(viewType === 'month' || viewType === 'week') && (

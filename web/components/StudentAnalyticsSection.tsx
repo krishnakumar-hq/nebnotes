@@ -46,7 +46,6 @@ export const StudentAnalyticsSection: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [goalInput, setGoalInput] = useState<number>(150);
   const [savingGoal, setSavingGoal] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [optedOut, setOptedOut] = useState<boolean>(() => analyticsTracker.isOptedOut());
   const [levelFilter, setLevelFilter] = useState<'all' | 'school' | 'bachelors'>('all');
@@ -144,24 +143,6 @@ export const StudentAnalyticsSection: React.FC = () => {
       await loadAnalytics();
     } catch {
       setError('Could not update analytics preference right now.');
-    }
-  };
-
-  const handleDeleteAnalytics = async () => {
-    if (!user) return;
-    try {
-      const token = await user.getIdToken();
-      const res = await fetch('/api/analytics/student', {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) {
-        setConfirmDelete(false);
-        setStatusMsg('Your cloud learning analytics history has been deleted.');
-        await loadAnalytics();
-      }
-    } catch {
-      setError('Could not delete analytics records right now.');
     }
   };
 
@@ -270,38 +251,13 @@ export const StudentAnalyticsSection: React.FC = () => {
               <span>Pause Analytics</span>
             </button>
           )}
-          {!confirmDelete ? (
-            <button
-              type="button"
-              onClick={() => setConfirmDelete(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50 transition-colors"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>Delete My Learning Analytics</span>
-            </button>
-          ) : (
-            <div className="flex flex-col sm:flex-row items-end sm:items-center gap-2">
-              <span className="text-[11px] text-rose-800 font-medium">
-                Deletes analytics history only (your login account and profile remain intact).
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleDeleteAnalytics}
-                  className="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700"
-                >
-                  Confirm Delete
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmDelete(false)}
-                  className="px-3 py-1.5 rounded-xl border border-cream-300 text-xs font-semibold"
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          )}
+          <a
+            href="mailto:nebnotes1@gmail.com?subject=Request%20to%20delete%20my%20learning%20activity%20data"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#DCE5DC] bg-white text-[#2E7D32] text-xs font-semibold hover:bg-[#F5F9F5] transition-colors"
+            title="Email nebnotes1@gmail.com to request removal of your learning activity records"
+          >
+            <span>Request Activity Removal</span>
+          </a>
         </div>
       </div>
 

@@ -536,22 +536,26 @@ export function StudentManagementPanel({
 
   const handleSupportAction = (
     studentKey: string,
-    action: 'reset_goals' | 'disable_leaderboard' | 'deactivate' | 'reactivate' | 'delete_account'
+    action: 'reset_goals' | 'disable_leaderboard' | 'deactivate' | 'reactivate' | 'delete_analytics' | 'delete_account'
   ) => {
-    const isDelete = action === 'delete_account';
+    const isDelete = action === 'delete_account' || action === 'delete_analytics';
     const labels: Record<typeof action, string> = {
       reset_goals: `Reset study goals for ${studentKey}`,
       disable_leaderboard: `Opt out ${studentKey} from leaderboard`,
       deactivate: `Deactivate student account ${studentKey}`,
       reactivate: `Reactivate student account ${studentKey}`,
+      delete_analytics: `Delete learning activity/analytics for ${studentKey}`,
       delete_account: `Soft-delete student account ${studentKey}`,
     };
     setReauthState({
       open: true,
       actionLabel: labels[action],
-      impactWarning: isDelete
-        ? 'Soft-deleting this student marks their analytics record as deleted and removes leaderboard participation while preserving security audit history.'
-        : undefined,
+      impactWarning:
+        action === 'delete_analytics'
+          ? 'Deletes only this student’s learning activity, quiz attempts, and derived analytics aggregates. Their login account, profile, and audit logs remain intact.'
+          : isDelete
+            ? 'Soft-deleting this student marks their analytics record as deleted and removes leaderboard participation while preserving security audit history.'
+            : undefined,
       requireSecondConfirmation: isDelete,
       run: async () => {
         const token = await user.getIdToken(true);
@@ -811,6 +815,13 @@ export function StudentManagementPanel({
                       Deactivate Account (Reauth)
                     </button>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => handleSupportAction(String(selectedStudent.student_key), 'delete_analytics')}
+                    className="w-full py-2 px-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-semibold"
+                  >
+                    Delete Learning Activity Only (Reauth + Confirm)
+                  </button>
                   <button
                     type="button"
                     onClick={() => handleSupportAction(String(selectedStudent.student_key), 'delete_account')}

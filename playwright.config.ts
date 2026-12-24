@@ -4,6 +4,8 @@ import path from 'node:path';
 const serverMode = process.env.NEB_E2E_SERVER || 'worker';
 const rawPort = process.env.NEB_E2E_PORT || '3000';
 const e2ePort = Number(rawPort);
+const rawPersistPath = process.env.NEB_E2E_PERSIST_TO || '.wrangler/e2e-state';
+const persistPathParts = rawPersistPath.replace(/\\/g, '/').split('/');
 
 if (!Number.isInteger(e2ePort) || e2ePort < 1 || e2ePort > 65535) {
   throw new Error(`Invalid NEB_E2E_PORT: ${rawPort}`);
@@ -14,6 +16,13 @@ if (!['worker', 'node', 'dev'].includes(serverMode)) {
 if (serverMode === 'worker' && e2ePort !== 3000) {
   throw new Error('The Cloudflare Worker preview uses port 3000; use NEB_E2E_SERVER=node or dev for a custom port.');
 }
+if (
+  path.isAbsolute(rawPersistPath) ||
+  persistPathParts[0] !== '.wrangler' ||
+  persistPathParts.some((part) => !/^[a-zA-Z0-9._-]+$/.test(part))
+) {
+  throw new Error('NEB_E2E_PERSIST_TO must be a safe relative path inside web/.wrangler.');
+}
 
 const e2eBaseUrl = `http://127.0.0.1:${e2ePort}`;
 const localServerCommand =
@@ -21,7 +30,7 @@ const localServerCommand =
     ? 'node web/.next/standalone/web/server.js'
     : serverMode === 'dev'
       ? `npm --prefix web run dev -- --hostname 127.0.0.1 --port ${e2ePort}`
-      : 'npm --prefix web run e2e:start';
+      : `npm --prefix web run cloudflare:preview -- --env preview --port ${e2ePort} --persist-to "${path.join(...persistPathParts)}"`;
 
 export default defineConfig({
   testDir: './tests/browser',
