@@ -1,4 +1,5 @@
 import { dataStore } from '../web/lib/dataStore';
+import { getGrade11MathTextbookChapterForRecord } from '../shared';
 
 console.log('=== NEB NOTES NEPAL CONTENT & DUPLICATE AUDIT ===\n');
 
@@ -113,4 +114,63 @@ for (const g of ['6', '7', '8', '9', '10', '11', '12']) {
   const gSubs = subjects.filter((s) => s.grade === g);
   const gChaps = chapters.filter((c) => gSubs.some((s) => s.id === c.subjectId));
   console.log(`Grade ${g}: ${gSubs.length} subjects, ${gChaps.length} chapters`);
+}
+
+
+// 9. Audit repeated maths prompts independently of question IDs. This report
+// is diagnostic: repetitions are surfaced for editorial review, never deleted.
+const mathSubjects = subjects.filter((subject) => /math/i.test(subject.id + ' ' + subject.name));
+const mathSubjectIds = new Set(mathSubjects.map((subject) => subject.id));
+const mathQuestions = questions.filter((question) => mathSubjectIds.has(question.subjectId));
+const normalizedPrompt = (value: string): string => value
+  .normalize('NFKC')
+  .toLocaleLowerCase()
+  .replace(/\\(?:left|right|displaystyle|text|mathrm|mathbf|mathit|operatorname)\\b/g, ' ')
+  .replace(/\\(?:begin|end)\\{[^}]+\\}/g, ' ')
+  .replace(/\\\\[,;!:\\s]/g, ' ')
+  .replace(/\\s+/g, ' ')
+  .replace(/[^\\p{L}\\p{N}]+/gu, ' ')
+  .trim();
+
+const mathPromptGroups = new Map<string, typeof mathQuestions>();
+for (const question of mathQuestions) {
+  const exerciseNumber = question.exerciseNumber
+    || question.curriculumRef?.match(/exercise\\s+([\\d.]+)/i)?.[1];
+  if (!exerciseNumber) continue;
+  const canonicalChapterId = question.subjectId === 'g11-sci-math'
+    ? getGrade11MathTextbookChapterForRecord(question) || question.chapterId
+    : question.chapterId;
+  const promptKey = normalizedPrompt(question.questionText || '');
+  if (promptKey.length < 24) continue;
+  const key = [question.subjectId, canonicalChapterId, exerciseNumber, question.type, promptKey].join('|');
+  const group = mathPromptGroups.get(key) || [];
+  group.push(question);
+  mathPromptGroups.set(key, group);
+}
+const repeatedMathPrompts = [...mathPromptGroups.entries()]
+  .filter(([, group]) => group.length > 1)
+  .map(([, group]) => ({
+    chapterId: group[0].chapterId,
+    exerciseNumber: group[0].exerciseNumber || group[0].curriculumRef || 'unmapped',
+    records: group.map((question) => ({
+      id: question.id,
+      question: question.questionText.slice(0, 180),
+      source: question.curriculumRef || 'No curriculum reference',
+    })),
+  }));
+const mathQuestionsMissingSolution = mathQuestions.filter((question) =>
+  !Array.isArray(question.intermediateSteps)
+  || question.intermediateSteps.length === 0
+  || !question.finalAnswer?.trim()
+);
+console.log('\\n--- Cross-grade Mathematics Content Audit ---');
+console.log('Mathematics subjects in catalogue: ' + (mathSubjects.map((subject) => subject.name + ' (' + subject.id + ')').join(', ') || 'none'));
+console.log('Mathematics solved-question records: ' + mathQuestions.length);
+console.log('Mathematics records without worked steps or final answers: ' + mathQuestionsMissingSolution.length);
+console.log('Potential exact duplicate mathematics prompts in the same chapter/exercise/type: ' + repeatedMathPrompts.length);
+if (mathQuestionsMissingSolution.length > 0) {
+  console.log('Records requiring editorial review:', mathQuestionsMissingSolution.slice(0, 20).map((question) => question.id));
+}
+if (repeatedMathPrompts.length > 0) {
+  console.log('Repeated prompts for editorial review:', JSON.stringify(repeatedMathPrompts.slice(0, 20), null, 2));
 }
