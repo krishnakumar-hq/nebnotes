@@ -1,20 +1,14 @@
 'use client';
+import { useChemistryMcqBank, useChemistryCheckedSetter } from '../hooks/useChemistryMcqBank';
+import { ChemistryPreviewContext, ChemistryQuestionContext } from './ChemistryMcqFeedback';
+import type { SchoolLessonHubProps } from './SchoolLessonMcqs';
+import type { ChemistryUnit14Bank } from '../../shared/data/chemistryUnit14Mcqs.server';
+import { ChemistryFigureForPrompt } from './ChemistryQuestionFigure';
 
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, BookOpen, Calculator, RotateCcw, Search, Sparkles, CheckCircle2, Award, Beaker } from 'lucide-react';
-import {
-  CHEMISTRY_UNIT14_METADATA,
-  CHEMISTRY_UNIT14_NOTES,
-  CHEMISTRY_UNIT14_WORKED,
-  CHEMISTRY_UNIT14_MCQS,
-  CHEMISTRY_UNIT14_SHORT,
-  CHEMISTRY_UNIT14_LONG,
-  CHEMISTRY_UNIT14_ACTIVITIES,
-  CHEMISTRY_UNIT14_IMPORTANT,
-  ChemistryUnit14Module,
-  ChemistryUnit14Question
-} from '../../shared/data/chemistryUnit14Learning';
+import { CHEMISTRY_UNIT14_METADATA, CHEMISTRY_UNIT14_NOTES, CHEMISTRY_UNIT14_WORKED, CHEMISTRY_UNIT14_SHORT, CHEMISTRY_UNIT14_LONG, CHEMISTRY_UNIT14_ACTIVITIES, CHEMISTRY_UNIT14_IMPORTANT, ChemistryUnit14Module, ChemistryUnit14Question } from '../../shared/data/chemistryUnit14Learning';
 import { ChemistryQuestionCard } from './ChemistryQuestionCard';
 import { MathRenderer } from './MathRenderer';
 import { ChemistryMcqFeedback, ChemistryMcqOption } from './ChemistryMcqFeedback';
@@ -48,58 +42,7 @@ const modules: { id: ChemistryUnit14Module; label: string; description: string; 
   }
 ];
 
-function AlkaneMassesBarChart() {
-  return (
-    <div className="my-3 rounded-xl border border-sky-200 bg-sky-50/50 p-4">
-      <div className="flex items-center justify-between pb-2 mb-2 border-b border-sky-100">
-        <span className="text-xs font-bold text-sky-900 uppercase tracking-wider">
-          Molecular Mass Comparison of Adjacent Homologues
-        </span>
-        <span className="text-[11px] font-semibold text-slate-500">Curriculum Hydrocarbon Classification Chart</span>
-      </div>
-      <div className="flex justify-center">
-        <svg
-          viewBox="0 0 340 180"
-          className="w-full max-w-sm h-auto"
-          role="img"
-          aria-label="Bar chart showing molecular masses: Compound A = 16 g/mol, Compound B = 30 g/mol, Compound C = 44 g/mol with step difference of 14 g/mol"
-        >
-          <line x1="50" y1="20" x2="310" y2="20" stroke="#e2e8f0" strokeDasharray="3 3" />
-          <line x1="50" y1="55" x2="310" y2="55" stroke="#e2e8f0" strokeDasharray="3 3" />
-          <line x1="50" y1="90" x2="310" y2="90" stroke="#e2e8f0" strokeDasharray="3 3" />
-          <line x1="50" y1="125" x2="310" y2="125" stroke="#e2e8f0" strokeDasharray="3 3" />
-          
-          <text x="42" y="24" textAnchor="end" fontSize="10" fill="#64748b" fontWeight="600">50</text>
-          <text x="42" y="59" textAnchor="end" fontSize="10" fill="#64748b" fontWeight="600">38</text>
-          <text x="42" y="94" textAnchor="end" fontSize="10" fill="#64748b" fontWeight="600">25</text>
-          <text x="42" y="129" textAnchor="end" fontSize="10" fill="#64748b" fontWeight="600">12</text>
-          <text x="42" y="153" textAnchor="end" fontSize="10" fill="#64748b" fontWeight="600">0</text>
 
-          <line x1="50" y1="150" x2="310" y2="150" stroke="#94a3b8" strokeWidth="1.5" />
-          <line x1="50" y1="20" x2="50" y2="150" stroke="#94a3b8" strokeWidth="1.5" />
-
-          <rect x="75" y="108.4" width="45" height="41.6" rx="4" fill="#0284c7" />
-          <text x="97.5" y="102" textAnchor="middle" fontSize="11" fontWeight="700" fill="#0369a1">16</text>
-          <text x="97.5" y="165" textAnchor="middle" fontSize="11" fontWeight="700" fill="#1e293b">A (CH₄)</text>
-
-          <rect x="155" y="72" width="45" height="78" rx="4" fill="#0d9488" />
-          <text x="177.5" y="65" textAnchor="middle" fontSize="11" fontWeight="700" fill="#0f766e">30</text>
-          <text x="177.5" y="165" textAnchor="middle" fontSize="11" fontWeight="700" fill="#1e293b">B (C₂H₆)</text>
-
-          <rect x="235" y="35.6" width="45" height="114.4" rx="4" fill="#6366f1" />
-          <text x="257.5" y="29" textAnchor="middle" fontSize="11" fontWeight="700" fill="#4338ca">44</text>
-          <text x="257.5" y="165" textAnchor="middle" fontSize="11" fontWeight="700" fill="#1e293b">C (C₃H₈)</text>
-
-          <text x="136" y="95" textAnchor="middle" fontSize="9" fontWeight="700" fill="#d97706">+14 u</text>
-          <text x="216" y="60" textAnchor="middle" fontSize="9" fontWeight="700" fill="#d97706">+14 u</text>
-        </svg>
-      </div>
-      <div className="mt-2 text-center text-xs text-slate-600 font-medium">
-        <MathRenderer content="Constant homologous mass increment: $\Delta M = 14\text{ u}$ ($-\mathrm{CH}_2-$ unit), matching alkane series formula $\mathrm{C}_n\mathrm{H}_{2n+2}$." />
-      </div>
-    </div>
-  );
-}
 
 function WrittenQuestion({
   item,
@@ -136,11 +79,15 @@ function WrittenQuestion({
   );
 }
 
-export function ChemistryUnit14Hub() {
+export function ChemistryUnit14Hub({ previewItem }: SchoolLessonHubProps) {
   const [active, setActive] = useState<ChemistryUnit14Module>('notes');
   const [selected, setSelected] = useState<Record<number, number>>({});
-  const [checked, setChecked] = useState<Record<number, boolean>>({});
+  const [checked, setCheckedRaw] = useState<Record<number, boolean>>({});
   const [mcqSearch, setMcqSearch] = useState('');
+  const chemistryBank = useChemistryMcqBank<ChemistryUnit14Bank>("g11-chem-c12", 14, previewItem);
+  const CHEMISTRY_UNIT14_MCQS = chemistryBank.items;
+  const setChecked = useChemistryCheckedSetter(setCheckedRaw, checked, selected, chemistryBank.check);
+
 
   const resetMcqs = () => {
     setSelected({});
@@ -159,7 +106,7 @@ export function ChemistryUnit14Hub() {
       q.choices.some((c) => c.toLowerCase().includes(mcqSearch.toLowerCase()))
   );
 
-  return (
+  return <ChemistryPreviewContext.Provider value={Boolean(previewItem)}><ChemistryQuestionContext.Provider value={{ unit: 14, positions: chemistryBank.positions }}>{chemistryBank.error && <p role="alert" className="text-red-700">{chemistryBank.error}</p>}{((
     <main className="min-h-screen overflow-x-clip bg-[#fbfaf5] pb-16 text-slate-800">
       <div className="mx-auto w-full px-3.5 py-7 sm:px-6 lg:px-8">
         <Link
@@ -417,12 +364,12 @@ export function ChemistryUnit14Hub() {
                       >
                         <div className="flex items-baseline justify-between gap-2">
                           <span className="text-xs font-bold text-amber-800">MCQ {qNum}</span>
-                          <span className="text-[11px] text-slate-400">{q.sourceId}</span>
+
                         </div>
                         <div className="mt-1 font-semibold text-slate-900">
-                          <MathRenderer content={q.question} />
+                          <><MathRenderer content={q.question} /><ChemistryFigureForPrompt unit={14} question={q.question} figureId={'figureId' in q ? String(q.figureId || '') : undefined} unavailable={'figureUnavailable' in q && Boolean(q.figureUnavailable)} /></>
                         </div>
-                        {qNum === 2 && <AlkaneMassesBarChart />}
+
 
                         {/* Options */}
                         <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
@@ -559,5 +506,5 @@ export function ChemistryUnit14Hub() {
         </div>
       </div>
     </main>
-  );
+  ))}</ChemistryQuestionContext.Provider></ChemistryPreviewContext.Provider>;
 }

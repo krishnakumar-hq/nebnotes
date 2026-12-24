@@ -159,8 +159,8 @@ export function UnifiedContentLibrary({
 
   const adoptStaticRecord = async () => {
     if (!selected || selected.source !== 'static-json' || !selectedRecord) return;
-    const isPhysicsMcq = selected.sourceIdentifier.startsWith('physics:g11-phy-c');
-    const body = isPhysicsMcq ? String(selectedRecord.questionText || '') : staticContentBody(selectedRecord, selected.contentType.startsWith('csit:') ? 'csit-resource' : selected.contentType);
+    const isSchoolMcq = selected.subtype === 'mcq' && Array.isArray(selectedRecord.options);
+    const body = isSchoolMcq ? String(selectedRecord.questionText || '') : staticContentBody(selectedRecord, selected.contentType.startsWith('csit:') ? 'csit-resource' : selected.contentType);
     if (!body.trim()) {
       setError('This source record has no supported editable text. Its original JSON remains unchanged.');
       return;
@@ -184,7 +184,7 @@ export function UnifiedContentLibrary({
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contentType: selected.contentType,
-          ...(isPhysicsMcq ? { subtype: 'mcq' } : {}),
+          ...(isSchoolMcq ? { subtype: 'mcq' } : {}),
           destinationType,
           destinationId,
           title: selected.title.slice(0, 200),
@@ -192,11 +192,12 @@ export function UnifiedContentLibrary({
           body,
           status: 'draft',
           metadata: {
-            ...(isPhysicsMcq && Array.isArray(selectedRecord.options) ? {
+            ...(isSchoolMcq && Array.isArray(selectedRecord.options) ? {
               ...Object.fromEntries((selectedRecord.options as Array<{ key: string; text: string }>).map((option) => ['mcq' + option.key, option.text])),
               mcqCorrect: String(selectedRecord.correctOptionKey || ''),
               mcqExplanation: String(selectedRecord.mcqExplanation || ''),
               ...(typeof selectedRecord.ruleCitation === 'string' ? { mcqRuleCitation: selectedRecord.ruleCitation } : {}),
+              ...(typeof selectedRecord.figureId === 'string' ? { chemistryFigureId: selectedRecord.figureId } : {}),
             } : {}),
             sourceType: 'static-json',
             sourceIdentifier: selected.sourceIdentifier,
@@ -454,7 +455,7 @@ export function UnifiedContentLibrary({
               <button type="button" onClick={() => { setSelected(null); setSelectedRecord(null); }} className="min-h-10 rounded-xl border border-[#D2D2D7] px-4 text-sm font-semibold text-[#424245]">Close</button>
             </div>
           </div>
-          {selected.adoptable === false && <p className="text-sm text-amber-800">This source has an unsupported option count. Its original remains available for viewing and visibility management.</p>}
+          {selected.adoptable === false && <p className="text-sm text-amber-800">This source has an unsupported answer format, option count, or unavailable diagram. Its original remains available for viewing and visibility management.</p>}
           {csitVisibilityHistory && <div className="rounded-xl border p-3 text-sm"><strong>Visibility history</strong>
             {csitVisibilityHistory.length ? <ul className="mt-2 list-inside list-disc">{csitVisibilityHistory.map((entry, index) => <li key={index}>{entry.next_visible ? 'Shown' : 'Hidden'} · {new Date(entry.created_at).toLocaleString()}</li>)}</ul> : <p>No visibility changes recorded.</p>}
           </div>}

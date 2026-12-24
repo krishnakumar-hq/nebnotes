@@ -3,7 +3,6 @@ import {
   CHEMISTRY_UNIT1_ACTIVITY_ANSWERS,
   CHEMISTRY_UNIT1_HIGH_YIELD,
   CHEMISTRY_UNIT1_HIGH_YIELD_NUMERICALS,
-  CHEMISTRY_UNIT1_MCQS,
   CHEMISTRY_UNIT1_NOTES,
   CHEMISTRY_UNIT1_SHORT_ANSWERS,
   CHEMISTRY_UNIT1_WORKED_EXAMPLES,
@@ -11,7 +10,6 @@ import {
 import {
   CHEMISTRY_UNIT2_EXERCISES,
   CHEMISTRY_UNIT2_HIGH_YIELD,
-  CHEMISTRY_UNIT2_MCQS,
   CHEMISTRY_UNIT2_NOTES,
   CHEMISTRY_UNIT2_NUMERICALS,
   CHEMISTRY_UNIT2_PDF_QUESTIONS,
@@ -37,7 +35,6 @@ export const GRADE11_SCIENCE_NOTES: ChapterNote[] = [
     lessonText: [
       ...CHEMISTRY_UNIT1_NOTES.map((section) => `${section.title}\n${section.body}`),
       ...CHEMISTRY_UNIT1_WORKED_EXAMPLES.map((example) => `${example.title}\n${example.question}\n${example.given.join(' ')}\n${example.working.join(' ')}\n${example.answer}`),
-      ...CHEMISTRY_UNIT1_MCQS.map((question) => `${question.question}\n${question.choices.join(' ')}\n${question.explanation}`),
       ...CHEMISTRY_UNIT1_SHORT_ANSWERS.map((question) => `${question.question}\n${question.answer}`),
       ...CHEMISTRY_UNIT1_ACTIVITY_ANSWERS.map((question) => `${question.question}\n${question.answer}`),
       ...CHEMISTRY_UNIT1_HIGH_YIELD.map((question) => `${question.question}\n${question.answer}`),
@@ -105,7 +102,6 @@ export const GRADE11_SCIENCE_NOTES: ChapterNote[] = [
     lessonText: [
       ...CHEMISTRY_UNIT2_NOTES.map((section) => `${section.title}\n${section.body}`),
       ...CHEMISTRY_UNIT2_NUMERICALS.map((item) => `${item.number}\n${item.question}\n${item.solution}`),
-      ...CHEMISTRY_UNIT2_MCQS.map((item) => `${item.question}\n${item.choices.join(' ')}\n${item.explanation}`),
       ...CHEMISTRY_UNIT2_TEXTBOOK_ANSWERS.map((item) => `${item.number}\n${item.question}\n${item.solution}`),
       ...CHEMISTRY_UNIT2_EXERCISES.map((item) => `${item.number}\n${item.question}\n${item.solution}`),
       ...CHEMISTRY_UNIT2_PDF_QUESTIONS.map((item) => `${item.number}\n${item.question}\n${item.solution}`),

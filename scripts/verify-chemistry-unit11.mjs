@@ -1,3 +1,4 @@
+import { readChemistryLearning } from './chemistry-verification-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -6,12 +7,12 @@ import { createRequire } from 'node:module';
 
 const root = process.cwd();
 const require = createRequire(import.meta.url);
-const ts = require('../web/node_modules/typescript/lib/typescript.js');
+const ts = require('typescript');
 
 function loadData(relativePath) {
   const filename = path.join(root, relativePath);
   const fileRequire = createRequire(filename);
-  const source = fs.readFileSync(filename, 'utf8');
+  const source = readChemistryLearning(filename);
   const js = ts.transpile(source, { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 });
   const exports = {};
   vm.runInNewContext(`(function(exports, require, module) { ${js}\n})`, { console }, { filename })(exports, fileRequire, { exports });
@@ -56,8 +57,8 @@ console.log('Found Unit 10 Ores table rows:', tableLines.length, '(Expected 15)'
 assert.equal(tableLines.length, 15, 'Unit 10 Ores table row count mismatch');
 
 console.log('--- Verifying Router Dispatch in page.tsx ---');
-const routerSource = fs.readFileSync('web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx', 'utf8');
+const routerSource = fs.readFileSync('web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx', 'utf8');
 assert.ok(routerSource.includes("chapterId === 'g11-chem-c09'"), 'g11-chem-c09 dispatch missing in page.tsx');
-assert.ok(routerSource.includes('<ChemistryUnit11Hub />'), 'ChemistryUnit11Hub component missing in page.tsx');
+assert.ok(routerSource.includes('<ChemistryUnit11Hub previewItem={previewItem} />'), 'ChemistryUnit11Hub component missing in page.tsx');
 
 console.log('\nAll Chemistry Unit 10 & 11 verification checks PASSED successfully! [OK]');

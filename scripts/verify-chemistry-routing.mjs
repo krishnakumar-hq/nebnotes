@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const units = read('../shared/data/grade11ChemistryUnits.ts');
 const registry = read('../shared/data/grade11ScienceCurriculum.ts');
-const route = read('../web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx');
+const route = read('../web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx');
 const chapterLayout = read('../web/app/subjects/[subjectId]/chapters/[chapterId]/layout.tsx');
 const rootLayout = read('../web/app/layout.tsx');
 const sitemap = read('../web/app/sitemap.ts');
@@ -18,7 +18,8 @@ for (const [unit, routeId] of [[1,'g11-chem-c01'],[2,'g11-chem-stoich-practice']
 assert.match(route, /chapterId === 'g11-chem-c04'[\s\S]*?ChemistryUnit5Hub/);
 assert.match(route, /chapterId === 'g11-chem-c05'[\s\S]*?ChemistryUnit6Hub/);
 assert.match(route, /chapterId === 'g11-chem-c06'[\s\S]*?ChemistryUnit8Hub/);
-assert.match(chapterLayout, /canonical: `\/subjects\//);
+assert.match(chapterLayout, /path: `\/subjects\//);
+assert.match(read('../web/lib/seoMetadata.ts'), /canonical: path/);
 assert.match(rootLayout, /metadataBase: new URL\('https:\/\/nebnotes\.pages\.dev'\)/);
 for (const [name, file] of [['sitemap',sitemap],['robots',robots]]) {
   assert.match(file, /https:\/\/nebnotes\.pages\.dev/);

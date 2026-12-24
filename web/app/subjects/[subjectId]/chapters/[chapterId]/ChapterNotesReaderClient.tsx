@@ -431,55 +431,55 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
   }
 
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c01') {
-    return <ChemistryUnit1Hub />;
+    return <ChemistryUnit1Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-stoich-practice') {
-    return <ChemistryUnit2Hub />;
+    return <ChemistryUnit2Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c02') {
-    return <ChemistryUnit3Hub />;
+    return <ChemistryUnit3Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c03') {
-    return <ChemistryUnit4Hub />;
+    return <ChemistryUnit4Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c04') {
-    return <ChemistryUnit5Hub />;
+    return <ChemistryUnit5Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c05') {
-    return <ChemistryUnit6Hub />;
+    return <ChemistryUnit6Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-unit-7-gaseous-state') {
-    return <ChemistryUnit7Hub />;
+    return <ChemistryUnit7Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c06') {
-    return <ChemistryUnit8Hub />;
+    return <ChemistryUnit8Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c07') {
-    return <ChemistryUnit9Hub />;
+    return <ChemistryUnit9Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c08') {
-    return <ChemistryUnit10Hub />;
+    return <ChemistryUnit10Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c09') {
-    return <ChemistryUnit11Hub />;
+    return <ChemistryUnit11Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c10') {
-    return <ChemistryUnit12Hub />;
+    return <ChemistryUnit12Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c11') {
-    return <ChemistryUnit13Hub />;
+    return <ChemistryUnit13Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c12') {
-    return <ChemistryUnit14Hub />;
+    return <ChemistryUnit14Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c13') {
-    return <ChemistryUnit15Hub />;
+    return <ChemistryUnit15Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c14') {
-    return <ChemistryUnit16Hub />;
+    return <ChemistryUnit16Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c15') {
-    return <ChemistryUnit17Hub />;
+    return <ChemistryUnit17Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c01' || chapterId === 'chapter-1')) {
     return <PhysicsChapter1Hub previewItem={previewItem} />;

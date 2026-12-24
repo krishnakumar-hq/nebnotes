@@ -4,6 +4,8 @@ export interface PublishedMcqOption {
 }
 
 export interface PublishedMcqRecord {
+  chemistryPresentation?: import('./staticChemistryMcqs').ChemistryPresentation;
+  acceptedOptionKeys?: string[] | null;
   id?: string;
   programme?: string;
   grade?: string;

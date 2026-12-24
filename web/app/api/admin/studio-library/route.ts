@@ -504,8 +504,8 @@ export async function GET(req: NextRequest) {
       id, sourceIdentifier, source: 'static-json', contentType: 'question', subtype: 'mcq',
       title: String(mcq.questionText || '').slice(0, 200), grade: mcq.grade, stream: mcq.stream,
       subjectId: mcq.subjectId, chapterId: mcq.chapterId, status: 'published', version: 1, attachmentCount: 0,
-      academicPath: 'School / Grade 11 / Physics / ' + String(mcq.topicTitle || mcq.chapterId),
-      adoptable: Boolean(staticSchoolSource(sourceIdentifier)?.adoptable),
+      academicPath: 'School / Grade ' + String(mcq.grade || '11') + ' / ' + String(mcq.subjectId === 'g11-sci-chem' ? 'Chemistry' : mcq.subjectId === 'g11-sci-math' ? 'Mathematics' : mcq.subjectId === 'g11-sci-cs' ? 'Computer Science' : 'Physics') + ' / ' + String(mcq.topicTitle || mcq.chapterId),
+      adoptable: 'sourceAdoptable' in mcq ? Boolean(mcq.sourceAdoptable) : Boolean(staticSchoolSource(sourceIdentifier)?.adoptable),
       publicVisible: sources['static-visibility-overrides'].ok ? visibilityBySource.get(sourceIdentifier) ?? true : undefined,
     });
   }

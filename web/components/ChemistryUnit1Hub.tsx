@@ -1,4 +1,8 @@
 'use client';
+import { useChemistryMcqBank, useChemistryCheckedSetter } from '../hooks/useChemistryMcqBank';
+import { ChemistryPreviewContext, ChemistryQuestionContext } from './ChemistryMcqFeedback';
+import type { SchoolLessonHubProps } from './SchoolLessonMcqs';
+import type { ChemistryUnit1Bank } from '../../shared/data/chemistryUnit1Mcqs.server';
 
 import React, { KeyboardEvent, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -8,16 +12,7 @@ import { ChemistryQuestionCard } from './ChemistryQuestionCard';
 import { ChemistryUnit1Diagram } from './ChemistryUnit1Diagram';
 import { ChemistryMcqFeedback, ChemistryMcqOption } from './ChemistryMcqFeedback';
 import { getChemistryMcqOutcome } from '../lib/chemistryMcqFeedback';
-import {
-  CHEMISTRY_UNIT1_ACTIVITY_ANSWERS,
-  CHEMISTRY_UNIT1_HIGH_YIELD,
-  CHEMISTRY_UNIT1_HIGH_YIELD_NUMERICALS,
-  CHEMISTRY_UNIT1_MCQS,
-  CHEMISTRY_UNIT1_NOTES,
-  CHEMISTRY_UNIT1_SHORT_ANSWERS,
-  CHEMISTRY_UNIT1_WORKED_EXAMPLES,
-  ChemistryUnit1Module,
-} from '../../shared/data/chemistryUnit1Learning';
+import { CHEMISTRY_UNIT1_ACTIVITY_ANSWERS, CHEMISTRY_UNIT1_HIGH_YIELD, CHEMISTRY_UNIT1_HIGH_YIELD_NUMERICALS, CHEMISTRY_UNIT1_NOTES, CHEMISTRY_UNIT1_SHORT_ANSWERS, CHEMISTRY_UNIT1_WORKED_EXAMPLES, ChemistryUnit1Module } from '../../shared/data/chemistryUnit1Learning';
 
 const SUBJECT_HREF = '/subjects/g11-sci-chem';
 
@@ -62,7 +57,7 @@ const modules: {
 }[] = [
   { id: 'notes', label: 'Notes', eyebrow: '01 · Learn', description: 'Build the language of chemistry with clear, syllabus-aligned explanations.', count: '7 topics', classes: 'border-emerald-200 bg-emerald-50 text-emerald-900' },
   { id: 'numericals', label: 'Numericals', eyebrow: '02 · Work through', description: 'Follow calculations from given values to a checked result.', count: '9 examples', classes: 'border-sky-200 bg-sky-50 text-sky-900' },
-  { id: 'exercises', label: 'Exercises & Practice', eyebrow: '03 · Practise', description: 'Try interactive MCQs, then review full textbook solutions.', count: `${CHEMISTRY_UNIT1_MCQS.length} MCQs · ${CHEMISTRY_UNIT1_SHORT_ANSWERS.length} short answers`, classes: 'border-orange-200 bg-orange-50 text-orange-950' },
+  { id: 'exercises', label: 'Exercises & Practice', eyebrow: '03 · Practise', description: 'Try interactive MCQs, then review full textbook solutions.', count: `MCQ practice · ${CHEMISTRY_UNIT1_SHORT_ANSWERS.length} short answers`, classes: 'border-orange-200 bg-orange-50 text-orange-950' },
   { id: 'important', label: 'Important Questions', eyebrow: '04 · Revise', description: 'Focus on foundational concepts and numerical skills.', count: 'Curriculum-based', classes: 'border-violet-200 bg-violet-50 text-violet-950' },
 ];
 
@@ -97,10 +92,14 @@ function UreaStructureDiagram() {
   );
 }
 
-export function ChemistryUnit1Hub() {
+export function ChemistryUnit1Hub({ previewItem }: SchoolLessonHubProps) {
   const [activeModule, setActiveModule] = useState<ChemistryUnit1Module>('notes');
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
-  const [checkedQuestions, setCheckedQuestions] = useState<Record<number, boolean>>({});
+  const [checkedQuestions, setCheckedQuestionsRaw] = useState<Record<number, boolean>>({});
+  const chemistryBank = useChemistryMcqBank<ChemistryUnit1Bank>("g11-chem-c01", 1, previewItem);
+  const CHEMISTRY_UNIT1_MCQS = chemistryBank.items;
+  const setCheckedQuestions = useChemistryCheckedSetter(setCheckedQuestionsRaw, checkedQuestions, selectedAnswers, chemistryBank.check);
+
 
   const checkedScore = useMemo(() => CHEMISTRY_UNIT1_MCQS.reduce((score, question) => {
     if (!checkedQuestions[question.number]) return score;
@@ -131,7 +130,7 @@ export function ChemistryUnit1Hub() {
     });
   };
 
-  return (
+  return <ChemistryPreviewContext.Provider value={Boolean(previewItem)}><ChemistryQuestionContext.Provider value={{ unit: 1, positions: chemistryBank.positions }}>{chemistryBank.error && <p role="alert" className="text-red-700">{chemistryBank.error}</p>}{((
     <main className="chemistry-unit1-hub min-h-screen bg-[#fbfaf5] pb-20 text-slate-800">
       <div className="mx-auto w-full px-3.5 py-7 sm:px-6 lg:px-8">
         <Link href={SUBJECT_HREF} className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-800 transition-colors hover:text-emerald-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700">
@@ -334,5 +333,5 @@ export function ChemistryUnit1Hub() {
         }
       `}</style>
     </main>
-  );
+  ))}</ChemistryQuestionContext.Provider></ChemistryPreviewContext.Provider>;
 }

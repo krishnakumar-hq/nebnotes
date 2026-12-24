@@ -4,6 +4,7 @@ import { getHiddenSchoolContentIds } from '../../../lib/staticContentVisibility'
 import { getStaticSchoolMcqs, isSchoolMcqChapter } from '../../../lib/staticSchoolMcqs';
 import { getManagedSchoolMcqs } from '../../../lib/managedSchoolMcqs';
 import { toStudentVisibleMcq } from '../../../lib/publishedMcqs';
+import { findStaticChemistryMcq, publicChemistryPresentation } from '../../../lib/staticChemistryMcqs';
 
 const limiter = new BoundedRateLimiter(60_000, 120);
 const headers = { 'Cache-Control': 'private, no-store' };
@@ -21,7 +22,11 @@ export async function GET(req: NextRequest) {
   const chapterId = req.nextUrl.searchParams.get('chapterId') || '';
   if (!isSchoolMcqChapter(chapterId)) return NextResponse.json({ error: 'Unsupported lesson.' }, { status: 400, headers });
   try {
-    return NextResponse.json({ items: (await visibleRecords(chapterId)).map(toStudentVisibleMcq) }, { headers });
+    return NextResponse.json({ items: (await visibleRecords(chapterId)).map((item) => ({
+      ...toStudentVisibleMcq(item), ...(item.chemistryPresentation ? {
+        chemistryPresentation: publicChemistryPresentation(item.id, item.chemistryPresentation),
+      } : {}),
+    })) }, { headers });
   } catch {
     return NextResponse.json({ error: 'Lesson questions are temporarily unavailable.' }, { status: 503, headers });
   }
@@ -36,7 +41,10 @@ export async function POST(req: NextRequest) {
   try {
     const record = (await visibleRecords(body.chapterId)).find((item) => item.id === body.id);
     if (!record || !record.options?.some((option) => option.key === body.option)) return NextResponse.json({ error: 'Question is unavailable.' }, { status: 404, headers });
-    return NextResponse.json({ correctOption: record.correctOptionKey, explanation: record.mcqExplanation || '', ruleCitation: record.ruleCitation }, { headers });
+    const chemistry = findStaticChemistryMcq(body.id);
+    return NextResponse.json({ correctOption: record.correctOptionKey, explanation: record.mcqExplanation || '',
+      ruleCitation: record.ruleCitation, ...(chemistry ? { chemistryFeedback: chemistry.chemistryFeedback,
+        acceptedOptionKeys: chemistry.acceptedOptionKeys } : {}) }, { headers });
   } catch {
     return NextResponse.json({ error: 'Question checking is unavailable.' }, { status: 503, headers });
   }

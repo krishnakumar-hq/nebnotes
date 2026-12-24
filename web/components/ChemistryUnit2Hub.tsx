@@ -1,4 +1,8 @@
 'use client';
+import { useChemistryMcqBank, useChemistryCheckedSetter } from '../hooks/useChemistryMcqBank';
+import { ChemistryPreviewContext, ChemistryQuestionContext } from './ChemistryMcqFeedback';
+import type { SchoolLessonHubProps } from './SchoolLessonMcqs';
+import type { ChemistryUnit2Bank } from '../../shared/data/chemistryUnit2Mcqs.server';
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -7,16 +11,12 @@ import { MathRenderer } from './MathRenderer';
 import { ChemistryMcqFeedback, ChemistryMcqOption } from './ChemistryMcqFeedback';
 import { getChemistryMcqOutcome } from '../lib/chemistryMcqFeedback';
 import { ChemistryQuestionCard } from './ChemistryQuestionCard';
-import {
-  CHEMISTRY_UNIT2_EXERCISES, CHEMISTRY_UNIT2_HIGH_YIELD, CHEMISTRY_UNIT2_MCQS,
-  CHEMISTRY_UNIT2_NOTES, CHEMISTRY_UNIT2_NUMERICALS, CHEMISTRY_UNIT2_PDF_QUESTIONS,
-  CHEMISTRY_UNIT2_TEXTBOOK_ANSWERS, ChemistryUnit2Module,
-} from '../../shared/data/chemistryUnit2Learning';
+import { CHEMISTRY_UNIT2_EXERCISES, CHEMISTRY_UNIT2_HIGH_YIELD, CHEMISTRY_UNIT2_NOTES, CHEMISTRY_UNIT2_NUMERICALS, CHEMISTRY_UNIT2_PDF_QUESTIONS, CHEMISTRY_UNIT2_TEXTBOOK_ANSWERS, ChemistryUnit2Module } from '../../shared/data/chemistryUnit2Learning';
 
 const modules: {id:ChemistryUnit2Module;label:string;eyebrow:string;description:string;count:string;classes:string}[] = [
   {id:'notes',label:'Notes',eyebrow:'01 · Learn',description:'Core laws, mole concept and reaction calculations.',count:'8 topics',classes:'border-emerald-200 bg-emerald-50 text-emerald-950'},
   {id:'numericals',label:'Numericals',eyebrow:'02 · Work through',description:'Follow balanced equations from given data to checked answers.',count:`${CHEMISTRY_UNIT2_NUMERICALS.length} worked examples`,classes:'border-sky-200 bg-sky-50 text-sky-950'},
-  {id:'exercises',label:'Exercises & Practice',eyebrow:'03 · Practise',description:'Check your understanding, then study complete source solutions.',count:`${CHEMISTRY_UNIT2_MCQS.length} MCQs · ${CHEMISTRY_UNIT2_TEXTBOOK_ANSWERS.length+CHEMISTRY_UNIT2_EXERCISES.length} solutions`,classes:'border-orange-200 bg-orange-50 text-orange-950'},
+  {id:'exercises',label:'Exercises & Practice',eyebrow:'03 · Practise',description:'Check your understanding, then study complete source solutions.',count:`MCQ practice · ${CHEMISTRY_UNIT2_TEXTBOOK_ANSWERS.length+CHEMISTRY_UNIT2_EXERCISES.length} solutions`,classes:'border-orange-200 bg-orange-50 text-orange-950'},
   {id:'important',label:'Important Questions',eyebrow:'04 · Revise',description:'Work through the supplied notes questions and high-yield review.',count:`${CHEMISTRY_UNIT2_PDF_QUESTIONS.length} source questions`,classes:'border-violet-200 bg-violet-50 text-violet-950'},
 ];
 
@@ -46,14 +46,18 @@ function SolutionCard({item,index,label}:{item:{number:string;question:string;so
   return <ChemistryQuestionCard id={`unit2-question-${index}`} label={label} question={item.question} answer={readableSolution}/>;
 }
 
-export function ChemistryUnit2Hub() {
+export function ChemistryUnit2Hub({ previewItem }: SchoolLessonHubProps) {
   const [active,setActive]=useState<ChemistryUnit2Module>('notes');
   const [answers,setAnswers]=useState<Record<number,number>>({});
-  const [checked,setChecked]=useState<Record<number,boolean>>({});
+  const [checked,setCheckedRaw]=useState<Record<number,boolean>>({});
+  const chemistryBank = useChemistryMcqBank<ChemistryUnit2Bank>("g11-chem-stoich-practice", 2, previewItem);
+  const CHEMISTRY_UNIT2_MCQS = chemistryBank.items;
+  const setChecked = useChemistryCheckedSetter(setCheckedRaw, checked, answers, chemistryBank.check);
+
   const score=useMemo(()=>CHEMISTRY_UNIT2_MCQS.reduce((s,q)=>s+(checked[q.number]&&answers[q.number]===q.answer?1:0),0),[answers,checked]);
   const count=Object.values(checked).filter(Boolean).length;
   const reset=()=>{setAnswers({});setChecked({});};
-  return <main className="min-h-screen bg-[#fbfaf5] pb-20 text-slate-800">
+  return <ChemistryPreviewContext.Provider value={Boolean(previewItem)}><ChemistryQuestionContext.Provider value={{ unit: 2, positions: chemistryBank.positions }}>{chemistryBank.error && <p role="alert" className="text-red-700">{chemistryBank.error}</p>}{(<main className="min-h-screen bg-[#fbfaf5] pb-20 text-slate-800">
     <div className="mx-auto w-full px-3.5 py-7 sm:px-6 lg:px-8">
       <Link href="/subjects/g11-sci-chem" className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-800 hover:text-emerald-950"><ArrowLeft className="h-4 w-4" aria-hidden="true"/> Back to Chemistry units</Link>
       <header className="relative mt-5 overflow-hidden rounded-[2rem] border border-emerald-100 bg-[linear-gradient(118deg,#f1fbf5_0%,#f8fbf8_52%,#fff7e9_100%)] p-5 shadow-sm sm:p-8 lg:p-10">
@@ -82,5 +86,5 @@ export function ChemistryUnit2Hub() {
       </section>
       <footer className="mt-7 rounded-2xl border border-amber-200 bg-amber-50/80 p-4 text-xs leading-5 text-amber-950"><strong>Source corrections:</strong> school STP is taken as 0 °C and 1 atm (22.4 L mol⁻¹); modern SI mole definition uses exact Nₐ. Apparent source typos/inconsistent data are identified beside the relevant answer. Project Work is outside this unit resource.</footer>
     </div>
-  </main>;
+  </main>)}</ChemistryQuestionContext.Provider></ChemistryPreviewContext.Provider>;
 }

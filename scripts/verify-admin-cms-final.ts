@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { getStaticPhysicsMcqs, findStaticPhysicsMcq, staticPhysicsSource } from '../web/lib/staticPhysicsMcqs';
 import { toStudentVisibleMcq } from '../web/lib/publishedMcqs';
 import { contestStatusOnDate, publicContestFromRow } from '../web/lib/publicContests';
+import { getStaticChemistryMcqs } from '../web/lib/staticChemistryMcqs';
 import { getStaticSchoolMcqs, isSchoolMcqChapter, staticSchoolSource } from '../web/lib/staticSchoolMcqs';
 
 const questions = getStaticPhysicsMcqs();
@@ -41,10 +42,11 @@ const schoolQuestions = getStaticSchoolMcqs();
 assert.equal(new Set(schoolQuestions.map((item) => item.id)).size, schoolQuestions.length);
 assert.equal(schoolQuestions.filter((item) => item.id?.startsWith('computer:')).length, 75);
 assert.equal(schoolQuestions.filter((item) => item.id?.startsWith('math:')).length, 187);
+assert.equal(schoolQuestions.filter((item) => item.id?.startsWith('chemistry:')).length, getStaticChemistryMcqs().length);
 for (const item of schoolQuestions) {
   assert.ok(item.id && item.chapterId && isSchoolMcqChapter(item.chapterId));
-  assert.ok(item.options?.some((option) => option.key === item.correctOptionKey));
+  if (!item.id?.startsWith('chemistry:') || item.correctOptionKey) assert.ok(item.options?.some((option) => option.key === item.correctOptionKey));
   assert.ok(staticSchoolSource(item.id));
   assert.ok(!('correctOptionKey' in toStudentVisibleMcq(item)));
 }
-console.log(`PASS: ${schoolQuestions.length} unique school source questions across Physics, Mathematics and Computer Science`);
+console.log(`PASS: ${schoolQuestions.length} unique school source questions across Physics, Chemistry, Mathematics and Computer Science`);

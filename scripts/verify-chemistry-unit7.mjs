@@ -1,15 +1,16 @@
+import { readChemistryLearning } from './chemistry-verification-source.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import ts from '../web/node_modules/typescript/lib/typescript.js';
+import ts from 'typescript';
 const require = createRequire(import.meta.url);
 const dataPath = new URL('../shared/data/chemistryUnit7Learning.ts', import.meta.url);
-const routePath = new URL('../web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx', import.meta.url);
+const routePath = new URL('../web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx', import.meta.url);
 const hubPath = new URL('../web/components/ChemistryUnit7Hub.tsx', import.meta.url);
 const feedbackPath = new URL('../web/lib/chemistryMcqFeedback.ts', import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('./chemistry-unit7-source-manifest.json', import.meta.url), 'utf8'));
 const compile = (url) => {
-  const source = readFileSync(url, 'utf8');
+  const source = readChemistryLearning(url);
   const javascript = ts.transpile(source, { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 });
   const module = { exports: {} };
   new Function('exports', 'require', 'module', javascript)(module.exports, require, module);
@@ -133,7 +134,8 @@ assert.match(route, /chapterId === 'g11-chem-unit-7-gaseous-state'[\s\S]{0,120}C
 assert.match(hub, /Object\.values\(checked\)\.filter\(Boolean\)\.length/);
 assert.match(hub, /getChemistryMcqOutcome/);
 assert.match(hub, /aria-labelledby="unit-cell-title unit-cell-desc"/);
-assert.match(hub, /function SourceQuestionFigure/);
+assert.match(hub, /ChemistrySourceFigure as SourceQuestionFigure/);
+assert.match(readFileSync(new URL('../web/components/ChemistryGasQuestionFigure.tsx', import.meta.url), 'utf8'), /function ChemistrySourceFigure/);
 assert.match(hub, /role="img" aria-labelledby=/);
 assert.match(hub, /SourceQuestionFigure figureId=\{item\.sourceFigureId\}/);
 assert.match(hub, /q\.figureId&&<SourceQuestionFigure figureId=\{q\.figureId\}\/>/);

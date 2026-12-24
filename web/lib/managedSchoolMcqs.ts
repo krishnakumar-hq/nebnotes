@@ -1,6 +1,7 @@
 import { CHAPTERS, SUBJECTS } from '../../shared/data/curriculum';
 import { getAnalyticsDb } from './analytics/d1Client';
 import type { PublishedMcqRecord } from './publishedMcqs';
+import { findStaticChemistryMcq } from './staticChemistryMcqs';
 
 export function validManagedMcqMetadata(metadata: Record<string, unknown>): boolean {
   return ['mcqA', 'mcqB', 'mcqC', 'mcqD'].every((key) =>
@@ -21,6 +22,8 @@ function toRecord(row: Row): PublishedMcqRecord | null {
     id: row.id, programme: 'school', grade: String(subject.grade), stream: String(subject.stream || ''),
     subjectId: subject.id, chapterId: chapter.id, topicTitle: String(metadata.topicTitle || row.title),
     subtopicTitle: String(metadata.subtopicTitle || ''), questionText: row.body,
+    chemistryPresentation: typeof metadata.sourceIdentifier === 'string'
+      ? findStaticChemistryMcq(metadata.sourceIdentifier)?.chemistryPresentation : undefined,
     options: ['A', 'B', 'C', 'D'].map((key) => ({ key, text: String(metadata['mcq' + key]) })),
     correctOptionKey: String(metadata.mcqCorrect),
     mcqExplanation: typeof metadata.mcqExplanation === 'string' ? metadata.mcqExplanation : '',

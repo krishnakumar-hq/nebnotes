@@ -1,18 +1,14 @@
 'use client';
+import { useChemistryMcqBank, useChemistryCheckedSetter } from '../hooks/useChemistryMcqBank';
+import { ChemistryPreviewContext, ChemistryQuestionContext } from './ChemistryMcqFeedback';
+import type { SchoolLessonHubProps } from './SchoolLessonMcqs';
+import type { ChemistryUnit11Bank } from '../../shared/data/chemistryUnit11Mcqs.server';
+import { ChemistryFigureForPrompt } from './ChemistryQuestionFigure';
 
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, BookOpen, Calculator, RotateCcw, Search, Sparkles } from 'lucide-react';
-import {
-  CHEMISTRY_UNIT11_ACTIVITIES,
-  CHEMISTRY_UNIT11_IMPORTANT,
-  CHEMISTRY_UNIT11_MCQS,
-  CHEMISTRY_UNIT11_NOTES,
-  CHEMISTRY_UNIT11_SHORT,
-  CHEMISTRY_UNIT11_WORKED,
-  ChemistryUnit11Module,
-  ChemistryUnit11Question
-} from '../../shared/data/chemistryUnit11Learning';
+import { CHEMISTRY_UNIT11_ACTIVITIES, CHEMISTRY_UNIT11_IMPORTANT, CHEMISTRY_UNIT11_NOTES, CHEMISTRY_UNIT11_SHORT, CHEMISTRY_UNIT11_WORKED, ChemistryUnit11Module, ChemistryUnit11Question } from '../../shared/data/chemistryUnit11Learning';
 import { ChemistryQuestionCard } from './ChemistryQuestionCard';
 import {
   ChemistryMcqFeedback,
@@ -87,11 +83,15 @@ function WrittenQuestion({
   );
 }
 
-export function ChemistryUnit11Hub() {
+export function ChemistryUnit11Hub({ previewItem }: SchoolLessonHubProps) {
   const [active, setActive] = useState<ChemistryUnit11Module>('notes');
   const [selected, setSelected] = useState<Record<number, number>>({});
-  const [checked, setChecked] = useState<Record<number, boolean>>({});
+  const [checked, setCheckedRaw] = useState<Record<number, boolean>>({});
   const [mcqSearch, setMcqSearch] = useState('');
+  const chemistryBank = useChemistryMcqBank<ChemistryUnit11Bank>("g11-chem-c09", 11, previewItem);
+  const CHEMISTRY_UNIT11_MCQS = chemistryBank.items;
+  const setChecked = useChemistryCheckedSetter(setCheckedRaw, checked, selected, chemistryBank.check);
+
 
   const reset = () => {
     setSelected({});
@@ -110,7 +110,7 @@ export function ChemistryUnit11Hub() {
       q.choices.some((c) => c.toLowerCase().includes(mcqSearch.toLowerCase()))
   );
 
-  return (
+  return <ChemistryPreviewContext.Provider value={Boolean(previewItem)}><ChemistryQuestionContext.Provider value={{ unit: 11, positions: chemistryBank.positions }}>{chemistryBank.error && <p role="alert" className="text-red-700">{chemistryBank.error}</p>}{((
     <main className="min-h-screen overflow-x-clip bg-[#fbfaf5] pb-16 text-slate-800">
       <div className="mx-auto w-full px-3.5 py-7 sm:px-6 lg:px-8">
         <Link
@@ -342,7 +342,7 @@ export function ChemistryUnit11Hub() {
                       return (
                         <fieldset key={q.sourceItem} className="rounded-2xl border border-slate-200 p-5">
                           <legend className="px-2 text-sm font-bold leading-6 text-slate-950 sm:text-base">
-                            Question {num}. <MathRenderer content={q.question} />
+                            Question {num}. <><MathRenderer content={q.question} /><ChemistryFigureForPrompt unit={11} question={q.question} figureId={'figureId' in q ? String(q.figureId || '') : undefined} unavailable={'figureUnavailable' in q && Boolean(q.figureUnavailable)} /></>
                           </legend>
 
                           <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
@@ -495,5 +495,5 @@ export function ChemistryUnit11Hub() {
         </section>
       </div>
     </main>
-  );
+  ))}</ChemistryQuestionContext.Provider></ChemistryPreviewContext.Provider>;
 }

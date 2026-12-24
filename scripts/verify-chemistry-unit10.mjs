@@ -1,3 +1,4 @@
+import { readChemistryLearning } from './chemistry-verification-source.mjs';
 import fs from 'fs';
 import assert from 'assert';
 
@@ -6,7 +7,7 @@ console.log('--- Verifying Grade 11 Chemistry Unit 10: Chemistry of Metals ---')
 // 1. Verify Data File
 const dataPath = 'shared/data/chemistryUnit10Learning.ts';
 assert(fs.existsSync(dataPath), 'chemistryUnit10Learning.ts must exist');
-const dataContent = fs.readFileSync(dataPath, 'utf8');
+const dataContent = readChemistryLearning(dataPath);
 
 // Check exports
 const requiredExports = [
@@ -85,9 +86,9 @@ const unitsContent = fs.readFileSync(unitsPath, 'utf8');
 assert(unitsContent.includes("route: '/subjects/g11-sci-chem/chapters/g11-chem-c08'"), 'grade11ChemistryUnits must register route');
 assert(unitsContent.includes("status: 'complete'"), 'Unit 10 status must be complete');
 
-const pagePath = 'web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx';
+const pagePath = 'web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx';
 const pageContent = fs.readFileSync(pagePath, 'utf8');
-assert(pageContent.includes("import { ChemistryUnit10Hub }"), 'page.tsx must import ChemistryUnit10Hub');
+assert(pageContent.includes("import('../../../../../components/ChemistryUnit10Hub')"), 'page.tsx must import ChemistryUnit10Hub');
 assert(pageContent.includes("chapterId === 'g11-chem-c08'"), 'page.tsx must route g11-chem-c08');
 
 console.log('All Chemistry Unit 10 verifications PASSED successfully!');

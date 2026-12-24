@@ -1,4 +1,8 @@
 'use client';
+import { useChemistryMcqBank, useChemistryCheckedSetter } from '../hooks/useChemistryMcqBank';
+import { ChemistryPreviewContext, ChemistryQuestionContext } from './ChemistryMcqFeedback';
+import type { SchoolLessonHubProps } from './SchoolLessonMcqs';
+import type { ChemistryUnit4Bank } from '../../shared/data/chemistryUnit4Mcqs.server';
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -8,7 +12,7 @@ import { ChemistryMcqFeedback, ChemistryMcqOption } from './ChemistryMcqFeedback
 import { getChemistryMcqOutcome } from '../lib/chemistryMcqFeedback';
 import { ChemistryQuestionCard } from './ChemistryQuestionCard';
 import { PeriodicElement, PERIODIC_ELEMENTS } from '../../shared/data/chemistryUnit4Elements';
-import { CHEMISTRY_UNIT4_ACTIVITIES, CHEMISTRY_UNIT4_EXERCISES, CHEMISTRY_UNIT4_HIGH_YIELD, CHEMISTRY_UNIT4_MCQS, CHEMISTRY_UNIT4_NOTES, CHEMISTRY_UNIT4_WORKED, ChemistryUnit4Module, Unit4Question } from '../../shared/data/chemistryUnit4Learning';
+import { CHEMISTRY_UNIT4_ACTIVITIES, CHEMISTRY_UNIT4_EXERCISES, CHEMISTRY_UNIT4_HIGH_YIELD, CHEMISTRY_UNIT4_NOTES, CHEMISTRY_UNIT4_WORKED, ChemistryUnit4Module, Unit4Question } from '../../shared/data/chemistryUnit4Learning';
 import { familyColors, PeriodicFilters, PeriodicTable3D } from './PeriodicTable3D';
 
 const modules: { id: ChemistryUnit4Module; label: string; kicker: string; description: string; color: string }[] = [
@@ -55,13 +59,17 @@ function formulaNodes(configuration: string) {
   return result;
 }
 
-export function ChemistryUnit4Hub() {
+export function ChemistryUnit4Hub({ previewItem }: SchoolLessonHubProps) {
   const [active, setActive] = useState<ChemistryUnit4Module>('notes');
   const [selectedNumber, setSelectedNumber] = useState(6);
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState<PeriodicFilters>({ group: '', period: '', block: '', category: '' });
   const [answers, setAnswers] = useState<Record<string, number>>({});
-  const [checked, setChecked] = useState<Record<string, boolean>>({});
+  const [checked, setCheckedRaw] = useState<Record<string, boolean>>({});
+  const chemistryBank = useChemistryMcqBank<ChemistryUnit4Bank>("g11-chem-c03", 4, previewItem);
+  const CHEMISTRY_UNIT4_MCQS = chemistryBank.items;
+  const setChecked = useChemistryCheckedSetter(setCheckedRaw, checked, answers, chemistryBank.check);
+
   const selected = PERIODIC_ELEMENTS[selectedNumber - 1];
   const families = useMemo(() => Array.from(new Set(PERIODIC_ELEMENTS.map((e) => e.category))).sort(), []);
   const suggestions = useMemo(() => {
@@ -74,7 +82,7 @@ export function ChemistryUnit4Hub() {
   const setFilter = (key: keyof PeriodicFilters, value: string) => setFilters((current) => ({ ...current, [key]: value }));
   const resetQuiz = () => { setAnswers({}); setChecked({}); };
 
-  return <main className="min-h-screen overflow-x-clip bg-[#fbfaf5] pb-20 text-slate-800"><div className="mx-auto w-full px-3.5 py-7 sm:px-6 lg:px-8">
+  return <ChemistryPreviewContext.Provider value={Boolean(previewItem)}><ChemistryQuestionContext.Provider value={{ unit: 4, positions: chemistryBank.positions }}>{chemistryBank.error && <p role="alert" className="text-red-700">{chemistryBank.error}</p>}{(<main className="min-h-screen overflow-x-clip bg-[#fbfaf5] pb-20 text-slate-800"><div className="mx-auto w-full px-3.5 py-7 sm:px-6 lg:px-8">
     <Link href="/subjects/g11-sci-chem" className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-800 hover:text-emerald-950"><ArrowLeft className="h-4 w-4" aria-hidden="true"/>Back to Chemistry units</Link>
     <header className="mt-5 rounded-[2rem] border border-emerald-100 bg-[linear-gradient(118deg,#f1fbf5_0%,#f8fbf8_54%,#fff7e9_100%)] p-5 shadow-sm sm:p-8 lg:p-10">
       <div className="grid min-w-0 items-center gap-6 lg:grid-cols-[1fr_.9fr]"><div className="min-w-0"><div className="flex flex-wrap gap-2 text-xs font-bold uppercase tracking-wider"><span className="rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-emerald-900">Grade 11 Chemistry</span><span className="rounded-full border border-orange-200 bg-orange-50 px-3 py-1.5 text-orange-900">Unit 4</span></div>
@@ -131,7 +139,7 @@ export function ChemistryUnit4Hub() {
       </div>
     </section>
     <footer className="mt-7 rounded-2xl border border-slate-200 bg-white p-4 text-xs leading-6 text-slate-600"><strong className="text-slate-800">Element-data note:</strong> element identities/configurations are bundled locally from PubChem (NLM); atomic weights and isotope mass-number notation are cross-checked against NIST SP 966, June 2024 and IUPAC/CIAAW. Superheavy configurations labelled “predicted” remain labelled as such. The f-block/group-3 display convention is stated in the notes. Data sources: <a className="text-emerald-800 underline" href="https://pubchem.ncbi.nlm.nih.gov/periodic-table" target="_blank" rel="noreferrer">PubChem/NLM periodic table</a>, <a className="text-emerald-800 underline" href="https://www.nist.gov/pml/periodic-table-elements" target="_blank" rel="noreferrer">NIST Periodic Table (SP 966, June 2024)</a>, <a className="text-emerald-800 underline" href="https://iupac.org/what-we-do/periodic-table-of-elements/" target="_blank" rel="noreferrer">IUPAC Periodic Table</a>. NLM is acknowledged for its public-domain government data.</footer>
-  </div></main>;
+  </div></main>)}</ChemistryQuestionContext.Provider></ChemistryPreviewContext.Provider>;
 }
 
 function SelectFilter({ label, value, values, onChange }: { label: string; value: string; values: string[]; onChange: (value: string) => void }) {

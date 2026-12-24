@@ -1,12 +1,13 @@
+import { readChemistryLearning } from './chemistry-verification-source.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const source = readFileSync(new URL('../shared/data/chemistryUnit6Learning.ts', import.meta.url), 'utf8');
+const source = readChemistryLearning(new URL('../shared/data/chemistryUnit6Learning.ts', import.meta.url));
 const hub = readFileSync(new URL('../web/components/ChemistryUnit6Hub.tsx', import.meta.url), 'utf8');
 const questionCard = readFileSync(new URL('../web/components/ChemistryQuestionCard.tsx', import.meta.url), 'utf8');
 const units = readFileSync(new URL('../shared/data/grade11ChemistryUnits.ts', import.meta.url), 'utf8');
 const registry = readFileSync(new URL('../shared/data/grade11ScienceCurriculum.ts', import.meta.url), 'utf8');
-const route = readFileSync(new URL('../web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx', import.meta.url), 'utf8');
+const route = readFileSync(new URL('../web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx', import.meta.url), 'utf8');
 
 for (const heading of ['6.1 Oxidation and reduction', '6.2 Oxidation number and assignment rules', '6.3 Balancing by oxidation-number method', '6.4 Electrolysis and electrolytic cells', '6.4.1 Predicting products of electrolysis', '6.4.2 Faraday’s laws']) assert.ok(source.includes(heading), `Missing section ${heading}`);
 for (let n = 1; n <= 12; n += 1) assert.match(source, new RegExp(`\{number:${n},question:`), `Missing Unit 6 MCQ ${n}`);

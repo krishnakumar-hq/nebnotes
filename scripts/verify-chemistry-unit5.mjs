@@ -1,11 +1,12 @@
+import { readChemistryLearning } from './chemistry-verification-source.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const learning = readFileSync(new URL('../shared/data/chemistryUnit5Learning.ts', import.meta.url), 'utf8');
+const learning = readChemistryLearning(new URL('../shared/data/chemistryUnit5Learning.ts', import.meta.url));
 const hub = readFileSync(new URL('../web/components/ChemistryUnit5Hub.tsx', import.meta.url), 'utf8');
 const units = readFileSync(new URL('../shared/data/grade11ChemistryUnits.ts', import.meta.url), 'utf8');
 const registry = readFileSync(new URL('../shared/data/grade11ScienceCurriculum.ts', import.meta.url), 'utf8');
-const route = readFileSync(new URL('../web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx', import.meta.url), 'utf8');
+const route = readFileSync(new URL('../web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx', import.meta.url), 'utf8');
 
 for (let section = 1; section <= 13; section += 1) {
   assert.match(learning, new RegExp(`id:'u5-[^']+',title:'5\\.${section} `), `Missing syllabus section 5.${section}`);

@@ -39,7 +39,20 @@ const executablePath = process.env.NEBNOTES_TEST_BROWSER || [
       await question.getByRole('button', { name: 'Retry' }).click();
       assert.equal(await question.getByRole('radio').first().isChecked(), false);
     }
-    console.log('PASS: narrow-screen contest visibility and Physics, Mathematics and Computer Science MCQ delivery/check');
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({ width, height: 850 });
+      await page.goto('http://127.0.0.1:8794/subjects/g11-sci-chem/chapters/g11-chem-c01', { waitUntil: 'domcontentloaded', timeout: 90000 });
+      await page.getByRole('button', { name: /Exercises.*Practice/i }).first().click({ timeout: 60000 });
+      const question = page.locator('fieldset').filter({ hasText: 'Two isotopes are atoms of the same element. Which property is common to both?' }).first();
+      await question.waitFor({ timeout: 60000 });
+      assert.equal(await page.getByText('Which particles make up the major portion of an atom’s mass?', { exact: false }).count(), 0);
+      await question.getByRole('radio').nth(3).check();
+      await question.getByRole('button', { name: /Check answer/i }).click();
+      await question.getByRole('status').getByText(/Correct answer/i).waitFor({ timeout: 30000 });
+      await question.getByRole('button', { name: /Retry|Try again/i }).click();
+      assert.equal(await question.getByRole('radio').nth(3).isChecked(), false);
+    }
+    console.log('PASS: contest visibility and four-subject MCQ delivery/check, including narrow and desktop Chemistry');
   } finally {
     await browser.close();
   }

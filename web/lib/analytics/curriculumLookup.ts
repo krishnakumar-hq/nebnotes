@@ -144,28 +144,27 @@ export async function loadQuestionDetailAsync(
     if (chemMatch) {
       const unitNum = Number(chemMatch[1]);
       const qNum = Number(chemMatch[2]);
-      const mod = await import(`../../../shared/data/chemistryUnit${unitNum}Learning`);
-      const mcqs = mod[`CHEMISTRY_UNIT${unitNum}_MCQS`] as Array<{
-        number?: number;
-        question: string;
-        options: string[];
-        correctIndex: number;
-        explanation?: string;
-      }>;
-      const item = mcqs?.find((m) => m.number === qNum);
-      if (item) {
-        const options = item.options.map((t, i) => ({
-          key: String(i),
-          text: `${String.fromCharCode(65 + i)}. ${t}`,
-        }));
-        return {
-          questionText: item.question,
-          options,
-          selectedOptionText: options[selIdx]?.text || selectedOption,
-          correctOptionText: options[Number.isNaN(corIdx) ? item.correctIndex : corIdx]?.text || correctOption,
-          explanation: item.explanation || null,
-        };
-      }
+      const chapters = ['g11-chem-c01', 'g11-chem-stoich-practice', 'g11-chem-c02', 'g11-chem-c03',
+        'g11-chem-c04', 'g11-chem-c05', 'g11-chem-unit-7-gaseous-state',
+        ...Array.from({ length: 10 }, (_, index) => 'g11-chem-c' + String(index + 6).padStart(2, '0'))];
+      const chapterId = chapters[unitNum - 1];
+      if (!chapterId) return null;
+      const response = await fetch('/api/school-lesson-mcqs?chapterId=' + encodeURIComponent(chapterId), { cache: 'no-store' });
+      if (!response.ok) return null;
+      const data = await response.json() as { items?: Array<{ id: string; questionText: string;
+        chemistryPresentation?: { position?: number }; options: Array<{ key: string; text: string }> }> };
+      const item = data.items?.find((entry) => entry.chemistryPresentation?.position === qNum);
+      if (!item) return null;
+      const option = item.options[selIdx]?.key;
+      if (!option) return null;
+      const checked = await fetch('/api/school-lesson-mcqs', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chapterId, id: item.id, option }) });
+      if (!checked.ok) return null;
+      const result = await checked.json() as { correctOption?: string; explanation?: string };
+      const options = item.options.map((entry, index) => ({ key: String(index), text: entry.key + '. ' + entry.text }));
+      const correctIndex = item.options.findIndex((entry) => entry.key === result.correctOption);
+      return { questionText: item.questionText, options, selectedOptionText: options[selIdx]?.text || selectedOption,
+        correctOptionText: options[correctIndex]?.text || correctOption, explanation: result.explanation || null };
     }
 
     const phyMatch = questionId.match(/^phy-c(\d+)-(.+)$/);

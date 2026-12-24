@@ -1,5 +1,6 @@
 import { CHAPTERS, SUBJECTS } from '../../shared/data/curriculum';
 import { getStaticPhysicsMcqs, staticPhysicsSource, isPhysicsLessonChapter } from './staticPhysicsMcqs';
+import { getStaticChemistryMcqs, isChemistryMcqChapter, staticChemistrySource } from './staticChemistryMcqs';
 import type { PublishedMcqRecord } from './publishedMcqs';
 import { COMPUTER_UNIT1_MCQS as computer1 } from '../../shared/data/computerUnit1Mcqs.server';
 import { COMPUTER_UNIT2_MCQS as computer2 } from '../../shared/data/computerUnit2Mcqs.server';
@@ -23,13 +24,14 @@ const mathBanks = new Map<number, Array<{ id: string; questionNumber: number; qu
   [[1, math1], [2, math2], [3, math3], [15, math15], [17, math17], [19, math19], [20, math20]]);
 
 export function isSchoolMcqChapter(id: string): boolean {
-  return isPhysicsLessonChapter(id) || /^g11-cs-c0[1-8]$/.test(id) ||
+  return isPhysicsLessonChapter(id) || isChemistryMcqChapter(id) || /^g11-cs-c0[1-8]$/.test(id) ||
     (/^g11-mat-text-c\d{2}$/.test(id) && mathBanks.has(Number(id.slice(-2))));
 }
 
 export function getStaticSchoolMcqs(chapterId?: string): Array<PublishedMcqRecord & { ruleCitation?: string }> {
   const results: Array<PublishedMcqRecord & { ruleCitation?: string }> = [];
   if (!chapterId || isPhysicsLessonChapter(chapterId)) results.push(...getStaticPhysicsMcqs(chapterId));
+  if (!chapterId || isChemistryMcqChapter(chapterId)) results.push(...getStaticChemistryMcqs(chapterId));
   const add = (id: string, kind: 'computer' | 'math', items: Array<{
     id: string; questionNumber: number; question?: string; choices?: string[]; correctIndex?: number;
     questionText?: string; options?: Array<{ key: string; text: string }>; correctOptionKey?: string;
@@ -56,12 +58,13 @@ export function getStaticSchoolMcqs(chapterId?: string): Array<PublishedMcqRecor
 }
 
 export function findStaticSchoolMcq(id: string) {
-  const chapter = /^(?:physics|computer|math):([^:]+):/.exec(id)?.[1];
+  const chapter = /^(?:physics|computer|math|chemistry):([^:]+):/.exec(id)?.[1];
   return chapter ? getStaticSchoolMcqs(chapter).find((item) => item.id === id) : undefined;
 }
 
 export function staticSchoolSource(id: string) {
   if (id.startsWith('physics:')) return staticPhysicsSource(id);
+  if (id.startsWith('chemistry:')) return staticChemistrySource(id);
   const item = findStaticSchoolMcq(id);
   if (!item) return undefined;
   const options = item.options || [];
