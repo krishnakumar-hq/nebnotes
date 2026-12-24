@@ -132,7 +132,7 @@ export const StudentAnalyticsSection: React.FC = () => {
     setOptedOut(!accept);
     try {
       const token = await user.getIdToken();
-      await fetch('/api/analytics/student', {
+      const response = await fetch('/api/analytics/student', {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -144,6 +144,9 @@ export const StudentAnalyticsSection: React.FC = () => {
             : { analyticsOptOut: true }
         ),
       });
+      if (!response.ok) {
+        throw new Error(`Analytics preference update failed (HTTP ${response.status}).`);
+      }
       setStatusMsg(
         accept
           ? 'Learning analytics enabled for your student account.'
@@ -152,6 +155,8 @@ export const StudentAnalyticsSection: React.FC = () => {
       toast(accept ? 'Learning analytics enabled.' : 'Learning analytics paused.', 'success');
       await loadAnalytics();
     } catch {
+      analyticsTracker.setOptedOut(optedOut);
+      setOptedOut(optedOut);
       setError('Could not update analytics preference right now.');
     } finally {
       setSavingConsent(null);
