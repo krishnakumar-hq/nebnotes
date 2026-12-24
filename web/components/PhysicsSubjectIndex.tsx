@@ -192,7 +192,7 @@ export function PhysicsSubjectIndex() {
   };
 
   return (
-    <main className="min-h-screen bg-[#f4f9fd] pb-16">
+    <main className="physics-subject-index min-h-screen bg-[#f4f9fd] pb-16">
       <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
         {/* Top Navigation */}
         <div className="flex flex-wrap items-center justify-between gap-4">
