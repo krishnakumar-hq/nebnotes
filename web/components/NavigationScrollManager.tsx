@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
+import { NAVIGATION_ENTRY_ID_PREFIX } from '../lib/useFreshSubjectEntry';
 
 type StoredScroll = { left: number; top: number };
 type StoredEntry = { parent: string; historyLength: number; historyKey?: string };
@@ -10,6 +11,7 @@ type PendingNavigation = { from: string; to: string };
 const SCROLL_PREFIX = 'nebnotes:navigation:scroll:';
 const ENTRY_PREFIX = 'nebnotes:navigation:entry:';
 const PENDING_KEY = 'nebnotes:navigation:pending';
+const ENTRY_COUNTER_KEY = 'nebnotes:navigation:entry-counter';
 
 function readJson<T>(key: string): T | null {
   try {
@@ -22,6 +24,24 @@ function readJson<T>(key: string): T | null {
 
 function routeKey(pathname: string, search = window.location.search): string {
   return pathname + search;
+}
+
+function markFreshEntry(route: string): void {
+  try {
+    const previous = Number(window.sessionStorage.getItem(ENTRY_COUNTER_KEY) || '0');
+    const next = previous + 1;
+    window.sessionStorage.setItem(ENTRY_COUNTER_KEY, String(next));
+    window.sessionStorage.setItem(NAVIGATION_ENTRY_ID_PREFIX + route.split('?')[0], String(next));
+  } catch {
+    // Without sessionStorage, default React state remains safe.
+  }
+}
+
+function dispatchFreshNavigation(pathname: string): void {
+  markFreshEntry(pathname);
+  window.dispatchEvent(new CustomEvent('nebnotes:fresh-navigation', {
+    detail: { pathname: pathname },
+  }));
 }
 
 export function NavigationScrollManager() {
@@ -144,6 +164,9 @@ export function NavigationScrollManager() {
     if (!initializedRef.current) {
       initializedRef.current = true;
       currentRouteRef.current = nextRoute;
+      if (/^\\/subjects\\/[^/]+$/.test(pathname)) {
+        dispatchFreshNavigation(pathname);
+      }
       return;
     }
 
@@ -196,9 +219,7 @@ export function NavigationScrollManager() {
     } catch {
       // Ignore storage restrictions.
     }
-    window.dispatchEvent(new CustomEvent('nebnotes:fresh-navigation', {
-      detail: { pathname: pathname },
-    }));
+    dispatchFreshNavigation(pathname);
   }, [pathname]);
 
   return null;
