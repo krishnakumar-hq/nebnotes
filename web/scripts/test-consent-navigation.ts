@@ -46,6 +46,9 @@ const nav = read('web/components/Navbar.tsx');
 const footer = read('web/components/Footer.tsx');
 const home = read('web/app/HomeClient.tsx');
 const homePage = read('web/app/page.tsx');
+const gradeExplorer = read('web/components/3d/GradeExplorer3D.tsx');
+const gradesIndex = read('web/app/grades/page.tsx');
+
 const contact = read('web/app/api/contact/route.ts');
 const contactPage = read('web/app/contact/page.tsx');
 const solver = read('web/app/api/solver/route.ts');
@@ -57,6 +60,23 @@ assert.ok(nav.includes('aria-modal="true"') && nav.includes('Escape'), 'drawer s
 assert.ok(nav.includes('Primary navigation') && nav.includes('Exam Preparation') && nav.includes('href="/notices"'));
 assert.ok(read('web/app/auth/login/LoginClient.tsx').includes('href="/admin/login"') && read('web/app/auth/login/LoginClient.tsx').includes('ADMINISTRATOR PORTAL'), 'administrator entry remains available from the student sign-in page');
 assert.ok(nav.includes('h-0.5 w-5') && !nav.includes('xl:hidden shrink-0 p-1.5'), 'desktop and mobile share a visible hamburger');
+
+assert.ok(gradeExplorer.includes("import { gradeCatalog }") && !gradeExplorer.includes("lib/dataStore"), 'homepage grade explorer avoids importing the full study-content store');
+assert.ok(gradeExplorer.includes('gradeCatalog.getGrades()') && gradeExplorer.includes('gradeCatalog.getSubjects('), 'homepage grade explorer uses lightweight grade summaries');
+assert.ok(gradesIndex.includes("import { gradeCatalog }") && !gradesIndex.includes("lib/dataStore"), 'grades directory avoids importing the full study-content store');
+assert.ok(gradesIndex.includes('gradeCatalog.getGrades()') && gradesIndex.includes('gradeCatalog.getSubjects('), 'grades directory uses lightweight grade summaries');
+
+for (const [label, source] of [
+  ['Navbar', nav],
+  ['Footer', footer],
+  ['Homepage', home],
+  ['Homepage grade cards', gradeExplorer],
+  ['Grades directory', gradesIndex],
+] as const) {
+  const linkTags = source.match(/<Link\\b[^>]*>/gs) ?? [];
+  assert.ok(linkTags.length > 0 && linkTags.every((tag) => tag.includes('prefetch={false}')), `${label} links must not automatically prefetch routes`);
+}
+
 const secondaryNavigation = nav.split('aria-label="Secondary navigation"')[1] || '';
 assert.ok(
   secondaryNavigation.includes('href="/calendar"') &&
