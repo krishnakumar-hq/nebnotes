@@ -2950,3 +2950,6 @@ html[data-theme="dark"] .admin-autosave-status[data-save-state="saving"] { color
 html[data-theme="dark"] .admin-autosave-status[data-save-state="saved"] { color: #a9dcaf; }
 html[data-theme="dark"] .admin-autosave-status[data-save-state="error"] { color: #ffb6ae; }
 html[data-theme="dark"] .admin-media-dropzone[data-drag-over="true"] { border-color: #79b983; background-color: #223a2a; }
+
+.quiz-question-panel { animation: micro-content-enter 180ms var(--micro-motion-ease) both; }
+@media (prefers-reduced-motion: reduce) { .quiz-question-panel { animation: none !important; } }
