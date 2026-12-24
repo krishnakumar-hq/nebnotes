@@ -747,7 +747,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
                                 Unit {unit.unitNumber}
                               </span>
                               {unit.unitNumber === 1 ? (
-                                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#34C759]/10 text-[#248A3D] border border-[#34C759]/20">
+                                <span className="csit-access-status text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#34C759]/10 text-[#248A3D] border border-[#34C759]/20">
                                   Free • Open
                                 </span>
                               ) : (

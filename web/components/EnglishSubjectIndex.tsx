@@ -300,7 +300,7 @@ export function EnglishSubjectIndex() {
         <section id="sec-literature" className="space-y-10 pt-4">
           <div className="flex items-center justify-between border-b border-[#DCE5E4] pb-3">
             <div className="flex items-center gap-3">
-              <span className="flex items-center justify-center w-8 h-8 rounded-xl bg-[#B88746] text-white font-bold text-sm">
+              <span className="g12-english-gold-marker flex items-center justify-center w-8 h-8 rounded-xl bg-[#B88746] text-white font-bold text-sm">
                 II
               </span>
               <div>

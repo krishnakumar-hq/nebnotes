@@ -232,6 +232,41 @@ assert(
 
 const chapterPagePath = path.join(__dirname, '../web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx');
 const chapterPage = fs.readFileSync(chapterPagePath, 'utf8');
+
+// Pair of Straight Lines: keep one current Python Studio source for students,
+// but retain the previous static lesson and solution records for admin review.
+const pairOfLinesChapterId = getGrade11MathTextbookChapterId(10);
+const currentPairOfLinesNote = dataStore.getChapterNote(pairOfLinesChapterId, 'g11-sci-math');
+const previousPairOfLinesNote = dataStore.getAllNotes().find((note) => note.id === 'note-g11-mat-c09');
+const previousPairOfLinesQuestion = dataStore.getQuestionById('q-g11-mat-pair-01');
+assert(currentPairOfLinesNote?.id === 'draft-d11683256dfb' && currentPairOfLinesNote.status === 'published',
+  'The latest published Python Studio Pair of Straight Lines note is the student-facing source.');
+assert(Boolean(previousPairOfLinesNote), 'The previous static Pair of Straight Lines note remains available in the admin/source library.');
+assert(Boolean(previousPairOfLinesQuestion) && previousPairOfLinesQuestion?.chapterId === 'g11-mat-c09',
+  'Previous Pair of Straight Lines solution records remain intact under their original legacy chapter ID.');
+assert(chapterPage.includes('isCurrentPythonStudioPairLesson'), 'The student reader applies a dedicated source-selection rule only to Pair of Straight Lines.');
+assert(chapterPage.includes('question.chapterId === chapterId'), 'Legacy question IDs are not mixed into the current student-facing Pair of Straight Lines page.');
+assert(chapterPage.includes("question.status === 'published' || question.status === 'verified'"), 'Only published/verified canonical Python Studio questions are eligible for students.');
+assert(chapterPage.includes("heading: 'Chapter Study Material'"), 'The single PDF attachment is not presented under a generic Introduction placeholder.');
+assert(chapterPage.includes("setActiveLearningSection('notes')"), 'Returning to Chapter Notes updates the active section state.');
+assert(chapterPage.includes("setActiveLearningSection('questions')"), 'Opening question sections updates the active section state.');
+assert(chapterPage.includes('data-active={activeLearningSection'), 'The active chapter navigation item is exposed as an explicit UI state.');
+
+const darkThemeCss = fs.readFileSync(path.join(__dirname, '../web/app/globals.css'), 'utf8');
+assert(darkThemeCss.includes('html[data-theme="dark"] .chapter-section-nav__item[data-active="true"]'),
+  'Chapter section navigation has a high-contrast dark-mode active state.');
+assert(darkThemeCss.includes('[class~="bg-white/70"]') && darkThemeCss.includes('[class~="bg-white/80"]'),
+  'Common translucent white surfaces are converted to dark card surfaces.');
+assert(darkThemeCss.includes('html[data-theme="dark"] .site-breadcrumb__current'),
+  'Breadcrumb current-page text remains readable in dark mode.');
+assert(darkThemeCss.includes('html[data-theme="dark"] .social-link--footer:hover'),
+  'Social footer links do not acquire opaque white hover backgrounds in dark mode.');
+
+const breadcrumbComponent = fs.readFileSync(path.join(__dirname, '../web/components/Breadcrumb.tsx'), 'utf8');
+assert(breadcrumbComponent.includes('site-breadcrumb__separator'), 'Breadcrumb separators use the shared theme-aware class.');
+const socialLinksComponent = fs.readFileSync(path.join(__dirname, '../web/components/SocialLinks.tsx'), 'utf8');
+assert(socialLinksComponent.includes("accentBg: 'bg-transparent text-[#1877F2]'"), 'Facebook icon tiles have a transparent background.');
+assert(socialLinksComponent.includes('social-link--footer'), 'Official footer social links use the transparent shared surface style.');
 assert(chapterPage.includes("getGrade11MathExerciseHref('1-1')"), 'Opening canonical Chapter 1 resolves the Exercise 1.1 route.');
 assert(chapterPage.includes('<MathChapter1Hub />'), 'Canonical Chapter 1 renders MathChapter1Hub directly.');
 assert(chapterPage.includes("searchParams.get('overview') === '1'"), 'The Chapter 1 overview remains directly accessible for back navigation.');

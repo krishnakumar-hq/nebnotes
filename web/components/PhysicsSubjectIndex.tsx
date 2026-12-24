@@ -172,7 +172,7 @@ export function PhysicsSubjectIndex() {
         <Link
           key={chapter.number}
           href={chapter.route}
-          className="group relative flex min-h-[260px] flex-col rounded-2xl border border-sky-100 bg-white p-5 shadow-[0_8px_30px_-16px_rgba(2,132,199,0.12)] transition duration-200 hover:-translate-y-1 hover:border-sky-300 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-600"
+          className="physics-subject-index__card group relative flex min-h-[260px] flex-col rounded-2xl border border-sky-100 bg-white p-5 shadow-[0_8px_30px_-16px_rgba(2,132,199,0.12)] transition duration-200 hover:-translate-y-1 hover:border-sky-300 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-600"
           aria-label={`Chapter ${chapter.number}: ${chapter.title}. Available now.`}
         >
           {cardContent}
@@ -183,7 +183,7 @@ export function PhysicsSubjectIndex() {
     return (
       <article
         key={chapter.number}
-        className="group relative flex min-h-[260px] flex-col rounded-2xl border border-slate-200/80 bg-white/95 p-5 shadow-sm transition duration-200"
+        className="physics-subject-index__card group relative flex min-h-[260px] flex-col rounded-2xl border border-slate-200/80 bg-white/95 p-5 shadow-sm transition duration-200"
         aria-label={`Chapter ${chapter.number}: ${chapter.title}. ${chapter.statusLabel}.`}
       >
         {cardContent}
@@ -192,7 +192,7 @@ export function PhysicsSubjectIndex() {
   };
 
   return (
-    <main className="min-h-screen bg-[#f4f9fd] pb-16">
+    <main className="physics-subject-index min-h-screen bg-[#f4f9fd] pb-16">
       <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
         {/* Top Navigation */}
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -220,7 +220,7 @@ export function PhysicsSubjectIndex() {
         <Breadcrumb items={[{ label: 'Grade 11 Subjects', href: '/grades/11' }, { label: 'Physics' }]} />
 
         {/* Hero Section with Light-Blue Identity & Original Physics SVG Illustration */}
-        <section className="relative mt-5 overflow-hidden rounded-[2rem] border border-sky-200 bg-gradient-to-br from-[#eaf4fd] via-[#f3f9fe] to-[#e8f8f2] p-6 shadow-[0_18px_55px_-35px_rgba(2,132,199,0.3)] sm:p-8 lg:p-10">
+        <section className="physics-subject-index__hero relative mt-5 overflow-hidden rounded-[2rem] border border-sky-200 bg-gradient-to-br from-[#eaf4fd] via-[#f3f9fe] to-[#e8f8f2] p-6 shadow-[0_18px_55px_-35px_rgba(2,132,199,0.3)] sm:p-8 lg:p-10">
           <div className="pointer-events-none absolute -right-12 -top-16 h-72 w-72 rounded-full bg-sky-200/40 blur-3xl" />
           <div className="pointer-events-none absolute -left-12 -bottom-16 h-72 w-72 rounded-full bg-teal-200/30 blur-3xl" />
 

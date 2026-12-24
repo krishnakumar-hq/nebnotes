@@ -31,13 +31,12 @@ export const Navbar: React.FC = () => {
   }, [pathname]);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
-
-  useEffect(() => {
     try {
       const savedTheme = window.localStorage.getItem('nebnotes-theme');
-      if (savedTheme === 'light' || savedTheme === 'dark') setTheme(savedTheme);
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        setTheme(savedTheme);
+        document.documentElement.dataset.theme = savedTheme;
+      }
     } catch {
       setThemePreferenceNotice('Theme preference is available for this visit only because browser storage is unavailable.');
     }
@@ -89,6 +88,7 @@ export const Navbar: React.FC = () => {
   const closeDrawer = () => setDrawerOpen(false);
   const toggleTheme = () => {
     const nextTheme = theme === 'light' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = nextTheme;
     setTheme(nextTheme);
     try {
       window.localStorage.setItem('nebnotes-theme', nextTheme);

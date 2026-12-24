@@ -30,6 +30,7 @@ import {
   ALL_BACHELOR_COURSES,
   BACHELOR_RESOURCES,
 } from '../../shared';
+import { EDITOR_STUDIO_SCHOOL_NOTES } from '../../shared/data/editorGeneratedStudioSchoolNotes';
 import { supabase, isSupabaseConfigured } from './supabase';
 
 const BOOKMARKS_STORAGE_KEY = 'neb_notes_user_bookmarks';
@@ -277,6 +278,22 @@ export const dataStore = {
 
   // Chapter Notes
   getChapterNote: (chapterId: string, subjectId?: string) => {
+    if (subjectId === 'g11-sci-math' && chapterId === 'g11-mat-text-c10') {
+      // For Pair of Straight Lines, the latest published Python Studio note is
+      // the single student-facing source. Older static curriculum material is
+      // deliberately retained in CHAPTER_NOTES for the admin/editor library.
+      const currentStudioNote = EDITOR_STUDIO_SCHOOL_NOTES
+        .filter((note) => (
+          note.status === 'published'
+          && note.subjectId === subjectId
+          && getGrade11MathChapterForRecord(note) === chapterId
+        ))
+        .sort((left, right) => (
+          (right.version || 0) - (left.version || 0)
+          || (Date.parse(right.lastUpdated || '') || 0) - (Date.parse(left.lastUpdated || '') || 0)
+        ))[0];
+      if (currentStudioNote) return currentStudioNote;
+    }
     if (subjectId) {
       const found = CHAPTER_NOTES.find((n) => (
         n.subjectId === subjectId

@@ -35,7 +35,7 @@ export const OFFICIAL_SOCIAL_ACCOUNTS = [
     icon: Facebook,
     isExternal: true,
     brandHover: 'hover:text-[#1877F2] hover:border-[#1877F2]/30 hover:bg-[#1877F2]/5',
-    accentBg: 'bg-[#1877F2]/10 text-[#1877F2]',
+    accentBg: 'bg-transparent text-[#1877F2]',
     description: 'Updates, curriculum notices, and community discussions',
   },
   {
@@ -48,7 +48,7 @@ export const OFFICIAL_SOCIAL_ACCOUNTS = [
     icon: Instagram,
     isExternal: true,
     brandHover: 'hover:text-[#E4405F] hover:border-[#E4405F]/30 hover:bg-[#E4405F]/5',
-    accentBg: 'bg-[#E4405F]/10 text-[#E4405F]',
+    accentBg: 'bg-transparent text-[#E4405F]',
     description: 'Visual study bites, exam tips, and motivational reels',
   },
   {
@@ -61,7 +61,7 @@ export const OFFICIAL_SOCIAL_ACCOUNTS = [
     icon: TikTokIcon,
     isExternal: true,
     brandHover: 'hover:text-[#000000] hover:border-black/30 hover:bg-black/5',
-    accentBg: 'bg-black/10 text-[#1D1D1F]',
+    accentBg: 'bg-transparent text-[#1D1D1F]',
     description: 'Quick formula recaps, 60-second numericals, and exam hacks',
   },
   {
@@ -74,7 +74,7 @@ export const OFFICIAL_SOCIAL_ACCOUNTS = [
     icon: Mail,
     isExternal: false,
     brandHover: 'hover:text-[#0071E3] hover:border-[#0071E3]/30 hover:bg-[#0071E3]/5',
-    accentBg: 'bg-[#0071E3]/10 text-[#0071E3]',
+    accentBg: 'bg-transparent text-[#0071E3]',
     description: 'Official inquiries, editorial feedback, and student queries',
   },
 ] as const;
@@ -98,7 +98,8 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({
               rel={account.isExternal ? 'noopener noreferrer' : undefined}
               aria-label={account.ariaLabel}
               title={account.fullLabel}
-              className={`p-2 rounded-full text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-[#F5F5F7] transition-all focus:outline-none focus:ring-2 focus:ring-[#0071E3]/30 ${account.brandHover}`}
+              data-social-account={account.id}
+              className={`social-link social-link--compact p-2 rounded-full text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-[#F5F5F7] transition-all focus:outline-none focus:ring-2 focus:ring-[#0071E3]/30 ${account.brandHover}`}
             >
               <Icon className="w-4 h-4" />
             </a>
@@ -121,7 +122,8 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({
               target={account.isExternal ? '_blank' : undefined}
               rel={account.isExternal ? 'noopener noreferrer' : undefined}
               aria-label={account.ariaLabel}
-              className={`group flex items-start space-x-3.5 p-4 rounded-2xl bg-white border border-[#E5E5EA] transition-all shadow-apple-sm hover:shadow-apple-elevated ${account.brandHover}`}
+              data-social-account={account.id}
+              className={`social-link social-link--contact group flex items-start space-x-3.5 p-4 rounded-2xl bg-white border border-[#E5E5EA] transition-all shadow-apple-sm hover:shadow-apple-elevated ${account.brandHover}`}
             >
               <div
                 className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${account.accentBg}`}
@@ -165,7 +167,8 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({
               rel={account.isExternal ? 'noopener noreferrer' : undefined}
               aria-label={account.ariaLabel}
               title={account.fullLabel}
-              className={`flex items-center space-x-2.5 px-3 py-2 rounded-xl bg-white/70 hover:bg-white border border-[#E5E5EA] text-[#1D1D1F] transition-all group shadow-sm ${account.brandHover}`}
+              data-social-account={account.id}
+              className={`social-link social-link--footer flex items-center space-x-2.5 px-3 py-2 rounded-xl bg-transparent hover:bg-transparent border border-transparent text-[#1D1D1F] transition-all group ${account.brandHover}`}
             >
               <div
                 className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${account.accentBg}`}

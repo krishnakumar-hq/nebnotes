@@ -35,7 +35,7 @@ export function ComputerSubjectIndex() {
   const units = GRADE11_COMPUTER_UNITS_META;
 
   return (
-    <div className="min-h-screen bg-slate-50/50 py-8">
+    <div className="computer-subject-index min-h-screen bg-slate-50/50 py-8">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Breadcrumb */}
         <Breadcrumb
@@ -46,7 +46,7 @@ export function ComputerSubjectIndex() {
         />
 
         {/* Hero Banner */}
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#40359B] via-[#5B4BCE] to-[#19A7B5] p-6 sm:p-10 text-white shadow-xl">
+        <div className="computer-subject-index__hero relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#40359B] via-[#5B4BCE] to-[#19A7B5] p-6 sm:p-10 text-white shadow-xl">
           <div className="relative z-10 max-w-3xl space-y-4">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur-md">
               <Laptop className="h-3.5 w-3.5 text-cyan-200" />
@@ -140,7 +140,7 @@ export function ComputerSubjectIndex() {
             return (
               <div
                 key={unit.id}
-                className="group relative flex flex-col justify-between rounded-3xl border border-indigo-100/80 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#5B4BCE]/40 hover:shadow-xl"
+                className="computer-subject-index__unit-card group relative flex flex-col justify-between rounded-3xl border border-indigo-100/80 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#5B4BCE]/40 hover:shadow-xl"
               >
                 <div>
                   {/* Top Bar */}

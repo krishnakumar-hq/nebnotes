@@ -195,31 +195,19 @@ function GradeDetailContent({ gradeId }: { gradeId: GradeId }) {
           <div className="flex items-center space-x-2">
             <button
               onClick={() => setSelectedCategory('all')}
-              className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
-                selectedCategory === 'all'
-                  ? 'bg-[#1D1D1F] text-white'
-                  : 'bg-[#F5F5F7] text-[#6E6E73] hover:text-[#1D1D1F]'
-              }`}
+              className={`grade-detail-filter-pill rounded-full px-3 py-1 text-xs font-semibold transition-all ${selectedCategory === 'all' ? 'is-active bg-[#1D1D1F] text-white' : 'is-inactive bg-[#F5F5F7] text-[#6E6E73] hover:text-[#1D1D1F]'}`}
             >
               All Types
             </button>
             <button
               onClick={() => setSelectedCategory('compulsory')}
-              className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
-                selectedCategory === 'compulsory'
-                  ? 'bg-[#1D1D1F] text-white'
-                  : 'bg-[#F5F5F7] text-[#6E6E73] hover:text-[#1D1D1F]'
-              }`}
+              className={`grade-detail-filter-pill rounded-full px-3 py-1 text-xs font-semibold transition-all ${selectedCategory === 'compulsory' ? 'is-active bg-[#1D1D1F] text-white' : 'is-inactive bg-[#F5F5F7] text-[#6E6E73] hover:text-[#1D1D1F]'}`}
             >
               Compulsory Only
             </button>
             <button
               onClick={() => setSelectedCategory('optional')}
-              className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
-                selectedCategory === 'optional'
-                  ? 'bg-[#1D1D1F] text-white'
-                  : 'bg-[#F5F5F7] text-[#6E6E73] hover:text-[#1D1D1F]'
-              }`}
+              className={`grade-detail-filter-pill rounded-full px-3 py-1 text-xs font-semibold transition-all ${selectedCategory === 'optional' ? 'is-active bg-[#1D1D1F] text-white' : 'is-inactive bg-[#F5F5F7] text-[#6E6E73] hover:text-[#1D1D1F]'}`}
             >
               Stream Core / Electives
             </button>

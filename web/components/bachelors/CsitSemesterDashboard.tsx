@@ -445,7 +445,7 @@ export const CsitSemesterDashboard: React.FC<CsitSemesterDashboardProps> = ({
                           {isUserCurrent && (
                             <span
                               className={`text-[9px] px-1.5 py-0.2 rounded font-bold uppercase ${
-                                isActive ? 'bg-white/20 text-white' : 'bg-[#2E7D32]/10 text-[#2E7D32]'
+                                isActive ? 'csit-current-semester-label is-active bg-white/20 text-white' : 'csit-current-semester-label bg-[#2E7D32]/10 text-[#2E7D32]'
                               }`}
                             >
                               My

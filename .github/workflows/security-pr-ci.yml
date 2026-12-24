@@ -76,6 +76,9 @@ jobs:
       - name: Run LaTeX / KaTeX regression checks
         run: node scripts/run-tsx.cjs web/scripts/test-math-rendering.ts
 
+      - name: Run full curriculum and mathematics content verification
+        run: npm test
+
       - name: Run combined security test suites
         run: npm run test:security
 

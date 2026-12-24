@@ -19,7 +19,7 @@ export function MiniNepalCalendar() {
   };
 
   return (
-    <section aria-label="Nepal Bikram Sambat calendar" className="rounded-2xl border border-[#E5E5EA] bg-[#FCFCFE] p-3.5">
+    <section aria-label="Nepal Bikram Sambat calendar" className="mini-nepal-calendar rounded-2xl border border-[#E5E5EA] bg-[#FCFCFE] p-3.5">
       <div className="mb-2 flex items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-bold text-[#1D1D1F]">{grid.monthNameEn} {toNepaliDigits(year)}</h3>
