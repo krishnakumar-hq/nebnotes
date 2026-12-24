@@ -191,7 +191,7 @@ Each item remains separate. The editor should not replace the notes with the sho
 
 Use **New item in this lesson** when you need a second or third question of the same type in the same chapter. It saves the current item as a separate local draft and starts another item without changing the selected Grade, Subject, Chapter, Course or Unit.
 
-Use **This lesson’s drafts…** to see local draft files associated with the selected lesson. Use **Draft Library…** to browse all local drafts. These are local drafts, not proof that something is public on the website. The MCQ bank uses the separate private Cloud Draft store; reopen that manager and click **Load private drafts** to retrieve those questions.
+Use **This lesson’s drafts…** to see local draft files associated with the selected lesson. Use **Draft Library…** to browse all local drafts. These are local drafts, not proof that something is public on the website. The MCQ bank stores its private question drafts in the configured local draft folder; reopen that manager and click **Load private drafts** to retrieve those questions. They are not uploaded to GitHub or visible to students.
 
 ## 4. Where to write Markdown and LaTeX
 
