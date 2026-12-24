@@ -1,0 +1,109 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+
+const read = (path: string) => readFileSync(path, 'utf8');
+const requiredFiles = [
+  'web/components/ui/motion/AnimatedPrimitives.tsx',
+  'web/components/ui/motion/ToastProvider.tsx',
+];
+for (const path of requiredFiles) assert.equal(existsSync(path), true, `Missing motion component: ${path}`);
+
+const primitives = read(requiredFiles[0]);
+const toast = read(requiredFiles[1]);
+const layout = read('web/app/layout.tsx');
+const home = read('web/app/HomeClient.tsx');
+const navbar = read('web/components/Navbar.tsx');
+const chrome = read('web/components/PublicSiteChrome.tsx');
+const css = read('web/app/globals.css');
+const dashboard = read('web/app/dashboard/DashboardClient.tsx');
+const csitDashboard = read('web/components/bachelors/CsitSemesterDashboard.tsx');
+const bookmark = read('web/components/BookmarkButton.tsx');
+const mcq = read('web/components/PublishedMcqPlayer.tsx');
+const analytics = read('web/components/StudentAnalyticsSection.tsx');
+const successFeedback = read('web/components/ui/states/success-feedback.tsx');
+const community = read('web/app/community/page.tsx');
+const profile = read('web/app/profile/page.tsx');
+const register = read('web/app/auth/register/RegisterClient.tsx');
+const verifyEmail = read('web/app/auth/verify-email/page.tsx');
+const contact = read('web/app/contact/page.tsx');
+
+assert.match(primitives, /export function NumberOdometer/);
+assert.match(primitives, /translateY\(-\$\{mounted \? digit : 0\}em\)/);
+assert.match(primitives, /export function ScrambleText/);
+assert.match(primitives, /useReducedMotion/);
+assert.match(primitives, /export function AnimatedCheckmark/);
+assert.match(primitives, /export function AvatarFanout/);
+assert.match(primitives, /export function DepthCarousel/);
+assert.match(primitives, /export function SwipeActionRow/);
+
+assert.match(toast, /export function ToastProvider/);
+assert.match(toast, /AnimatePresence/);
+assert.match(toast, /slice\(-4\)/);
+assert.match(toast, /role=\{toast\.variant === 'error' \? 'alert' : 'status'\}/);
+assert.match(layout, /<ToastProvider>/);
+assert.match(layout, /<ToastProvider>[\s\S]*<AnalyticsTrackerProvider>/);
+
+assert.match(home, /ScrambleText text="Learn Clearly\."/);
+assert.match(home, /ScrambleText text="Practice Smartly\."/);
+for (const href of [
+  'href="/grades"',
+  'href="/bachelors/csit"',
+  'href="/subjects"',
+  'href="/solutions?type=mcq#question-bank-mcq-practice"',
+  'href="/contact#contact-form"',
+]) assert.ok(home.includes(href), `Homepage destination changed: ${href}`);
+
+assert.match(chrome, /public-route-enter/);
+assert.match(navbar, /startViewTransition/);
+assert.match(navbar, /--theme-ink-x/);
+assert.match(navbar, /--theme-ink-y/);
+assert.match(navbar, /localStorage\.setItem\('nebnotes-theme'/);
+assert.match(css, /@keyframes theme-ink-reveal/);
+assert.match(css, /\.motion-toast-stack/);
+assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+
+assert.match(dashboard, /<NumberOdometer value=\{realStreak\}/);
+assert.match(dashboard, /<DepthCarousel/);
+assert.match(dashboard, /<SwipeActionRow/);
+assert.match(dashboard, /<Reorder\.Group/);
+assert.match(dashboard, /<AnimatePresence/);
+assert.match(dashboard, /nebnotes-csit-course-order:\$\{user\.uid\}/);
+assert.match(dashboard, /bachelorStore\.toggleSavedCourse/);
+assert.match(dashboard, /Open Syllabus &amp; Materials/);
+assert.match(dashboard, /\/bachelors\/csit\/semester-\$\{course\.semesterNumber\}\/\$\{course\.slug\}/);
+assert.match(csitDashboard, /bachelorStore\.toggleSavedCourse/);
+assert.match(csitDashboard, /savingCourseIds/);
+assert.match(bookmark, /dataStore\.toggleBookmark/);
+assert.match(bookmark, /lesson_bookmarked/);
+assert.match(bookmark, /useToast/);
+
+assert.match(community, /<AvatarFanout/);
+assert.match(community, /post\.authorName\.split\(\/\\s\+\//);
+assert.match(profile, /handleResendVerification/);
+assert.match(profile, /handleReloadVerification/);
+assert.match(profile, /resendVerificationEmail/);
+assert.match(profile, /reloadUser/);
+assert.match(successFeedback, /AnimatedCheckmark/);
+
+assert.match(mcq, /const verifiedStudent = Boolean\(user\?\.emailVerified\)/);
+assert.match(mcq, /if \(!verifiedStudent \|\| !user\)/);
+assert.match(mcq, /\/api\/published-mcqs\/attempts/);
+assert.match(mcq, /payload\.stored !== true/);
+assert.match(mcq, /AnimatedCheckmark/);
+assert.match(mcq, /disabled=\{Boolean\(selectedOption\) \|\| submitting \|\| !verifiedStudent\}/);
+
+assert.match(register, /isSubmittingRef\.current \|\| loading/);
+assert.match(register, /if \(!turnstileToken\)/);
+assert.match(register, /\/api\/auth\/verify-turnstile/);
+assert.match(register, /signUpBachelorWithEmail/);
+assert.match(register, /verificationEmailSent/);
+assert.match(verifyEmail, /resendVerificationEmail/);
+assert.match(verifyEmail, /handleCheckStatus/);
+assert.match(verifyEmail, /emailVerified/);
+assert.match(contact, /TurnstileWidget/);
+assert.match(contact, /if \(!turnstileToken\)/);
+assert.match(contact, /disabled=\{isSubmitting \|\| !turnstileToken\}/);
+assert.match(analytics, /Authorization: `Bearer \$\{token\}`/);
+assert.match(analytics, /NumberOdometer/);
+
+console.log('PASS: Motion components, route destinations, theme persistence, reorder/swap actions, animated success feedback, and protected auth/MCQ/Turnstile flows verified.');
