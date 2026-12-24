@@ -116,7 +116,7 @@ function run() {
     assert.ok(studentLoginSrc.includes('/api/admin/verify'));
 
     const adminLoginSrc = fs.readFileSync(
-      path.resolve(process.cwd(), 'web/app/admin/login/page.tsx'),
+      path.resolve(process.cwd(), 'web/app/admin/login/AdminLoginClient.tsx'),
       'utf8'
     );
     assert.ok(adminLoginSrc.includes('PostLoginWelcomeOverlay'));
