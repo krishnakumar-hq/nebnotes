@@ -35,6 +35,7 @@ assert.match(primitives, /export function AnimatedCheckmark/);
 assert.match(primitives, /export function AvatarFanout/);
 assert.match(primitives, /export function DepthCarousel/);
 assert.match(primitives, /export function SwipeActionRow/);
+assert.match(primitives, /role="img"/);
 
 assert.match(toast, /export function ToastProvider/);
 assert.match(toast, /AnimatePresence/);

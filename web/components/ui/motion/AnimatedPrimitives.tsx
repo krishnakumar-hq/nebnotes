@@ -122,6 +122,7 @@ export function AvatarFanout({ items, label = 'Discussion contributors' }: { ite
           style={{ zIndex: visible.length - index }}
           title={item.label}
           aria-label={item.label}
+          role="img"
         >
           {item.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -160,15 +161,17 @@ export function DepthCarousel({ items, label = 'Recommended learning resources' 
 
   return (
     <section className="depth-carousel space-y-3" aria-label={label}>
-      <div className="flex items-center justify-end gap-2">
-        <button type="button" onClick={() => move(-1)} aria-label="Previous recommended subject" className="depth-carousel__control">
-          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-        </button>
-        <button type="button" onClick={() => move(1)} aria-label="Next recommended subject" className="depth-carousel__control">
-          <ChevronRight className="h-4 w-4" aria-hidden="true" />
-        </button>
-      </div>
-      <div className={`grid items-stretch gap-2 ${visibleItems.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
+      {items.length > 1 && (
+        <div className="flex items-center justify-end gap-2">
+          <button type="button" onClick={() => move(-1)} aria-label="Previous recommended subject" className="depth-carousel__control">
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button type="button" onClick={() => move(1)} aria-label="Next recommended subject" className="depth-carousel__control">
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+      <div className={`grid items-stretch gap-2 ${visibleItems.length === 1 ? 'grid-cols-1' : visibleItems.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
         {visibleItems.map(({ item, offset }) => {
           const isActive = offset === 0;
           return (

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, Suspense } from 'react';
-import { AnimatePresence, Reorder, useDragControls } from 'framer-motion';
+import { AnimatePresence, Reorder, useDragControls, useReducedMotion } from 'framer-motion';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Breadcrumb } from '../../components/Breadcrumb';
@@ -45,14 +45,15 @@ function SortableSavedCourseCard({
   onMove: (direction: -1 | 1) => void;
 }) {
   const controls = useDragControls();
+  const prefersReducedMotion = Boolean(useReducedMotion());
   return (
     <Reorder.Item
       value={course}
       dragListener={false}
       dragControls={controls}
-      whileDrag={{ scale: 1.015, boxShadow: '0 18px 36px rgba(15, 35, 20, 0.16)', zIndex: 10 }}
-      exit={{ opacity: 0, height: 0, scale: 0.96, marginBottom: 0 }}
-      transition={{ layout: { duration: 0.24 }, opacity: { duration: 0.18 }, height: { duration: 0.22 } }}
+      whileDrag={prefersReducedMotion ? {} : { scale: 1.015, boxShadow: '0 18px 36px rgba(15, 35, 20, 0.16)', zIndex: 10 }}
+      exit={prefersReducedMotion ? undefined : { opacity: 0, height: 0, scale: 0.96, marginBottom: 0 }}
+      transition={{ layout: { duration: prefersReducedMotion ? 0 : 0.24 }, opacity: { duration: prefersReducedMotion ? 0 : 0.18 }, height: { duration: prefersReducedMotion ? 0 : 0.22 } }}
       className="overflow-hidden rounded-2xl"
     >
       <div className="bg-white rounded-2xl p-4 border border-[#E5E5EA] flex flex-col justify-between space-y-3">
