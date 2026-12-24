@@ -25,7 +25,7 @@ const subjectPage = read('web/app/subjects/[subjectId]/page.tsx');
 assert.doesNotMatch(subjectPage, /पाठ्यक्रम अवलोकन|g12-nepali-curriculum-table/);
 const home = read('web/app/HomeClient.tsx');
 assert.doesNotMatch(home, /MiniNepalCalendar|ACADEMIC_CALENDAR_EVENTS|Nepal Academic Calendar/);
-assert.match(home, /bachelors-feature-title/);
+assert.match(home, /href="\\/bachelors\\/csit"/, 'TU B.Sc. CSIT remains directly linked in the homepage hero');
 assert.match(home, /TU B\.Sc\. CSIT/);
 assert.doesNotMatch(home, /Authoritative Platform|सिक्ने नयाँ तरिका, सफलताको सुनौलो बाटो/);
 assert.ok(home.includes("NepaliDate.today('Asia/Kathmandu')"), 'homepage date is calculated in Nepal time');
