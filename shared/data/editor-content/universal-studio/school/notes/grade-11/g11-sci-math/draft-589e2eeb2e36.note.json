@@ -1,0 +1,45 @@
+{
+  "id": "draft-589e2eeb2e36",
+  "subjectId": "g11-sci-math",
+  "chapterId": "g11-mat-text-c11",
+  "grade": "11",
+  "status": "published",
+  "stream": "science",
+  "title": "Coordinates in Space",
+  "summary": "Study material for Coordinates in Space.",
+  "introduction": "Study material for Coordinates in Space.",
+  "lessonText": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-chapter-11--6c90afff43.pdf|NEB_Notes_Nepal_Grade_11_Chapter_11_Coordinates_in_Space_Solutions (2)",
+  "isPrescribedText": false,
+  "contentSchemaVersion": 2,
+  "sections": [
+    {
+      "heading": "Introduction",
+      "content": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-chapter-11--6c90afff43.pdf|NEB_Notes_Nepal_Grade_11_Chapter_11_Coordinates_in_Space_Solutions (2)"
+    }
+  ],
+  "definitions": [],
+  "formulas": [],
+  "stepByStepExamples": [],
+  "quickRevisionPoints": [],
+  "commonMistakesToAvoid": [],
+  "keyGlossary": [],
+  "sourceReferences": [],
+  "version": 1,
+  "author": "NEB Notes Nepal",
+  "lastUpdated": "2026-12-25T16:32:08Z",
+  "readTimeMinutes": 1,
+  "unitNumber": 3,
+  "unitTitle": "Analytic Geometry",
+  "section": "Textbook Units",
+  "outlinePath": [
+    "Coordinates in Space"
+  ],
+  "contentModelVersion": 1,
+  "orderedContent": [
+    {
+      "type": "pdf",
+      "src": "/documents/editor-content/neb-notes-nepal-grade-11-chapter-11--6c90afff43.pdf",
+      "caption": "NEB_Notes_Nepal_Grade_11_Chapter_11_Coordinates_in_Space_Solutions (2"
+    }
+  ]
+}
