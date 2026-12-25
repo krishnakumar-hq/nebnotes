@@ -32,6 +32,7 @@ import {
 } from '../../../shared/types/bachelors';
 import { getBachelorResourcesForCourse } from '../../../shared/data/bachelors';
 import { bachelorStore, BACHELOR_RESOURCE_TYPE_META } from '../../lib/bachelorStore';
+import { getInitialCsitCourseTab } from '../../lib/bachelorCourseTabs';
 import { useAuth } from '../../lib/authContext';
 import { useServerAdminCheck } from '../../lib/useServerAdminCheck';
 import { analyticsTracker } from '../../lib/analytics/tracker';
@@ -288,16 +289,9 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
   const [loadingResources, setLoadingResources] = useState(
     !(isRestrictedUnitFocused && !isVerifiedStudent) && initialStaticResources.length === 0
   );
-  const [activeTab, setActiveTab] = useState<'syllabus' | 'materials' | 'practicals'>(() => {
-    if (focusedUnit) {
-      if (focusedUnit.unitNumber >= 2) return 'materials';
-      const hasFocusedMaterials = initialStaticResources.some(
-        (r) => r.unitId === focusedUnit.id || r.unitNumber === focusedUnit.unitNumber
-      );
-      if (hasFocusedMaterials) return 'materials';
-    }
-    return 'syllabus';
-  });
+  const [activeTab, setActiveTab] = useState<'syllabus' | 'materials' | 'practicals'>(() =>
+    getInitialCsitCourseTab(Boolean(focusedUnit))
+  );
   const [selectedResourceType, setSelectedResourceType] = useState<BachelorResourceType | 'all'>('all');
   const [mcqSelections, setMcqSelections] = useState<Record<string, number>>({});
   const [mcqChecked, setMcqChecked] = useState<Record<string, boolean>>({});
