@@ -266,7 +266,7 @@ export async function POST(req: NextRequest) {
           `INSERT INTO managed_site_content_history(content_id,version,action,snapshot_json,actor_uid,actor_email,created_at)
            VALUES(?1,1,?2,?3,?4,?5,?6)`
         ).bind(resourceId, action, snapshotJson, auth.uid, auth.email || null, now),
-        ...competingStatements,
+        ...primaryVisibilityStatements,
       ]);
     }
 
