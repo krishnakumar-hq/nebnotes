@@ -274,16 +274,9 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
   const [loadingResources, setLoadingResources] = useState(
     !(isRestrictedUnitFocused && !isVerifiedStudent) && initialStaticResources.length === 0
   );
-  const [activeTab, setActiveTab] = useState<'syllabus' | 'materials' | 'practicals'>(() => {
-    if (focusedUnit) {
-      if (focusedUnit.unitNumber >= 2) return 'materials';
-      const hasFocusedMaterials = initialStaticResources.some(
-        (r) => r.unitId === focusedUnit.id || r.unitNumber === focusedUnit.unitNumber
-      );
-      if (hasFocusedMaterials) return 'materials';
-    }
-    return 'syllabus';
-  });
+  const [activeTab, setActiveTab] = useState<'syllabus' | 'materials' | 'practicals'>(() =>
+    focusedUnit ? 'materials' : 'syllabus'
+  );
   const [selectedResourceType, setSelectedResourceType] = useState<BachelorResourceType | 'all'>('all');
   const [mcqSelections, setMcqSelections] = useState<Record<string, number>>({});
   const [mcqChecked, setMcqChecked] = useState<Record<string, boolean>>({});
