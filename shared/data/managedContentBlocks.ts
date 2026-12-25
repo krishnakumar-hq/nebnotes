@@ -163,7 +163,7 @@ export function mergeManagedContentBlocks(
   const body = nextBlocks
     .filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text')
     .map((block) => block.text)
-    .join('\\n\\n');
+    .join('\n\n');
   if (!body.trim() || body.length > 80_000) throw new Error('The merge would exceed the 80,000-character limit or produce empty content.');
 
   return { blocks: nextBlocks, attachments: nextAttachments, body };
