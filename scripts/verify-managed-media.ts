@@ -377,6 +377,7 @@ const editor = source('web/components/admin/SchoolContentManager.tsx');
 const renderer = source('web/components/MathRenderer.tsx');
 const feed = source('web/components/PublishedContentFeed.tsx');
 const health = source('web/app/api/admin/data-sources/route.ts');
+const healthPanel = source('web/components/admin/StitchSystemHealthPanel.tsx');
 const workerConfig = source('web/wrangler.worker.toml');
 const profileMediaUpload = source('web/app/api/profile-picture/route.ts');
 const profileMediaRead = source('web/app/api/profile-picture/[...key]/route.ts');
@@ -432,6 +433,11 @@ assert.equal(firebaseClient.includes('storageBucket'), false, 'Firebase client c
 assert.equal(workerConfig.includes('NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET'), false, 'Cloudflare must not configure Firebase Storage for the free D1 path');
 assert.equal(health.includes('firebasestorage.googleapis.com'), false, 'admin source health must not report unused Firebase Storage as unavailable');
 assert.match(health, /Cloudflare D1 is active for profile pictures and managed lesson media/);
+assert.match(healthPanel, /sourceCheck\('school-media-storage'\)/);
+assert.match(healthPanel, /Profile pictures & lesson media ready/);
+assert.equal(healthPanel.includes('Storage: {sources?.storageStatus'), false, 'admin overview must not show a stale Firebase Storage pending state');
+assert.equal(healthPanel.includes('Firebase Auth, Firestore, Storage'), false, 'admin overview must describe the actual Firebase Auth, Firestore and D1 media providers');
+
 
 
 void verifyD1MediaAdapter()
