@@ -41,12 +41,15 @@ class LessonPreviewLayoutContractTests(unittest.TestCase):
 
     def test_equations_code_figures_images_and_diagrams_use_full_width(self):
         self.assertIn(
-            ".academic-reading :is(table, pre, figure, img, video, iframe, svg[role=\"img\"], .overflow-x-auto, .lesson-code-block, .lesson-table-wrap, .katex-display, .math-display-wrapper) {",
+            ".academic-reading :is(table, pre, figure, img, video, iframe, svg:not([class*=\"lucide\"]), .overflow-x-auto, .lesson-code-block, .lesson-table-wrap, .katex-display, .math-display-wrapper) {",
             self.styles,
         )
-        self.assertIn(".academic-reading svg[role=\"img\"] {", self.styles)
-        self.assertIn(".academic-reading .grid:has(svg[role=\"img\"]),", self.styles)
+        self.assertIn(".academic-reading svg:not([class*=\"lucide\"]) {", self.styles)
+        self.assertIn(".academic-reading .grid:has(svg:not([class*=\"lucide\"])),", self.styles)
         self.assertIn(".academic-reading .grid:has(figure img),", self.styles)
+        self.assertIn(".academic-reading .flex:has(> * svg:not([class*=\"lucide\"])) {", self.styles)
+        self.assertIn('.academic-reading [class*="max-w-["] {', self.styles)
+        self.assertIn(".academic-reading video {", self.styles)
         self.assertIn("grid-template-columns: minmax(0, 1fr);", self.styles)
         self.assertIn("max-height: none;", self.styles)
         self.assertIn(".academic-reading :is(pre, .lesson-code-block, .overflow-x-auto) {", self.styles)
