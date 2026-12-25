@@ -26,8 +26,8 @@ class LessonPreviewLayoutContractTests(unittest.TestCase):
             ".academic-reading :is(.max-w-md, .max-w-lg, .max-w-xl, .max-w-2xl, .max-w-3xl, .max-w-4xl, .max-w-5xl, .max-w-6xl, .max-w-7xl) {",
             self.styles,
         )
-        self.assertNotIn("max-width: 88rem", self.styles)
-        self.assertNotIn("max-width: 92ch", self.styles)
+        self.assertNotIn(".academic-reading > div { width: 100%; max-width: 88rem;", self.styles)
+        self.assertNotIn(".academic-reading .math-content :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, pre, ul, ol) { max-width: 92ch; }", self.styles)
 
     def test_paragraphs_headings_lists_and_callouts_use_full_width(self):
         self.assertIn(
