@@ -124,6 +124,16 @@ test('lesson reader tracks lesson-text progress and the visible learning section
   await page.goto('/subjects/g12-nep/chapters/g12-nep-p01');
   await expect(page.locator('.lesson-reader-page')).toBeVisible();
 
+  // The privacy dialog locks page scrolling until the student makes a choice.
+  // Dismiss it first so this test exercises actual lesson scrolling, not the overlay.
+  const rejectOptionalCookies = page.getByRole('button', { name: 'Reject Optional Cookies' });
+  const consentVisible = await rejectOptionalCookies
+    .waitFor({ state: 'visible', timeout: 5_000 })
+    .then(() => true)
+    .catch(() => false);
+  if (consentVisible) await rejectOptionalCookies.click();
+  await expect(rejectOptionalCookies).toBeHidden();
+
   const progress = page.getByRole('progressbar', { name: 'Lesson text reading progress' });
   await expect(progress).toBeVisible();
   await expect(progress).toHaveAttribute('aria-valuemin', '0');
