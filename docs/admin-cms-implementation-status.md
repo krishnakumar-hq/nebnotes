@@ -1,5 +1,84 @@
 # Admin CMS implementation status
 
+## Final handoff verification
+
+At verification, HEAD was `5e51dfe859e4e5adf55a950cf0d82fcb19fac458` on
+`feature/nebnotes-unified-admin-cms-20261224`. The working tree was clean, 11
+commits ahead and 10 behind the local `origin/master` at `c447cfa7`. This
+documentation-only checkpoint adds one commit. All earlier commits remain intact.
+The repository root and origin match the existing Codex checkout and
+`krishnakumar-hq/nebnotes`.
+
+### A. Completed and verified
+
+- The catalog contains 922 questions across Chemistry (366), Physics (294),
+  Mathematics (187) and Computer Science (75). All 366 Chemistry declarations
+  match the original source checkpoint. The four-option editor supports 351.
+  The other 15 comprise four multiple-answer items, six unresolved answers,
+  two missing diagrams and three non-four-option items. Six figure references
+  are supported.
+- Static adoption, duplicate and publication guards, visibility-aware MCQ
+  delivery, answer-key exclusion and controlled PDF delivery passed the focused
+  catalog, PDF and SQLite checks rerun for this handoff.
+- Prior checkpoint evidence covers the local D1 worker and public browser
+  checks, contest/calendar filtering, public MCQ check/retry, representative
+  hidden-content routes and generated assets. The production build and OpenNext
+  package passed. These were not rerun for this documentation handoff.
+- The Cloudflare dashboard showed the production branch as `master`, with
+  `npm run cloudflare:build` and `npm run cloudflare:deploy` configured.
+  Preview-branch builds were enabled with `npm run cloudflare:build` and
+  `npx wrangler preview --config wrangler.worker.toml`. Both showed `*` include
+  paths and no exclude paths. A feature-branch push can therefore trigger a
+  preview build. No push was made and no preview or production deployment was
+  initiated.
+- Read-only dashboard queries against `nebnotes-analytics` and
+  `nebnotes-analytics-preview` found no 0014–0016 entries in
+  `d1_migrations` and no `managed_static_content_visibility`,
+  `managed_csit_source_links` or `idx_managed_school_mcq_prompt` schema
+  markers. This establishes the observed history and schema state for those
+  databases, not the history of any other database. No migrations were applied.
+
+### B. Implemented but not fully verified
+
+- The student-facing chapter, subject, notice, result, calendar, contest and
+  CSIT renderers are wired into editor previews. Authenticated editor interaction
+  and full destination acceptance remain unverified.
+- Hidden-content checks cover representative routes and fixtures, including
+  selected HTML, search, notes, MCQs and PDF access. Exhaustive coverage of
+  related content, resources and all encodings remains open.
+- The full `npm test` and Worker contract script have the pre-existing
+  assertion failures described below. The separate targeted suites and Wrangler
+  dry-run passed at the code checkpoint.
+
+### C. Blocked by external access or authorization
+
+- No authorized NEB Notes owner/student test session was identified. Cloudflare
+  dashboard access does not establish application test-account access. Owner
+  entry, role rejection, edit/save, publication, hide/restore, reauthentication,
+  protected CSIT access and draft privacy remain **UNVERIFIED** in an
+  authenticated environment.
+- Automatic approval previously rejected the master merge because it included
+  Python Studio and authentication/security changes. The rejection remains in
+  force. No merge, rebase or security-sensitive cherry-pick was attempted.
+
+### D. Remaining work and release decision
+
+- Obtain authorized owner/student test access in a non-production environment
+  and run the outstanding workflows and destination previews. Complete the
+  remaining hidden-delivery checks.
+- Review the missing analytics schema migrations and their rollout plan before
+  any release. An authorized operator must decide when and where to apply them.
+- Obtain a decision on incoming security/Python Studio changes and reconcile
+  the reader, MCQ player and CSIT verification conflicts before full master
+  synchronization. Resolve or explicitly disposition the two baseline test
+  assertion failures.
+- **Review PR** — code is locally reviewable. Opening a GitHub PR needs explicit
+  authorization for the push and its enabled Cloudflare preview build.
+- **Merge** — not ready. Authenticated acceptance, synchronization and the
+  migration plan remain outstanding.
+- **Production deployment** — not ready. The owner must authorize the release
+  and migration plan after acceptance and review. No production action was taken.
+
 ## Local verification checkpoint — 24 December 2026
 
 Release acceptance remains incomplete. No push, PR, merge, deployment, remote migration or production configuration change was made.
