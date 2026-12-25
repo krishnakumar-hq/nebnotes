@@ -156,7 +156,7 @@ a { text-underline-offset: .18em; }
 
 /* Tables, code, figures, diagrams, equations and media all fill the lesson
    column. Scrollable code/formula content remains internally scrollable. */
-.academic-reading :is(table, pre, figure, img, video, iframe, svg[role="img"], .lesson-code-block, .lesson-table-wrap, .katex-display, .math-display-wrapper) {
+.academic-reading :is(table, pre, figure, img, video, iframe, svg[role="img"], .overflow-x-auto, .lesson-code-block, .lesson-table-wrap, .katex-display, .math-display-wrapper) {
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
