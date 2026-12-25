@@ -164,12 +164,17 @@ async function verifyLessonContentLayout(
       images: collect('figure img, article[id^="resource-"] img', 'figure, article[id^="resource-"], .math-content'),
       equations: collect('.katex-display, .math-display-wrapper', '.math-content, article[id^="resource-"]'),
       code: collect('.lesson-code-block, .math-content pre, article[id^="resource-"] .overflow-x-auto', '.math-content, article[id^="resource-"]'),
-      diagrams: collect('svg[role="img"]', '.math-content, figure, article[id^="resource-"], .academic-reading'),
+      diagrams: collect('svg:not([class*="lucide"])', '.math-content, figure, article[id^="resource-"], .academic-reading'),
+      diagramContainers: collect('.grid:has(svg:not([class*="lucide"])), .flex:has(> * svg:not([class*="lucide"]))', '.academic-reading'),
       tables: collect('.lesson-table-wrap, article[id^="resource-"] table', '.math-content, article[id^="resource-"]'),
     };
   });
 
   expect(fullWidthMetrics, `academic reader should be measurable at ${viewportName}`).not.toBeNull();
+  expect(
+    fullWidthMetrics?.rootWidth ?? 0,
+    `academic reader itself should span the available page width at ${viewportName}: ${JSON.stringify(fullWidthMetrics)}`,
+  ).toBeGreaterThanOrEqual(viewportWidth * 0.9);
   const widthGroups = [
     ['paragraphs', 0.9],
     ['figures', 0.85],
@@ -177,6 +182,7 @@ async function verifyLessonContentLayout(
     ['equations', 0.9],
     ['code', 0.9],
     ['diagrams', 0.8],
+    ['diagramContainers', 0.85],
     ['tables', 0.9],
   ] as const;
   for (const [groupName, minimumRatio] of widthGroups) {
