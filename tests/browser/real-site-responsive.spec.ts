@@ -208,10 +208,12 @@ async function verifyLessonContentLayout(
         true,
         isAcademicDiagramSvg,
       ),
+      // A diagram layout container can live inside a padded visual card.
+      // Compare its width to the card's content box, not to the page outer width.
       diagramContainers: collect(
         '.grid:has(svg:not([class*="lucide"])), .flex:has(> * svg:not([class*="lucide"]))',
         '.academic-reading',
-        false,
+        true,
         (container) => Array.from(container.querySelectorAll('svg:not([class*="lucide"])'))
           .some(isAcademicDiagramSvg),
       ),
