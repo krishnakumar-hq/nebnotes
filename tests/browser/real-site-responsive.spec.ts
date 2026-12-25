@@ -413,7 +413,6 @@ test('every B.Sc. CSIT course uses the full-width lesson reader on desktop, with
   expect(courses.length, 'the CSIT curriculum should expose courses with at least one unit').toBeGreaterThan(0);
 
   const sampledSemesters = new Set<number>();
-  const failures: string[] = [];
   for (const course of courses) {
     const unit = course.units[0];
     const route = `/bachelors/csit/semester-${course.semesterNumber}/${course.slug}/${unit.slug}`;
@@ -433,7 +432,7 @@ test('every B.Sc. CSIT course uses the full-width lesson reader on desktop, with
     }
   }
   expect(sampledSemesters.size, 'every CSIT semester should be represented in the mobile checks').toBe(8);
-  expect(failures).toEqual([]);
+  expect(sampledSemesters.size, 'every CSIT semester should be represented in the mobile checks').toBe(8);
 });
 
 test('site drawer supports keyboard focus, Escape dismissal and focus restoration', async ({ page }) => {
