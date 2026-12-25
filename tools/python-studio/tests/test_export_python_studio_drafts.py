@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 import zipfile
+from unittest.mock import patch
 from pathlib import Path
 
 STUDIO_DIR = Path(__file__).resolve().parents[1]
@@ -49,9 +50,20 @@ class DraftExporterTests(unittest.TestCase):
                     b'{"title":"Cloud draft"}'
             }
             output = root / "out" / "drafts.zip"
-            result = exporter.export_drafts(
-                output, repo, cloud_data=(cloud, [])
-            )
+            # Keep this test independent of drafts on the developer's real machine.
+            # export_drafts() discovers LOCALAPPDATA and USERPROFILE by default.
+            with patch.dict(
+                "os.environ",
+                {
+                    "LOCALAPPDATA": str(root / "isolated-localappdata"),
+                    "USERPROFILE": str(root / "isolated-userprofile"),
+                    "NEBNOTES_STUDIO_DRAFTS_DIR": "",
+                },
+                clear=True,
+            ):
+                result = exporter.export_drafts(
+                    output, repo, cloud_data=(cloud, [])
+                )
             self.assertEqual(result["local"], 1)
             self.assertEqual(result["cloud"], 1)
             with zipfile.ZipFile(output) as archive:
