@@ -5,6 +5,7 @@ import {
   managedAttachmentKey,
   safeManagedContentBlocks,
   insertManagedAttachmentsAtCursor,
+  mergeManagedContentBlocks,
 } from '../shared/data/managedContentBlocks';
 import type { ManagedContentAttachment, ManagedContentBlock } from '../shared/data/managedSiteContent';
 
@@ -75,6 +76,57 @@ const noTextInsert = insertManagedAttachmentsAtCursor(
 );
 assert.deepEqual(noTextInsert.blocks.map((block) => block.type), ['text', 'attachment']);
 
+
+const mergeCurrentBlocks: ManagedContentBlock[] = [
+  { id: 'current-text', type: 'text', text: 'Previously published question A and question B' },
+];
+const mergeSourceBlocks: ManagedContentBlock[] = [
+  { id: 'source-text', type: 'text', text: 'New question A with characteristics and question B' },
+  { id: 'source-image-block', type: 'attachment', attachmentKey: keys[1] },
+];
+const currentAttachments = [attachments[0]];
+const incomingAttachments = [attachments[0], attachments[1]];
+const beforeMerge = JSON.stringify({ mergeCurrentBlocks, mergeSourceBlocks, currentAttachments, incomingAttachments });
+let mergeId = 0;
+const merged = mergeManagedContentBlocks(
+  mergeCurrentBlocks,
+  currentAttachments,
+  mergeSourceBlocks,
+  incomingAttachments,
+  (_index, kind) => 'merge-test-' + kind + '-' + (++mergeId)
+);
+assert.equal(merged.attachments.length, 2, 'The same existing media asset should be reused, not duplicated.');
+assert.deepEqual(merged.blocks.map((block) => block.type), ['text', 'text', 'text', 'attachment']);
+assert.equal(merged.blocks[1].type === 'text' ? merged.blocks[1].text : '', '---');
+assert.equal(merged.body, 'Previously published question A and question B\n\n---\n\nNew question A with characteristics and question B');
+assert.equal(
+  merged.blocks[3].type === 'attachment' ? merged.blocks[3].attachmentKey : '',
+  managedAttachmentKey(merged.attachments[1]),
+  'The merged attachment block must point to the cloned, retained attachment.'
+);
+assert.equal(JSON.stringify({ mergeCurrentBlocks, mergeSourceBlocks, currentAttachments, incomingAttachments }), beforeMerge,
+  'Merging must not mutate either source content item.');
+assert.throws(
+  () => mergeManagedContentBlocks(
+    mergeCurrentBlocks,
+    Array.from({ length: 20 }, (_, index) => ({ id: 'existing-' + index, label: 'Existing ' + index, url: '/existing-' + index })),
+    [],
+    [{ id: 'incoming-overflow', label: 'Overflow', url: '/overflow' }],
+    (_index, kind) => 'overflow-' + kind + '-' + _index
+  ),
+  /20-attachment limit/
+);
+assert.throws(
+  () => mergeManagedContentBlocks(
+    Array.from({ length: 80 }, (_, index) => ({ id: 'block-' + index, type: 'text' as const, text: 'x' })),
+    [],
+    [],
+    [],
+    (_index, kind) => 'limit-' + kind + '-' + _index
+  ),
+  /80 ordered-block limit/
+);
+
 const source = (path: string) => readFileSync(path, 'utf8');
 const model = source('shared/data/managedSiteContent.ts');
 const blockHelper = source('shared/data/managedContentBlocks.ts');
@@ -105,6 +157,20 @@ assert.match(manager, /editorSelectionRef/);
 assert.match(manager, /insertManagedAttachmentsAtCursor/);
 assert.match(manager, /moveBlock\(index, -1\)/);
 assert.match(manager, /restoreRevision/);
+assert.match(manager, /mergeManagedContentBlocks/);
+assert.match(manager, /Merge another saved item/);
+assert.match(manager, /Make this the only student-visible/);
+assert.match(manager, /setStudentVisibility/);
+assert.match(manager, /Make primary version/);
+assert.match(manager, /makePrimary: visible && item.destinationType === 'chapter'/);
+assert.match(adminApi, /const primaryVisibilityStatements = status === 'published' && makePrimary/);
+assert.match(adminApi, /\.\.\.primaryVisibilityStatements/);
+assert.match(adminApi, /json_object\(/);
+assert.match(adminApi, /SELECT id,version\+1,'unpublished'/);
+assert.match(adminApi, /SET status='unpublished',version=version\+1,updated_at/);
+assert.match(adminApi, /AND id != \?7 AND status='published'/);
+assert.match(adminApi, /updated_at=\?10 AND updated_by_uid=\?11/);
+assert.match(adminApi, /updated_at=\?9 AND updated_by_uid=\?10/);
 assert.match(manager, /autoSavePayload/);
 assert.match(manager, /autoSaveSignature/);
 assert.match(manager, /Draft autosaved/);

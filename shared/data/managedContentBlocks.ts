@@ -107,3 +107,64 @@ export function insertManagedAttachmentsAtCursor(
     cursor: beforeText.length,
   };
 }
+
+
+export interface ManagedBlockMergeResult {
+  blocks: ManagedContentBlock[];
+  attachments: ManagedContentAttachment[];
+  body: string;
+}
+
+/** Append a saved content item's ordered blocks without mutating either source item. */
+export function mergeManagedContentBlocks(
+  currentBlocks: ManagedContentBlock[],
+  currentAttachments: ManagedContentAttachment[],
+  incomingBlocks: ManagedContentBlock[],
+  incomingAttachments: ManagedContentAttachment[],
+  createId: (index: number, kind: 'block' | 'text' | 'attachment') => string
+): ManagedBlockMergeResult {
+  const nextAttachments = [...currentAttachments];
+  const keyMap = new Map<string, string>();
+
+  incomingAttachments.forEach((attachment, index) => {
+    const sourceKey = managedAttachmentKey(attachment);
+    if (!sourceKey) throw new Error('A source attachment has no stable identity.');
+    const existing = nextAttachments.find((candidate) =>
+      (attachment.storageKey && candidate.storageKey === attachment.storageKey) ||
+      managedAttachmentKey(candidate) === sourceKey
+    );
+    if (existing) {
+      keyMap.set(sourceKey, managedAttachmentKey(existing));
+    } else {
+      const cloned = { ...attachment, id: createId(index, 'attachment') };
+      nextAttachments.push(cloned);
+      keyMap.set(sourceKey, managedAttachmentKey(cloned));
+    }
+  });
+
+  const separator: ManagedContentBlock = {
+    id: createId(0, 'block'),
+    type: 'text',
+    text: '---',
+  };
+  const appended: ManagedContentBlock[] = incomingBlocks.map((block, index) => {
+    if (block.type === 'text') {
+      return { id: createId(index + 1, 'text'), type: 'text', text: block.text };
+    }
+    const mappedKey = keyMap.get(block.attachmentKey);
+    if (!mappedKey) throw new Error('An incoming content block references an attachment that is not in its attachment list.');
+    return { id: createId(index + 1, 'block'), type: 'attachment', attachmentKey: mappedKey };
+  });
+
+  const nextBlocks = [...currentBlocks, separator, ...appended];
+  if (nextAttachments.length > 20) throw new Error('The merge would exceed the 20-attachment limit.');
+  if (nextBlocks.length > 80) throw new Error('The merge would exceed the 80 ordered-block limit.');
+
+  const body = nextBlocks
+    .filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text')
+    .map((block) => block.text)
+    .join('\n\n');
+  if (!body.trim() || body.length > 80_000) throw new Error('The merge would exceed the 80,000-character limit or produce empty content.');
+
+  return { blocks: nextBlocks, attachments: nextAttachments, body };
+}

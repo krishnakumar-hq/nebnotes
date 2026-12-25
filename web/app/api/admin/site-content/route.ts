@@ -195,6 +195,49 @@ export async function POST(req: NextRequest) {
   const publishedAt = status === 'published' ? (previous?.published_at || now) : null;
 
   try {
+    const primaryVisibilityStatements = status === 'published' && makePrimary && destinationType === 'chapter'
+      ? [
+          db.prepare(
+            `INSERT INTO managed_site_content_history(content_id,version,action,snapshot_json,actor_uid,actor_email,created_at)
+             SELECT id,version+1,'unpublished',
+               json_object(
+                 'id',id,
+                 'contentType',content_type,
+                 'destinationType',destination_type,
+                 'destinationId',destination_id,
+                 'title',title,
+                 'summary',COALESCE(summary,''),
+                 'body',body,
+                 'subtype',COALESCE(subtype,''),
+                 'metadata',CASE WHEN json_valid(metadata_json) THEN json(metadata_json) ELSE json('{}') END,
+                 'attachments',CASE WHEN json_valid(attachments_json) THEN json(attachments_json) ELSE json('[]') END,
+                 'blocks',CASE WHEN json_valid(blocks_json) THEN json(blocks_json) ELSE json('[]') END,
+                 'status','unpublished',
+                 'version',version+1,
+                 'updatedAt',?1,
+                 'updatedBy',?2,
+                 'createdAt',created_at,
+                 'createdBy',COALESCE(created_by_email,created_by_uid),
+                 'publishedAt',NULL
+               ),
+               ?3,?4,?1
+             FROM managed_site_content
+             WHERE destination_type='chapter' AND destination_id=?5 AND content_type=?6
+               AND id != ?7 AND status='published'
+               AND EXISTS (SELECT 1 FROM managed_site_content WHERE id=?8 AND version=?9
+                 AND status='published' AND updated_at=?10 AND updated_by_uid=?11)`
+          ).bind(now, auth.email || auth.uid, auth.uid, auth.email || null, destinationId, contentType, resourceId, resourceId, nextVersion, now, auth.uid),
+          db.prepare(
+            `UPDATE managed_site_content
+             SET status='unpublished',version=version+1,updated_at=?1,
+                 updated_by_uid=?2,updated_by_email=?3,published_at=NULL
+             WHERE destination_type='chapter' AND destination_id=?4 AND content_type=?5
+               AND id != ?6 AND status='published'
+               AND EXISTS (SELECT 1 FROM managed_site_content WHERE id=?7 AND version=?8
+                 AND status='published' AND updated_at=?9 AND updated_by_uid=?10)`
+          ).bind(now, auth.uid, auth.email || null, destinationId, contentType, resourceId, resourceId, nextVersion, now, auth.uid),
+        ]
+      : [];
     let results;
     if (previous) {
       results = await db.batch([
@@ -210,6 +253,7 @@ export async function POST(req: NextRequest) {
              SELECT 1 FROM managed_site_content WHERE id=?1 AND version=?2
            )`
         ).bind(resourceId, nextVersion, action, snapshotJson, auth.uid, auth.email || null, now),
+        ...primaryVisibilityStatements,
       ]);
       if ((results[0]?.meta as { changes?: number } | undefined)?.changes !== 1) {
         return jsonError('Content changed during save. Reload the latest version and retry.', 409);
@@ -226,20 +270,15 @@ export async function POST(req: NextRequest) {
           `INSERT INTO managed_site_content_history(content_id,version,action,snapshot_json,actor_uid,actor_email,created_at)
            VALUES(?1,1,?2,?3,?4,?5,?6)`
         ).bind(resourceId, action, snapshotJson, auth.uid, auth.email || null, now),
+        ...primaryVisibilityStatements,
       ]);
     }
 
     if (results.some((result) => !result.success)) throw new Error('D1 content batch failed');
-    if (status === 'published' && makePrimary && destinationType === 'chapter') {
-      await db.prepare(
-        `UPDATE managed_site_content SET status = 'unpublished', updated_at = ?1, updated_by_uid = ?2, updated_by_email = ?3
-         WHERE destination_type = 'chapter' AND destination_id = ?4 AND content_type = ?5 AND id != ?6 AND status = 'published'`
-      ).bind(now, auth.uid, auth.email || null, destinationId, contentType, resourceId).run();
-    }
     await logSecurityAudit({
       actorUid: auth.uid, actorRole: auth.role, action: `managed_site_content_${action}`,
       targetResource: `managed_site_content/${resourceId}`, result: 'success',
-      context: { contentType, destinationType, destinationId, version: nextVersion, status }, ip,
+      context: { contentType, destinationType, destinationId, version: nextVersion, status, makePrimary }, ip,
     });
     await recordAdminActivity({
       sourceTool: 'admin-portal',
