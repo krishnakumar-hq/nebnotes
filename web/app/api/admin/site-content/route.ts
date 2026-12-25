@@ -220,11 +220,14 @@ export async function POST(req: NextRequest) {
           `UPDATE managed_site_content
            SET status = 'unpublished', version = version + 1, updated_at = ?1,
                updated_by_uid = ?2, updated_by_email = ?3, published_at = NULL
-           WHERE id = ?4 AND version = ?5 AND status = 'published'`
-        ).bind(now, auth.uid, auth.email || null, row.id, row.version),
+           WHERE id = ?4 AND version = ?5 AND status = 'published'
+             AND EXISTS (SELECT 1 FROM managed_site_content WHERE id = ?6 AND version = ?7 AND status = 'published')`
+        ).bind(now, auth.uid, auth.email || null, row.id, row.version, resourceId, nextVersion),
         db.prepare(
           `INSERT INTO managed_site_content_history(content_id,version,action,snapshot_json,actor_uid,actor_email,created_at)
-           VALUES(?1,?2,'unpublished',?3,?4,?5,?6)`
+           SELECT ?1,?2,'unpublished',?3,?4,?5,?6
+           WHERE EXISTS (SELECT 1 FROM managed_site_content WHERE id = ?1 AND version = ?2
+             AND status = 'unpublished' AND updated_at = ?6 AND updated_by_uid = ?4)`
         ).bind(row.id, nextCompetingVersion, unpublishedSnapshot, auth.uid, auth.email || null, now),
       ];
     });
