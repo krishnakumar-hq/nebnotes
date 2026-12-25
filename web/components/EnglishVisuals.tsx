@@ -66,7 +66,7 @@ function VisualContainer({
   legend,
 }: VisualContainerProps) {
   return (
-    <div className="my-6 rounded-2xl border border-[#DCE5E4] bg-white p-5 shadow-sm sm:p-7">
+    <div className="my-6 w-full min-w-0 rounded-2xl border border-[#DCE5E4] bg-white p-2 shadow-sm sm:p-7">
       <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2">
@@ -97,7 +97,7 @@ function VisualContainer({
         </div>
       </div>
 
-      <div className="relative overflow-hidden rounded-xl border border-[#DCE5E4] bg-[#F8F8F5] p-4">
+      <div className="relative w-full min-w-0 overflow-hidden rounded-xl border border-[#DCE5E4] bg-[#F8F8F5] p-2 sm:p-4">
         {children}
       </div>
 
