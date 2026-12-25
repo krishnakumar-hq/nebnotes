@@ -151,9 +151,17 @@ async function verifyLessonContentLayout(
       ].reduce((total, value) => total + (Number.parseFloat(value) || 0), 0);
       return Math.max(0, rect.width - horizontalInset);
     };
-    const collect = (selector: string, referenceSelector: string, compareToParentContent = false) =>
+    const collect = (
+      selector: string,
+      referenceSelector: string,
+      compareToParentContent = false,
+      minimumElementWidth = 0,
+    ) =>
       Array.from(root.querySelectorAll(selector))
         .filter(visible)
+        // Tiny inline SVGs are UI symbols, not lesson diagrams. Keep them out
+        // of the full-width diagram audit without excluding actual illustrations.
+        .filter((element) => element.getBoundingClientRect().width >= minimumElementWidth)
         .slice(0, 12)
         .map((element) => {
           const reference = element.closest(referenceSelector) || root;
@@ -187,6 +195,8 @@ async function verifyLessonContentLayout(
       diagrams: collect(
         'svg:not([class*="lucide"]):not(.chemistry-reference-family-mark):not(.chemistry-reference-block-visual)',
         '.math-content, figure, article[id^="resource-"], .academic-reading',
+        false,
+        64,
       ),
       diagramContainers: collect('.grid:has(svg:not([class*="lucide"])), .flex:has(> * svg:not([class*="lucide"]))', '.academic-reading'),
       tables: collect('.lesson-table-wrap, article[id^="resource-"] table', '.math-content, article[id^="resource-"]'),
