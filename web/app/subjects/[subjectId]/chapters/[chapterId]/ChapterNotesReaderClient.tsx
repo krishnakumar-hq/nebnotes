@@ -1334,7 +1334,7 @@ function ChapterNotesReaderContent() {
             {note && (note.summary || (note.mainThemes && note.mainThemes.length > 0)) && (
               <section id="section-summary" className="scroll-mt-32 space-y-6">
                 {note.summary && (
-                  <div className="bg-[#F5F5F7] rounded-2xl p-7 sm:p-8 border border-[#E5E5EA] space-y-2">
+                  <div className="bg-[#F5F5F7] rounded-2xl p-4 sm:p-8 border border-[#E5E5EA] space-y-2">
                     {chemistryReferenceVariant && (
                       <LessonContentVisual kind="summary" nepali={isNepaliSubject} label={isNepaliSubject ? 'सारांश' : 'Summary and key concepts'} />
                     )}
