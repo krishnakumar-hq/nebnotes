@@ -1,0 +1,45 @@
+{
+  "id": "draft-9cc4ede11365",
+  "subjectId": "g11-sci-math",
+  "chapterId": "g11-mat-text-c09",
+  "grade": "11",
+  "status": "published",
+  "stream": "science",
+  "title": "Analytic Geometry",
+  "summary": "Study material for Analytic Geometry.",
+  "introduction": "Study material for Analytic Geometry.",
+  "lessonText": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-chapter-9-a-6c7b3b5500.pdf|NEB_Notes_Nepal_Grade_11_Chapter_9_Analytic_Geometry (1)",
+  "isPrescribedText": false,
+  "contentSchemaVersion": 2,
+  "sections": [
+    {
+      "heading": "Introduction",
+      "content": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-chapter-9-a-6c7b3b5500.pdf|NEB_Notes_Nepal_Grade_11_Chapter_9_Analytic_Geometry (1)"
+    }
+  ],
+  "definitions": [],
+  "formulas": [],
+  "stepByStepExamples": [],
+  "quickRevisionPoints": [],
+  "commonMistakesToAvoid": [],
+  "keyGlossary": [],
+  "sourceReferences": [],
+  "version": 1,
+  "author": "NEB Notes Nepal",
+  "lastUpdated": "2026-12-25T16:30:57Z",
+  "readTimeMinutes": 1,
+  "unitNumber": 3,
+  "unitTitle": "Analytic Geometry",
+  "section": "Textbook Units",
+  "outlinePath": [
+    "Analytic Geometry"
+  ],
+  "contentModelVersion": 1,
+  "orderedContent": [
+    {
+      "type": "pdf",
+      "src": "/documents/editor-content/neb-notes-nepal-grade-11-chapter-9-a-6c7b3b5500.pdf",
+      "caption": "NEB_Notes_Nepal_Grade_11_Chapter_9_Analytic_Geometry (1"
+    }
+  ]
+}
