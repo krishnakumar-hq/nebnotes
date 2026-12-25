@@ -161,6 +161,9 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   const [assets, setAssets] = useState<MediaAsset[]>([]);
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState<ManagedContentType | 'all'>('all');
+  const [mergeSourceId, setMergeSourceId] = useState('');
+  const [mergedSourceIds, setMergedSourceIds] = useState<string[]>([]);
+  const [makePrimaryOnPublish, setMakePrimaryOnPublish] = useState(false);
   const [statusFilter, setStatusFilter] = useState<ManagedContentStatus | 'all'>('all');
   const [panel, setPanel] = useState<Panel>('editor');
   const [linkLabel, setLinkLabel] = useState('');
@@ -221,6 +224,15 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
         item.contentType.includes(query);
     });
   }, [items, search, typeFilter, statusFilter]);
+
+  const mergeCandidates = useMemo(() => items.filter((item) =>
+    item.id !== selectedId &&
+    !mergedSourceIds.includes(item.id) &&
+    item.contentType === contentType &&
+    item.destinationType === destinationType &&
+    item.destinationId === destinationId &&
+    item.status !== 'archived'
+  ), [items, selectedId, mergedSourceIds, contentType, destinationType, destinationId]);
 
   const destinationLabel = destinationOptions.find((option) => option.id === destinationId)?.label || destinationId;
   const destinationLink = selectedId ? managedDestinationHref({ contentType, destinationType, destinationId }) : null;
@@ -486,6 +498,9 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     autoSaveCompletedSignatureRef.current = '';
     setAutoSaveState('idle');
     setStatus('draft');
+    setMergeSourceId('');
+    setMergedSourceIds([]);
+    setMakePrimaryOnPublish(false);
     setPriority('normal');
     setPublishAt('');
     setExpiresAt('');
@@ -513,6 +528,9 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     setAttachments(selectedAttachments);
     setBlocks(selectedBlocks);
     setStatus(item.status);
+    setMergeSourceId('');
+    setMergedSourceIds([]);
+    setMakePrimaryOnPublish(false);
     const selectedPriority = item.metadata?.priority === 'urgent' || item.metadata?.priority === 'important' ? item.metadata.priority : 'normal';
     const selectedPublishAt = toLocalDateTime(item.metadata?.publishAt);
     const selectedExpiresAt = toLocalDateTime(item.metadata?.expiresAt);
@@ -559,6 +577,54 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     } catch {
       setError('The version history could not be loaded. The saved content remains unchanged.');
     }
+  };
+
+
+  const setStudentVisibility = async (item: ManagedSiteContent, visible: boolean) => {
+    if (!canPublish || isOffline) return;
+    const replaced = visible && item.destinationType === 'chapter'
+      ? items.filter((candidate) => candidate.id !== item.id && candidate.status === 'published' &&
+          candidate.destinationType === item.destinationType && candidate.destinationId === item.destinationId &&
+          candidate.contentType === item.contentType)
+      : [];
+    if (replaced.length > 0 && !window.confirm(
+      'Show "' + item.title + '" as the student version for this lesson? ' +
+      replaced.length + ' other published ' + TYPE_LABELS[item.contentType].toLowerCase() +
+      ' record(s) for this lesson will be unpublished. Their saved content and revision history will remain in the admin library.'
+    )) return;
+
+    await withReauthentication(visible ? 'show this version to students' : 'hide this version from students', async () => {
+      const token = await user.getIdToken();
+      const response = await fetch('/api/admin/site-content', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: item.id,
+          version: item.version,
+          contentType: item.contentType,
+          destinationType: item.destinationType,
+          destinationId: item.destinationId,
+          title: item.title,
+          summary: item.summary,
+          body: item.body,
+          subtype: item.subtype || '',
+          metadata: item.metadata || {},
+          attachments: item.attachments || [],
+          blocks: item.blocks?.length ? item.blocks : legacyManagedContentBlocks(item.body, item.attachments || []),
+          status: visible ? 'published' : 'unpublished',
+          makePrimary: visible && item.destinationType === 'chapter',
+        }),
+      });
+      const data = await parseApiResponse<{ item: ManagedSiteContent }>(response);
+      if (selectedId === item.id) {
+        setVersion(data.item.version);
+        setStatus(data.item.status);
+      }
+      await loadItems(true);
+      setNotice(visible
+        ? 'Student version selected: ' + data.item.title + '. Other published records of the same category at this lesson were unpublished where applicable.'
+        : 'Hidden from students: ' + data.item.title + '. The saved record and its history remain available in the admin library.');
+    });
   };
 
   const saveRequest = async (payload: Record<string, unknown>) => {
@@ -644,6 +710,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
       attachments,
       blocks,
       status,
+      makePrimary: status === 'published' && makePrimaryOnPublish && destinationType === 'chapter',
     };
     await withReauthentication(status === 'published' ? 'publish this content' : status === 'unpublished' ? 'unpublish this content' : status === 'archived' ? 'archive this content' : status === 'needs_review' ? 'submit this content for review' : 'save this content', async () => {
       setSaving(true);
@@ -669,6 +736,80 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     const next = blocks.map((block) => block.id === id && block.type === 'text' ? { ...block, text } : block);
     setBlocks(next);
     setBody(next.filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text').map((block) => block.text).join('\n\n'));
+  };
+
+
+  const mergeContentItem = (sourceItem: ManagedSiteContent) => {
+    if (!canChangeSelected) return;
+    if (sourceItem.id === selectedId || sourceItem.contentType !== contentType ||
+        sourceItem.destinationType !== destinationType || sourceItem.destinationId !== destinationId) {
+      setError('Only another saved item in the same lesson and content category can be merged here.');
+      return;
+    }
+
+    const sourceAttachments = sourceItem.attachments || [];
+    const sourceBlocks = sourceItem.blocks?.length
+      ? sourceItem.blocks
+      : legacyManagedContentBlocks(sourceItem.body, sourceAttachments);
+    const nextAttachments = [...attachments];
+    const attachmentKeyMap = new Map<string, string>();
+
+    for (const attachment of sourceAttachments) {
+      const sourceKey = managedAttachmentKey(attachment);
+      const existing = nextAttachments.find((candidate) =>
+        (attachment.storageKey && candidate.storageKey === attachment.storageKey) ||
+        managedAttachmentKey(candidate) === sourceKey
+      );
+      if (existing) {
+        attachmentKeyMap.set(sourceKey, managedAttachmentKey(existing));
+      } else {
+        const cloned = { ...attachment, id: 'merge-' + crypto.randomUUID() };
+        nextAttachments.push(cloned);
+        attachmentKeyMap.set(sourceKey, managedAttachmentKey(cloned));
+      }
+    }
+
+    const incomingBlocks: ManagedContentBlock[] = [];
+    for (const block of sourceBlocks) {
+      if (block.type === 'text') {
+        incomingBlocks.push({ id: 'merge-text-' + crypto.randomUUID(), type: 'text', text: block.text });
+      } else {
+        const mappedKey = attachmentKeyMap.get(block.attachmentKey);
+        if (!mappedKey) {
+          setError('The selected content contains an attachment reference that could not be matched. Nothing was merged.');
+          return;
+        }
+        incomingBlocks.push({ id: 'merge-attachment-' + crypto.randomUUID(), type: 'attachment', attachmentKey: mappedKey });
+      }
+    }
+
+    const separator: ManagedContentBlock = { id: 'merge-separator-' + crypto.randomUUID(), type: 'text', text: '---' };
+    const nextBlocks = [...blocks, separator, ...incomingBlocks];
+    const nextBody = nextBlocks
+      .filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text')
+      .map((block) => block.text)
+      .join('\n\n');
+
+    if (nextAttachments.length > 20) {
+      setError('This merge would exceed the 20-attachment limit. Remove unused attachments first; no content was changed.');
+      return;
+    }
+    if (nextBlocks.length > 80) {
+      setError('This merge would exceed the 80 ordered-block limit. No content was changed.');
+      return;
+    }
+    if (!nextBody.trim() || nextBody.length > 80_000) {
+      setError('This merge would exceed the 80,000-character content limit or produce an empty item. No content was changed.');
+      return;
+    }
+
+    setAttachments(nextAttachments);
+    setBlocks(nextBlocks);
+    setBody(nextBody);
+    setMergedSourceIds((current) => [...current, sourceItem.id]);
+    setMergeSourceId('');
+    setNotice('Merged "' + sourceItem.title + '" into the current editor in its original block order. Existing student visibility is unchanged until you explicitly save or publish.');
+    setError(null);
   };
 
   const addTextBlock = () => {
@@ -1059,15 +1200,24 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
               {loading ? <p role="status" className="p-4 text-sm text-[#6E6E73]">Loading saved content…</p> : null}
               {!loading && visibleItems.length === 0 ? <div className="rounded-xl bg-[#F8FAF8] p-4 text-sm text-[#53645A]">No content matches these filters. Create a new item to get started.</div> : null}
               {visibleItems.map((item) => (
-                <button key={item.id} type="button" aria-pressed={selectedId === item.id} onClick={() => void selectItem(item)} className={`admin-content-library-item w-full rounded-xl border p-3 text-left transition-all ${selectedId === item.id ? 'border-[#2E7D32] bg-[#F2F8F2] ring-1 ring-[#2E7D32]/20' : 'border-[#E5E5EA] bg-white hover:border-[#B9CFBC] hover:bg-[#FAFCFA]'}`}>
-                  <span className="flex items-start justify-between gap-2">
-                    <span className="min-w-0 text-sm font-semibold leading-5 text-[#1D1D1F]">{item.title}</span>
-                    <span className={item.status === 'published' ? 'shrink-0 rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-800' : item.status === 'draft' ? 'shrink-0 rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-900' : 'shrink-0 rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-700'}>{item.status}</span>
-                  </span>
-                  <span className="mt-2 block text-[11px] capitalize text-[#6E6E73]">{TYPE_LABELS[item.contentType]} · v{item.version}</span>
-                  <span className="mt-1 block truncate text-[11px] text-[#86868B]">{item.destinationId}</span>
-                  {item.attachments?.length ? <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-[#2E7D32]"><ImagePlus className="h-3.5 w-3.5" /> {item.attachments.length} attached file{item.attachments.length === 1 ? '' : 's'}</span> : null}
-                </button>
+                <article key={item.id} className={`admin-content-library-item w-full rounded-xl border p-3 transition-all ${selectedId === item.id ? 'border-[#2E7D32] bg-[#F2F8F2] ring-1 ring-[#2E7D32]/20' : 'border-[#E5E5EA] bg-white'}`}>
+                  <button type="button" aria-pressed={selectedId === item.id} onClick={() => void selectItem(item)} className="w-full text-left">
+                    <span className="flex items-start justify-between gap-2">
+                      <span className="min-w-0 text-sm font-semibold leading-5 text-[#1D1D1F]">{item.title}</span>
+                      <span className={item.status === 'published' ? 'shrink-0 rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-800' : item.status === 'draft' ? 'shrink-0 rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-900' : 'shrink-0 rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-700'}>{item.status === 'published' ? 'Student-visible' : item.status}</span>
+                    </span>
+                    <span className="mt-2 block text-[11px] capitalize text-[#6E6E73]">{TYPE_LABELS[item.contentType]} · v{item.version}</span>
+                    <span className="mt-1 block truncate text-[11px] text-[#86868B]">{item.destinationId}</span>
+                    {item.attachments?.length ? <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-[#2E7D32]"><ImagePlus className="h-3.5 w-3.5" /> {item.attachments.length} attached file{item.attachments.length === 1 ? '' : 's'}</span> : null}
+                  </button>
+                  <div className="mt-3 flex flex-wrap gap-2 border-t border-[#E5E5EA] pt-2">
+                    {item.status === 'published' ? (
+                      <button type="button" onClick={() => void setStudentVisibility(item, false)} disabled={!canPublish || isOffline} className="min-h-8 rounded-lg border border-[#D2D2D7] px-3 text-[11px] font-semibold text-[#424245] disabled:opacity-40">Hide from students</button>
+                    ) : (
+                      <button type="button" onClick={() => void setStudentVisibility(item, true)} disabled={!canPublish || isOffline} className="min-h-8 rounded-lg border border-[#BFD3C2] bg-[#F1F8F1] px-3 text-[11px] font-semibold text-[#21652A] disabled:opacity-40">Show to students</button>
+                    )}
+                  </div>
+                </article>
               ))}
             </div>
           </aside>
@@ -1136,6 +1286,20 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
                 </section>
               ) : null}
 
+
+              <section className="rounded-xl border border-[#BFD3C2] bg-[#F6FAF6] p-4">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div><h4 className="text-sm font-bold text-[#1D1D1F]">Merge another saved item</h4><p className="mt-1 text-xs leading-5 text-[#53645A]">Only items from the same course destination and content category are offered. Text, LaTeX, ordered media blocks and attachments are appended without rewriting the source. The merge remains an edit to this item.</p></div>
+                  <span className="text-[11px] text-[#6E6E73]">{mergeCandidates.length} compatible item{mergeCandidates.length === 1 ? '' : 's'}</span>
+                </div>
+                <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                  <select value={mergeSourceId} onChange={(event) => setMergeSourceId(event.target.value)} disabled={!canChangeSelected || mergeCandidates.length === 0} aria-label="Choose saved content to merge" className="min-h-10 min-w-0 flex-1 rounded-lg border border-[#D2D2D7] bg-white px-3 text-xs disabled:opacity-50">
+                    <option value="">Choose another saved item…</option>
+                    {mergeCandidates.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.title} · {candidate.status} · v{candidate.version}</option>)}
+                  </select>
+                  <button type="button" onClick={() => { const sourceItem = mergeCandidates.find((candidate) => candidate.id === mergeSourceId); if (sourceItem) mergeContentItem(sourceItem); }} disabled={!canChangeSelected || !mergeSourceId} className="min-h-10 rounded-lg bg-[#1D1D1F] px-4 text-xs font-semibold text-white disabled:opacity-40">Merge into current content</button>
+                </div>
+              </section>
               <section className="min-w-0">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <label htmlFor="managed-content-body" className="text-xs font-semibold text-[#53645A]">Main content · Markdown and LaTeX supported</label>
@@ -1193,6 +1357,13 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
                 </div>
               </section>
 
+
+              {destinationType === 'chapter' && status === 'published' && canPublish ? (
+                <label className="flex items-start gap-2 rounded-lg border border-[#BFD3C2] bg-[#F6FAF6] p-3 text-xs text-[#53645A]">
+                  <input type="checkbox" checked={makePrimaryOnPublish} onChange={(event) => setMakePrimaryOnPublish(event.target.checked)} className="mt-0.5" />
+                  <span><strong className="text-[#1D1D1F]">Make this the only student-visible {TYPE_LABELS[contentType].toLowerCase()} version for this lesson.</strong> Other published records with the same content category and lesson destination will be unpublished, but their saved versions remain in the admin library.</span>
+                </label>
+              ) : null}
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E5EA] pt-4">
                 <span role="status" aria-live="polite" className="admin-autosave-status text-[11px] text-[#6E6E73]" data-save-state={autoSaveState}>{autoSaveState === 'saving' ? 'Autosaving draft…' : autoSaveState === 'saved' ? 'Draft autosaved' : autoSaveState === 'error' ? 'Autosave failed · use Save draft' : status === 'draft' ? 'Draft autosave is enabled' : ''}</span>
                 <label className="text-xs font-semibold text-[#53645A]">Publication status
