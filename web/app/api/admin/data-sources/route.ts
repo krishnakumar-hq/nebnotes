@@ -61,34 +61,21 @@ export async function GET(req: NextRequest) {
     checked({ id: 'firestore-csit', source: 'Firestore CSIT catalogue', status: 'unavailable', detail: 'CSIT resource query timed out or failed.' });
   }
 
-  const bucket = readEnvVar('NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET');
-  if (!bucket) {
-    checked({ id:'firebase-storage', source:'Firebase Storage', status:'unavailable', detail:'No storage bucket is configured in the runtime environment; the project bucket must be confirmed from authorized Firebase project metadata.' });
-  } else try {
-    const storageUrl = new URL(`https://firebasestorage.googleapis.com/v0/b/${encodeURIComponent(bucket)}/o`);
-    storageUrl.searchParams.set('prefix', 'bachelors/protected/');
-    storageUrl.searchParams.set('maxResults', '1');
-    const storageRes = await fetch(storageUrl, { headers: { Authorization: `Firebase ${auth.idToken}` }, signal: timeout() });
-    checked({ id: 'firebase-storage', source: 'Firebase Storage', status: storageRes.ok ? 'degraded' : 'unavailable', detail: storageRes.ok ? `Configured bucket ${bucket}: authenticated list permission for the protected namespace succeeded. This does not confirm the project's canonical bucket or prove an object download permission; verify the bucket in Firebase project metadata and test a known protected object.` : `Configured bucket ${bucket} protected namespace list check failed with HTTP ${storageRes.status}. Verify the actual project bucket before changing configuration.` });
-  } catch {
-    checked({ id: 'firebase-storage', source: 'Firebase Storage', status: 'unavailable', detail: `Configured bucket ${bucket} protected namespace list check timed out or failed; project bucket identity remains unverified.` });
-  }
-
   const mediaStorage = getMediaBucket();
-  let mediaDetail = 'MEDIA_DB binding is unavailable. Create nebnotes-media-prod / nebnotes-media-preview and bind as MEDIA_DB.';
+  let mediaDetail = 'MEDIA_DB binding is unavailable. Bind the existing production and preview D1 media databases before profile image and lesson media uploads can work.';
   let mediaStatus: 'available' | 'unavailable' = 'unavailable';
   if (mediaStorage) {
     try {
       const quota = await mediaStorage.getQuotaSummary();
       mediaStatus = 'available';
-      mediaDetail = `D1 binary media storage (MEDIA_DB) is active: ${Math.round(quota.usedBytes / (1024 * 1024))} MiB used of ${Math.round(quota.quotaBytes / (1024 * 1024))} MiB free-tier cap.`;
+      mediaDetail = `Cloudflare D1 is active for profile pictures and managed lesson media: ${Math.round(quota.usedBytes / (1024 * 1024))} MiB used of the application-enforced ${Math.round(quota.quotaBytes / (1024 * 1024))} MiB media cap. Firebase Storage is intentionally not used, so no Firebase Storage bucket or Blaze billing is required.`;
     } catch {
       mediaDetail = 'MEDIA_DB binding is present, but media_storage_usage schema check failed. Run media-migrations.';
     }
   }
   checked({
     id: 'school-media-storage',
-    source: 'Cloudflare D1 media storage',
+    source: 'Cloudflare D1 media storage and profile pictures',
     status: mediaStatus,
     detail: mediaDetail,
   });
