@@ -41,7 +41,7 @@ class LessonPreviewLayoutContractTests(unittest.TestCase):
 
     def test_equations_code_figures_images_and_diagrams_use_full_width(self):
         self.assertIn(
-            ".academic-reading :is(figure, table, pre, img, video, iframe, svg[role=\"img\"], .overflow-x-auto, .lesson-code-block, .lesson-table-wrap, .katex-display, .math-display-wrapper) {",
+            ".academic-reading :is(table, pre, figure, img, video, iframe, svg[role=\"img\"], .overflow-x-auto, .lesson-code-block, .lesson-table-wrap, .katex-display, .math-display-wrapper) {",
             self.styles,
         )
         self.assertIn(".academic-reading svg[role=\"img\"] {", self.styles)
