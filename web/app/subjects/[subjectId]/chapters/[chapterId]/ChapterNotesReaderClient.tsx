@@ -1647,7 +1647,7 @@ function ChapterNotesReaderContent() {
 
                           {/* Solution Area */}
                           {hasAnswer ? (
-                            <div className={subject.id === 'g11-sci-math' ? 'space-y-4' : 'pt-1 pl-3 sm:pl-4 border-l-2 border-[#34C759]/70 space-y-3'}>
+                            <div className={subject.id === 'g11-sci-math' ? 'space-y-4' : 'pt-1 pl-1 sm:pl-2 border-l-2 border-[#34C759]/70 space-y-3'}>
                               {subject.id !== 'g11-sci-math' && (
                                 <div className="flex items-center space-x-2 text-[#0071E3] pb-1">
                                   <CheckCircle2 className="w-4 h-4 text-[#34C759]" />
@@ -1902,7 +1902,7 @@ function ChapterNotesReaderContent() {
             {note && (note.quickRevisionPoints?.length > 0 || note.commonMistakesToAvoid?.length > 0) && (
               <section id="section-revision" className="scroll-mt-32 space-y-6">
                 {note.quickRevisionPoints?.length > 0 && (
-                  <div className="w-full min-w-0 bg-white rounded-2xl p-3 sm:p-8 border border-[#E5E5EA] shadow-apple-sm space-y-4">
+                  <div className="w-full min-w-0 bg-white rounded-2xl p-3 sm:p-4 border border-[#E5E5EA] shadow-apple-sm space-y-4">
                     <h2 className="text-xl font-bold text-[#1D1D1F]">
                       Quick Revision Takeaways
                     </h2>
@@ -1918,7 +1918,7 @@ function ChapterNotesReaderContent() {
                 )}
 
                 {note.commonMistakesToAvoid?.length > 0 && (
-                  <div className="w-full min-w-0 bg-[#F5F5F7] rounded-2xl p-3 sm:p-8 border border-[#E5E5EA] space-y-4">
+                  <div className="w-full min-w-0 bg-[#F5F5F7] rounded-2xl p-3 sm:p-4 border border-[#E5E5EA] space-y-4">
                     <h2 className="text-xl font-bold text-[#1D1D1F]">
                       Common Exam Pitfalls to Avoid
                     </h2>
@@ -1926,7 +1926,7 @@ function ChapterNotesReaderContent() {
                       {note.commonMistakesToAvoid.map((item, idx) => (
                         <div
                           key={idx}
-                          className="w-full min-w-0 bg-white p-0.5 sm:p-4 rounded-xl border border-[#E5E5EA] text-sm space-y-1"
+                          className="w-full min-w-0 bg-white p-0.5 sm:p-2 rounded-xl border border-[#E5E5EA] text-sm space-y-1"
                         >
                           <p className="text-[#1D1D1F] font-semibold">
                             ⚠️ Common Error: {item.mistake}
