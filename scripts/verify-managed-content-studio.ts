@@ -98,7 +98,7 @@ const merged = mergeManagedContentBlocks(
 assert.equal(merged.attachments.length, 2, 'The same existing media asset should be reused, not duplicated.');
 assert.deepEqual(merged.blocks.map((block) => block.type), ['text', 'text', 'text', 'attachment']);
 assert.equal(merged.blocks[1].type === 'text' ? merged.blocks[1].text : '', '---');
-assert.equal(merged.body, 'Previously published question A and question B\\n\\n---\\n\\nNew question A with characteristics and question B');
+assert.equal(merged.body, 'Previously published question A and question B\n\n---\n\nNew question A with characteristics and question B');
 assert.equal(
   merged.blocks[3].type === 'attachment' ? merged.blocks[3].attachmentKey : '',
   managedAttachmentKey(merged.attachments[1]),
