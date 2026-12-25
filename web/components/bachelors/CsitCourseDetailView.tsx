@@ -227,7 +227,7 @@ function CsitRichContent({ content }: { content: string }) {
             <img
               src={seg.src}
               alt={seg.alt || 'Flowchart diagram'}
-              className="mx-auto w-full max-w-2xl h-auto rounded-lg bg-white border border-[#E5E5EA]"
+              className="mx-auto w-full max-w-full h-auto rounded-lg bg-white border border-[#E5E5EA]"
               loading="lazy"
             />
             {seg.alt && (
