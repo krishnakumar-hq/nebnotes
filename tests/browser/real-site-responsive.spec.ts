@@ -167,7 +167,7 @@ async function verifyLessonContentLayout(
             : reference.getBoundingClientRect().width;
           return {
             tag: element.tagName.toLowerCase(),
-            className: typeof element.className === 'string' ? element.className.slice(0, 100) : '',
+            className: (element.getAttribute('class') || '').slice(0, 100),
             width: Math.round(width * 10) / 10,
             referenceWidth: Math.round(referenceWidth * 10) / 10,
             ratio: referenceWidth > 0 ? Math.round((width / referenceWidth) * 1000) / 1000 : 0,
@@ -181,7 +181,13 @@ async function verifyLessonContentLayout(
       images: collect('figure img, article[id^="resource-"] img', 'figure, article[id^="resource-"], .math-content'),
       equations: collect('.katex-display, .math-display-wrapper', '.math-content, article[id^="resource-"]'),
       code: collect('.lesson-code-block, .math-content pre, article[id^="resource-"] .overflow-x-auto', '.math-content, article[id^="resource-"]'),
-      diagrams: collect('svg:not([class*="lucide"])', '.math-content, figure, article[id^="resource-"], .academic-reading'),
+      // Decorative SVG accents in the reference hero (family mark and tiny block icons)
+      // are intentionally contained in a side panel; they are not lesson diagrams.
+      // Keep the width audit focused on actual diagrams and exclude only these named accents.
+      diagrams: collect(
+        'svg:not([class*="lucide"]):not(.chemistry-reference-family-mark):not(.chemistry-reference-block-visual)',
+        '.math-content, figure, article[id^="resource-"], .academic-reading',
+      ),
       diagramContainers: collect('.grid:has(svg:not([class*="lucide"])), .flex:has(> * svg:not([class*="lucide"]))', '.academic-reading'),
       tables: collect('.lesson-table-wrap, article[id^="resource-"] table', '.math-content, article[id^="resource-"]'),
     };
