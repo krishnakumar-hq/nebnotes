@@ -302,6 +302,7 @@ html[data-theme="dark"] [class~="text-[#555]"],
 html[data-theme="dark"] [class~="text-[#53645A]"],
 html[data-theme="dark"] [class~="text-[#51645A]"] { color: #b5c7ba !important; }
 html[data-theme="dark"] [class~="text-[#2F4938]"] { color: #c3d5c6 !important; }
+html[data-theme="dark"] [class~="text-[#1F5E26]"],
 html[data-theme="dark"] [class~="text-[#2E7D32]"],
 html[data-theme="dark"] [class~="text-[#21652A]"] { color: #91d392 !important; }
 html[data-theme="dark"] [class~="text-[#0071E3]"],
