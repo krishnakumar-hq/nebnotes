@@ -58,10 +58,24 @@ async function verifyLessonContentLayout(
   page: import('@playwright/test').Page,
   viewportName: string,
   viewportWidth: number,
+  requireTablesAndImages = false,
 ) {
-  const tableWrap = page.locator('.academic-reading .math-content .lesson-table-wrap').first();
-  if (await tableWrap.count()) {
-    const dimensions = await tableWrap.evaluate((element) => {
+  const contentBlock = page.locator('.academic-reading .math-content').first();
+  await expect(contentBlock, `lesson text should be rendered at ${viewportName}`).toBeVisible();
+  await expect(contentBlock).not.toBeEmpty();
+
+  const tableWraps = page.locator('.academic-reading .math-content .lesson-table-wrap');
+  const tableCount = await tableWraps.count();
+  const lessonImages = page.locator('.academic-reading .math-content img');
+  const imageCount = await lessonImages.count();
+
+  if (requireTablesAndImages) {
+    expect(tableCount, `the published Unit 1 notes must render their authored tables at ${viewportName}`).toBeGreaterThan(0);
+    expect(imageCount, `the published Unit 1 notes must render their authored images at ${viewportName}`).toBeGreaterThan(0);
+  }
+
+  if (tableCount > 0) {
+    const dimensions = await tableWraps.first().evaluate((element) => {
       const content = element.closest('.math-content');
       const table = element.querySelector('table');
       const wrapperRect = element.getBoundingClientRect();
@@ -85,8 +99,13 @@ async function verifyLessonContentLayout(
     }
   }
 
-  const lessonImage = page.locator('.academic-reading .math-content img').first();
-  if (await lessonImage.count()) {
+  if (imageCount > 0) {
+    const lessonImage = lessonImages.first();
+    await lessonImage.scrollIntoViewIfNeeded();
+    await expect.poll(
+      () => lessonImage.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0),
+      { message: `lesson image should load before measuring it at ${viewportName}` },
+    ).toBe(true);
     const alignment = await lessonImage.evaluate((element) => {
       const frame = element.closest('figure') || element.parentElement;
       const imageRect = element.getBoundingClientRect();
@@ -163,12 +182,22 @@ for (const route of pages) {
         await expect(page.locator('.lesson-reader-page h1').first()).toBeVisible();
       }
       if (route.name === 'academic-reading') {
-        // Unit 1 is public, but its reader is dynamically imported on the client.
-        await expect(page.getByText('Preparing course materials…')).toHaveCount(0);
+        // Unit 1 is public, but the reader and published resource can finish
+        // loading after the course shell. Do not capture a passing screenshot
+        // while the page still says "Loading study materials...".
+        await expect(page.getByText('Preparing course materials…')).toHaveCount(0, { timeout: 30_000 });
         await expect(page.locator('h1').first()).toBeVisible();
+        await expect(page.getByRole('button', { name: /Notes & Practice/ })).toHaveAttribute('aria-pressed', 'true');
+        await expect(page.getByText('Loading study materials...', { exact: true })).toHaveCount(0, { timeout: 30_000 });
+
+        const unitOneMaterial = page.locator('article[id^="resource-"]').filter({ hasText: 'Complete Lesson Notes' }).first();
+        await expect(unitOneMaterial, 'CSC114 Unit 1 published material should be visible').toBeVisible();
+        await expect(unitOneMaterial.locator('h3').filter({ hasText: 'Introduction to Computer' })).toBeVisible();
+        await expect(unitOneMaterial.locator('.math-content').first()).toBeVisible();
+        await expect(unitOneMaterial.locator('.math-content').first()).not.toBeEmpty();
       }
       if (route.name === 'academic-reading' || route.name === 'chapter-reading') {
-        await verifyLessonContentLayout(page, viewport.name, viewport.width);
+        await verifyLessonContentLayout(page, viewport.name, viewport.width, route.name === 'academic-reading');
       }
       await expect(page.locator('body')).toBeVisible();
       if (route.name === 'question-bank') {
