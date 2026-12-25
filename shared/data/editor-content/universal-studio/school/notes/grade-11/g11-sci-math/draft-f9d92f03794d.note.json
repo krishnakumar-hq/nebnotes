@@ -1,0 +1,45 @@
+{
+  "id": "draft-f9d92f03794d",
+  "subjectId": "g11-sci-math",
+  "chapterId": "g11-mat-text-c17",
+  "grade": "11",
+  "status": "published",
+  "stream": "science",
+  "title": "Application of Derivatives",
+  "summary": "Study material for Application of Derivatives.",
+  "introduction": "Study material for Application of Derivatives.",
+  "lessonText": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-chapter-17--c9647df9bc.pdf|NEB_Notes_Nepal_Grade_11_Chapter_17_Applications_of_Derivatives_Solved_Exercises (1)",
+  "isPrescribedText": false,
+  "contentSchemaVersion": 2,
+  "sections": [
+    {
+      "heading": "Introduction",
+      "content": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-chapter-17--c9647df9bc.pdf|NEB_Notes_Nepal_Grade_11_Chapter_17_Applications_of_Derivatives_Solved_Exercises (1)"
+    }
+  ],
+  "definitions": [],
+  "formulas": [],
+  "stepByStepExamples": [],
+  "quickRevisionPoints": [],
+  "commonMistakesToAvoid": [],
+  "keyGlossary": [],
+  "sourceReferences": [],
+  "version": 1,
+  "author": "NEB Notes Nepal",
+  "lastUpdated": "2026-12-25T16:36:30Z",
+  "readTimeMinutes": 1,
+  "unitNumber": 6,
+  "unitTitle": "Calculus",
+  "section": "Textbook Units",
+  "outlinePath": [
+    "Application of Derivatives"
+  ],
+  "contentModelVersion": 1,
+  "orderedContent": [
+    {
+      "type": "pdf",
+      "src": "/documents/editor-content/neb-notes-nepal-grade-11-chapter-17--c9647df9bc.pdf",
+      "caption": "NEB_Notes_Nepal_Grade_11_Chapter_17_Applications_of_Derivatives_Solved_Exercises (1"
+    }
+  ]
+}
