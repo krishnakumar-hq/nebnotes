@@ -1926,7 +1926,7 @@ function ChapterNotesReaderContent() {
                       {note.commonMistakesToAvoid.map((item, idx) => (
                         <div
                           key={idx}
-                          className="w-full min-w-0 bg-white p-1 sm:p-4 rounded-xl border border-[#E5E5EA] text-sm space-y-1"
+                          className="w-full min-w-0 bg-white p-0.5 sm:p-4 rounded-xl border border-[#E5E5EA] text-sm space-y-1"
                         >
                           <p className="text-[#1D1D1F] font-semibold">
                             ⚠️ Common Error: {item.mistake}
