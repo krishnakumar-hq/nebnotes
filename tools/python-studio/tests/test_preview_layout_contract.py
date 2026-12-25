@@ -45,8 +45,11 @@ class LessonPreviewLayoutContractTests(unittest.TestCase):
             self.styles,
         )
         self.assertIn(".academic-reading svg:not([class*=\"lucide\"]) {", self.styles)
-        self.assertIn(".academic-reading .grid:has(svg:not([class*=\"lucide\"])),", self.styles)
-        self.assertIn(".academic-reading .grid:has(figure img),", self.styles)
+        self.assertIn(
+            ".academic-reading .grid {\n  grid-template-columns: minmax(0, 1fr);\n  min-width: 0;",
+            self.styles,
+        )
+        self.assertIn(".academic-reading .grid > * { min-width: 0; width: 100%; max-width: 100%; }", self.styles)
         self.assertIn(".academic-reading .flex:has(> * svg:not([class*=\"lucide\"])) {", self.styles)
         self.assertIn('.academic-reading [class*="max-w-["] {', self.styles)
         self.assertIn(".academic-reading video {", self.styles)
