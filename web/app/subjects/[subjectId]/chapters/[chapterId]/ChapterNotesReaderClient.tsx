@@ -1334,7 +1334,7 @@ function ChapterNotesReaderContent() {
             {note && (note.summary || (note.mainThemes && note.mainThemes.length > 0)) && (
               <section id="section-summary" className="scroll-mt-32 space-y-6">
                 {note.summary && (
-                  <div className="bg-[#F5F5F7] rounded-2xl p-4 sm:p-8 border border-[#E5E5EA] space-y-2">
+                  <div className="bg-[#F5F5F7] rounded-2xl p-4 sm:p-6 border border-[#E5E5EA] space-y-2">
                     {chemistryReferenceVariant && (
                       <LessonContentVisual kind="summary" nepali={isNepaliSubject} label={isNepaliSubject ? 'सारांश' : 'Summary and key concepts'} />
                     )}
@@ -1918,7 +1918,7 @@ function ChapterNotesReaderContent() {
                 )}
 
                 {note.commonMistakesToAvoid?.length > 0 && (
-                  <div className="w-full min-w-0 bg-[#F5F5F7] rounded-2xl p-3 sm:p-4 border border-[#E5E5EA] space-y-4">
+                  <div className="w-full min-w-0 bg-[#F5F5F7] rounded-2xl p-2 sm:p-4 border border-[#E5E5EA] space-y-4">
                     <h2 className="text-xl font-bold text-[#1D1D1F]">
                       Common Exam Pitfalls to Avoid
                     </h2>
