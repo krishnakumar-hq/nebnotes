@@ -291,6 +291,8 @@ test('representative Grade 11–12 lesson routes finish rendering on desktop and
     '/subjects/g11-sci-chem/chapters/g11-chem-c01',
     '/subjects/g12-sci-chem/chapters/g12-chem-c01',
     '/subjects/g11-sci-math/chapters/g11-mat-text-c01',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c02',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c03',
     '/subjects/g12-sci-math/chapters/g12-mat-c01',
     '/subjects/g11-mgmt-bmath/chapters/g11-bmath-c01',
     '/subjects/g12-mgmt-bmath/chapters/g12-bmath-c01',
