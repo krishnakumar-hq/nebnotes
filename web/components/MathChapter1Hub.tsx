@@ -116,15 +116,15 @@ export function MathChapter1Hub() {
   return (
     <div className="min-h-screen bg-[#FAF8F5] pb-24">
       <div className="bg-white/90 backdrop-blur-md border-b border-[#E5E5EA] sticky top-14 sm:top-16 z-30">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5">
           <Link
             href="/subjects/g11-sci-math"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0071E3] hover:underline"
+            className="inline-flex min-w-0 items-center gap-1.5 text-xs font-semibold text-[#0071E3] hover:underline"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Grade 11 Mathematics</span>
+            <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+            <span className="min-w-0 break-words">Back to Grade 11 Mathematics</span>
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-2">
             <BookmarkButton
               resourceId="g11-mat-text-c01"
               resourceType="notes"
