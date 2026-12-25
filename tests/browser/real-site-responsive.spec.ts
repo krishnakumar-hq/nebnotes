@@ -130,9 +130,27 @@ async function verifyLessonContentLayout(
   }
 
   const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  const overflowDetails = documentWidth > viewportWidth + 1
+    ? await page.evaluate((maxWidth) => Array.from(document.body.querySelectorAll('*')).map((element) => {
+        const rect = element.getBoundingClientRect();
+        const style = window.getComputedStyle(element);
+        return {
+          tag: element.tagName.toLowerCase(),
+          id: element.id || '',
+          className: typeof element.className === 'string' ? element.className.slice(0, 120) : '',
+          left: Math.round(rect.left * 10) / 10,
+          right: Math.round(rect.right * 10) / 10,
+          width: Math.round(rect.width * 10) / 10,
+          position: style.position,
+          overflowX: style.overflowX,
+        };
+      }).filter((item) => item.width > 0 && item.right > maxWidth + 1 && item.left < maxWidth + 2)
+        .sort((a, b) => b.right - a.right)
+        .slice(0, 8), viewportWidth)
+    : [];
   expect(
     documentWidth,
-    `lesson page should not overflow horizontally at ${viewportName}: document width ${documentWidth}px`,
+    `lesson page should not overflow horizontally at ${viewportName}: document width ${documentWidth}px; overflowing elements: ${JSON.stringify(overflowDetails)}`,
   ).toBeLessThanOrEqual(viewportWidth + 1);
 }
 
