@@ -3,11 +3,13 @@ import type { BachelorCourseResource } from '../../types/bachelors';
 import resource0 from './editor-content/csit-2079-csc116/unit-2/editor-b31d001879c5.json';
 import resource1 from './editor-content/csit-2079-csc116/unit-3/editor-e531d0b30de9.json';
 import resource2 from './editor-content/universal-studio/csit-2079-csc114/unit-2/draft-fd07e4a150c3.json';
-import resource3 from './editor-content/universal-studio/csit-2079-csc116/unit-3/draft-6719da830095.json';
+import resource3 from './editor-content/universal-studio/csit-2079-csc114/unit-3/draft-ce3d5812ea2d.json';
+import resource4 from './editor-content/universal-studio/csit-2079-csc116/unit-3/draft-6719da830095.json';
 
 export const EDITOR_PROTECTED_BACHELOR_RESOURCES: BachelorCourseResource[] = [
   resource0 as BachelorCourseResource,
   resource1 as BachelorCourseResource,
   resource2 as BachelorCourseResource,
   resource3 as BachelorCourseResource,
+  resource4 as BachelorCourseResource,
 ];
