@@ -189,6 +189,15 @@ a { text-underline-offset: .18em; }
   height: auto;
   max-height: none;
 }
+
+/* Do not leave educational diagrams, figures or embedded media trapped in
+   half-width grid cells. Each substantial visual gets its own full-width row. */
+.academic-reading .grid:has(svg[role="img"]),
+.academic-reading .grid:has(figure img),
+.academic-reading .grid:has(video),
+.academic-reading .grid:has(iframe) {
+  grid-template-columns: minmax(0, 1fr);
+}
 .academic-reading .katex-display { width: 100%; max-width: 100%; }
 .academic-reading article[id^="resource-"] { width: 100%; max-width: none; min-width: 0; }
 .academic-reading article[id^="resource-"] :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, ul, ol) {
