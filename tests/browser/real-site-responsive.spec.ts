@@ -199,10 +199,13 @@ async function verifyLessonContentLayout(
       images: collect('figure img, article[id^="resource-"] img', 'figure, article[id^="resource-"], .math-content'),
       equations: collect('.katex-display, .math-display-wrapper', '.math-content, article[id^="resource-"]'),
       code: collect('.lesson-code-block, .math-content pre, article[id^="resource-"] .overflow-x-auto', '.math-content, article[id^="resource-"]'),
+      // A diagram must fill the usable content width of its immediate visual
+      // panel. The panel may have intentional padding; comparing its SVG with the
+      // entire page column counts that padding as missing diagram width.
       diagrams: collect(
         'svg:not([class*="lucide"]):not(.chemistry-reference-family-mark):not(.chemistry-reference-block-visual)',
         '.math-content, figure, article[id^="resource-"], .academic-reading',
-        false,
+        true,
         isAcademicDiagramSvg,
       ),
       diagramContainers: collect(
