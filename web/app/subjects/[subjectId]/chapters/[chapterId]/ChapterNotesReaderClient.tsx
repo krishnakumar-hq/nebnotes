@@ -1902,7 +1902,7 @@ function ChapterNotesReaderContent() {
             {note && (note.quickRevisionPoints?.length > 0 || note.commonMistakesToAvoid?.length > 0) && (
               <section id="section-revision" className="scroll-mt-32 space-y-6">
                 {note.quickRevisionPoints?.length > 0 && (
-                  <div className="bg-white rounded-2xl p-7 sm:p-8 border border-[#E5E5EA] shadow-apple-sm space-y-4">
+                  <div className="w-full min-w-0 bg-white rounded-2xl p-3 sm:p-8 border border-[#E5E5EA] shadow-apple-sm space-y-4">
                     <h2 className="text-xl font-bold text-[#1D1D1F]">
                       Quick Revision Takeaways
                     </h2>
@@ -1918,7 +1918,7 @@ function ChapterNotesReaderContent() {
                 )}
 
                 {note.commonMistakesToAvoid?.length > 0 && (
-                  <div className="bg-[#F5F5F7] rounded-2xl p-7 sm:p-8 border border-[#E5E5EA] space-y-4">
+                  <div className="w-full min-w-0 bg-[#F5F5F7] rounded-2xl p-3 sm:p-8 border border-[#E5E5EA] space-y-4">
                     <h2 className="text-xl font-bold text-[#1D1D1F]">
                       Common Exam Pitfalls to Avoid
                     </h2>
@@ -1926,7 +1926,7 @@ function ChapterNotesReaderContent() {
                       {note.commonMistakesToAvoid.map((item, idx) => (
                         <div
                           key={idx}
-                          className="bg-white p-4 rounded-xl border border-[#E5E5EA] text-sm space-y-1"
+                          className="w-full min-w-0 bg-white p-1 sm:p-4 rounded-xl border border-[#E5E5EA] text-sm space-y-1"
                         >
                           <p className="text-[#1D1D1F] font-semibold">
                             ⚠️ Common Error: {item.mistake}
@@ -1951,11 +1951,11 @@ function ChapterNotesReaderContent() {
             {/* SYLLABUS MAPPED EDITORIAL BANNER (For upcoming content)      */}
             {/* ============================================================ */}
             {!note && allChapterQuestions.length === 0 && chapterImportantQuestions.length === 0 && !isGrade11MathChapter1 && (
-              <div className="bg-[#F5F5F7] rounded-3xl p-8 sm:p-10 border border-[#E5E5EA] text-center space-y-5 my-8">
+              <div className="w-full min-w-0 bg-[#F5F5F7] rounded-3xl p-4 sm:p-10 border border-[#E5E5EA] text-center space-y-5 my-8">
                 <div className="w-14 h-14 rounded-2xl bg-[#2E7D32]/10 text-[#2E7D32] flex items-center justify-center mx-auto">
                   <BookOpen className="w-7 h-7" />
                 </div>
-                <div className="max-w-lg mx-auto space-y-2">
+                <div className="w-full max-w-none min-w-0 mx-auto space-y-2">
                   <span className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white text-[#2E7D32] border border-[#E5E5EA]">
                     Syllabus Mapped • Editorial Review
                   </span>
@@ -1968,7 +1968,7 @@ function ChapterNotesReaderContent() {
                       : `This lesson (${chapter.lessonTitle || chapter.title}) is officially mapped under Grade ${subject.grade} ${subject.name}. Published study materials are not yet available for this lesson.`}
                   </p>
                 </div>
-                <ul className="max-w-lg mx-auto grid grid-cols-1 sm:grid-cols-2 gap-2 text-left text-xs text-[#53645A]" aria-label="Resource availability status">
+                <ul className="w-full max-w-none min-w-0 mx-auto grid grid-cols-1 sm:grid-cols-2 gap-2 text-left text-xs text-[#53645A]" aria-label="Resource availability status">
                   <li className="rounded-xl bg-white px-3 py-2 border border-[#E5E5EA]">Notes not available yet.</li>
                   <li className="rounded-xl bg-white px-3 py-2 border border-[#E5E5EA]">Numericals not added yet.</li>
                   <li className="rounded-xl bg-white px-3 py-2 border border-[#E5E5EA]">Practice questions not available yet.</li>
