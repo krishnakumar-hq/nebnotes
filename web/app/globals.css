@@ -206,12 +206,14 @@ a { text-underline-offset: .18em; }
 
 /* Do not leave educational diagrams, figures or embedded media trapped in
    half-width grid cells. Each substantial visual gets its own full-width row. */
-.academic-reading .grid:has(svg:not([class*="lucide"])),
-.academic-reading .grid:has(figure img),
-.academic-reading .grid:has(video),
-.academic-reading .grid:has(iframe) {
+/* Lesson grids are always a single full-width reading column.
+   This keeps written explanations, worked solutions, diagrams, figures and
+   question content from being squeezed into half-width side-by-side columns. */
+.academic-reading .grid {
   grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
 }
+.academic-reading .grid > * { min-width: 0; width: 100%; max-width: 100%; }
 .academic-reading .flex:has(> * svg:not([class*="lucide"])) {
   flex-direction: column;
 }
