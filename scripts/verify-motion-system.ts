@@ -162,7 +162,9 @@ const gradesDirectory = read('web/app/grades/page.tsx');
 
 assert.match(lessonReader, /Lesson text reading progress/);
 assert.match(lessonReader, /aria-valuenow=\{readingProgress\}/);
-assert.match(lessonReader, /new IntersectionObserver/);
+assert.match(lessonReader, /const updateActiveSection = \(\) =>/);
+assert.match(lessonReader, /window\.addEventListener\('scroll', updateActiveSection, \{ passive: true \}\)/);
+assert.match(lessonReader, /getBoundingClientRect\(\)\.top <= readingLine/);
 assert.match(lessonReader, /lesson-mobile-toc-panel/);
 assert.match(lessonReader, /aria-expanded=\{isMobileDrawerOpen\}/);
 assert.match(lessonReader, /event.key === 'Escape'/);
