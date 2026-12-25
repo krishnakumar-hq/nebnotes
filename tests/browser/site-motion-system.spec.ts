@@ -121,7 +121,8 @@ test('CSIT course and unit study actions confirm successful saves with animated 
 
 
 test('lesson reader tracks lesson-text progress and the visible learning section', async ({ page }) => {
-  await page.goto('/subjects/g11-nep/chapters/g11-nep-p01');
+  await page.goto('/subjects/g12-nep/chapters/g12-nep-p01');
+  await expect(page.locator('.lesson-reader-page')).toBeVisible();
 
   const progress = page.getByRole('progressbar', { name: 'Lesson text reading progress' });
   await expect(progress).toBeVisible();
@@ -137,7 +138,8 @@ test('lesson reader tracks lesson-text progress and the visible learning section
 
 test('lesson reader copies the canonical lesson URL with visible confirmation', async ({ page }) => {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/subjects/g11-nep/chapters/g11-nep-p01');
+  await page.goto('/subjects/g12-nep/chapters/g12-nep-p01');
+  await expect(page.locator('.lesson-reader-page')).toBeVisible();
 
   const copyButton = page.getByRole('button', { name: 'Copy lesson link' });
   await expect(copyButton).toBeVisible();
@@ -145,13 +147,14 @@ test('lesson reader copies the canonical lesson URL with visible confirmation', 
   await expect(page.getByRole('button', { name: 'Lesson link copied' })).toBeVisible();
 
   const copiedUrl = await page.evaluate(() => navigator.clipboard.readText());
-  expect(new URL(copiedUrl).pathname).toBe('/subjects/g11-nep/chapters/g11-nep-p01');
+  expect(new URL(copiedUrl).pathname).toBe('/subjects/g12-nep/chapters/g12-nep-p01');
 });
 
 
 test('mobile lesson table of contents opens, selects the current lesson and closes with Escape', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/subjects/g11-nep/chapters/g11-nep-p01');
+  await page.goto('/subjects/g12-nep/chapters/g12-nep-p01');
+  await expect(page.locator('.lesson-reader-page')).toBeVisible();
 
   const contentsButton = page.getByRole('button', { name: 'Course contents' });
   await expect(contentsButton).toBeVisible();
@@ -200,5 +203,5 @@ test('sign-in password visibility is a semantic toggle and does not submit crede
   await showPassword.click();
   const hidePassword = page.getByRole('button', { name: 'Hide password' });
   await expect(hidePassword).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByLabel('Password')).toHaveAttribute('type', 'text');
+  await expect(password).toHaveAttribute('type', 'text');
 });
