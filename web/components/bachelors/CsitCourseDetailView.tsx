@@ -699,7 +699,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
               {studyResources.length > 0 && (
                 <span
                   className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
-                    activeTab === 'materials' ? 'bg-white/20 text-white' : 'bg-[#2E7D32]/10 text-[#2E7D32]'
+                    activeTab === 'materials' ? 'bg-white text-[#1F5E26]' : 'bg-[#2E7D32]/10 text-[#2E7D32]'
                   }`}
                 >
                   {studyResources.length}
@@ -723,7 +723,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
                 {practicalResources.length > 0 && (
                   <span
                     className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
-                      activeTab === 'practicals' ? 'bg-white/20 text-white' : 'bg-[#2E7D32]/10 text-[#2E7D32]'
+                      activeTab === 'practicals' ? 'bg-white text-[#1F5E26]' : 'bg-[#2E7D32]/10 text-[#2E7D32]'
                     }`}
                   >
                     {practicalResources.length}
