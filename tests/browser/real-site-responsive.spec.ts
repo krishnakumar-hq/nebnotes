@@ -155,8 +155,13 @@ async function verifyLessonContentLayout(
     // square-root hooks). These belong to equation rendering, not the diagram layout.
     // Exclude by semantic ancestor rather than size, so small real diagrams remain tested.
     const nonDiagramSvgAncestorSelector = '.katex, .katex-display, .math-display-wrapper';
+    const decorativeSvgSelector = [
+      '.chemistry-reference-family-mark',
+      '.chemistry-reference-block-visual',
+      '.lesson-content-visual-mark',
+    ].join(', ');
     const isAcademicDiagramSvg = (element: Element) =>
-      !element.matches('.chemistry-reference-family-mark, .chemistry-reference-block-visual')
+      !element.matches(decorativeSvgSelector)
       && !element.closest(nonDiagramSvgAncestorSelector);
     const collect = (
       selector: string,
