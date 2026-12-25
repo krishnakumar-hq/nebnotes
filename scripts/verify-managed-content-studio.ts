@@ -168,6 +168,8 @@ assert.match(adminApi, /json_object\(/);
 assert.match(adminApi, /SELECT id,version\+1,'unpublished'/);
 assert.match(adminApi, /SET status='unpublished',version=version\+1,updated_at/);
 assert.match(adminApi, /AND id != \?7 AND status='published'/);
+assert.match(adminApi, /updated_at=\?10 AND updated_by_uid=\?11/);
+assert.match(adminApi, /updated_at=\?9 AND updated_by_uid=\?10/);
 assert.match(manager, /autoSavePayload/);
 assert.match(manager, /autoSaveSignature/);
 assert.match(manager, /Draft autosaved/);
