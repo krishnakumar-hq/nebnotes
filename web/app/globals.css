@@ -209,8 +209,7 @@ a { text-underline-offset: .18em; }
 .academic-reading .grid:has(svg:not([class*="lucide"])),
 .academic-reading .grid:has(figure img),
 .academic-reading .grid:has(video),
-.academic-reading .grid:has(iframe),
-.academic-reading .flex:has(> * svg:not([class*="lucide"])) {
+.academic-reading .grid:has(iframe) {
   grid-template-columns: minmax(0, 1fr);
 }
 .academic-reading .flex:has(> * svg:not([class*="lucide"])) {
