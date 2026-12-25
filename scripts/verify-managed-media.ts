@@ -378,6 +378,11 @@ const renderer = source('web/components/MathRenderer.tsx');
 const feed = source('web/components/PublishedContentFeed.tsx');
 const health = source('web/app/api/admin/data-sources/route.ts');
 const workerConfig = source('web/wrangler.worker.toml');
+const profileMediaUpload = source('web/app/api/profile-picture/route.ts');
+const profileMediaRead = source('web/app/api/profile-picture/[...key]/route.ts');
+const authContext = source('web/lib/authContext.tsx');
+const firebaseClient = source('web/lib/firebase.ts');
+
 
 // Verify R2 is completely removed and MEDIA_DB prod/preview are configured
 assert.equal(workerConfig.includes('MEDIA_BUCKET'), false, 'MEDIA_BUCKET must be removed from wrangler.worker.toml');
@@ -412,6 +417,22 @@ assert.match(editor, /Free D1 Media Storage Quota/);
 assert.ok(renderer.includes(String.raw`\/api\/media\/school`));
 assert.match(feed, /ManagedContentBlocksRenderer/);
 assert.match(health, /school-media-storage/);
+assert.match(profileMediaUpload, /verifyFirebaseIdToken/);
+assert.match(profileMediaUpload, /getMediaStorage/);
+assert.match(profileMediaUpload, /profile-media\//);
+assert.match(profileMediaUpload, /5 \* 1024 \* 1024/);
+assert.match(profileMediaUpload, /error\.code === 'MEDIA_QUOTA_EXCEEDED'/);
+assert.match(profileMediaRead, /storage\.head\(key\)/);
+assert.match(profileMediaRead, /storage\.get\(key\)/);
+assert.match(profileMediaRead, /profile-media\//);
+assert.match(authContext, /fetch\('\/api\/profile-picture'/);
+assert.equal(authContext.includes('firebase/storage'), false, 'profile photo actions must not require Firebase Storage');
+assert.equal(firebaseClient.includes('getStorage'), false, 'Firebase client must not initialize billable Firebase Storage');
+assert.equal(firebaseClient.includes('storageBucket'), false, 'Firebase client config must not require a Storage bucket');
+assert.equal(workerConfig.includes('NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET'), false, 'Cloudflare must not configure Firebase Storage for the free D1 path');
+assert.equal(health.includes('firebasestorage.googleapis.com'), false, 'admin source health must not report unused Firebase Storage as unavailable');
+assert.match(health, /Cloudflare D1 is active for profile pictures and managed lesson media/);
+
 
 void verifyD1MediaAdapter()
   .then(() => {
