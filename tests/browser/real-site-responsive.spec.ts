@@ -60,9 +60,20 @@ async function verifyLessonContentLayout(
   viewportWidth: number,
   requireTablesAndImages = false,
 ) {
-  const contentBlock = page.locator('.academic-reading .math-content').first();
-  await expect(contentBlock, `lesson text should be rendered at ${viewportName}`).toBeVisible();
-  await expect(contentBlock).not.toBeEmpty();
+  const readingContainer = page.locator('.academic-reading').first();
+  await expect(readingContainer, `lesson reader should be rendered at ${viewportName}`).toBeVisible();
+
+  // Not every Grade 6–12 lesson uses the Markdown .math-content renderer.
+  // Some lessons use dedicated subject readers or an editorial-availability
+  // state. Check MathRenderer output when it exists; the route heading and
+  // document-fit assertion below cover the other valid reader types.
+  const contentBlocks = page.locator('.academic-reading .math-content');
+  const contentCount = await contentBlocks.count();
+  if (contentCount > 0) {
+    const contentBlock = contentBlocks.first();
+    await expect(contentBlock, `lesson text should be rendered at ${viewportName}`).toBeVisible();
+    await expect(contentBlock).not.toBeEmpty();
+  }
 
   const tableWraps = page.locator('.academic-reading .math-content .lesson-table-wrap');
   const tableCount = await tableWraps.count();
@@ -117,6 +128,12 @@ async function verifyLessonContentLayout(
     });
     expect(alignment.centered, `lesson images should be centred at ${viewportName}: ${JSON.stringify(alignment)}`).toBe(true);
   }
+
+  const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(
+    documentWidth,
+    `lesson page should not overflow horizontally at ${viewportName}: document width ${documentWidth}px`,
+  ).toBeLessThanOrEqual(viewportWidth + 1);
 }
 
 for (const route of pages) {
