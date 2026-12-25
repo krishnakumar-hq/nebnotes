@@ -1171,7 +1171,10 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
                   </button>
                   <div className="mt-3 flex flex-wrap gap-2 border-t border-[#E5E5EA] pt-2">
                     {item.status === 'published' ? (
-                      <button type="button" onClick={() => void setStudentVisibility(item, false)} disabled={!canPublish || isOffline} className="min-h-8 rounded-lg border border-[#D2D2D7] px-3 text-[11px] font-semibold text-[#424245] disabled:opacity-40">Hide from students</button>
+                      <>
+                        <button type="button" onClick={() => void setStudentVisibility(item, false)} disabled={!canPublish || isOffline} className="min-h-8 rounded-lg border border-[#D2D2D7] px-3 text-[11px] font-semibold text-[#424245] disabled:opacity-40">Hide from students</button>
+                        {item.destinationType === 'chapter' ? <button type="button" onClick={() => void setStudentVisibility(item, true)} disabled={!canPublish || isOffline} className="min-h-8 rounded-lg border border-[#BFD3C2] bg-[#F1F8F1] px-3 text-[11px] font-semibold text-[#21652A] disabled:opacity-40">Make primary version</button> : null}
+                      </>
                     ) : (
                       <button type="button" onClick={() => void setStudentVisibility(item, true)} disabled={!canPublish || isOffline} className="min-h-8 rounded-lg border border-[#BFD3C2] bg-[#F1F8F1] px-3 text-[11px] font-semibold text-[#21652A] disabled:opacity-40">Show to students</button>
                     )}
