@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyFirebaseIdToken } from '../../../lib/firebaseServerAuth';
 import { getMediaStorage } from '../../../lib/mediaBucket';
+import { MediaStorageError } from '../../../lib/d1MediaStorage';
 import { BoundedRateLimiter, getClientIp } from '../../../lib/securityUtils';
 
 const limiter = new BoundedRateLimiter(60_000, 12);
@@ -62,7 +63,8 @@ export async function POST(req: NextRequest) {
     return jsonError('Profile pictures must be between 1 byte and 5 MiB.', 413, 'PROFILE_IMAGE_SIZE_LIMIT');
   }
 
-  const contentType = file.type.toLowerCase().trim() as SupportedImageType;
+  const reportedType = file.type.toLowerCase().trim();
+  const contentType = (reportedType === 'image/jpg' ? 'image/jpeg' : reportedType) as SupportedImageType;
   const mediaType = MEDIA_TYPES[contentType];
   if (!mediaType) return jsonError('Use a JPG, PNG, or WebP profile picture.', 415, 'UNSUPPORTED_IMAGE_TYPE');
 
@@ -100,9 +102,8 @@ export async function POST(req: NextRequest) {
     );
   } catch (error) {
     try { await storage.delete(storageKey); } catch { /* best-effort cleanup */ }
-    const message = error instanceof Error ? error.message : '';
-    if (message.includes('MEDIA_QUOTA_EXCEEDED')) {
-      return jsonError('The free 400 MiB media allowance is full. Remove unused media before uploading another image.', 507, 'MEDIA_QUOTA_EXCEEDED');
+    if (error instanceof MediaStorageError && error.code === 'MEDIA_QUOTA_EXCEEDED') {
+      return jsonError('The application-enforced 400 MiB media cap is full. Remove unused media before uploading another image.', 507, 'MEDIA_QUOTA_EXCEEDED');
     }
     return jsonError('The profile image could not be saved to Cloudflare D1. Check the media storage status and retry.', 503, 'PROFILE_IMAGE_SAVE_FAILED');
   }
