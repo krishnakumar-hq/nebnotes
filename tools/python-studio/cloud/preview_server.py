@@ -11,6 +11,26 @@ from urllib.request import ProxyHandler, Request, build_opener
 
 _PREVIEW_ID = re.compile(r"^[a-f0-9]{32}$")
 
+_EXISTING_SERVER_PORT = re.compile(
+    r"You can access the existing server at http://127\.0\.0\.1:(\d{1,5})\b",
+    re.IGNORECASE,
+)
+
+
+def find_existing_preview_port(server_output: str) -> int | None:
+    """Read the port from Next.js' explicit existing-loopback-server message."""
+    if not isinstance(server_output, str) or not server_output:
+        return None
+    for match in reversed(list(_EXISTING_SERVER_PORT.finditer(server_output))):
+        try:
+            port = int(match.group(1))
+        except (TypeError, ValueError):
+            continue
+        if 1 <= port <= 65535:
+            return port
+    return None
+
+
 
 def build_preview_server_env(base_env: dict[str, str] | None = None) -> dict[str, str]:
     """Mark a child Next.js process as the Studio preview and isolate its distDir."""
