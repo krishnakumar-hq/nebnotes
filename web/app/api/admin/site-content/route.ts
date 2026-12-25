@@ -195,6 +195,39 @@ export async function POST(req: NextRequest) {
   const publishedAt = status === 'published' ? (previous?.published_at || now) : null;
 
   try {
+    const replacedContentIds: string[] = [];
+    const competing = status === 'published' && makePrimary && destinationType === 'chapter'
+      ? await db.prepare(
+          `SELECT * FROM managed_site_content
+           WHERE destination_type = 'chapter' AND destination_id = ?1 AND content_type = ?2
+             AND id != ?3 AND status = 'published'`
+        ).bind(destinationId, contentType, resourceId).all<ContentRow>()
+      : { results: [] as ContentRow[] };
+    const competingStatements = (competing.results || []).flatMap((row) => {
+      const nextCompetingVersion = row.version + 1;
+      const previousItem = clientItem(row);
+      const unpublishedSnapshot = JSON.stringify({
+        ...previousItem,
+        status: 'unpublished',
+        version: nextCompetingVersion,
+        updatedAt: now,
+        updatedBy: auth.email || auth.uid,
+        publishedAt: null,
+      });
+      replacedContentIds.push(row.id);
+      return [
+        db.prepare(
+          `UPDATE managed_site_content
+           SET status = 'unpublished', version = version + 1, updated_at = ?1,
+               updated_by_uid = ?2, updated_by_email = ?3, published_at = NULL
+           WHERE id = ?4 AND version = ?5 AND status = 'published'`
+        ).bind(now, auth.uid, auth.email || null, row.id, row.version),
+        db.prepare(
+          `INSERT INTO managed_site_content_history(content_id,version,action,snapshot_json,actor_uid,actor_email,created_at)
+           VALUES(?1,?2,'unpublished',?3,?4,?5,?6)`
+        ).bind(row.id, nextCompetingVersion, unpublishedSnapshot, auth.uid, auth.email || null, now),
+      ];
+    });
     let results;
     if (previous) {
       results = await db.batch([
@@ -210,6 +243,7 @@ export async function POST(req: NextRequest) {
              SELECT 1 FROM managed_site_content WHERE id=?1 AND version=?2
            )`
         ).bind(resourceId, nextVersion, action, snapshotJson, auth.uid, auth.email || null, now),
+        ...competingStatements,
       ]);
       if ((results[0]?.meta as { changes?: number } | undefined)?.changes !== 1) {
         return jsonError('Content changed during save. Reload the latest version and retry.', 409);
@@ -226,52 +260,14 @@ export async function POST(req: NextRequest) {
           `INSERT INTO managed_site_content_history(content_id,version,action,snapshot_json,actor_uid,actor_email,created_at)
            VALUES(?1,1,?2,?3,?4,?5,?6)`
         ).bind(resourceId, action, snapshotJson, auth.uid, auth.email || null, now),
+        ...competingStatements,
       ]);
     }
 
     if (results.some((result) => !result.success)) throw new Error('D1 content batch failed');
-    const replacedContentIds: string[] = [];
-    if (status === 'published' && makePrimary && destinationType === 'chapter') {
-      const competing = await db.prepare(
-        `SELECT * FROM managed_site_content
-         WHERE destination_type = 'chapter' AND destination_id = ?1 AND content_type = ?2
-           AND id != ?3 AND status = 'published'`
-      ).bind(destinationId, contentType, resourceId).all<ContentRow>();
-      const statements = (competing.results || []).flatMap((row) => {
-        const nextCompetingVersion = row.version + 1;
-        const previousItem = clientItem(row);
-        const unpublishedSnapshot = JSON.stringify({
-          ...previousItem,
-          status: 'unpublished',
-          version: nextCompetingVersion,
-          updatedAt: now,
-          updatedBy: auth.email || auth.uid,
-          publishedAt: null,
-        });
-        replacedContentIds.push(row.id);
-        return [
-          db.prepare(
-            `UPDATE managed_site_content
-             SET status = 'unpublished', version = version + 1, updated_at = ?1,
-                 updated_by_uid = ?2, updated_by_email = ?3, published_at = NULL
-             WHERE id = ?4 AND version = ?5 AND status = 'published'`
-          ).bind(now, auth.uid, auth.email || null, row.id, row.version),
-          db.prepare(
-            `INSERT INTO managed_site_content_history(content_id,version,action,snapshot_json,actor_uid,actor_email,created_at)
-             VALUES(?1,?2,'unpublished',?3,?4,?5,?6)`
-          ).bind(row.id, nextCompetingVersion, unpublishedSnapshot, auth.uid, auth.email || null, now),
-        ];
-      });
-      if (statements.length) {
-        const hideResults = await db.batch(statements);
-        for (let index = 0; index < (competing.results || []).length; index++) {
-          if ((hideResults[index * 2]?.meta as { changes?: number } | undefined)?.changes !== 1) {
-            throw new Error('A competing published lesson item changed during student-version selection.');
-          }
-        }
-        if (hideResults.some((result) => !result.success)) {
-          throw new Error('A competing published lesson item could not be unpublished with its history entry.');
-        }
+    for (let index = 0; index < (competing.results || []).length; index++) {
+      if ((results[index * 2 + 2]?.meta as { changes?: number } | undefined)?.changes !== 1) {
+        throw new Error('A competing published lesson item changed during student-version selection.');
       }
     }
     await logSecurityAudit({
