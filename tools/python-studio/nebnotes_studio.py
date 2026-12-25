@@ -44,7 +44,7 @@ from cloud.github_drafts import CloudDraftError, ConcurrentEditError, GitHubDraf
 from cloud.manifest_client import check_live_website, load_local_manifest
 from cloud.media_client import D1MediaClient, MediaApiError, MediaValidationError
 from cloud.mirror_views import CalendarNoticesWindow, CsitManagerWindow, CsitMcqManagerWindow, SchoolMcqManagerWindow, SiteLibraryWindow, filter_school_subjects_by_grade, fit_window_to_screen, prompt_admin_token
-from cloud.preview_server import build_preview_server_env, build_preview_urls, find_available_loopback_port, preview_server_ready
+from cloud.preview_server import build_preview_server_env, build_preview_urls, find_available_loopback_port, find_existing_preview_port, preview_server_ready
 from cloud.record_adapters import SourceRecordAdapter
 from cloud.site_sync import WebsiteSyncClient
 from cloud.static_publisher import find_static_source_module, merge_published_mcq_registry, publish_static_record_pr
@@ -5188,14 +5188,26 @@ class ContentStudio(tk.Tk):
         except OSError:
             return ""
 
+    def _reuse_existing_preview_server(self, preview_id: str) -> tuple[str, str] | None:
+        """Adopt the server named by Next.js, then verify the exact page and draft."""
+        port = find_existing_preview_port(self._preview_log_tail())
+        if port is None:
+            return None
+        self.preview_server_process = None
+        self.preview_server_port = port
+        return build_preview_urls(port, preview_id)
+
     def _open_preview_when_ready(
         self, page_url: str, draft_url: str, preview_id: str, attempts: int
     ) -> None:
         """Poll the local Next server off the Tk thread so the desktop UI stays responsive."""
         process = getattr(self, "preview_server_process", None)
         if process is not None and process.poll() is not None:
-            self._show_preview_server_stopped()
-            return
+            reused = self._reuse_existing_preview_server(preview_id)
+            if reused is None:
+                self._show_preview_server_stopped()
+                return
+            page_url, draft_url = reused
 
         result = {"done": False, "ready": False}
 
@@ -5222,7 +5234,13 @@ class ContentStudio(tk.Tk):
 
             active_process = getattr(self, "preview_server_process", None)
             if active_process is not None and active_process.poll() is not None:
-                self._show_preview_server_stopped()
+                reused = self._reuse_existing_preview_server(preview_id)
+                if reused is None:
+                    self._show_preview_server_stopped()
+                else:
+                    self._open_preview_when_ready(
+                        reused[0], reused[1], preview_id, attempts
+                    )
                 return
 
             if not result["done"]:
