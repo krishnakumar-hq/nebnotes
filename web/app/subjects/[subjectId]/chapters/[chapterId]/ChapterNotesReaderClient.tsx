@@ -815,8 +815,20 @@ function ChapterNotesReaderContent() {
         </div>
         {note?.lessonText && !isReadingTextCollapsed ? (
           <div className="lesson-reading-progress" aria-label="Lesson reading progress">
-            <div className="lesson-reading-progress__track">
-              <div className="lesson-reading-progress__fill" role="progressbar" aria-label="Lesson text reading progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={readingProgress} aria-valuetext={`${readingProgress}% through lesson text`} style={{ transform: `scaleX(${readingProgress / 100})` }} />
+            <div
+              className="lesson-reading-progress__track"
+              role="progressbar"
+              aria-label="Lesson text reading progress"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={readingProgress}
+              aria-valuetext={`${readingProgress}% through lesson text`}
+            >
+              <div
+                className="lesson-reading-progress__fill"
+                aria-hidden="true"
+                style={{ transform: `scaleX(${readingProgress / 100})` }}
+              />
             </div>
           </div>
         ) : null}
