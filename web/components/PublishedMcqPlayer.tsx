@@ -6,7 +6,7 @@ import { SkeletonMcqQuestion } from './ui/states';
 import { useAuth } from '../lib/authContext';
 import { auth } from '../lib/firebase';
 import { MathRenderer } from './MathRenderer';
-import { AnimatedCheckmark } from './ui/motion/AnimatedPrimitives';
+import { AnimatedCheckmark, NumberOdometer } from './ui/motion/AnimatedPrimitives';
 
 type ChapterOption = { id: string; title: string };
 type PublicOption = { key: string; text: string };
@@ -279,7 +279,7 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
           <Award className="mx-auto h-10 w-10 text-[#0071E3]" />
           <h4 className="text-xl font-semibold text-[#1D1D1F]">Chapter quiz completed</h4>
           <p className="text-sm text-[#6E6E73]">
-            Server-recorded score: {Number(quizSummary?.correct_answers ?? score)} / {Number(quizSummary?.total_questions ?? items.length)}
+            Server-recorded score: <NumberOdometer value={Number(quizSummary?.correct_answers ?? score)} className="inline-flex" /> / <NumberOdometer value={Number(quizSummary?.total_questions ?? items.length)} className="inline-flex" />
             {quizSummary?.accuracy_percent !== undefined ? ' · ' + Number(quizSummary.accuracy_percent) + '%' : ''}
           </p>
           <p className="text-xs text-[#6E6E73]">Your submitted answers were saved to your student learning record.</p>
@@ -290,10 +290,10 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
       )}
 
       {!completed && current && (
-        <div className="space-y-5">
+        <div key={current.id} className="published-mcq-question space-y-5">
           <div className="flex items-center justify-between text-xs text-[#6E6E73]">
             <span>Question {currentIndex + 1} of {items.length} · {current.marks} mark(s) · {current.difficulty}</span>
-            <span>Score: {score} / {currentIndex + (feedback ? 1 : 0)}</span>
+            <span className="inline-flex items-center gap-1">Score: <NumberOdometer value={score} className="inline-flex" /> / {currentIndex + (feedback ? 1 : 0)}</span>
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-[#F0F0F2]">
             <div className="h-full rounded-full bg-[#0071E3] transition-all" style={{ width: (((currentIndex + 1) / items.length) * 100) + '%' }} />
@@ -311,7 +311,7 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
               if (feedback && isCorrect) style = 'border-emerald-500 bg-emerald-50 text-emerald-900';
               else if (feedback && isSelected) style = 'border-rose-400 bg-rose-50 text-rose-900';
               return (
-                <button key={option.key} type="button" onClick={() => void submitAnswer(option.key)} disabled={Boolean(selectedOption) || submitting || !verifiedStudent} aria-busy={isSelected && submitting} className={'flex w-full items-start justify-between gap-3 rounded-xl border p-4 text-left text-sm disabled:cursor-not-allowed disabled:opacity-70 ' + style}>
+                <button key={option.key} type="button" aria-pressed={isSelected} onClick={() => void submitAnswer(option.key)} disabled={Boolean(selectedOption) || submitting || !verifiedStudent} aria-busy={isSelected && submitting} className={'published-mcq-option flex w-full items-start justify-between gap-3 rounded-xl border p-4 text-left text-sm disabled:cursor-not-allowed disabled:opacity-70 ' + style}>
                   <span className="flex items-start gap-3">
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[#D2D2D7] bg-white text-xs font-bold">{option.key}</span>
                     <span className="pt-0.5"><MathRenderer content={option.text} /></span>

@@ -335,6 +335,7 @@ export default function CalendarPage() {
           {/* Mode Switcher: BS vs AD */}
           <div className="flex items-center space-x-1.5 bg-[#F5F5F7] p-1 rounded-full border border-[#E5E5EA] text-xs">
             <button
+              aria-pressed={systemMode === 'BS'}
               onClick={() => setSystemMode('BS')}
               className={`px-4 py-1.5 rounded-full font-bold transition-all ${
                 systemMode === 'BS'
@@ -345,6 +346,7 @@ export default function CalendarPage() {
               वि.सं. (B.S.)
             </button>
             <button
+              aria-pressed={systemMode === 'AD'}
               onClick={() => setSystemMode('AD')}
               className={`px-4 py-1.5 rounded-full font-bold transition-all ${
                 systemMode === 'AD'
@@ -359,6 +361,7 @@ export default function CalendarPage() {
           {/* Language Selector: English / Nepali / Both */}
           <div className="flex items-center space-x-1.5 bg-[#F5F5F7] p-1 rounded-full border border-[#E5E5EA] text-xs">
             <button
+              aria-pressed={language === 'en'}
               onClick={() => setLanguage('en')}
               className={`px-3 py-1.5 rounded-full font-semibold transition-all ${
                 language === 'en'
@@ -369,6 +372,7 @@ export default function CalendarPage() {
               English
             </button>
             <button
+              aria-pressed={language === 'ne'}
               onClick={() => setLanguage('ne')}
               className={`px-3 py-1.5 rounded-full font-semibold transition-all ${
                 language === 'ne'
@@ -379,6 +383,7 @@ export default function CalendarPage() {
               नेपाली
             </button>
             <button
+              aria-pressed={language === 'both'}
               onClick={() => setLanguage('both')}
               className={`px-3 py-1.5 rounded-full font-semibold transition-all ${
                 language === 'both'
@@ -403,6 +408,7 @@ export default function CalendarPage() {
             ).map((v) => (
               <button
                 key={v.id}
+                aria-pressed={viewType === v.id}
                 onClick={() => setViewType(v.id)}
                 className={`px-3.5 py-1.5 rounded-xl font-semibold transition-all shrink-0 ${
                   viewType === v.id
@@ -472,7 +478,7 @@ export default function CalendarPage() {
 
           {/* Current Month & Year Display */}
           <div className="text-center">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1D1D1F] tracking-tight">
+            <h2 key={`${systemMode}-${systemMode === 'BS' ? activeBSYear : activeADYear}-${systemMode === 'BS' ? activeBSMonth : activeADMonth}`} className="calendar-month-title text-2xl sm:text-3xl font-extrabold text-[#1D1D1F] tracking-tight">
               {systemMode === 'BS'
                 ? isEn
                   ? `${BS_MONTHS_EN[activeBSMonth - 1]} ${activeBSYear}`
@@ -553,6 +559,7 @@ export default function CalendarPage() {
 
       {/* VIEW 1: MONTH VIEW */}
       {viewType === 'month' && (
+        <div key={`month-${systemMode}-${systemMode === 'BS' ? activeBSYear : activeADYear}-${systemMode === 'BS' ? activeBSMonth : activeADMonth}`} className="calendar-content-transition">
         <CalendarMonthGrid
           gridData={gridData}
           language={language}
@@ -563,6 +570,7 @@ export default function CalendarPage() {
             setIsModalOpen(true);
           }}
         />
+        </div>
       )}
 
       {/* VIEW 2: WEEK VIEW */}

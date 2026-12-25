@@ -4,7 +4,7 @@ import React, { useState, useMemo, useEffect, Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Breadcrumb } from '../../../../../components/Breadcrumb';
 import { MathRenderer } from '../../../../../components/MathRenderer';
 import { StructuredNoteReader } from '../../../../../components/StructuredNoteReader';
@@ -93,17 +93,23 @@ import {
   Search,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   Layers,
   BookCheck,
   Star,
   X,
   AlertCircle,
+  Copy,
+  Check,
 } from 'lucide-react';
+import { useToast } from '../../../../../components/ui/motion/ToastProvider';
 
 function ChapterNotesReaderContent() {
   const params = useParams();
   const searchParams = useSearchParams();
   const router = useRouter();
+  const toast = useToast();
+  const prefersReducedMotion = useReducedMotion();
 
   const subjectId = params?.subjectId as string;
   const chapterId = params?.chapterId as string;
@@ -251,6 +257,114 @@ function ChapterNotesReaderContent() {
   // Font size toggle for prescribed lesson text
   const [readingTextFontSize, setReadingTextFontSize] = useState<'base' | 'lg'>('base');
   const [isReadingTextCollapsed, setIsReadingTextCollapsed] = useState<boolean>(false);
+  const [readingProgress, setReadingProgress] = useState(0);
+  const [copiedLessonLink, setCopiedLessonLink] = useState(false);
+
+  const handleCopyLessonLink = async () => {
+    if (typeof navigator === 'undefined' || typeof navigator.clipboard?.writeText !== 'function') {
+      toast('Clipboard access is unavailable in this browser.', 'error');
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedLessonLink(true);
+      toast('Lesson link copied to clipboard.', 'success');
+      window.setTimeout(() => setCopiedLessonLink(false), 1800);
+    } catch {
+      toast('Could not copy this lesson link. Copy the address from your browser instead.', 'error');
+    }
+  };
+
+  // Measure only prescribed lesson text, not the whole page or the later question bank.
+  useEffect(() => {
+    if (!note?.lessonText || isReadingTextCollapsed || typeof window === 'undefined') {
+      setReadingProgress(0);
+      return;
+    }
+    let frame = 0;
+    const updateProgress = () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        const section = document.getElementById('section-lesson-text');
+        if (!section) { setReadingProgress(0); return; }
+        const rect = section.getBoundingClientRect();
+        const sectionTop = window.scrollY + rect.top;
+        const sectionBottom = sectionTop + rect.height;
+        const readingLine = window.scrollY + Math.min(window.innerHeight * 0.72, window.innerHeight - 80);
+        const distance = Math.max(1, sectionBottom - sectionTop);
+        setReadingProgress(Math.round(Math.max(0, Math.min(100, ((readingLine - sectionTop) / distance) * 100))));
+      });
+    };
+    updateProgress();
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress);
+    return () => {
+      window.removeEventListener('scroll', updateProgress);
+      window.removeEventListener('resize', updateProgress);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [note?.lessonText, isReadingTextCollapsed]);
+
+  // Keep the sticky section navigation synchronized with the section currently in view.
+  useEffect(() => {
+    if (!isMobileDrawerOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsMobileDrawerOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isMobileDrawerOpen]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const sectionMap: Record<string, 'notes' | 'questions' | 'important' | 'mcqs'> = {
+      'section-lesson-text': 'notes',
+      'section-questions': 'questions',
+      'section-important': 'important',
+      'section-mcqs': 'mcqs',
+    };
+    const targets = Object.entries(sectionMap)
+      .map(([id, section]) => ({
+        section,
+        element: document.getElementById(id),
+      }))
+      .filter((target): target is { section: 'notes' | 'questions' | 'important' | 'mcqs'; element: HTMLElement } => Boolean(target.element));
+
+    if (!targets.length) return;
+
+    let frame = 0;
+    const updateActiveSection = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        // Pick the last section whose heading has crossed the reading line.
+        // This avoids long lesson sections masking the questions below them.
+        const readingLine = Math.max(140, Math.min(window.innerHeight * 0.35, 280));
+        let activeSection = targets[0].section;
+
+        for (const target of targets) {
+          if (target.element.getBoundingClientRect().top <= readingLine) {
+            activeSection = target.section;
+          } else {
+            break;
+          }
+        }
+
+        setActiveLearningSection(activeSection);
+      });
+    };
+
+    updateActiveSection();
+    window.addEventListener('scroll', updateActiveSection, { passive: true });
+    window.addEventListener('resize', updateActiveSection);
+
+    return () => {
+      window.removeEventListener('scroll', updateActiveSection);
+      window.removeEventListener('resize', updateActiveSection);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [allChapterQuestions.length, chapterImportantQuestions.length, note?.lessonText]);
 
   // Chapters of current subject grouped by structure for sidebar navigation
   const curriculumSections = useMemo(() => {
@@ -733,6 +847,25 @@ function ChapterNotesReaderContent() {
             />
           </div>
         </div>
+        {note?.lessonText && !isReadingTextCollapsed ? (
+          <div className="lesson-reading-progress" aria-label="Lesson reading progress">
+            <div
+              className="lesson-reading-progress__track"
+              role="progressbar"
+              aria-label="Lesson text reading progress"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={readingProgress}
+              aria-valuetext={`${readingProgress}% through lesson text`}
+            >
+              <div
+                className="lesson-reading-progress__fill"
+                aria-hidden="true"
+                style={{ transform: `scaleX(${readingProgress / 100})` }}
+              />
+            </div>
+          </div>
+        ) : null}
       </div>
 
       {chapterHistoryUnavailable && (
@@ -743,6 +876,74 @@ function ChapterNotesReaderContent() {
 
       {/* Main Study Container: Sidebar + Content */}
       <div className="w-full mx-auto px-2.5 sm:px-5 lg:px-7 pt-5 sm:pt-7">
+        <div className="lesson-mobile-toc mb-4 lg:hidden">
+          <button
+            type="button"
+            aria-expanded={isMobileDrawerOpen}
+            aria-controls="lesson-mobile-toc-panel"
+            onClick={() => setIsMobileDrawerOpen((open) => !open)}
+            className="inline-flex min-h-10 w-full items-center justify-between gap-3 rounded-xl border border-[#DCE5DC] bg-white px-4 py-2.5 text-sm font-semibold text-[#1D1D1F] shadow-sm transition-colors hover:border-[#BFD3C2] hover:bg-[#F8FAF8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
+          >
+            <span className="inline-flex items-center gap-2">
+              <Layers className="h-4 w-4 text-[#2E7D32]" aria-hidden="true" />
+              Course contents
+            </span>
+            <ChevronDown className={`h-4 w-4 transition-transform ${isMobileDrawerOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+          </button>
+          <AnimatePresence initial={false}>
+            {isMobileDrawerOpen ? (
+              <motion.div
+                key="lesson-mobile-toc"
+                id="lesson-mobile-toc-panel"
+                role="region"
+                aria-label="Course table of contents"
+                initial={prefersReducedMotion ? false : { opacity: 0, height: 0, y: -5 }}
+                animate={{ opacity: 1, height: 'auto', y: 0 }}
+                exit={{ opacity: 0, height: 0, y: -5 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.18, ease: 'easeOut' }}
+                className="lesson-mobile-toc-panel mt-2 overflow-hidden rounded-xl border border-[#E5E5EA] bg-white shadow-sm"
+              >
+                <div className="max-h-[55vh] overflow-y-auto p-3">
+                  <p className="px-2 pb-2 text-[11px] font-bold uppercase tracking-wide text-[#6E6E73]">Jump to a lesson</p>
+                  {curriculumSections.map((sec, secIdx) => (
+                    <section key={sec.sectionTitle || secIdx} className="mb-3 last:mb-0">
+                      {curriculumSections.length > 1 ? (
+                        <h3 className="px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-[#0071E3]">{sec.sectionTitle}</h3>
+                      ) : null}
+                      {sec.groups.map((group) => (
+                        <div key={group.groupKey} className="mb-2 last:mb-0">
+                          <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#86868B]">{group.groupTitle}</p>
+                          <div className="space-y-0.5">
+                            {group.chapters.map((ch) => {
+                              const isActive = ch.id === chapterId;
+                              const label = group.isLiterature
+                                ? `${group.categoryTitle || 'Selection'} ${ch.chapterNumberInCategory || ch.number}: ${ch.title.replace(/^[^:]+:\s*/, '')}`
+                                : ch.lessonTitle
+                                  ? `${ch.curriculumRef ? `CDC ${ch.curriculumRef}` : `L${ch.lessonNumber || ch.number}`}: ${ch.lessonTitle || ch.title}`
+                                  : ch.title;
+                              return (
+                                <Link
+                                  key={ch.id}
+                                  href={`/subjects/${subject.id}/chapters/${ch.id}`}
+                                  aria-current={isActive ? 'page' : undefined}
+                                  onClick={() => setIsMobileDrawerOpen(false)}
+                                  className={`lesson-mobile-toc-link flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs transition-colors ${isActive ? 'bg-[#EAF3EC] font-bold text-[#205D2A]' : 'text-[#1D1D1F] hover:bg-[#F5F5F7]'}`}
+                                >
+                                  <span>{label}</span>
+                                  {isActive ? <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : null}
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </section>
+                  ))}
+                </div>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+        </div>
         <div className="flex gap-8 items-start">
           {/* ============================================================ */}
           {/* DESKTOP STICKY COLLAPSIBLE SIDEBAR                           */}
@@ -766,6 +967,9 @@ function ChapterNotesReaderContent() {
                   </div>
                 )}
                 <button
+                  type="button"
+                  aria-expanded={!isSidebarCollapsed}
+                  aria-label={isSidebarCollapsed ? 'Expand syllabus navigation' : 'Collapse syllabus navigation'}
                   onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
                   className="p-1.5 rounded-lg hover:bg-[#E5E5EA] text-[#6E6E73] transition-colors"
                   title={isSidebarCollapsed ? 'Expand syllabus navigation' : 'Collapse syllabus navigation'}
@@ -897,6 +1101,23 @@ function ChapterNotesReaderContent() {
                   Chapter Notes
                 </a>
               )}
+              {allChapterQuestions.length > 0 && (
+                <a
+                  href="#section-questions"
+                  onClick={() => {
+                    setActiveLearningSection('questions');
+                    setSelectedType('all');
+                    setSelectedSection('all');
+                    setSelectedExercise('all');
+                    setSearchQuery('');
+                  }}
+                  aria-current={activeLearningSection === 'questions' && selectedType === 'all' ? 'location' : undefined}
+                  data-active={activeLearningSection === 'questions' && selectedType === 'all'}
+                  className="chapter-section-nav__item shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors"
+                >
+                  All Questions
+                </a>
+              )}
               {questionTypeTabs
                 .filter((tab) => tab.value !== "all" && tab.count > 0)
                 .map((tab) => {
@@ -941,6 +1162,16 @@ function ChapterNotesReaderContent() {
               >
                 MCQ Practice
               </a>
+              <button
+                type="button"
+                onClick={() => void handleCopyLessonLink()}
+                className="chapter-copy-link-button inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#E5E5EA] bg-white px-3.5 py-2 text-xs font-semibold text-[#53645A] hover:border-[#BFD3C2] hover:bg-[#F1F8F2] hover:text-[#205D2A]"
+                aria-label={copiedLessonLink ? 'Lesson link copied' : 'Copy lesson link'}
+                title="Copy lesson link"
+              >
+                {copiedLessonLink ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
+                <span>{copiedLessonLink ? 'Copied' : 'Copy link'}</span>
+              </button>
             </nav>
 
             {chemistryReferenceVariant && (
@@ -1034,6 +1265,8 @@ function ChapterNotesReaderContent() {
                       {/* Font Size Toggle */}
                       <div className="flex items-center bg-[#F5F5F7] rounded-full p-0.5 border border-[#E5E5EA] text-xs">
                         <button
+                          type="button"
+                          aria-pressed={readingTextFontSize === 'base'}
                           onClick={() => setReadingTextFontSize('base')}
                           className={`px-3 py-1 rounded-full font-semibold transition-all ${
                             readingTextFontSize === 'base' ? 'bg-white text-[#1D1D1F] shadow-apple-sm' : 'text-[#86868B]'
@@ -1042,6 +1275,8 @@ function ChapterNotesReaderContent() {
                           A
                         </button>
                         <button
+                          type="button"
+                          aria-pressed={readingTextFontSize === 'lg'}
                           onClick={() => setReadingTextFontSize('lg')}
                           className={`px-3 py-1 rounded-full font-semibold transition-all ${
                             readingTextFontSize === 'lg' ? 'bg-white text-[#1D1D1F] shadow-apple-sm' : 'text-[#86868B]'
@@ -1052,6 +1287,8 @@ function ChapterNotesReaderContent() {
                       </div>
 
                       <button
+                        type="button"
+                        aria-expanded={!isReadingTextCollapsed}
                         onClick={() => setIsReadingTextCollapsed(!isReadingTextCollapsed)}
                         className="px-3.5 py-1.5 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-xs font-semibold border border-[#E5E5EA] transition-colors"
                       >

@@ -123,7 +123,7 @@ export const MathSolutionLayout: React.FC<MathSolutionLayoutProps> = ({
         {resolvedSteps.map((step, idx) => {
           const hasEqs = Boolean(step.equations && step.equations.length > 0);
           return (
-            <div key={step.id || idx} className="space-y-2">
+            <div key={step.id || idx} className="math-solution-step space-y-2" style={{ animationDelay: `${Math.min(idx * 35, 245)}ms` }}>
               {step.heading && (
                 <div className="text-sm sm:text-[15px] font-semibold text-[#1D1D1F] leading-relaxed">
                   <MathRenderer content={step.heading} />

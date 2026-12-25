@@ -80,7 +80,7 @@ export default function HomePage() {
                   aria-haspopup="dialog"
                   aria-label="Search grades, subjects, chapters, or questions"
                   onClick={() => openSearch()}
-                  className="w-full cursor-pointer bg-white hover:bg-[#F5F5F7] border border-[#D2D2D7] hover:border-[#2E7D32] rounded-full p-2.5 sm:p-3 flex items-center justify-between text-left transition-all duration-200 shadow-apple-sm group"
+                  className="homepage-search-trigger w-full cursor-pointer bg-white hover:bg-[#F5F5F7] border border-[#D2D2D7] hover:border-[#2E7D32] rounded-full p-2.5 sm:p-3 flex items-center justify-between text-left transition-all duration-200 shadow-apple-sm group"
                 >
                   <div className="flex items-center space-x-3 pl-2">
                     <Search className="w-4 h-4 text-[#51645A] group-hover:text-[#2E7D32] transition-colors" />
@@ -196,7 +196,7 @@ export default function HomePage() {
                 <Link prefetch={false}
                   key={notice.id}
                   href={`/notices/${notice.slug}`}
-                  className="rounded-2xl border border-[#D5E0D7] bg-white p-5 hover:border-[#2E7D32]/50 transition-colors flex flex-col justify-between gap-3"
+                  className="homepage-notice-card rounded-2xl border border-[#D5E0D7] bg-white p-5 hover:border-[#2E7D32]/50 transition-colors flex flex-col justify-between gap-3"
                 >
                   <div className="space-y-1.5">
                     <span className="text-xs font-semibold text-[#51645A]">

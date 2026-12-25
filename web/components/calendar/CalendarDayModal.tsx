@@ -57,7 +57,7 @@ export function CalendarDayModal({
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl sm:rounded-3xl w-full max-w-lg sm:max-w-xl max-h-[85dvh] sm:max-h-[88dvh] flex flex-col min-h-0 border border-[#E5E5EA] shadow-apple-2xl overflow-hidden transition-all transform scale-100 select-text"
+        className="calendar-day-modal-panel bg-white rounded-2xl sm:rounded-3xl w-full max-w-lg sm:max-w-xl max-h-[85dvh] sm:max-h-[88dvh] flex flex-col min-h-0 border border-[#E5E5EA] shadow-apple-2xl overflow-hidden transition-all transform scale-100 select-text"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Bar - Fixed, Non-scrolling */}

@@ -224,6 +224,7 @@ export function SignInCard({
               <button
                 type="button"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showPassword}
                 onClick={() => setShowPassword((prev) => !prev)}
                 className="absolute right-2 p-2 text-[#6E6E73] hover:text-[#1D1D1F] rounded-lg transition-colors"
               >

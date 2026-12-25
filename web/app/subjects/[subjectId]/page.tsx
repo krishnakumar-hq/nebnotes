@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Breadcrumb } from '../../../components/Breadcrumb';
+import { NumberOdometer } from '../../../components/ui/motion/AnimatedPrimitives';
 import { dataStore } from '../../../lib/dataStore';
 import { PublishedContentFeed } from '../../../components/PublishedContentFeed';
 
@@ -241,6 +242,7 @@ export default function SubjectDetailPage() {
 
           <div className="flex flex-wrap gap-2">
             <button
+              aria-pressed={selectedFilter === 'all'}
               onClick={() => setSelectedFilter('all')}
               className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${
                 selectedFilter === 'all'
@@ -251,6 +253,7 @@ export default function SubjectDetailPage() {
               All Sections ({chapters.length})
             </button>
             <button
+              aria-pressed={selectedFilter === 'section:language'}
               onClick={() => setSelectedFilter('section:language')}
               className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${
                 selectedFilter === 'section:language'
@@ -261,6 +264,7 @@ export default function SubjectDetailPage() {
               Section I: Language Development (20 Units)
             </button>
             <button
+              aria-pressed={selectedFilter === 'section:literature'}
               onClick={() => setSelectedFilter('section:literature')}
               className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${
                 selectedFilter === 'section:literature'
@@ -271,6 +275,7 @@ export default function SubjectDetailPage() {
               Section II: Literature (20 Chapters)
             </button>
             <button
+              aria-pressed={selectedFilter === 'cat:short-stories'}
               onClick={() => setSelectedFilter('cat:short-stories')}
               className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${
                 selectedFilter === 'cat:short-stories'
@@ -281,6 +286,7 @@ export default function SubjectDetailPage() {
               Short Stories (7)
             </button>
             <button
+              aria-pressed={selectedFilter === 'cat:poems'}
               onClick={() => setSelectedFilter('cat:poems')}
               className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${
                 selectedFilter === 'cat:poems'
@@ -291,6 +297,7 @@ export default function SubjectDetailPage() {
               Poems (5)
             </button>
             <button
+              aria-pressed={selectedFilter === 'cat:essays'}
               onClick={() => setSelectedFilter('cat:essays')}
               className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${
                 selectedFilter === 'cat:essays'
@@ -357,8 +364,8 @@ export default function SubjectDetailPage() {
           <h2 className="text-2xl font-bold text-[#1D1D1F] tracking-tight">
             Curriculum Structure & Lessons
           </h2>
-          <span className="text-sm text-[#86868B] font-medium">
-            Showing {totalVisibleChapters} of {chapters.length} Chapters
+          <span className="text-sm text-[#86868B] font-medium" role="status" aria-live="polite">
+            Showing <NumberOdometer value={totalVisibleChapters} className="inline-flex" /> of <NumberOdometer value={chapters.length} className="inline-flex" /> Chapters
           </span>
         </div>
 
@@ -423,7 +430,7 @@ export default function SubjectDetailPage() {
                       return (
                         <div
                           key={chap.id}
-                          className="p-5 sm:p-6 rounded-xl bg-[#F5F5F7] border border-[#E5E5EA] hover:border-[#D2D2D7] hover:bg-white hover:shadow-apple-card transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 group"
+                          className="subject-chapter-card p-5 sm:p-6 rounded-xl bg-[#F5F5F7] border border-[#E5E5EA] hover:border-[#D2D2D7] hover:bg-white hover:shadow-apple-card transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 group"
                         >
                           <div className="space-y-2 flex-1">
                             <div className="flex flex-wrap items-center gap-2">

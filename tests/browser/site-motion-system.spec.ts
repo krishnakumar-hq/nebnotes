@@ -118,3 +118,100 @@ test('CSIT course and unit study actions confirm successful saves with animated 
     page.locator('.motion-toast').filter({ hasText: /marked on this device only/ })
   ).toBeVisible();
 });
+
+
+test('lesson reader tracks lesson-text progress and the visible learning section', async ({ page }) => {
+  await page.goto('/subjects/g12-nep/chapters/g12-nep-p01');
+  await expect(page.locator('.lesson-reader-page')).toBeVisible();
+
+  // The privacy dialog locks page scrolling until the student makes a choice.
+  // Dismiss it first so this test exercises actual lesson scrolling, not the overlay.
+  const rejectOptionalCookies = page.getByRole('button', { name: 'Reject Optional Cookies' });
+  const consentVisible = await rejectOptionalCookies
+    .waitFor({ state: 'visible', timeout: 5_000 })
+    .then(() => true)
+    .catch(() => false);
+  if (consentVisible) await rejectOptionalCookies.click();
+  await expect(rejectOptionalCookies).toBeHidden();
+
+  const progress = page.getByRole('progressbar', { name: 'Lesson text reading progress' });
+  await expect(progress).toBeVisible();
+  await expect(progress).toHaveAttribute('aria-valuemin', '0');
+  await expect(progress).toHaveAttribute('aria-valuemax', '100');
+
+  await page.locator('#section-questions').scrollIntoViewIfNeeded();
+  await expect.poll(async () =>
+    page.locator('.chapter-section-nav__item[data-active="true"]').first().getAttribute('href')
+  ).toBe('#section-questions');
+});
+
+
+test('lesson reader copies the canonical lesson URL with visible confirmation', async ({ page }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/subjects/g12-nep/chapters/g12-nep-p01');
+  await expect(page.locator('.lesson-reader-page')).toBeVisible();
+
+  const copyButton = page.getByRole('button', { name: 'Copy lesson link' });
+  await expect(copyButton).toBeVisible();
+  await copyButton.click();
+  await expect(page.getByRole('button', { name: 'Lesson link copied' })).toBeVisible();
+
+  const copiedUrl = await page.evaluate(() => navigator.clipboard.readText());
+  expect(new URL(copiedUrl).pathname).toBe('/subjects/g12-nep/chapters/g12-nep-p01');
+});
+
+
+test('mobile lesson table of contents opens, selects the current lesson and closes with Escape', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/subjects/g12-nep/chapters/g12-nep-p01');
+  await expect(page.locator('.lesson-reader-page')).toBeVisible();
+
+  const contentsButton = page.getByRole('button', { name: 'Course contents' });
+  await expect(contentsButton).toBeVisible();
+  await expect(contentsButton).toHaveAttribute('aria-expanded', 'false');
+  await contentsButton.click();
+
+  const panel = page.getByRole('region', { name: 'Course table of contents' });
+  await expect(panel).toBeVisible();
+  await expect(contentsButton).toHaveAttribute('aria-expanded', 'true');
+  await expect(panel.locator('a[aria-current="page"]')).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(contentsButton).toHaveAttribute('aria-expanded', 'false');
+  await expect(panel).toHaveCount(0);
+});
+
+test('grade, notice and calendar controls announce their selected state', async ({ page }) => {
+  await page.goto('/grades/11');
+  const allStreams = page.getByRole('button', { name: 'All Streams' });
+  const science = page.getByRole('button', { name: 'Science' });
+  await expect(allStreams).toHaveAttribute('aria-pressed', 'true');
+  await science.click();
+  await expect(science).toHaveAttribute('aria-pressed', 'true');
+  await expect(allStreams).toHaveAttribute('aria-pressed', 'false');
+
+  await page.goto('/notices');
+  const allNotices = page.getByRole('button', { name: 'All', exact: true });
+  const nebNotices = page.getByRole('button', { name: 'NEB Notices', exact: true });
+  await expect(allNotices).toHaveAttribute('aria-pressed', 'true');
+  await nebNotices.click();
+  await expect(nebNotices).toHaveAttribute('aria-pressed', 'true');
+
+  await page.goto('/calendar');
+  const bsMode = page.getByRole('button', { name: /B\.S\./ });
+  const adMode = page.getByRole('button', { name: /A\.D\./ });
+  await expect(bsMode).toHaveAttribute('aria-pressed', 'true');
+  await adMode.click();
+  await expect(adMode).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('sign-in password visibility is a semantic toggle and does not submit credentials', async ({ page }) => {
+  await page.goto('/auth/login');
+  const password = page.locator('#student-password');
+  const showPassword = page.getByRole('button', { name: 'Show password' });
+  await expect(password).toHaveAttribute('type', 'password');
+  await showPassword.click();
+  const hidePassword = page.getByRole('button', { name: 'Hide password' });
+  await expect(hidePassword).toHaveAttribute('aria-pressed', 'true');
+  await expect(password).toHaveAttribute('type', 'text');
+});

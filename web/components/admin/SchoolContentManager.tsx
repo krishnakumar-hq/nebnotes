@@ -1059,7 +1059,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
               {loading ? <p role="status" className="p-4 text-sm text-[#6E6E73]">Loading saved content…</p> : null}
               {!loading && visibleItems.length === 0 ? <div className="rounded-xl bg-[#F8FAF8] p-4 text-sm text-[#53645A]">No content matches these filters. Create a new item to get started.</div> : null}
               {visibleItems.map((item) => (
-                <button key={item.id} type="button" onClick={() => void selectItem(item)} className={selectedId === item.id ? 'w-full rounded-xl border border-[#2E7D32] bg-[#F2F8F2] p-3 text-left ring-1 ring-[#2E7D32]/20' : 'w-full rounded-xl border border-[#E5E5EA] bg-white p-3 text-left transition hover:border-[#B9CFBC] hover:bg-[#FAFCFA]'}>
+                <button key={item.id} type="button" aria-pressed={selectedId === item.id} onClick={() => void selectItem(item)} className={`admin-content-library-item w-full rounded-xl border p-3 text-left transition-all ${selectedId === item.id ? 'border-[#2E7D32] bg-[#F2F8F2] ring-1 ring-[#2E7D32]/20' : 'border-[#E5E5EA] bg-white hover:border-[#B9CFBC] hover:bg-[#FAFCFA]'}`}>
                   <span className="flex items-start justify-between gap-2">
                     <span className="min-w-0 text-sm font-semibold leading-5 text-[#1D1D1F]">{item.title}</span>
                     <span className={item.status === 'published' ? 'shrink-0 rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-800' : item.status === 'draft' ? 'shrink-0 rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-900' : 'shrink-0 rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-700'}>{item.status}</span>
@@ -1194,7 +1194,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
               </section>
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E5EA] pt-4">
-                <span role="status" aria-live="polite" className="text-[11px] text-[#6E6E73]">{autoSaveState === 'saving' ? 'Autosaving draft…' : autoSaveState === 'saved' ? 'Draft autosaved' : autoSaveState === 'error' ? 'Autosave failed · use Save draft' : status === 'draft' ? 'Draft autosave is enabled' : ''}</span>
+                <span role="status" aria-live="polite" className="admin-autosave-status text-[11px] text-[#6E6E73]" data-save-state={autoSaveState}>{autoSaveState === 'saving' ? 'Autosaving draft…' : autoSaveState === 'saved' ? 'Draft autosaved' : autoSaveState === 'error' ? 'Autosave failed · use Save draft' : status === 'draft' ? 'Draft autosave is enabled' : ''}</span>
                 <label className="text-xs font-semibold text-[#53645A]">Publication status
                   <select value={status} onChange={(event) => setStatus(event.target.value as ManagedContentStatus)} disabled={!canChangeSelected} className="ml-2 min-h-10 rounded-lg border border-[#D2D2D7] bg-white px-3 text-sm">
                     <option value="draft">Draft — admin only</option>
@@ -1216,7 +1216,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
             </form>
 
             {preview ? (
-              <section className="rounded-2xl border border-[#BFD3C2] bg-white p-5 shadow-sm sm:p-6" aria-label="Student preview">
+              <section className="admin-student-preview rounded-2xl border border-[#BFD3C2] bg-white p-5 shadow-sm sm:p-6" aria-label="Student preview">
                 <p className="text-[11px] font-bold uppercase tracking-[.14em] text-[#2E7D32]">Student page preview · {destinationLabel}</p>
                 <h3 className="mt-2 text-xl font-bold text-[#1D1D1F]">{title || 'Untitled content'}</h3>
                 {summary ? <p className="mt-2 text-sm text-[#53645A]">{summary}</p> : null}
@@ -1225,7 +1225,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
             ) : null}
 
             {selectedId ? (
-              <section className="rounded-2xl border border-[#E5E5EA] bg-white p-5">
+              <section className="admin-version-history rounded-2xl border border-[#E5E5EA] bg-white p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-bold text-[#1D1D1F]">Version history</h3><span className="text-xs text-[#6E6E73]">{history.length} version event{history.length === 1 ? '' : 's'}</span></div>
                 {history.length === 0 ? <p className="mt-3 text-xs text-[#6E6E73]">No history records were returned.</p> : <ol className="mt-3 space-y-2">{history.map((entry) => <li key={entry.version} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F8FAF8] p-3 text-xs text-[#424245]"><span className="min-w-0 flex-1"><strong>v{entry.version} · {entry.action}</strong> · {entry.actor_email || 'Administrator'}<time className="ml-2 text-[#6E6E73]">{new Date(entry.created_at).toLocaleString()}</time></span><button type="button" onClick={() => restoreRevision(entry)} disabled={!canPublish} className="rounded-lg border border-[#D2D2D7] bg-white px-3 py-2 text-[11px] font-semibold disabled:opacity-40">Restore to draft</button></li>)}</ol>}
               </section>
@@ -1338,8 +1338,8 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
       )}
 
       {mediaPreview ? (
-        <div className="fixed inset-0 z-[115] flex items-center justify-center bg-slate-950/55 p-4" role="presentation">
-          <section role="dialog" aria-modal="true" aria-label="Media preview" className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl">
+        <div className="admin-media-preview-overlay fixed inset-0 z-[115] flex items-center justify-center bg-slate-950/55 p-4" role="presentation">
+          <section role="dialog" aria-modal="true" aria-label="Media preview" className="admin-media-preview-panel max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl">
             <div className="mb-3 flex items-center justify-between gap-3"><h2 className="min-w-0 truncate text-sm font-bold text-[#1D1D1F]">{mediaPreview.label}</h2><button type="button" onClick={closeMediaPreview} aria-label="Close media preview" className="rounded-lg p-2 hover:bg-[#F5F5F7]"><X className="h-5 w-5" /></button></div>
             <ManagedContentAttachments attachments={[mediaPreview]} />
           </section>
@@ -1347,8 +1347,8 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
       ) : null}
 
       {reauthOpen ? (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/45 p-4" role="presentation">
-          <section role="dialog" aria-modal="true" aria-labelledby="managed-reauth-title" className="w-full max-w-md rounded-2xl border border-[#E5E5EA] bg-white p-5 shadow-2xl sm:p-6">
+        <div className="admin-media-preview-overlay fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/45 p-4" role="presentation">
+          <section role="dialog" aria-modal="true" aria-labelledby="managed-reauth-title" className="admin-media-preview-panel w-full max-w-md rounded-2xl border border-[#E5E5EA] bg-white p-5 shadow-2xl sm:p-6">
             <div className="flex items-start gap-3">
               <span className="rounded-xl bg-amber-50 p-2 text-amber-800"><ShieldCheck className="h-5 w-5" /></span>
               <div><h2 id="managed-reauth-title" className="text-lg font-bold text-[#1D1D1F]">Confirm it’s you</h2><p className="mt-1 text-sm leading-6 text-[#53645A]">Your security session is older than 15 minutes. Reauthenticate to {pendingActionLabel}. Your content will be retried automatically after verification.</p></div>
