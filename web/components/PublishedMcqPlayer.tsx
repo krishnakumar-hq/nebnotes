@@ -243,13 +243,13 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
 
   return (
     <section className="space-y-5 rounded-2xl border border-[#E5E5EA] bg-white p-5 sm:p-7">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex w-full min-w-0 flex-col gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-[#0071E3]">Published chapter MCQs</p>
           <h3 className="mt-1 text-xl font-semibold text-[#1D1D1F]">{subjectTitle}</h3>
           <p className="mt-1 text-sm text-[#6E6E73]">Questions are checked on the server. Answer explanations appear after you submit.</p>
         </div>
-        <label className="min-w-[220px] text-xs font-medium text-[#6E6E73]">
+        <label className="w-full text-xs font-medium text-[#6E6E73] sm:max-w-md sm:self-end">
           Chapter
           <select value={chapterId} onChange={(event) => setChapterId(event.target.value)} className="mt-1 block w-full rounded-lg border border-[#D2D2D7] bg-white px-3 py-2 text-sm text-[#1D1D1F]">
             {chapters.map((chapter) => <option key={chapter.id} value={chapter.id}>{chapter.title}</option>)}
