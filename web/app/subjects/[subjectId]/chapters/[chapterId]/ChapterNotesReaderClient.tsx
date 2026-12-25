@@ -316,20 +316,54 @@ function ChapterNotesReaderContent() {
   }, [isMobileDrawerOpen]);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
+    if (typeof window === 'undefined') return;
+
     const sectionMap: Record<string, 'notes' | 'questions' | 'important' | 'mcqs'> = {
-      'section-lesson-text': 'notes', 'section-questions': 'questions',
-      'section-important': 'important', 'section-mcqs': 'mcqs',
+      'section-lesson-text': 'notes',
+      'section-questions': 'questions',
+      'section-important': 'important',
+      'section-mcqs': 'mcqs',
     };
-    const targets = Object.keys(sectionMap).map((id) => document.getElementById(id)).filter((node): node is HTMLElement => Boolean(node));
+    const targets = Object.entries(sectionMap)
+      .map(([id, section]) => ({
+        section,
+        element: document.getElementById(id),
+      }))
+      .filter((target): target is { section: 'notes' | 'questions' | 'important' | 'mcqs'; element: HTMLElement } => Boolean(target.element));
+
     if (!targets.length) return;
-    const observer = new IntersectionObserver((entries) => {
-      const current = entries.filter((entry) => entry.isIntersecting).sort((left, right) => left.boundingClientRect.top - right.boundingClientRect.top)[0];
-      const next = current ? sectionMap[current.target.id] : undefined;
-      if (next) setActiveLearningSection(next);
-    }, { rootMargin: '-18% 0px -68% 0px', threshold: 0 });
-    targets.forEach((target) => observer.observe(target));
-    return () => observer.disconnect();
+
+    let frame = 0;
+    const updateActiveSection = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        // Pick the last section whose heading has crossed the reading line.
+        // This avoids long lesson sections masking the questions below them.
+        const readingLine = Math.max(140, Math.min(window.innerHeight * 0.35, 280));
+        let activeSection = targets[0].section;
+
+        for (const target of targets) {
+          if (target.element.getBoundingClientRect().top <= readingLine) {
+            activeSection = target.section;
+          } else {
+            break;
+          }
+        }
+
+        setActiveLearningSection(activeSection);
+      });
+    };
+
+    updateActiveSection();
+    window.addEventListener('scroll', updateActiveSection, { passive: true });
+    window.addEventListener('resize', updateActiveSection);
+
+    return () => {
+      window.removeEventListener('scroll', updateActiveSection);
+      window.removeEventListener('resize', updateActiveSection);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
   }, [allChapterQuestions.length, chapterImportantQuestions.length, note?.lessonText]);
 
   // Chapters of current subject grouped by structure for sidebar navigation
