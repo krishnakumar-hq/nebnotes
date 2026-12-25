@@ -275,6 +275,14 @@ test('Pair of Straight Lines has one current Python lesson and readable dark-mod
   const collapseSyllabus = page.getByRole('button', { name: 'Collapse syllabus navigation' });
   await expect(collapseSyllabus).toHaveAttribute('aria-expanded', 'true');
 
+  // The desktop sidebar animates its width for 300ms. Wait until its expanded
+  // width is settled before moving the pointer over a curriculum link.
+  const curriculumSidebar = page.locator('.lesson-curriculum-sidebar');
+  await expect.poll(
+    () => curriculumSidebar.evaluate((element) => Math.round(element.getBoundingClientRect().width)),
+    { timeout: 2_000 },
+  ).toBe(320);
+
   const curriculumHoverLink = page.locator('.lesson-curriculum-link[data-active="false"]').first();
   await expect(curriculumHoverLink).toBeVisible();
   await curriculumHoverLink.hover();
