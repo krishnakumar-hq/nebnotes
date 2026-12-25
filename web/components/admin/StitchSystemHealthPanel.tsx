@@ -17,14 +17,16 @@ import {
 import { AdminDataSourcesPanel } from './AdminGovernancePanels';
 import { AdminAuthEventsPanel } from './AdminAuthEventsPanel';
 
+interface DataSourceCheck {
+  id: string;
+  status: 'available' | 'degraded' | 'unavailable';
+  detail: string;
+  checkedAt: string;
+}
+
 interface DataSourceStatus {
-  firestoreConfigured?: boolean;
-  firestoreStatus?: string;
-  storageStatus?: string;
-  d1AnalyticsConfigured?: boolean;
-  d1MediaConfigured?: boolean;
-  mediaQuotaBytes?: number;
-  mediaUsedBytes?: number;
+  verificationStatus?: 'available' | 'degraded';
+  checks?: DataSourceCheck[];
   checkedAt?: string;
 }
 
@@ -70,6 +72,16 @@ export function StitchSystemHealthPanel({ user }: { user: User }) {
     void loadHealth();
   }, [loadHealth]);
 
+  const sourceCheck = (id: string) => sources?.checks?.find((item) => item.id === id);
+  const firebaseAuthCheck = sourceCheck('firebase-auth');
+  const firestoreProfileCheck = sourceCheck('firestore-profile');
+  const analyticsDbCheck = sourceCheck('cloudflare-d1');
+  const mediaStorageCheck = sourceCheck('school-media-storage');
+  const authAndFirestoreAvailable =
+    firebaseAuthCheck?.status === 'available' && firestoreProfileCheck?.status === 'available';
+  const d1AndMediaAvailable =
+    analyticsDbCheck?.status === 'available' && mediaStorageCheck?.status === 'available';
+
   const statusBadge = (ok: boolean | null | undefined, labelOk: string, labelFail: string) => {
     if (ok === true) {
       return (
@@ -100,7 +112,7 @@ export function StitchSystemHealthPanel({ user }: { user: User }) {
       {/* Top Action Bar */}
       <div className="bg-white border border-[#E5E5EA] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="text-xs text-[#6E6E73]">
-          Live infrastructure diagnostics across Firebase Auth, Firestore, Storage, Cloudflare D1, and GitHub.
+          Live infrastructure diagnostics across Firebase Authentication, Firestore, Cloudflare D1 media, and GitHub.
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -143,16 +155,18 @@ export function StitchSystemHealthPanel({ user }: { user: User }) {
               Firebase Auth & Firestore
             </span>
             {statusBadge(
-              sources ? sources.firestoreStatus === 'ok' || sources.firestoreConfigured : null,
+              sources ? authAndFirestoreAvailable : null,
               'Connected',
               'Check Required'
             )}
           </div>
           <div className="text-sm font-bold text-[#1D1D1F]">
-            {sources?.firestoreStatus || 'Checking...'}
+            {sources
+              ? authAndFirestoreAvailable ? 'Authentication & profile checks passed' : 'Requires attention'
+              : 'Checking...'}
           </div>
           <div className="text-xs text-[#6E6E73]">
-            Storage: {sources?.storageStatus || 'Pending check'}
+            Firebase Authentication and profile database
           </div>
         </div>
 
@@ -163,7 +177,7 @@ export function StitchSystemHealthPanel({ user }: { user: User }) {
               D1 Databases & Media
             </span>
             {statusBadge(
-              sources ? Boolean(sources.d1AnalyticsConfigured && sources.d1MediaConfigured) : null,
+              sources ? d1AndMediaAvailable : null,
               'Connected',
               'Unavailable'
             )}
@@ -172,9 +186,9 @@ export function StitchSystemHealthPanel({ user }: { user: User }) {
             ANALYTICS_DB & MEDIA_DB
           </div>
           <div className="text-xs text-[#6E6E73]">
-            {sources?.mediaUsedBytes !== undefined
-              ? `${(sources.mediaUsedBytes / (1024 * 1024)).toFixed(2)} MiB used`
-              : 'D1 BLOB storage'}
+            {mediaStorageCheck?.status === 'available'
+              ? 'Profile pictures & lesson media ready'
+              : mediaStorageCheck?.detail || (sources ? 'Media storage check unavailable.' : 'Checking D1 media storage...')}
           </div>
         </div>
 
