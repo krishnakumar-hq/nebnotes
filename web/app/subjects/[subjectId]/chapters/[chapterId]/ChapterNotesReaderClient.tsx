@@ -1773,8 +1773,8 @@ function ChapterNotesReaderContent() {
             {/* SECTION 4: SEPARATE PUBLISHED MCQ PRACTICE                    */}
             {/* ============================================================ */}
             <section id="section-mcqs" className="scroll-mt-32 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
+              <div className="flex w-full min-w-0 flex-col gap-2">
+                <div className="w-full min-w-0">
                   <h2 className="text-xl sm:text-2xl font-bold text-[#1D1D1F]">MCQ Practice</h2>
                   <p className="mt-1 text-sm text-[#6E6E73]">
                     Multiple-choice questions are kept separate from written answers, numericals and Chapter Notes.
