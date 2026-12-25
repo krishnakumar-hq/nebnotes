@@ -267,6 +267,14 @@ test('Pair of Straight Lines has one current Python lesson and readable dark-mod
   await expect(chapterNotes).toHaveCSS('background-color', 'rgb(40, 93, 60)');
   await expect(chapterNotes).toHaveCSS('color', 'rgb(243, 248, 244)');
 
+  // The full-width reader starts with the syllabus collapsed. Expand it
+  // explicitly before checking the appearance and hover state of its links.
+  const expandSyllabus = page.getByRole('button', { name: 'Expand syllabus navigation' });
+  await expect(expandSyllabus).toHaveAttribute('aria-expanded', 'false');
+  await expandSyllabus.click();
+  const collapseSyllabus = page.getByRole('button', { name: 'Collapse syllabus navigation' });
+  await expect(collapseSyllabus).toHaveAttribute('aria-expanded', 'true');
+
   const curriculumHoverLink = page.locator('.lesson-curriculum-link[data-active="false"]').first();
   await expect(curriculumHoverLink).toBeVisible();
   await curriculumHoverLink.hover();

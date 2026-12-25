@@ -140,14 +140,31 @@ async function verifyLessonContentLayout(
       return rect.width > 0 && rect.height > 0 && style.display !== 'none'
         && style.visibility !== 'hidden';
     };
-    const collect = (selector: string, referenceSelector: string) =>
+    const contentBoxWidth = (element: Element) => {
+      const rect = element.getBoundingClientRect();
+      const style = window.getComputedStyle(element);
+      const horizontalInset = [
+        style.paddingLeft,
+        style.paddingRight,
+        style.borderLeftWidth,
+        style.borderRightWidth,
+      ].reduce((total, value) => total + (Number.parseFloat(value) || 0), 0);
+      return Math.max(0, rect.width - horizontalInset);
+    };
+    const collect = (selector: string, referenceSelector: string, compareToParentContent = false) =>
       Array.from(root.querySelectorAll(selector))
         .filter(visible)
         .slice(0, 12)
         .map((element) => {
           const reference = element.closest(referenceSelector) || root;
+          const parent = element.parentElement;
           const width = element.getBoundingClientRect().width;
-          const referenceWidth = reference.getBoundingClientRect().width;
+          // A paragraph inside a padded callout/card should fill its own
+          // parent's content box. Comparing it with the entire lesson column
+          // incorrectly counts intentional card gutters as missing width.
+          const referenceWidth = compareToParentContent && parent
+            ? contentBoxWidth(parent)
+            : reference.getBoundingClientRect().width;
           return {
             tag: element.tagName.toLowerCase(),
             className: typeof element.className === 'string' ? element.className.slice(0, 100) : '',
@@ -159,7 +176,7 @@ async function verifyLessonContentLayout(
 
     return {
       rootWidth: Math.round(root.getBoundingClientRect().width * 10) / 10,
-      paragraphs: collect('.math-content p, article[id^="resource-"] p, .editorial-main p', '.math-content, article[id^="resource-"], .editorial-main'),
+      paragraphs: collect('.math-content p, article[id^="resource-"] p, .editorial-main p', '.math-content, article[id^="resource-"], .editorial-main', true),
       figures: collect('figure', '.math-content, article[id^="resource-"], .editorial-main'),
       images: collect('figure img, article[id^="resource-"] img', 'figure, article[id^="resource-"], .math-content'),
       equations: collect('.katex-display, .math-display-wrapper', '.math-content, article[id^="resource-"]'),
