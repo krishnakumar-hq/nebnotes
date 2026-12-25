@@ -43,7 +43,7 @@ import type {
   ManagedSiteContent,
 } from '../../../shared/data/managedSiteContent';
 import { managedDestinationHref } from '../../../shared/data/managedSiteContent';
-import { legacyManagedContentBlocks, managedAttachmentKey, insertManagedAttachmentsAtCursor } from '../../../shared/data/managedContentBlocks';
+import { legacyManagedContentBlocks, managedAttachmentKey, insertManagedAttachmentsAtCursor, mergeManagedContentBlocks } from '../../../shared/data/managedContentBlocks';
 import { sanitizeSafeUrl } from '../../lib/securityUtils';
 import { ManagedContentAttachments } from '../ManagedContentAttachments';
 import { ManagedContentBlocksRenderer } from '../ManagedContentBlocksRenderer';
@@ -751,65 +751,24 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     const sourceBlocks = sourceItem.blocks?.length
       ? sourceItem.blocks
       : legacyManagedContentBlocks(sourceItem.body, sourceAttachments);
-    const nextAttachments = [...attachments];
-    const attachmentKeyMap = new Map<string, string>();
-
-    for (const attachment of sourceAttachments) {
-      const sourceKey = managedAttachmentKey(attachment);
-      const existing = nextAttachments.find((candidate) =>
-        (attachment.storageKey && candidate.storageKey === attachment.storageKey) ||
-        managedAttachmentKey(candidate) === sourceKey
+    try {
+      const merged = mergeManagedContentBlocks(
+        blocks,
+        attachments,
+        sourceBlocks,
+        sourceAttachments,
+        (index, kind) => 'merge-' + kind + '-' + index + '-' + crypto.randomUUID()
       );
-      if (existing) {
-        attachmentKeyMap.set(sourceKey, managedAttachmentKey(existing));
-      } else {
-        const cloned = { ...attachment, id: 'merge-' + crypto.randomUUID() };
-        nextAttachments.push(cloned);
-        attachmentKeyMap.set(sourceKey, managedAttachmentKey(cloned));
-      }
+      setAttachments(merged.attachments);
+      setBlocks(merged.blocks);
+      setBody(merged.body);
+      setMergedSourceIds((current) => [...current, sourceItem.id]);
+      setMergeSourceId('');
+      setNotice('Merged "' + sourceItem.title + '" into the current editor in its original block order. Existing student visibility is unchanged until you explicitly save or publish.');
+      setError(null);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'The selected content could not be merged. No content was changed.');
     }
-
-    const incomingBlocks: ManagedContentBlock[] = [];
-    for (const block of sourceBlocks) {
-      if (block.type === 'text') {
-        incomingBlocks.push({ id: 'merge-text-' + crypto.randomUUID(), type: 'text', text: block.text });
-      } else {
-        const mappedKey = attachmentKeyMap.get(block.attachmentKey);
-        if (!mappedKey) {
-          setError('The selected content contains an attachment reference that could not be matched. Nothing was merged.');
-          return;
-        }
-        incomingBlocks.push({ id: 'merge-attachment-' + crypto.randomUUID(), type: 'attachment', attachmentKey: mappedKey });
-      }
-    }
-
-    const separator: ManagedContentBlock = { id: 'merge-separator-' + crypto.randomUUID(), type: 'text', text: '---' };
-    const nextBlocks = [...blocks, separator, ...incomingBlocks];
-    const nextBody = nextBlocks
-      .filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text')
-      .map((block) => block.text)
-      .join('\n\n');
-
-    if (nextAttachments.length > 20) {
-      setError('This merge would exceed the 20-attachment limit. Remove unused attachments first; no content was changed.');
-      return;
-    }
-    if (nextBlocks.length > 80) {
-      setError('This merge would exceed the 80 ordered-block limit. No content was changed.');
-      return;
-    }
-    if (!nextBody.trim() || nextBody.length > 80_000) {
-      setError('This merge would exceed the 80,000-character content limit or produce an empty item. No content was changed.');
-      return;
-    }
-
-    setAttachments(nextAttachments);
-    setBlocks(nextBlocks);
-    setBody(nextBody);
-    setMergedSourceIds((current) => [...current, sourceItem.id]);
-    setMergeSourceId('');
-    setNotice('Merged "' + sourceItem.title + '" into the current editor in its original block order. Existing student visibility is unchanged until you explicitly save or publish.');
-    setError(null);
   };
 
   const addTextBlock = () => {
