@@ -54,6 +54,52 @@ async function dismissOptionalCookies(page: import('@playwright/test').Page) {
   if (visible) await rejectOptional.click();
 }
 
+async function verifyLessonContentLayout(
+  page: import('@playwright/test').Page,
+  viewportName: string,
+  viewportWidth: number,
+) {
+  const tableWrap = page.locator('.academic-reading .math-content .lesson-table-wrap').first();
+  if (await tableWrap.count()) {
+    const dimensions = await tableWrap.evaluate((element) => {
+      const content = element.closest('.math-content');
+      const table = element.querySelector('table');
+      const wrapperRect = element.getBoundingClientRect();
+      const contentRect = content?.getBoundingClientRect();
+      return {
+        wrapperWidth: wrapperRect.width,
+        contentWidth: contentRect?.width ?? 0,
+        tableClientWidth: table?.clientWidth ?? 0,
+        tableScrollWidth: table?.scrollWidth ?? 0,
+      };
+    });
+    expect(
+      dimensions.wrapperWidth,
+      `lesson table should use the reading width at ${viewportName}: ${JSON.stringify(dimensions)}`,
+    ).toBeGreaterThanOrEqual(dimensions.contentWidth * 0.95);
+    if (viewportWidth <= 640) {
+      expect(
+        dimensions.tableScrollWidth,
+        `lesson table should fit the phone screen at ${viewportName}: ${JSON.stringify(dimensions)}`,
+      ).toBeLessThanOrEqual(dimensions.tableClientWidth + 1);
+    }
+  }
+
+  const lessonImage = page.locator('.academic-reading .math-content img').first();
+  if (await lessonImage.count()) {
+    const alignment = await lessonImage.evaluate((element) => {
+      const frame = element.closest('figure') || element.parentElement;
+      const imageRect = element.getBoundingClientRect();
+      const frameRect = frame?.getBoundingClientRect();
+      if (!frameRect) return { centered: false, offset: Number.POSITIVE_INFINITY };
+      const imageCenter = imageRect.left + imageRect.width / 2;
+      const frameCenter = frameRect.left + frameRect.width / 2;
+      return { centered: Math.abs(imageCenter - frameCenter) <= 4, offset: Math.abs(imageCenter - frameCenter) };
+    });
+    expect(alignment.centered, `lesson images should be centred at ${viewportName}: ${JSON.stringify(alignment)}`).toBe(true);
+  }
+}
+
 for (const route of pages) {
   test(`${route.name} fits every required viewport and captures the rendered page`, async ({ page }) => {
     const pageErrors: string[] = [];
@@ -120,6 +166,9 @@ for (const route of pages) {
         // Unit 1 is public, but its reader is dynamically imported on the client.
         await expect(page.getByText('Preparing course materials…')).toHaveCount(0);
         await expect(page.locator('h1').first()).toBeVisible();
+      }
+      if (route.name === 'academic-reading' || route.name === 'chapter-reading') {
+        await verifyLessonContentLayout(page, viewport.name, viewport.width);
       }
       await expect(page.locator('body')).toBeVisible();
       if (route.name === 'question-bank') {
@@ -210,6 +259,7 @@ test('representative Grade 11–12 lesson routes finish rendering on desktop and
       await expect(lessonHeading).toBeVisible({ timeout: 15_000 });
       await expect(lessonHeading).not.toHaveText(/loading|not found/i);
       await expect(page.getByRole('heading', { name: /Lesson or Chapter Not Found/i })).toHaveCount(0);
+      await verifyLessonContentLayout(page, `${route} at ${viewport.width}px`, viewport.width);
     }
   }
 
