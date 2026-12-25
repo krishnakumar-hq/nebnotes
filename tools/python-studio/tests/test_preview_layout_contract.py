@@ -45,6 +45,9 @@ class LessonPreviewLayoutContractTests(unittest.TestCase):
             self.styles,
         )
         self.assertIn(".academic-reading svg[role=\"img\"] {", self.styles)
+        self.assertIn(".academic-reading .grid:has(svg[role=\"img\"]),", self.styles)
+        self.assertIn(".academic-reading .grid:has(figure img),", self.styles)
+        self.assertIn("grid-template-columns: minmax(0, 1fr);", self.styles)
         self.assertIn("max-height: none;", self.styles)
         self.assertIn(".academic-reading :is(pre, .lesson-code-block, .overflow-x-auto) {", self.styles)
         self.assertIn(".academic-reading .katex-display { width: 100%; max-width: 100%; }", self.styles)
