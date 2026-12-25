@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
+import { ALL_BACHELOR_COURSES } from '../../shared/data/bachelors';
 
 const viewports = [
   { name: 'mobile-375x812', width: 375, height: 812 },
@@ -127,6 +128,65 @@ async function verifyLessonContentLayout(
       return { centered: Math.abs(imageCenter - frameCenter) <= 4, offset: Math.abs(imageCenter - frameCenter) };
     });
     expect(alignment.centered, `lesson images should be centred at ${viewportName}: ${JSON.stringify(alignment)}`).toBe(true);
+  }
+
+  const fullWidthMetrics = await page.evaluate(() => {
+    const root = document.querySelector<HTMLElement>('.academic-reading');
+    if (!root) return null;
+
+    const visible = (element: Element) => {
+      const rect = element.getBoundingClientRect();
+      const style = window.getComputedStyle(element);
+      return rect.width > 0 && rect.height > 0 && style.display !== 'none'
+        && style.visibility !== 'hidden';
+    };
+    const collect = (selector: string, referenceSelector: string) =>
+      Array.from(root.querySelectorAll(selector))
+        .filter(visible)
+        .slice(0, 12)
+        .map((element) => {
+          const reference = element.closest(referenceSelector) || root;
+          const width = element.getBoundingClientRect().width;
+          const referenceWidth = reference.getBoundingClientRect().width;
+          return {
+            tag: element.tagName.toLowerCase(),
+            className: typeof element.className === 'string' ? element.className.slice(0, 100) : '',
+            width: Math.round(width * 10) / 10,
+            referenceWidth: Math.round(referenceWidth * 10) / 10,
+            ratio: referenceWidth > 0 ? Math.round((width / referenceWidth) * 1000) / 1000 : 0,
+          };
+        });
+
+    return {
+      rootWidth: Math.round(root.getBoundingClientRect().width * 10) / 10,
+      paragraphs: collect('.math-content p, article[id^="resource-"] p, .editorial-main p', '.math-content, article[id^="resource-"], .editorial-main'),
+      figures: collect('figure', '.math-content, article[id^="resource-"], .editorial-main'),
+      images: collect('figure img, article[id^="resource-"] img', 'figure, article[id^="resource-"], .math-content'),
+      equations: collect('.katex-display, .math-display-wrapper', '.math-content, article[id^="resource-"]'),
+      code: collect('.lesson-code-block, .math-content pre, article[id^="resource-"] .overflow-x-auto', '.math-content, article[id^="resource-"]'),
+      diagrams: collect('svg[role="img"]', '.math-content, figure, article[id^="resource-"], .academic-reading'),
+      tables: collect('.lesson-table-wrap, article[id^="resource-"] table', '.math-content, article[id^="resource-"]'),
+    };
+  });
+
+  expect(fullWidthMetrics, `academic reader should be measurable at ${viewportName}`).not.toBeNull();
+  const widthGroups = [
+    ['paragraphs', 0.9],
+    ['figures', 0.85],
+    ['images', 0.9],
+    ['equations', 0.9],
+    ['code', 0.9],
+    ['diagrams', 0.8],
+    ['tables', 0.9],
+  ] as const;
+  for (const [groupName, minimumRatio] of widthGroups) {
+    const elements = fullWidthMetrics?.[groupName] ?? [];
+    for (const element of elements) {
+      expect(
+        element.ratio,
+        `${groupName} should use the full available lesson width at ${viewportName}: ${JSON.stringify(element)}`,
+      ).toBeGreaterThanOrEqual(minimumRatio);
+    }
   }
 
   const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -282,6 +342,11 @@ for (const route of pages) {
 test('representative Grade 11–12 lesson routes finish rendering on desktop and mobile', async ({ page }) => {
   test.setTimeout(120_000);
   const lessonRoutes = [
+    '/subjects/g6-sci/chapters/g6-sci-u01',
+    '/subjects/g7-sci/chapters/g7-sci-u01',
+    '/subjects/g8-eng/chapters/g8-eng-c05',
+    '/subjects/g9-cmath/chapters/g9-cmath-c01',
+    '/subjects/g10-sci/chapters/g10-sci-c01',
     '/subjects/g11-eng/chapters/g11-eng-u01-l01',
     '/subjects/g12-eng/chapters/g12-eng-u01-l01',
     '/subjects/g11-nep/chapters/g11-nep-p01',
@@ -340,6 +405,35 @@ test('representative Grade 11–12 lesson routes finish rendering on desktop and
   await expect(page.locator('h1').first()).toBeVisible();
   expect(serverErrors, 'Course/lesson requests must not return HTTP 5xx').toEqual([]);
   expect(pageErrors, 'Course/lesson routes must not throw browser errors').toEqual([]);
+});
+
+test('every B.Sc. CSIT course uses the full-width lesson reader on desktop, with one mobile check per semester', async ({ page }) => {
+  test.setTimeout(300_000);
+  const courses = ALL_BACHELOR_COURSES.filter((course) => course.units.length > 0);
+  expect(courses.length, 'the CSIT curriculum should expose courses with at least one unit').toBeGreaterThan(0);
+
+  const sampledSemesters = new Set<number>();
+  const failures: string[] = [];
+  for (const course of courses) {
+    const unit = course.units[0];
+    const route = `/bachelors/csit/semester-${course.semesterNumber}/${course.slug}/${unit.slug}`;
+    const viewports = sampledSemesters.has(course.semesterNumber)
+      ? [{ width: 1440, height: 900 }]
+      : [{ width: 1440, height: 900 }, { width: 375, height: 812 }];
+    sampledSemesters.add(course.semesterNumber);
+
+    for (const viewport of viewports) {
+      await page.setViewportSize(viewport);
+      const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
+      expect(response?.status() ?? 500, route).toBeLessThan(400);
+      await expect(page.getByText('Preparing course materials…')).toHaveCount(0, { timeout: 20_000 });
+      await expect(page.locator('.academic-reading')).toBeVisible();
+      await expect(page.locator('h1').first()).toBeVisible();
+      await verifyLessonContentLayout(page, `${course.courseCode} semester ${course.semesterNumber} at ${viewport.width}px`, viewport.width);
+    }
+  }
+  expect(sampledSemesters.size, 'every CSIT semester should be represented in the mobile checks').toBe(8);
+  expect(failures).toEqual([]);
 });
 
 test('site drawer supports keyboard focus, Escape dismissal and focus restoration', async ({ page }) => {
