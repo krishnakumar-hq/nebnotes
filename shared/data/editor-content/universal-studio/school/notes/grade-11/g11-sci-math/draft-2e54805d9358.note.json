@@ -1,0 +1,45 @@
+{
+  "id": "draft-2e54805d9358",
+  "subjectId": "g11-sci-math",
+  "chapterId": "g11-mat-text-c05",
+  "grade": "11",
+  "status": "published",
+  "stream": "science",
+  "title": "Matrices and Determinants",
+  "summary": "Study material for Matrices and Determinants.",
+  "introduction": "Study material for Matrices and Determinants.",
+  "lessonText": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-matrices-an-72bdb3937d.pdf|NEB_Notes_Nepal_Grade_11_Matrices_and_Determinants_Solved_Exercises)",
+  "isPrescribedText": false,
+  "contentSchemaVersion": 2,
+  "sections": [
+    {
+      "heading": "Introduction",
+      "content": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-matrices-an-72bdb3937d.pdf|NEB_Notes_Nepal_Grade_11_Matrices_and_Determinants_Solved_Exercises)"
+    }
+  ],
+  "definitions": [],
+  "formulas": [],
+  "stepByStepExamples": [],
+  "quickRevisionPoints": [],
+  "commonMistakesToAvoid": [],
+  "keyGlossary": [],
+  "sourceReferences": [],
+  "version": 1,
+  "author": "NEB Notes Nepal",
+  "lastUpdated": "2026-12-25T16:25:15Z",
+  "readTimeMinutes": 1,
+  "unitNumber": 1,
+  "unitTitle": "Algebra",
+  "section": "Textbook Units",
+  "outlinePath": [
+    "Matrices and Determinants"
+  ],
+  "contentModelVersion": 1,
+  "orderedContent": [
+    {
+      "type": "pdf",
+      "src": "/documents/editor-content/neb-notes-nepal-grade-11-matrices-an-72bdb3937d.pdf",
+      "caption": "NEB_Notes_Nepal_Grade_11_Matrices_and_Determinants_Solved_Exercises"
+    }
+  ]
+}
