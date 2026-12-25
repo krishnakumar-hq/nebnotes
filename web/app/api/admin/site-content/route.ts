@@ -223,15 +223,19 @@ export async function POST(req: NextRequest) {
                ?3,?4,?1
              FROM managed_site_content
              WHERE destination_type='chapter' AND destination_id=?5 AND content_type=?6
-               AND id != ?7 AND status='published'`
-          ).bind(now, auth.email || auth.uid, auth.uid, auth.email || null, destinationId, contentType, resourceId),
+               AND id != ?7 AND status='published'
+               AND EXISTS (SELECT 1 FROM managed_site_content WHERE id=?8 AND version=?9
+                 AND status='published' AND updated_at=?10 AND updated_by_uid=?11)`
+          ).bind(now, auth.email || auth.uid, auth.uid, auth.email || null, destinationId, contentType, resourceId, resourceId, nextVersion, now, auth.uid),
           db.prepare(
             `UPDATE managed_site_content
              SET status='unpublished',version=version+1,updated_at=?1,
                  updated_by_uid=?2,updated_by_email=?3,published_at=NULL
              WHERE destination_type='chapter' AND destination_id=?4 AND content_type=?5
-               AND id != ?6 AND status='published'`
-          ).bind(now, auth.uid, auth.email || null, destinationId, contentType, resourceId),
+               AND id != ?6 AND status='published'
+               AND EXISTS (SELECT 1 FROM managed_site_content WHERE id=?7 AND version=?8
+                 AND status='published' AND updated_at=?9 AND updated_by_uid=?10)`
+          ).bind(now, auth.uid, auth.email || null, destinationId, contentType, resourceId, resourceId, nextVersion, now, auth.uid),
         ]
       : [];
     let results;
