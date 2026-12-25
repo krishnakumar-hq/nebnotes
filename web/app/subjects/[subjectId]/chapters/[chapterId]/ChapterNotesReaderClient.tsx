@@ -1101,6 +1101,23 @@ function ChapterNotesReaderContent() {
                   Chapter Notes
                 </a>
               )}
+              {allChapterQuestions.length > 0 && (
+                <a
+                  href="#section-questions"
+                  onClick={() => {
+                    setActiveLearningSection('questions');
+                    setSelectedType('all');
+                    setSelectedSection('all');
+                    setSelectedExercise('all');
+                    setSearchQuery('');
+                  }}
+                  aria-current={activeLearningSection === 'questions' && selectedType === 'all' ? 'location' : undefined}
+                  data-active={activeLearningSection === 'questions' && selectedType === 'all'}
+                  className="chapter-section-nav__item shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors"
+                >
+                  All Questions
+                </a>
+              )}
               {questionTypeTabs
                 .filter((tab) => tab.value !== "all" && tab.count > 0)
                 .map((tab) => {
