@@ -195,7 +195,9 @@ async function verifyLessonContentLayout(
     return {
       rootWidth: Math.round(root.getBoundingClientRect().width * 10) / 10,
       paragraphs: collect('.math-content p, article[id^="resource-"] p, .editorial-main p', '.math-content, article[id^="resource-"], .editorial-main', true),
-      figures: collect('figure', '.math-content, article[id^="resource-"], .editorial-main'),
+      // Figures can be wrapped by padded hero/cards; measure their outer width
+      // against the containing card's usable content box, not the page root.
+      figures: collect('figure', '.math-content, article[id^="resource-"], .editorial-main', true),
       images: collect('figure img, article[id^="resource-"] img', 'figure, article[id^="resource-"], .math-content'),
       equations: collect('.katex-display, .math-display-wrapper', '.math-content, article[id^="resource-"]'),
       code: collect('.lesson-code-block, .math-content pre, article[id^="resource-"] .overflow-x-auto', '.math-content, article[id^="resource-"]'),
