@@ -249,7 +249,8 @@ function ChapterNotesReaderContent() {
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   // Desktop sidebar collapsed state
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
+  // Start with the lesson reader expanded; the syllabus remains available in the narrow rail.
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(true);
   // Mobile drawer open state
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState<boolean>(false);
   const [chapterHistoryUnavailable, setChapterHistoryUnavailable] = useState(false);
@@ -1036,7 +1037,7 @@ function ChapterNotesReaderContent() {
           {/* ============================================================ */}
           <div className="flex-1 min-w-0 max-w-none mx-auto space-y-6 w-full editorial-main">
             {/* Lesson Master Header Card */}
-            <div className="bg-white rounded-2xl p-4 sm:p-7 border border-[#E5E5EA] shadow-apple-sm space-y-5">
+            <div className="w-full min-w-0 bg-white rounded-2xl p-3 sm:p-4 border border-[#E5E5EA] shadow-apple-sm space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA] uppercase tracking-wider">
@@ -1679,7 +1680,7 @@ function ChapterNotesReaderContent() {
                                   {(q.givenData?.length || q.toCalculateOrProve) && (
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                                       {q.givenData && q.givenData.length > 0 && (
-                                        <div className="bg-[#F5F5F7] p-3.5 rounded-xl border border-[#E5E5EA]">
+                                        <div className="w-full min-w-0 bg-[#F5F5F7] p-2 sm:p-3 rounded-xl border border-[#E5E5EA]">
                                           <span className="font-semibold text-[#86868B] uppercase text-xs block mb-1">
                                             Given Data:
                                           </span>
@@ -1692,7 +1693,7 @@ function ChapterNotesReaderContent() {
                                       )}
 
                                       {q.toCalculateOrProve && (
-                                        <div className="bg-[#F5F5F7] p-3.5 rounded-xl border border-[#E5E5EA]">
+                                        <div className="w-full min-w-0 bg-[#F5F5F7] p-2 sm:p-3 rounded-xl border border-[#E5E5EA]">
                                           <span className="font-semibold text-[#86868B] uppercase text-xs block mb-1">
                                             Target / To Prove:
                                           </span>
