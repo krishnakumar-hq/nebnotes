@@ -151,17 +151,22 @@ async function verifyLessonContentLayout(
       ].reduce((total, value) => total + (Number.parseFloat(value) || 0), 0);
       return Math.max(0, rect.width - horizontalInset);
     };
+    // KaTeX emits internal SVG paths for stretchy math glyphs (for example,
+    // square-root hooks). These belong to equation rendering, not the diagram layout.
+    // Exclude by semantic ancestor rather than size, so small real diagrams remain tested.
+    const nonDiagramSvgAncestorSelector = '.katex, .katex-display, .math-display-wrapper';
+    const isAcademicDiagramSvg = (element: Element) =>
+      !element.matches('.chemistry-reference-family-mark, .chemistry-reference-block-visual')
+      && !element.closest(nonDiagramSvgAncestorSelector);
     const collect = (
       selector: string,
       referenceSelector: string,
       compareToParentContent = false,
-      minimumElementWidth = 0,
+      includeElement?: (element: Element) => boolean,
     ) =>
       Array.from(root.querySelectorAll(selector))
         .filter(visible)
-        // Tiny inline SVGs are UI symbols, not lesson diagrams. Keep them out
-        // of the full-width diagram audit without excluding actual illustrations.
-        .filter((element) => element.getBoundingClientRect().width >= minimumElementWidth)
+        .filter((element) => !includeElement || includeElement(element))
         .slice(0, 12)
         .map((element) => {
           const reference = element.closest(referenceSelector) || root;
@@ -189,16 +194,19 @@ async function verifyLessonContentLayout(
       images: collect('figure img, article[id^="resource-"] img', 'figure, article[id^="resource-"], .math-content'),
       equations: collect('.katex-display, .math-display-wrapper', '.math-content, article[id^="resource-"]'),
       code: collect('.lesson-code-block, .math-content pre, article[id^="resource-"] .overflow-x-auto', '.math-content, article[id^="resource-"]'),
-      // Decorative SVG accents in the reference hero (family mark and tiny block icons)
-      // are intentionally contained in a side panel; they are not lesson diagrams.
-      // Keep the width audit focused on actual diagrams and exclude only these named accents.
       diagrams: collect(
         'svg:not([class*="lucide"]):not(.chemistry-reference-family-mark):not(.chemistry-reference-block-visual)',
         '.math-content, figure, article[id^="resource-"], .academic-reading',
         false,
-        64,
+        isAcademicDiagramSvg,
       ),
-      diagramContainers: collect('.grid:has(svg:not([class*="lucide"])), .flex:has(> * svg:not([class*="lucide"]))', '.academic-reading'),
+      diagramContainers: collect(
+        '.grid:has(svg:not([class*="lucide"])), .flex:has(> * svg:not([class*="lucide"]))',
+        '.academic-reading',
+        false,
+        (container) => Array.from(container.querySelectorAll('svg:not([class*="lucide"])'))
+          .some(isAcademicDiagramSvg),
+      ),
       tables: collect('.lesson-table-wrap, article[id^="resource-"] table', '.math-content, article[id^="resource-"]'),
     };
   });
