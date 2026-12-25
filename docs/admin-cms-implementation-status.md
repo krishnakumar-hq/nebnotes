@@ -1,5 +1,98 @@
 # Admin CMS implementation status
 
+## Release execution - preview deployment blocked
+
+The pushed code checkpoint was `f207dc22b577c66fbbb18a139fe6f6157b207504`
+on `feature/nebnotes-unified-admin-cms-20261224` in
+`C:/Users/thisi/.codex/worktrees/dc70/EduAPP`. Origin is
+`https://github.com/krishnakumar-hq/nebnotes.git`. The normal upstream push
+succeeded and the remote HEAD matched that checkpoint. The report-only
+checkpoint following this entry is local and has not been pushed.
+
+### Git and deployment
+
+- Fetching the live master advanced `origin/master` from `c447cfa7` to
+  `f5f85c76ecbeba281757d49e32613b64d1605dbf`. At the push the branch was
+  12 commits ahead and 55 behind. The earlier 12/10 count used the stale
+  tracking reference. No merge, rebase or cherry-pick was performed.
+- The 12 commits and their full added lines were scanned for credential
+  patterns and email addresses. No new credential matches were found. The
+  search index contained no new email addresses or occurrences. The PDF move
+  preserved the original bytes and placed the file outside public assets.
+- Cloudflare Worker `nebnotes` started a branch preview for the exact pushed
+  commit. Build [eeb1dc8a](https://dash.cloudflare.com/7570af86b4cde166598dffb1019bced5/workers/services/view/nebnotes/production/previews/feature-nebnotes-unified-admin-cms-20261224/builds/eeb1dc8a-38a4-4685-b265-f3a7485effbb)
+  failed during deployment with error 10021, "Script startup exceeded CPU
+  time limit." No new version was created. The
+  [configured preview URL](https://feature-nebnotes-unified-admin-cms-20261224-nebnotes.thisiskrishnashah.workers.dev)
+  is not a verified deployment.
+- The local dry-run passed. A local startup profile of the existing bundle
+  measured about 583 ms over the profile window. This does not establish
+  the cause of the Cloudflare failure or guarantee its startup limit.
+- The build command was `npm run cloudflare:build` in `/web`; the preview
+  command was `npx wrangler preview --config wrangler.worker.toml`.
+  Production builds target `master`. Neither a production deploy nor a
+  remote migration was requested or performed.
+
+### Isolation and migrations
+
+- The preview configuration declares ANALYTICS_DB
+  `37131cb4-edd4-4aad-867c-e8c49bf6bc57` and MEDIA_DB
+  `91ca5ed7-96e1-4889-9c47-79e1bc727d43`. The authenticated D1 inventory
+  confirmed those IDs exist. The production bindings point to distinct IDs
+  `3d8781aa-d239-4cad-b177-4cc15a4cb79a` and
+  `ddb07535-9578-463d-ace8-b4717533a698`.
+- The Wrangler preview configuration supplies separate D1 bindings and public
+  variables. The preview command does not apply D1 migrations. Production
+  secrets and settings were not changed. Firebase configuration shares the
+  `nebnotes-nepal` project with production, so authenticated writes require
+  an explicitly approved test environment.
+- A read-only query of preview analytics `d1_migrations` listed 0001 through
+  0013. Migrations 0014-0016 are absent. No migration was applied. Preview
+  workflows requiring them remain blocked pending separate authorization.
+
+### Acceptance and verification
+
+- Owner and student authenticated acceptance remain UNVERIFIED. No approved
+  application test session was identified, and the preview did not deploy.
+  This includes editing, saving, publication, hide/restore, reauthentication,
+  protected CSIT, draft privacy and destination interaction.
+- Existing local checks cover representative hidden HTML, API, search, asset
+  and PDF paths, server-side MCQ grading, contest/calendar visibility and
+  answer-key exclusion. Coverage is sampled and does not establish all
+  production or preview delivery paths.
+- Focused checks passed for 366 Chemistry questions in 17 chapters, 351
+  eligible and 15 unsupported adoption cases, six supported figure references,
+  and 922 unique questions overall. Subject totals are Chemistry 366,
+  Physics 294, Mathematics 187 and Computer Science 75.
+- The focused CMS final, PDF byte-preservation and in-memory SQLite migration
+  and publication guard checks passed. Earlier local D1, public browser and
+  OpenNext build evidence remains applicable to this unchanged code checkpoint.
+- The Math chapter-map failure is a stale exact-markup assertion expecting
+  `<MathChapter1Hub />` while the reader passes `previewItem`. The Worker
+  contract's static-import restriction is a real boundary check violated by
+  the Studio Library route's direct registry imports, already present at
+  the starting checkpoint. The guard was not weakened. The full test suite
+  was not rerun.
+
+### Synchronization and blockers
+
+- The incoming master changes include shared reader, MCQ player, admin
+  routing, calendar, CSIT and data-store changes. Twenty paths overlap the
+  feature diff. The incoming history also includes Python Studio and
+  authentication/security changes. No synchronization was attempted.
+- Diagnose and reduce Worker startup CPU, preserving the static-content and
+  access boundaries. The local profile alone does not identify the cause.
+  A further push and preview build require new authorization.
+- Obtain separate authorization for preview migrations 0014-0016 before
+  applying them, and approved non-production owner/student test access.
+  Complete authenticated acceptance and remaining hidden-delivery checks.
+- No PR was created because the required preview build failed. A draft PR may
+  be appropriate once the owner decides how to handle the failed preview and
+  outstanding acceptance. Merge and production deployment remain blocked.
+
+---
+
+
 ## Final handoff verification
 
 At verification, HEAD was `5e51dfe859e4e5adf55a950cf0d82fcb19fac458` on
