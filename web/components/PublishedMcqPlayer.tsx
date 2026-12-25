@@ -268,7 +268,9 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
 
       {!loadError && items.length === 0 && (
         <div className="rounded-xl bg-[#F5F5F7] p-5 text-sm text-[#6E6E73]">
-          No published Studio MCQs are available for this chapter yet. Private drafts do not appear here.
+          {programme === 'csit'
+            ? 'No interactive MCQs have been published for this unit yet. The written questions and solutions in Notes & Practice remain available above; they are not automatically converted into multiple-choice options.'
+            : 'No published Studio MCQs are available for this chapter yet. Private drafts do not appear here.'}
         </div>
       )}
 
