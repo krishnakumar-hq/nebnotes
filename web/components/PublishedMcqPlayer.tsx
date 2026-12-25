@@ -242,7 +242,7 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
   }
 
   return (
-    <section className="space-y-5 rounded-2xl border border-[#E5E5EA] bg-white p-5 sm:p-7">
+    <section className="space-y-5 rounded-2xl border border-[#E5E5EA] bg-white p-3 sm:p-7">
       <div className="flex w-full min-w-0 flex-col gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-[#0071E3]">Published chapter MCQs</p>
