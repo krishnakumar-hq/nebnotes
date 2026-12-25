@@ -17,6 +17,7 @@ import {
 } from '../shared';
 import { SERVER_PROTECTED_BACHELOR_RESOURCES } from '../shared/data/bachelors/serverProtectedResources';
 import { MathRenderer } from '../web/components/MathRenderer';
+import { getInitialCsitCourseTab } from '../web/lib/bachelorCourseTabs';
 import { CSC115_ADDITIONAL_PRACTICALS } from '../shared/data/bachelors/csitCsc115AdditionalPracticals';
 import { dataStore } from '../web/lib/dataStore';
 
@@ -49,6 +50,16 @@ function runVerification() {
   expectedRoutes.forEach((rel) => {
     assert(fs.existsSync(path.join(__dirname, rel)), `Route exists: ${rel}`);
   });
+
+  // Focused unit routes must open their study material even if resources load asynchronously.
+  assert(
+    getInitialCsitCourseTab(true) === 'materials',
+    'Focused CSIT unit routes open Notes & Practice by default'
+  );
+  assert(
+    getInitialCsitCourseTab(false) === 'syllabus',
+    'CSIT course overview remains on the official syllabus by default'
+  );
 
   // 2. Navigation & Homepage entry
   const navbarCode = fs.readFileSync(path.join(__dirname, '../web/components/Navbar.tsx'), 'utf8');
