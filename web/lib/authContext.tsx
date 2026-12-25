@@ -17,8 +17,7 @@ import {
   browserSessionPersistence,
 } from 'firebase/auth';
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore/lite';
-import { ref, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
-import { auth, db, storage, isFirebaseConfigured } from './firebase';
+import { auth, db, isFirebaseConfigured } from './firebase';
 import { calculateStreakUpdate } from './studyStreak';
 import { validateProfileImageFile } from './bachelorAuthValidation';
 import { getRegistrationEmailError, getRegistrationPasswordError } from './registrationSecurity';
@@ -431,24 +430,27 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return { verificationEmailSent, verificationEmailError };
   };
 
-  // Upload optional profile picture to Firebase Storage (validated: JPG/JPEG/PNG/WebP, <= 5 MB)
-  const mapStorageUploadError = (err: unknown): Error => {
-    const e = err as { code?: string; message?: string };
-    switch (e?.code) {
-      case 'storage/unauthorized':
-        return new Error('Permission denied by Firebase Storage rules. Please sign in again and retry.');
-      case 'storage/canceled':
-        return new Error('Profile photo upload was cancelled.');
-      case 'storage/quota-exceeded':
-        return new Error('Storage quota exceeded. Please try again later.');
-      case 'storage/retry-limit-exceeded':
-        return new Error('Network timeout while uploading photo. Please check your connection and retry.');
-      case 'storage/unknown':
-        return new Error(
-          'Unable to reach Firebase Storage. Please verify your connection and ensure Firebase Storage is enabled for this project.'
-        );
-      default:
-        return new Error(e?.message || 'Could not upload profile picture. Please try again.');
+  // Upload optional profile pictures to the free Cloudflare D1 media store (JPG/PNG/WebP, <= 5 MiB).
+  const deleteStoredProfileImage = async (targetUser: User, profileImagePath: string): Promise<void> => {
+    const ownedPrefix = `profile-media/${targetUser.uid}/`;
+    if (!profileImagePath.startsWith(ownedPrefix)) return;
+    const validKey = new RegExp(
+      `^profile-media/${targetUser.uid}/[a-f0-9-]{36}-avatar\\.(jpg|png|webp)$`,
+      'i'
+    );
+    if (!validKey.test(profileImagePath)) return;
+
+    const response = await fetch('/api/profile-picture', {
+      method: 'DELETE',
+      headers: {
+        Authorization: 'Bearer ' + await targetUser.getIdToken(),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ profileImagePath }),
+    });
+    if (!response.ok && response.status !== 404) {
+      const payload = await response.json().catch(() => ({})) as { error?: string };
+      throw new Error(payload.error || 'Could not remove the previous profile picture.');
     }
   };
 
@@ -461,35 +463,34 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (!check.valid || !check.value) {
       throw new Error(check.error || 'Invalid profile picture file.');
     }
-    const storagePath = `profile-pictures/${targetUser.uid}/avatar.${check.value.extension}`;
-    const storageRef = ref(storage, storagePath);
+
+    const form = new FormData();
+    form.append('file', file, file.name || `avatar.${check.value.extension}`);
+    if (onProgress) onProgress(1);
+
+    const response = await fetch('/api/profile-picture', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + await targetUser.getIdToken() },
+      body: form,
+    });
+    const payload = await response.json().catch(() => ({})) as {
+      photoURL?: string;
+      profileImagePath?: string;
+      error?: string;
+    };
+    if (!response.ok || typeof payload.photoURL !== 'string' || typeof payload.profileImagePath !== 'string') {
+      throw new Error(payload.error || 'Could not upload profile picture. Please retry.');
+    }
 
     try {
-      await new Promise<void>((resolve, reject) => {
-        const task = uploadBytesResumable(storageRef, file, {
-          contentType: check.value!.contentType,
-          cacheControl: 'private, max-age=3600',
-        });
-        task.on(
-          'state_changed',
-          (snapshot) => {
-            if (onProgress && snapshot.totalBytes > 0) {
-              const pct = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
-              onProgress(Math.max(1, Math.min(99, pct)));
-            }
-          },
-          (uploadErr) => reject(uploadErr),
-          () => resolve()
-        );
-      });
-
-      const photoURL = await getDownloadURL(storageRef);
-      await updateProfile(targetUser, { photoURL });
-      if (onProgress) onProgress(100);
-      return { photoURL, profileImagePath: storagePath };
-    } catch (err) {
-      throw mapStorageUploadError(err);
+      await updateProfile(targetUser, { photoURL: payload.photoURL });
+    } catch (error) {
+      await deleteStoredProfileImage(targetUser, payload.profileImagePath).catch(() => undefined);
+      throw error;
     }
+
+    if (onProgress) onProgress(100);
+    return { photoURL: payload.photoURL, profileImagePath: payload.profileImagePath };
   };
 
   const uploadProfilePicture = async (
@@ -505,18 +506,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       onProgress
     );
 
-    if (
-      previousPath &&
-      previousPath !== profileImagePath &&
-      previousPath.startsWith(`profile-pictures/${currentUser.uid}/`)
-    ) {
-      try {
-        await deleteObject(ref(storage, previousPath));
-      } catch {
-        // Ignore cleanup failure for previous extension
-      }
-    }
-
     const nowIso = new Date().toISOString();
     await upsertProfileFields(currentUser, {
       photoURL,
@@ -527,6 +516,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setProfile((prev) =>
       prev ? { ...prev, photoURL, profileImagePath, updatedAt: nowIso } : prev
     );
+
+    if (previousPath && previousPath !== profileImagePath) {
+      await deleteStoredProfileImage(currentUser, previousPath).catch(() => undefined);
+    }
     return { photoURL, profileImagePath };
   };
 
@@ -534,17 +527,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const currentUser = auth.currentUser || user;
     if (!currentUser) throw new Error('You must be signed in to remove your profile picture.');
     const existingPath = profile?.profileImagePath;
-    if (existingPath && existingPath.startsWith(`profile-pictures/${currentUser.uid}/`)) {
-      try {
-        await deleteObject(ref(storage, existingPath));
-      } catch {
-        // Ignore if file already removed in Storage
-      }
+    if (existingPath?.startsWith(`profile-media/${currentUser.uid}/`)) {
+      await deleteStoredProfileImage(currentUser, existingPath);
     }
     try {
       await updateProfile(currentUser, { photoURL: '' });
     } catch {
-      // Ignore if auth photoURL clear fails
+      // Ignore if the Firebase Auth photoURL clear fails; Firestore remains authoritative for the profile.
     }
     const nowIso = new Date().toISOString();
     await upsertProfileFields(currentUser, {
