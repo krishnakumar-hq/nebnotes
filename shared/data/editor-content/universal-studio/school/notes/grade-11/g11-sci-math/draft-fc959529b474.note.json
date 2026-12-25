@@ -3,18 +3,18 @@
   "subjectId": "g11-sci-math",
   "chapterId": "g11-mat-text-c10",
   "grade": "11",
-  "status": "published",
+  "status": "draft",
   "stream": "science",
   "title": "Pair of Straight Lines",
   "summary": "Study material for Pair of Straight Lines.",
   "introduction": "Study material for Pair of Straight Lines.",
-  "lessonText": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-chapter-10--5e0dda17ce.pdf|NEB_Notes_Nepal_Grade_11_Chapter_10_Pair_of_Straight_Lines_Solutions (2)",
+  "lessonText": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-chapter-10--5e0dda17ce.pdf|NEB_Notes_Nepal_Grade_11_Chapter_10_Pair_of_Straight_Lines_Solutions)",
   "isPrescribedText": false,
   "contentSchemaVersion": 2,
   "sections": [
     {
       "heading": "Introduction",
-      "content": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-chapter-10--5e0dda17ce.pdf|NEB_Notes_Nepal_Grade_11_Chapter_10_Pair_of_Straight_Lines_Solutions (2)"
+      "content": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-chapter-10--5e0dda17ce.pdf|NEB_Notes_Nepal_Grade_11_Chapter_10_Pair_of_Straight_Lines_Solutions)"
     }
   ],
   "definitions": [],
@@ -39,7 +39,7 @@
     {
       "type": "pdf",
       "src": "/documents/editor-content/neb-notes-nepal-grade-11-chapter-10--5e0dda17ce.pdf",
-      "caption": "NEB_Notes_Nepal_Grade_11_Chapter_10_Pair_of_Straight_Lines_Solutions (2"
+      "caption": "NEB_Notes_Nepal_Grade_11_Chapter_10_Pair_of_Straight_Lines_Solutions"
     }
   ]
 }
