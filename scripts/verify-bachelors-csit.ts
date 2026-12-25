@@ -343,11 +343,11 @@ function runVerification() {
     ),
     'CSC114 Unit 1 published resource retains all three authored content sections'
   );
-  const csc114ImagePaths = csc114Unit1Resource?.content.match(/!\\[[^\\]]*\\]\\((\\/images\\/[^)]+)\\)/g) ?? [];
+  const csc114ImagePaths = csc114Unit1Resource?.content.match(/!\[[^\]]*\]\((\/images\/[^)]+)\)/g) ?? [];
   assert(
     csc114ImagePaths.length === 6 &&
       csc114ImagePaths.every((image) => {
-        const match = image.match(/\\((\\/images\\/[^)]+)\\)/);
+        const match = image.match(/\((\/images\/[^)]+)\)/);
         return Boolean(match && fs.existsSync(path.join(__dirname, '../web/public', match[1])));
       }),
     'CSC114 Unit 1 retains all six authored image references and image assets'
