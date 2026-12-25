@@ -249,7 +249,8 @@ function ChapterNotesReaderContent() {
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   // Desktop sidebar collapsed state
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
+  // Start with the lesson reader expanded; the syllabus remains available in the narrow rail.
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(true);
   // Mobile drawer open state
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState<boolean>(false);
   const [chapterHistoryUnavailable, setChapterHistoryUnavailable] = useState(false);
@@ -1036,7 +1037,7 @@ function ChapterNotesReaderContent() {
           {/* ============================================================ */}
           <div className="flex-1 min-w-0 max-w-none mx-auto space-y-6 w-full editorial-main">
             {/* Lesson Master Header Card */}
-            <div className="bg-white rounded-2xl p-4 sm:p-7 border border-[#E5E5EA] shadow-apple-sm space-y-5">
+            <div className="w-full min-w-0 bg-white rounded-2xl p-3 sm:p-4 border border-[#E5E5EA] shadow-apple-sm space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA] uppercase tracking-wider">
@@ -1334,7 +1335,7 @@ function ChapterNotesReaderContent() {
             {note && (note.summary || (note.mainThemes && note.mainThemes.length > 0)) && (
               <section id="section-summary" className="scroll-mt-32 space-y-6">
                 {note.summary && (
-                  <div className="bg-[#F5F5F7] rounded-2xl p-7 sm:p-8 border border-[#E5E5EA] space-y-2">
+                  <div className="bg-[#F5F5F7] rounded-2xl p-4 sm:p-6 border border-[#E5E5EA] space-y-2">
                     {chemistryReferenceVariant && (
                       <LessonContentVisual kind="summary" nepali={isNepaliSubject} label={isNepaliSubject ? 'सारांश' : 'Summary and key concepts'} />
                     )}
@@ -1647,7 +1648,7 @@ function ChapterNotesReaderContent() {
 
                           {/* Solution Area */}
                           {hasAnswer ? (
-                            <div className={subject.id === 'g11-sci-math' ? 'space-y-4' : 'pt-1 pl-3 sm:pl-4 border-l-2 border-[#34C759]/70 space-y-3'}>
+                            <div className={subject.id === 'g11-sci-math' ? 'space-y-4' : 'pt-1 pl-1 sm:pl-2 border-l-2 border-[#34C759]/70 space-y-3'}>
                               {subject.id !== 'g11-sci-math' && (
                                 <div className="flex items-center space-x-2 text-[#0071E3] pb-1">
                                   <CheckCircle2 className="w-4 h-4 text-[#34C759]" />
@@ -1679,7 +1680,7 @@ function ChapterNotesReaderContent() {
                                   {(q.givenData?.length || q.toCalculateOrProve) && (
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                                       {q.givenData && q.givenData.length > 0 && (
-                                        <div className="bg-[#F5F5F7] p-3.5 rounded-xl border border-[#E5E5EA]">
+                                        <div className="w-full min-w-0 bg-[#F5F5F7] p-2 sm:p-3 rounded-xl border border-[#E5E5EA]">
                                           <span className="font-semibold text-[#86868B] uppercase text-xs block mb-1">
                                             Given Data:
                                           </span>
@@ -1692,7 +1693,7 @@ function ChapterNotesReaderContent() {
                                       )}
 
                                       {q.toCalculateOrProve && (
-                                        <div className="bg-[#F5F5F7] p-3.5 rounded-xl border border-[#E5E5EA]">
+                                        <div className="w-full min-w-0 bg-[#F5F5F7] p-2 sm:p-3 rounded-xl border border-[#E5E5EA]">
                                           <span className="font-semibold text-[#86868B] uppercase text-xs block mb-1">
                                             Target / To Prove:
                                           </span>
@@ -1773,8 +1774,8 @@ function ChapterNotesReaderContent() {
             {/* SECTION 4: SEPARATE PUBLISHED MCQ PRACTICE                    */}
             {/* ============================================================ */}
             <section id="section-mcqs" className="scroll-mt-32 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
+              <div className="flex w-full min-w-0 flex-col gap-2">
+                <div className="w-full min-w-0">
                   <h2 className="text-xl sm:text-2xl font-bold text-[#1D1D1F]">MCQ Practice</h2>
                   <p className="mt-1 text-sm text-[#6E6E73]">
                     Multiple-choice questions are kept separate from written answers, numericals and Chapter Notes.
@@ -1902,7 +1903,7 @@ function ChapterNotesReaderContent() {
             {note && (note.quickRevisionPoints?.length > 0 || note.commonMistakesToAvoid?.length > 0) && (
               <section id="section-revision" className="scroll-mt-32 space-y-6">
                 {note.quickRevisionPoints?.length > 0 && (
-                  <div className="bg-white rounded-2xl p-7 sm:p-8 border border-[#E5E5EA] shadow-apple-sm space-y-4">
+                  <div className="w-full min-w-0 bg-white rounded-2xl p-3 sm:p-4 border border-[#E5E5EA] shadow-apple-sm space-y-4">
                     <h2 className="text-xl font-bold text-[#1D1D1F]">
                       Quick Revision Takeaways
                     </h2>
@@ -1918,7 +1919,7 @@ function ChapterNotesReaderContent() {
                 )}
 
                 {note.commonMistakesToAvoid?.length > 0 && (
-                  <div className="bg-[#F5F5F7] rounded-2xl p-7 sm:p-8 border border-[#E5E5EA] space-y-4">
+                  <div className="w-full min-w-0 bg-[#F5F5F7] rounded-2xl p-2 sm:p-4 border border-[#E5E5EA] space-y-4">
                     <h2 className="text-xl font-bold text-[#1D1D1F]">
                       Common Exam Pitfalls to Avoid
                     </h2>
@@ -1926,7 +1927,7 @@ function ChapterNotesReaderContent() {
                       {note.commonMistakesToAvoid.map((item, idx) => (
                         <div
                           key={idx}
-                          className="bg-white p-4 rounded-xl border border-[#E5E5EA] text-sm space-y-1"
+                          className="w-full min-w-0 bg-white p-0.5 sm:p-2 rounded-xl border border-[#E5E5EA] text-sm space-y-1"
                         >
                           <p className="text-[#1D1D1F] font-semibold">
                             ⚠️ Common Error: {item.mistake}
@@ -1951,11 +1952,11 @@ function ChapterNotesReaderContent() {
             {/* SYLLABUS MAPPED EDITORIAL BANNER (For upcoming content)      */}
             {/* ============================================================ */}
             {!note && allChapterQuestions.length === 0 && chapterImportantQuestions.length === 0 && !isGrade11MathChapter1 && (
-              <div className="bg-[#F5F5F7] rounded-3xl p-8 sm:p-10 border border-[#E5E5EA] text-center space-y-5 my-8">
+              <div className="w-full min-w-0 bg-[#F5F5F7] rounded-3xl p-4 sm:p-10 border border-[#E5E5EA] text-center space-y-5 my-8">
                 <div className="w-14 h-14 rounded-2xl bg-[#2E7D32]/10 text-[#2E7D32] flex items-center justify-center mx-auto">
                   <BookOpen className="w-7 h-7" />
                 </div>
-                <div className="max-w-lg mx-auto space-y-2">
+                <div className="w-full max-w-none min-w-0 mx-auto space-y-2">
                   <span className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white text-[#2E7D32] border border-[#E5E5EA]">
                     Syllabus Mapped • Editorial Review
                   </span>
@@ -1968,7 +1969,7 @@ function ChapterNotesReaderContent() {
                       : `This lesson (${chapter.lessonTitle || chapter.title}) is officially mapped under Grade ${subject.grade} ${subject.name}. Published study materials are not yet available for this lesson.`}
                   </p>
                 </div>
-                <ul className="max-w-lg mx-auto grid grid-cols-1 sm:grid-cols-2 gap-2 text-left text-xs text-[#53645A]" aria-label="Resource availability status">
+                <ul className="w-full max-w-none min-w-0 mx-auto grid grid-cols-1 sm:grid-cols-2 gap-2 text-left text-xs text-[#53645A]" aria-label="Resource availability status">
                   <li className="rounded-xl bg-white px-3 py-2 border border-[#E5E5EA]">Notes not available yet.</li>
                   <li className="rounded-xl bg-white px-3 py-2 border border-[#E5E5EA]">Numericals not added yet.</li>
                   <li className="rounded-xl bg-white px-3 py-2 border border-[#E5E5EA]">Practice questions not available yet.</li>

@@ -100,26 +100,135 @@ a { text-underline-offset: .18em; }
 .school-content-manager :is(input, select, textarea) { width: 100%; max-width: 100%; }
 .site-header :is(a, button) { min-height: 2.75rem; }
 
-.academic-reading { width: 100%; min-width: 0; }
-.academic-reading > div { width: 100%; max-width: 88rem; margin-inline: auto; padding-inline: clamp(1rem, 3vw, 2rem); }
-/* Let the lesson reader use its full available width. Keep prose readable by
-   limiting text blocks individually instead of constraining the entire renderer;
-   this lets comparison tables and diagrams use the remaining reading space. */
-.academic-reading :is(.math-content, .prose, .lesson-content) { width: 100%; max-width: none; }
-.academic-reading .math-content { font-size: 1.0625rem; line-height: 1.7; overflow-wrap: break-word; }
-.academic-reading .math-content :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, pre, ul, ol) { max-width: 92ch; }
+.academic-reading { width: 100%; min-width: 0; max-width: none; }
+/* The page reader and its inner course wrappers must not impose a second
+   editorial column. Individual pages already provide their own edge gutters. */
+.academic-reading > div {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin-inline: 0;
+  padding-inline: 0;
+  box-sizing: border-box;
+}
+
+/* Remove legacy max-width utility caps from academic reading containers.
+   This includes the shared Grade 6–12 reader, custom chapter hubs and CSIT. */
+.academic-reading :is(.max-w-md, .max-w-lg, .max-w-xl, .max-w-2xl, .max-w-3xl, .max-w-4xl, .max-w-5xl, .max-w-6xl, .max-w-7xl) {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+}
+
+/* Also remove arbitrary pixel/percentage max-widths retained by older
+   hand-authored lesson diagrams and their visual wrappers. */
+.academic-reading [class*="max-w-["] {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+}
+
+/* All lesson prose and structural blocks use the complete available column.
+   In particular, paragraphs, list items, headings and callouts are not capped
+   at a character count or a smaller editorial width. */
+.academic-reading :is(.math-content, .prose, .lesson-content, .editorial-main) {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.academic-reading :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, ul, ol) {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+}
+.academic-reading .math-content {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  box-sizing: border-box;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+.academic-reading .math-content :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, pre, ul, ol, .lesson-paragraph, .lesson-heading) {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+}
 .academic-reading .math-content :is(p,li) { line-height: 1.7; }
 .academic-reading .math-content .lesson-paragraph { margin-bottom: .7rem; }
-.academic-reading .structured-note-reader .note-section { margin-block: 1rem; }
-.academic-reading :is(table,pre) { max-width: 100%; }
-.academic-reading :is(.overflow-x-auto, .katex-display) { max-width: 100%; overscroll-behavior-inline: contain; }
-.academic-reading .lesson-question-card { min-width: 0; overflow-wrap: anywhere; }
+.academic-reading .structured-note-reader .note-section { width: 100%; max-width: none; margin-block: 1rem; }
+.academic-reading .lesson-question-card { width: 100%; max-width: none; min-width: 0; overflow-wrap: anywhere; }
 .academic-reading .lesson-question-card :is(p,li) { line-height: 1.65; }
 
-/* Markdown and uploaded lesson images stay centred at every reading size. */
-.academic-reading .math-content :is(figure, img) { max-width: 100%; }
-.academic-reading .math-content figure { width: 100%; margin-inline: auto; text-align: center; }
-.academic-reading .math-content img { display: block; height: auto; max-width: 100%; margin-inline: auto; object-fit: contain; }
+/* Tables, code, figures, diagrams, equations and media all fill the lesson
+   column. Scrollable code/formula content remains internally scrollable. */
+.academic-reading :is(table, pre, figure, img, video, iframe, svg:not([class*="lucide"]), .overflow-x-auto, .lesson-code-block, .lesson-table-wrap, .katex-display, .math-display-wrapper) {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.academic-reading :is(table, pre, .overflow-x-auto, .katex-display) {
+  min-width: 0;
+  overscroll-behavior-inline: contain;
+}
+.academic-reading :is(pre, .lesson-code-block, .overflow-x-auto) {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: auto;
+}
+.academic-reading table { min-width: 0; }
+.academic-reading figure { display: block; margin-inline: 0; text-align: center; }
+.academic-reading :is(figure img, img) {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  max-height: none;
+  margin-inline: auto;
+  object-fit: contain;
+}
+.academic-reading svg:not([class*="lucide"]) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: none;
+}
+.academic-reading video {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: none;
+}
+
+/* Do not leave educational diagrams, figures or embedded media trapped in
+   half-width grid cells. Each substantial visual gets its own full-width row. */
+/* Lesson grids are always a single full-width reading column.
+   This keeps written explanations, worked solutions, diagrams, figures and
+   question content from being squeezed into half-width side-by-side columns. */
+.academic-reading .grid {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.academic-reading .grid > * { min-width: 0; width: 100%; max-width: 100%; }
+.academic-reading .flex:has(> * svg:not([class*="lucide"])) {
+  flex-direction: column;
+}
+.academic-reading .katex-display { width: 100%; max-width: 100%; }
+.academic-reading article[id^="resource-"] { width: 100%; max-width: none; min-width: 0; }
+.academic-reading article[id^="resource-"] :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, ul, ol) {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+}
+.academic-reading article[id^="resource-"] :is(figure, img, video, iframe, svg[role="img"], table, pre, .overflow-x-auto) {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
 
 .public-site-main,
 .portal-site-main { flex: 1; min-width: 0; background-color: var(--color-background); }
