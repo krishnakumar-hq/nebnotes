@@ -161,6 +161,7 @@ assert.match(manager, /mergeManagedContentBlocks/);
 assert.match(manager, /Merge another saved item/);
 assert.match(manager, /Make this the only student-visible/);
 assert.match(manager, /setStudentVisibility/);
+assert.match(manager, /Make primary version/);
 assert.match(manager, /makePrimary: visible && item.destinationType === 'chapter'/);
 assert.match(adminApi, /const primaryVisibilityStatements = status === 'published' && makePrimary/);
 assert.match(adminApi, /\.\.\.primaryVisibilityStatements/);
