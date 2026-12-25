@@ -166,6 +166,8 @@ assert.match(adminApi, /const competing = status === 'published' && makePrimary/
 assert.match(adminApi, /\.\.\.competingStatements/);
 assert.match(adminApi, /unpublishedSnapshot/);
 assert.match(adminApi, /version = version \+ 1, updated_at/);
+assert.match(adminApi, /AND EXISTS \(SELECT 1 FROM managed_site_content WHERE id = \?6 AND version = \?7/);
+assert.match(adminApi, /SELECT \?1,\?2,'unpublished'/);
 assert.match(manager, /autoSavePayload/);
 assert.match(manager, /autoSaveSignature/);
 assert.match(manager, /Draft autosaved/);
