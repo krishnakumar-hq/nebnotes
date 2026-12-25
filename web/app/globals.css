@@ -102,8 +102,12 @@ a { text-underline-offset: .18em; }
 
 .academic-reading { width: 100%; min-width: 0; }
 .academic-reading > div { width: 100%; max-width: 88rem; margin-inline: auto; padding-inline: clamp(1rem, 3vw, 2rem); }
-.academic-reading :is(.math-content, .prose, .lesson-content) { width: 100%; max-width: 92ch; }
+/* Let the lesson reader use its full available width. Keep prose readable by
+   limiting text blocks individually instead of constraining the entire renderer;
+   this lets comparison tables and diagrams use the remaining reading space. */
+.academic-reading :is(.math-content, .prose, .lesson-content) { width: 100%; max-width: none; }
 .academic-reading .math-content { font-size: 1.0625rem; line-height: 1.7; overflow-wrap: break-word; }
+.academic-reading .math-content :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, pre, ul, ol) { max-width: 92ch; }
 .academic-reading .math-content :is(p,li) { line-height: 1.7; }
 .academic-reading .math-content .lesson-paragraph { margin-bottom: .7rem; }
 .academic-reading .structured-note-reader .note-section { margin-block: 1rem; }
@@ -111,6 +115,11 @@ a { text-underline-offset: .18em; }
 .academic-reading :is(.overflow-x-auto, .katex-display) { max-width: 100%; overscroll-behavior-inline: contain; }
 .academic-reading .lesson-question-card { min-width: 0; overflow-wrap: anywhere; }
 .academic-reading .lesson-question-card :is(p,li) { line-height: 1.65; }
+
+/* Markdown and uploaded lesson images stay centred at every reading size. */
+.academic-reading .math-content :is(figure, img) { max-width: 100%; }
+.academic-reading .math-content figure { width: 100%; margin-inline: auto; text-align: center; }
+.academic-reading .math-content img { display: block; height: auto; max-width: 100%; margin-inline: auto; object-fit: contain; }
 
 .public-site-main,
 .portal-site-main { flex: 1; min-width: 0; background-color: var(--color-background); }
@@ -331,10 +340,10 @@ html[data-theme="dark"] .social-link[data-social-account="tiktok"]:hover {
 .math-content .lesson-code-block { margin: .85rem 0 1rem; max-width: 100%; overflow-x: auto; border-radius: .75rem; background: #17212b; padding: .9rem 1.05rem; color: #f8fafc; font-size: .9rem; line-height: 1.65; }
 .math-content .lesson-blockquote { margin: .75rem 0; border-left: 3px solid #cbd5e1; padding: .25rem 0 .25rem 1rem; color: #475569; }
 .math-content .lesson-divider { border: 0; border-top: 1px solid #e5e7eb; margin: 1rem 0; }
-.math-content .lesson-table-wrap { width: 100%; max-width: 100%; overflow-x: auto; margin: .75rem 0 1rem; border: 1px solid #e5e7eb; border-radius: .75rem; }
-.math-content .lesson-table { width: 100%; border-collapse: collapse; min-width: 26rem; }
+.math-content .lesson-table-wrap { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; margin: .75rem 0 1rem; border: 1px solid #e5e7eb; border-radius: .65rem; }
+.math-content .lesson-table { width: 100%; min-width: 0; border-collapse: collapse; }
 .math-content .lesson-table th,
-.math-content .lesson-table td { padding: .7rem .85rem; border-bottom: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
+.math-content .lesson-table td { padding: .7rem .85rem; border-bottom: 1px solid #e5e7eb; text-align: left; vertical-align: top; overflow-wrap: anywhere; hyphens: auto; }
 .math-content .lesson-table th { background: #f8fafc; font-weight: 700; color: #243244; }
 .math-content .lesson-table tr:last-child td { border-bottom: 0; }
 .math-content .lesson-table tr:nth-child(even) td { background: #fbfcfd; }
@@ -360,6 +369,31 @@ html[data-theme="dark"] .social-link[data-social-account="tiktok"]:hover {
 @media (max-width: 640px) {
   .math-content .katex {
     font-size: 0.95em;
+  }
+
+  /* Keep multi-column lesson tables within the phone screen. */
+  .academic-reading .math-content .lesson-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    margin-block: .6rem .85rem;
+    border-radius: .5rem;
+  }
+  .academic-reading .math-content .lesson-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+  }
+  .academic-reading .math-content .lesson-table :is(th, td) {
+    padding: .4rem .32rem;
+    font-size: .72rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    hyphens: auto;
+  }
+  .academic-reading .math-content .lesson-table th {
+    font-size: .7rem;
   }
 }
 
