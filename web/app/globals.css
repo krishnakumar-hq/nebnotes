@@ -165,7 +165,12 @@ a { text-underline-offset: .18em; }
   min-width: 0;
   overscroll-behavior-inline: contain;
 }
-.academic-reading :is(pre, .lesson-code-block, .overflow-x-auto) { overflow-x: auto; }
+.academic-reading :is(pre, .lesson-code-block, .overflow-x-auto) {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: auto;
+}
 .academic-reading table { min-width: 0; }
 .academic-reading figure { display: block; margin-inline: 0; text-align: center; }
 .academic-reading :is(figure img, img) {
