@@ -165,9 +165,9 @@ assert.match(manager, /makePrimary: visible && item.destinationType === 'chapter
 assert.match(adminApi, /const primaryVisibilityStatements = status === 'published' && makePrimary/);
 assert.match(adminApi, /\.\.\.primaryVisibilityStatements/);
 assert.match(adminApi, /json_object\(/);
-assert.match(adminApi, /INSERT INTO managed_site_content_history[\\s\\S]*'unpublished'/);
-assert.match(adminApi, /version = version \+ 1, updated_at/);
-assert.match(adminApi, /AND EXISTS \(SELECT 1 FROM managed_site_content WHERE id = \?6 AND version = \?7/);
+assert.match(adminApi, /SELECT id,version\+1,'unpublished'/);
+assert.match(adminApi, /SET status='unpublished',version=version\+1,updated_at/);
+assert.match(adminApi, /AND id != \?7 AND status='published'/);
 assert.match(adminApi, /SELECT \?1,\?2,'unpublished'/);
 assert.match(manager, /autoSavePayload/);
 assert.match(manager, /autoSaveSignature/);
