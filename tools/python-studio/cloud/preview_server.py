@@ -12,7 +12,7 @@ from urllib.request import ProxyHandler, Request, build_opener
 _PREVIEW_ID = re.compile(r"^[a-f0-9]{32}$")
 
 _EXISTING_SERVER_PORT = re.compile(
-    r"You can access the existing server at http://127\\.0\\.0\\.1:(\\d{1,5})\\b",
+    r"You can access the existing server at http://127\.0\.0\.1:(\d{1,5})\b",
     re.IGNORECASE,
 )
 
