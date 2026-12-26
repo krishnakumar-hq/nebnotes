@@ -118,6 +118,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     setIsLoadingMore(false);
     setLoadMoreError(null);
     setTotalResults(0);
+    setResults([]);
+    setSearchError(null);
     if (!trimmed) {
       setResults([]);
       setIsSearching(false);
@@ -423,6 +425,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               return (
                 <Link
                   href={item.url}
+                  prefetch={false}
                   key={`${item.id}-${idx}`}
                   onClick={onClose}
                   className="block w-full text-left p-3.5 rounded-xl border border-[#E5E5EA] bg-white hover:border-[#D2D2D7] hover:bg-[#F5F5F7] active:scale-[0.995] transition-colors space-y-1 group"
