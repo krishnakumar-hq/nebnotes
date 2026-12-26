@@ -265,7 +265,7 @@ assert.match(adminMediaManager, /filename: file\.name/);
 assert.doesNotMatch(adminMediaManager, /uploadFilesWithReauth/);
 assert.match(studentPreviewFrame, /admin-student-preview-root/);
 assert.match(studentPreviewFrame, /MutationObserver/);
-assert.match(editorPreview, /api\\/media\\/school/);
+assert.match(editorPreview, /api\/media\/school/);
 assert.match(adminShell, /handleSelect\('notifications'\)/);
 assert.ok(dashboard.includes("'audit', 'notifications', 'settings'"));
 assert.ok(adminShell.includes('[class*="bg-[#F0F7F2]"]'));
