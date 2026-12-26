@@ -119,7 +119,7 @@ export function ProfilePhotoUploader({
       <div className="flex flex-col items-center gap-2">
         {shownUrl ? (
           <img
-            src={shownUrl}
+            src={encodeURI(shownUrl)}
             alt={displayName}
             className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-white shadow-apple-sm shrink-0"
             referrerPolicy="no-referrer"
