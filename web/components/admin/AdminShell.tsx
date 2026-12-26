@@ -609,7 +609,11 @@ export function AdminShell({
         .admin-portal-root[data-admin-theme="dark"] [class*="border-[#FDE68A]"],
         .admin-portal-root[data-admin-theme="dark"] [class*="border-[#BFDBFE]"],
         .admin-portal-root[data-admin-theme="dark"] [class*="border-[#E2E8F0]"],
-        .admin-portal-root[data-admin-theme="dark"] [class*="border-[#BFD3C2]"] { border-color: #405747 !important; }
+        .admin-portal-root[data-admin-theme="dark"] [class*="border-[#BFD3C2]"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="border-amber-200"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="border-red-200"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="border-rose-200"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="border-emerald-200"] { border-color: #405747 !important; }
         .admin-portal-root[data-admin-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
         .admin-portal-root[data-admin-theme="dark"] textarea,
         .admin-portal-root[data-admin-theme="dark"] select { color-scheme: dark; background-color: #111b15 !important; color: #edf4ee !important; border-color: #405747 !important; }
@@ -634,10 +638,15 @@ export function AdminShell({
         .admin-portal-root[data-admin-theme="dark"] [class*="text-amber-950"],
         .admin-portal-root[data-admin-theme="dark"] [class*="text-amber-900"],
         .admin-portal-root[data-admin-theme="dark"] [class*="text-amber-800"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-amber-700"],
         .admin-portal-root[data-admin-theme="dark"] [class*="text-rose-900"],
         .admin-portal-root[data-admin-theme="dark"] [class*="text-rose-800"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-rose-700"],
         .admin-portal-root[data-admin-theme="dark"] [class*="text-red-900"],
         .admin-portal-root[data-admin-theme="dark"] [class*="text-red-800"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-red-700"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-red-600"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-emerald-700"],
         .admin-portal-root[data-admin-theme="dark"] [class*="text-[#21652A]"],
         .admin-portal-root[data-admin-theme="dark"] [class*="text-[#28632E]"] { color: #d5e1d7 !important; }
         .admin-portal-root[data-admin-theme="dark"] [class*="border-slate-100"],
