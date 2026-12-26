@@ -518,6 +518,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
     setPriority('normal');
     setPublishAt('');
     setExpiresAt('');
+    setMakePrimaryOnPublish(false);
     setPreview(false);
     setHistory([]);
     setNotice(null);
@@ -546,6 +547,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
     setAttachments(selectedAttachments);
     setBlocks(selectedBlocks);
     setStatus(item.status);
+    setMakePrimaryOnPublish(false);
     const selectedPriority = item.metadata?.priority === 'urgent' || item.metadata?.priority === 'important' ? item.metadata.priority : 'normal';
     const selectedPublishAt = toLocalDateTime(item.metadata?.publishAt);
     const selectedExpiresAt = toLocalDateTime(item.metadata?.expiresAt);
@@ -695,6 +697,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
       attachments,
       blocks,
       status,
+      makePrimary: status === 'published' && destinationType === 'chapter' && makePrimaryOnPublish,
     };
     await withReauthentication(status === 'published' ? 'publish this content' : status === 'unpublished' ? 'unpublish this content' : status === 'archived' ? 'archive this content' : status === 'needs_review' ? 'submit this content for review' : 'save this content', async (proofToken) => {
       setSaving(true);
@@ -1035,7 +1038,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
     updatedAt: '', updatedBy: '', createdAt: '', createdBy: '', publishedAt: null,
   };
 
-  const setStudentVisibility = async (item: ManagedSiteContent, visible: boolean) => {
+  const setStudentVisibility = async (item: ManagedSiteContent, visible: boolean, makePrimary = false) => {
     if (!canPublish || isOffline) return;
     await withReauthentication(
       visible ? 'show this content to students' : 'hide this content from students',
@@ -1057,7 +1060,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
               attachments: item.attachments,
               blocks: item.blocks,
               status: visible ? 'published' : 'unpublished',
-              makePrimary: visible && item.destinationType === 'chapter',
+              makePrimary: visible && makePrimary && item.destinationType === 'chapter',
             },
             proofToken
           );
@@ -1224,7 +1227,10 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
                           {item.destinationType === 'chapter' && <button type="button" onClick={() => void setStudentVisibility(item, true)} disabled={isOffline} className="rounded border border-[#BFD3C2] bg-[#F1F8F1] px-2 py-1 text-[10px] font-semibold text-[#21652A]">Make primary version</button>}
                         </>
                       ) : (
-                        <button type="button" onClick={() => void setStudentVisibility(item, true)} disabled={isOffline} className="rounded border border-[#BFD3C2] bg-[#F1F8F1] px-2 py-1 text-[10px] font-semibold text-[#21652A]">Show to students</button>
+                        <>
+                          <button type="button" onClick={() => void setStudentVisibility(item, true, false)} disabled={isOffline} className="rounded border border-[#BFD3C2] bg-[#F1F8F1] px-2 py-1 text-[10px] font-semibold text-[#21652A]">Show alongside existing</button>
+                          {item.destinationType === 'chapter' ? <button type="button" onClick={() => void setStudentVisibility(item, true, true)} disabled={isOffline} className="rounded border border-amber-200 bg-amber-50 px-2 py-1 text-[10px] font-semibold text-amber-900">Replace current version</button> : null}
+                        </>
                       )}
                     </div>
                   )}
@@ -1498,11 +1504,17 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
                 </div>
               </section>
 
-              {destinationType === 'chapter' && status === 'published' && canPublish ? (
-                <label className="flex items-start gap-2 rounded-lg border border-[#BFD3C2] bg-[#F6FAF6] p-3 text-xs text-[#53645A]">
-                  <input type="checkbox" checked={makePrimaryOnPublish} onChange={(event) => setMakePrimaryOnPublish(event.target.checked)} className="mt-0.5" />
-                  <span><strong className="text-[#1D1D1F]">Make this the only student-visible {TYPE_LABELS[contentType].toLowerCase()} version for this lesson.</strong> Other published records with the same content category and lesson destination will be unpublished, but their saved versions remain in the admin library.</span>
-                </label>
+              {destinationType === 'chapter' && canPublish ? (
+                <section className="rounded-lg border border-[#BFD3C2] bg-[#F6FAF6] p-3 text-xs text-[#53645A] space-y-2">
+                  <p className="font-semibold text-[#1D1D1F]">Choose what students should see for this content category and lesson.</p>
+                  <p><strong>Draft:</strong> keep the currently published content visible and save this item privately.</p>
+                  <p><strong>Published, box unchecked:</strong> show this item alongside other published versions.</p>
+                  <label className="flex items-start gap-2 border-t border-[#DCE5DC] pt-2">
+                    <input type="checkbox" checked={makePrimaryOnPublish} onChange={(event) => setMakePrimaryOnPublish(event.target.checked)} disabled={status !== 'published'} className="mt-0.5" />
+                    <span><strong className="text-[#1D1D1F]">Replace older published versions with this version.</strong> Other published records with the same content category and lesson destination will be unpublished, but their saved versions remain in the admin library.</span>
+                  </label>
+                  {status !== 'published' ? <p className="text-[11px] text-[#7A6550]">Select “Published” above to enable the replacement option.</p> : null}
+                </section>
               ) : null}
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E5EA] pt-4">
