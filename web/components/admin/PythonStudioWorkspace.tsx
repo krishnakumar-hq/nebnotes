@@ -746,7 +746,7 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
     setNotice('Added "' + asset.label + '" to the selected block. It will remain private until the draft is published.');
   };
 
-  const persistDraft = async () => {
+  const persistDraft = async (proofToken: string) => {
     if (saving) return;
     setSaving(true); setNotice('');
     try {
@@ -762,7 +762,7 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
       };
       const response = await fetch('/api/admin/site-content', {
         method:'POST',
-        headers:{ Authorization:'Bearer ' + token, 'Content-Type':'application/json' },
+        headers:{ Authorization:'Bearer ' + token, 'Content-Type':'application/json', 'X-Admin-Reauth-Proof': proofToken },
         body:JSON.stringify({
           ...(editingId ? { id: editingId, version: editingVersion } : {}),
           contentType, destinationType, destinationId,
@@ -813,8 +813,9 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
         open={reauthOpen}
         user={user}
         actionLabel="Save Academic Content draft"
+        reauthBinding={{ action: 'managed_site_content_save', resourceType: 'school_content', resourceId: '*' }}
         onClose={() => setReauthOpen(false)}
-        onSuccess={async () => { setReauthOpen(false); await persistDraft(); }}
+        onSuccess={async (proofToken) => { setReauthOpen(false); await persistDraft(proofToken); }}
       />
       <SectionHeading
         title="Visual Content Builder"
