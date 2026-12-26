@@ -127,6 +127,23 @@ async function run() {
       headers: { 'X-NEB-Profile-Session': '1' },
     });
     assert.equal(isSameOriginMutation(proxyRequest), true);
+
+    const explicitSameOrigin = new NextRequest('https://nebnotes.pages.dev/api/profile-picture/session', {
+      method: 'DELETE',
+      headers: { Origin: 'https://nebnotes.pages.dev' },
+    });
+    assert.equal(isSameOriginMutation(explicitSameOrigin), true);
+
+    const forwardedSameOrigin = new NextRequest('http://localhost:8787/api/profile-picture/session', {
+      method: 'DELETE',
+      headers: {
+        Origin: 'http://127.0.0.1:3000',
+        'X-Forwarded-Host': '127.0.0.1:3000',
+        'X-Forwarded-Proto': 'http',
+      },
+    });
+    assert.equal(isSameOriginMutation(forwardedSameOrigin), true);
+
     const cleared = await deleteProfileImageSession(proxyRequest);
     assert.equal(cleared.status, 200, 'The first signed-out callback must clear a stale private-image cookie.');
     const setCookie = cleared.headers.get('set-cookie') || '';
