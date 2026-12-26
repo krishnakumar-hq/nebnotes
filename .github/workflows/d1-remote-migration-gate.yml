@@ -1,0 +1,132 @@
+name: D1 Remote Migration Gate
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Target database environment (preview first; production only after preview verification)"
+        required: true
+        type: choice
+        options:
+          - preview
+          - production
+      source_ref:
+        description: "Exact trusted branch or commit containing the migrations to apply"
+        required: true
+        default: admin_cms_security_hardening
+        type: string
+      confirm_production:
+        description: "For production only, enter APPLY-PRODUCTION exactly"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nebnotes-d1-migration-${{ inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    name: Apply reviewed D1 migrations (${{ inputs.target }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ inputs.target }}
+    steps:
+      - name: Validate target and source ref
+        shell: bash
+        env:
+          TARGET: ${{ inputs.target }}
+          SOURCE_REF: ${{ inputs.source_ref }}
+          CONFIRM_PRODUCTION: ${{ inputs.confirm_production }}
+        run: |
+          set -euo pipefail
+          if [[ "$SOURCE_REF" == "" || "$SOURCE_REF" == -* || "$SOURCE_REF" =~ [[:space:]] ]]; then
+            echo "::error::source_ref must be a non-empty branch name or commit SHA without whitespace."
+            exit 1
+          fi
+          if [[ "$TARGET" == "production" && "$CONFIRM_PRODUCTION" != "APPLY-PRODUCTION" ]]; then
+            echo "::error::Production requires the exact APPLY-PRODUCTION confirmation."
+            exit 1
+          fi
+
+      - name: Checkout exact reviewed source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.source_ref }}
+          persist-credentials: false
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Verify migration files exist and are ordered
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in \
+            migrations/0014_static_content_visibility_overrides.sql \
+            migrations/0015_csit_static_source_links.sql \
+            migrations/0016_managed_school_mcq_identity.sql \
+            migrations/0017_admin_reauth_and_governance.sql; do
+            test -s "$file" || { echo "::error::Missing required migration: $file"; exit 1; }
+          done
+
+      - name: Authenticate and identify Cloudflare account
+        working-directory: web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::CLOUDFLARE_API_TOKEN is not configured in the selected GitHub environment."; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::CLOUDFLARE_ACCOUNT_ID is not configured in the selected GitHub environment."; exit 1; }
+          npx wrangler whoami
+
+      - name: Inspect pending remote migrations
+        working-directory: web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [[ "${{ inputs.target }}" == "preview" ]]; then
+            npx wrangler d1 migrations list ANALYTICS_DB --remote --config wrangler.worker.toml --env preview
+          else
+            npx wrangler d1 migrations list ANALYTICS_DB --remote --config wrangler.worker.toml
+          fi
+
+      - name: Apply pending migrations to preview D1
+        if: inputs.target == 'preview'
+        working-directory: web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler d1 migrations apply ANALYTICS_DB --remote --config wrangler.worker.toml --env preview
+
+      - name: Apply pending migrations to production D1
+        if: inputs.target == 'production'
+        working-directory: web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler d1 migrations apply ANALYTICS_DB --remote --config wrangler.worker.toml
+
+      - name: Verify applied migration history
+        working-directory: web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [[ "${{ inputs.target }}" == "preview" ]]; then
+            npx wrangler d1 migrations list ANALYTICS_DB --remote --config wrangler.worker.toml --env preview
+          else
+            npx wrangler d1 migrations list ANALYTICS_DB --remote --config wrangler.worker.toml
+          fi
