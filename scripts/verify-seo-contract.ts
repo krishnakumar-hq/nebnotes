@@ -12,22 +12,44 @@ import { generateMetadata as chapterMetadata } from '../web/app/subjects/[subjec
 import { generateMetadata as noticeMetadata } from '../web/app/notices/[slug]/layout';
 import { generateMetadata as bachelorUnitMetadata } from '../web/app/bachelors/csit/[semester]/[course]/[unit]/layout';
 import { metadata as glossaryMetadata } from '../web/app/glossary/layout';
+import { HOME_METADATA, SITE_ALTERNATE_NAME, SITE_NAME, SITE_ORIGIN, SITE_STRUCTURED_DATA, SITE_URL } from '../web/lib/siteIdentity';
 
 async function main() {
 const productionOrigin = 'https://nebnotes.pages.dev';
+assert.equal(SITE_ORIGIN, productionOrigin, 'site identity must use the production origin');
+assert.equal(SITE_URL, `${productionOrigin}/`, 'site identity must use the canonical homepage URL');
+assert.equal(HOME_METADATA.alternates?.canonical, '/', 'homepage must keep its root canonical');
+assert.equal(HOME_METADATA.openGraph?.siteName, SITE_NAME, 'homepage Open Graph must explicitly preserve og:site_name');
+assert.equal(SITE_NAME, 'NEB Notes Nepal', 'preferred brand name must be stable');
+assert.equal(SITE_ALTERNATE_NAME, 'NEB Notes', 'alternate brand name must be stable');
+
+const organizationNode = SITE_STRUCTURED_DATA['@graph'][0];
+const websiteNode = SITE_STRUCTURED_DATA['@graph'][1];
+assert.equal(organizationNode['@type'], 'Organization');
+assert.equal(organizationNode.name, SITE_NAME);
+assert.equal(organizationNode.url, SITE_URL);
+assert.equal(organizationNode.logo.url, `${SITE_URL}neb-notes-logo.png`);
+assert.equal(websiteNode['@type'], 'WebSite');
+assert.equal(websiteNode.name, SITE_NAME, 'homepage WebSite schema must set the preferred site name');
+assert.equal(websiteNode.alternateName, SITE_ALTERNATE_NAME, 'homepage WebSite schema must expose the approved alternate name');
+assert.equal(websiteNode.url, SITE_URL, 'WebSite schema must use the canonical homepage URL');
+assert.equal(websiteNode.publisher['@id'], organizationNode['@id'], 'WebSite publisher must reference the site organization');
+assert.doesNotMatch(JSON.stringify(SITE_STRUCTURED_DATA), /cloudflare/i, 'hosting provider must not be emitted as the website brand');
+
 const entries = sitemap();
 const byPath = new Map(entries.map((entry) => [new URL(entry.url).pathname, entry]));
 assert.equal(byPath.size, entries.length, 'sitemap URLs must be unique');
+assert.equal(robots().sitemap, `${SITE_URL}sitemap.xml`, 'robots.txt must reference the canonical sitemap');
 
 for (const entry of entries) {
   const url = new URL(entry.url);
   assert.equal(url.origin, productionOrigin, `canonical production origin expected: ${entry.url}`);
   assert.equal(url.search, '', `sitemap URL must not contain a query: ${entry.url}`);
-  assert.ok(!/\.pages\.dev\//.test(url.pathname), 'deployment hostname must not be embedded in a path');
-  assert.ok(!/^\/(admin|developer|api|auth|profile|dashboard)(\/|$)/.test(url.pathname), `private route in sitemap: ${url.pathname}`);
-  const unitMatch = url.pathname.match(/^\/bachelors\/csit\/.*\/unit-(\d+)(?:\/|$)/);
+  assert.ok(!/\\.pages\\.dev\\//.test(url.pathname), 'deployment hostname must not be embedded in a path');
+  assert.ok(!/^\\/(admin|developer|api|auth|profile|dashboard)(\\/|$)/.test(url.pathname), `private route in sitemap: ${url.pathname}`);
+  const unitMatch = url.pathname.match(/^\\/bachelors\\/csit\\/.*\\/unit-(\\d+)(?:\\/|$)/);
   assert.ok(!unitMatch || unitMatch[1] === '1', `protected CSIT unit route in sitemap: ${url.pathname}`);
-  assert.ok(!/^\/community(?:\/|$)/.test(url.pathname), 'user discussion pages must not be indexable from sitemap');
+  assert.ok(!/^\\/community(?:\\/|$)/.test(url.pathname), 'user discussion pages must not be indexable from sitemap');
   if (entry.lastModified) {
     const time = new Date(entry.lastModified).getTime();
     assert.ok(Number.isFinite(time), `invalid lastmod: ${url.pathname}`);
@@ -77,6 +99,7 @@ for (const metadata of metadataSamples) {
   assert.equal(typeof metadata.title, 'string', 'important public route needs a distinct title');
   assert.ok(typeof metadata.description === 'string' && metadata.description.length > 0, 'important public route needs a description');
   assert.ok(metadata.alternates?.canonical, 'important public route needs a canonical');
+  assert.equal((metadata.openGraph as { siteName?: string } | undefined)?.siteName, SITE_NAME, 'public page Open Graph must consistently identify the site');
 }
 assert.match(String(metadataSamples[0].title), /Grade 12/);
 assert.match(String(metadataSamples[1].title), /Chemistry/);
@@ -111,7 +134,7 @@ assert.equal(protectedUnitMetadata.robots && typeof protectedUnitMetadata.robots
   : undefined, false, 'CSIT Unit 2 must emit noindex');
 assert.equal(protectedUnitMetadata.alternates, undefined, 'protected CSIT units must not publish canonicals');
 
-console.log(`SEO contract passed: ${entries.length} unique public URLs; production origin, private-route exclusions, robots rules and lastmod checked.`);
+console.log(`SEO contract passed: ${entries.length} unique public URLs; site-name signals, canonical origins, private-route exclusions, robots rules and lastmod checked.`);
 }
 
 main().catch((error) => {
