@@ -76,6 +76,15 @@ export function StitchEditorialWorkspace({
         fetch('/api/admin/content-reviews', { headers, cache: 'no-store' }),
       ]);
 
+      const failedSources = [
+        !schoolRes.ok ? `school content (HTTP ${schoolRes.status})` : null,
+        !csitRes.ok ? `CSIT content (HTTP ${csitRes.status})` : null,
+        !subRes.ok ? `review submissions (HTTP ${subRes.status})` : null,
+      ].filter((source): source is string => Boolean(source));
+      if (failedSources.length > 0) {
+        throw new Error(`Editorial queue unavailable: ${failedSources.join(', ')}.`);
+      }
+
       const next: QueueItem[] = [];
 
       if (schoolRes.ok) {
@@ -143,8 +152,8 @@ export function StitchEditorialWorkspace({
       next.sort((a, b) => (a.status === 'needs_review' || a.status === 'pending_review' ? -1 : 1));
       setItems(next);
       setSelectedKey((prev) => (prev && next.some((i) => i.key === prev) ? prev : next[0]?.key || null));
-    } catch {
-      setError('Unable to load editorial review queue.');
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Unable to load editorial review queue.');
     } finally {
       setLoading(false);
     }
@@ -298,13 +307,21 @@ export function StitchEditorialWorkspace({
           <div className="min-w-0">
             <h2 id="editorial-queue-heading" className="text-base font-bold text-[#1D1D1F]">Editorial review queue</h2>
             <p className="mt-1 text-xs text-[#6E6E73]">
-              {queueCounts.awaitingReview > 0
-                ? `${queueCounts.awaitingReview} submitted item${queueCounts.awaitingReview === 1 ? '' : 's'} need review.`
-                : 'No submitted items are waiting for review.'}
+              {loading
+                ? 'Loading editorial records…'
+                : error
+                  ? 'Queue data could not be verified. Refresh after resolving the error.'
+                  : queueCounts.awaitingReview > 0
+                    ? `${queueCounts.awaitingReview} submitted item${queueCounts.awaitingReview === 1 ? '' : 's'} need review.`
+                    : 'No submitted items are waiting for review.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {queueCounts.awaitingReview > 0 ? (
+            {loading ? (
+              <span className="rounded-full border border-[#DCE5DC] bg-[#F7F7F5] px-3 py-1.5 text-xs font-semibold text-[#53645A]">Loading queue…</span>
+            ) : error ? (
+              <span className="rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700">Queue unavailable</span>
+            ) : queueCounts.awaitingReview > 0 ? (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800 tabular-nums">
                 {queueCounts.awaitingReview} awaiting review
               </span>
@@ -357,11 +374,17 @@ export function StitchEditorialWorkspace({
         )}
 
         {items.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-[#D2D2D7] bg-[#F7F7F5] px-5 py-10 text-center">
-            <CheckCircle2 className="mx-auto h-7 w-7 text-emerald-700" aria-hidden="true" />
-            <p className="mt-3 text-sm font-semibold text-[#1D1D1F]">The review queue is clear</p>
-            <p className="mt-1 text-xs text-[#6E6E73]">New submissions will appear here when they are ready for editorial review.</p>
-          </div>
+          loading ? (
+            <div className="rounded-xl border border-[#E5E5EA] bg-white px-5 py-8 text-center text-sm text-[#6E6E73]" role="status">Loading editorial records…</div>
+          ) : error ? (
+            <div className="rounded-xl border border-red-200 bg-red-50 px-5 py-8 text-center text-sm text-red-800" role="alert">The queue cannot be confirmed as empty because one or more data sources failed.</div>
+          ) : (
+            <div className="rounded-xl border border-dashed border-[#D2D2D7] bg-[#F7F7F5] px-5 py-10 text-center">
+              <CheckCircle2 className="mx-auto h-7 w-7 text-emerald-700" aria-hidden="true" />
+              <p className="mt-3 text-sm font-semibold text-[#1D1D1F]">The review queue is clear</p>
+              <p className="mt-1 text-xs text-[#6E6E73]">New submissions will appear here when they are ready for editorial review.</p>
+            </div>
+          )
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {items.slice(0, 9).map((item) => {

@@ -55,7 +55,7 @@ assert.match(media, /Media library|Managed Media|Upload/);
 assert.match(library, /Repository-backed static records are read-only/);
 assert.match(library, /Adopt as managed draft/);
 assert.match(maintenance, /Website Maintenance/);
-assert.match(notifications, /Admin notifications/);
+assert.match(notifications, /Notifications/);
 
 const queueCounts = getEditorialQueueCounts([
   { status: 'needs_review' },
@@ -68,6 +68,9 @@ assert.deepEqual(queueCounts, { awaitingReview: 3, drafts: 1, total: 5 });
 assert.deepEqual(getEditorialQueueCounts([]), { awaitingReview: 0, drafts: 0, total: 0 });
 assert.match(queue, /getEditorialQueueCounts\(items\)/);
 assert.match(queue, /All caught up/);
+assert.match(queue, /failedSources/);
+assert.match(queue, /Queue unavailable/);
+assert.match(queue, /cannot be confirmed as empty/);
 assert.match(queue, /queueCounts\.drafts/);
 assert.doesNotMatch(queue, /\} Awaiting QA/);
 
