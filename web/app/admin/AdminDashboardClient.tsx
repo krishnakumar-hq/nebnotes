@@ -23,6 +23,7 @@ import {
   StudentManagementPanel,
 } from '../../components/admin/AdminGovernancePanels';
 import { AdminShell, type AdminSectionId } from '../../components/admin/AdminShell';
+import { ADMIN_PORTAL_HISTORY_MARKER, useAdminPortalExit } from '../../components/admin/AdminPortalNavigationGuard';
 import { StitchOverviewPanel } from '../../components/admin/StitchOverviewPanel';
 import { StitchLearningAnalyticsPanel } from '../../components/admin/StitchLearningAnalyticsPanel';
 import { StitchEditorialWorkspace } from '../../components/admin/StitchEditorialWorkspace';
@@ -67,12 +68,24 @@ import {
   CalendarDays,
 } from 'lucide-react';
 
+const ADMIN_SECTION_IDS: readonly AdminSectionId[] = [
+  'overview', 'analytics', 'students', 'schoolContent', 'library', 'calendar',
+  'coverage', 'health', 'bachelors', 'reviews', 'reports', 'import', 'roles',
+  'audit', 'settings', 'media', 'contests',
+];
+
+function isAdminSectionId(value: unknown): value is AdminSectionId {
+  return typeof value === 'string' && (ADMIN_SECTION_IDS as readonly string[]).includes(value);
+}
+
 function AdminDashboardContent() {
   const searchParams = useSearchParams();
-  const initialTab = searchParams.get('tab') === 'bachelors' ? 'bachelors' : 'coverage';
+  const requestedTab = searchParams.get('tab');
+  const initialTab: AdminSectionId = isAdminSectionId(requestedTab) ? requestedTab : 'overview';
   const initialCourseId = searchParams.get('courseId') || '';
 
-  const { user, profile, loading, profileLoading, reloadUser, signOutUser } = useAuth();
+  const { user, profile, loading, profileLoading, reloadUser } = useAuth();
+  const { requestAdminPortalExit } = useAdminPortalExit();
   const [serverAdminVerified, setServerAdminVerified] = useState<boolean>(false);
   const [serverRole, setServerRole] = useState<StaffRole | null>(null);
   const [serverPermissions, setServerPermissions] = useState<Permission[]>([]);
@@ -92,9 +105,57 @@ function AdminDashboardContent() {
   const hasPerm = (perm: Permission) =>
     serverPermissions.includes(perm) || hasPermission(serverRole, perm);
 
-  const [activeTab, setActiveTab] = useState<AdminSectionId>(
-    initialTab === 'bachelors' ? 'bachelors' : 'overview'
-  );
+  const [activeTab, setActiveTabState] = useState<AdminSectionId>(initialTab);
+
+  const setActiveTab = (nextTab: AdminSectionId) => {
+    if (nextTab === activeTab) return;
+    if (typeof window !== 'undefined') {
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.set('tab', nextTab);
+      const currentState = window.history.state && typeof window.history.state === 'object'
+        ? (window.history.state as Record<string, unknown>)
+        : {};
+      window.history.pushState(
+        {
+          ...currentState,
+          [ADMIN_PORTAL_HISTORY_MARKER]: 'workspace',
+          __nebNotesAdminTab: nextTab,
+        },
+        '',
+        nextUrl.pathname + nextUrl.search + nextUrl.hash
+      );
+    }
+    setActiveTabState(nextTab);
+  };
+
+  useEffect(() => {
+    const currentState = window.history.state && typeof window.history.state === 'object'
+      ? (window.history.state as Record<string, unknown>)
+      : {};
+    window.history.replaceState(
+      { ...currentState, __nebNotesAdminTab: activeTab },
+      '',
+      window.location.href
+    );
+
+    const handleAdminTabPopState = (event: PopStateEvent) => {
+      const historicalState = event.state && typeof event.state === 'object'
+        ? (event.state as Record<string, unknown>)
+        : {};
+      const historicalTab = historicalState.__nebNotesAdminTab;
+      const urlTab = new URL(window.location.href).searchParams.get('tab');
+      setActiveTabState(
+        isAdminSectionId(historicalTab)
+          ? historicalTab
+          : isAdminSectionId(urlTab)
+            ? urlTab
+            : 'overview'
+      );
+    };
+
+    window.addEventListener('popstate', handleAdminTabPopState);
+    return () => window.removeEventListener('popstate', handleAdminTabPopState);
+  }, []);
 
   const coverageData = dataStore.getContentCoverage();
   const allNotes = dataStore.getAllNotes();
@@ -688,7 +749,6 @@ function AdminDashboardContent() {
       errorReportsCount={errorReports.length}
       globalSearch={globalSearch}
       onGlobalSearchChange={setGlobalSearch}
-      onSignOut={signOutUser}
     >
       {user && (
         <ReauthModal
@@ -846,13 +906,13 @@ function AdminDashboardContent() {
               </div>
             </div>
             <div className="pt-2 border-t border-[#E5E5EA] flex items-center justify-between gap-3">
-              <span className="text-xs text-[#6E6E73]">End current administrator session</span>
+              <span className="text-xs text-[#6E6E73]">Return to the student portal without signing out of your account</span>
               <button
                 type="button"
-                onClick={() => void signOutUser()}
+                onClick={requestAdminPortalExit}
                 className="px-4 py-2 rounded-xl bg-[#D92332] text-white text-xs font-semibold hover:bg-red-700"
               >
-                Confirm Sign Out
+                Exit Admin Portal
               </button>
             </div>
           </div>
