@@ -70,11 +70,6 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://apis.google.com" />
-      </head>
       <body className="bg-cream-50 text-nepal-navy">
         <GoogleFontsLoader />
         <script
