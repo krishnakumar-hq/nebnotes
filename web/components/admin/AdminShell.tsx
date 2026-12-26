@@ -242,6 +242,17 @@ export function AdminShell({
 
   const renderNavList = () => (
     <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+      <div className="mb-3">
+        <Link
+          href="/admin/python-studio"
+          aria-label="Open Academic Content Studio"
+          title={sidebarCollapsed ? 'Academic Content Studio' : undefined}
+          className={`relative w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[13px] font-semibold text-emerald-100 bg-white/5 hover:bg-white/10 ${sidebarCollapsed ? 'lg:justify-center lg:px-2' : ''}`}
+        >
+          <Code2 className="w-4 h-4 shrink-0" />
+          <span className={sidebarCollapsed ? 'lg:sr-only truncate' : 'truncate'}>Academic Content Studio</span>
+        </Link>
+      </div>
       {navGroups.map((group, groupIndex) => {
         const groupItems = visibleItems.filter((item) => item.group === group.id);
         if (groupItems.length === 0) return null;
@@ -448,11 +459,13 @@ export function AdminShell({
 
               <Link
                 href="/admin/python-studio"
-                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#BFD3C2] bg-[#F1F8F1] text-xs font-semibold text-[#21652A] hover:bg-[#E6F2E7]"
-                title="Open the separately password-locked Python Studio Web Edition"
+                aria-label="Open Academic Content Studio"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#BFD3C2] bg-[#F1F8F1] text-xs font-semibold text-[#21652A] hover:bg-[#E6F2E7]"
+                title="Open the separately password-locked Academic Content Studio"
               >
                 <Code2 className="w-3.5 h-3.5" />
-                Python Studio
+                <span className="hidden sm:inline">Academic Content Studio</span>
+                <span className="sm:hidden">Studio</span>
               </Link>
 
               <div className="hidden xl:flex items-center gap-2.5 pl-2 border-l border-[#E5E5EA]">
