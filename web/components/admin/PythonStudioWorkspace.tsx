@@ -1110,7 +1110,31 @@ function BulkQuestionImporter({ user }: { user: User }) {
       </div>
       {records.length > 0 && <div className="rounded-2xl border border-[#E0E7E0] bg-white p-4">
         <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-sm font-bold">Import preview</h3><p className="mt-1 text-xs text-[#66736A]">{records.length} detected · {nextIndex} saved · {records.length-nextIndex} remaining</p></div><button type="button" onClick={()=>void saveNextBatch()} disabled={busy || nextIndex>=records.length || !chapterId} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#21652A] px-4 text-xs font-semibold text-white disabled:opacity-50"><Save className="h-4 w-4" />{busy?'Saving…':'Save next batch ('+Math.min(40,records.length-nextIndex)+')'}</button></div>
-        <div className="mt-3 space-y-2">{records.slice(0,3).map((item,index)=><div key={item.number+'-'+index} className="rounded-xl bg-[#F7F9F7] p-3"><div className="text-[10px] font-bold uppercase text-[#2E7D32]">Question {item.number}</div><p className="mt-1 text-xs font-semibold">{item.question}</p><p className="mt-1 whitespace-pre-wrap text-xs text-[#637065]">{item.answer.slice(0,500)}{item.answer.length>500?'…':''}</p></div>)}</div>
+        <div className="mt-3 max-h-[65vh] space-y-2 overflow-y-auto">
+          {records.map((item,index)=>(
+            <details key={item.number+'-'+index} open={index===0} className="rounded-xl border border-[#E5EAE5] bg-[#F7F9F7] p-3">
+              <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#26352B]">
+                <span>Question {item.number} · {item.question.slice(0,120) || 'Empty question'}{item.question.length>120?'…':''}</span>
+                <span className="text-[10px] font-bold uppercase text-[#2E7D32]">{index<nextIndex?'Saved draft':'Ready to review'}</span>
+              </summary>
+              <div className="mt-3 grid gap-3">
+                <label className="text-[11px] font-semibold text-[#53645A]">Question number
+                  <input value={item.number} disabled={index<nextIndex} onChange={(event)=>setRecords((items)=>items.map((record,recordIndex)=>recordIndex===index?{...record,number:event.target.value}:record))} className="mt-1 min-h-9 w-full rounded-lg border border-[#D2DAD2] bg-white px-3 text-xs font-normal disabled:bg-[#F1F1F1]" />
+                </label>
+                <label className="text-[11px] font-semibold text-[#53645A]">Complete question
+                  <textarea rows={4} value={item.question} disabled={index<nextIndex} onChange={(event)=>setRecords((items)=>items.map((record,recordIndex)=>recordIndex===index?{...record,question:event.target.value}:record))} className="mt-1 w-full rounded-lg border border-[#D2DAD2] bg-white p-3 text-xs font-normal leading-5 disabled:bg-[#F1F1F1]" />
+                </label>
+                <label className="text-[11px] font-semibold text-[#53645A]">Complete answer / solution
+                  <textarea rows={5} value={item.answer} disabled={index<nextIndex} onChange={(event)=>setRecords((items)=>items.map((record,recordIndex)=>recordIndex===index?{...record,answer:event.target.value}:record))} className="mt-1 w-full rounded-lg border border-[#D2DAD2] bg-white p-3 text-xs font-normal leading-5 disabled:bg-[#F1F1F1]" />
+                </label>
+                <div className="flex flex-wrap justify-between gap-2 text-[10px] text-[#66736A]">
+                  <span>{item.question.length.toLocaleString()} question characters · {item.answer.length.toLocaleString()} answer characters</span>
+                  <button type="button" disabled={index<nextIndex} onClick={()=>setRecords((items)=>items.filter((_record,recordIndex)=>recordIndex!==index))} className="rounded-lg border border-red-200 px-3 py-1.5 font-semibold text-red-700 disabled:cursor-not-allowed disabled:opacity-40">Exclude this question</button>
+                </div>
+              </div>
+            </details>
+          ))}
+        </div>
       </div>}
       {message && <p role="status" className="rounded-xl border border-[#DCE5DC] bg-white p-3 text-xs leading-5 text-[#526256]">{message}</p>}
     </section>
