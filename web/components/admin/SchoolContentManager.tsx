@@ -834,8 +834,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
     const targetTextBlockId = targetTextBlock?.id || 'text-main';
     const targetText = targetTextBlock?.text || '';
     const { end } = readEditorSelection(targetText, targetTextBlockId);
-    const afterTextExists = end < targetText.length;
-    if (blocks.length + 1 + (afterTextExists ? 1 : 0) > 80) {
+    if (blocks.length + 2 > 80) {
       setError('A content item can have up to 80 ordered text and media blocks. Remove or combine a section before inserting more media.');
       return;
     }
@@ -847,6 +846,10 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
       (_index, kind) => (kind === 'block' ? 'block-' : 'text-') + crypto.randomUUID(),
       targetTextBlockId
     );
+    if (inserted.blocks.length > 80 || inserted.attachments.length > 20) {
+      setError('This insertion would exceed the 80 ordered-block or 20-attachment limit. No content was changed.');
+      return;
+    }
     setAttachments(inserted.attachments);
     setBlocks(inserted.blocks);
     setBody(inserted.body);
