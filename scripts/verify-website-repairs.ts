@@ -43,6 +43,10 @@ assert.ok(home.includes("await import('../lib/nepalDateLabels')"), 'Nepali date 
 assert.ok(home.includes("timeZone: 'Asia/Kathmandu'") && home.includes("hourCycle: 'h23'"), 'date refresh is scheduled against Nepal midnight');
 assert.match(home, /const SearchModal = dynamic\(/, 'homepage search modal is split from initial JavaScript');
 assert.match(home, /searchOpen && <SearchModal/, 'homepage search modal only mounts when requested');
+assert.doesNotMatch(home, /GradeExplorer3D|gradeCatalog/, 'homepage client does not bundle the server-rendered grade catalog');
+assert.match(homePage, /import \\{ GradeExplorer3D \\}/, 'homepage page imports the grade cards on the server');
+assert.match(homePage, /gradeExplorer=\\{<GradeExplorer3D \\/>\\}/, 'homepage passes grade cards into the client as a rendered slot');
+assert.doesNotMatch(gradeExplorer, /^['\"]use client['\"]/m, 'grade cards remain a server component');
 const quickAccessStart = home.indexOf('<section aria-labelledby="quick-start-heading"');
 const quickAccessEnd = home.indexOf('</section>', quickAccessStart);
 assert.ok(quickAccessStart >= 0 && quickAccessEnd > quickAccessStart, 'homepage quick-access card exists');
