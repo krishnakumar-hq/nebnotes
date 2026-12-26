@@ -1,0 +1,45 @@
+{
+  "id": "draft-7d70513cba61",
+  "subjectId": "g11-sci-math",
+  "chapterId": "g11-mat-text-c20",
+  "grade": "11",
+  "status": "published",
+  "stream": "science",
+  "title": "Numerical Integration",
+  "summary": "Study material for Numerical Integration.",
+  "introduction": "Study material for Numerical Integration.",
+  "lessonText": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-chapter-20--d4eda17153.pdf|NEB_Notes_Nepal_Grade_11_Chapter_20_Numerical_Integration_Solved_Exercises)",
+  "isPrescribedText": false,
+  "contentSchemaVersion": 2,
+  "sections": [
+    {
+      "heading": "Introduction",
+      "content": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-chapter-20--d4eda17153.pdf|NEB_Notes_Nepal_Grade_11_Chapter_20_Numerical_Integration_Solved_Exercises)"
+    }
+  ],
+  "definitions": [],
+  "formulas": [],
+  "stepByStepExamples": [],
+  "quickRevisionPoints": [],
+  "commonMistakesToAvoid": [],
+  "keyGlossary": [],
+  "sourceReferences": [],
+  "version": 1,
+  "author": "NEB Notes Nepal",
+  "lastUpdated": "2026-12-25T16:38:34Z",
+  "readTimeMinutes": 1,
+  "unitNumber": 7,
+  "unitTitle": "Computational Methods",
+  "section": "Textbook Units",
+  "outlinePath": [
+    "Numerical Integration"
+  ],
+  "contentModelVersion": 1,
+  "orderedContent": [
+    {
+      "type": "pdf",
+      "src": "/documents/editor-content/neb-notes-nepal-grade-11-chapter-20--d4eda17153.pdf",
+      "caption": "NEB_Notes_Nepal_Grade_11_Chapter_20_Numerical_Integration_Solved_Exercises"
+    }
+  ]
+}
