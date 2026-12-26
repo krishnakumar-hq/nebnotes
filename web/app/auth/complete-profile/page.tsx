@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth, isBachelorProfileComplete } from '../../../lib/authContext';
-import { sanitizeReturnUrl } from '../../../lib/securityUtils';
+import { sanitizeProfileImageSrc, sanitizeReturnUrl } from '../../../lib/securityUtils';
 import { bachelorStore } from '../../../lib/bachelorStore';
 import {
   NEPAL_BACHELOR_COLLEGES,
@@ -246,6 +246,10 @@ function CompleteProfileContent() {
     }
   };
 
+  const safeProfilePicturePreview =
+    sanitizeProfileImageSrc(profilePicturePreview, true) ||
+    sanitizeProfileImageSrc(profile?.photoURL);
+
   if (loading) {
     return <SkeletonProfileForm label="Checking your student session and preparing the profile form" />;
   }
@@ -291,9 +295,9 @@ function CompleteProfileContent() {
               {/* Optional Profile Picture */}
               <div className="flex items-center gap-4 p-3 rounded-2xl bg-[#F5F5F7] border border-[#E5E5EA]">
                 <div className="relative w-14 h-14 rounded-full bg-white border border-[#D2D2D7] overflow-hidden flex items-center justify-center shrink-0">
-                  {profilePicturePreview || profile?.photoURL ? (
+                  {safeProfilePicturePreview ? (
                     <img
-                      src={profilePicturePreview || profile?.photoURL}
+                      src={safeProfilePicturePreview}
                       alt="Profile preview"
                       className="w-full h-full object-cover"
                     />
