@@ -1,14 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { verifyFirebaseIdToken, type VerifiedFirebaseToken } from '../../../../lib/firebaseServerAuth';
 import { getMediaStorage } from '../../../../lib/mediaBucket';
+import { PROFILE_SESSION_COOKIE } from '../../../../lib/profileImageSession';
 
 const NO_STORE = {
-  'Cache-Control': 'private, max-age=900, must-revalidate',
+  'Cache-Control': 'private, no-store, no-cache, must-revalidate',
+  'Vary': 'Cookie',
   'X-Content-Type-Options': 'nosniff',
   'Cross-Origin-Resource-Policy': 'same-origin',
   'Content-Disposition': 'inline; filename="profile-picture"',
 };
 
-function readOwnedImageKey(req: NextRequest): string | null {
+function jsonError(message: string, status: number, code: string) {
+  return NextResponse.json(
+    { error: message, code },
+    { status, headers: { 'Cache-Control': 'no-store', 'Vary': 'Cookie', 'X-Content-Type-Options': 'nosniff' } }
+  );
+}
+
+function readOwnedImageKey(req: NextRequest): { key: string; uid: string } | null {
   const prefix = '/api/profile-picture/';
   if (!req.nextUrl.pathname.startsWith(prefix)) return null;
   try {
@@ -17,25 +27,64 @@ function readOwnedImageKey(req: NextRequest): string | null {
     const [uid, filename] = parts;
     if (!/^[A-Za-z0-9_-]{10,128}$/.test(uid)) return null;
     if (!/^[a-f0-9-]{36}-avatar\.(jpg|png|webp)$/i.test(filename)) return null;
-    return 'profile-media/' + uid + '/' + filename;
+    return { uid, key: 'profile-media/' + uid + '/' + filename };
   } catch {
     return null;
   }
 }
 
+/**
+ * Profile images are private. The browser receives a short-lived HttpOnly
+ * cookie from /api/profile-picture/session; the URL itself is never a bearer secret.
+ */
+export async function authorizeProfileImageOwner(
+  req: NextRequest,
+  requestedUid: string,
+  verifier: (token: string) => Promise<VerifiedFirebaseToken> = verifyFirebaseIdToken
+): Promise<{ ok: true } | { ok: false; response: NextResponse }> {
+  const token = req.cookies.get(PROFILE_SESSION_COOKIE)?.value;
+  if (!token || token.length > 8192) {
+    return {
+      ok: false,
+      response: jsonError('Sign in to view this profile picture.', 401, 'PROFILE_SESSION_REQUIRED'),
+    };
+  }
+
+  try {
+    const identity = await verifier(token);
+    if (identity.uid !== requestedUid) {
+      return {
+        ok: false,
+        response: jsonError('You are not allowed to view another account’s profile picture.', 403, 'PROFILE_IMAGE_OWNER_MISMATCH'),
+      };
+    }
+    return { ok: true };
+  } catch {
+    return {
+      ok: false,
+      response: jsonError('The profile image session is invalid or expired. Sign in again.', 401, 'INVALID_PROFILE_SESSION'),
+    };
+  }
+}
+
 async function handle(req: NextRequest, headOnly = false) {
-  const key = readOwnedImageKey(req);
-  if (!key) return NextResponse.json({ error: 'Profile picture not found.' }, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+  const image = readOwnedImageKey(req);
+  if (!image) return jsonError('Profile picture not found.', 404, 'PROFILE_IMAGE_NOT_FOUND');
+
+  // Enforce identity-to-resource ownership before reading any D1 metadata or bytes.
+  const key = image.key;
+  const authorization = await authorizeProfileImageOwner(req, image.uid);
+  if (!authorization.ok) return authorization.response;
 
   const storage = getMediaStorage();
-  if (!storage) return NextResponse.json({ error: 'Profile image storage is unavailable.' }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+  if (!storage) return jsonError('Profile image storage is unavailable.', 503, 'MEDIA_DB_UNAVAILABLE');
 
   try {
     const metadata = await storage.head(key);
-    if (!metadata) return NextResponse.json({ error: 'Profile picture not found.' }, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+    if (!metadata) return jsonError('Profile picture not found.', 404, 'PROFILE_IMAGE_NOT_FOUND');
     const contentType = metadata.httpMetadata?.contentType || '';
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(contentType) || metadata.size > 5 * 1024 * 1024) {
-      return NextResponse.json({ error: 'Profile image metadata is invalid.' }, { status: 415, headers: { 'Cache-Control': 'no-store' } });
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(contentType) || metadata.size < 1 || metadata.size > 5 * 1024 * 1024) {
+      return jsonError('Profile image metadata is invalid.', 415, 'INVALID_PROFILE_IMAGE_METADATA');
     }
 
     const headers = new Headers(NO_STORE);
@@ -45,10 +94,10 @@ async function handle(req: NextRequest, headOnly = false) {
     if (headOnly) return new Response(null, { status: 200, headers });
 
     const object = await storage.get(key);
-    if (!object) return NextResponse.json({ error: 'Profile picture not found.' }, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+    if (!object) return jsonError('Profile picture not found.', 404, 'PROFILE_IMAGE_NOT_FOUND');
     return new Response(object.body, { status: 200, headers });
   } catch {
-    return NextResponse.json({ error: 'Profile image delivery is temporarily unavailable.' }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+    return jsonError('Profile image delivery is temporarily unavailable.', 503, 'PROFILE_IMAGE_DELIVERY_FAILED');
   }
 }
 

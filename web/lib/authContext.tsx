@@ -350,23 +350,56 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     // onIdTokenChanged fires on sign-in, sign-out, token refresh, and after user.reload().
     // Resolve against auth.currentUser as well so an older initial null callback cannot
     // erase a session that Firebase has already restored or just established.
+    // Keep the private-image HttpOnly cookie in step with Firebase sign-in,
+    // token refresh and sign-out. Serialize callbacks so an old logout cannot
+    // clear a newer user's session cookie.
+    let profileSessionQueue: Promise<void> = Promise.resolve();
     const unsubscribe = onIdTokenChanged(auth, (currentUser) => {
       const resolvedUser = currentUser ?? auth.currentUser;
-      if (resolvedUser) {
-        clearPrivateStudyCache(resolvedUser.uid);
-        setUser(cloneFirebaseUser(resolvedUser));
-        setProfile((prev) =>
-          prev && prev.uid === resolvedUser.uid ? prev : createBaselineProfile(resolvedUser)
-        );
-        setLoading(false);
-        loadProfile(resolvedUser);
-      } else {
-        setUser(null);
-        setProfile(null);
-        setNeedsProfileCompletion(false);
-        setLoading(false);
-        setProfileLoading(false);
-      }
+      profileSessionQueue = profileSessionQueue
+        .catch(() => undefined)
+        .then(async () => {
+          try {
+            if (resolvedUser) {
+              const idToken = await resolvedUser.getIdToken();
+              const response = await fetch('/api/profile-picture/session', {
+                method: 'POST',
+                headers: { Authorization: 'Bearer ' + idToken },
+                credentials: 'same-origin',
+                cache: 'no-store',
+                signal: AbortSignal.timeout(8000),
+              });
+              if (!response.ok) throw new Error('Profile image session rejected.');
+            } else {
+              const response = await fetch('/api/profile-picture/session', {
+                method: 'DELETE',
+                credentials: 'same-origin',
+                cache: 'no-store',
+                signal: AbortSignal.timeout(8000),
+              });
+              if (!response.ok) throw new Error('Profile image session could not be cleared.');
+            }
+          } catch {
+            // Fail closed for private image reads without blocking Firebase sign-in.
+            console.warn('Private profile image session could not be synchronized.');
+          }
+
+          if (resolvedUser) {
+            clearPrivateStudyCache(resolvedUser.uid);
+            setUser(cloneFirebaseUser(resolvedUser));
+            setProfile((prev) =>
+              prev && prev.uid === resolvedUser.uid ? prev : createBaselineProfile(resolvedUser)
+            );
+            setLoading(false);
+            loadProfile(resolvedUser);
+          } else {
+            setUser(null);
+            setProfile(null);
+            setNeedsProfileCompletion(false);
+            setLoading(false);
+            setProfileLoading(false);
+          }
+        });
     });
 
     return () => unsubscribe();

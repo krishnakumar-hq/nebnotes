@@ -17,12 +17,22 @@ build
 
 # Environment variables & secrets (Never commit secrets)
 .env
+.env.*
+!.env.example
 .env*.local
 .env.production
 .env.development
 .env.test
 web/.env.local
 mobile/.env.local
+
+# Cloudflare Workers local secrets
+.dev.vars
+.dev.vars.*
+
+# Firebase Admin service-account credentials
+**/firebase-adminsdk-*.json
+**/*service-account*.json
 
 # TypeScript build info
 *.tsbuildinfo
