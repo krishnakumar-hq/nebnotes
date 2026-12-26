@@ -80,8 +80,31 @@ const cursorInserted = insertManagedAttachmentsAtCursor(
 assert.deepEqual(cursorInserted.blocks.map((block) =>
   block.type === 'text' ? block.text : block.attachmentKey
 ), ['alpha ', keys[1], keys[2], 'SELECTED omega']);
-assert.equal(cursorInserted.cursor, 6);
+assert.equal(cursorInserted.cursor, 0);
+assert.equal(cursorInserted.cursorBlockId, 'text-0');
 assert.equal(cursorInserted.attachments.length, 2);
+
+// Insert into the SECOND text section, not the first section, after an existing image.
+// This reproduces: A → image → BCDEFG → image → PDF → HIJ.
+const targetedInsert = insertManagedAttachmentsAtCursor(
+  [
+    { id: 'section-a', type: 'text', text: 'A' },
+    { id: 'section-a-image', type: 'attachment', attachmentKey: keys[0] },
+    { id: 'section-b', type: 'text', text: 'BCDEFGHIJ' },
+  ],
+  [attachments[0]],
+  [attachments[1], attachments[2]],
+  6,
+  (index, kind) => kind + '-targeted-' + index,
+  'section-b'
+);
+assert.deepEqual(targetedInsert.blocks.map((block) =>
+  block.type === 'text' ? block.text : block.attachmentKey
+), ['A', keys[0], 'BCDEFG', keys[1], keys[2], 'HIJ']);
+assert.equal(targetedInsert.cursor, 0);
+assert.equal(targetedInsert.cursorBlockId, 'text-targeted-0');
+assert.deepEqual(safeManagedContentBlocks(targetedInsert.blocks, targetedInsert.attachments, targetedInsert.body), targetedInsert.blocks,
+  'Ordered media inserted into later sections must survive validation and save/reload.');
 const duplicateInsert = insertManagedAttachmentsAtCursor(
   cursorInserted.blocks,
   cursorInserted.attachments,
@@ -100,7 +123,26 @@ const noTextInsert = insertManagedAttachmentsAtCursor(
   0,
   (index, kind) => kind + '-empty-' + index
 );
-assert.deepEqual(noTextInsert.blocks.map((block) => block.type), ['text', 'attachment']);
+assert.deepEqual(noTextInsert.blocks.map((block) => block.type), ['text', 'attachment', 'text']);
+assert.equal(noTextInsert.cursorBlockId, 'text-empty-0');
+assert.equal(noTextInsert.cursor, 0);
+
+const endOfTextInsert = insertManagedAttachmentsAtCursor(
+  [{ id: 'end-text', type: 'text', text: 'A' }],
+  [],
+  [attachments[0]],
+  1,
+  (index, kind) => kind + '-end-' + index,
+  'end-text'
+);
+assert.deepEqual(endOfTextInsert.blocks.map((block) =>
+  block.type === 'text' ? block.text : block.attachmentKey
+), ['A', keys[0], '']);
+assert.equal(endOfTextInsert.cursorBlockId, 'text-end-0');
+assert.equal(endOfTextInsert.cursor, 0);
+assert.equal(endOfTextInsert.blocks.length, 3,
+  'Cursor insertion at the end must retain the empty continuation text block so typing can resume after the media.');
+assert.equal(endOfTextInsert.blocks.filter((block) => block.type === 'attachment').length, 1);
 
 
 const mergeCurrentBlocks: ManagedContentBlock[] = [
@@ -160,6 +202,11 @@ const adminApi = source('web/app/api/admin/site-content/route.ts');
 const publicApi = source('web/app/api/public-content/route.ts');
 const manager = source('web/components/admin/SchoolContentManager.tsx');
 const visualStudio = source('web/components/admin/PythonStudioWorkspace.tsx');
+const adminMediaApi = source('web/app/api/admin/media/route.ts');
+const adminMediaManager = source('web/components/admin/AdminMediaManager.tsx');
+const studentPreviewFrame = source('web/components/admin/StudentPreviewFrame.tsx');
+const editorPreview = source('web/app/editor-preview/EditorPreviewClient.tsx');
+const notificationsPanel = source('web/components/admin/AdminNotificationsPanel.tsx');
 const mediaManager = source('web/components/admin/AdminMediaManager.tsx');
 const adminShell = source('web/components/admin/AdminShell.tsx');
 
@@ -172,6 +219,8 @@ const calendarManager = source('web/components/admin/AdminCalendarManager.tsx');
 const calendarPage = source('web/app/calendar/CalendarClient.tsx');
 const dashboard = source('web/app/admin/AdminDashboardClient.tsx');
 const adminPage = source('web/app/admin/page.tsx');
+const bachelorDashboard = source('web/app/admin/AdminDashboardClient.tsx');
+const bachelorRoute = source('web/app/api/admin/bachelor-resources/route.ts');
 
 assert.match(model, /'needs_review'/);
 assert.match(model, /'archived'/);
@@ -185,6 +234,8 @@ assert.match(manager, /insertAttachmentAtCursor/);
 assert.match(manager, /readEditorSelection/);
 assert.match(manager, /editorSelectionRef/);
 assert.match(manager, /insertManagedAttachmentsAtCursor/);
+assert.match(manager, /blocks\.length \+ 2 > 80/);
+assert.match(manager, /inserted\.blocks\.length > 80 \|\| inserted\.attachments\.length > 20/);
 assert.match(manager, /moveBlock\(index, -1\)/);
 assert.match(manager, /restoreRevision/);
 assert.match(manager, /mergeManagedContentBlocks/);
@@ -248,6 +299,34 @@ assert.ok(manager.includes('lockContentType'));
 assert.ok(manager.includes('Lesson / chapter'));
 assert.ok(manager.includes("setDestinationType('chapter')"));
 assert.match(visualStudio, /StudentPreviewFrame/);
+assert.doesNotMatch(visualStudio, /ReauthModal/);
+assert.doesNotMatch(visualStudio, /python-studio\/api\/session/);
+assert.match(visualStudio, /void persistDraft\(\)/);
+assert.match(visualStudio, /onClick=\{\(\)=>void saveBatch\(\)\}/);
+assert.match(adminPage, /requirePrimaryAdminPage/);
+assert.doesNotMatch(adminPage, /requirePythonStudioPageSession/);
+assert.match(adminMediaApi, /requireReauth:\s*permission === 'content\.edit'/);
+assert.match(adminMediaApi, /typeof body\?\.fileName === 'string'/);
+assert.match(adminMediaManager, /filename: file\.name/);
+assert.doesNotMatch(adminMediaManager, /uploadFilesWithReauth/);
+assert.match(studentPreviewFrame, /admin-student-preview-root/);
+assert.match(studentPreviewFrame, /MutationObserver/);
+assert.ok(editorPreview.includes(String.raw`\/api\/media\/school\/`), 'Editor preview allowlist must include the escaped managed-media route.');
+assert.match(adminShell, /handleSelect\('notifications'\)/);
+assert.ok(dashboard.includes("'audit', 'notifications', 'settings'"));
+assert.ok(adminShell.includes('[class*="bg-[#F0F7F2]"]'));
+assert.ok(adminShell.includes('[class*="bg-[#F7F7F5]"]'));
+assert.ok(adminShell.includes('[class*="text-[#0071E3]"]'));
+assert.match(adminShell, /target="_blank"/);
+assert.match(dashboard, /AdminNotificationsPanel/);
+assert.match(notificationsPanel, /mark_all_read/);
+assert.match(bachelorDashboard, /bachelorTextSelectionsRef/);
+assert.match(bachelorDashboard, /activeBachelorTextBlockIdRef/);
+assert.match(bachelorDashboard, /targetTextBlockId/);
+assert.match(bachelorDashboard, /required=\{Boolean\(!bachelorBlocks\.some/);
+assert.match(bachelorDashboard, /const requiresStepUp = resStatus === 'published' \|\| resStatus === 'verified' \|\| resStatus === 'archived'/);
+assert.match(bachelorRoute, /requireReauth: requestedStatus === 'published' \|\| requestedStatus === 'verified' \|\| requestedStatus === 'unpublished' \|\| requestedStatus === 'archived'/);
+assert.match(bachelorRoute, /primaryOwnerOnly: true, requireReauth: true/);
 assert.match(visualStudio, /view === 'notices'/);
 assert.match(visualStudio, /initialContentType="notice"/);
 assert.match(visualStudio, /label:'Academic calendar'/);

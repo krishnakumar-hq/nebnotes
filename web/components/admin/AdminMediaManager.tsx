@@ -128,109 +128,109 @@ export function AdminMediaManager({ user, onSelectAsset }: { user: User; onSelec
     void loadMedia();
   }, [loadMedia]);
 
-  const uploadFilesWithReauth = (fileList: FileList | File[]) => {
+  const uploadFiles = async (fileList: FileList | File[]) => {
     const files = Array.from(fileList);
     if (files.length === 0) return;
 
-    setReauthState({
-      open: true,
-      actionLabel: `Upload ${files.length} media file(s) to D1 Media Storage`,
-      run: async () => {
-        const token = await user.getIdToken(true);
-        let uploadedCount = 0;
-        setUploadPercent(0);
+    setError(null);
+    setNotice(null);
+    setUploadPercent(0);
+    try {
+      const token = await user.getIdToken();
+      let uploadedCount = 0;
+      for (let fileIndex = 0; fileIndex < files.length; fileIndex++) {
+        const file = files[fileIndex];
+        if (file.size < 1 || file.size > 20 * 1024 * 1024) {
+          throw new Error(file.name + ' must be between 1 byte and 20 MiB.');
+        }
+        setUploadProgress(`Uploading ${file.name} (${fileIndex + 1}/${files.length})...`);
 
-        for (let fIdx = 0; fIdx < files.length; fIdx++) {
-          const file = files[fIdx];
-          setUploadProgress(`Uploading ${file.name} (${fIdx + 1}/${files.length})...`);
+        const initResponse = await fetch('/api/admin/media', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+            'x-media-action': 'init',
+          },
+          body: JSON.stringify({
+            filename: file.name,
+            contentType: file.type || 'application/octet-stream',
+            size: file.size,
+          }),
+        });
+        const initData = (await initResponse.json().catch(() => null)) as {
+          sessionId?: string;
+          error?: string;
+        } | null;
+        if (!initResponse.ok || !initData?.sessionId) {
+          throw new Error(initData?.error || `Failed to initialize upload for ${file.name}.`);
+        }
 
-          const initRes = await fetch('/api/admin/media', {
+        try {
+          const totalChunks = Math.max(1, Math.ceil(file.size / chunkSizeBytes));
+          for (let chunkIndex = 0; chunkIndex < totalChunks; chunkIndex++) {
+            const startByte = chunkIndex * chunkSizeBytes;
+            const endByte = Math.min(file.size, startByte + chunkSizeBytes);
+            const buffer = await file.slice(startByte, endByte).arrayBuffer();
+            const hash = await sha256Hex(buffer);
+            setUploadProgress(`Uploading ${file.name} — chunk ${chunkIndex + 1}/${totalChunks}...`);
+            setUploadPercent(Math.round(((fileIndex + ((chunkIndex + 1) / totalChunks)) / files.length) * 100));
+
+            const chunkResponse = await fetch('/api/admin/media', {
+              method: 'POST',
+              headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/octet-stream',
+                'x-media-action': 'chunk',
+                'x-upload-session-id': initData.sessionId,
+                'x-chunk-index': String(chunkIndex),
+                'x-chunk-sha256': hash,
+              },
+              body: buffer,
+            });
+            if (!chunkResponse.ok) {
+              const chunkError = (await chunkResponse.json().catch(() => null)) as { error?: string } | null;
+              throw new Error(chunkError?.error || `Chunk ${chunkIndex + 1} failed for ${file.name}.`);
+            }
+          }
+
+          const finalizeResponse = await fetch('/api/admin/media', {
             method: 'POST',
             headers: {
               Authorization: `Bearer ${token}`,
               'Content-Type': 'application/json',
-              'x-media-action': 'init',
+              'x-media-action': 'finalize',
             },
-            body: JSON.stringify({
-              fileName: file.name,
-              contentType: file.type || 'application/octet-stream',
-              size: file.size,
-            }),
+            body: JSON.stringify({ sessionId: initData.sessionId }),
           });
-          const initData = (await initRes.json().catch(() => null)) as {
-            sessionId?: string;
-            error?: string;
-          } | null;
-          if (!initRes.ok || !initData?.sessionId) {
-            throw new Error(initData?.error || `Failed to initialize upload for ${file.name}.`);
+          if (!finalizeResponse.ok) {
+            const finalizeError = (await finalizeResponse.json().catch(() => null)) as { error?: string } | null;
+            throw new Error(finalizeError?.error || `Finalization failed for ${file.name}.`);
           }
-
-          try {
-            const totalChunks = Math.max(1, Math.ceil(file.size / chunkSizeBytes));
-            for (let chunkIndex = 0; chunkIndex < totalChunks; chunkIndex++) {
-              const start = chunkIndex * chunkSizeBytes;
-              const end = Math.min(file.size, start + chunkSizeBytes);
-              const slice = file.slice(start, end);
-              const buffer = await slice.arrayBuffer();
-              const hash = await sha256Hex(buffer);
-
-              setUploadProgress(
-                `Uploading ${file.name} — chunk ${chunkIndex + 1}/${totalChunks}...`
-              );
-              setUploadPercent(Math.round(((fIdx + ((chunkIndex + 1) / totalChunks)) / files.length) * 100));
-              const chunkRes = await fetch('/api/admin/media', {
-                method: 'POST',
-                headers: {
-                  Authorization: `Bearer ${token}`,
-                  'Content-Type': 'application/octet-stream',
-                  'x-media-action': 'chunk',
-                  'x-upload-session-id': initData.sessionId,
-                  'x-chunk-index': String(chunkIndex),
-                  'x-chunk-sha256': hash,
-                },
-                body: buffer,
-              });
-              if (!chunkRes.ok) {
-                const cErr = (await chunkRes.json().catch(() => null)) as { error?: string } | null;
-                throw new Error(cErr?.error || `Chunk ${chunkIndex + 1} failed for ${file.name}.`);
-              }
-            }
-
-            const finRes = await fetch('/api/admin/media', {
-              method: 'POST',
-              headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json',
-                'x-media-action': 'finalize',
-              },
-              body: JSON.stringify({ sessionId: initData.sessionId }),
-            });
-            if (!finRes.ok) {
-              const fErr = (await finRes.json().catch(() => null)) as { error?: string } | null;
-              throw new Error(fErr?.error || `Finalization failed for ${file.name}.`);
-            }
-            uploadedCount++;
-            setUploadPercent(Math.round(((fIdx + 1) / files.length) * 100));
-          } catch (err) {
-            await fetch('/api/admin/media', {
-              method: 'POST',
-              headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json',
-                'x-media-action': 'abort',
-              },
-              body: JSON.stringify({ sessionId: initData.sessionId }),
-            }).catch(() => undefined);
-            throw err;
-          }
+          uploadedCount++;
+          setUploadPercent(Math.round(((fileIndex + 1) / files.length) * 100));
+        } catch (cause) {
+          await fetch('/api/admin/media', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json',
+              'x-media-action': 'abort',
+            },
+            body: JSON.stringify({ sessionId: initData.sessionId }),
+          }).catch(() => undefined);
+          throw cause;
         }
+      }
 
-        setUploadProgress(null);
-        setUploadPercent(null);
-        setNotice(`Successfully uploaded ${uploadedCount} file(s) to D1 Media Storage.`);
-        await loadMedia();
-      },
-    });
+      setNotice(`Successfully uploaded ${uploadedCount} file(s) to D1 Media Storage.`);
+      await loadMedia();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Media upload failed.');
+    } finally {
+      setUploadProgress(null);
+      setUploadPercent(null);
+    }
   };
 
   const handleDeleteAsset = (asset: MediaAsset) => {
@@ -349,7 +349,7 @@ export function AdminMediaManager({ user, onSelectAsset }: { user: User; onSelec
             e.preventDefault();
             setDragOver(false);
             if (e.dataTransfer.files.length > 0) {
-              uploadFilesWithReauth(e.dataTransfer.files);
+              uploadFiles(e.dataTransfer.files);
             }
           }}
           data-drag-over={dragOver}
@@ -363,7 +363,7 @@ export function AdminMediaManager({ user, onSelectAsset }: { user: User; onSelec
             Upload Educational Media & Documents
           </h2>
           <p className="text-xs text-[#6E6E73] mt-1">
-            Drag & drop or browse PDF, PNG, JPG, WEBP, SVG, MP4, PPTX, DOCX, TXT, or Markdown files.
+            Drag & drop or browse PDF, JPG, PNG, WEBP, GIF, MP4, WEBM, MOV, MP3, M4A, OGG, WAV, PPT/PPTX, DOC/DOCX, XLS/XLSX, TXT or CSV files. Maximum 20 MiB per file.
           </p>
           <label className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#2E7D32] hover:bg-[#256628] text-white text-xs font-semibold cursor-pointer">
             <Upload className="w-3.5 h-3.5" />
@@ -372,9 +372,9 @@ export function AdminMediaManager({ user, onSelectAsset }: { user: User; onSelec
               type="file"
               multiple
               className="hidden"
-              accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.mp4,.webm,.mov,.mp3,.m4a,.ogg,.wav,.pptx,.ppt,.docx,.doc,.xlsx,.xls,.txt,.csv"
+              accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.mp4,.webm,.mov,.mp3,.m4a,.ogg,.wav,.weba,.pptx,.ppt,.docx,.doc,.xlsx,.xls,.txt,.csv"
               onChange={(e) => {
-                if (e.target.files) uploadFilesWithReauth(e.target.files);
+                if (e.target.files) uploadFiles(e.target.files);
                 e.target.value = '';
               }}
             />

@@ -69,7 +69,7 @@ async function authorize(req: NextRequest, permission: 'content.read' | 'content
   }
   const auth = await requirePermission(req.headers, permission, {
     primaryOwnerOnly: true,
-    requireReauth: permission !== 'content.read',
+    requireReauth: permission === 'content.edit',
     auditAction: 'managed_media_' + permission.replace('.', '_'),
     auditTarget: '/api/admin/media',
   });
@@ -174,12 +174,21 @@ export async function POST(req: NextRequest) {
   if (action === 'init') {
     const body = (await req.json().catch(() => null)) as {
       filename?: unknown;
+      fileName?: unknown;
       contentType?: unknown;
       size?: unknown;
     } | null;
-    const rawName = typeof body?.filename === 'string' ? body.filename : null;
+    const rawName = typeof body?.filename === 'string'
+      ? body.filename
+      : typeof body?.fileName === 'string' ? body.fileName : null;
     const name = safeFileName(rawName);
-    const contentType = typeof body?.contentType === 'string' ? body.contentType.split(';')[0].trim().toLowerCase() : '';
+    const declaredContentType = typeof body?.contentType === 'string'
+      ? body.contentType.split(';')[0].trim().toLowerCase()
+      : '';
+    const inferredContentType = Object.entries(FILE_TYPES)
+      .find(([, entry]) => entry.extension.test(name || ''))?.[0] || '';
+    const declaredTypeMatchesExtension = Boolean(FILE_TYPES[declaredContentType]?.extension.test(name || ''));
+    const contentType = declaredTypeMatchesExtension ? declaredContentType : inferredContentType || declaredContentType;
     const size = typeof body?.size === 'number' ? body.size : Number(body?.size || 0);
     const spec = FILE_TYPES[contentType];
 
@@ -288,7 +297,11 @@ export async function POST(req: NextRequest) {
 
   // Single-request binary upload path (streamed into <= 1.5 MB D1 BLOB chunks)
   const name = safeFileName(req.headers.get('x-file-name'));
-  const contentType = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  const declaredContentType = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  const inferredContentType = Object.entries(FILE_TYPES)
+    .find(([, entry]) => entry.extension.test(name || ''))?.[0] || '';
+  const declaredTypeMatchesExtension = Boolean(FILE_TYPES[declaredContentType]?.extension.test(name || ''));
+  const contentType = declaredTypeMatchesExtension ? declaredContentType : inferredContentType || declaredContentType;
   const sizeHeader = Number(req.headers.get('x-file-size') || req.headers.get('content-length') || 0);
   const spec = FILE_TYPES[contentType];
   if (!name || !spec || !spec.extension.test(name)) {

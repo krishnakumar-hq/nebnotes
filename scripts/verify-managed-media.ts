@@ -379,6 +379,7 @@ const bachelorMedia = source('web/app/api/bachelors/media/[...key]/route.ts');
 const siteContent = source('web/app/api/admin/site-content/route.ts');
 const publicContent = source('web/app/api/public-content/route.ts');
 const editor = source('web/components/admin/SchoolContentManager.tsx');
+const adminMediaManager = source('web/components/admin/AdminMediaManager.tsx');
 const renderer = source('web/components/MathRenderer.tsx');
 const feed = source('web/components/PublishedContentFeed.tsx');
 const health = source('web/app/api/admin/data-sources/route.ts');
@@ -399,14 +400,30 @@ assert.match(workerConfig, /\[env\.preview\]/);
 assert.match(workerConfig, /nebnotes-media-preview/);
 
 assert.match(adminMedia, /primaryOwnerOnly:\s*true/);
-assert.match(adminMedia, /requireReauth:\s*permission !== 'content\.read'/);
+assert.match(adminMedia, /requireReauth:\s*permission === 'content\.edit'/);
+assert.match(adminMedia, /typeof body\?\.fileName === 'string'/);
+assert.match(adminMedia, /inferredContentType/);
+assert.equal((adminMedia.match(/const inferredContentType = Object\.entries\(FILE_TYPES\)/g) || []).length, 2,
+  'Both chunked initialization and streamed legacy uploads must infer a valid MIME type from the safe filename.');
+assert.equal((adminMedia.match(/const declaredTypeMatchesExtension = Boolean\(FILE_TYPES\[declaredContentType\]\?\.extension\.test\(name \|\| ''\)\)/g) || []).length, 2,
+  'Both media upload paths must reject mismatched browser MIME metadata and use the validated file extension.');
 assert.match(adminMedia, /MEDIA_DB_UNAVAILABLE/);
+assert.match(adminMediaManager, /filename: file\.name/);
+assert.doesNotMatch(adminMediaManager, /uploadFilesWithReauth/);
+assert.match(source('web/app/admin/AdminDashboardClient.tsx'), /activeBachelorTextBlockIdRef/);
+assert.match(source('web/app/admin/AdminDashboardClient.tsx'), /targetTextBlockId\s*\);/);
+assert.match(source('web/app/admin/AdminDashboardClient.tsx'), /20 MiB upload limit/);
 assert.match(adminMedia, /safeOwnedKey/);
 assert.match(adminMedia, /sameOrigin/);
 assert.match(adminMedia, /json_each\(COALESCE\(attachments_json/);
 
 assert.match(siteContent, /primaryOwnerOnly:\s*true/);
-assert.match(siteContent, /requireReauth:\s*true/);
+assert.match(siteContent, /requireReauth:\s*status === 'published' \|\| status === 'unpublished' \|\| status === 'archived'/);
+assert.match(siteContent, /previous\.status === 'published' \|\| previous\.status === 'archived'[\s\S]{0,180}!\['published', 'unpublished', 'archived'\]\.includes\(status\)[\s\S]{0,260}requireReauth: true/);
+assert.ok(
+  siteContent.includes("!['published', 'unpublished', 'archived'].includes(status)"),
+  'Moving a published/archived item into draft or needs_review must use fresh publish permission and step-up authentication.'
+);
 assert.match(siteContent, /MEDIA_OWNER_MISMATCH/);
 assert.match(siteContent, /bucket\.head/);
 

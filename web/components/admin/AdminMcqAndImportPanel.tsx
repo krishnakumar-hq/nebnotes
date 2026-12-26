@@ -13,7 +13,6 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { SUBJECTS, CHAPTERS } from '../../../shared/data/curriculum';
-import { ReauthModal } from './AdminGovernancePanels';
 import { SchoolHierarchySelector, type SchoolHierarchySelection } from './AcademicHierarchySelector';
 
 interface ParsedMcq {
@@ -102,12 +101,7 @@ export function AdminMcqAndImportPanel({
   const [checkedAttempts, setCheckedAttempts] = useState<Record<number, boolean>>({});
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  const [reauthState, setReauthState] = useState<{
-    open: boolean;
-    actionLabel: string;
-    run: (() => Promise<void>) | null;
-  }>({ open: false, actionLabel: '', run: null });
+  const [queuing, setQueuing] = useState(false);
 
   const subjectChapters = useMemo(
     () => CHAPTERS.filter((c) => c.subjectId === subjectId),
@@ -137,62 +131,62 @@ export function AdminMcqAndImportPanel({
     [parsedMcqs, subjectId, chapterId, subjectChapters]
   );
 
-  const handleQueueMcqForReview = () => {
-    setReauthState({
-      open: true,
-      actionLabel: `Queue ${parsedMcqs.length} parsed MCQ(s) for editorial review`,
-      run: async () => {
-        const token = await user.getIdToken(true);
-        const destination = chapterId || subjectChapters[0]?.id;
-        if (!destination || parsedMcqs.some((item) => item.needsReview || item.question.length > 80000 ||
-          Object.values(item.options).some((option) => option.length > 500) || item.explanation.length > 500)) {
-          throw new Error('Select a chapter and complete every prompt, option and answer. Options and explanations may contain up to 500 characters.');
+  const handleQueueMcqForReview = async () => {
+    const destination = chapterId || subjectChapters[0]?.id;
+    if (!destination || parsedMcqs.length === 0 || parsedMcqs.some((item) => item.needsReview || item.question.length > 80_000 ||
+      Object.values(item.options).some((option) => option.length > 500) || item.explanation.length > 500)) {
+      setError('Select a chapter and complete every prompt, option and answer. Options and explanations may contain up to 500 characters.');
+      return;
+    }
+
+    setError(null);
+    setNotice(null);
+    setQueuing(true);
+    try {
+      const token = await user.getIdToken();
+      let saved = 0;
+      const failures: string[] = [];
+      for (const [index, item] of Array.from(parsedMcqs.entries())) {
+        const response = await fetch('/api/admin/site-content', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({
+            contentType: 'question',
+            subtype: 'mcq',
+            destinationType: 'chapter',
+            destinationId: destination,
+            title: item.question.slice(0, 200),
+            body: item.question,
+            summary: '',
+            status: 'needs_review',
+            metadata: {
+              mcqA: item.options.A,
+              mcqB: item.options.B,
+              mcqC: item.options.C,
+              mcqD: item.options.D,
+              mcqCorrect: item.correctOptionKey,
+              mcqExplanation: item.explanation,
+              mcqMarks: item.marks,
+            },
+          }),
+        });
+        if (response.ok) saved++;
+        else {
+          const result = await response.json().catch(() => null) as { error?: string } | null;
+          failures.push(`Question ${index + 1}: ${result?.error || 'Save failed'}`);
         }
-        let saved = 0;
-        const failures: string[] = [];
-        for (const [index, item] of Array.from(parsedMcqs.entries())) {
-          const res = await fetch('/api/admin/site-content', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-            body: JSON.stringify({
-              contentType: 'question', subtype: 'mcq', destinationType: 'chapter', destinationId: destination,
-              title: item.question.slice(0, 200), body: item.question, summary: '', status: 'needs_review',
-              metadata: { mcqA: item.options.A, mcqB: item.options.B, mcqC: item.options.C, mcqD: item.options.D,
-                mcqCorrect: item.correctOptionKey, mcqExplanation: item.explanation, mcqMarks: item.marks },
-            }),
-          });
-          if (res.ok) saved++;
-          else {
-            const json = await res.json().catch(() => null) as { error?: string } | null;
-            failures.push(`Question ${index + 1}: ${json?.error || 'Save failed'}`);
-          }
-        }
-        setNotice(`Queued ${saved} MCQ(s) for editorial review.`);
-        if (failures.length) setError(failures.join(' · '));
-      },
-    });
+      }
+      setNotice(`Queued ${saved} of ${parsedMcqs.length} MCQ(s) for editorial review. Nothing was published.`);
+      if (failures.length) setError(failures.join(' · '));
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'MCQ queue operation failed.');
+    } finally {
+      setQueuing(false);
+    }
   };
 
   return (
     <div className="space-y-6">
-      <ReauthModal
-        open={reauthState.open}
-        user={user}
-        actionLabel={reauthState.actionLabel}
-        onClose={() => setReauthState({ open: false, actionLabel: '', run: null })}
-        onSuccess={async () => {
-          const fn = reauthState.run;
-          setReauthState({ open: false, actionLabel: '', run: null });
-          if (fn) {
-            try {
-              setError(null);
-              await fn();
-            } catch (e) {
-              setError(e instanceof Error ? e.message : 'Operation failed.');
-            }
-          }
-        }}
-      />
 
       <div className="flex flex-wrap gap-2">
         <button
@@ -284,11 +278,11 @@ export function AdminMcqAndImportPanel({
               <button
                 type="button"
                 onClick={handleQueueMcqForReview}
-                disabled={parsedMcqs.length === 0 || parsedMcqs.some((item) => item.needsReview)}
+                disabled={queuing || parsedMcqs.length === 0 || parsedMcqs.some((item) => item.needsReview)}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2E7D32] text-white text-xs font-semibold disabled:opacity-50"
               >
                 <Send className="w-3.5 h-3.5" />
-                Queue for Editorial Review
+                {queuing ? 'Queueing…' : 'Queue for Editorial Review'}
               </button>
               <button
                 type="button"

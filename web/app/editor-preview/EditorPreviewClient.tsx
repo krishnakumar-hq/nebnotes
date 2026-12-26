@@ -111,7 +111,7 @@ function RenderAttachments({ attachments, attachmentUrl, body = '' }: { attachme
   if (attachmentUrl && !combined.some(item => item.url === attachmentUrl)) combined.push({ label: 'Notice attachment (PDF)', url: attachmentUrl, fileType: 'application/pdf' });
   if (!combined.length) return null;
   const inlinePdfPaths = new Set(Array.from(body.matchAll(/@\[(?:pdf)\]\((\/documents\/[A-Za-z0-9._/-]+\.pdf)/gi), match => match[1]));
-  const safe = combined.filter(item => /^\/(?:documents|images|videos)\/[A-Za-z0-9._/-]+$/.test(item.url) && !item.url.includes('..') && !item.url.includes('//') && !inlinePdfPaths.has(item.url));
+  const safe = combined.filter(item => (/^\/(?:documents|images|videos)\/[A-Za-z0-9._/-]+$/.test(item.url) || /^\/api\/media\/school\/[A-Za-z0-9._/-]+$/.test(item.url)) && !item.url.includes('..') && !item.url.includes('//') && !inlinePdfPaths.has(item.url));
   if (!safe.length) return null;
   return <section className="my-6 space-y-4" aria-label="Attached learning resources">
     {safe.map((item,index) => /\.pdf$/i.test(item.url)

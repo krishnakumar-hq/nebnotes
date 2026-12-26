@@ -201,6 +201,9 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
   const [pendingActionLabel, setPendingActionLabel] = useState('complete this action');
   const editorRef = useRef<HTMLTextAreaElement | null>(null);
   const editorSelectionRef = useRef<{ start: number; end: number }>({ start: 0, end: 0 });
+  const textEditorRefs = useRef<Map<string, HTMLTextAreaElement>>(new Map());
+  const textEditorSelectionsRef = useRef<Map<string, { start: number; end: number }>>(new Map());
+  const activeTextBlockIdRef = useRef('text-main');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const pendingActionRef = useRef<ReauthAction | null>(null);
   const objectUrlsRef = useRef<Map<string, string>>(new Map());
@@ -249,9 +252,8 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
   const attachedKeys = new Set(attachments.map((item) => item.storageKey).filter(Boolean));
   const mathIssues = useMemo(() => blocks.flatMap((block, index) => block.type === 'text'
     ? editorMathIssues(block.text).map((issue) => ({ ...issue, block: index + 1 })) : []), [blocks]);
-  const primaryText = blocks.find((block) => block.type === 'text')?.type === 'text'
-    ? (blocks.find((block) => block.type === 'text') as Extract<ManagedContentBlock, { type: 'text' }>).text
-    : '';
+  const primaryTextBlock = blocks.find((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text');
+  const primaryText = primaryTextBlock?.text || '';
   const autoSavePayload = useMemo(() => {
     const metadata: Record<string, string | number | boolean> = { ...preservedMetadata };
     if (contentSourceIdentifier) {
@@ -735,7 +737,15 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
   };
 
   const addTextBlock = () => {
-    setBlocks((current) => [...current, { id: 'text-' + crypto.randomUUID(), type: 'text', text: '' }]);
+    const id = 'text-' + crypto.randomUUID();
+    activeTextBlockIdRef.current = id;
+    textEditorSelectionsRef.current.set(id, { start: 0, end: 0 });
+    setBlocks((current) => [...current, { id, type: 'text', text: '' }]);
+    requestAnimationFrame(() => {
+      const node = textEditorRefs.current.get(id);
+      node?.focus();
+      node?.setSelectionRange(0, 0);
+    });
   };
 
   const moveBlock = (index: number, direction: -1 | 1) => {
@@ -748,11 +758,13 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
     });
   };
 
-  const readEditorSelection = (text: string) => {
-    const node = editorRef.current;
+  const readEditorSelection = (text: string, textBlockId = activeTextBlockIdRef.current) => {
+    const node = textEditorRefs.current.get(textBlockId) ||
+      (textBlockId === primaryTextBlock?.id ? editorRef.current : null);
     const selection = node
       ? { start: node.selectionStart, end: node.selectionEnd }
-      : editorSelectionRef.current;
+      : textEditorSelectionsRef.current.get(textBlockId) ||
+        (textBlockId === primaryTextBlock?.id ? editorSelectionRef.current : { start: text.length, end: text.length });
     const start = Math.max(0, Math.min(text.length, selection.start));
     const end = Math.max(start, Math.min(text.length, selection.end));
     return { start, end };
@@ -817,22 +829,43 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
     }
 
     const normalized = { ...asset, id: asset.id || 'asset-' + crypto.randomUUID() };
-    const firstText = blocks.find((block) => block.type === 'text');
-    const { end } = readEditorSelection(firstText?.type === 'text' ? firstText.text : '');
-    const inserted = insertManagedAttachmentsAtCursor(blocks, attachments, [normalized], end, (_index, kind) =>
-      (kind === 'block' ? 'block-' : 'text-') + crypto.randomUUID()
+    const activeTextBlock = blocks.find((block) => block.type === 'text' && block.id === activeTextBlockIdRef.current);
+    const targetTextBlock = activeTextBlock?.type === 'text' ? activeTextBlock : primaryTextBlock;
+    const targetTextBlockId = targetTextBlock?.id || 'text-main';
+    const targetText = targetTextBlock?.text || '';
+    const { end } = readEditorSelection(targetText, targetTextBlockId);
+    if (blocks.length + 2 > 80) {
+      setError('A content item can have up to 80 ordered text and media blocks. Remove or combine a section before inserting more media.');
+      return;
+    }
+    const inserted = insertManagedAttachmentsAtCursor(
+      blocks,
+      attachments,
+      [normalized],
+      end,
+      (_index, kind) => (kind === 'block' ? 'block-' : 'text-') + crypto.randomUUID(),
+      targetTextBlockId
     );
+    if (inserted.blocks.length > 80 || inserted.attachments.length > 20) {
+      setError('This insertion would exceed the 80 ordered-block or 20-attachment limit. No content was changed.');
+      return;
+    }
     setAttachments(inserted.attachments);
     setBlocks(inserted.blocks);
     setBody(inserted.body);
-    editorSelectionRef.current = { start: inserted.cursor, end: inserted.cursor };
+    const cursorBlockId = inserted.cursorBlockId || targetTextBlockId;
+    activeTextBlockIdRef.current = cursorBlockId;
+    const nextSelection = { start: inserted.cursor, end: inserted.cursor };
+    editorSelectionRef.current = nextSelection;
+    textEditorSelectionsRef.current.set(cursorBlockId, nextSelection);
     setPanel('editor');
-    setNotice('Inserted ' + normalized.label + ' at the text cursor. The same position is preserved in preview and after publishing.');
+    setNotice('Inserted ' + normalized.label + ' at the selected text section and cursor. The same position is preserved in preview and after publishing.');
     requestAnimationFrame(() => {
-      const node = editorRef.current;
+      const node = textEditorRefs.current.get(cursorBlockId) ||
+        (cursorBlockId === primaryTextBlock?.id ? editorRef.current : null);
       if (!node) return;
       node.focus();
-      node.setSelectionRange(editorSelectionRef.current.start, editorSelectionRef.current.end);
+      node.setSelectionRange(nextSelection.start, nextSelection.end);
     });
   };
 
@@ -1439,7 +1472,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
                   <button type="button" onClick={() => insertText('$', '$')} disabled={!canChangeSelected} title="Inline equation" className="rounded-lg border border-[#E5E5EA] bg-white px-3 py-2 text-xs font-semibold">$x$</button>
                   <button type="button" onClick={() => setPanel('media')} className="rounded-lg border border-[#C5D9C8] bg-[#F1F8F1] px-3 py-2 text-xs font-semibold text-[#21652A]"><ImagePlus className="mr-1 inline h-3.5 w-3.5" /> Add media</button>
                 </div>
-                <textarea id="managed-content-body" ref={editorRef} required maxLength={80000} rows={16} value={primaryText} onChange={(event) => updatePrimaryText(event.target.value)} onSelect={(event) => { editorSelectionRef.current = { start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd }; }} onBlur={(event) => { editorSelectionRef.current = { start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd }; }} disabled={!canChangeSelected} placeholder={'Write the lesson, answer, notice or result here.\n\nUse ## for headings, **bold**, $inline math$, and $$\ndisplay math\n$$.\n\nUploaded files can be inserted from the Media Library.'} className="min-h-[320px] w-full resize-y rounded-b-xl border border-[#D2D2D7] px-3 py-3 font-mono text-sm leading-6 text-[#1D1D1F]" />
+                <textarea id="managed-content-body" ref={(node) => { editorRef.current = node; if (primaryTextBlock?.id) { if (node) textEditorRefs.current.set(primaryTextBlock.id, node); else textEditorRefs.current.delete(primaryTextBlock.id); } }} required={Boolean(!body.trim())} maxLength={80000} rows={16} value={primaryText} onChange={(event) => updatePrimaryText(event.target.value)} onFocus={() => { if (primaryTextBlock?.id) activeTextBlockIdRef.current = primaryTextBlock.id; }} onSelect={(event) => { const selection = { start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd }; editorSelectionRef.current = selection; if (primaryTextBlock?.id) { activeTextBlockIdRef.current = primaryTextBlock.id; textEditorSelectionsRef.current.set(primaryTextBlock.id, selection); } }} onBlur={(event) => { const selection = { start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd }; editorSelectionRef.current = selection; if (primaryTextBlock?.id) textEditorSelectionsRef.current.set(primaryTextBlock.id, selection); }} disabled={!canChangeSelected} placeholder={'Write the lesson, answer, notice or result here.\n\nUse ## for headings, **bold**, $inline math$, and $$\ndisplay math\n$$.\n\nUploaded files can be inserted from the Media Library.'} className="min-h-[320px] w-full resize-y rounded-b-xl border border-[#D2D2D7] px-3 py-3 font-mono text-sm leading-6 text-[#1D1D1F]" />
                 <p className="mt-1 text-[11px] text-[#6E6E73]">Content is authored manually. The editor does not generate academic material.</p>
               </section>
 
@@ -1452,7 +1485,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><div><h5 className="text-xs font-bold text-[#1D1D1F]">Reading order</h5><p className="mt-1 text-[11px] text-[#6E6E73]">This is the exact sequence students will see after publishing.</p></div><button type="button" onClick={addTextBlock} disabled={!canChangeSelected || blocks.length >= 80} className="rounded-lg border border-[#D2D2D7] px-3 py-2 text-xs font-semibold disabled:opacity-40">Add text section</button></div>
                   <ol className="space-y-2">{blocks.map((block, index) => {
                     const asset = block.type === 'attachment' ? attachments.find((item) => managedAttachmentKey(item) === block.attachmentKey) : null;
-                    return <li key={block.id} className="rounded-lg bg-[#F8FAF8] p-3"><div className="flex items-center gap-2"><span className="w-6 shrink-0 text-xs font-bold text-[#6E6E73]">{index + 1}.</span><span className="min-w-0 flex-1 truncate text-xs font-semibold text-[#30363B]">{block.type === 'text' ? 'Text section' : asset?.label || 'Missing attachment'}</span><button type="button" onClick={() => moveBlock(index, -1)} disabled={!canChangeSelected || index === 0} aria-label={'Move block ' + (index + 1) + ' up'} className="rounded border border-[#D2D2D7] px-2 py-1 text-xs disabled:opacity-30">↑</button><button type="button" onClick={() => moveBlock(index, 1)} disabled={!canChangeSelected || index === blocks.length - 1} aria-label={'Move block ' + (index + 1) + ' down'} className="rounded border border-[#D2D2D7] px-2 py-1 text-xs disabled:opacity-30">↓</button></div>{block.type === 'text' && block.id !== (blocks.find((candidate) => candidate.type === 'text')?.id || '') ? <textarea value={block.text} onChange={(event) => updateTextBlock(block.id, event.target.value)} disabled={!canChangeSelected} rows={4} aria-label={'Text section ' + (index + 1)} className="mt-2 w-full rounded-lg border border-[#D2D2D7] p-3 text-sm leading-6 disabled:bg-slate-100" /> : null}</li>;
+                    return <li key={block.id} className="rounded-lg bg-[#F8FAF8] p-3"><div className="flex items-center gap-2"><span className="w-6 shrink-0 text-xs font-bold text-[#6E6E73]">{index + 1}.</span><span className="min-w-0 flex-1 truncate text-xs font-semibold text-[#30363B]">{block.type === 'text' ? 'Text section' : asset?.label || 'Missing attachment'}</span><button type="button" onClick={() => moveBlock(index, -1)} disabled={!canChangeSelected || index === 0} aria-label={'Move block ' + (index + 1) + ' up'} className="rounded border border-[#D2D2D7] px-2 py-1 text-xs disabled:opacity-30">↑</button><button type="button" onClick={() => moveBlock(index, 1)} disabled={!canChangeSelected || index === blocks.length - 1} aria-label={'Move block ' + (index + 1) + ' down'} className="rounded border border-[#D2D2D7] px-2 py-1 text-xs disabled:opacity-30">↓</button></div>{block.type === 'text' && block.id !== (primaryTextBlock?.id || '') ? <textarea ref={(node) => { if (node) textEditorRefs.current.set(block.id, node); else textEditorRefs.current.delete(block.id); }} value={block.text} onChange={(event) => updateTextBlock(block.id, event.target.value)} onFocus={() => { activeTextBlockIdRef.current = block.id; }} onSelect={(event) => { const selection = { start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd }; activeTextBlockIdRef.current = block.id; textEditorSelectionsRef.current.set(block.id, selection); }} onBlur={(event) => { textEditorSelectionsRef.current.set(block.id, { start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd }); }} disabled={!canChangeSelected} rows={4} aria-label={'Text section ' + (index + 1)} className="mt-2 w-full rounded-lg border border-[#D2D2D7] p-3 text-sm leading-6 disabled:bg-slate-100" /> : null}</li>;
                   })}</ol>
                 </section>
                 {attachments.length === 0 ? <p className="rounded-lg border border-dashed border-[#D2D2D7] bg-white p-4 text-center text-xs text-[#6E6E73]">No attachments yet. Upload a file or add an external video / resource link.</p> : (

@@ -49,8 +49,6 @@ export async function POST(req: NextRequest) {
 
   const auth = await requirePermission(req.headers, 'dashboard.view', {
     primaryOwnerOnly: true,
-    requireReauth: true,
-    requireReauthProof: true,
     auditAction: 'admin_notifications_update',
     auditTarget: '/api/admin/notifications',
   });

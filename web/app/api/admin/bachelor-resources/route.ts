@@ -132,7 +132,7 @@ export async function POST(req: NextRequest) {
 
   const auth = await requirePermission(req.headers, requiredPerm, {
     primaryOwnerOnly: true,
-    requireReauth: true,
+    requireReauth: requestedStatus === 'published' || requestedStatus === 'verified' || requestedStatus === 'unpublished' || requestedStatus === 'archived',
     auditAction: 'bachelor_resources_upsert',
     auditTarget: '/api/admin/bachelor-resources',
   });
