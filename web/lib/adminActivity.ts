@@ -91,7 +91,7 @@ export function describeRepoFilePath(filePath: string): PathLocationMeta {
     return { area: 'Edge API Endpoint' };
   }
   if (clean.startsWith('tools/python-studio/')) {
-    return { area: 'Python Universal Content Studio' };
+    return { area: 'Academic Content Studio' };
   }
   if (clean.startsWith('migrations/')) {
     return { area: 'D1 Database Migration' };
@@ -114,7 +114,7 @@ export function detectGitHubSourceTool(params: {
   const msg = (params.commitMessage || '').toLowerCase();
 
   if (branch.startsWith('content-studio/') || branch === 'python-studio-drafts' || msg.includes('[python-studio]') || msg.includes('source: python-studio')) {
-    return { sourceTool: 'python-studio', label: 'Python Universal Content Studio' };
+    return { sourceTool: 'python-studio', label: 'Academic Content Studio' };
   }
   if (msg.includes('[admin-portal]') || msg.includes('source: admin-portal')) {
     return { sourceTool: 'admin-portal', label: 'Admin Portal' };

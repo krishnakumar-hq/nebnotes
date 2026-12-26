@@ -153,7 +153,7 @@ const SECTION_META: Record<AdminSectionId, { breadcrumb: string; title: string; 
   import: {
     breadcrumb: 'Content Imports & Files',
     title: 'Content Imports, MCQs & File Manager',
-    footerLine1: 'Python Studio Parity',
+    footerLine1: 'Academic Content Studio',
     footerLine2: 'Validated Ingestion',
   },
   roles: {
