@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyFirebaseIdToken } from '../../../../lib/firebaseServerAuth';
 import { getMediaStorage } from '../../../../lib/mediaBucket';
-import { PROFILE_SESSION_COOKIE } from '../session/route';
+import { PROFILE_SESSION_COOKIE } from '../../../../lib/profileImageSession';
 
 const NO_STORE = {
   'Cache-Control': 'private, no-store, no-cache, must-revalidate',
