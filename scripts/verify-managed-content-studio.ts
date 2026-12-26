@@ -140,6 +140,9 @@ assert.deepEqual(endOfTextInsert.blocks.map((block) =>
 ), ['A', keys[0], '']);
 assert.equal(endOfTextInsert.cursorBlockId, 'text-end-0');
 assert.equal(endOfTextInsert.cursor, 0);
+assert.equal(endOfTextInsert.blocks.length, 3,
+  'Cursor insertion at the end must retain the empty continuation text block so typing can resume after the media.');
+assert.equal(endOfTextInsert.blocks.filter((block) => block.type === 'attachment').length, 1);
 
 
 const mergeCurrentBlocks: ManagedContentBlock[] = [
@@ -231,6 +234,8 @@ assert.match(manager, /insertAttachmentAtCursor/);
 assert.match(manager, /readEditorSelection/);
 assert.match(manager, /editorSelectionRef/);
 assert.match(manager, /insertManagedAttachmentsAtCursor/);
+assert.match(manager, /blocks\.length \+ 2 > 80/);
+assert.match(manager, /inserted\.blocks\.length > 80 \|\| inserted\.attachments\.length > 20/);
 assert.match(manager, /moveBlock\(index, -1\)/);
 assert.match(manager, /restoreRevision/);
 assert.match(manager, /mergeManagedContentBlocks/);
