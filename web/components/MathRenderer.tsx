@@ -257,7 +257,7 @@ function renderMarkdownText(text: string, mathItems: MathItem[] = [], inlineOnly
   const addHeading = (level: number, title: string) => {
     flushParagraph();
     const safeLevel = Math.max(1, Math.min(6, level));
-    output.push('<h' + safeLevel + ' id="lesson-' + slug(title) + '" class="lesson-heading lesson-heading-' + safeLevel + '">' + renderInline(title) + '</h' + safeLevel + '>');
+    output.push('<h' + safeLevel + ' id="' + escapeHtml('lesson-' + slug(title)) + '" class="lesson-heading lesson-heading-' + safeLevel + '">' + renderInline(title) + '</h' + safeLevel + '>');
   };
 
   let index = 0;
@@ -283,7 +283,7 @@ function renderMarkdownText(text: string, mathItems: MathItem[] = [], inlineOnly
         code.push(lines[index]);
         index++;
       }
-      const languageClass = language ? ' class="language-' + language + '"' : '';
+      const languageClass = language ? ' class="language-' + escapeHtml(language) + '"' : '';
       if (language && language.toLowerCase() === 'mermaid') {
         output.push('<figure class="my-5 rounded-xl border border-[#DCE5DC] bg-[#F8FAF8] p-4" role="group" aria-label="Diagram"><figcaption class="mb-2 text-xs font-semibold uppercase tracking-wide text-[#21652A]">Diagram</figcaption><pre class="overflow-x-auto font-mono text-xs text-slate-800 whitespace-pre-wrap"><code class="language-mermaid">' + code.join('\n') + '</code></pre></figure>');
       } else {
