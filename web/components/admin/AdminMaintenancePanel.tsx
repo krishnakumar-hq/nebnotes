@@ -63,7 +63,7 @@ export function AdminMaintenancePanel({ user, onRequireReauth }: AdminMaintenanc
         throw new Error(data?.error || 'Could not load the current platform settings.');
       }
       if (data?.integrations?.platformSettingsAvailable !== true) {
-        throw new Error('The platform settings store is unavailable. Confirm that production D1 migration 0017 has been applied and the ANALYTICS_DB binding is active. No maintenance state was changed.');
+        throw new Error('The platform settings store is unavailable. Confirm that migration 0017 is applied to the active D1 database and the ANALYTICS_DB binding is active. No maintenance state was changed.');
       }
       const value = data?.settings?.general?.value;
       if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -163,9 +163,9 @@ export function AdminMaintenancePanel({ user, onRequireReauth }: AdminMaintenanc
             </p>
           </div>
         </div>
-        <div className={'inline-flex w-fit items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-bold ' + (enabled ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-emerald-200 bg-white text-emerald-800')}>
-          <span className={'h-2 w-2 rounded-full ' + (enabled ? 'bg-amber-500' : 'bg-emerald-500')} aria-hidden="true" />
-          {enabled ? 'MAINTENANCE ON' : 'MAINTENANCE OFF'}
+        <div className={'inline-flex w-fit items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-bold ' + (!storageReady ? 'border-slate-200 bg-slate-50 text-slate-600' : enabled ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-emerald-200 bg-white text-emerald-800')}>
+          <span className={'h-2 w-2 rounded-full ' + (!storageReady ? 'bg-slate-400' : enabled ? 'bg-amber-500' : 'bg-emerald-500')} aria-hidden="true" />
+          {loading ? 'CHECKING STATUS' : !storageReady ? 'STATUS UNAVAILABLE' : enabled ? 'MAINTENANCE ON' : 'MAINTENANCE OFF'}
         </div>
       </div>
 
