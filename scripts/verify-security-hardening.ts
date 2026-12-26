@@ -139,6 +139,11 @@ async function run() {
     assert.match(firestore, /match \/\{document=\*\*\}[\s\S]*allow read, write: if false/);
     assert.match(gitignore, /^\.env\*\.local$/m);
     assert.match(gitignore, /^\.env$/m);
+    assert.match(gitignore, /^!\.env\.example$/m);
+    assert.match(gitignore, /^\.dev\.vars$/m);
+    assert.match(gitignore, /^\.dev\.vars\.\*$/m);
+    assert.match(gitignore, /^\*\*\/firebase-adminsdk-\*\.json$/m);
+    assert.match(gitignore, /^\*\*\/\*service-account\*\.json$/m);
     console.log('PASS [5]: self-admin role escalation is blocked and local environment files are ignored by Git.');
   }
 
