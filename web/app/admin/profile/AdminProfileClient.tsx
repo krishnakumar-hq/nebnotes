@@ -15,6 +15,7 @@ import {
 import { doc, updateDoc } from 'firebase/firestore/lite';
 import { auth, db } from '../../../lib/firebase';
 import { useAuth } from '../../../lib/authContext';
+import { useAdminPortalExit } from '../../../components/admin/AdminPortalNavigationGuard';
 import { validateAndNormalizePhoneNumber, validateEmailAddress } from '../../../lib/bachelorAuthValidation';
 import { getPasswordPolicyError, getPasswordPolicyChecks, PASSWORD_POLICY_DESCRIPTION } from '../../../lib/registrationSecurity';
 import { Breadcrumb } from '../../../components/Breadcrumb';
@@ -55,6 +56,7 @@ const PERMISSION_LABELS: Record<Permission, string> = {
 };
 
 function AdminProfileContent() {
+  const { requestAdminPortalExit } = useAdminPortalExit();
   const {
     user,
     profile,
@@ -64,7 +66,6 @@ function AdminProfileContent() {
     removeProfilePicture,
     updateUserProfile,
     reloadUser,
-    signOutUser,
   } = useAuth();
 
   const [verifying, setVerifying] = useState(true);
@@ -387,11 +388,11 @@ function AdminProfileContent() {
         </Link>
         <button
           type="button"
-          onClick={() => void signOutUser()}
+          onClick={requestAdminPortalExit}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
         >
           <LogOut className="w-3.5 h-3.5" />
-          <span>Sign Out</span>
+          <span>Exit Admin</span>
         </button>
       </div>
 
