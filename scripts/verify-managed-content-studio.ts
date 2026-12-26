@@ -123,7 +123,23 @@ const noTextInsert = insertManagedAttachmentsAtCursor(
   0,
   (index, kind) => kind + '-empty-' + index
 );
-assert.deepEqual(noTextInsert.blocks.map((block) => block.type), ['text', 'attachment']);
+assert.deepEqual(noTextInsert.blocks.map((block) => block.type), ['text', 'attachment', 'text']);
+assert.equal(noTextInsert.cursorBlockId, 'text-empty-0');
+assert.equal(noTextInsert.cursor, 0);
+
+const endOfTextInsert = insertManagedAttachmentsAtCursor(
+  [{ id: 'end-text', type: 'text', text: 'A' }],
+  [],
+  [attachments[0]],
+  1,
+  (index, kind) => kind + '-end-' + index,
+  'end-text'
+);
+assert.deepEqual(endOfTextInsert.blocks.map((block) =>
+  block.type === 'text' ? block.text : block.attachmentKey
+), ['A', keys[0], '']);
+assert.equal(endOfTextInsert.cursorBlockId, 'text-end-0');
+assert.equal(endOfTextInsert.cursor, 0);
 
 
 const mergeCurrentBlocks: ManagedContentBlock[] = [
