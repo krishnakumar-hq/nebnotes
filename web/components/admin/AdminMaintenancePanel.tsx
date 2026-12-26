@@ -19,6 +19,9 @@ interface SettingsResponse {
     };
   };
   error?: string;
+  integrations?: {
+    platformSettingsAvailable?: boolean;
+  };
 }
 
 interface AdminMaintenancePanelProps {
@@ -40,11 +43,13 @@ export function AdminMaintenancePanel({ user, onRequireReauth }: AdminMaintenanc
   const [general, setGeneral] = useState<GeneralSettings>(DEFAULT_GENERAL_SETTINGS);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [storageReady, setStorageReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const loadSettings = useCallback(async () => {
     setLoading(true);
+    setStorageReady(false);
     setError(null);
     try {
       const token = await user.getIdToken();
@@ -57,12 +62,17 @@ export function AdminMaintenancePanel({ user, onRequireReauth }: AdminMaintenanc
       if (!response.ok) {
         throw new Error(data?.error || 'Could not load the current platform settings.');
       }
+      if (data?.integrations?.platformSettingsAvailable !== true) {
+        throw new Error('The platform settings store is unavailable. Confirm that production D1 migration 0017 has been applied and the ANALYTICS_DB binding is active. No maintenance state was changed.');
+      }
       const value = data?.settings?.general?.value;
       if (!value || typeof value !== 'object' || Array.isArray(value)) {
         throw new Error('The general platform settings are not available. No maintenance state was changed.');
       }
       setGeneral({ ...DEFAULT_GENERAL_SETTINGS, ...value });
+      setStorageReady(true);
     } catch (cause) {
+      setStorageReady(false);
       setError(cause instanceof Error ? cause.message : 'Could not load maintenance settings.');
     } finally {
       setLoading(false);
@@ -179,7 +189,7 @@ export function AdminMaintenancePanel({ user, onRequireReauth }: AdminMaintenanc
           <button
             type="button"
             onClick={() => requestToggle(!enabled)}
-            disabled={loading || saving}
+            disabled={loading || saving || !storageReady}
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#176B4B] px-5 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#12583D] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <LockKeyhole className="h-4 w-4" aria-hidden="true" />}

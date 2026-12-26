@@ -56,11 +56,13 @@ export async function GET(req: NextRequest) {
   const db = getAnalyticsDb();
   const merged = structuredClone(DEFAULT_SETTINGS);
 
+  let platformSettingsAvailable = false;
   if (db) {
     try {
       const rows = await db
         .prepare('SELECT setting_key, category, value_json, updated_at, updated_by_email FROM platform_settings')
         .all<{ setting_key: string; category: string; value_json: string; updated_at: string; updated_by_email: string | null }>();
+      platformSettingsAvailable = true;
       for (const row of rows.results ?? []) {
         try {
           const parsed = JSON.parse(row.value_json) as Record<string, unknown>;
@@ -82,6 +84,7 @@ export async function GET(req: NextRequest) {
       integrations: {
         firebaseProjectId: 'nebnotes-nepal',
         d1AnalyticsBinding: Boolean(db),
+        platformSettingsAvailable,
         mediaStorageEngine: 'Cloudflare D1 (MEDIA_DB)',
       },
     },
