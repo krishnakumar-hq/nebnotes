@@ -10,11 +10,6 @@ on:
         options:
           - preview
           - production
-      source_ref:
-        description: "Exact trusted branch or commit containing the migrations to apply"
-        required: true
-        default: admin_cms_security_hardening
-        type: string
       confirm_production:
         description: "For production only, enter APPLY-PRODUCTION exactly"
         required: false
@@ -38,12 +33,12 @@ jobs:
         shell: bash
         env:
           TARGET: ${{ inputs.target }}
-          SOURCE_REF: ${{ inputs.source_ref }}
+          SOURCE_REF: 084138c2bffaaa550ed3e5c5c3168a203f5a407b
           CONFIRM_PRODUCTION: ${{ inputs.confirm_production }}
         run: |
           set -euo pipefail
-          if [[ "$SOURCE_REF" == "" || "$SOURCE_REF" == -* || "$SOURCE_REF" =~ [[:space:]] ]]; then
-            echo "::error::source_ref must be a non-empty branch name or commit SHA without whitespace."
+          if [[ "$SOURCE_REF" != "084138c2bffaaa550ed3e5c5c3168a203f5a407b" ]]; then
+            echo "::error::Migration source is pinned to the reviewed PR #156 commit."
             exit 1
           fi
           if [[ "$TARGET" == "production" && "$CONFIRM_PRODUCTION" != "APPLY-PRODUCTION" ]]; then
@@ -54,7 +49,7 @@ jobs:
       - name: Checkout exact reviewed source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.source_ref }}
+          ref: 084138c2bffaaa550ed3e5c5c3168a203f5a407b
           persist-credentials: false
 
       - name: Set up Node.js 24
