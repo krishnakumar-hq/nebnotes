@@ -28,7 +28,7 @@ const websiteNode = SITE_STRUCTURED_DATA['@graph'][1];
 assert.equal(organizationNode['@type'], 'Organization');
 assert.equal(organizationNode.name, SITE_NAME);
 assert.equal(organizationNode.url, SITE_URL);
-assert.equal(organizationNode.logo.url, `${SITE_URL}neb-notes-logo.png`);
+assert.equal(organizationNode.logo.url, `${SITE_URL}neb-notes-logo-optimized.webp`);
 assert.equal(websiteNode['@type'], 'WebSite');
 assert.equal(websiteNode.name, SITE_NAME, 'homepage WebSite schema must set the preferred site name');
 assert.deepEqual(websiteNode.alternateName, [SITE_ALTERNATE_NAME, SITE_DOMAIN_NAME], 'homepage WebSite schema must expose the brand alias followed by the lowercase domain fallback');
