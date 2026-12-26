@@ -419,7 +419,7 @@ assert.match(adminMedia, /json_each\(COALESCE\(attachments_json/);
 
 assert.match(siteContent, /primaryOwnerOnly:\s*true/);
 assert.match(siteContent, /requireReauth:\s*status === 'published' \|\| status === 'unpublished' \|\| status === 'archived'/);
-assert.doesNotMatch(siteContent, /requireReauth:\s*true/);
+assert.match(siteContent, /previous\.status === 'published' \|\| previous\.status === 'archived'[\s\S]{0,260}requireReauth: true/);
 assert.match(siteContent, /MEDIA_OWNER_MISMATCH/);
 assert.match(siteContent, /bucket\.head/);
 
