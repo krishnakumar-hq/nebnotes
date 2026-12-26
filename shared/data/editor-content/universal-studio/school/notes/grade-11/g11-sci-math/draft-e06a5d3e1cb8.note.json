@@ -1,0 +1,45 @@
+{
+  "id": "draft-e06a5d3e1cb8",
+  "subjectId": "g11-sci-math",
+  "chapterId": "g11-mat-text-c08",
+  "grade": "11",
+  "status": "published",
+  "stream": "science",
+  "title": "Inverse Circular Functions and Trigonometric Equations",
+  "summary": "Study material for Inverse Circular Functions and Trigonometric Equations.",
+  "introduction": "Study material for Inverse Circular Functions and Trigonometric Equations.",
+  "lessonText": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-inverse-cir-ef57a22b2a.pdf|NEB_Notes_Nepal_Grade_11_Inverse_Circular_Functions_and_Trigonometric_Equations_Solved_Exercises)",
+  "isPrescribedText": false,
+  "contentSchemaVersion": 2,
+  "sections": [
+    {
+      "heading": "Introduction",
+      "content": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-inverse-cir-ef57a22b2a.pdf|NEB_Notes_Nepal_Grade_11_Inverse_Circular_Functions_and_Trigonometric_Equations_Solved_Exercises)"
+    }
+  ],
+  "definitions": [],
+  "formulas": [],
+  "stepByStepExamples": [],
+  "quickRevisionPoints": [],
+  "commonMistakesToAvoid": [],
+  "keyGlossary": [],
+  "sourceReferences": [],
+  "version": 1,
+  "author": "NEB Notes Nepal",
+  "lastUpdated": "2026-12-25T16:27:21Z",
+  "readTimeMinutes": 1,
+  "unitNumber": 2,
+  "unitTitle": "Trigonometry",
+  "section": "Textbook Units",
+  "outlinePath": [
+    "Inverse Circular Functions and Trigonometric Equations"
+  ],
+  "contentModelVersion": 1,
+  "orderedContent": [
+    {
+      "type": "pdf",
+      "src": "/documents/editor-content/neb-notes-nepal-grade-11-inverse-cir-ef57a22b2a.pdf",
+      "caption": "NEB_Notes_Nepal_Grade_11_Inverse_Circular_Functions_and_Trigonometric_Equations_Solved_Exercises"
+    }
+  ]
+}
