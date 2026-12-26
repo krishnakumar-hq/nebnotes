@@ -1,4 +1,5 @@
 import HomeClient from './HomeClient';
+import { GradeExplorer3D } from '../components/3d/GradeExplorer3D';
 import { HOME_METADATA, SITE_STRUCTURED_DATA } from '../lib/siteIdentity';
 import { getHomepageDateLabels } from '../lib/nepalDateLabels';
 
@@ -14,7 +15,7 @@ export default function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: structuredData }}
       />
-      <HomeClient initialToday={initialToday} />
+      <HomeClient initialToday={initialToday} gradeExplorer={<GradeExplorer3D />} />
     </>
   );
 }
