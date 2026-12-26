@@ -48,6 +48,9 @@ export function AdminPortalNavigationGuard({ children }: { children: React.React
   const pathname = usePathname();
   const router = useRouter();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [exitError, setExitError] = useState<string | null>(null);
+  const leavingRef = useRef(false);
   const dialogOpenRef = useRef(false);
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
   const guardInstalledRef = useRef(false);
@@ -55,8 +58,9 @@ export function AdminPortalNavigationGuard({ children }: { children: React.React
   const lastAdminHrefRef = useRef('/admin');
 
   const requestAdminPortalExit = useCallback(() => {
-    if (confirmedExitRef.current) return;
+    if (confirmedExitRef.current || dialogOpenRef.current) return;
     dialogOpenRef.current = true;
+    setExitError(null);
     setDialogOpen(true);
   }, []);
 
@@ -65,18 +69,34 @@ export function AdminPortalNavigationGuard({ children }: { children: React.React
     setDialogOpen(false);
   }, []);
 
-  const confirmExit = useCallback(() => {
-    // Clear only the HttpOnly admin-area cookie. Firebase authentication remains active.
-    confirmedExitRef.current = true;
-    dialogOpenRef.current = false;
-    setDialogOpen(false);
-    void fetch('/api/admin/session', {
-      method: 'DELETE',
-      credentials: 'same-origin',
-      cache: 'no-store',
-      keepalive: true,
-    }).catch(() => undefined);
-    router.replace(STUDENT_PORTAL_PATH);
+  const confirmExit = useCallback(async () => {
+    if (confirmedExitRef.current || leavingRef.current) return;
+    leavingRef.current = true;
+    setLeaving(true);
+    setExitError(null);
+
+    try {
+      // Clear only the HttpOnly admin-area cookie. Firebase authentication remains active.
+      const response = await fetch('/api/admin/session', {
+        method: 'DELETE',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        keepalive: true,
+      });
+      if (!response.ok) {
+        throw new Error('The administrator session could not be closed securely.');
+      }
+
+      confirmedExitRef.current = true;
+      dialogOpenRef.current = false;
+      setDialogOpen(false);
+      router.replace(STUDENT_PORTAL_PATH);
+    } catch {
+      setExitError('Could not close the administrator session securely. You are still in the Admin Portal. Please try again.');
+    } finally {
+      leavingRef.current = false;
+      setLeaving(false);
+    }
   }, [router]);
 
   useEffect(() => {
@@ -247,21 +267,28 @@ export function AdminPortalNavigationGuard({ children }: { children: React.React
               You will return to the Student Dashboard. Your account will remain signed in;
               this action does not log you out of NEB Notes.
             </p>
+            {exitError && (
+              <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+                {exitError}
+              </p>
+            )}
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <button
                 ref={cancelButtonRef}
                 type="button"
                 onClick={cancelExit}
-                className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2"
+                disabled={leaving}
+                className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={confirmExit}
-                className="rounded-xl bg-[#B4232D] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#941B24] focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2"
+                disabled={leaving}
+                className="rounded-xl bg-[#B4232D] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#941B24] disabled:cursor-wait disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2"
               >
-                Go to Student Dashboard
+                {leaving ? 'Closing Admin Session…' : 'Go to Student Dashboard'}
               </button>
             </div>
           </section>
