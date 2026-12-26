@@ -306,7 +306,7 @@ export function AdminShell({
       <div className={`px-4 py-4 border-b border-white/10 flex items-center ${sidebarCollapsed ? 'justify-center' : 'gap-3'}`}>
           <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center shrink-0 overflow-hidden border border-white/20">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/neb-notes-logo.png" alt="NEB Notes Nepal" className="w-7 h-7 object-contain" />
+            <img src="/neb-notes-logo-optimized.webp" alt="NEB Notes Nepal" className="w-7 h-7 object-contain" />
           </div>
           <div className={`min-w-0 ${sidebarCollapsed ? 'hidden' : ''}`}>
             <div className="text-xs font-bold tracking-wider uppercase text-white truncate">
@@ -369,7 +369,7 @@ export function AdminShell({
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/neb-notes-logo.png" alt="NEB Notes Nepal" className="w-6 h-6 object-contain" />
+                  <img src="/neb-notes-logo-optimized.webp" alt="NEB Notes Nepal" className="w-6 h-6 object-contain" />
                 </div>
                 <span className="text-xs font-bold tracking-wider uppercase">NEB NOTES NEPAL</span>
               </div>

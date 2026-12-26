@@ -46,14 +46,16 @@ assert.match(toast, /onFocusCapture=\{\(\) => setFocused\(true\)\}/);
 assert.match(primitives, /role="img"/);
 
 assert.match(toast, /export function ToastProvider/);
-assert.match(toast, /AnimatePresence/);
+assert.doesNotMatch(toast, /AnimatePresence|framer-motion/, 'root toast stack stays out of the initial animation runtime');
+assert.match(toast, /role="region" aria-label="Notifications"/, 'toast stack is exposed as a named notification landmark');
 assert.match(toast, /slice\(-4\)/);
 assert.match(toast, /role=\{toast\.variant === 'error' \? 'alert' : 'status'\}/);
 assert.match(layout, /<ToastProvider>/);
 assert.match(layout, /<ToastProvider>[\s\S]*<AnalyticsTrackerProvider>/);
 
-assert.match(home, /ScrambleText text="Learn Clearly\."/);
-assert.match(home, /ScrambleText text="Practice Smartly\."/);
+assert.doesNotMatch(home, /ScrambleText/, 'homepage headline stays static to avoid post-paint layout shifts');
+assert.match(home, /Learn Clearly\./, 'homepage keeps its first headline line');
+assert.match(home, /Practice Smartly\./, 'homepage keeps its second headline line');
 for (const href of [
   'href="/grades"',
   'href="/bachelors/csit"',

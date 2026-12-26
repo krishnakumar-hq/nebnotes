@@ -1,18 +1,20 @@
-import type { Metadata } from 'next';
 import HomeClient from './HomeClient';
+import { HOME_METADATA, SITE_STRUCTURED_DATA } from '../lib/siteIdentity';
+import { getHomepageDateLabels } from '../lib/nepalDateLabels';
 
-export const metadata: Metadata = {
-  title: 'NEB Notes Nepal | Grades 6–12 & TU B.Sc. CSIT',
-  description: "Study notes, solved questions and practice resources for Nepal's Grades 6–12 curriculum and TU B.Sc. CSIT. Learn clearly and prepare with confidence.",
-  alternates: { canonical: '/' },
-  openGraph: {
-    title: 'NEB Notes Nepal | Grades 6–12 & TU B.Sc. CSIT',
-    description: "Study notes, solved questions and practice resources for Nepal's Grades 6–12 curriculum and TU B.Sc. CSIT. Learn clearly and prepare with confidence.",
-    url: 'https://nebnotes.pages.dev/',
-    images: [{ url: '/og-nebnotes.png', width: 1200, height: 630, alt: 'NEB Notes Nepal learning resources' }],
-  },
-};
+export const metadata = HOME_METADATA;
 
 export default function HomePage() {
-  return <HomeClient />;
+  const initialToday = getHomepageDateLabels();
+  const structuredData = JSON.stringify(SITE_STRUCTURED_DATA).replace(/</g, '\\u003c');
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: structuredData }}
+      />
+      <HomeClient initialToday={initialToday} />
+    </>
+  );
 }

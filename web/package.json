@@ -12,7 +12,11 @@
     "cloudflare:preview": "opennextjs-cloudflare preview --config wrangler.worker.toml",
     "cloudflare:deploy": "opennextjs-cloudflare deploy --config wrangler.worker.toml",
     "cf-typegen": "wrangler types --config wrangler.worker.toml --env-interface CloudflareEnv cloudflare-env.d.ts",
-    "e2e:start": "opennextjs-cloudflare preview --config wrangler.worker.toml --env preview --port 3000 --persist-to .wrangler/e2e-state"
+    "e2e:start": "opennextjs-cloudflare preview --config wrangler.worker.toml --env preview --port 3000 --persist-to .wrangler/e2e-state",
+    "predev": "node scripts/optimize-brand-image.cjs",
+    "prebuild": "node scripts/optimize-brand-image.cjs",
+    "precloudflare:build": "node scripts/optimize-brand-image.cjs",
+    "precloudflare:preview": "node scripts/optimize-brand-image.cjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.6",

@@ -1,9 +1,7 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { AlertCircle, X } from 'lucide-react';
-import { AnimatedCheckmark } from './AnimatedPrimitives';
 
 type ToastVariant = 'success' | 'error' | 'info';
 type ToastEntry = { id: number; message: string; variant: ToastVariant };
@@ -12,7 +10,6 @@ type ToastContextValue = (message: string, variant?: ToastVariant) => void;
 const ToastContext = createContext<ToastContextValue | null>(null);
 
 function ToastItem({ toast, onDismiss }: { toast: ToastEntry; onDismiss: (id: number) => void }) {
-  const prefersReducedMotion = useReducedMotion();
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const paused = hovered || focused;
@@ -24,12 +21,7 @@ function ToastItem({ toast, onDismiss }: { toast: ToastEntry; onDismiss: (id: nu
   }, [toast.id, onDismiss, paused]);
 
   return (
-    <motion.div
-      layout
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 18, scale: 0.96 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.96, height: 0, marginTop: 0 }}
-      transition={{ duration: prefersReducedMotion ? 0 : 0.22, ease: [0.2, 0.7, 0.2, 1] }}
+    <div
       role={toast.variant === 'error' ? 'alert' : 'status'}
       aria-live={toast.variant === 'error' ? 'assertive' : 'polite'}
       className={`motion-toast motion-toast--${toast.variant}`}
@@ -41,13 +33,18 @@ function ToastItem({ toast, onDismiss }: { toast: ToastEntry; onDismiss: (id: nu
       }}
     >
       <span className="motion-toast__icon">
-        {toast.variant === 'success' ? <AnimatedCheckmark size={21} /> : <AlertCircle className="h-5 w-5" aria-hidden="true" />}
+        {toast.variant === 'success' ? (
+          <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" />
+            <path d="m7.5 12.2 3 3 6-6.3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        ) : <AlertCircle className="h-5 w-5" aria-hidden="true" />}
       </span>
       <p className="min-w-0 flex-1 text-sm font-semibold">{toast.message}</p>
       <button type="button" onClick={() => onDismiss(toast.id)} aria-label="Dismiss notification" className="motion-toast__dismiss">
         <X className="h-4 w-4" aria-hidden="true" />
       </button>
-    </motion.div>
+    </div>
   );
 }
 
@@ -67,10 +64,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={notify}>
       {children}
-      <div className="motion-toast-stack" aria-label="Notifications">
-        <AnimatePresence initial={false}>
-          {toasts.map((toast) => <ToastItem key={toast.id} toast={toast} onDismiss={dismiss} />)}
-        </AnimatePresence>
+      <div className="motion-toast-stack" role="region" aria-label="Notifications">
+        {toasts.map((toast) => <ToastItem key={toast.id} toast={toast} onDismiss={dismiss} />)}
       </div>
     </ToastContext.Provider>
   );

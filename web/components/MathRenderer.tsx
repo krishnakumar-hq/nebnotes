@@ -2,6 +2,7 @@
 
 import React, { useMemo, useRef } from 'react';
 import katex from 'katex';
+import 'katex/dist/katex.min.css';
 import { escapeHtml } from '../lib/securityUtils';
 import { cleanMath } from '../lib/cleanMath';
 import { InlinePdfMarkerHydrator } from './InlinePdfMarkerHydrator';

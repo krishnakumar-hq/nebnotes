@@ -41,7 +41,7 @@
     "test:rbac": "node -e \"const p=require('path'),cp=require('child_process'); const r=cp.spawnSync(process.execPath,[p.resolve('node_modules/tsx/dist/cli.mjs'),p.resolve('scripts/verify-rbac-security.ts')],{stdio:'inherit',env:{...process.env,NODE_PATH:p.resolve('web/node_modules')}}); process.exit(r.status??1);\"",
     "test:bachelors-auth": "node -e \"const p=require('path'),cp=require('child_process'); const r=cp.spawnSync(process.execPath,[p.resolve('node_modules/tsx/dist/cli.mjs'),p.resolve('scripts/verify-bachelors-auth-security.ts')],{stdio:'inherit',env:{...process.env,NODE_PATH:p.resolve('web/node_modules')}}); process.exit(r.status??1);\"",
     "test:analytics": "node -e \"const p=require('path'),cp=require('child_process'); const r=cp.spawnSync(process.execPath,[p.resolve('node_modules/tsx/dist/cli.mjs'),p.resolve('scripts/verify-analytics.ts')],{stdio:'inherit',env:{...process.env,NODE_PATH:p.resolve('web/node_modules')}}); process.exit(r.status??1);\"",
-    "test:website-repairs": "node scripts/run-tsx.cjs scripts/verify-website-repairs.ts",
+    "test:website-repairs": "node web/scripts/optimize-brand-image.cjs && node scripts/run-tsx.cjs scripts/verify-website-repairs.ts",
     "test:site-content": "node scripts/run-tsx.cjs scripts/verify-site-content.ts",
     "test:bachelors-access": "node scripts/run-tsx.cjs scripts/verify-bachelors-access.ts",
     "test:admin-account": "node scripts/run-tsx.cjs scripts/verify-admin-account-security.ts",

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {
   Search,
@@ -10,39 +11,17 @@ import {
   ListChecks,
   Mail,
 } from 'lucide-react';
-import { SearchModal } from '../components/SearchModal';
 import { GradeExplorer3D } from '../components/3d/GradeExplorer3D';
 import { NOTICES } from '../../shared/data/notices';
-import { NepaliDate } from 'nepdate-core';
-import { ScrambleText } from '../components/ui/motion/AnimatedPrimitives';
+import { getHomepageDateLabels, type HomepageDateLabels } from '../lib/nepalDateLabels';
 
-const BS_MONTHS_NE = ['वैशाख', 'जेठ', 'असार', 'साउन', 'भदौ', 'असोज', 'कात्तिक', 'मंसिर', 'पुस', 'माघ', 'फागुन', 'चैत'] as const;
-const WEEKDAYS_NE = ['आइतबार', 'सोमबार', 'मंगलबार', 'बुधबार', 'बिहीबार', 'शुक्रबार', 'शनिबार'] as const;
+const SearchModal = dynamic(
+  () => import('../components/SearchModal').then((module) => module.SearchModal),
+  { ssr: false },
+);
 
-const toNepaliDigits = (value: number): string =>
-  String(value).replace(/\d/g, (digit) => String.fromCharCode(0x0966 + Number(digit)));
-
-function getHomepageDateLabels() {
-  const nepaliToday = NepaliDate.today('Asia/Kathmandu');
-  const gregorianToday = nepaliToday.toGregorian();
-  const englishDate = new Date(
-    Date.UTC(gregorianToday.year, gregorianToday.month - 1, gregorianToday.day)
-  ).toLocaleDateString('en-US', {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
-
-  return {
-    englishDate,
-    nepaliDate: `${WEEKDAYS_NE[nepaliToday.weekday]}, ${toNepaliDigits(nepaliToday.day)} ${BS_MONTHS_NE[nepaliToday.month - 1]} ${toNepaliDigits(nepaliToday.year)}`,
-  };
-}
-
-export default function HomePage() {
-  const [today, setToday] = useState<ReturnType<typeof getHomepageDateLabels> | null>(null);
+export default function HomePage({ initialToday }: { initialToday: HomepageDateLabels }) {
+  const [today, setToday] = useState<HomepageDateLabels>(initialToday);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const openSearch = (query = '') => {
@@ -52,7 +31,10 @@ export default function HomePage() {
   const currentNotices = NOTICES.filter((n) => n.status === 'active').slice(0, 2);
 
   useEffect(() => {
-    const refreshNepalDate = () => setToday(getHomepageDateLabels());
+    const refreshNepalDate = () => {
+      const next = getHomepageDateLabels();
+      setToday((current) => current.englishDate === next.englishDate && current.nepaliDate === next.nepaliDate ? current : next);
+    };
     refreshNepalDate();
     const intervalId = window.setInterval(refreshNepalDate, 60_000);
     return () => window.clearInterval(intervalId);
@@ -66,8 +48,8 @@ export default function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
               <h1 className="text-4xl sm:text-5xl lg:text-[58px] font-bold text-[#1D1D1F] tracking-tight leading-[1.08]">
-                <ScrambleText text="Learn Clearly." /> <br className="hidden sm:inline" />
-                <ScrambleText text="Practice Smartly." className="text-[#2E7D32]" />
+                <span>Learn Clearly.</span> <br className="hidden sm:inline" />
+                <span className="text-[#2E7D32]">Practice Smartly.</span>
               </h1>
 
               <p className="text-[17px] sm:text-lg text-[#51645A] max-w-xl mx-auto lg:mx-0 font-normal leading-relaxed">
@@ -113,16 +95,16 @@ export default function HomePage() {
               <section aria-labelledby="quick-start-heading" className="homepage-date-quick-card w-full max-w-md rounded-3xl border border-[#D5E0D7] bg-white p-5 shadow-apple-sm sm:p-6">
                 <div className="flex flex-col items-center gap-1.5 text-center">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/neb-notes-logo.png" alt="NEB Notes Nepal official logo" width={32} height={32} className="h-8 w-8 rounded-full object-contain" />
+                  <img src="/neb-notes-logo-optimized.webp" alt="NEB Notes Nepal official logo" width={32} height={32} className="h-8 w-8 rounded-full object-contain" />
                   <div className="space-y-0.5">
                     <h2 id="quick-start-heading" className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#51645A]">
                       TODAY&apos;S DATE · आजको मिति
                     </h2>
                     <p className="text-sm font-semibold leading-5 text-[#172A20]" aria-live="polite">
-                      {today ? today.englishDate : 'Loading date…'}
+                      {today.englishDate}
                     </p>
                     <p className="font-nepali text-sm font-semibold leading-5 text-[#172A20]">
-                      {today ? today.nepaliDate : 'मिति लोड हुँदैछ…'}
+                      {today.nepaliDate}
                     </p>
                   </div>
                 </div>
@@ -221,7 +203,7 @@ export default function HomePage() {
       )}
 
       {/* Global Search Dialog Modal */}
-      <SearchModal isOpen={searchOpen} onClose={() => { setSearchOpen(false); setSearchQuery(''); }} initialQuery={searchQuery} />
+      {searchOpen && <SearchModal isOpen={searchOpen} onClose={() => { setSearchOpen(false); setSearchQuery(''); }} initialQuery={searchQuery} />}
     </div>
   );
 }

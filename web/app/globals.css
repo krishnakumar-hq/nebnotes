@@ -1,6 +1,4 @@
 @import '../../design-system/neb-notes-nepal/tokens.css';
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Serif+Devanagari:wght@400;600;700&display=swap');
-@import 'katex/dist/katex.min.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -3110,4 +3108,18 @@ html[data-theme="dark"] .admin-content-library-item[aria-pressed="true"] {
   border-color: #55745e;
   background-color: #23382a;
   color: #c4e5c8;
+}
+
+
+/* Keep homepage grade-card copy readable on the dark theme. */
+html[data-theme="dark"] .site-home .homepage-grade-card {
+  border-color: #405b48 !important;
+  background-color: #18251c !important;
+}
+html[data-theme="dark"] .site-home .homepage-grade-card-title {
+  color: #F1F6F2 !important;
+}
+html[data-theme="dark"] .site-home .homepage-grade-card-nepali,
+html[data-theme="dark"] .site-home .homepage-grade-card-secondary {
+  color: #C4D8C9 !important;
 }
