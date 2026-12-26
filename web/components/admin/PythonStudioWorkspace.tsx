@@ -592,8 +592,8 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
   };
 
   const save = () => {
-    if (!title.trim() || (!isNotice && !isResult && !chapterId) || !markdown.trim() || saving) {
-      setNotice('Enter a title, choose a registered chapter (unless this is a Notice or Result), and add content before saving.');
+    if (!title.trim() || title.trim().length > 200 || summary.trim().length > 800 || markdown.length > 80_000 || (!isNotice && !isResult && !chapterId) || !markdown.trim() || saving) {
+      setNotice('Enter a title of at most 200 characters, summary of at most 800 characters, a registered chapter (unless this is a Notice or Result), and content under 80,000 characters.');
       return;
     }
     setReauthOpen(true);
@@ -613,7 +613,7 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_310px]">
         <div className="space-y-3">
           <div className="grid gap-3 rounded-2xl border border-[#E0E7E0] bg-white p-4 sm:grid-cols-2">
-            <label className="text-xs font-semibold">Draft title<input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={250} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] px-3 text-sm font-normal" placeholder="Chapter title / lesson title" /></label>
+            <label className="text-xs font-semibold">Draft title<input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={200} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] px-3 text-sm font-normal" placeholder="Chapter title / lesson title" /></label>
             <label className="text-xs font-semibold">Summary<input value={summary} onChange={(event) => setSummary(event.target.value)} maxLength={500} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] px-3 text-sm font-normal" placeholder="Optional short summary" /></label>
             {!['notice','result'].includes(contentType) && <><label className="text-xs font-semibold">Grade<select value={grade} onChange={(event) => setGrade(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] bg-white px-3 text-sm font-normal">{GRADES.map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}</select></label>
             <label className="text-xs font-semibold">Subject<select value={subjectId} onChange={(event) => setSubjectId(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] bg-white px-3 text-sm font-normal">{gradeSubjects.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
@@ -718,7 +718,7 @@ function BulkQuestionImporter({ user }: { user: User }) {
           headers:{ Authorization:'Bearer ' + await user.getIdToken(), 'Content-Type':'application/json' },
           body:JSON.stringify({
             contentType:'question', destinationType:'chapter', destinationId:chapterId,
-            title:('Question ' + item.number + ': ' + item.question).slice(0,250),
+            title:('Question ' + item.number + ': ' + item.question).slice(0,200),
             summary:'Grade ' + grade + ' · ' + (subjects.find((subject) => subject.id === subjectId)?.name || '') + ' · Bulk imported Q&A',
             body, subtype:'question-answer', status:'draft',
           }),
@@ -777,7 +777,7 @@ function parseTwoSourceQuestions(source: string): Array<Omit<ParsedTwoSourceMcq,
   const finish = () => {
     if (!current) return;
     const question = current.prompt.join('\n').trim();
-    if (question) output.push({ number:current.number, question, options:{...current.options}, marks:current.marks });
+    output.push({ number:current.number, question, options:{...current.options}, marks:current.marks });
     current = null;
   };
   for (const raw of source.split(/\r?\n/)) {
@@ -875,12 +875,18 @@ function TwoSourceMcqImporter({ user }: { user: User }) {
       const combined = questions.map((question) => {
         const number = String(Number(question.number));
         const reviewReasons:string[] = [];
+        if (!question.question) reviewReasons.push('Missing question prompt');
+        if (question.question.length > 80_000) reviewReasons.push('Question exceeds the 80,000-character limit');
         if (seen.has(number)) reviewReasons.push('Duplicate question number');
         seen.add(number);
-        (['A','B','C','D'] as const).forEach((key) => { if (!question.options[key]) reviewReasons.push('Missing option '+key); });
+        (['A','B','C','D'] as const).forEach((key) => {
+          if (!question.options[key]) reviewReasons.push('Missing option '+key);
+          else if (question.options[key].length > 500) reviewReasons.push('Option '+key+' exceeds 500 characters');
+        });
         const keyed = answers.get(number);
         if (!keyed) reviewReasons.push('Answer key entry missing');
         if (keyed?.duplicate) reviewReasons.push('Duplicate answer key entry');
+        if ((keyed?.explanation || '').length > 500) reviewReasons.push('Explanation exceeds 500 characters');
         if (question.marks <= 0 || !Number.isFinite(question.marks)) reviewReasons.push('Invalid marks');
         return {
           ...question,
@@ -924,7 +930,7 @@ function TwoSourceMcqImporter({ user }: { user: User }) {
             metadata:{
               mcqA:item.options.A, mcqB:item.options.B, mcqC:item.options.C, mcqD:item.options.D,
               mcqCorrect:item.correctOptionKey, mcqExplanation:item.explanation, mcqMarks:item.marks,
-              topic:topic.trim(), subtopic:subtopic.trim(), difficulty,
+              topicTitle:topic.trim(), subtopicTitle:subtopic.trim(), mcqDifficulty:difficulty,
             },
           }),
         });
