@@ -34,6 +34,7 @@ import { AdminMediaManager } from '../../components/admin/AdminMediaManager';
 import { AdminContestManager } from '../../components/admin/AdminContestManager';
 import { UnifiedContentLibrary } from '../../components/admin/UnifiedContentLibrary';
 import { AdminActivityTimeline } from '../../components/admin/AdminActivityTimeline';
+import { AdminNotificationsPanel } from '../../components/admin/AdminNotificationsPanel';
 import { AdminMcqAndImportPanel } from '../../components/admin/AdminMcqAndImportPanel';
 import { StitchCurriculumManager } from '../../components/admin/StitchCurriculumManager';
 import { ALL_STAFF_ROLES, hasPermission, ROLE_METADATA, ROLE_PERMISSIONS, type Permission, type StaffRole } from '../../lib/rbac';
@@ -917,6 +918,10 @@ function AdminDashboardContent() {
           <AdminActivityTimeline user={user} />
           <AdminAuthEventsPanel user={user} />
         </div>
+      )}
+
+      {activeTab === 'notifications' && isPrimarySuperAdmin && hasPerm('settings.manage') && (
+        <AdminNotificationsPanel user={user} onNavigate={setActiveTab} />
       )}
 
       {activeTab === 'reviews' && (hasPerm('content.review') || hasPerm('content.create')) && (
