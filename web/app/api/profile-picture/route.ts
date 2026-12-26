@@ -55,7 +55,7 @@ export async function readLimitedBody(req: Request, maxBytes: number): Promise<L
     combined.set(chunk, offset);
     offset += chunk.byteLength;
   }
-  return { body: combined.buffer };
+  return { body: combined.buffer as ArrayBuffer };
 }
 
 async function authenticate(req: NextRequest) {
