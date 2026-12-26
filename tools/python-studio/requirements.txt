@@ -1,3 +1,3 @@
 # Pinned lightweight dependencies for NEB Notes Nepal Python Studio
-Pillow>=10.0.0,<13.0.0
+Pillow>=13.0.0,<14.0.0
 pypdf>=4.0.0,<6.0.0
