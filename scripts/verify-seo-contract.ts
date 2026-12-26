@@ -12,7 +12,7 @@ import { generateMetadata as chapterMetadata } from '../web/app/subjects/[subjec
 import { generateMetadata as noticeMetadata } from '../web/app/notices/[slug]/layout';
 import { generateMetadata as bachelorUnitMetadata } from '../web/app/bachelors/csit/[semester]/[course]/[unit]/layout';
 import { metadata as glossaryMetadata } from '../web/app/glossary/layout';
-import { HOME_METADATA, SITE_ALTERNATE_NAME, SITE_NAME, SITE_ORIGIN, SITE_STRUCTURED_DATA, SITE_URL } from '../web/lib/siteIdentity';
+import { HOME_METADATA, SITE_ALTERNATE_NAME, SITE_DOMAIN_NAME, SITE_NAME, SITE_ORIGIN, SITE_STRUCTURED_DATA, SITE_URL } from '../web/lib/siteIdentity';
 
 async function main() {
 const productionOrigin = 'https://nebnotes.pages.dev';
@@ -31,7 +31,7 @@ assert.equal(organizationNode.url, SITE_URL);
 assert.equal(organizationNode.logo.url, `${SITE_URL}neb-notes-logo.png`);
 assert.equal(websiteNode['@type'], 'WebSite');
 assert.equal(websiteNode.name, SITE_NAME, 'homepage WebSite schema must set the preferred site name');
-assert.equal(websiteNode.alternateName, SITE_ALTERNATE_NAME, 'homepage WebSite schema must expose the approved alternate name');
+assert.deepEqual(websiteNode.alternateName, [SITE_ALTERNATE_NAME, SITE_DOMAIN_NAME], 'homepage WebSite schema must expose the brand alias followed by the lowercase domain fallback');
 assert.equal(websiteNode.url, SITE_URL, 'WebSite schema must use the canonical homepage URL');
 assert.equal(websiteNode.publisher['@id'], organizationNode['@id'], 'WebSite publisher must reference the site organization');
 assert.doesNotMatch(JSON.stringify(SITE_STRUCTURED_DATA), /cloudflare/i, 'hosting provider must not be emitted as the website brand');
