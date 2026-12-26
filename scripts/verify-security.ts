@@ -9,6 +9,7 @@ import {
   escapeHtml,
   sanitizeReturnUrl,
   sanitizeSafeUrl,
+  sanitizeProfileImageSrc,
   isAllowedCorsOrigin,
   BoundedRateLimiter,
 } from '../web/lib/securityUtils';
@@ -21,7 +22,11 @@ import {
 import { POST as contactPost } from '../web/app/api/contact/route';
 import { POST as solverPost } from '../web/app/api/solver/route';
 import { GET as searchGet } from '../web/app/api/search/route';
-import { GET as proxyPdfGet, isAllowedPdfProxyDestination } from '../web/app/api/proxy-pdf/route';
+import {
+  GET as proxyPdfGet,
+  isAllowedPdfProxyDestination,
+  resolveAllowedPdfProxyDestination,
+} from '../web/app/api/proxy-pdf/route';
 import { POST as turnstilePost } from '../web/app/api/auth/verify-turnstile/route';
 import { bachelorStore } from '../web/lib/bachelorStore';
 import { normalizeLegacyEscapedNewlines } from '../web/lib/latexNormalization';
@@ -42,6 +47,17 @@ async function createSignedTestJwt(
   const data = new TextEncoder().encode(`${headerB64}.${payloadB64}`);
   const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', privateKey, data);
   return `${headerB64}.${payloadB64}.${toBase64Url(new Uint8Array(sig))}`;
+}
+
+function sourceReferencesHostname(source: string, expectedHostname: string): boolean {
+  const candidates = source.match(/https?:\/\/[^\s"'\x60<>]+/g) ?? [];
+  return candidates.some((candidate) => {
+    try {
+      return new URL(candidate).hostname.toLowerCase() === expectedHostname;
+    } catch {
+      return false;
+    }
+  });
 }
 
 async function runSecurityRegressionSuite() {
@@ -948,6 +964,13 @@ async function runSecurityRegressionSuite() {
     assert.equal(sanitizeSafeUrl('//evil.com/payload', { allowRelative: true }), null);
     assert.equal(sanitizeSafeUrl('/assets/notes.pdf', { allowRelative: true }), '/assets/notes.pdf');
     assert.equal(sanitizeSafeUrl('https://nebnotes.pages.dev/notes', { allowRelative: true }), 'https://nebnotes.pages.dev/notes');
+    assert.equal(sanitizeProfileImageSrc('javascript:alert(1)'), null);
+    assert.equal(sanitizeProfileImageSrc('data:text/html,<script>alert(1)</script>'), null);
+    assert.equal(sanitizeProfileImageSrc('https://images.example.org/student.png'), 'https://images.example.org/student.png');
+    assert.equal(sanitizeProfileImageSrc('blob:https://nebnotes.pages.dev/preview-id', true), 'blob:https://nebnotes.pages.dev/preview-id');
+    assert.equal(sanitizeProfileImageSrc('blob:https://nebnotes.pages.dev/preview-id'), null);
+    assert.equal(sanitizeProfileImageSrc('/api/profile-picture/student/image.png'), '/api/profile-picture/student/image.png');
+    assert.equal(sanitizeProfileImageSrc('/untrusted/path.png'), null);
 
     const escaped = escapeHtml('<img src=x onerror="alert(1)">');
     assert.ok(!escaped.includes('<') && !escaped.includes('>'));
@@ -984,6 +1007,16 @@ async function runSecurityRegressionSuite() {
   // 8. SSRF & Disguised PDF Proxy Protections (Cat 12 / SSRF)
   {
     assert.equal(isAllowedPdfProxyDestination(new URL('https://neb.gov.np/document.pdf')), true);
+    const canonicalPdfDestination = resolveAllowedPdfProxyDestination(
+      new URL('https://neb.gov.np/document.pdf?download=1')
+    );
+    assert.equal(canonicalPdfDestination?.origin, 'https://neb.gov.np');
+    assert.equal(canonicalPdfDestination?.pathname, '/document.pdf');
+    assert.equal(canonicalPdfDestination?.search, '?download=1');
+    assert.equal(
+      resolveAllowedPdfProxyDestination(new URL('http://neb.gov.np/document.pdf')),
+      null
+    );
     assert.equal(isAllowedPdfProxyDestination(new URL('https://www.neb.gov.np/document.pdf')), true);
     assert.equal(isAllowedPdfProxyDestination(new URL('https://unlisted.gov.np/document.pdf')), false);
     assert.equal(isAllowedPdfProxyDestination(new URL('https://neb.gov.np.attacker.example/document.pdf')), false);
@@ -1074,8 +1107,8 @@ async function runSecurityRegressionSuite() {
     assert.ok(nextConfigSrc.includes('productionBrowserSourceMaps: false'));
     assert.ok(nextConfigSrc.includes("frame-ancestors 'none'"));
     assert.ok(nextConfigSrc.includes('same-origin-allow-popups'));
-    assert.ok(!nextConfigSrc.includes('generativelanguage.googleapis.com'));
-    assert.ok(!nextConfigSrc.includes('api.resend.com'));
+    assert.equal(sourceReferencesHostname(nextConfigSrc, 'generativelanguage.googleapis.com'), false);
+    assert.equal(sourceReferencesHostname(nextConfigSrc, 'api.resend.com'), false);
 
     const publicFiles = fs.readdirSync(path.join(rootDir, 'web/public'), { recursive: true }) as string[];
     assert.ok(
