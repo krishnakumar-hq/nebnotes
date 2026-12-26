@@ -27,6 +27,7 @@ const organizationNode = SITE_STRUCTURED_DATA['@graph'][0];
 const websiteNode = SITE_STRUCTURED_DATA['@graph'][1];
 assert.equal(organizationNode['@type'], 'Organization');
 assert.equal(organizationNode.name, SITE_NAME);
+assert.equal(organizationNode.alternateName, SITE_ALTERNATE_NAME, 'Organization schema must use the same short brand alias as WebSite schema');
 assert.equal(organizationNode.url, SITE_URL);
 assert.equal(organizationNode.logo.url, `${SITE_URL}neb-notes-logo-optimized.webp`);
 assert.equal(websiteNode['@type'], 'WebSite');
