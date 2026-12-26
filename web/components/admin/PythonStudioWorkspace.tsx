@@ -94,14 +94,24 @@ const BLOCK_TYPES: Array<{ type: BlockType; label: string; hint: string }> = [
 function normalizeEquationBlock(value: string): string {
   const source = value.trim();
   if (!source) return '';
-  const hasDisplayDollarDelimiters = source.startsWith('$') && source.endsWith('$') && source.length >= 4;
+  const dollar = String.fromCharCode(36);
+  const display = dollar + dollar;
+  const hasDisplayDollarDelimiters = source.startsWith(display) && source.endsWith(display) && source.length >= 4;
   const hasDisplayBracketDelimiters = source.startsWith('\\[') && source.endsWith('\\]');
-  const hasInlineDollarDelimiters = !source.startsWith('$') && source.startsWith('  const title = block.title.trim();
+  const hasInlineDollarDelimiters = !source.startsWith(display) && source.startsWith(dollar) && source.endsWith(dollar) && source.length >= 2;
+  const hasInlineParenthesisDelimiters = source.startsWith('\\(') && source.endsWith('\\)');
+  return hasDisplayDollarDelimiters || hasDisplayBracketDelimiters || hasInlineDollarDelimiters || hasInlineParenthesisDelimiters
+    ? source
+    : display + '\n' + source + '\n' + display;
+}
+
+function blockToMarkdown(block: VisualBlock): string {
+  const title = block.title.trim();
   const value = block.content.trim();
   switch (block.type) {
     case 'heading': return title ? '## ' + title : value ? '## ' + value : '';
     case 'paragraph': return value;
-    case 'equation': return value ? '$$\n' + value + '\n$$' : '';
+    case 'equation': return normalizeEquationBlock(value);
     case 'list': return value.split(/\r?\n/).filter(Boolean).map((line) => '- ' + line.replace(/^\s*[-*]\s*/, '')).join('\n');
     case 'table': return value;
     case 'image': return value ? '![' + (title || 'Learning image') + '](' + value + ')' : '';

@@ -147,8 +147,9 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
   const [items, setItems] = useState<ManagedSiteContent[]>([]);
   const [selectedId, setSelectedId] = useState('');
   const [contentType, setContentType] = useState<ManagedContentType>(initialContentType);
-  const [destinationType, setDestinationType] = useState<ManagedDestinationType>('subject');
-  const [destinationId, setDestinationId] = useState(SUBJECTS[0]?.id || '');
+  const initialDestinationType: ManagedDestinationType = initialContentType === 'notice' ? 'notices' : initialContentType === 'result' ? 'results' : 'subject';
+  const [destinationType, setDestinationType] = useState<ManagedDestinationType>(initialDestinationType);
+  const [destinationId, setDestinationId] = useState(initialContentType === 'notice' ? 'notice-board' : initialContentType === 'result' ? 'results-board' : (SUBJECTS[0]?.id || ''));
   const [title, setTitle] = useState('');
   const [summary, setSummary] = useState('');
   const [body, setBody] = useState('');
@@ -238,7 +239,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
   }, [items, search, typeFilter, statusFilter, lockContentType, initialContentType]);
 
   const selectedSubjectId = destinationType === 'chapter'
-    ? (CHAPTERS.find((chapter) => chapter.id === destinationId)?.subjectId || '')
+    ? (CHAPTERS.find((chapter) => chapter.id === destinationId)?.subjectId || (SUBJECTS.some((subject) => subject.id === destinationId) ? destinationId : ''))
     : destinationType === 'subject' ? destinationId : '';
   const selectedSubject = SUBJECTS.find((subject) => subject.id === selectedSubjectId);
   const selectedGrade = selectedSubject ? String(selectedSubject.grade) : '';
@@ -1265,7 +1266,18 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
                   </select>
                 </label>
                 <label className="block text-xs font-semibold text-[#53645A]">Destination type
-                  <select value={destinationType} onChange={(event) => setDestinationType(event.target.value as ManagedDestinationType)} disabled={contentType === 'notice' || contentType === 'result'} className="mt-1 min-h-11 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 text-sm text-[#1D1D1F]">
+                  <select value={destinationType} onChange={(event) => {
+                    const nextType = event.target.value as ManagedDestinationType;
+                    if (nextType === 'chapter') {
+                      const subjectId = selectedSubjectId || destinationId;
+                      const firstChapter = CHAPTERS.find((chapter) => chapter.subjectId === subjectId);
+                      if (firstChapter) setDestinationId(firstChapter.id);
+                    } else if (nextType === 'subject') {
+                      const subjectId = selectedSubjectId || CHAPTERS.find((chapter) => chapter.id === destinationId)?.subjectId || destinationId;
+                      setDestinationId(subjectId);
+                    }
+                    setDestinationType(nextType);
+                  }} disabled={contentType === 'notice' || contentType === 'result'} className="mt-1 min-h-11 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 text-sm text-[#1D1D1F]">
                     <option value="subject">Subject page</option>
                     <option value="chapter">Lesson / chapter page</option>
                     <option value="notices">Notice Board</option>

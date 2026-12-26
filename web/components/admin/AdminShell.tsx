@@ -578,7 +578,7 @@ export function AdminShell({
         .admin-portal-root[data-admin-theme="dark"] [class*="border-[#E5E5EA]"],
         .admin-portal-root[data-admin-theme="dark"] [class*="border-[#D2D2D7]"],
         .admin-portal-root[data-admin-theme="dark"] [class*="border-[#DCE5DC]"] { border-color: #34483a !important; }
-        .admin-portal-root[data-admin-theme="dark"] input:not([type="checkbox"]):not([type="radio]),
+        .admin-portal-root[data-admin-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
         .admin-portal-root[data-admin-theme="dark"] textarea,
         .admin-portal-root[data-admin-theme="dark"] select { color-scheme: dark; background-color: #111b15 !important; color: #edf4ee !important; border-color: #405747 !important; }
         .admin-portal-root[data-admin-theme="dark"] input::placeholder,

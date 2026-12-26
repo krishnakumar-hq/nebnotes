@@ -242,6 +242,8 @@ assert.match(calendarPage, /\/api\/public-calendar-events/);
 assert.match(calendarPage, /managedCalendarEvents/);
 assert.match(manager, /status/);
 assert.ok(manager.includes('initialContentType'));
+assert.ok(manager.includes("initialContentType === 'notice' ? 'notices'"));
+assert.ok(manager.includes('const selectedSubjectId = destinationType'));
 assert.ok(manager.includes('lockContentType'));
 assert.ok(manager.includes('Lesson / chapter'));
 assert.ok(manager.includes("setDestinationType('chapter')"));
