@@ -47,9 +47,18 @@ interface PublishedMcqPlayerProps {
 }
 
 function makeId(prefix: string): string {
-  const uuid = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-    ? crypto.randomUUID().replace(/-/g, '')
-    : String(Date.now()) + Math.random().toString(16).slice(2);
+  const cryptoApi = typeof globalThis !== 'undefined' ? globalThis.crypto : undefined;
+  if (!cryptoApi || typeof cryptoApi.getRandomValues !== 'function') {
+    throw new Error('Secure random generation is not available in this browser.');
+  }
+
+  const uuid = typeof cryptoApi.randomUUID === 'function'
+    ? cryptoApi.randomUUID().replace(/-/g, '')
+    : Array.from(
+        cryptoApi.getRandomValues(new Uint8Array(16)),
+        (byte) => byte.toString(16).padStart(2, '0')
+      ).join('');
+
   return prefix + '_' + uuid;
 }
 
