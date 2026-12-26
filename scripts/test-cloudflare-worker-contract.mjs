@@ -84,6 +84,10 @@ assert.match(workerConfig, /^main\s*=\s*"maintenance-worker\.ts"\s*$/m,
   'Cloudflare must start through the global maintenance gate.');
 assert.match(workerConfig, /^run_worker_first\s*=\s*true\s*$/m,
   'Cloudflare must invoke the maintenance gate before serving any static asset.');
+assert.match(workerConfig, /^html_handling\s*=\s*"none"\s*$/m,
+  'Cloudflare must preserve exact URL paths so HTML normalization cannot bypass the Worker gate.');
+assert.match(workerConfig, /^not_found_handling\s*=\s*"none"\s*$/m,
+  'Cloudflare must not serve an HTML fallback ahead of Next.js routing.');
 
 const maintenanceWorkerPath = path.join(root, 'web/maintenance-worker.ts');
 const maintenanceWorker = fs.readFileSync(maintenanceWorkerPath, 'utf8');
