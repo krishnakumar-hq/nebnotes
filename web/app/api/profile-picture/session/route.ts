@@ -5,11 +5,35 @@ import { PROFILE_SESSION_COOKIE, PROFILE_SESSION_COOKIE_PATH } from '../../../..
 const NO_STORE = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private' };
 const MAX_TOKEN_LENGTH = 8192;
 
-function isSameOriginMutation(req: NextRequest): boolean {
+export function isSameOriginMutation(req: NextRequest): boolean {
+  const fetchSite = req.headers.get('sec-fetch-site')?.trim().toLowerCase();
+  // An explicit cross-site/cross-origin signal always wins, even if a caller
+  // supplies the custom same-origin header.
+  if (fetchSite && fetchSite !== 'same-origin' && fetchSite !== 'none') return false;
+
   const origin = req.headers.get('origin');
-  if (origin) return origin === req.nextUrl.origin;
-  // Non-browser clients without Origin are rejected unless Fetch Metadata proves same-origin.
-  return req.headers.get('sec-fetch-site') === 'same-origin';
+  if (origin) {
+    try {
+      const parsedOrigin = new URL(origin);
+      const forwardedHost = req.headers.get('x-forwarded-host')?.split(',')[0]?.trim();
+      const requestHost = forwardedHost || req.headers.get('host') || req.nextUrl.host;
+      const forwardedProtocol = req.headers.get('x-forwarded-proto')?.split(',')[0]?.trim();
+      const requestProtocol = forwardedProtocol
+        ? forwardedProtocol.replace(/:$/, '') + ':'
+        : req.nextUrl.protocol;
+      return parsedOrigin.host.toLowerCase() === requestHost.toLowerCase() &&
+        parsedOrigin.protocol === requestProtocol;
+    } catch {
+      return false;
+    }
+  }
+
+  if (fetchSite === 'same-origin') return true;
+
+  // Cloudflare's local Workers test proxy can omit Origin and Fetch Metadata.
+  // This non-simple header is only sent by our same-origin fetch; cross-origin
+  // browser requests require a CORS preflight, and this endpoint grants no CORS.
+  return req.headers.get('x-neb-profile-session') === '1';
 }
 
 function error(message: string, status: number, code: string) {

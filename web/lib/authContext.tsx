@@ -364,7 +364,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
               const idToken = await resolvedUser.getIdToken();
               const response = await fetch('/api/profile-picture/session', {
                 method: 'POST',
-                headers: { Authorization: 'Bearer ' + idToken },
+                headers: {
+                  Authorization: 'Bearer ' + idToken,
+                  'X-NEB-Profile-Session': '1',
+                },
                 credentials: 'same-origin',
                 cache: 'no-store',
                 signal: AbortSignal.timeout(8000),
@@ -373,6 +376,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             } else {
               const response = await fetch('/api/profile-picture/session', {
                 method: 'DELETE',
+                headers: { 'X-NEB-Profile-Session': '1' },
                 credentials: 'same-origin',
                 cache: 'no-store',
                 signal: AbortSignal.timeout(8000),
