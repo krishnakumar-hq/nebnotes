@@ -1507,13 +1507,13 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
               {destinationType === 'chapter' && canPublish ? (
                 <section className="rounded-lg border border-[#BFD3C2] bg-[#F6FAF6] p-3 text-xs text-[#53645A] space-y-2">
                   <p className="font-semibold text-[#1D1D1F]">Choose what students should see for this content category and lesson.</p>
-                  <p><strong>Draft:</strong> keep the currently published content visible and save this item privately.</p>
-                  <p><strong>Published, box unchecked:</strong> show this item alongside other published versions.</p>
+                  <p><strong>Keep A only:</strong> choose Draft above. The existing published version stays visible and this new item remains private.</p>
+                  <p><strong>Show A + B:</strong> choose Published and leave the replacement box unchecked.</p>
                   <label className="flex items-start gap-2 border-t border-[#DCE5DC] pt-2">
                     <input type="checkbox" checked={makePrimaryOnPublish} onChange={(event) => setMakePrimaryOnPublish(event.target.checked)} disabled={status !== 'published'} className="mt-0.5" />
-                    <span><strong className="text-[#1D1D1F]">Replace older published versions with this version.</strong> Other published records with the same content category and lesson destination will be unpublished, but their saved versions remain in the admin library.</span>
+                    <span><strong className="text-[#1D1D1F]">Show only B (replace older published versions).</strong> Other published records with the same content category and lesson destination will be unpublished, not deleted; their saved versions remain in the admin library.</span>
                   </label>
-                  {status !== 'published' ? <p className="text-[11px] text-[#7A6550]">Select “Published” above to enable the replacement option.</p> : null}
+                  {status !== 'published' ? <p className="text-[11px] text-[#7A6550]">Show only B: choose Published and tick replacement. Show A only: keep this new item as Draft.</p> : null}
                 </section>
               ) : null}
 

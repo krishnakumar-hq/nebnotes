@@ -189,7 +189,7 @@ assert.match(manager, /moveBlock\(index, -1\)/);
 assert.match(manager, /restoreRevision/);
 assert.match(manager, /mergeManagedContentBlocks/);
 assert.match(manager, /Merge another saved item/);
-assert.match(manager, /Make this the only student-visible/);
+assert.match(manager, /Show only B \(replace older published versions\)/);
 assert.match(manager, /setStudentVisibility/);
 assert.match(manager, /Make primary version/);
 assert.match(manager, /makePrimary: visible && item.destinationType === 'chapter'/);
