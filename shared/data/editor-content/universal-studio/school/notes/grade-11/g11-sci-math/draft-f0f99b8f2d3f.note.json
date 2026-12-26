@@ -1,0 +1,45 @@
+{
+  "id": "draft-f0f99b8f2d3f",
+  "subjectId": "g11-sci-math",
+  "chapterId": "g11-mat-text-c13",
+  "grade": "11",
+  "status": "published",
+  "stream": "science",
+  "title": "Measures of Dispersion",
+  "summary": "Study material for Measures of Dispersion.",
+  "introduction": "Study material for Measures of Dispersion.",
+  "lessonText": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-chapter-13--ffceffbc10.pdf|NEB_Notes_Nepal_Grade_11_Chapter_13_Measures_of_Dispersion_and_Skewness_Solutions)",
+  "isPrescribedText": false,
+  "contentSchemaVersion": 2,
+  "sections": [
+    {
+      "heading": "Introduction",
+      "content": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-chapter-13--ffceffbc10.pdf|NEB_Notes_Nepal_Grade_11_Chapter_13_Measures_of_Dispersion_and_Skewness_Solutions)"
+    }
+  ],
+  "definitions": [],
+  "formulas": [],
+  "stepByStepExamples": [],
+  "quickRevisionPoints": [],
+  "commonMistakesToAvoid": [],
+  "keyGlossary": [],
+  "sourceReferences": [],
+  "version": 1,
+  "author": "NEB Notes Nepal",
+  "lastUpdated": "2026-12-25T16:33:31Z",
+  "readTimeMinutes": 1,
+  "unitNumber": 5,
+  "unitTitle": "Statistics and Probability",
+  "section": "Textbook Units",
+  "outlinePath": [
+    "Measures of Dispersion"
+  ],
+  "contentModelVersion": 1,
+  "orderedContent": [
+    {
+      "type": "pdf",
+      "src": "/documents/editor-content/neb-notes-nepal-grade-11-chapter-13--ffceffbc10.pdf",
+      "caption": "NEB_Notes_Nepal_Grade_11_Chapter_13_Measures_of_Dispersion_and_Skewness_Solutions"
+    }
+  ]
+}

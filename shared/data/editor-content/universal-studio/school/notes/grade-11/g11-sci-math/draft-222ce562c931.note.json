@@ -1,0 +1,45 @@
+{
+  "id": "draft-222ce562c931",
+  "subjectId": "g11-sci-math",
+  "chapterId": "g11-mat-text-c19",
+  "grade": "11",
+  "status": "published",
+  "stream": "science",
+  "title": "Numerical Computation",
+  "summary": "Study material for Numerical Computation.",
+  "introduction": "Study material for Numerical Computation.",
+  "lessonText": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-chapter-19--5283a17a2c.pdf|NEB_Notes_Nepal_Grade_11_Chapter_19_Numerical_Computation_Solved_Exercises)",
+  "isPrescribedText": false,
+  "contentSchemaVersion": 2,
+  "sections": [
+    {
+      "heading": "Introduction",
+      "content": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-chapter-19--5283a17a2c.pdf|NEB_Notes_Nepal_Grade_11_Chapter_19_Numerical_Computation_Solved_Exercises)"
+    }
+  ],
+  "definitions": [],
+  "formulas": [],
+  "stepByStepExamples": [],
+  "quickRevisionPoints": [],
+  "commonMistakesToAvoid": [],
+  "keyGlossary": [],
+  "sourceReferences": [],
+  "version": 1,
+  "author": "NEB Notes Nepal",
+  "lastUpdated": "2026-12-25T16:37:53Z",
+  "readTimeMinutes": 1,
+  "unitNumber": 7,
+  "unitTitle": "Computational Methods",
+  "section": "Textbook Units",
+  "outlinePath": [
+    "Numerical Computation"
+  ],
+  "contentModelVersion": 1,
+  "orderedContent": [
+    {
+      "type": "pdf",
+      "src": "/documents/editor-content/neb-notes-nepal-grade-11-chapter-19--5283a17a2c.pdf",
+      "caption": "NEB_Notes_Nepal_Grade_11_Chapter_19_Numerical_Computation_Solved_Exercises"
+    }
+  ]
+}
