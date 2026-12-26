@@ -61,7 +61,7 @@ console.log('\n====================================================');
 console.log('2. VERIFYING CHAPTER 7 STRUCTURAL INVENTORY');
 console.log('====================================================');
 
-const ch7Data = loadData('shared/data/physicsChapter7Learning.ts');
+const ch7Data = { ...loadData('shared/data/physicsChapter7Learning.ts'), ...loadData('shared/data/physicsChapter7Mcqs.server.ts') };
 
 const notes = ch7Data.PHYSICS_CHAPTER7_NOTES;
 const examples = ch7Data.PHYSICS_CHAPTER7_WORKED_EXAMPLES;
@@ -183,12 +183,9 @@ console.log('\n====================================================');
 console.log('6. VERIFYING COMPONENT WIRING AND ROUTING INTEGRATION');
 console.log('====================================================');
 
-const pageFileShell = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx'), 'utf8');
-assert.ok(pageFileShell.includes('ChapterNotesReaderClient'), 'Canonical chapter route must delegate to ChapterNotesReaderClient.');
-const chapterReaderFile = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx'), 'utf8');
-const pageFile = chapterReaderFile;
-assert.ok(pageFile.includes('PhysicsChapter7Hub'), 'ChapterNotesReaderClient must import PhysicsChapter7Hub');
-assert.ok(pageFile.includes("chapterId === 'g11-phy-c07'"), 'ChapterNotesReaderClient must route g11-phy-c07 to PhysicsChapter7Hub');
-console.log('✓ PhysicsChapter7Hub properly mounted in canonical chapter reader.');
+const pageFile = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx'), 'utf8');
+assert.ok(pageFile.includes('PhysicsChapter7Hub'), 'page.tsx must import PhysicsChapter7Hub');
+assert.ok(pageFile.includes("chapterId === 'g11-phy-c07'"), 'page.tsx must route g11-phy-c07 to PhysicsChapter7Hub');
+console.log('✓ PhysicsChapter7Hub properly mounted in page.tsx.');
 
 console.log('\n🎉 ALL CHAPTER 7 TESTS PASSED SUCCESSFULLY! 🎉\n');

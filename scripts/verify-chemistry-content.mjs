@@ -27,21 +27,25 @@ function loadData(relativePath) {
 }
 
 const u1 = loadData('shared/data/chemistryUnit1Learning.ts');
+const u1Mcqs = fs.existsSync(path.join(root, 'shared/data/chemistryUnit1Mcqs.server.ts')) ? loadData('shared/data/chemistryUnit1Mcqs.server.ts') : u1;
 const u2 = loadData('shared/data/chemistryUnit2Learning.ts');
+const u2Mcqs = fs.existsSync(path.join(root, 'shared/data/chemistryUnit2Mcqs.server.ts')) ? loadData('shared/data/chemistryUnit2Mcqs.server.ts') : u2;
 const u3 = loadData('shared/data/chemistryUnit3Learning.ts');
+const u3Mcqs = fs.existsSync(path.join(root, 'shared/data/chemistryUnit3Mcqs.server.ts')) ? loadData('shared/data/chemistryUnit3Mcqs.server.ts') : u3;
 const u4 = loadData('shared/data/chemistryUnit4Learning.ts');
+const u4Mcqs = fs.existsSync(path.join(root, 'shared/data/chemistryUnit4Mcqs.server.ts')) ? loadData('shared/data/chemistryUnit4Mcqs.server.ts') : u4;
 const curriculum = fs.readFileSync(path.join(root, 'shared/data/grade11ChemistryUnits.ts'), 'utf8');
 const routePage = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx'), 'utf8');
 const router = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx'), 'utf8');
 assert.match(routePage, /ChapterNotesReaderClient/, 'The canonical chapter route delegates rendering to ChapterNotesReaderClient.');
 
 const arrays = [
-  ['Unit 1 MCQs', u1.CHEMISTRY_UNIT1_MCQS], ['Unit 1 short answers', u1.CHEMISTRY_UNIT1_SHORT_ANSWERS],
-  ['Unit 1 worked examples', u1.CHEMISTRY_UNIT1_WORKED_EXAMPLES], ['Unit 2 MCQs', u2.CHEMISTRY_UNIT2_MCQS],
+  ['Unit 1 MCQs', u1Mcqs.CHEMISTRY_UNIT1_MCQS ?? u1.CHEMISTRY_UNIT1_MCQS], ['Unit 1 short answers', u1.CHEMISTRY_UNIT1_SHORT_ANSWERS],
+  ['Unit 1 worked examples', u1.CHEMISTRY_UNIT1_WORKED_EXAMPLES], ['Unit 2 MCQs', u2Mcqs.CHEMISTRY_UNIT2_MCQS ?? u2.CHEMISTRY_UNIT2_MCQS],
   ['Unit 2 numericals', u2.CHEMISTRY_UNIT2_NUMERICALS], ['Unit 2 textbook answers', u2.CHEMISTRY_UNIT2_TEXTBOOK_ANSWERS],
-  ['Unit 2 exercises', u2.CHEMISTRY_UNIT2_EXERCISES], ['Unit 3 MCQs', u3.CHEMISTRY_UNIT3_MCQS],
+  ['Unit 2 exercises', u2.CHEMISTRY_UNIT2_EXERCISES], ['Unit 3 MCQs', u3Mcqs.CHEMISTRY_UNIT3_MCQS ?? u3.CHEMISTRY_UNIT3_MCQS],
   ['Unit 3 written exercises', u3.CHEMISTRY_UNIT3_EXERCISES], ['Unit 3 recovered activities', u3.CHEMISTRY_UNIT3_TEST_YOURSELF],
-  ['Unit 4 activities', u4.CHEMISTRY_UNIT4_ACTIVITIES], ['Unit 4 MCQs', u4.CHEMISTRY_UNIT4_MCQS],
+  ['Unit 4 activities', u4.CHEMISTRY_UNIT4_ACTIVITIES], ['Unit 4 MCQs', u4Mcqs.CHEMISTRY_UNIT4_MCQS ?? u4.CHEMISTRY_UNIT4_MCQS],
   ['Unit 4 exercises', u4.CHEMISTRY_UNIT4_EXERCISES],
 ];
 
@@ -81,7 +85,7 @@ assert.equal(u4.CHEMISTRY_UNIT4_EXERCISES.filter((item) => item.number.startsWit
 assert.equal(u4.CHEMISTRY_UNIT4_SOURCE_AUDIT.skippedQuestionNumbers.includes('12–16'), true, 'Unit 4 skipped numbering disclosed accurately');
 assert.match(u4.CHEMISTRY_UNIT4_EXERCISES[8].question, /S\s*\|/);
 assert.equal(u4.CHEMISTRY_UNIT4_EXERCISES[8].solution.includes('Sulfur'), true, 'Unit 4 electron-attachment table answer identifies sulfur');
-assert.equal(u4.CHEMISTRY_UNIT4_MCQS.length, 12, 'Unit 4 rendered MCQ array count is source-data derived');
+assert.equal((u4Mcqs.CHEMISTRY_UNIT4_MCQS ?? u4.CHEMISTRY_UNIT4_MCQS).length, 12, 'Unit 4 rendered MCQ array count is source-data derived');
 
 function hasCanonicalChemistryChapterRoute(source, chapterId) {
   const sourceFile = ts.createSourceFile(

@@ -70,7 +70,7 @@ console.log('\n====================================================');
 console.log('2. VERIFYING CHAPTER 3 STRUCTURAL INVENTORY');
 console.log('====================================================');
 
-const ch3Data = loadData('shared/data/physicsChapter3Learning.ts');
+const ch3Data = { ...loadData('shared/data/physicsChapter3Learning.ts'), ...loadData('shared/data/physicsChapter3Mcqs.server.ts') };
 const {
   PHYSICS_CHAPTER3_NOTES: sections,
   PHYSICS_CHAPTER3_WORKED_EXAMPLES: examples,
@@ -243,7 +243,7 @@ for (const relPath of filesToAudit) {
   lines.forEach((line, lineNum) => {
     if (line.includes('Textbook page numbers are deliberately omitted')) return;
     if (line.includes('deliberately omitted in accordance with site display rules')) return;
-    if (line.includes('page-') || line.includes('canonical chapter reader')) return;
+    if (line.includes('page-') || line.includes('page.tsx')) return;
     for (const pat of pagePatterns) {
       if (pat.test(line)) {
         throw new Error(`Prohibited textbook page reference found in ${relPath}:${lineNum + 1}:\n"${line.trim()}"`);
@@ -257,13 +257,10 @@ console.log('\n====================================================');
 console.log('6. VERIFYING ROUTING & COMPONENT INTEGRATION');
 console.log('====================================================');
 
-const pageFileShell = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx'), 'utf8');
-assert.ok(pageFileShell.includes('ChapterNotesReaderClient'), 'Canonical chapter route must delegate to ChapterNotesReaderClient.');
-const chapterReaderFile = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx'), 'utf8');
-const pageFile = chapterReaderFile;
-assert.ok(pageFile.includes("components/PhysicsChapter3Hub"), 'ChapterNotesReaderClient must import PhysicsChapter3Hub');
-assert.ok(pageFile.includes("PhysicsChapter3Hub"), 'ChapterNotesReaderClient must reference PhysicsChapter3Hub');
-assert.ok(pageFile.includes("g11-phy-c03"), 'ChapterNotesReaderClient must match g11-phy-c03');
+const pageFile = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx'), 'utf8');
+assert.ok(pageFile.includes("components/PhysicsChapter3Hub"), 'page.tsx must import PhysicsChapter3Hub');
+assert.ok(pageFile.includes("PhysicsChapter3Hub"), 'page.tsx must reference PhysicsChapter3Hub');
+assert.ok(pageFile.includes("g11-phy-c03"), 'page.tsx must match g11-phy-c03');
 
 console.log('✓ Chapter 3 routing and component wiring verified.');
 

@@ -268,7 +268,7 @@ const socialLinksComponent = fs.readFileSync(path.join(__dirname, '../web/compon
 assert(socialLinksComponent.includes("accentBg: 'bg-transparent text-[#1877F2]'"), 'Facebook icon tiles have a transparent background.');
 assert(socialLinksComponent.includes('social-link--footer'), 'Official footer social links use the transparent shared surface style.');
 assert(chapterPage.includes("getGrade11MathExerciseHref('1-1')"), 'Opening canonical Chapter 1 resolves the Exercise 1.1 route.');
-assert(chapterPage.includes('<MathChapter1Hub />'), 'Canonical Chapter 1 renders MathChapter1Hub directly.');
+assert(/<MathChapter1Hub(?:\s+previewItem=\{previewItem\})?\s*\/>/.test(chapterPage), 'Canonical Chapter 1 renders MathChapter1Hub directly.');
 assert(chapterPage.includes("searchParams.get('overview') === '1'"), 'The Chapter 1 overview remains directly accessible for back navigation.');
 assert(chapterPage.includes('!isGrade11MathChapter1 && ('), 'Chapter 1 does not display the editorial-preparation banner.');
 assert(chapterPage.includes('Curve Sketching content in editorial preparation'), 'Unverified Curve Sketching content shows a dedicated preparation notice.');
