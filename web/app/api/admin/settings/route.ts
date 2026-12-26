@@ -62,6 +62,7 @@ export async function GET(req: NextRequest) {
       const rows = await db
         .prepare('SELECT setting_key, category, value_json, updated_at, updated_by_email FROM platform_settings')
         .all<{ setting_key: string; category: string; value_json: string; updated_at: string; updated_by_email: string | null }>();
+      if (!rows.success) throw new Error('Platform settings query did not complete successfully.');
       platformSettingsAvailable = true;
       for (const row of rows.results ?? []) {
         try {
