@@ -1,0 +1,45 @@
+{
+  "id": "draft-63037301b14d",
+  "subjectId": "g11-sci-math",
+  "chapterId": "g11-mat-text-c16",
+  "grade": "11",
+  "status": "published",
+  "stream": "science",
+  "title": "The Derivatives",
+  "summary": "Study material for The Derivatives.",
+  "introduction": "Study material for The Derivatives.",
+  "lessonText": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-chapter-16--87ea6249a4.pdf|NEB_Notes_Nepal_Grade_11_Chapter_16_The_Derivatives_Solved_Exercises)",
+  "isPrescribedText": false,
+  "contentSchemaVersion": 2,
+  "sections": [
+    {
+      "heading": "Introduction",
+      "content": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-chapter-16--87ea6249a4.pdf|NEB_Notes_Nepal_Grade_11_Chapter_16_The_Derivatives_Solved_Exercises)"
+    }
+  ],
+  "definitions": [],
+  "formulas": [],
+  "stepByStepExamples": [],
+  "quickRevisionPoints": [],
+  "commonMistakesToAvoid": [],
+  "keyGlossary": [],
+  "sourceReferences": [],
+  "version": 1,
+  "author": "NEB Notes Nepal",
+  "lastUpdated": "2026-12-25T16:35:59Z",
+  "readTimeMinutes": 1,
+  "unitNumber": 6,
+  "unitTitle": "Calculus",
+  "section": "Textbook Units",
+  "outlinePath": [
+    "The Derivatives"
+  ],
+  "contentModelVersion": 1,
+  "orderedContent": [
+    {
+      "type": "pdf",
+      "src": "/documents/editor-content/neb-notes-nepal-grade-11-chapter-16--87ea6249a4.pdf",
+      "caption": "NEB_Notes_Nepal_Grade_11_Chapter_16_The_Derivatives_Solved_Exercises"
+    }
+  ]
+}
