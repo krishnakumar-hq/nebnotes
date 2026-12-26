@@ -31,6 +31,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import type { Permission, StaffRole } from '../../lib/rbac';
+import { useAdminPortalExit } from './AdminPortalNavigationGuard';
 
 export type AdminSectionId =
   | 'overview'
@@ -72,7 +73,6 @@ interface AdminShellProps {
   errorReportsCount: number;
   globalSearch: string;
   onGlobalSearchChange: (q: string) => void;
-  onSignOut: () => Promise<void> | void;
   children: React.ReactNode;
 }
 
@@ -193,12 +193,11 @@ export function AdminShell({
   errorReportsCount,
   globalSearch,
   onGlobalSearchChange,
-  onSignOut,
   children,
 }: AdminShellProps) {
+  const { requestAdminPortalExit } = useAdminPortalExit();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
 
   const navItems: NavItemConfig[] = [
@@ -483,11 +482,11 @@ export function AdminShell({
                 </Link>
                 <button
                   type="button"
-                  onClick={() => setSignOutConfirmOpen(true)}
+                  onClick={requestAdminPortalExit}
                   className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-red-200 bg-red-50 text-xs font-semibold text-red-700 hover:bg-red-100"
                 >
                   <LogOut className="w-3.5 h-3.5" />
-                  Sign Out
+                  Exit Admin
                 </button>
               </div>
             </div>
@@ -508,32 +507,6 @@ export function AdminShell({
             </div>
           )}
 
-          {signOutConfirmOpen && (
-            <div className="px-4 sm:px-6 lg:px-8 py-3 bg-amber-50 border-t border-amber-200 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <span className="font-medium text-amber-900">
-                Sign out of the NEB Notes Administrator session? Unsaved local form edits will be lost.
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setSignOutConfirmOpen(false)}
-                  className="px-3 py-1.5 rounded-lg border border-amber-300 bg-white text-amber-900 font-semibold"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSignOutConfirmOpen(false);
-                    void onSignOut();
-                  }}
-                  className="px-3 py-1.5 rounded-lg bg-[#D92332] text-white font-semibold"
-                >
-                  Confirm Sign Out
-                </button>
-              </div>
-            </div>
-          )}
         </header>
 
         {/* Main Workspace */}
