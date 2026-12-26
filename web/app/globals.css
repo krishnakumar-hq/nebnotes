@@ -3109,3 +3109,17 @@ html[data-theme="dark"] .admin-content-library-item[aria-pressed="true"] {
   background-color: #23382a;
   color: #c4e5c8;
 }
+
+
+/* Keep homepage grade-card copy readable on the dark theme. */
+html[data-theme="dark"] .site-home .homepage-grade-card {
+  border-color: #405b48 !important;
+  background-color: #18251c !important;
+}
+html[data-theme="dark"] .site-home .homepage-grade-card-title {
+  color: #F1F6F2 !important;
+}
+html[data-theme="dark"] .site-home .homepage-grade-card-nepali,
+html[data-theme="dark"] .site-home .homepage-grade-card-secondary {
+  color: #C4D8C9 !important;
+}
