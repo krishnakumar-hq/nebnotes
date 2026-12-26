@@ -8,7 +8,7 @@ import { PythonStudioWorkspace } from '../../../components/admin/PythonStudioWor
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
-  title: 'Python Studio Web | NEB Notes Nepal',
+  title: 'Academic Content Studio | NEB Notes Nepal',
   robots: { index: false, follow: false, noarchive: true },
 };
 
