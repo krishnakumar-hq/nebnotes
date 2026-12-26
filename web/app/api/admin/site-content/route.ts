@@ -263,7 +263,7 @@ export async function POST(req: NextRequest) {
   }
   if (previous && (previous.status === 'published' || previous.status === 'archived') && status === 'draft') {
     const transitionAuth = await requirePermission(req.headers, 'content.publish', {
-      primaryOwnerOnly: true, requireReauth: false,
+      primaryOwnerOnly: true, requireReauth: true,
       auditAction: previous.status === 'published' ? 'managed_site_content_unpublish' : 'managed_site_content_restore',
       auditTarget: '/api/admin/site-content',
     });
