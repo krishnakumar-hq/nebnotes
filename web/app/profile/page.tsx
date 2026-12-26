@@ -512,7 +512,30 @@ function ProfileContent() {
   };
 
   const getGradeHref = (grade?: string) => {
-    return `/grades/${grade || '12'}`;
+    switch (grade) {
+      case '6': return '/grades/6';
+      case '7': return '/grades/7';
+      case '8': return '/grades/8';
+      case '9': return '/grades/9';
+      case '10': return '/grades/10';
+      case '11': return '/grades/11';
+      case '12': return '/grades/12';
+      default: return '/grades/12';
+    }
+  };
+
+  const getBachelorSemesterHref = (semester: number) => {
+    switch (semester) {
+      case 1: return '/bachelors/csit/semester-1';
+      case 2: return '/bachelors/csit/semester-2';
+      case 3: return '/bachelors/csit/semester-3';
+      case 4: return '/bachelors/csit/semester-4';
+      case 5: return '/bachelors/csit/semester-5';
+      case 6: return '/bachelors/csit/semester-6';
+      case 7: return '/bachelors/csit/semester-7';
+      case 8: return '/bachelors/csit/semester-8';
+      default: return '/bachelors/csit/semester-1';
+    }
   };
 
   if (loading) {
@@ -768,7 +791,7 @@ function ProfileContent() {
             <Link
               href={
                 learningTrack === 'bachelors'
-                  ? `/bachelors/csit/semester-${bachelorSemester}`
+                  ? getBachelorSemesterHref(bachelorSemester)
                   : getGradeHref(selectedGrade)
               }
               className="text-xs text-[#0071E3] hover:underline font-medium inline-flex items-center space-x-1"

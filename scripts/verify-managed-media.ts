@@ -19,6 +19,11 @@ import {
 import { getMediaStorage } from '../web/lib/mediaBucket';
 import type { D1DatabaseLike, D1PreparedStatementLike, D1Result } from '../web/lib/analytics/types';
 
+function sourceHasExactToken(source: string, expected: string): boolean {
+  const tokens = new Set(source.match(/[a-z0-9.-]+/gi) ?? []);
+  return tokens.has(expected.toLowerCase());
+}
+
 const uid = 'EOEsG9lRroa5NjqAnGLSOU8VWi93';
 const uuid = '123e4567-e89b-12d3-a456-426614174000';
 const key = 'school/' + uid + '/' + uuid + '-lesson-notes.pdf';
@@ -433,7 +438,7 @@ assert.equal(authContext.includes('firebase/storage'), false, 'profile photo act
 assert.equal(firebaseClient.includes('getStorage'), false, 'Firebase client must not initialize billable Firebase Storage');
 assert.equal(firebaseClient.includes('storageBucket'), false, 'Firebase client config must not require a Storage bucket');
 assert.equal(workerConfig.includes('NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET'), false, 'Cloudflare must not configure Firebase Storage for the free D1 path');
-assert.equal(health.includes('firebasestorage.googleapis.com'), false, 'admin source health must not report unused Firebase Storage as unavailable');
+assert.equal(sourceHasExactToken(health, 'firebasestorage.googleapis.com'), false, 'admin source health must not report unused Firebase Storage as unavailable');
 assert.match(health, /Cloudflare D1 is active for profile pictures and managed lesson media/);
 assert.match(healthPanel, /sourceCheck\('school-media-storage'\)/);
 assert.match(healthPanel, /Profile pictures & lesson media ready/);

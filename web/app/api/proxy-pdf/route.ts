@@ -1,35 +1,51 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 
-// Allowed educational authority and verified educational partner domains
-const ALLOWED_HOSTS = [
-  'lib.moecdc.gov.np',
-  'moecdc.gov.np',
-  'www.moecdc.gov.np',
-  'neb.gov.np',
-  'www.neb.gov.np',
-  'butwal.neb.gov.np',
-  'see.gov.np',
-  'www.see.gov.np',
-  'collegenp.com',
-  'www.collegenp.com',
-  'hupen.com.np',
-  'www.hupen.com.np',
-  'prasiddhaacharya.com.np',
-  'www.prasiddhaacharya.com.np',
-];
+// Canonical HTTPS origins. User input may select a host from this fixed map, but
+// it can never supply the authority used by fetch().
+const ALLOWED_ORIGINS: Readonly<Record<string, string>> = Object.freeze({
+  'lib.moecdc.gov.np': 'https://lib.moecdc.gov.np',
+  'moecdc.gov.np': 'https://moecdc.gov.np',
+  'www.moecdc.gov.np': 'https://www.moecdc.gov.np',
+  'neb.gov.np': 'https://neb.gov.np',
+  'www.neb.gov.np': 'https://www.neb.gov.np',
+  'butwal.neb.gov.np': 'https://butwal.neb.gov.np',
+  'see.gov.np': 'https://see.gov.np',
+  'www.see.gov.np': 'https://www.see.gov.np',
+  'collegenp.com': 'https://collegenp.com',
+  'www.collegenp.com': 'https://www.collegenp.com',
+  'hupen.com.np': 'https://hupen.com.np',
+  'www.hupen.com.np': 'https://www.hupen.com.np',
+  'prasiddhaacharya.com.np': 'https://prasiddhaacharya.com.np',
+  'www.prasiddhaacharya.com.np': 'https://www.prasiddhaacharya.com.np',
+});
 
-const ALLOWED_HOST_SET = new Set(ALLOWED_HOSTS);
+/**
+ * Rebuild the outgoing URL with a canonical, source-controlled HTTPS authority.
+ * Only the path and query survive from the supplied URL; the hostname never does.
+ */
+export function resolveAllowedPdfProxyDestination(url: URL): URL | null {
+  if (
+    url.protocol !== 'https:' ||
+    url.username ||
+    url.password ||
+    url.port
+  ) {
+    return null;
+  }
 
-/** Validate every requested destination, including redirects, against the exact allowlist. */
+  const trustedOrigin = ALLOWED_ORIGINS[url.hostname.toLowerCase()];
+  if (!trustedOrigin) return null;
+
+  const destination = new URL(trustedOrigin);
+  destination.pathname = url.pathname;
+  destination.search = url.search;
+  return destination;
+}
+
+/** Boolean guard retained for regression tests and callers that only need a decision. */
 export function isAllowedPdfProxyDestination(url: URL): boolean {
-  return (
-    (url.protocol === 'http:' || url.protocol === 'https:') &&
-    !url.username &&
-    !url.password &&
-    !url.port &&
-    ALLOWED_HOST_SET.has(url.hostname.toLowerCase())
-  );
+  return resolveAllowedPdfProxyDestination(url) !== null;
 }
 
 /**
@@ -44,25 +60,27 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Missing required "url" parameter.' }, { status: 400 });
   }
 
-  // Validate URL protocol, credentials, port, and hostname
+  // Parse and validate the requested URL before creating any outbound request.
   let parsed: URL;
   try {
     parsed = new URL(targetUrl);
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-      return NextResponse.json({ error: 'Invalid URL protocol. Only HTTP and HTTPS supported.' }, { status: 400 });
-    }
-    if (parsed.username || parsed.password) {
-      return NextResponse.json({ error: 'Embedded URL credentials are not permitted.' }, { status: 400 });
-    }
-    if (parsed.port) {
-      return NextResponse.json({ error: 'Non-standard ports are not permitted.' }, { status: 403 });
-    }
   } catch {
     return NextResponse.json({ error: 'Malformed URL provided.' }, { status: 400 });
   }
 
-  // SSRF Protection: Enforce strict whitelist
-  if (!isAllowedPdfProxyDestination(parsed)) {
+  if (parsed.protocol !== 'https:') {
+    return NextResponse.json({ error: 'Only HTTPS educational repositories are supported.' }, { status: 400 });
+  }
+  if (parsed.username || parsed.password) {
+    return NextResponse.json({ error: 'Embedded URL credentials are not permitted.' }, { status: 400 });
+  }
+  if (parsed.port) {
+    return NextResponse.json({ error: 'Non-standard ports are not permitted.' }, { status: 403 });
+  }
+
+  // Resolve to a source-controlled origin. No user-provided authority reaches fetch().
+  const initialDestination = resolveAllowedPdfProxyDestination(parsed);
+  if (!initialDestination) {
     return NextResponse.json(
       { error: 'Forbidden: Proxying is restricted to authorized Nepal educational authority domains.' },
       { status: 403 }
@@ -75,7 +93,7 @@ export async function GET(req: NextRequest) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000); // 15s timeout
 
-    let fetchTarget = parsed.toString();
+    let fetchTarget = initialDestination.toString();
     let upstreamResponse = await fetch(fetchTarget, {
       signal: controller.signal,
       redirect: 'manual',
@@ -102,7 +120,8 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ error: 'Invalid proxy redirect destination.' }, { status: 502 });
       }
 
-      if (!isAllowedPdfProxyDestination(redirectUrl)) {
+      const safeRedirectDestination = resolveAllowedPdfProxyDestination(redirectUrl);
+      if (!safeRedirectDestination) {
         clearTimeout(timeout);
         return NextResponse.json(
           { error: 'Forbidden: Proxy redirect destination is outside authorized educational domains.' },
@@ -110,7 +129,7 @@ export async function GET(req: NextRequest) {
         );
       }
 
-      fetchTarget = redirectUrl.toString();
+      fetchTarget = safeRedirectDestination.toString();
       upstreamResponse = await fetch(fetchTarget, {
         signal: controller.signal,
         redirect: 'error', // do not allow second hop redirect

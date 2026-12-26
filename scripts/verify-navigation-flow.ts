@@ -2,6 +2,21 @@ import { dataStore } from '../web/lib/dataStore';
 import * as fs from 'fs';
 import * as path from 'path';
 
+function sourceHasUrlPath(source: string, expectedUrl: string): boolean {
+  const expected = new URL(expectedUrl);
+  const candidates = source.match(/https?:\/\/[^\s"'\x60<>]+/g) ?? [];
+  return candidates.some((candidate) => {
+    try {
+      const actual = new URL(candidate);
+      return actual.protocol === expected.protocol &&
+        actual.hostname.toLowerCase() === expected.hostname.toLowerCase() &&
+        actual.pathname === expected.pathname;
+    } catch {
+      return false;
+    }
+  });
+}
+
 function runVerification() {
   console.log('====================================================');
   console.log('🧭 NEB NOTES NEPAL - NAVIGATION FLOW VERIFICATION');
@@ -141,9 +156,9 @@ function runVerification() {
   assert(footerCode.includes('worked examples') && footerCode.includes('solved numericals'), 'Footer explains the available study content');
   assert(footerCode.includes('/grades/12?stream=science') && footerCode.includes('/grades/12?stream=management'), 'Footer links to the verified school streams');
   assert(footerCode.includes('/important-questions') && footerCode.includes('/guides'), 'Footer links to important questions and student guides');
-  assert(socialLinksCode.includes('https://www.facebook.com/share/14oKZmyumpr/'), 'Official Facebook page is linked');
-  assert(socialLinksCode.includes('https://www.instagram.com/nebnotesnepal/'), 'Official Instagram account is linked');
-  assert(socialLinksCode.includes('https://www.tiktok.com/@nebnotesnepal'), 'Official TikTok account is linked');
+  assert(sourceHasUrlPath(socialLinksCode, 'https://www.facebook.com/share/14oKZmyumpr/'), 'Official Facebook page is linked');
+  assert(sourceHasUrlPath(socialLinksCode, 'https://www.instagram.com/nebnotesnepal/'), 'Official Instagram account is linked');
+  assert(sourceHasUrlPath(socialLinksCode, 'https://www.tiktok.com/@nebnotesnepal'), 'Official TikTok account is linked');
   assert(socialLinksCode.includes('nebnotes1@gmail.com'), 'Official contact email is linked');
 
   console.log('====================================================');

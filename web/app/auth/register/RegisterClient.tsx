@@ -4,7 +4,7 @@ import React, { useState, Suspense, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../../../lib/authContext';
-import { sanitizeReturnUrl } from '../../../lib/securityUtils';
+import { sanitizeProfileImageSrc, sanitizeReturnUrl } from '../../../lib/securityUtils';
 import {
   getPasswordPolicyChecks,
   getRegistrationEmailError,
@@ -341,6 +341,8 @@ function RegisterContent() {
     }
   };
 
+  const safeProfilePicturePreview = sanitizeProfileImageSrc(profilePicturePreview, true);
+
   return (
     <div className="student-auth-page min-h-screen bg-white py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center">
       <div className="max-w-md w-full mx-auto space-y-8">
@@ -614,9 +616,9 @@ function RegisterContent() {
                 {effectiveBachelorsFlow && (
                   <div className="flex items-center gap-4 p-3 rounded-2xl bg-[#F5F5F7] border border-[#E5E5EA]">
                     <div className="relative w-14 h-14 rounded-full bg-white border border-[#D2D2D7] overflow-hidden flex items-center justify-center shrink-0">
-                      {profilePicturePreview ? (
+                      {safeProfilePicturePreview ? (
                         <img
-                          src={profilePicturePreview}
+                          src={encodeURI(safeProfilePicturePreview)}
                           alt="Profile preview"
                           className="w-full h-full object-cover"
                         />
