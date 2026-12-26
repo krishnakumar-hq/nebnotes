@@ -116,8 +116,6 @@ const png = readFileSync(resolve(root, 'web/public/og-nebnotes.png'));
 assert.equal(png.readUInt32BE(16), 1200);
 assert.equal(png.readUInt32BE(20), 630);
 const chrome = read('web/components/PublicSiteChrome.tsx');
-assert.match(chrome, /hasNavigated \\? 'public-site-main public-route-enter'/, 'route entrance animation is applied only after client navigation');
-const chrome = read('web/components/PublicSiteChrome.tsx');
 assert.ok(chrome.includes("hasNavigated ? 'public-site-main public-route-enter'"), 'route entrance animation is applied only after client navigation');
 const navbar = read('web/components/Navbar.tsx');
 assert.match(navbar, /aria-label="Sign in to NEB Notes Nepal"/, 'mobile sign-in icon link has an accessible name');
