@@ -204,6 +204,7 @@ export function PythonStudioWorkspace() {
   const [selectedTemplate, setSelectedTemplate] = useState<StudioTemplate | null>(null);
   const [importJsonText, setImportJsonText] = useState('');
   const [importStatus, setImportStatus] = useState('');
+  const [importReauthOpen, setImportReauthOpen] = useState(false);
   const [workspaceMessage, setWorkspaceMessage] = useState('');
   const [lockBusy, setLockBusy] = useState(false);
 
@@ -427,6 +428,13 @@ export function PythonStudioWorkspace() {
 
         {view === 'mcq' && (
           <section className="space-y-4">
+            <ReauthModal
+              open={importReauthOpen}
+              user={user}
+              actionLabel="Import validated academic JSON drafts"
+              onClose={() => setImportReauthOpen(false)}
+              onSuccess={async () => { setImportReauthOpen(false); await handleLegacyImport(); }}
+            />
             <SectionHeading title="MCQ Manager & Academic Package Import" description="Includes the original single-field importer, the separate questions/answer-key batch importer, and JSON academic-package ingestion." />
             <TwoSourceMcqImporter user={user} />
 
@@ -434,7 +442,7 @@ export function PythonStudioWorkspace() {
               user={user}
               importJsonText={importJsonText}
               onImportJsonTextChange={setImportJsonText}
-              onRunLegacyJsonImport={() => void handleLegacyImport()}
+              onRunLegacyJsonImport={() => setImportReauthOpen(true)}
               importStatus={importStatus || null}
             />
             <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900">The generic JSON import saves drafts only and is capped at 40 records per request window. Use the dedicated MCQ manager for answer-key validation; never move private answer keys into ordinary public lesson JSON.</p>
@@ -532,6 +540,7 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
   const [chapterId, setChapterId] = useState(chapters[0]?.id || '');
   const [blocks, setBlocks] = useState<VisualBlock[]>(() => initialTemplate ? [{ id:'template-heading', type:'heading', title:initialTemplate.title, content:'' }, { id:'template-body', type:'paragraph', title:'', content:initialTemplate.body }] : [{ id:'visual-intro', type:'heading', title:'Introduction', content:'' }]);
   const [saving, setSaving] = useState(false);
+  const [reauthOpen, setReauthOpen] = useState(false);
   const [notice, setNotice] = useState('');
 
   useEffect(() => {
@@ -554,19 +563,16 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
   const duplicateBlock = (block: VisualBlock) =>
     setBlocks((items) => [...items, { ...block, id:'copy-' + Date.now() + '-' + Math.random().toString(16).slice(2,7) }]);
   const markdown = useMemo(() => blocks.map(blockToMarkdown).filter(Boolean).join('\n\n'), [blocks]);
+  const isNotice = contentType === 'notice';
+  const isResult = contentType === 'result';
+  const destinationType = isNotice ? 'notices' : isResult ? 'results' : 'chapter';
+  const destinationId = isNotice ? 'notice-board' : isResult ? 'results-board' : chapterId;
 
-  const save = async () => {
-    const isNotice = contentType === 'notice';
-    const isResult = contentType === 'result';
-    const destinationType = isNotice ? 'notices' : isResult ? 'results' : 'chapter';
-    const destinationId = isNotice ? 'notice-board' : isResult ? 'results-board' : chapterId;
-    if (!title.trim() || (!isNotice && !isResult && !chapterId) || !markdown.trim() || saving) {
-      setNotice('Enter a title, choose a registered chapter (unless this is a Notice or Result), and add content before saving.');
-      return;
-    }
+  const persistDraft = async () => {
+    if (saving) return;
     setSaving(true); setNotice('');
     try {
-      const token = await user.getIdToken();
+      const token = await user.getIdToken(true);
       const response = await fetch('/api/admin/site-content', {
         method:'POST',
         headers:{ Authorization:'Bearer ' + token, 'Content-Type':'application/json' },
@@ -585,8 +591,23 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
     } finally { setSaving(false); }
   };
 
+  const save = () => {
+    if (!title.trim() || (!isNotice && !isResult && !chapterId) || !markdown.trim() || saving) {
+      setNotice('Enter a title, choose a registered chapter (unless this is a Notice or Result), and add content before saving.');
+      return;
+    }
+    setReauthOpen(true);
+  };
+
   return (
     <section className="space-y-4">
+      <ReauthModal
+        open={reauthOpen}
+        user={user}
+        actionLabel="Save Visual Content draft"
+        onClose={() => setReauthOpen(false)}
+        onSuccess={async () => { setReauthOpen(false); await persistDraft(); }}
+      />
       <SectionHeading title="Visual Content Order" description="Create, reorder, duplicate and remove the 15 desktop block types. Markdown and LaTeX remain the canonical stored format, so the layout is editable and renderer-compatible." />
       <div className="rounded-xl border border-[#DCE5DC] bg-white p-4 text-xs text-[#66736A]">Content type: <strong className="text-[#26352B]">{contentType}</strong>{contentType === 'notice' ? ' · Destination: Notice Board' : contentType === 'result' ? ' · Destination: Results Board' : ' · Destination: selected School chapter'}</div>
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_310px]">
