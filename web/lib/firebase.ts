@@ -1,5 +1,11 @@
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
-import { getAuth, Auth } from 'firebase/auth';
+import {
+  initializeAuth,
+  indexedDBLocalPersistence,
+  browserLocalPersistence,
+  browserSessionPersistence,
+  type Auth,
+} from 'firebase/auth';
 import { getFirestore, Firestore } from 'firebase/firestore/lite';
 
 const firebaseConfig = {
@@ -33,6 +39,15 @@ if (!getApps().length) {
   app = getApp();
 }
 
-export const auth: Auth = getAuth(app);
+// Do not initialize Firebase's popup/redirect resolver on every page visit.
+// It eagerly creates a Google API auth iframe even when a visitor never signs in.
+// Attach the resolver only to the explicit Google sign-in action in authContext.
+export const auth: Auth = initializeAuth(app, {
+  persistence: [
+    indexedDBLocalPersistence,
+    browserLocalPersistence,
+    browserSessionPersistence,
+  ],
+});
 export const db: Firestore = getFirestore(app);
 export default app;

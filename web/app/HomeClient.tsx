@@ -11,16 +11,15 @@ import {
   ListChecks,
   Mail,
 } from 'lucide-react';
-import { GradeExplorer3D } from '../components/3d/GradeExplorer3D';
 import { NOTICES } from '../../shared/data/notices';
-import { getHomepageDateLabels, type HomepageDateLabels } from '../lib/nepalDateLabels';
+import type { HomepageDateLabels } from '../lib/nepalDateLabels';
 
 const SearchModal = dynamic(
   () => import('../components/SearchModal').then((module) => module.SearchModal),
   { ssr: false },
 );
 
-export default function HomePage({ initialToday }: { initialToday: HomepageDateLabels }) {
+export default function HomePage({ initialToday, gradeExplorer }: { initialToday: HomepageDateLabels; gradeExplorer: React.ReactNode }) {
   const [today, setToday] = useState<HomepageDateLabels>(initialToday);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -31,13 +30,45 @@ export default function HomePage({ initialToday }: { initialToday: HomepageDateL
   const currentNotices = NOTICES.filter((n) => n.status === 'active').slice(0, 2);
 
   useEffect(() => {
-    const refreshNepalDate = () => {
-      const next = getHomepageDateLabels();
-      setToday((current) => current.englishDate === next.englishDate && current.nepaliDate === next.nepaliDate ? current : next);
+    let timerId: number | undefined;
+    let disposed = false;
+
+    const scheduleNextNepalMidnight = () => {
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Kathmandu',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hourCycle: 'h23',
+      }).formatToParts(new Date());
+      const partValue = (type: string) =>
+        Number(parts.find((part) => part.type === type)?.value ?? '0');
+      const secondsSinceMidnight =
+        partValue('hour') * 3600 + partValue('minute') * 60 + partValue('second');
+      const millisecondsUntilMidnight = Math.max(
+        1_000,
+        (24 * 60 * 60 - secondsSinceMidnight) * 1_000 + 250,
+      );
+
+      timerId = window.setTimeout(async () => {
+        try {
+          // The server renders today's Nepal date. Load the calendar converter
+          // only if this tab remains open until the next Nepal day.
+          const { getHomepageDateLabels } = await import('../lib/nepalDateLabels');
+          if (!disposed) setToday(getHomepageDateLabels());
+        } catch (error) {
+          console.warn('Could not refresh the homepage Nepal date.', error);
+        } finally {
+          if (!disposed) scheduleNextNepalMidnight();
+        }
+      }, millisecondsUntilMidnight);
     };
-    refreshNepalDate();
-    const intervalId = window.setInterval(refreshNepalDate, 60_000);
-    return () => window.clearInterval(intervalId);
+
+    scheduleNextNepalMidnight();
+    return () => {
+      disposed = true;
+      if (timerId !== undefined) window.clearTimeout(timerId);
+    };
   }, []);
 
   return (
@@ -157,7 +188,7 @@ export default function HomePage({ initialToday }: { initialToday: HomepageDateL
           </Link>
         </div>
 
-        <GradeExplorer3D />
+        {gradeExplorer}
       </section>
 
       {/* Current Notices (excludes archived/expired notices) */}

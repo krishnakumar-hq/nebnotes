@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Footer } from './Footer';
 import { Navbar } from './Navbar';
@@ -9,6 +9,15 @@ export function PublicSiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isPrivatePortal = pathname?.startsWith('/admin') || pathname?.startsWith('/developer');
   const privateLayoutOwnsMain = pathname === '/admin' || pathname?.startsWith('/developer');
+  const previousPathnameRef = useRef<string | null>(pathname);
+  const [hasNavigated, setHasNavigated] = useState(false);
+
+  useEffect(() => {
+    if (!pathname) return;
+    const previousPathname = previousPathnameRef.current;
+    if (previousPathname && previousPathname !== pathname) setHasNavigated(true);
+    previousPathnameRef.current = pathname;
+  }, [pathname]);
 
   useEffect(() => {
     if (isPrivatePortal) document.documentElement.dataset.theme = 'light';
@@ -26,7 +35,7 @@ export function PublicSiteChrome({ children }: { children: React.ReactNode }) {
         <main
           key={pathname || '/'}
           id="main-content"
-          className={isPrivatePortal ? 'portal-site-main' : 'public-site-main public-route-enter'}
+          className={isPrivatePortal ? 'portal-site-main' : hasNavigated ? 'public-site-main public-route-enter' : 'public-site-main'}
         >
           {children}
         </main>

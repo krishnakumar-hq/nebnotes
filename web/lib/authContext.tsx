@@ -6,6 +6,7 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signInWithPopup,
+  browserPopupRedirectResolver,
   GoogleAuthProvider,
   signOut,
   sendEmailVerification,
@@ -696,7 +697,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
     await setPersistence(auth, browserLocalPersistence);
-    const cred = await signInWithPopup(auth, provider);
+    const cred = await signInWithPopup(auth, provider, browserPopupRedirectResolver);
     const googleUser = cred.user;
     clearPrivateStudyCache(googleUser.uid);
     setUser(cloneFirebaseUser(googleUser));
