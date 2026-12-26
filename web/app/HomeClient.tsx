@@ -35,6 +35,7 @@ export default function HomePage({ initialToday }: { initialToday: HomepageDateL
       const next = getHomepageDateLabels();
       setToday((current) => current.englishDate === next.englishDate && current.nepaliDate === next.nepaliDate ? current : next);
     };
+    refreshNepalDate();
     const intervalId = window.setInterval(refreshNepalDate, 60_000);
     return () => window.clearInterval(intervalId);
   }, []);
