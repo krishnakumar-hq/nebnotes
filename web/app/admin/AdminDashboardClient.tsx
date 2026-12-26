@@ -679,8 +679,7 @@ function AdminDashboardContent() {
 
     const requiresStepUp = resStatus === 'published' || resStatus === 'verified' || resStatus === 'archived' ||
       Boolean(editingBachelorResource &&
-        (editingBachelorResource.status === 'published' || editingBachelorResource.status === 'verified') &&
-        resStatus !== 'published' && resStatus !== 'verified');
+        (editingBachelorResource.status === 'published' || editingBachelorResource.status === 'verified'));
     if (!requiresStepUp) {
       void commitSave();
       return;
@@ -1279,7 +1278,6 @@ function AdminDashboardContent() {
                   onBlur={(e) => { const selection = { start: e.currentTarget.selectionStart, end: e.currentTarget.selectionEnd }; bachelorSelectionRef.current = selection; const firstText = bachelorBlocks.find((block) => block.type === 'text'); if (firstText?.id) bachelorTextSelectionsRef.current.set(firstText.id, selection); }}
                   placeholder="Enter verified class notes, worked solutions, lab instructions, or assignment questions..."
                   className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs font-mono"
-                  required
                 />
               </div>
 
