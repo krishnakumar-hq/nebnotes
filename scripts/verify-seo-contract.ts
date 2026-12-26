@@ -45,11 +45,11 @@ for (const entry of entries) {
   const url = new URL(entry.url);
   assert.equal(url.origin, productionOrigin, `canonical production origin expected: ${entry.url}`);
   assert.equal(url.search, '', `sitemap URL must not contain a query: ${entry.url}`);
-  assert.ok(!/\\.pages\\.dev\\//.test(url.pathname), 'deployment hostname must not be embedded in a path');
-  assert.ok(!/^\\/(admin|developer|api|auth|profile|dashboard)(\\/|$)/.test(url.pathname), `private route in sitemap: ${url.pathname}`);
-  const unitMatch = url.pathname.match(/^\\/bachelors\\/csit\\/.*\\/unit-(\\d+)(?:\\/|$)/);
+  assert.ok(!/\.pages\.dev\//.test(url.pathname), 'deployment hostname must not be embedded in a path');
+  assert.ok(!/^\/(admin|developer|api|auth|profile|dashboard)(\/|$)/.test(url.pathname), `private route in sitemap: ${url.pathname}`);
+  const unitMatch = url.pathname.match(/^\/bachelors\/csit\/.*\/unit-(\d+)(?:\/|$)/);
   assert.ok(!unitMatch || unitMatch[1] === '1', `protected CSIT unit route in sitemap: ${url.pathname}`);
-  assert.ok(!/^\\/community(?:\\/|$)/.test(url.pathname), 'user discussion pages must not be indexable from sitemap');
+  assert.ok(!/^\/community(?:\/|$)/.test(url.pathname), 'user discussion pages must not be indexable from sitemap');
   if (entry.lastModified) {
     const time = new Date(entry.lastModified).getTime();
     assert.ok(Number.isFinite(time), `invalid lastmod: ${url.pathname}`);
