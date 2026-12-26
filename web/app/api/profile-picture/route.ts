@@ -29,7 +29,7 @@ function sameOrigin(req: NextRequest): boolean {
 }
 
 /** Enforces a byte limit while reading; Content-Length alone is not trusted. */
-async function readLimitedBody(req: Request, maxBytes: number): Promise<LimitedBodyResult> {
+export async function readLimitedBody(req: Request, maxBytes: number): Promise<LimitedBodyResult> {
   const declaredLength = Number(req.headers.get('content-length'));
   if (Number.isFinite(declaredLength) && declaredLength > maxBytes) return { tooLarge: true };
 
