@@ -26,7 +26,7 @@ export function PythonStudioAccessGate() {
         resourceId: 'workspace',
       });
       const freshToken = await user.getIdToken(true);
-      const response = await fetch('/api/admin/python-studio/session', {
+      const response = await fetch('/admin/python-studio/api/session', {
         method: 'POST',
         headers: {
           Authorization: 'Bearer ' + freshToken,

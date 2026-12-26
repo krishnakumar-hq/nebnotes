@@ -210,7 +210,7 @@ export function PythonStudioWorkspace() {
   const lockStudio = useCallback(async () => {
     setLockBusy(true);
     try {
-      await fetch('/api/admin/python-studio/session', { method: 'DELETE', cache: 'no-store' });
+      await fetch('/admin/python-studio/api/session', { method: 'DELETE', cache: 'no-store' });
     } finally {
       router.refresh();
       setLockBusy(false);
@@ -221,7 +221,7 @@ export function PythonStudioWorkspace() {
     let active = true;
     const verifyUnlock = async () => {
       try {
-        const response = await fetch('/api/admin/python-studio/session', { cache: 'no-store' });
+        const response = await fetch('/admin/python-studio/api/session', { cache: 'no-store' });
         const data = await response.json().catch(() => null) as { unlocked?: boolean } | null;
         if (active && (!response.ok || data?.unlocked !== true)) router.refresh();
       } catch {

@@ -8,7 +8,7 @@ This is an additional browser edition. It does not replace, downgrade, modify, o
 
 ## Access boundary
 
-The route first requires the existing primary-owner Admin Portal session. It then requires a separate current-password reauthentication challenge. The challenge is bound to the Python Studio unlock action, is single-use, and is exchanged server-side for a short-lived host-only HttpOnly, Secure, SameSite=Strict cookie. The browser sends it to both the page and its session API; only the Studio page and session endpoint validate it as a Studio unlock. The additional session is limited to 15 minutes and is checked again by the server on page requests. The Firebase ID token and password are not written to browser storage by the Web Studio.
+The route first requires the existing primary-owner Admin Portal session. It then requires a separate current-password reauthentication challenge. The challenge is bound to the Python Studio unlock action, is single-use, and is exchanged server-side for a short-lived host-only HttpOnly, Secure, SameSite=Strict cookie. The cookie is path-scoped to `/admin/python-studio` and is sent only to the Studio page and its nested `/admin/python-studio/api/session` endpoint; the Studio page and session endpoint validate it as a Studio unlock. The additional session is limited to 15 minutes and is checked again by the server on page requests. The Firebase ID token and password are not written to browser storage by the Web Studio.
 
 ## Browser modules reused
 
