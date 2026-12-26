@@ -6,6 +6,7 @@
 
 export type StaffRole =
   | 'SUPER_ADMIN'
+  | 'ACADEMIC_ADMIN'
   | 'CONTENT_ADMIN'
   | 'CONTENT_EDITOR'
   | 'REVIEWER'
@@ -36,6 +37,7 @@ export type Permission =
 
 export const ALL_STAFF_ROLES: readonly StaffRole[] = [
   'SUPER_ADMIN',
+  'ACADEMIC_ADMIN',
   'CONTENT_ADMIN',
   'CONTENT_EDITOR',
   'REVIEWER',
@@ -46,6 +48,7 @@ export const ALL_STAFF_ROLES: readonly StaffRole[] = [
 
 export const ADMIN_PORTAL_ROLES: readonly StaffRole[] = [
   'SUPER_ADMIN',
+  'ACADEMIC_ADMIN',
   'CONTENT_ADMIN',
   'CONTENT_EDITOR',
   'REVIEWER',
@@ -83,6 +86,15 @@ export const ROLE_PERMISSIONS: Readonly<Record<StaffRole, readonly Permission[]>
     'security.audit.read',
     'security.audit.summary',
     'settings.manage',
+  ],
+  ACADEMIC_ADMIN: [
+    'dashboard.view',
+    'analytics.read',
+    'content.read',
+    'content.create',
+    'content.edit',
+    'content.review',
+    'content.publish',
   ],
   CONTENT_ADMIN: [
     'dashboard.view',
@@ -134,6 +146,12 @@ export const ROLE_METADATA: Readonly<Record<StaffRole, RoleMetadata>> = {
     label: 'Super Administrator',
     description: 'Full system administration, staff role governance, security settings, and audit oversight.',
     portal: 'both',
+  },
+  ACADEMIC_ADMIN: {
+    role: 'ACADEMIC_ADMIN',
+    label: 'Academic Administrator',
+    description: 'Manage Grades 6–12 and B.Sc. CSIT academic hierarchy, curriculum alignment, and publication.',
+    portal: 'admin',
   },
   CONTENT_ADMIN: {
     role: 'CONTENT_ADMIN',

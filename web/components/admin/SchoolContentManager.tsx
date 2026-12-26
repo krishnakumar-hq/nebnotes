@@ -1,14 +1,12 @@
 'use client';
 
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import {
-  EmailAuthProvider,
-  GoogleAuthProvider,
-  reauthenticateWithCredential,
-  reauthenticateWithPopup,
   type User,
 } from 'firebase/auth';
+import { obtainOperationReauthProof, userHasPasswordCredential } from '../../lib/adminReauthClient';
 import {
   AlertCircle,
   ArrowUpRight,
@@ -33,7 +31,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { CHAPTERS, SUBJECTS } from '../../../shared/data/curriculum';
+import { CHAPTERS, GRADES, SUBJECTS } from '../../../shared/data/curriculum';
 import type {
   ManagedAttachmentKind,
   ManagedContentAttachment,
@@ -80,7 +78,7 @@ type MediaQuota = {
   isFull: boolean;
 };
 type Panel = 'editor' | 'media';
-type ReauthAction = () => Promise<void>;
+type ReauthAction = (proofToken?: string) => Promise<void>;
 
 const TYPE_LABELS: Record<ManagedContentType, string> = {
   note: 'Notes',
@@ -206,8 +204,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
   const initialSelectionAppliedRef = useRef('');
   const academicDestinationRef = useRef<{ type: 'subject' | 'chapter'; id: string } | null>(null);
 
-  const canUsePassword = user.providerData.some((provider) => provider.providerId === 'password');
-  const canUseGoogle = user.providerData.some((provider) => provider.providerId === 'google.com');
+  const canUsePassword = userHasPasswordCredential(user);
 
   const destinationOptions = useMemo(() => {
     if (contentType === 'notice') return [{ id: 'notice-board', label: 'Notice Board' }];
@@ -371,29 +368,25 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
     return data;
   };
 
-  const reauthenticate = async (method: 'password' | 'google') => {
+  const reauthenticate = async () => {
     setReauthBusy(true);
     setReauthError(null);
     try {
-      if (method === 'password') {
-        if (!user.email || !reauthPassword) throw new Error('Enter your current account password.');
-        await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, reauthPassword));
-      } else {
-        await reauthenticateWithPopup(user, new GoogleAuthProvider());
-      }
-      await user.getIdToken(true);
+      const proofToken = await obtainOperationReauthProof(user, reauthPassword, {
+        action: pendingActionLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 60) || 'managed_site_content_mutation',
+        resourceType: 'school_content',
+        resourceId: '*',
+      });
       const retry = pendingActionRef.current;
       pendingActionRef.current = null;
       setReauthOpen(false);
       setReauthPassword('');
-      if (retry) await retry();
+      if (retry) await retry(proofToken);
     } catch (cause) {
       const code = (cause as { code?: string })?.code || '';
       const message = code === 'auth/wrong-password' || code === 'auth/invalid-credential'
         ? 'That password was not accepted. Check it and try again.'
-        : code === 'auth/popup-closed-by-user'
-          ? 'Google reauthentication was cancelled.'
-          : cause instanceof Error ? cause.message : 'Reauthentication could not be completed.';
+        : cause instanceof Error ? cause.message : 'Reauthentication could not be completed.';
       setReauthError(message);
     } finally {
       setReauthBusy(false);
@@ -609,11 +602,15 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialContentId, items, loading]);
 
-  const saveRequest = async (payload: Record<string, unknown>) => {
+  const saveRequest = async (payload: Record<string, unknown>, proofToken?: string) => {
     const token = await user.getIdToken();
     const response = await fetch('/api/admin/site-content', {
       method: 'POST',
-      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      headers: {
+        Authorization: 'Bearer ' + token,
+        'Content-Type': 'application/json',
+        ...(proofToken ? { 'X-Admin-Reauth-Proof': proofToken } : {}),
+      },
       body: JSON.stringify(payload),
     });
     const data = await parseApiResponse<{ item: ManagedSiteContent }>(response);
@@ -697,10 +694,10 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
       blocks,
       status,
     };
-    await withReauthentication(status === 'published' ? 'publish this content' : status === 'unpublished' ? 'unpublish this content' : status === 'archived' ? 'archive this content' : status === 'needs_review' ? 'submit this content for review' : 'save this content', async () => {
+    await withReauthentication(status === 'published' ? 'publish this content' : status === 'unpublished' ? 'unpublish this content' : status === 'archived' ? 'archive this content' : status === 'needs_review' ? 'submit this content for review' : 'save this content', async (proofToken) => {
       setSaving(true);
       try {
-        await saveRequest(payload);
+        await saveRequest(payload, proofToken);
       } finally {
         setSaving(false);
       }
@@ -1168,6 +1165,88 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
                 </label>
               </div>
 
+              {contentType !== 'notice' && contentType !== 'result' && (
+                <div className="rounded-xl border border-[#D2D2D7] bg-[#F8FAF8] p-3 space-y-2">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#2E7D32]">
+                    Cascading Academic Selector (Grade → Subject → Chapter)
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <label className="block text-[11px] font-semibold text-[#53645A]">
+                      Grade (6–12)
+                      <select
+                        value={
+                          destinationType === 'chapter'
+                            ? (SUBJECTS.find((s) => s.id === CHAPTERS.find((c) => c.id === destinationId)?.subjectId)?.grade || '')
+                            : (SUBJECTS.find((s) => s.id === destinationId)?.grade || '')
+                        }
+                        onChange={(e) => {
+                          const g = e.target.value;
+                          const firstSubj = SUBJECTS.find((s) => s.grade === g);
+                          if (!firstSubj) return;
+                          if (destinationType === 'chapter') {
+                            const firstChap = CHAPTERS.find((c) => c.subjectId === firstSubj.id);
+                            if (firstChap) setDestinationId(firstChap.id);
+                          } else {
+                            setDestinationId(firstSubj.id);
+                          }
+                        }}
+                        className="mt-1 w-full rounded-lg border border-[#D2D2D7] bg-white px-2.5 py-1.5 text-xs text-[#1D1D1F]"
+                      >
+                        <option value="">Select Grade</option>
+                        {[...GRADES].sort((a, b) => Number(a.id) - Number(b.id)).map((g) => (
+                          <option key={g.id} value={g.id}>{g.name}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="block text-[11px] font-semibold text-[#53645A]">
+                      Subject
+                      <select
+                        value={
+                          destinationType === 'chapter'
+                            ? (CHAPTERS.find((c) => c.id === destinationId)?.subjectId || '')
+                            : destinationId
+                        }
+                        onChange={(e) => {
+                          const sid = e.target.value;
+                          if (destinationType === 'chapter') {
+                            const firstChap = CHAPTERS.find((c) => c.subjectId === sid);
+                            if (firstChap) setDestinationId(firstChap.id);
+                          } else {
+                            setDestinationId(sid);
+                          }
+                        }}
+                        className="mt-1 w-full rounded-lg border border-[#D2D2D7] bg-white px-2.5 py-1.5 text-xs text-[#1D1D1F]"
+                      >
+                        <option value="">Select Subject</option>
+                        {SUBJECTS.filter((s) => {
+                          const activeGrade =
+                            destinationType === 'chapter'
+                              ? SUBJECTS.find((sub) => sub.id === CHAPTERS.find((c) => c.id === destinationId)?.subjectId)?.grade
+                              : SUBJECTS.find((sub) => sub.id === destinationId)?.grade;
+                          return !activeGrade || s.grade === activeGrade;
+                        }).map((s) => (
+                          <option key={s.id} value={s.id}>Grade {s.grade} · {s.name}</option>
+                        ))}
+                      </select>
+                    </label>
+                    {destinationType === 'chapter' && (
+                      <label className="block text-[11px] font-semibold text-[#53645A]">
+                        Chapter / Lesson
+                        <select
+                          value={destinationId}
+                          onChange={(e) => setDestinationId(e.target.value)}
+                          className="mt-1 w-full rounded-lg border border-[#D2D2D7] bg-white px-2.5 py-1.5 text-xs text-[#1D1D1F]"
+                        >
+                          {CHAPTERS.filter((c) => c.subjectId === (CHAPTERS.find((ch) => ch.id === destinationId)?.subjectId || '')).map((c) => (
+                            <option key={c.id} value={c.id}>Ch {c.number}: {c.title}</option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                  </div>
+                </div>
+              )}
+
               <label className="block text-xs font-semibold text-[#53645A]">Exact public destination
                 <select required value={destinationId} onChange={(event) => setDestinationId(event.target.value)} disabled={contentType === 'notice' || contentType === 'result'} className="mt-1 min-h-11 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 text-sm text-[#1D1D1F]">
                   {destinationOptions.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
@@ -1473,15 +1552,17 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
             </div>
             {reauthError ? <p role="alert" className="mt-4 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">{reauthError}</p> : null}
             {canUsePassword ? (
-              <form className="mt-4 space-y-3" onSubmit={(event) => { event.preventDefault(); void reauthenticate('password'); }}>
+              <form className="mt-4 space-y-3" onSubmit={(event) => { event.preventDefault(); void reauthenticate(); }}>
                 <label className="block text-xs font-semibold text-[#53645A]">Current account password
                   <input type="password" autoComplete="current-password" required value={reauthPassword} onChange={(event) => setReauthPassword(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-[#D2D2D7] px-3 text-sm" />
                 </label>
                 <button type="submit" disabled={reauthBusy || !reauthPassword} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#2E7D32] px-4 text-sm font-semibold text-white disabled:opacity-50">{reauthBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />} Reauthenticate and continue</button>
               </form>
-            ) : null}
-            {canUseGoogle ? <button type="button" onClick={() => void reauthenticate('google')} disabled={reauthBusy} className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#D2D2D7] px-4 text-sm font-semibold text-[#1D1D1F] disabled:opacity-50">{reauthBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Continue with Google to verify</button> : null}
-            {!canUsePassword && !canUseGoogle ? <p className="mt-4 text-sm text-rose-800">This account has no supported reauthentication provider. Sign out and sign in again before completing this action.</p> : null}
+            ) : (
+              <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
+                Google-only accounts must provision a password credential in <Link href="/admin/profile#password-security" className="font-semibold underline">Admin Profile</Link> before committing changes.
+              </div>
+            )}
             <button type="button" onClick={() => { pendingActionRef.current = null; setReauthOpen(false); setReauthError(null); }} disabled={reauthBusy} className="mt-3 min-h-10 w-full rounded-lg px-4 text-xs font-semibold text-[#6E6E73] hover:bg-[#F5F5F7] disabled:opacity-50">Cancel</button>
           </section>
         </div>

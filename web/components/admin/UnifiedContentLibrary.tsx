@@ -5,6 +5,7 @@ import type { User } from 'firebase/auth';
 import { RefreshCw, Search } from 'lucide-react';
 import { MathRenderer } from '../MathRenderer';
 import { ReauthModal } from './AdminGovernancePanels';
+import { ContentVisibilityManager } from './ContentVisibilityManager';
 import { GRADES, SUBJECTS, CHAPTERS } from '../../../shared/data/curriculum';
 import { ALL_BACHELOR_COURSES } from '../../../shared/data/bachelors';
 import { staticContentBody } from '../../lib/staticContentAdoption';
@@ -87,6 +88,7 @@ export function UnifiedContentLibrary({
   const [adopting, setAdopting] = useState(false);
   const [duplicateReviewed, setDuplicateReviewed] = useState(false);
   const [visibilityAction, setVisibilityAction] = useState<{ item: LibraryItem; visible: boolean } | null>(null);
+  const [libraryView, setLibraryView] = useState<'index' | 'visibility'>('index');
   const [csitVisibilityHistory, setCsitVisibilityHistory] = useState<Array<{ previous_visible: number; next_visible: number; created_at: string }> | null>(null);
 
   useEffect(() => {
@@ -306,10 +308,35 @@ export function UnifiedContentLibrary({
             <h2 className="text-lg font-bold text-[#1D1D1F]">Unified Academic Content Library</h2>
             <p className="mt-1 text-sm text-[#6E6E73]">Browse curriculum registry entries and managed school, CSIT, and calendar records together.</p>
           </div>
-          <button type="button" onClick={() => void load(false)} disabled={loading} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#E5E5EA] px-3 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F7F7F5] disabled:opacity-50">
-            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setLibraryView('index')}
+              className={`px-3 py-2 rounded-xl text-xs font-semibold ${
+                libraryView === 'index' ? 'bg-[#2E7D32] text-white' : 'border border-[#E5E5EA] text-[#1D1D1F] hover:bg-[#F7F7F5]'
+              }`}
+            >
+              Content Index
+            </button>
+            <button
+              type="button"
+              onClick={() => setLibraryView('visibility')}
+              className={`px-3 py-2 rounded-xl text-xs font-semibold ${
+                libraryView === 'visibility' ? 'bg-[#2E7D32] text-white' : 'border border-[#E5E5EA] text-[#1D1D1F] hover:bg-[#F7F7F5]'
+              }`}
+            >
+              Student Visibility &amp; Ordering
+            </button>
+            <button type="button" onClick={() => void load(false)} disabled={loading} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#E5E5EA] px-3 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F7F7F5] disabled:opacity-50">
+              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
+            </button>
+          </div>
         </div>
+
+        {libraryView === 'visibility' ? (
+          <ContentVisibilityManager user={user} />
+        ) : (
+        <>
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Academic filters">
           <label className="text-xs font-semibold text-[#53645A]">Grade
@@ -398,6 +425,8 @@ export function UnifiedContentLibrary({
             </span>
           ))}
         </div>
+        </>
+        )}
       </div>
 
       {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}

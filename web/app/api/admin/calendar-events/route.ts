@@ -105,7 +105,7 @@ export async function POST(req: NextRequest) {
 
   const permission = status === 'draft' ? (id ? 'content.edit' : 'content.create') : 'content.publish';
   const auth = await requirePermission(req.headers, permission, {
-    primaryOwnerOnly: true, requireReauth: status !== 'draft',
+    primaryOwnerOnly: true, requireReauth: true,
     auditAction: status === 'published' ? 'managed_calendar_publish' : status === 'archived' ? 'managed_calendar_archive' : 'managed_calendar_save',
     auditTarget: '/api/admin/calendar-events',
   });

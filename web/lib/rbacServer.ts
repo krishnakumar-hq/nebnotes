@@ -12,6 +12,7 @@ import {
   type Permission,
   type StaffRole,
 } from './rbac';
+import { consumeReauthProof, hasEmailPasswordIdentity } from './adminReauth';
 
 const DEFAULT_PROJECT_ID = 'nebnotes-nepal';
 export const REAUTH_MAX_AGE_SECONDS = 900; // 15 minutes
@@ -333,6 +334,13 @@ export async function requirePermission(
     verifyTokenOverride?: (token: string) => Promise<VerifiedFirebaseToken>;
     skipFirestoreFallback?: boolean;
     requireReauth?: boolean;
+    requireReauthProof?: boolean;
+    reauthBinding?: {
+      action: string;
+      resourceType?: string;
+      resourceId?: string;
+      payloadHash?: string;
+    };
     /** Restrict Admin Portal endpoints to the immutable primary owner UID. */
     primaryOwnerOnly?: boolean;
     nowSeconds?: number;
@@ -453,20 +461,104 @@ export async function requirePermission(
   const authTime =
     typeof verified.claims.auth_time === 'number' ? verified.claims.auth_time : 0;
   const nowSec = options?.nowSeconds ?? Math.floor(Date.now() / 1000);
-  if (options?.requireReauth && (!authTime || nowSec - authTime > REAUTH_MAX_AGE_SECONDS)) {
-    return {
-      authorized: false,
-      status: 403,
-      code: 'REAUTH_REQUIRED',
-      uid: verified.uid,
-      email: verified.email,
-      role: resolved.role,
-      permissions: getPermissionsForRole(resolved.role),
-      isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
-      authTime,
-      idToken,
-      error: 'Recent reauthentication is required for this sensitive operation.',
-    };
+  const reauthProof = (headers.get('x-admin-reauth-proof') || '').trim();
+
+  if (options?.requireReauth || options?.requireReauthProof) {
+    if (reauthProof) {
+      const proofDb = options?.dbOverride !== undefined ? options.dbOverride : getAnalyticsDb();
+      if (!proofDb) {
+        return {
+          authorized: false,
+          status: 403,
+          code: 'REAUTH_REQUIRED',
+          uid: verified.uid,
+          email: verified.email,
+          role: resolved.role,
+          permissions: getPermissionsForRole(resolved.role),
+          isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
+          authTime,
+          idToken,
+          error: 'Security verification database is unavailable.',
+        };
+      }
+      const action = options?.reauthBinding?.action || options?.auditAction || permission;
+      const proofCheck = await consumeReauthProof({
+        db: proofDb,
+        uid: verified.uid,
+        proofToken: reauthProof,
+        action,
+        resourceType: options?.reauthBinding?.resourceType,
+        resourceId: options?.reauthBinding?.resourceId,
+        payloadHash: options?.reauthBinding?.payloadHash,
+        nowSeconds: nowSec,
+      });
+      if (!proofCheck.ok) {
+        await logSecurityAudit({
+          actorUid: verified.uid,
+          actorRole: resolved.role,
+          action: options?.auditAction || `reauth_proof_rejected:${permission}`,
+          targetResource: options?.auditTarget || permission,
+          result: 'denied',
+          context: { code: proofCheck.code },
+          dbOverride: options?.dbOverride,
+        });
+        return {
+          authorized: false,
+          status: 403,
+          code: 'REAUTH_REQUIRED',
+          uid: verified.uid,
+          email: verified.email,
+          role: resolved.role,
+          permissions: getPermissionsForRole(resolved.role),
+          isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
+          authTime,
+          idToken,
+          error: proofCheck.error,
+        };
+      }
+    } else if (options?.requireReauthProof) {
+      return {
+        authorized: false,
+        status: 403,
+        code: 'REAUTH_REQUIRED',
+        uid: verified.uid,
+        email: verified.email,
+        role: resolved.role,
+        permissions: getPermissionsForRole(resolved.role),
+        isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
+        authTime,
+        idToken,
+        error: 'Fresh current-password verification is required before committing this change.',
+      };
+    } else if (!authTime || nowSec - authTime > REAUTH_MAX_AGE_SECONDS) {
+      return {
+        authorized: false,
+        status: 403,
+        code: 'REAUTH_REQUIRED',
+        uid: verified.uid,
+        email: verified.email,
+        role: resolved.role,
+        permissions: getPermissionsForRole(resolved.role),
+        isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
+        authTime,
+        idToken,
+        error: 'Recent reauthentication is required for this sensitive operation.',
+      };
+    } else if (!hasEmailPasswordIdentity(verified) && options?.reauthBinding) {
+      return {
+        authorized: false,
+        status: 403,
+        code: 'REAUTH_REQUIRED',
+        uid: verified.uid,
+        email: verified.email,
+        role: resolved.role,
+        permissions: getPermissionsForRole(resolved.role),
+        isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
+        authTime,
+        idToken,
+        error: 'A password credential is required for administrative mutations.',
+      };
+    }
   }
 
   return {

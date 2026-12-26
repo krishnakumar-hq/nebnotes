@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { SUBJECTS, CHAPTERS } from '../../../shared/data/curriculum';
 import { ReauthModal } from './AdminGovernancePanels';
+import { SchoolHierarchySelector, type SchoolHierarchySelection } from './AcademicHierarchySelector';
 
 interface ParsedMcq {
   question: string;

@@ -2,12 +2,15 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-  EmailAuthProvider,
-  GoogleAuthProvider,
-  reauthenticateWithCredential,
-  reauthenticateWithPopup,
   type User,
 } from 'firebase/auth';
+import Link from 'next/link';
+import {
+  obtainOperationReauthProof,
+  userHasPasswordCredential,
+  type ReauthOperationBinding,
+} from '../../lib/adminReauthClient';
+import { StudentSupportCentre } from './StudentSupportCentre';
 import {
   ALL_STAFF_ROLES,
   ROLE_METADATA,
@@ -35,6 +38,8 @@ import {
   Activity,
   ScrollText,
   Loader2,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 
 interface ReauthModalProps {
@@ -43,8 +48,9 @@ interface ReauthModalProps {
   actionLabel?: string;
   impactWarning?: string;
   requireSecondConfirmation?: boolean;
+  reauthBinding?: ReauthOperationBinding;
   onClose: () => void;
-  onSuccess: () => void;
+  onSuccess: (proofToken?: string) => void;
 }
 
 export function ReauthModal({
@@ -53,21 +59,24 @@ export function ReauthModal({
   actionLabel,
   impactWarning,
   requireSecondConfirmation = false,
+  reauthBinding,
   onClose,
   onSuccess,
 }: ReauthModalProps) {
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [secondConfirmed, setSecondConfirmed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (!open) return null;
 
-  const isPasswordProvider = user.providerData.some((p) => p.providerId === 'password');
+  const isPasswordProvider = userHasPasswordCredential(user);
   const blockedByConfirm = requireSecondConfirmation && !secondConfirmed;
 
   const handleClose = () => {
     setPassword('');
+    setShowPassword(false);
     setSecondConfirmed(false);
     setError(null);
     onClose();
@@ -79,30 +88,25 @@ export function ReauthModal({
     setError(null);
     setLoading(true);
     try {
-      const cred = EmailAuthProvider.credential(user.email, password);
-      await reauthenticateWithCredential(user, cred);
-      await user.getIdToken(true);
+      const binding: ReauthOperationBinding = reauthBinding ?? {
+        action: actionLabel ? actionLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 60) : 'admin_mutation',
+        resourceType: 'admin_portal',
+        resourceId: '*',
+      };
+      const proofToken = await obtainOperationReauthProof(user, password, binding);
       setPassword('');
+      setShowPassword(false);
       setSecondConfirmed(false);
-      onSuccess();
-    } catch {
-      setError('Reauthentication failed. Please verify your password.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleGoogleReauth = async () => {
-    if (blockedByConfirm) return;
-    setError(null);
-    setLoading(true);
-    try {
-      await reauthenticateWithPopup(user, new GoogleAuthProvider());
-      await user.getIdToken(true);
-      setSecondConfirmed(false);
-      onSuccess();
-    } catch {
-      setError('Google reauthentication was cancelled or failed.');
+      onSuccess(proofToken);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : '';
+      if (/expired/i.test(msg)) {
+        setError('Verification challenge expired. Please enter your current password and retry.');
+      } else if (/password credential/i.test(msg)) {
+        setError(msg);
+      } else {
+        setError('Current-password verification failed. Please check your password and try again.');
+      }
     } finally {
       setLoading(false);
     }
@@ -155,18 +159,35 @@ export function ReauthModal({
           <form onSubmit={handlePasswordReauth} className="space-y-3">
             <div>
               <label htmlFor="reauth-password" className="block text-xs font-semibold text-[#1D1D1F] mb-1">
-                Password for {user.email}
+                Current Password for {user.email}
               </label>
-              <input
-                id="reauth-password"
-                type="password"
-                required
-                autoFocus
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D2D2D7] text-sm focus:outline-none focus:border-[#2E7D32]"
-                placeholder="Enter current password"
-              />
+              <div className="relative">
+                <input
+                  id="reauth-password"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  autoFocus
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full pl-3.5 pr-10 py-2 rounded-xl border border-[#D2D2D7] text-sm focus:outline-none focus:border-[#2E7D32]"
+                  placeholder="Enter current password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#6E6E73] hover:text-[#1D1D1F]"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+            <div className="flex items-center justify-between text-[11px] text-[#6E6E73]">
+              <span>Single-use proof bound to this operation.</span>
+              <Link href="/admin/profile#password-security" className="text-[#2E7D32] font-semibold hover:underline">
+                Reset / manage password
+              </Link>
             </div>
             <div className="flex items-center justify-end space-x-2 pt-2">
               <button
@@ -179,29 +200,36 @@ export function ReauthModal({
               <button
                 type="submit"
                 disabled={loading || blockedByConfirm}
-                className="px-4 py-2 rounded-xl bg-[#2E7D32] hover:bg-[#256628] text-white text-xs font-semibold disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2E7D32] hover:bg-[#256628] text-white text-xs font-semibold disabled:opacity-50"
               >
-                {loading ? 'Verifying...' : 'Confirm & Execute'}
+                {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>{loading ? 'Verifying password...' : 'Confirm & Execute'}</span>
               </button>
             </div>
           </form>
         ) : (
           <div className="space-y-3">
-            <button
-              type="button"
-              onClick={handleGoogleReauth}
-              disabled={loading || blockedByConfirm}
-              className="w-full py-2.5 px-4 rounded-xl bg-[#2E7D32] hover:bg-[#256628] text-white text-xs font-semibold disabled:opacity-50"
-            >
-              {loading ? 'Verifying...' : 'Reauthenticate with Google'}
-            </button>
-            <button
-              type="button"
-              onClick={handleClose}
-              className="w-full py-2 rounded-xl text-xs font-semibold text-[#6E6E73] hover:bg-[#F5F5F7]"
-            >
-              Cancel
-            </button>
+            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-1.5">
+              <p className="font-semibold">Password Credential Required</p>
+              <p>
+                This administrator account currently uses Google sign-in only. Protected administrative mutations require current-password verification and cannot fall back to Google sign-in.
+              </p>
+            </div>
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={handleClose}
+                className="px-3.5 py-2 rounded-xl text-xs font-semibold text-[#6E6E73] hover:bg-[#F5F5F7]"
+              >
+                Cancel
+              </button>
+              <Link
+                href="/admin/profile#password-security"
+                className="px-4 py-2 rounded-xl bg-[#2E7D32] hover:bg-[#256628] text-white text-xs font-semibold"
+              >
+                Provision Password in Admin Profile
+              </Link>
+            </div>
           </div>
         )}
       </div>
@@ -479,6 +507,7 @@ export function StudentManagementPanel({
   user: User;
   canSupport: boolean;
 }) {
+  const [studentView, setStudentView] = useState<'directory' | 'support'>('directory');
   const [query, setQuery] = useState('');
   const [level, setLevel] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -597,6 +626,30 @@ export function StudentManagementPanel({
 
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setStudentView('directory')}
+          className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold ${
+            studentView === 'directory' ? 'bg-[#2E7D32] text-white' : 'bg-white border border-[#E5E5EA] text-[#1D1D1F]'
+          }`}
+        >
+          Student Directory
+        </button>
+        <button
+          type="button"
+          onClick={() => setStudentView('support')}
+          className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold ${
+            studentView === 'support' ? 'bg-[#2E7D32] text-white' : 'bg-white border border-[#E5E5EA] text-[#1D1D1F]'
+          }`}
+        >
+          Student Support Centre
+        </button>
+      </div>
+      {studentView === 'support' ? (
+        <StudentSupportCentre user={user} />
+      ) : (
+      <>
       <ReauthModal
         open={reauthState.open}
         user={user}
@@ -835,6 +888,8 @@ export function StudentManagementPanel({
           )}
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 }

@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null) as Record<string, unknown> | null;
   if (!body || !['adopt', 'visibility'].includes(String(body.action))) return reply({ error: 'Invalid action.' }, 400);
   const auth = await requirePermission(req.headers, body.action === 'adopt' ? 'content.create' : 'content.publish', {
-    primaryOwnerOnly: true, requireReauth: body.action === 'visibility',
+    primaryOwnerOnly: true, requireReauth: true,
     auditAction: 'csit_static_' + body.action, auditTarget: '/api/admin/csit-static-content',
   });
   if (!auth.authorized || !auth.uid || !auth.role) return reply({ error: auth.error || 'Forbidden', code: auth.code }, auth.status);

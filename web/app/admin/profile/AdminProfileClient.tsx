@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   EmailAuthProvider,
   GoogleAuthProvider,
+  linkWithCredential,
   reauthenticateWithCredential,
   reauthenticateWithPopup,
   sendPasswordResetEmail,
@@ -277,6 +278,43 @@ function AdminProfileContent() {
     }
   };
 
+  const handleProvisionPasswordCredential = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !user.email) return;
+    setPasswordNotice(null);
+    setPasswordError(null);
+
+    const policyError = getPasswordPolicyError(newPassword);
+    if (policyError) {
+      setPasswordError(policyError);
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordError('Passwords do not match.');
+      return;
+    }
+
+    setSavingPassword(true);
+    try {
+      await reauthenticateWithPopup(user, new GoogleAuthProvider());
+      const cred = EmailAuthProvider.credential(user.email, newPassword);
+      await linkWithCredential(user, cred);
+      await reloadUser();
+      setNewPassword('');
+      setConfirmPassword('');
+      setPasswordNotice('Password credential provisioned and linked. You can now confirm administrative changes with your current password.');
+    } catch (err: unknown) {
+      const eObj = err as { code?: string; message?: string };
+      if (eObj.code === 'auth/provider-already-linked') {
+        setPasswordNotice('A password credential is already linked to this account. Refresh the page to use it.');
+      } else {
+        setPasswordError(eObj.message || 'Could not provision password credential.');
+      }
+    } finally {
+      setSavingPassword(false);
+    }
+  };
+
   if (loading || (user && (profileLoading || verifying))) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16 text-center text-sm text-slate-500 flex items-center justify-center gap-2">
@@ -514,7 +552,7 @@ function AdminProfileContent() {
       </section>
 
       {/* Security & Password Settings */}
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 space-y-4">
+      <div id="password-security" className="bg-white rounded-2xl p-6 border border-slate-200 space-y-4">
         <div className="flex items-center gap-2">
           <KeyRound className="w-4 h-4 text-slate-700" />
           <h2 className="text-base font-bold text-slate-900">Password &amp; Account Security</h2>
@@ -584,15 +622,48 @@ function AdminProfileContent() {
             </div>
           </form>
         ) : (
-          <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
-            <span>This account signs in via Google SSO. You can also request a password setup/reset email.</span>
-            <button
-              type="button"
-              onClick={handleSendPasswordReset}
-              className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 font-semibold text-slate-800 hover:bg-slate-50"
-            >
-              Send Password Email
-            </button>
+          <div className="space-y-4">
+            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-1">
+              <p className="font-semibold">Password Credential Required for Admin Mutations</p>
+              <p>
+                This account currently signs in via Google SSO only. Link a strong password credential below to satisfy the current-password verification policy, or send a password setup email.
+              </p>
+            </div>
+            <form onSubmit={handleProvisionPasswordCredential} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input
+                type="password"
+                required
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="New password (10+ chars, mixed)"
+                className="px-3 py-2 rounded-xl border border-slate-300 text-xs"
+              />
+              <input
+                type="password"
+                required
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Confirm new password"
+                className="px-3 py-2 rounded-xl border border-slate-300 text-xs"
+              />
+              <button
+                type="submit"
+                disabled={savingPassword}
+                className="px-3.5 py-2 rounded-xl bg-[#0F172A] text-white text-xs font-semibold disabled:opacity-50"
+              >
+                {savingPassword ? 'Linking...' : 'Link Password Credential'}
+              </button>
+            </form>
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs text-slate-600">
+              <span>Or use email recovery to set a password:</span>
+              <button
+                type="button"
+                onClick={handleSendPasswordReset}
+                className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 font-semibold text-slate-800 hover:bg-slate-50"
+              >
+                Send Password Email
+              </button>
+            </div>
           </div>
         )}
       </div>

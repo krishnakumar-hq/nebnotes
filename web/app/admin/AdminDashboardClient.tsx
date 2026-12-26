@@ -682,7 +682,7 @@ function AdminDashboardContent() {
       hasPerm={hasPerm}
       isPrimarySuperAdmin={isPrimarySuperAdmin}
       serverRole={serverRole}
-      actorName={profile?.displayName || user.displayName || 'Administrator'}
+      actorName={profile?.displayName || user.displayName || (isPrimarySuperAdmin ? 'Krishna' : 'Administrator')}
       actorEmail={user.email || ''}
       pendingReviewCount={pendingReviewCount}
       errorReportsCount={errorReports.length}

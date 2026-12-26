@@ -1,12 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  EmailAuthProvider, GoogleAuthProvider, reauthenticateWithCredential, reauthenticateWithPopup, type User,
-} from 'firebase/auth';
+import Link from 'next/link';
+import { type User } from 'firebase/auth';
 import dynamic from 'next/dynamic';
 import { StudentPreviewFrame } from './StudentPreviewFrame';
 import { CalendarDays, Loader2, Plus, RefreshCw, Save, ShieldCheck, ArchiveRestore, History } from 'lucide-react';
+import { obtainOperationReauthProof, userHasPasswordCredential } from '../../lib/adminReauthClient';
 
 const CalendarContent = dynamic(() => import('../../app/calendar/CalendarClient').then((module) => module.CalendarContent), { ssr: false });
 
@@ -20,7 +20,7 @@ type CalendarEvent = {
   lastVerifiedDate: string; version: number; createdAt: string; updatedAt: string; createdBy: string; updatedBy: string;
 };
 type HistoryRow = { version: number; action: string; snapshot_json: string; actor_email: string | null; created_at: string };
-type PendingAction = () => Promise<void>;
+type PendingAction = (proofToken?: string) => Promise<void>;
 
 const CATEGORIES: EventCategory[] = ['Board Examinations', 'Public Holidays', 'Academic Deadlines', 'Results', 'School Events'];
 const GRADES = ['All', 'Grade 10 / SEE', 'Grade 11', 'Grade 12', 'Grades 6–10'];
@@ -64,8 +64,7 @@ export function AdminCalendarManager({ user, canCreate, canEdit, canPublish }: {
   const [reauthBusy, setReauthBusy] = useState(false);
   const pendingAction = useRef<PendingAction | null>(null);
 
-  const isPasswordAccount = user.providerData.some((provider) => provider.providerId === 'password');
-  const isGoogleAccount = user.providerData.some((provider) => provider.providerId === 'google.com');
+  const isPasswordAccount = userHasPasswordCredential(user);
 
   const loadEvents = useCallback(async () => {
     setLoading(true);
@@ -134,10 +133,15 @@ export function AdminCalendarManager({ user, canCreate, canEdit, canPublish }: {
       title, nepaliTitle, description, category, dateIso, endDateIso: endDateIso || null,
       dateBS, applicableGrade, scope, officialSource, sourceUrl, lastVerifiedDate, verificationStatus, status,
     };
-    const perform = async () => {
+    const perform = async (proofToken?: string) => {
       const token = await user.getIdToken();
       const response = await fetch('/api/admin/calendar-events', {
-        method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + token,
+          'Content-Type': 'application/json',
+          ...(proofToken ? { 'X-Admin-Reauth-Proof': proofToken } : {}),
+        },
         body: JSON.stringify(payload),
       });
       const data = await response.json().catch(() => null) as { event?: CalendarEvent; error?: string; code?: string } | null;
@@ -162,17 +166,17 @@ export function AdminCalendarManager({ user, canCreate, canEdit, canPublish }: {
     } finally { setSaving(false); }
   };
 
-  const reauthenticate = async (method: 'password' | 'google') => {
+  const reauthenticate = async () => {
     setReauthBusy(true); setReauthError('');
     try {
-      if (method === 'password') {
-        if (!user.email || !password) throw new Error('Enter your current account password.');
-        await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
-      } else await reauthenticateWithPopup(user, new GoogleAuthProvider());
-      await user.getIdToken(true);
+      const proofToken = await obtainOperationReauthProof(user, password, {
+        action: status === 'published' ? 'managed_calendar_publish' : status === 'archived' ? 'managed_calendar_archive' : 'managed_calendar_save',
+        resourceType: 'calendar_event',
+        resourceId: selectedId || '*',
+      });
       const action = pendingAction.current; pendingAction.current = null;
       setReauthOpen(false); setPassword('');
-      if (action) await action();
+      if (action) await action(proofToken);
     } catch (cause) {
       const code = (cause as { code?: string })?.code || '';
       setReauthError(code === 'auth/wrong-password' || code === 'auth/invalid-credential'
@@ -276,8 +280,7 @@ export function AdminCalendarManager({ user, canCreate, canEdit, canPublish }: {
       {reauthOpen ? <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="calendar-reauth-title">
         <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl"><h3 id="calendar-reauth-title" className="text-lg font-bold text-[#1D1D1F]">Confirm administrator identity</h3><p className="mt-2 text-sm text-[#6E6E73]">Recent reauthentication is required to publish or archive calendar events.</p>
           {reauthError ? <p role="alert" className="mt-3 text-sm text-rose-800">{reauthError}</p> : null}
-          {isPasswordAccount ? <form onSubmit={(event) => { event.preventDefault(); void reauthenticate('password'); }} className="mt-4 space-y-3"><input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" placeholder="Current account password" className={field} /><button type="submit" disabled={reauthBusy || !password} className="w-full rounded-xl bg-[#2E7D32] px-4 py-3 text-sm font-semibold text-white disabled:opacity-40">{reauthBusy ? 'Verifying…' : 'Verify password'}</button></form> : null}
-          {isGoogleAccount ? <button type="button" onClick={() => void reauthenticate('google')} disabled={reauthBusy} className="mt-3 w-full rounded-xl border border-[#D2D2D7] px-4 py-3 text-sm font-semibold disabled:opacity-40">Continue with Google</button> : null}
+          {isPasswordAccount ? <form onSubmit={(event) => { event.preventDefault(); void reauthenticate(); }} className="mt-4 space-y-3"><input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" placeholder="Current account password" className={field} /><button type="submit" disabled={reauthBusy || !password} className="w-full rounded-xl bg-[#2E7D32] px-4 py-3 text-sm font-semibold text-white disabled:opacity-40">{reauthBusy ? 'Verifying…' : 'Verify password'}</button></form> : <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">Google-only accounts must provision a password credential in <Link href="/admin/profile#password-security" className="font-semibold underline">Admin Profile</Link> before committing changes.</div>}
           <button type="button" onClick={() => { setReauthOpen(false); pendingAction.current = null; }} disabled={reauthBusy} className="mt-2 w-full rounded-xl px-4 py-2 text-sm text-[#6E6E73]">Cancel</button>
         </div>
       </div> : null}

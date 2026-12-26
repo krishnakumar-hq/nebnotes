@@ -67,21 +67,25 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ items: [], unavailable: true }, { status: 503, headers: HEADERS });
       }
     }
-    const sql = (includeBlocks: boolean) => `SELECT id, content_type AS contentType, subtype, metadata_json AS metadataJson, attachments_json AS attachmentsJson${includeBlocks ? ', blocks_json AS blocksJson' : ''}, destination_type AS destinationType,
+    const sql = (includeBlocks: boolean, includeDisplayOrder: boolean) => `SELECT id, content_type AS contentType, subtype, metadata_json AS metadataJson, attachments_json AS attachmentsJson${includeBlocks ? ', blocks_json AS blocksJson' : ''}, destination_type AS destinationType,
        destination_id AS destinationId, title, summary, body, status, version,
-       updated_at AS updatedAt, published_at AS publishedAt
+       updated_at AS updatedAt, published_at AS publishedAt${includeDisplayOrder ? ', display_order AS displayOrder' : ''}
        FROM managed_site_content WHERE destination_type=?1 AND destination_id=?2
-       AND status='published' ORDER BY updated_at DESC LIMIT 200`;
+       AND status='published' ORDER BY ${includeDisplayOrder ? 'display_order ASC, ' : ''}COALESCE(published_at, updated_at) DESC LIMIT 200`;
     let rows: Record<string, unknown>[];
     try {
-      const result = await db.prepare(sql(true)).bind(destinationType, destinationId).all<Record<string, unknown>>();
+      const result = await db.prepare(sql(true, true)).bind(destinationType, destinationId).all<Record<string, unknown>>();
       rows = result.results ?? [];
     } catch (error) {
-      // Migration 0008 added ordered blocks. Keep published body content readable
-      // on databases that have the base 0005–0007 schema while reporting drift.
       logD1Failure('public-content-ordered-blocks', error);
-      const result = await db.prepare(sql(false)).bind(destinationType, destinationId).all<Record<string, unknown>>();
-      rows = result.results ?? [];
+      try {
+        const result = await db.prepare(sql(true, false)).bind(destinationType, destinationId).all<Record<string, unknown>>();
+        rows = result.results ?? [];
+      } catch (innerError) {
+        logD1Failure('public-content-base-schema', innerError);
+        const result = await db.prepare(sql(false, false)).bind(destinationType, destinationId).all<Record<string, unknown>>();
+        rows = result.results ?? [];
+      }
     }
     const now = Date.now();
     const items = rows.flatMap((row) => {

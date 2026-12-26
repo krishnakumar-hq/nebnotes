@@ -126,11 +126,11 @@ assert.match(source('web/components/admin/StudentPreviewFrame.tsx'), /createPort
 assert.match(source('web/components/PublishedMcqPlayer.tsx'), /previewQuestion/);
 assert.match(source('web/components/admin/AdminCalendarManager.tsx'), /CalendarContent/);
 assert.match(calendarApi, /primaryOwnerOnly:\s*true/);
-assert.match(calendarApi, /requireReauth:\s*status !== 'draft'/);
+assert.match(calendarApi, /requireReauth:\s*true/);
 assert.match(publicCalendarApi, /managed_calendar_events/);
 assert.match(calendarManager, /Revision history/);
 assert.match(calendarManager, /lastVerifiedDate/);
-assert.match(calendarManager, /reauthenticateWithCredential/);
+assert.match(calendarManager, /obtainOperationReauthProof/);
 assert.match(dashboard, /AdminCalendarManager/);
 assert.match(adminPage, /requirePrimaryAdminPage/);
 assert.match(adminPage, /AdminDashboardClient/);

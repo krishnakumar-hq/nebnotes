@@ -452,6 +452,11 @@ export function AdminShell({
                   {initials}
                 </div>
                 <div className="text-right leading-tight">
+                  {isPrimarySuperAdmin && (
+                    <div className="text-[9px] font-extrabold uppercase tracking-wider text-[#2E7D32]">
+                      SUPER ADMINISTRATOR
+                    </div>
+                  )}
                   <div className="text-[11px] font-bold text-[#1D1D1F]">
                     {isPrimarySuperAdmin ? 'Primary Super Admin' : serverRole || 'Administrator'}
                   </div>
