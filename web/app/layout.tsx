@@ -7,12 +7,12 @@ import { CookieConsent } from '../components/CookieConsent';
 import { OfflineIndicator } from '../components/ui/states';
 import { ToastProvider } from '../components/ui/motion/ToastProvider';
 import { NavigationScrollManager } from '../components/NavigationScrollManager';
+import { SITE_NAME, SITE_URL, SITE_DESCRIPTION } from '../lib/siteIdentity';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://nebnotes.pages.dev'),
-  title: 'NEB Notes Nepal | Grades 6–12 & TU B.Sc. CSIT',
-  description:
-    "Study notes, solved questions and practice resources for Nepal's Grades 6–12 curriculum and TU B.Sc. CSIT. Learn clearly and prepare with confidence.",
+  metadataBase: new URL(SITE_URL),
+  title: `${SITE_NAME} | Grades 6–12 & TU B.Sc. CSIT`,
+  description: SITE_DESCRIPTION,
   keywords: [
     'NEB Notes Nepal',
     'Nepal Grade 6 to 12 notes',
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     'NEB glossary and abbreviations',
     'school subject definitions and full forms'
   ],
-  authors: [{ name: 'NEB Notes Nepal Editorial Committee' }],
+  authors: [{ name: `${SITE_NAME} Editorial Committee` }],
   verification: {
     google: 'yxNFtgCrawLBw9keLv6ge5MG6ORCW6rJJq_0CwSDiRw',
   },
@@ -40,9 +40,9 @@ export const metadata: Metadata = {
   },
   robots: { index: true, follow: true },
   openGraph: {
-    title: 'NEB Notes Nepal — Learn Clearly. Practice Smartly. Achieve More.',
+    title: `${SITE_NAME} — Learn Clearly. Practice Smartly. Achieve More.`,
     description: 'School curriculum resources for Grades 6–12 and course-wise learning materials for TU B.Sc. CSIT.',
-    siteName: 'NEB Notes Nepal',
+    siteName: SITE_NAME,
     locale: 'en_US',
     type: 'website',
     images: [
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'NEB Notes Nepal',
+    title: SITE_NAME,
     description: 'Study resources for Nepal curriculum.',
     images: ['/og-nebnotes.png'],
   },
@@ -75,10 +75,6 @@ export default function RootLayout({
             __html: `(function(){try{var t=localStorage.getItem('nebnotes-theme');if(t==='dark'||t==='light'){document.documentElement.dataset.theme=t;}}catch(e){}})();`,
           }}
         />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([
-          { '@context': 'https://schema.org', '@type': 'Organization', name: 'NEB Notes Nepal', url: 'https://nebnotes.pages.dev', logo: 'https://nebnotes.pages.dev/neb-notes-logo.png' },
-          { '@context': 'https://schema.org', '@type': 'WebSite', name: 'NEB Notes Nepal', url: 'https://nebnotes.pages.dev', description: 'School and TU B.Sc. CSIT learning resources.' },
-        ]).replace(/</g, '\\u003c') }} />
         <AuthProvider>
           <ToastProvider>
             <AnalyticsTrackerProvider>
