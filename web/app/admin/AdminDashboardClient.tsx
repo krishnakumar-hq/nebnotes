@@ -212,6 +212,7 @@ function AdminDashboardContent() {
   const [csitPreview, setCsitPreview] = useState(false);
   const [csitPreviewWidth, setCsitPreviewWidth] = useState<'desktop' | 'narrow'>('desktop');
   const [editingBachelorResource, setEditingBachelorResource] = useState<BachelorCourseResource | null>(null);
+  const csitTemplateHandoffAppliedRef = useRef(false);
   const [bachelorHistory, setBachelorHistory] = useState<Array<{version:number;action:string;actor_email:string|null;created_at:string;snapshot:Partial<BachelorCourseResource>}>>([]);
   const [historyResourceId, setHistoryResourceId] = useState<string | null>(null);
   const [bachelorError, setBachelorError] = useState<string | null>(null);
@@ -229,7 +230,8 @@ function AdminDashboardContent() {
 
   useEffect(() => {
     const templateId = searchParams.get('csitTemplate');
-    if (!templateId) return;
+    if (!templateId || csitTemplateHandoffAppliedRef.current) return;
+    csitTemplateHandoffAppliedRef.current = true;
     try {
       const serialized = window.sessionStorage.getItem('nebnotes:csit-template-handoff');
       if (!serialized) throw new Error('The selected CSIT starter is no longer available. Return to Academic Content Studio and select it again.');
