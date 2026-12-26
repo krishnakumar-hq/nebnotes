@@ -12,8 +12,8 @@ for (let section = 1; section <= 13; section += 1) {
   assert.match(learning, new RegExp(`id:'u5-[^']+',title:'5\\.${section} `), `Missing syllabus section 5.${section}`);
 }
 assert.equal((learning.match(/\{number:\d+,question:/g) ?? []).length, 13 + 36 + 3 + 18, 'Expected source MCQs, in-scope written questions, worked examples and chapter checks/activities');
-for (let number = 14; number <= 47; number += 1) assert.match(learning, new RegExp(`\{number:${number},question:`), `Missing written exercise Q${number}`);
-for (const number of [49, 50]) assert.match(learning, new RegExp(`\{number:${number},question:`), `Missing written exercise Q${number}`);
+for (let number = 14; number <= 47; number += 1) assert.match(learning, new RegExp(`{number:${number},question:`), `Missing written exercise Q${number}`);
+for (const number of [49, 50]) assert.match(learning, new RegExp(`{number:${number},question:`), `Missing written exercise Q${number}`);
 assert.doesNotMatch(learning, /\{number:48,question:/, 'Bohr atomic-structure Q48 must remain outside Unit 5');
 for (const molecule of ['BeF₂','BF₃','CH₄','CH₃Cl','PCl₅','SF₆','H₂O','NH₃','CO₂','H₂S','PH₃','BrF₅','ClF₃','SF₄']) assert.ok(learning.includes(`formula:'${molecule}'`), `Missing curriculum geometry ${molecule}`);
 assert.match(units, /number: 5, title: 'Chemical Bonding and the Shape of Molecules'.*status: 'complete'.*g11-chem-c04/);

@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import * as Crypto from 'expo-crypto';
 
 const extra =
   (Constants.expoConfig?.extra as Record<string, unknown> | undefined) ??
@@ -10,7 +11,8 @@ const rawApiBase =
     ? extra.API_BASE_URL.replace(/\/+$/, '')
     : 'https://nebnotes.pages.dev';
 
-const sessionId = `mob_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+const createMobileId = (prefix: string): string => `${prefix}_${Crypto.randomUUID()}`;
+const sessionId = createMobileId('mob');
 
 export async function trackMobileEvent(payload: {
   eventType: string;
@@ -30,7 +32,7 @@ export async function trackMobileEvent(payload: {
         platform: 'mobile',
         events: [
           {
-            eventId: `mevt_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
+            eventId: createMobileId('mevt'),
             sessionId,
             platform: 'mobile',
             eventType: payload.eventType,
@@ -70,7 +72,7 @@ export async function trackMobileMcqAttempt(payload: {
         platform: 'mobile',
         mcqAttempts: [
           {
-            attemptId: `mmcq_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
+            attemptId: createMobileId('mmcq'),
             sessionId,
             platform: 'mobile',
             context: {

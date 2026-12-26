@@ -1,6 +1,7 @@
 'use client';
 
 import { resolveCurriculumContextFromPath } from './curriculumContext';
+import { createSecureId } from '../secureIds';
 import type {
   AnalyticsBatchPayload,
   CurriculumContext,
@@ -23,10 +24,7 @@ interface PendingQueueState {
 export type AnalyticsSyncStatus = 'idle' | 'syncing' | 'unavailable';
 
 function generateId(prefix: string): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return `${prefix}_${crypto.randomUUID()}`;
-  }
-  return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
+  return createSecureId(prefix);
 }
 
 /**

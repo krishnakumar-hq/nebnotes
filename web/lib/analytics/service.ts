@@ -1,4 +1,5 @@
 import { getNepalDateString } from '../studyStreak';
+import { createSecureId } from '../secureIds';
 import { resolveAssessmentDefinition, type AuthoritativeAssessmentDefinition } from './assessmentManifest';
 import { checkAndIncrementUsage, getAnalyticsDb } from './d1Client';
 import { validateMcqAttemptServer } from './mcqAnswerKey';
@@ -1717,7 +1718,7 @@ export async function logAdminAuditAction(
 ): Promise<void> {
   const db = dbOverride ?? getAnalyticsDb();
   if (!db) return;
-  const logId = `aud_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+  const logId = createSecureId('aud');
   await db
     .prepare(
       `INSERT INTO admin_audit_logs (log_id, admin_key, action, target_key, metadata_json, created_at)

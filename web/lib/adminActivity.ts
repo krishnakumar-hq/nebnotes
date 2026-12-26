@@ -1,6 +1,7 @@
 import { getAnalyticsDb } from './analytics/d1Client';
 import type { D1DatabaseLike } from './analytics/types';
 import { CHAPTERS, SUBJECTS } from '../../shared/data/curriculum';
+import { createSecureId } from './secureIds';
 
 export type ActivitySourceTool =
   | 'admin-portal'
@@ -157,10 +158,7 @@ export async function recordAdminActivity(params: {
   if (!db) return;
 
   try {
-    const id =
-      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-        ? `act_${crypto.randomUUID()}`
-        : `act_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    const id = createSecureId('act');
     const createdAt = new Date().toISOString();
     await db
       .prepare(

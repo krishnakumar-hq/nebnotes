@@ -1,4 +1,5 @@
 import { readEnvVar } from './edgeEnv';
+import { createSecureId } from './secureIds';
 import { getAnalyticsDb } from './analytics/d1Client';
 import type { D1DatabaseLike } from './analytics/types';
 import {
@@ -107,10 +108,7 @@ export async function logSecurityAudit(params: {
   if (!db) return;
 
   try {
-    const id =
-      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-        ? `aud_${crypto.randomUUID()}`
-        : `aud_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    const id = createSecureId('aud');
     const ipHash = params.ip ? await hashIp(params.ip) : null;
     const contextJson = sanitizeAuditContext(params.context);
     const createdAt = new Date().toISOString();

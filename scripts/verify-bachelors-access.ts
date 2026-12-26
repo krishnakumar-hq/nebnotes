@@ -124,10 +124,18 @@ async function run() {
   const globalState = globalThis as typeof globalThis & { __MOCK_ANALYTICS_DB__?: D1DatabaseLike };
   let localD1: LocalD1TestBinding | undefined;
   globalThis.fetch = async (input: RequestInfo | URL) => {
-    const target = String(input);
-    if (target.includes('service_accounts/v1/jwk/securetoken@system.gserviceaccount.com')) return Response.json({ keys: [{ ...jwk, kid, alg: 'RS256', use: 'sig' }] }, { headers: { 'cache-control': 'max-age=3600' } });
-    if (target.includes('firestore.googleapis.com')) return Response.json([]);
-    throw new Error(`Unexpected request: ${target}`);
+    const requestUrl = input instanceof Request ? new URL(input.url) : new URL(input.toString());
+    if (
+      requestUrl.protocol === 'https:' &&
+      requestUrl.hostname === 'www.googleapis.com' &&
+      requestUrl.pathname === '/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'
+    ) return Response.json({ keys: [{ ...jwk, kid, alg: 'RS256', use: 'sig' }] }, { headers: { 'cache-control': 'max-age=3600' } });
+    if (
+      requestUrl.protocol === 'https:' &&
+      requestUrl.hostname === 'firestore.googleapis.com' &&
+      requestUrl.pathname.startsWith('/v1/projects/')
+    ) return Response.json([]);
+    throw new Error(`Unexpected request: ${requestUrl.toString()}`);
   };
   const verified = await token(keyPair.privateKey, kid, true);
   const unverified = await token(keyPair.privateKey, kid, false);

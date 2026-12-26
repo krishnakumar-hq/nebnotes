@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Script from 'next/script';
 import { usePathname } from 'next/navigation';
 import { BarChart3, Cookie, Settings2, X } from 'lucide-react';
 import { hasAnalyticsConsent, readConsent, saveConsent, type ConsentPreferences } from '../lib/consent';
@@ -33,6 +32,42 @@ export function CookieConsent() {
   }, []);
 
   useEffect(() => {
+    if (!preferences?.analytics || !MEASUREMENT_ID) {
+      setGaReady(false);
+      return;
+    }
+
+    setGaReady(false);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () {
+      window.dataLayer.push(arguments);
+    };
+    window.gtag('js', new Date());
+    window.gtag('config', MEASUREMENT_ID, { send_page_view: false });
+
+    const script = document.createElement('script');
+    script.async = true;
+    script.dataset.nebGoogleAnalytics = 'true';
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(MEASUREMENT_ID)}`;
+
+    let active = true;
+    script.onload = () => {
+      if (active) setGaReady(true);
+    };
+    script.onerror = () => {
+      if (active) setGaReady(false);
+    };
+    document.head.appendChild(script);
+
+    return () => {
+      active = false;
+      script.onload = null;
+      script.onerror = null;
+      script.remove();
+    };
+  }, [preferences?.analytics]);
+
+  useEffect(() => {
     if (!hasAnalyticsConsent() || !gaReady || !MEASUREMENT_ID || !pathname || !window.gtag) return;
     // Omit query strings, which can carry reset codes or other one-time credentials.
     window.gtag('event', 'page_view', { page_path: pathname, page_location: `${window.location.origin}${pathname}` });
@@ -60,8 +95,7 @@ export function CookieConsent() {
 
   return <>
     {preferences?.analytics && MEASUREMENT_ID && <>
-      <Script id="ga-consent-setup" strategy="afterInteractive" dangerouslySetInnerHTML={{ __html: `window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){window.dataLayer.push(arguments)};window.gtag('js',new Date());window.gtag('config',${JSON.stringify(MEASUREMENT_ID)},{send_page_view:false});` }} />
-      <Script src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(MEASUREMENT_ID)}`} strategy="afterInteractive" onReady={() => setGaReady(true)} />
+
     </>}
 
     {!preferences && <section aria-labelledby="consent-title" aria-describedby="consent-description" className="fixed inset-x-3 bottom-3 z-[90] mx-auto max-w-3xl rounded-2xl border border-[#D9DFE7] bg-white p-4 shadow-2xl sm:inset-x-6 sm:bottom-6 sm:p-5">

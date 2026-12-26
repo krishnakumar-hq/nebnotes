@@ -81,9 +81,18 @@ async function run() {
   const keyId = 'site-content-integration-test';
   const jwk = await crypto.subtle.exportKey('jwk', keyPair.publicKey);
   (globalThis as any).fetch = async (input: RequestInfo | URL) => {
-    if (String(input).includes('service_accounts/v1/jwk/securetoken@system.gserviceaccount.com')) return Response.json({ keys: [{ ...jwk, kid: keyId, alg: 'RS256', use: 'sig' }] }, { headers: { 'cache-control': 'max-age=3600' } });
-    if (String(input).includes('firestore.googleapis.com')) return Response.json([]);
-    throw new Error(`Unexpected network request: ${String(input)}`);
+    const requestUrl = input instanceof Request ? new URL(input.url) : new URL(input.toString());
+    if (
+      requestUrl.protocol === 'https:' &&
+      requestUrl.hostname === 'www.googleapis.com' &&
+      requestUrl.pathname === '/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'
+    ) return Response.json({ keys: [{ ...jwk, kid: keyId, alg: 'RS256', use: 'sig' }] }, { headers: { 'cache-control': 'max-age=3600' } });
+    if (
+      requestUrl.protocol === 'https:' &&
+      requestUrl.hostname === 'firestore.googleapis.com' &&
+      requestUrl.pathname.startsWith('/v1/projects/')
+    ) return Response.json([]);
+    throw new Error(`Unexpected network request: ${requestUrl.toString()}`);
   };
   const db = new MockDatabase();
   (globalThis as any).__MOCK_ANALYTICS_DB__ = db;

@@ -3,6 +3,7 @@ import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
 import { recordAdminActivity } from '../../../../lib/adminActivity';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
+import { createSecureId } from '../../../../lib/secureIds';
 
 
 const reviewsLimiter = new BoundedRateLimiter(60_000, 40);
@@ -12,10 +13,7 @@ const NO_STORE_HEADERS = {
 };
 
 function makeId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return `sub_${crypto.randomUUID()}`;
-  }
-  return `sub_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+  return createSecureId('sub');
 }
 
 export async function GET(req: NextRequest) {
