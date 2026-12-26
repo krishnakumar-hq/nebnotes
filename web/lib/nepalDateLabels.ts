@@ -9,7 +9,7 @@ export interface HomepageDateLabels {
 }
 
 const toNepaliDigits = (value: number): string =>
-  String(value).replace(/\\d/g, (digit) => String.fromCharCode(0x0966 + Number(digit)));
+  String(value).replace(/\d/g, (digit) => String.fromCharCode(0x0966 + Number(digit)));
 
 /** Returns a deterministic English + Nepali date pair for Asia/Kathmandu. */
 export function getHomepageDateLabels(): HomepageDateLabels {
