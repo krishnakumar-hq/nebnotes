@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import type { User } from 'firebase/auth';
 import {
   Activity, ArrowUp, ArrowDown, BookOpen, Boxes, CalendarDays, CheckCircle2,
@@ -209,55 +208,15 @@ function SectionHeading({ title, description, actions }: { title: string; descri
 }
 
 export function PythonStudioWorkspace({ onOpenBachelor, onLockComplete }: { onOpenBachelor: () => void; onLockComplete: () => void }) {
-  const router = useRouter();
   const { user, loading } = useAuth();
   const [view, setView] = useState<StudioView>('school');
   const [schoolInitialContentId, setSchoolInitialContentId] = useState<string | undefined>();
   const [selectedTemplate, setSelectedTemplate] = useState<StudioTemplate | null>(null);
-  const [workspaceMessage, setWorkspaceMessage] = useState('');
-  const [lockBusy, setLockBusy] = useState(false);
-  const [sessionVerified, setSessionVerified] = useState(false);
 
-  const lockStudio = useCallback(async () => {
-    setLockBusy(true);
-    setWorkspaceMessage('');
-    try {
-      const response = await fetch('/admin/python-studio/api/session', { method: 'DELETE', cache: 'no-store' });
-      if (!response.ok) throw new Error('The Studio could not be locked. Please try again.');
-      onLockComplete();
-      router.replace('/admin');
-    } catch {
-      setWorkspaceMessage('The Studio could not be locked. Your session is still open; please retry.');
-    } finally {
-      setLockBusy(false);
-    }
-  }, [onLockComplete, router]);
-
-  useEffect(() => {
-    let active = true;
-    const verifyUnlock = async () => {
-      try {
-        const response = await fetch('/admin/python-studio/api/session', { cache: 'no-store' });
-        const data = await response.json().catch(() => null) as { unlocked?: boolean } | null;
-        if (!active) return;
-        if (!response.ok || data?.unlocked !== true) {
-          router.replace('/admin/python-studio');
-          return;
-        }
-        setSessionVerified(true);
-      } catch {
-        if (active) router.replace('/admin/python-studio');
-      }
-    };
-    void verifyUnlock();
-    const interval = window.setInterval(() => { void verifyUnlock(); }, 30_000);
-    return () => { active = false; window.clearInterval(interval); };
-  }, [router]);
-
-
-
-  if (loading || !user || !sessionVerified) {
-    return <section className="rounded-2xl border border-[#DCE5DC] bg-white p-6 text-sm text-[#66736A]" role="status">{loading ? 'Checking administrator sign-in…' : 'Verifying the Academic Content Studio password session…'}</section>;
+  if (loading || !user) {
+    return <section className="rounded-2xl border border-[#DCE5DC] bg-white p-6 text-sm text-[#66736A]" role="status">
+      {loading ? 'Checking your Admin Portal session…' : 'Your Admin Portal session is unavailable. Return to the Admin Portal and sign in again.'}
+    </section>;
   }
 
   const views: Array<{ id: StudioView; label: string; icon: ComponentType<{ className?: string }> }> = [
@@ -276,8 +235,8 @@ export function PythonStudioWorkspace({ onOpenBachelor, onLockComplete }: { onOp
           <h2 className="text-lg font-bold tracking-tight text-[#1D1D1F]">Academic Content Studio</h2>
           <p className="mt-1 text-xs leading-5 text-[#66736A]">Create and prepare student-facing lessons, notes, files, questions and MCQs. Bachelor&apos;s resources use the separate CSIT course manager.</p>
         </div>
-        <button type="button" onClick={() => void lockStudio()} disabled={lockBusy} className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50">
-          <LockKeyhole className="h-3.5 w-3.5" />{lockBusy ? 'Locking…' : 'Lock and return to Admin Portal'}
+        <button type="button" onClick={onLockComplete} className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-[#DCE5DC] bg-white px-3 text-xs font-semibold text-[#35453A] hover:bg-[#F5F8F5]">
+          Return to Admin overview
         </button>
       </div>
       <nav aria-label="Academic content tools" className="flex flex-wrap gap-2 rounded-2xl border border-[#DCE5DC] bg-white p-2">
@@ -296,8 +255,7 @@ export function PythonStudioWorkspace({ onOpenBachelor, onLockComplete }: { onOp
       </nav>
 
       <div className="space-y-5">
-        {workspaceMessage && <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{workspaceMessage}</div>}
-
+  
         {view === 'home' && (
           <section className="space-y-5">
             <div className="rounded-3xl bg-[#12261C] p-6 text-white sm:p-8">
@@ -532,7 +490,6 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
   const [mcqExplanation, setMcqExplanation] = useState('');
   const [saving, setSaving] = useState(false);
   const [draggingBlockId, setDraggingBlockId] = useState<string | null>(null);
-  const [reauthOpen, setReauthOpen] = useState(false);
   const [notice, setNotice] = useState('');
   const [mediaPickerOpen, setMediaPickerOpen] = useState(false);
   const [activeMediaBlockId, setActiveMediaBlockId] = useState<string | null>(null);
@@ -753,7 +710,7 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
     setNotice('Inserted "' + asset.label + '" into the rich content box. The managed file remains private until the draft is published.');
   };
 
-  const persistDraft = async (proofToken: string) => {
+  const persistDraft = async (proofToken?: string) => {
     if (saving) return;
     setSaving(true); setNotice('');
     try {
@@ -769,7 +726,7 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
       };
       const response = await fetch('/api/admin/site-content', {
         method:'POST',
-        headers:{ Authorization:'Bearer ' + token, 'Content-Type':'application/json', 'X-Admin-Reauth-Proof': proofToken },
+        headers:{ Authorization:'Bearer ' + token, 'Content-Type':'application/json', ...(proofToken ? { 'X-Admin-Reauth-Proof': proofToken } : {}) },
         body:JSON.stringify({
           ...(editingId ? { id: editingId, version: editingVersion } : {}),
           contentType, destinationType, destinationId,
@@ -811,26 +768,11 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
       setNotice('An MCQ draft requires four non-empty options and one correct answer.');
       return;
     }
-    setReauthOpen(true);
+    void persistDraft();
   };
 
   return (
     <section className="space-y-4">
-      <ReauthModal
-        open={reauthOpen}
-        user={user}
-        actionLabel="Save Academic Content draft"
-        reauthBinding={{ action: 'managed_site_content_save', resourceType: 'school_content', resourceId: '*' }}
-        onClose={() => setReauthOpen(false)}
-        onSuccess={async (proofToken) => {
-          setReauthOpen(false);
-          if (!proofToken) {
-            setNotice('Password verification did not return a confirmation proof. No draft was saved. Please retry.');
-            return;
-          }
-          await persistDraft(proofToken);
-        }}
-      />
       <SectionHeading
         title="Visual Content Builder"
         description="Build student-facing lessons from ordered text, LaTeX, diagrams and managed media. Save protected drafts, reopen them later, and preview the rendered student page before publishing."
@@ -993,7 +935,7 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
           {mediaPickerOpen && (
             <section className="rounded-2xl border border-[#BFD3C2] bg-[#F7FAF7] p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div><h3 className="text-sm font-bold text-[#1D1D1F]">Choose or upload media</h3><p className="mt-1 text-xs text-[#66736A]">Choose a compatible file and it will be attached to the selected Visual Builder block. Uploads still require administrator reauthentication.</p></div>
+                <div><h3 className="text-sm font-bold text-[#1D1D1F]">Choose or upload media</h3><p className="mt-1 text-xs text-[#66736A]">Choose a compatible file and it will be attached at the selected cursor position. Uploads use your signed-in Admin Portal session; password confirmation is reserved for publishing.</p></div>
                 <button type="button" onClick={() => { setMediaPickerOpen(false); setActiveMediaBlockId(null); }} className="min-h-9 rounded-lg border border-[#DCE5DC] px-3 text-xs font-semibold">Close media library</button>
               </div>
               <AdminMediaManager user={user} onSelectAsset={insertMediaIntoActiveBlock} />
