@@ -941,7 +941,7 @@ function TwoSourceMcqImporter({ user }: { user: User }) {
           reviewReasons,
         };
       });
-      const extraAnswers = [...answers.keys()].filter((number) => !seen.has(number));
+      const extraAnswers = Array.from(answers.keys()).filter((number) => !seen.has(number));
       if (extraAnswers.length) setMessage('Answer key contains number(s) not found in the question list: ' + extraAnswers.join(', ') + '. Those entries were not attached to another question.');
       setRecords(combined);
       setNextIndex(0);
