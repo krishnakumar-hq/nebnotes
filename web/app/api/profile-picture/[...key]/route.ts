@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyFirebaseIdToken } from '../../../../lib/firebaseServerAuth';
+import { verifyFirebaseIdToken, type VerifiedFirebaseToken } from '../../../../lib/firebaseServerAuth';
 import { getMediaStorage } from '../../../../lib/mediaBucket';
 import { PROFILE_SESSION_COOKIE } from '../../../../lib/profileImageSession';
 
@@ -37,9 +37,11 @@ function readOwnedImageKey(req: NextRequest): { key: string; uid: string } | nul
  * Profile images are private. The browser receives a short-lived HttpOnly
  * cookie from /api/profile-picture/session; the URL itself is never a bearer secret.
  */
-async function authorizeOwner(req: NextRequest, requestedUid: string): Promise<
-  { ok: true } | { ok: false; response: NextResponse }
-> {
+export async function authorizeProfileImageOwner(
+  req: NextRequest,
+  requestedUid: string,
+  verifier: (token: string) => Promise<VerifiedFirebaseToken> = verifyFirebaseIdToken
+): Promise<{ ok: true } | { ok: false; response: NextResponse }> {
   const token = req.cookies.get(PROFILE_SESSION_COOKIE)?.value;
   if (!token || token.length > 8192) {
     return {
@@ -49,7 +51,7 @@ async function authorizeOwner(req: NextRequest, requestedUid: string): Promise<
   }
 
   try {
-    const identity = await verifyFirebaseIdToken(token);
+    const identity = await verifier(token);
     if (identity.uid !== requestedUid) {
       return {
         ok: false,
@@ -70,7 +72,7 @@ async function handle(req: NextRequest, headOnly = false) {
   if (!image) return jsonError('Profile picture not found.', 404, 'PROFILE_IMAGE_NOT_FOUND');
 
   // Enforce identity-to-resource ownership before reading any D1 metadata or bytes.
-  const authorization = await authorizeOwner(req, image.uid);
+  const authorization = await authorizeProfileImageOwner(req, image.uid);
   if (!authorization.ok) return authorization.response;
 
   const storage = getMediaStorage();
