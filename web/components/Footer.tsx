@@ -84,7 +84,7 @@ export const Footer: React.FC = () => {
             <Link prefetch={false} href="/" className="group flex items-center gap-2.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/neb-notes-logo.png"
+                src="/neb-notes-logo-optimized.webp"
                 alt="NEB Notes Nepal Official Logo"
                 width={40}
                 height={40}
