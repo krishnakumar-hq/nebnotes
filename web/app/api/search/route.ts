@@ -26,7 +26,7 @@ const DEFAULT_SEARCH_PAGE_SIZE = 20;
 const MAX_SEARCH_PAGE_SIZE = 50;
 const MAX_SEARCH_OFFSET = 100_000;
 const PUBLIC_SEARCH_CACHE_HEADERS = {
-  'Cache-Control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=300',
+  'Cache-Control': 'public, max-age=30, s-maxage=60, stale-while-revalidate=300',
 };
 
 let cachedSearchIndex: Promise<CompactSearchRecord[]> | undefined;
