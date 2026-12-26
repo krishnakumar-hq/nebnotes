@@ -162,7 +162,7 @@ export async function POST(req: NextRequest) {
     : id ? 'content.edit' as const : 'content.create' as const;
   const auth = await requirePermission(req.headers, neededPermission, {
     primaryOwnerOnly: true,
-    requireReauth: true,
+    requireReauth: status === 'published' || status === 'unpublished' || status === 'archived',
     auditAction: status === 'published' ? 'managed_site_content_publish' : status === 'unpublished' ? 'managed_site_content_unpublish' : status === 'archived' ? 'managed_site_content_archive' : status === 'needs_review' ? 'managed_site_content_submit_review' : 'managed_site_content_save',
     auditTarget: '/api/admin/site-content',
   });
