@@ -39,11 +39,12 @@ export function CookieConsent() {
 
     setGaReady(false);
     window.dataLayer = window.dataLayer || [];
-    window.gtag = window.gtag || function () {
-      window.dataLayer.push(arguments);
+    const gtag = window.gtag || function (...args: unknown[]) {
+      window.dataLayer?.push(args);
     };
-    window.gtag('js', new Date());
-    window.gtag('config', MEASUREMENT_ID, { send_page_view: false });
+    window.gtag = gtag;
+    gtag('js', new Date());
+    gtag('config', MEASUREMENT_ID, { send_page_view: false });
 
     const script = document.createElement('script');
     script.async = true;

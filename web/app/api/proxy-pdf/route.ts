@@ -54,7 +54,7 @@ export async function GET(req: NextRequest) {
     if (parsed.username || parsed.password) {
       return NextResponse.json({ error: 'Embedded URL credentials are not permitted.' }, { status: 400 });
     }
-    if (parsed.port && parsed.port !== '80' && parsed.port !== '443') {
+    if (parsed.port) {
       return NextResponse.json({ error: 'Non-standard ports are not permitted.' }, { status: 403 });
     }
   } catch {
@@ -75,7 +75,7 @@ export async function GET(req: NextRequest) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000); // 15s timeout
 
-    let fetchTarget = targetUrl;
+    let fetchTarget = parsed.toString();
     let upstreamResponse = await fetch(fetchTarget, {
       signal: controller.signal,
       redirect: 'manual',
