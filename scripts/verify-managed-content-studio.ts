@@ -192,7 +192,7 @@ assert.match(manager, /Merge another saved item/);
 assert.match(manager, /Show only B \(replace older published versions\)/);
 assert.match(manager, /setStudentVisibility/);
 assert.match(manager, /Make primary version/);
-assert.match(manager, /makePrimary: visible && item.destinationType === 'chapter'/);
+assert.match(manager, /makePrimary: visible && makePrimary && item\.destinationType === 'chapter'/);
 assert.match(adminApi, /const primaryVisibilityStatements = status === 'published' && makePrimary/);
 assert.match(adminApi, /\.\.\.primaryVisibilityStatements/);
 assert.match(adminApi, /json_object\(/);
