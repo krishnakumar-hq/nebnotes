@@ -647,7 +647,8 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
   const loadDraft = () => {
     const item = savedDrafts.find((candidate) => candidate.id === selectedDraftId);
     if (!item) return;
-    const storedVisualBlocks = item.blocks?.find((block) => block.type === 'text')?.visualBlocks;
+    const textBlock = item.blocks?.find((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text');
+    const storedVisualBlocks = textBlock?.visualBlocks;
     setTitle(item.title);
     setSummary(item.summary || '');
     setContentType(item.contentType);
