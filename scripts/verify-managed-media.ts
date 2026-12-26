@@ -403,7 +403,10 @@ assert.match(adminMedia, /primaryOwnerOnly:\s*true/);
 assert.match(adminMedia, /requireReauth:\s*permission === 'content\.edit'/);
 assert.match(adminMedia, /typeof body\?\.fileName === 'string'/);
 assert.match(adminMedia, /inferredContentType/);
-assert.match(adminMedia, /const declaredTypeMatchesExtension = Boolean\(FILE_TYPES\[declaredContentType\]\?\.extension\.test\(name \|\| ''\)\)/);
+assert.equal((adminMedia.match(/const inferredContentType = Object\.entries\(FILE_TYPES\)/g) || []).length, 2,
+  'Both chunked initialization and streamed legacy uploads must infer a valid MIME type from the safe filename.');
+assert.equal((adminMedia.match(/const declaredTypeMatchesExtension = Boolean\(FILE_TYPES\[declaredContentType\]\?\.extension\.test\(name \|\| ''\)\)/g) || []).length, 2,
+  'Both media upload paths must reject mismatched browser MIME metadata and use the validated file extension.');
 assert.match(adminMedia, /MEDIA_DB_UNAVAILABLE/);
 assert.match(adminMediaManager, /filename: file\.name/);
 assert.doesNotMatch(adminMediaManager, /uploadFilesWithReauth/);
