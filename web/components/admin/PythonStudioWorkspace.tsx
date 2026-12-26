@@ -388,7 +388,18 @@ export function PythonStudioWorkspace() {
         {view === 'csit' && (
           <section className="space-y-5">
             <SectionHeading title="TU B.Sc. CSIT Studio" description="Use the official eight-semester course registry and the existing protected CSIT editor. Existing course/resource identities and history are preserved." />
-            {selectedTemplate?.group === 'CSIT' && <div className="rounded-xl border border-[#DCE5DC] bg-white p-4"><div className="text-xs font-bold">Selected starter: {selectedTemplate.title}</div><p className="mt-1 text-xs text-[#66736A]">{selectedTemplate.description}</p><pre className="mt-3 max-h-56 overflow-auto whitespace-pre-wrap rounded-lg bg-[#F7F9F7] p-3 text-[11px] leading-5">{selectedTemplate.body}</pre></div>}
+            {selectedTemplate?.group === 'CSIT' && <div className="rounded-xl border border-[#DCE5DC] bg-white p-4"><div className="text-xs font-bold">Selected starter: {selectedTemplate.title}</div><p className="mt-1 text-xs text-[#66736A]">{selectedTemplate.description}</p><pre className="mt-3 max-h-56 overflow-auto whitespace-pre-wrap rounded-lg bg-[#F7F9F7] p-3 text-[11px] leading-5">{selectedTemplate.body}</pre><button type="button" onClick={() => {
+              try {
+                sessionStorage.setItem('nebnotes:csit-template-handoff', JSON.stringify({
+                  templateId: selectedTemplate.id, title: selectedTemplate.title,
+                  description: selectedTemplate.description, body: selectedTemplate.body,
+                  createdAt: Date.now(),
+                }));
+                router.push('/admin?tab=bachelors&csitTemplate=' + encodeURIComponent(selectedTemplate.id));
+              } catch {
+                setWorkspaceMessage('The CSIT template could not be handed off in this browser. Copy the starter text above and open the existing CSIT manager.');
+              }
+            }} className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#21652A] px-4 text-xs font-semibold text-white">Open this template in CSIT editor <ChevronRight className="h-4 w-4" /></button></div>}
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="rounded-2xl border border-[#E0E7E0] bg-white p-4"><div className="text-xs text-[#6B786D]">Semesters</div><div className="mt-1 text-2xl font-bold">8</div></div>
               <div className="rounded-2xl border border-[#E0E7E0] bg-white p-4"><div className="text-xs text-[#6B786D]">Registered courses</div><div className="mt-1 text-2xl font-bold">{ALL_BACHELOR_COURSES.length}</div></div>
