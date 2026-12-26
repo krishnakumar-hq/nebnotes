@@ -216,6 +216,9 @@ computerUnitContent.forEach((unitContent, index) => {
   for (const item of extractAbbreviationsFromText(authoredText)) {
     addEntry(item.term, item.definition, source);
   }
+  if (unit.id === 'g11-comp-u3' || unit.unitNumber === 3) {
+    addEntry('WIMP', 'Windows, Icons, Menus, Pointers', source);
+  }
 });
 
 const allGlossaryEntries: CurriculumGlossaryEntry[] = [];
