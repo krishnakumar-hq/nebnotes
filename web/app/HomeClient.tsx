@@ -94,7 +94,7 @@ export default function HomePage({ initialToday }: { initialToday: HomepageDateL
               <section aria-labelledby="quick-start-heading" className="homepage-date-quick-card w-full max-w-md rounded-3xl border border-[#D5E0D7] bg-white p-5 shadow-apple-sm sm:p-6">
                 <div className="flex flex-col items-center gap-1.5 text-center">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/neb-notes-logo.png" alt="NEB Notes Nepal official logo" width={32} height={32} className="h-8 w-8 rounded-full object-contain" />
+                  <img src="/neb-notes-logo-optimized.webp" alt="NEB Notes Nepal official logo" width={32} height={32} className="h-8 w-8 rounded-full object-contain" />
                   <div className="space-y-0.5">
                     <h2 id="quick-start-heading" className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#51645A]">
                       TODAY&apos;S DATE · आजको मिति
