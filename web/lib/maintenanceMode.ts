@@ -31,7 +31,7 @@ export async function readMaintenanceMode(
   }
 }
 
-/** Only the protected Admin Portal and its protected server APIs bypass maintenance. */
+/** Keep the protected Admin Portal, its protected APIs, and its Turnstile login prerequisite available. */
 export function isMaintenanceExemptPath(pathname: string): boolean {
   return pathname === '/admin'
     || pathname.startsWith('/admin/')
@@ -39,7 +39,9 @@ export function isMaintenanceExemptPath(pathname: string): boolean {
     || pathname.startsWith('/api/admin/')
     // Admin Portal Learning Analytics uses separate endpoints, each guarded by server RBAC.
     || pathname === '/api/analytics/admin'
-    || pathname.startsWith('/api/analytics/admin/');
+    || pathname.startsWith('/api/analytics/admin/')
+    // Admin Login requires this single bot-verification endpoint before Firebase sign-in.
+    || pathname === '/api/auth/verify-turnstile';
 }
 
 /**
