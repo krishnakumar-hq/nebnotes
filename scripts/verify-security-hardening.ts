@@ -111,7 +111,9 @@ async function run() {
     assert.match(sessionRoute, /sameSite:\s*'strict'/);
     assert.match(sessionRoute, /maxAge/);
     assert.match(sessionRoute, /PROFILE_SESSION_COOKIE_PATH/);
-    assert.match(sessionRoute, /sec-fetch-site.*same-origin/);
+    assert.match(sessionRoute, /get\('sec-fetch-site'\)/);
+    assert.match(sessionRoute, /fetchSite === 'same-origin'/);
+    assert.match(sessionRoute, /fetchSite !== 'same-origin'/);
 
     const authContext = file('web/lib/authContext.tsx');
     assert.match(authContext, /\/api\/profile-picture\/session/);
