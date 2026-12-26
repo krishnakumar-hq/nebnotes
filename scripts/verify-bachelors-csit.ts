@@ -384,6 +384,11 @@ function runVerification() {
   assert(managedStudentRoute.includes("item.status === 'published' || item.status === 'verified'") && managedStudentRoute.includes('managedItems.filter((item) => isVerifiedUser || item.unitNumber === 1)'), 'CSIT managed drafts stay hidden and Unit 2+ managed records remain gated');
   assert(managedAdminRoute.includes('getAnalyticsDb()') && managedAdminRoute.includes('managed_bachelor_content_history') && !managedAdminRoute.includes("method: 'PATCH'"), 'CSIT admin writes and version history use D1 without Firestore write fallback');
   assert(managedAdminRoute.includes('STALE_VERSION') && managedAdminRoute.includes("raw.restoreVersion === true") && managedMigration.includes('CREATE TABLE IF NOT EXISTS managed_bachelor_content_history'), 'CSIT edit conflicts, history, and restoration are versioned by additive migration 0006');
+  assert(managedAdminRoute.includes("const makePrimary = raw.makePrimary === true") && managedAdminRoute.includes('primaryVisibilityStatements') && managedAdminRoute.includes("'status','unpublished'"), 'CSIT replace-publish policy atomically preserves and unpublishes older same-unit resources');
+  const adminDashboard = fs.readFileSync(path.join(__dirname, '../web/app/admin/AdminDashboardClient.tsx'), 'utf8');
+  assert(adminDashboard.includes('makePrimaryBachelorOnPublish') && adminDashboard.includes('Replace existing student-visible resources'), 'CSIT admin editor makes keep-both versus replace explicit');
+  assert(adminDashboard.includes('nebnotes:csit-template-handoff') && adminDashboard.includes('setBachelorBlocks([{ id: \'csit-template-'), 'CSIT templates can populate the existing protected course editor as a draft');
+
 
   // 12. Security & Admin permission checks
   const rules = fs.readFileSync(path.join(__dirname, '../firestore.rules'), 'utf8');
