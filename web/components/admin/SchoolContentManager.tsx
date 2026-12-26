@@ -1224,7 +1224,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
                       {item.status === 'published' ? (
                         <>
                           <button type="button" onClick={() => void setStudentVisibility(item, false)} disabled={isOffline} className="rounded border border-[#D2D2D7] bg-white px-2 py-1 text-[10px] font-semibold text-[#424245]">Hide from students</button>
-                          {item.destinationType === 'chapter' && <button type="button" onClick={() => void setStudentVisibility(item, true)} disabled={isOffline} className="rounded border border-[#BFD3C2] bg-[#F1F8F1] px-2 py-1 text-[10px] font-semibold text-[#21652A]">Make primary version</button>}
+                          {item.destinationType === 'chapter' && <button type="button" onClick={() => void setStudentVisibility(item, true, true)} disabled={isOffline} className="rounded border border-[#BFD3C2] bg-[#F1F8F1] px-2 py-1 text-[10px] font-semibold text-[#21652A]">Make primary version</button>}
                         </>
                       ) : (
                         <>
