@@ -143,6 +143,19 @@ jobs:
           WORKERS_CI_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: npm run cloudflare:build
 
+      - name: Profile Cloudflare Worker startup
+        working-directory: web
+        run: npx wrangler check startup --config wrangler.worker.toml --args="--env preview"
+
+      - name: Upload Cloudflare Worker startup CPU profile
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nebnotes-worker-startup-profile
+          path: web/worker-startup.cpuprofile
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Verify OpenNext standalone monorepo layout
         run: node scripts/test-opennext-standalone-layout.mjs
 
