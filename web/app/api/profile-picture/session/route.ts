@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyFirebaseIdToken } from '../../../../lib/firebaseServerAuth';
+import { PROFILE_SESSION_COOKIE, PROFILE_SESSION_COOKIE_PATH } from '../../../../lib/profileImageSession';
 
-export const PROFILE_SESSION_COOKIE = 'neb_profile_session';
-const COOKIE_PATH = '/api/profile-picture';
 const NO_STORE = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private' };
 const MAX_TOKEN_LENGTH = 8192;
 
@@ -44,7 +43,7 @@ export async function POST(req: NextRequest) {
       httpOnly: true,
       secure: true,
       sameSite: 'strict',
-      path: COOKIE_PATH,
+      path: PROFILE_SESSION_COOKIE_PATH,
       maxAge,
     });
     return response;
@@ -64,7 +63,7 @@ export async function DELETE(req: NextRequest) {
     httpOnly: true,
     secure: true,
     sameSite: 'strict',
-    path: COOKIE_PATH,
+    path: PROFILE_SESSION_COOKIE_PATH,
     maxAge: 0,
   });
   return response;
