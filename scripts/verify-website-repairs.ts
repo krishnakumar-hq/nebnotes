@@ -73,7 +73,7 @@ const fontLoader = read('web/components/GoogleFontsLoader.tsx');
 const gradeExplorer = read('web/components/3d/GradeExplorer3D.tsx');
 const toastProvider = read('web/components/ui/motion/ToastProvider.tsx');
 assert.match(layout, /GoogleFontsLoader/, 'deferred Google Fonts loader is mounted');
-assert.match(layout, /fonts\\.gstatic\\.com/, 'font origin is preconnected');
+assert.match(layout, /fonts\.gstatic\.com/, 'font origin is preconnected');
 assert.doesNotMatch(globalStyles, /fonts\.googleapis\.com\/css2/, 'Google Fonts are not render-blocking CSS imports');
 assert.match(fontLoader, /useEffect/, 'non-critical Devanagari fonts load after hydration');
 assert.doesNotMatch(gradeExplorer, /Card3D|Card3DLayer/, 'homepage grade cards avoid the 3D animation runtime');
