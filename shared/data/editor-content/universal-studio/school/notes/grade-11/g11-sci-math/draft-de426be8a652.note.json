@@ -8,13 +8,13 @@
   "title": "Probability",
   "summary": "Study material for Probability.",
   "introduction": "Study material for Probability.",
-  "lessonText": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-chapter-15--bbe8618bff.pdf|NEB_Notes_Nepal_Grade_11_Chapter_15_Probability_Exercise_14_1_Solutions)",
+  "lessonText": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-chapter-14--bbe8618bff.pdf|NEB_Notes_Nepal_Grade_11_Chapter_14_Probability_Exercise_14_1_Solutions)",
   "isPrescribedText": false,
   "contentSchemaVersion": 2,
   "sections": [
     {
       "heading": "Introduction",
-      "content": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-chapter-15--bbe8618bff.pdf|NEB_Notes_Nepal_Grade_11_Chapter_15_Probability_Exercise_14_1_Solutions)"
+      "content": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-chapter-14--bbe8618bff.pdf|NEB_Notes_Nepal_Grade_11_Chapter_14_Probability_Exercise_14_1_Solutions)"
     }
   ],
   "definitions": [],
@@ -38,8 +38,8 @@
   "orderedContent": [
     {
       "type": "pdf",
-      "src": "/documents/editor-content/neb-notes-nepal-grade-11-chapter-15--bbe8618bff.pdf",
-      "caption": "NEB_Notes_Nepal_Grade_11_Chapter_15_Probability_Exercise_14_1_Solutions"
+      "src": "/documents/editor-content/neb-notes-nepal-grade-11-chapter-14--bbe8618bff.pdf",
+      "caption": "NEB_Notes_Nepal_Grade_11_Chapter_14_Probability_Exercise_14_1_Solutions"
     }
   ]
 }
