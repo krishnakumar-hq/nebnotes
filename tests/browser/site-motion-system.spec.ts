@@ -9,7 +9,8 @@ test('homepage motion keeps primary learning destinations and ink theme preferen
 
   const heading = page.getByRole('heading', { name: /Learn Clearly\. Practice Smartly\./ });
   await expect(heading).toBeVisible();
-  await expect(page.locator('#main-content')).toHaveClass(/public-route-enter/);
+  await expect(page.locator('#main-content')).not.toHaveClass(/public-route-enter/);
+  await expect(page.locator('link[data-neb-google-fonts]')).toHaveCount(0);
 
   const primary = page.getByRole('link', { name: 'Explore All Grades (6–12)' });
   await expect(primary).toHaveAttribute('href', '/grades');
@@ -22,6 +23,11 @@ test('homepage motion keeps primary learning destinations and ink theme preferen
     '/solutions?type=mcq#question-bank-mcq-practice',
   );
   await expect(quickLinks.getByRole('link', { name: 'Contact Us' })).toHaveAttribute('href', '/contact#contact-form');
+
+  await primary.click();
+  await expect(page).toHaveURL(/\\/grades$/);
+  await expect(page.locator('#main-content')).toHaveClass(/public-route-enter/);
+  await page.goto('/');
 
   await page.getByRole('button', { name: 'Switch to dark theme' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
