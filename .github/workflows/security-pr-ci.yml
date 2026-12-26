@@ -145,7 +145,7 @@ jobs:
 
       - name: Profile Cloudflare Worker startup
         working-directory: web
-        run: npx wrangler check startup --config wrangler.worker.toml --args="--env preview"
+        run: npx wrangler check startup --config wrangler.worker.toml
 
       - name: Upload Cloudflare Worker startup CPU profile
         if: always()
