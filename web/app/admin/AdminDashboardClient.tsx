@@ -74,7 +74,7 @@ import {
 const ADMIN_SECTION_IDS: readonly AdminSectionId[] = [
   'overview', 'analytics', 'students', 'schoolContent', 'library', 'calendar',
   'coverage', 'health', 'bachelors', 'academicStudio', 'reviews', 'reports', 'import', 'roles',
-  'audit', 'settings', 'media', 'contests',
+  'audit', 'notifications', 'settings', 'media', 'contests',
 ];
 
 function isAdminSectionId(value: unknown): value is AdminSectionId {
