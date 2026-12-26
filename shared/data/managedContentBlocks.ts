@@ -111,6 +111,20 @@ export function insertManagedAttachmentsAtCursor(
   const originalText = firstTextIndex >= 0
     ? blocks[firstTextIndex] as Extract<ManagedContentBlock, { type: 'text' }>
     : null;
+  if (accepted.length === 0) {
+    const cursorBlockId = originalText?.id || targetTextBlockId || 'text-main';
+    const safeCursor = Math.max(0, Math.min(originalText?.text.length || 0, Number.isFinite(cursor) ? Math.floor(cursor) : 0));
+    return {
+      blocks: [...blocks],
+      attachments: [...attachments],
+      body: blocks
+        .filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text')
+        .map((block) => block.text)
+        .join('\\n\\n'),
+      cursor: safeCursor,
+      cursorBlockId,
+    };
+  }
   // Editing a visual snapshot as plain School Editor text invalidates its original block layout.
   const firstText = originalText
     ? { id: originalText.id, type: 'text' as const, text: originalText.text }
