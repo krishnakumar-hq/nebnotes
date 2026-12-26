@@ -120,7 +120,7 @@ export function insertManagedAttachmentsAtCursor(
       body: blocks
         .filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text')
         .map((block) => block.text)
-        .join('\\n\\n'),
+        .join('\n\n'),
       cursor: safeCursor,
       cursorBlockId,
     };
