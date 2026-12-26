@@ -66,10 +66,16 @@ export function AdminPortalNavigationGuard({ children }: { children: React.React
   }, []);
 
   const confirmExit = useCallback(() => {
-    // This exits only the protected admin area. It deliberately does not sign out Firebase.
+    // Clear only the HttpOnly admin-area cookie. Firebase authentication remains active.
     confirmedExitRef.current = true;
     dialogOpenRef.current = false;
     setDialogOpen(false);
+    void fetch('/api/admin/session', {
+      method: 'DELETE',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      keepalive: true,
+    }).catch(() => undefined);
     router.replace(STUDENT_PORTAL_PATH);
   }, [router]);
 
