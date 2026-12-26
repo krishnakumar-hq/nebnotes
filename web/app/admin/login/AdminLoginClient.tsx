@@ -174,7 +174,7 @@ function AdminLoginContent() {
 
     setLoading(true);
     try {
-      const verifyRes = await fetch('/api/auth/verify-turnstile', {
+      const verifyRes = await fetch('/api/admin/verify-turnstile', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ token: turnstileToken, action: 'login' }),
@@ -217,7 +217,7 @@ function AdminLoginContent() {
     setGoogleLoading(true);
     try {
       if (!turnstileToken) throw new Error('Please complete the security verification check.');
-      const challenge = await fetch('/api/auth/verify-turnstile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: turnstileToken, action: 'login' }) });
+      const challenge = await fetch('/api/admin/verify-turnstile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: turnstileToken, action: 'login' }) });
       const challengeData = await challenge.json().catch(() => null);
       if (!challenge.ok || !challengeData?.success) throw new Error(challengeData?.error || 'Security verification failed.');
       const auditRes = await fetch('/api/admin/auth-events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'submission', email: email.trim() }) });

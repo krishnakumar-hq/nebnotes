@@ -36,10 +36,10 @@ async function run() {
   assert.equal(await readMaintenanceMode(createMockDb(null, true)), false);
   assert.equal(await readMaintenanceMode(null), false);
 
-  for (const path of ['/admin', '/admin/', '/admin/login', '/admin/settings', '/api/admin', '/api/admin/settings', '/api/admin/reauth/verify', '/api/analytics/admin', '/api/analytics/admin/export', '/api/auth/verify-turnstile']) {
+  for (const path of ['/admin', '/admin/', '/admin/login', '/admin/settings', '/api/admin', '/api/admin/settings', '/api/admin/reauth/verify', '/api/analytics/admin', '/api/analytics/admin/export', '/api/admin/verify-turnstile']) {
     assert.equal(isMaintenanceExemptPath(path), true, path + ' must preserve the Admin Portal.');
   }
-  for (const path of ['/admin-evil', '/administrator', '/api/administer', '/dashboard', '/auth/login', '/api/auth/login', '/api/auth/register', '/api/public-content', '/api/analytics/events']) {
+  for (const path of ['/admin-evil', '/administrator', '/api/administer', '/dashboard', '/auth/login', '/api/auth/login', '/api/auth/register', '/api/auth/verify-turnstile', '/api/public-content', '/api/analytics/events']) {
     assert.equal(isMaintenanceExemptPath(path), false, path + ' must not receive the admin bypass.');
   }
 

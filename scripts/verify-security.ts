@@ -741,6 +741,21 @@ async function runSecurityRegressionSuite() {
       );
     }
 
+    const adminLogin = fs.readFileSync(path.join(rootDir, 'web/app/admin/login/AdminLoginClient.tsx'), 'utf8');
+    assert.ok(
+      adminLogin.includes("'/api/admin/verify-turnstile'") || adminLogin.includes("fetch('/api/admin/verify-turnstile'"),
+      'Admin Login must use its maintenance-exempt, admin-only Turnstile endpoint'
+    );
+    assert.ok(
+      !adminLogin.includes('/api/auth/verify-turnstile'),
+      'Admin Login must not use the shared public Turnstile endpoint during maintenance'
+    );
+
+    const adminTurnstileRoute = fs.readFileSync(path.join(rootDir, 'web/app/api/admin/verify-turnstile/route.ts'), 'utf8');
+    assert.ok(adminTurnstileRoute.includes('checkSharedRateLimit'), 'Admin Turnstile verification must be rate limited');
+    assert.ok(adminTurnstileRoute.includes('verifyTurnstileToken'), 'Admin Turnstile verification must call Cloudflare Siteverify');
+    assert.ok(adminTurnstileRoute.includes('sameOriginRequest'), 'Admin Turnstile verification must enforce same-origin requests');
+
     console.log('PASS [4]: Open redirect protections and Turnstile rate limiting / Siteverify / fail-closed verified');
   }
 

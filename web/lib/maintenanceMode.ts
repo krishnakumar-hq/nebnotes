@@ -40,8 +40,7 @@ export function isMaintenanceExemptPath(pathname: string): boolean {
     // Admin Portal Learning Analytics uses separate endpoints, each guarded by server RBAC.
     || pathname === '/api/analytics/admin'
     || pathname.startsWith('/api/analytics/admin/')
-    // Admin Login requires this single bot-verification endpoint before Firebase sign-in.
-    || pathname === '/api/auth/verify-turnstile';
+    ;
 }
 
 /**
