@@ -96,7 +96,8 @@ function AdminDashboardContent() {
   const [verifyNonce, setVerifyNonce] = useState<number>(0);
   const [reauthOpen, setReauthOpen] = useState<boolean>(false);
   const [reauthActionLabel, setReauthActionLabel] = useState<string>('');
-  const [pendingReauthAction, setPendingReauthAction] = useState<(() => void) | null>(null);
+  const [pendingReauthAction, setPendingReauthAction] = useState<((proofToken?: string) => void) | null>(null);
+  const [pendingReauthBinding, setPendingReauthBinding] = useState<{ action: string; resourceType?: string; resourceId?: string } | null>(null);
   const [globalSearch, setGlobalSearch] = useState<string>('');
   const [libraryContentId, setLibraryContentId] = useState<string | undefined>();
   const [pendingReviewCount, setPendingReviewCount] = useState<number>(0);
@@ -614,10 +615,10 @@ function AdminDashboardContent() {
       ...(editingBachelorResource?.restoreVersion ? { restoreVersion: true } : {}),
     };
 
-    const commitSave = async () => {
+    const commitSave = async (proofToken?: string) => {
       try {
         const idToken = await user.getIdToken(true);
-        const { resource: savedItem } = await bachelorStore.saveAdminResource(newItem, isAdmin, idToken);
+        const { resource: savedItem } = await bachelorStore.saveAdminResource(newItem, isAdmin, idToken, proofToken);
         const finalItem = savedItem || newItem;
         setBachelorResources((prev) => [finalItem, ...prev.filter((r) => r.id !== finalItem.id)]);
         setResTitle('');
@@ -640,8 +641,9 @@ function AdminDashboardContent() {
     };
 
     setReauthActionLabel(`Save B.Sc. CSIT resource "${newItem.title}" (${resStatus})`);
-    setPendingReauthAction(() => () => {
-      void commitSave();
+    setPendingReauthBinding({ action: 'bachelor_resources_upsert', resourceType: 'bachelor_content', resourceId: newItem.id });
+    setPendingReauthAction(() => (proofToken) => {
+      void commitSave(proofToken);
     });
     setReauthOpen(true);
   };
@@ -649,11 +651,12 @@ function AdminDashboardContent() {
   const handleDeleteBachelorResource = async (id: string) => {
     if (!isAdmin || !user) return;
     setReauthActionLabel(`Unpublish / delete B.Sc. CSIT resource "${id}"`);
-    setPendingReauthAction(() => () => {
+    setPendingReauthBinding({ action: 'bachelor_resources_delete', resourceType: 'bachelor_content', resourceId: id });
+    setPendingReauthAction(() => (proofToken) => {
       void (async () => {
         try {
           const idToken = await user.getIdToken(true);
-          await bachelorStore.deleteAdminResource(id, isAdmin, idToken);
+          await bachelorStore.deleteAdminResource(id, isAdmin, idToken, proofToken);
           setBachelorResources((prev) => prev.filter((r) => r.id !== id));
         } catch (err: unknown) {
           const eObj = err as { message?: string };
@@ -809,12 +812,15 @@ function AdminDashboardContent() {
           onClose={() => {
             setReauthOpen(false);
             setPendingReauthAction(null);
+            setPendingReauthBinding(null);
           }}
-          onSuccess={() => {
+          reauthBinding={pendingReauthBinding || undefined}
+          onSuccess={(proofToken) => {
             setReauthOpen(false);
             const fn = pendingReauthAction;
             setPendingReauthAction(null);
-            if (fn) fn();
+            setPendingReauthBinding(null);
+            if (fn) fn(proofToken);
           }}
         />
       )}
