@@ -41,7 +41,7 @@ export const SITE_STRUCTURED_DATA = {
       url: SITE_URL,
       logo: {
         '@type': 'ImageObject',
-        url: `${SITE_URL}neb-notes-logo.png`,
+        url: `${SITE_URL}neb-notes-logo-optimized.webp`,
       },
     },
     {
