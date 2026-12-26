@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { filterCourseWideResources } from '../shared/data/bachelors/resourceAccessPolicy';
 
@@ -83,7 +83,12 @@ assert.match(toastProvider, /role="region" aria-label="Notifications"/, 'notific
 assert.doesNotMatch(toastProvider, /framer-motion|AnimatedCheckmark/, 'root toast provider does not pull the animation runtime into initial JavaScript');
 
 const siteIdentity = read('web/lib/siteIdentity.ts');
-assert.match(siteIdentity, /neb-notes-logo\.png/, 'official logo remains referenced by homepage Organization structured data');
+assert.match(siteIdentity, /neb-notes-logo-optimized\.webp/, 'official logo schema references the optimized derivative');
+const sourceLogoPath = resolve(root, 'web/public/neb-notes-logo.png');
+const optimizedLogoPath = resolve(root, 'web/public/neb-notes-logo-optimized.webp');
+assert.ok(existsSync(sourceLogoPath), 'canonical official logo source remains preserved');
+assert.ok(existsSync(optimizedLogoPath), 'build-generated optimized logo is present');
+assert.ok(statSync(optimizedLogoPath).size < statSync(sourceLogoPath).size, 'optimized WebP is smaller than the original PNG');
 assert.match(layout, /favicon\.ico/);
 assert.match(layout, /apple-touch-icon\.png/);
 assert.ok(existsSync(resolve(root, 'web/public/favicon-16x16.png')));
