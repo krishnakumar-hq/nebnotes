@@ -11,7 +11,6 @@ import {
   ListChecks,
   Mail,
 } from 'lucide-react';
-import { GradeExplorer3D } from '../components/3d/GradeExplorer3D';
 import { NOTICES } from '../../shared/data/notices';
 import type { HomepageDateLabels } from '../lib/nepalDateLabels';
 
@@ -20,7 +19,7 @@ const SearchModal = dynamic(
   { ssr: false },
 );
 
-export default function HomePage({ initialToday }: { initialToday: HomepageDateLabels }) {
+export default function HomePage({ initialToday, gradeExplorer }: { initialToday: HomepageDateLabels; gradeExplorer: React.ReactNode }) {
   const [today, setToday] = useState<HomepageDateLabels>(initialToday);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -189,7 +188,7 @@ export default function HomePage({ initialToday }: { initialToday: HomepageDateL
           </Link>
         </div>
 
-        <GradeExplorer3D />
+        {gradeExplorer}
       </section>
 
       {/* Current Notices (excludes archived/expired notices) */}
