@@ -134,14 +134,14 @@ export function AdminActivityTimeline({ user }: { user: User }) {
         <div className="flex items-center gap-2">
           {githubSync && (
             <span
-              title={githubSync.reason}
+              title={githubSync.reason || 'Read-only GitHub activity check. This does not publish site content or confirm deployment.'}
               className={`px-2.5 py-1 rounded-full text-[11px] font-semibold ${
                 githubSync.available
                   ? 'bg-[#E8F5E9] text-[#2E7D32]'
                   : 'bg-amber-50 text-amber-800'
               }`}
             >
-              {githubSync.available ? 'GitHub Synced' : 'GitHub Sync Unavailable'}
+              {githubSync.available ? 'GitHub activity available' : 'GitHub activity unavailable'}
             </span>
           )}
           <button
@@ -159,7 +159,7 @@ export function AdminActivityTimeline({ user }: { user: User }) {
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#2E7D32] text-white text-xs font-semibold"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Sync
+            Refresh activity
           </button>
         </div>
       </div>
