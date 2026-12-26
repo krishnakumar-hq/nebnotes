@@ -77,9 +77,11 @@ export function AdminNotificationsPanel({
   const [migrationRequired, setMigrationRequired] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busyAction, setBusyAction] = useState('');
+  const [error, setError] = useState('');
 
   const loadNotifications = useCallback(async () => {
     setLoading(true);
+    setError('');
     try {
       const token = await user.getIdToken();
       const response = await fetch('/api/admin/notifications', {
@@ -92,10 +94,11 @@ export function AdminNotificationsPanel({
       setMigrationRequired(Boolean(data?.migrationRequired));
       setNotifications(Array.isArray(data?.notifications) ? data.notifications : []);
       setUnreadCount(Number(data?.unreadCount || 0));
-    } catch {
+    } catch (cause) {
       setConfigured(false);
       setNotifications([]);
       setUnreadCount(0);
+      setError(cause instanceof Error ? cause.message : 'Notifications could not be loaded.');
     } finally {
       setLoading(false);
     }
@@ -123,9 +126,7 @@ export function AdminNotificationsPanel({
       if (!response.ok) throw new Error(data?.error || 'Notification state could not be updated.');
       await loadNotifications();
     } catch (cause) {
-      // Keep the current list visible; the next refresh can reconcile the server state.
-      const message = cause instanceof Error ? cause.message : 'Notification state could not be updated.';
-      window.dispatchEvent(new CustomEvent('nebnotes-admin-notification-error', { detail: message }));
+      setError(cause instanceof Error ? cause.message : 'Notification state could not be updated.');
     } finally {
       setBusyAction('');
     }
@@ -170,6 +171,8 @@ export function AdminNotificationsPanel({
           </button>
         </div>
       </header>
+
+      {error && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{error}</div>}
 
       {migrationRequired ? (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
