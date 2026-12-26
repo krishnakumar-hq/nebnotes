@@ -6,7 +6,7 @@ import type { User } from 'firebase/auth';
 import {
   Activity, ArrowUp, ArrowDown, BookOpen, Boxes, CalendarDays, CheckCircle2,
   ChevronRight, Code2, Copy, FileText, GraduationCap,
-  ImagePlus, Library, LockKeyhole, Newspaper, RefreshCw, Save, Search, ShieldCheck,
+  ImagePlus, Library, Newspaper, RefreshCw, Save, Search, ShieldCheck,
   Sparkles, Upload, Plus, Trash2, FileQuestion, HardDrive,
 } from 'lucide-react';
 import { useAuth } from '../../lib/authContext';
