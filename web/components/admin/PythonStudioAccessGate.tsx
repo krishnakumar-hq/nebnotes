@@ -1,0 +1,104 @@
+'use client';
+
+import { useState, type FormEvent } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { LockKeyhole, ShieldCheck, AlertCircle, ArrowLeft } from 'lucide-react';
+import { useAuth } from '../../lib/authContext';
+import { obtainOperationReauthProof, userHasPasswordCredential } from '../../lib/adminReauthClient';
+
+export function PythonStudioAccessGate() {
+  const router = useRouter();
+  const { user, loading } = useAuth();
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const unlock = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!user || !password || busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      const proof = await obtainOperationReauthProof(user, password, {
+        action: 'python_studio_unlock',
+        resourceType: 'python_studio',
+        resourceId: 'workspace',
+      });
+      const freshToken = await user.getIdToken(true);
+      const response = await fetch('/api/admin/python-studio/session', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + freshToken,
+          'X-Admin-Reauth-Proof': proof,
+        },
+        cache: 'no-store',
+      });
+      const result = await response.json().catch(() => null) as { error?: string } | null;
+      if (!response.ok) throw new Error(result?.error || 'The Studio could not be unlocked.');
+      setPassword('');
+      router.refresh();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Password verification failed.');
+      setPassword('');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const hasPassword = userHasPasswordCredential(user);
+
+  return (
+    <main className="min-h-screen bg-[#F5F7F5] px-4 py-12 flex items-center justify-center">
+      <section className="w-full max-w-md rounded-3xl border border-[#DCE5DC] bg-white p-7 sm:p-9 shadow-sm">
+        <Link href="/admin" className="inline-flex items-center gap-2 text-xs font-semibold text-[#53645A] hover:text-[#1B5E20]">
+          <ArrowLeft className="h-4 w-4" /> Back to Admin Portal
+        </Link>
+        <div className="mt-7 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF4EC] text-[#21652A]">
+          <LockKeyhole className="h-6 w-6" />
+        </div>
+        <div className="mt-5">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#2E7D32]">Additional security check</p>
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#1D1D1F]">Unlock Python Studio</h1>
+          <p className="mt-2 text-sm leading-6 text-[#66736A]">
+            The Admin Portal sign-in alone does not unlock this workspace. Confirm the current administrator password to open the Studio for up to 15 minutes.
+          </p>
+        </div>
+
+        {loading ? (
+          <div role="status" className="mt-7 rounded-xl bg-[#F7F9F7] p-4 text-sm text-[#66736A]">Checking administrator session…</div>
+        ) : !user ? (
+          <div role="alert" className="mt-7 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            Your administrator sign-in is no longer available. Return to the Admin Portal and sign in again.
+          </div>
+        ) : !hasPassword ? (
+          <div className="mt-7 rounded-xl border border-amber-200 bg-amber-50 p-4">
+            <div className="flex items-start gap-2 text-sm font-semibold text-amber-950"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> A password credential is required</div>
+            <p className="mt-2 text-sm leading-6 text-amber-900">This account does not currently expose a linked email/password credential for step-up verification. Open Admin Profile to provision one, then return here. Google sign-in alone will not bypass this check.</p>
+            <Link href="/admin/profile" className="mt-4 inline-flex min-h-10 items-center rounded-xl bg-[#2E7D32] px-4 text-sm font-semibold text-white">Open Admin Profile</Link>
+          </div>
+        ) : (
+          <form onSubmit={unlock} className="mt-7 space-y-4">
+            <label className="block text-xs font-semibold text-[#303B33]" htmlFor="python-studio-password">Current administrator password</label>
+            <input
+              id="python-studio-password"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              className="min-h-12 w-full rounded-xl border border-[#C9D5CB] px-4 text-sm outline-none focus:border-[#2E7D32] focus:ring-2 focus:ring-[#2E7D32]/15"
+              placeholder="Enter your current password"
+            />
+            {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
+            <button type="submit" disabled={busy || !password} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#21652A] px-4 text-sm font-semibold text-white hover:bg-[#1B5E20] disabled:cursor-not-allowed disabled:opacity-60">
+              <ShieldCheck className="h-4 w-4" />
+              {busy ? 'Verifying password…' : 'Verify and unlock Studio'}
+            </button>
+            <p className="text-[11px] leading-5 text-[#78847B]">Your password is sent only to Firebase reauthentication. The Studio does not store it. The unlock proof is single-use and the session cookie is HttpOnly.</p>
+          </form>
+        )}
+      </section>
+    </main>
+  );
+}
