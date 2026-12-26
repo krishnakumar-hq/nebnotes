@@ -22,6 +22,13 @@ interface CompactSearchRecord {
   k: string;
 }
 
+const DEFAULT_SEARCH_PAGE_SIZE = 20;
+const MAX_SEARCH_PAGE_SIZE = 50;
+const MAX_SEARCH_OFFSET = 100_000;
+const PUBLIC_SEARCH_CACHE_HEADERS = {
+  'Cache-Control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=300',
+};
+
 let cachedSearchIndex: Promise<CompactSearchRecord[]> | undefined;
 
 async function getSearchIndex(requestUrl: string): Promise<CompactSearchRecord[]> {
@@ -46,6 +53,16 @@ async function getSearchIndex(requestUrl: string): Promise<CompactSearchRecord[]
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const q = searchParams.get('q') || '';
+  const rawLimit = searchParams.get('limit');
+  const rawOffset = searchParams.get('offset');
+  const limit = rawLimit === null ? DEFAULT_SEARCH_PAGE_SIZE : Number(rawLimit);
+  const offset = rawOffset === null ? 0 : Number(rawOffset);
+  if (
+    !Number.isSafeInteger(limit) || limit < 1 || limit > MAX_SEARCH_PAGE_SIZE ||
+    !Number.isSafeInteger(offset) || offset < 0 || offset > MAX_SEARCH_OFFSET
+  ) {
+    return NextResponse.json({ error: 'Invalid search pagination parameters.' }, { status: 400 });
+  }
   const grade = searchParams.get('grade') || undefined;
   const stream = searchParams.get('stream') || undefined;
   const category = searchParams.get('category') || undefined;
@@ -91,7 +108,10 @@ export async function GET(req: NextRequest) {
     );
   }
 
+  // Keep only the requested page in memory; count all matches without building
+  // a potentially large response array for phones or shared Worker isolates.
   const results = [];
+  let totalMatches = 0;
   for (const item of searchIndex) {
     if (item.l === 'school') {
       if (!includeSchool) continue;
@@ -126,7 +146,9 @@ export async function GET(req: NextRequest) {
           hayKey.includes(unicodeCandidate)));
 
     if (matched) {
-      results.push({
+      totalMatches += 1;
+      if (totalMatches > offset && results.length < limit) {
+        results.push({
         id: item.id,
         title: item.t,
         snippet: item.sn,
@@ -139,9 +161,13 @@ export async function GET(req: NextRequest) {
         ...(item.pid ? { programmeId: item.pid } : {}),
         ...(item.sem ? { semesterNumber: item.sem } : {}),
         ...(item.code ? { courseCode: item.code } : {}),
-      });
+        });
+      }
     }
   }
 
-  return NextResponse.json({ query: q, total: results.length, results });
+  return NextResponse.json(
+    { query: q, total: totalMatches, offset, limit, results },
+    { headers: PUBLIC_SEARCH_CACHE_HEADERS }
+  );
 }
