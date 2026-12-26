@@ -83,6 +83,7 @@ export interface ManagedBlockInsertionResult {
   attachments: ManagedContentAttachment[];
   body: string;
   cursor: number;
+  cursorBlockId: string;
 }
 
 /** Insert one or more media blocks at a text cursor, preserving the surrounding text and uploaded order. */
@@ -124,14 +125,23 @@ export function insertManagedAttachmentsAtCursor(
   }));
 
   const nextBlocks = [...blocks];
+  let cursorBlockId = firstText.id;
+  let nextCursor = beforeText.length;
   if (firstTextIndex >= 0) {
+    const afterTextBlock = afterText
+      ? { id: createId(0, 'text'), type: 'text' as const, text: afterText }
+      : null;
     nextBlocks.splice(
       firstTextIndex,
       1,
       { ...firstText, text: beforeText },
       ...inserted,
-      ...(afterText ? [{ id: createId(0, 'text'), type: 'text' as const, text: afterText }] : [])
+      ...(afterTextBlock ? [afterTextBlock] : [])
     );
+    if (afterTextBlock) {
+      cursorBlockId = afterTextBlock.id;
+      nextCursor = 0;
+    }
   } else {
     nextBlocks.push(firstText, ...inserted);
   }
@@ -143,7 +153,8 @@ export function insertManagedAttachmentsAtCursor(
       .filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text')
       .map((block) => block.text)
       .join('\n\n'),
-    cursor: beforeText.length,
+    cursor: nextCursor,
+    cursorBlockId,
   };
 }
 
