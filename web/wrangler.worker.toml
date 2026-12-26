@@ -1,6 +1,6 @@
 name = "nebnotes"
 workers_dev = true
-main = ".open-next/worker.js"
+main = "maintenance-worker.ts"
 compatibility_date = "2026-12-19"
 compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
 minify = true
@@ -8,6 +8,9 @@ minify = true
 [assets]
 directory = ".open-next/assets"
 binding = "ASSETS"
+html_handling = "none"
+not_found_handling = "none"
+run_worker_first = true
 
 [vars]
 NEXT_PUBLIC_FIREBASE_API_KEY = "AIzaSyAENLq9pi23E6RezBdkIGweAUAfwvOz3Vk"

@@ -79,6 +79,23 @@ const apiRoute = fs.readFileSync(path.join(root, 'web/app/api/admin/studio-libra
 assert.ok(apiRoute.includes('primaryOwnerOnly: true'),
   'Studio Library API must enforce primaryOwnerOnly authorization.');
 
+const workerConfig = fs.readFileSync(path.join(root, 'web/wrangler.worker.toml'), 'utf8');
+assert.match(workerConfig, /^main\s*=\s*"maintenance-worker\.ts"\s*$/m,
+  'Cloudflare must start through the global maintenance gate.');
+assert.match(workerConfig, /^run_worker_first\s*=\s*true\s*$/m,
+  'Cloudflare must invoke the maintenance gate before serving any static asset.');
+assert.match(workerConfig, /^html_handling\s*=\s*"none"\s*$/m,
+  'Cloudflare must preserve exact URL paths so HTML normalization cannot bypass the Worker gate.');
+assert.match(workerConfig, /^not_found_handling\s*=\s*"none"\s*$/m,
+  'Cloudflare must not serve an HTML fallback ahead of Next.js routing.');
+
+const maintenanceWorkerPath = path.join(root, 'web/maintenance-worker.ts');
+const maintenanceWorker = fs.readFileSync(maintenanceWorkerPath, 'utf8');
+assert.ok(maintenanceWorker.includes("import { default as openNextWorker } from './.open-next/worker.js'"),
+  'The maintenance wrapper must delegate normal traffic to the generated OpenNext Worker.');
+assert.ok(maintenanceWorker.includes('isMaintenanceExemptPath') && maintenanceWorker.includes('readMaintenanceMode'),
+  'The maintenance wrapper must preserve admin bypass and check the persistent setting.');
+
 const worker = path.join(root, 'web/.open-next/worker.js');
 assert.ok(fs.existsSync(worker), 'OpenNext Worker output is missing. Run cloudflare:build first.');
 const wranglerCli = path.join(root, 'node_modules/wrangler/bin/wrangler.js');
@@ -93,4 +110,4 @@ if (dryRun.status !== 0) {
   throw new Error('Wrangler Worker dry-run failed with exit ' + (dryRun.status ?? dryRun.error?.message) + '.');
 }
 process.stdout.write(output);
-console.log('Cloudflare Worker contract passed: Node runtime-only app routes, static curriculum routes, isolated preview D1 bindings, and Wrangler dry-run bundle validation.');
+console.log('Cloudflare Worker contract passed: Node runtime-only app routes, static curriculum routes, global maintenance wrapper, isolated preview D1 bindings, and Wrangler dry-run bundle validation.');
