@@ -276,7 +276,7 @@ export function PythonStudioWorkspace() {
   };
 
   if (loading || !user) {
-    return <main className="min-h-screen bg-[#F5F7F5] p-8 text-sm text-[#66736A]">{loading ? 'Loading Python Studio…' : 'Administrator sign-in is required.'}</main>;
+    return <main className="min-h-screen bg-[#F5F7F5] p-8 text-sm text-[#66736A]">{loading ? 'Loading Academic Content Studio…' : 'Administrator sign-in is required.'}</main>;
   }
 
   const views: Array<{ id: StudioView; label: string; icon: ComponentType<{ className?: string }> }> = [
@@ -303,7 +303,7 @@ export function PythonStudioWorkspace() {
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAF4EC] text-[#21652A]"><BookOpen className="h-5 w-5" /></div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="truncate text-base font-bold text-[#1D1D1F] sm:text-lg">NEB Notes Python Studio</h1>
+                <h1 className="truncate text-base font-bold text-[#1D1D1F] sm:text-lg">NEB Notes Academic Content Studio</h1>
                 <span className="rounded-full border border-[#CFE0D1] bg-[#F2F8F2] px-2 py-0.5 text-[10px] font-bold text-[#24652C]">Web Edition {PYTHON_STUDIO_WEB_VERSION}</span>
               </div>
               <p className="text-[11px] text-[#6E786F]">Browser workspace · desktop {PYTHON_STUDIO_DESKTOP_COMPAT_VERSION} remains unchanged</p>
@@ -314,7 +314,7 @@ export function PythonStudioWorkspace() {
             <button type="button" onClick={() => void lockStudio()} disabled={lockBusy} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"><LockKeyhole className="h-3.5 w-3.5" />{lockBusy ? 'Locking…' : 'Lock Studio'}</button>
           </div>
         </div>
-        <nav aria-label="Python Studio sections" className="mx-auto flex max-w-[1680px] gap-1 overflow-x-auto px-3 pb-2 sm:px-5">
+        <nav aria-label="Academic Content Studio sections" className="mx-auto flex max-w-[1680px] gap-1 overflow-x-auto px-3 pb-2 sm:px-5">
           {views.map((item) => {
             const Icon = item.icon;
             return (
@@ -512,7 +512,7 @@ function TemplateLibrary({ onUse }: { onUse: (template: StudioTemplate) => void 
   );
   return (
     <section className="space-y-4">
-      <SectionHeading title="Content Templates" description="29 starter templates from the Python Studio catalogue: School, TU B.Sc. CSIT and platform content. Templates insert starter text; they never publish automatically." />
+      <SectionHeading title="Content Templates" description="29 starter templates from the Academic Content Studio catalogue: School, TU B.Sc. CSIT and platform content. Templates insert starter text; they never publish automatically." />
       <div className="flex flex-wrap gap-2">
         {(['All','School','CSIT','Platform'] as const).map((value) => <button key={value} onClick={() => setGroup(value)} className={'min-h-9 rounded-lg px-3 text-xs font-semibold ' + (group === value ? 'bg-[#21652A] text-white' : 'border border-[#DCE5DC] bg-white text-[#526256]')}>{value}</button>)}
         <div className="relative min-w-[220px] flex-1"><Search className="absolute left-3 top-2.5 h-4 w-4 text-[#879188]" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search templates…" className="min-h-9 w-full rounded-lg border border-[#DCE5DC] bg-white pl-9 pr-3 text-xs outline-none focus:border-[#2E7D32]" /></div>
