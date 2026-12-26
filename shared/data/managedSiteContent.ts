@@ -19,8 +19,20 @@ export interface ManagedContentAttachment {
   storageKey?: string;
 }
 
+export type ManagedVisualBlockType =
+  | 'heading' | 'paragraph' | 'equation' | 'list' | 'table'
+  | 'image' | 'diagram' | 'pdf' | 'powerpoint' | 'word'
+  | 'audio' | 'video' | 'link' | 'code' | 'callout';
+
+export interface ManagedVisualBlockSnapshot {
+  id: string;
+  type: ManagedVisualBlockType;
+  title: string;
+  content: string;
+}
+
 export type ManagedContentBlock =
-  | { id: string; type: 'text'; text: string }
+  | { id: string; type: 'text'; text: string; visualBlocks?: ManagedVisualBlockSnapshot[] }
   | { id: string; type: 'attachment'; attachmentKey: string };
 
 export interface ManagedSiteContent {
