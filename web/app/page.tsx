@@ -1,9 +1,11 @@
 import HomeClient from './HomeClient';
 import { HOME_METADATA, SITE_STRUCTURED_DATA } from '../lib/siteIdentity';
+import { getHomepageDateLabels } from '../lib/nepalDateLabels';
 
 export const metadata = HOME_METADATA;
 
 export default function HomePage() {
+  const initialToday = getHomepageDateLabels();
   const structuredData = JSON.stringify(SITE_STRUCTURED_DATA).replace(/</g, '\\u003c');
 
   return (
@@ -12,7 +14,7 @@ export default function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: structuredData }}
       />
-      <HomeClient />
+      <HomeClient initialToday={initialToday} />
     </>
   );
 }
