@@ -80,6 +80,11 @@ assert.match(fontLoader, /useEffect/, 'non-critical Devanagari fonts load after 
 assert.doesNotMatch(gradeExplorer, /Card3D|Card3DLayer/, 'homepage grade cards avoid the 3D animation runtime');
 assert.match(gradeExplorer, /text-\[#4F5B52\]/, 'grade-card secondary labels use accessible contrast');
 assert.match(gradeExplorer, /text-\[#004B80\]/, 'NEB badge text uses accessible contrast');
+assert.match(gradeExplorer, /homepage-grade-card-title/, 'grade card title has an explicit dark-theme contrast hook');
+assert.match(gradeExplorer, /homepage-grade-card-nepali/, 'Nepali grade label has an explicit dark-theme contrast hook');
+assert.match(gradeExplorer, /homepage-grade-card-secondary/, 'grade counts and CTA have explicit dark-theme contrast hooks');
+assert.match(globalStylesForA11y, /homepage-grade-card-title[\\s\\S]*color: #F1F6F2 !important/);
+assert.match(globalStylesForA11y, /homepage-grade-card-secondary[\\s\\S]*color: #C4D8C9 !important/);
 assert.match(toastProvider, /role="region" aria-label="Notifications"/, 'notification stack uses a permitted labelled landmark');
 assert.doesNotMatch(toastProvider, /framer-motion|AnimatedCheckmark/, 'root toast provider does not pull the animation runtime into initial JavaScript');
 
