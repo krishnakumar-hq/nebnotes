@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, type ComponentType, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { User } from 'firebase/auth';
@@ -26,7 +26,7 @@ import { PYTHON_STUDIO_DESKTOP_COMPAT_VERSION, PYTHON_STUDIO_WEB_VERSION } from 
 
 type StudioView =
   | 'home' | 'school' | 'csit' | 'templates' | 'visual' | 'bulk'
-  | 'mcq' | 'library' | 'media' | 'calendar' | 'diagnostics'
+  | 'mcq' | 'library' | 'media' | 'notices' | 'calendar' | 'diagnostics'
   | 'publishing' | 'settings';
 
 type StudioTemplate = {
@@ -75,8 +75,8 @@ type VisualBlock = ManagedVisualBlockSnapshot;
 
 const BLOCK_TYPES: Array<{ type: BlockType; label: string; hint: string }> = [
   { type:'heading', label:'Section heading', hint:'Heading text' },
-  { type:'paragraph', label:'Paragraph / text', hint:'Write text or explanation' },
-  { type:'equation', label:'Equation (LaTeX)', hint:'LaTeX expression, without delimiters' },
+  { type:'paragraph', label:'Rich text · Markdown + LaTeX', hint:'Paste text, Markdown, inline math or display math' },
+  { type:'equation', label:'Equation (LaTeX)', hint:'Paste raw LaTeX or a complete delimited expression' },
   { type:'list', label:'List / procedure', hint:'One item per line' },
   { type:'table', label:'Data table', hint:'Markdown table source' },
   { type:'image', label:'Image + caption', hint:'HTTPS or managed-media image URL' },
@@ -91,13 +91,27 @@ const BLOCK_TYPES: Array<{ type: BlockType; label: string; hint: string }> = [
   { type:'callout', label:'Notice / callout', hint:'Important note, warning or tip' },
 ];
 
+function normalizeEquationBlock(value: string): string {
+  const source = value.trim();
+  if (!source) return '';
+  const dollar = String.fromCharCode(36);
+  const display = dollar + dollar;
+  const hasDisplayDollarDelimiters = source.startsWith(display) && source.endsWith(display) && source.length >= 4;
+  const hasDisplayBracketDelimiters = source.startsWith('\\[') && source.endsWith('\\]');
+  const hasInlineDollarDelimiters = !source.startsWith(display) && source.startsWith(dollar) && source.endsWith(dollar) && source.length >= 2;
+  const hasInlineParenthesisDelimiters = source.startsWith('\\(') && source.endsWith('\\)');
+  return hasDisplayDollarDelimiters || hasDisplayBracketDelimiters || hasInlineDollarDelimiters || hasInlineParenthesisDelimiters
+    ? source
+    : display + '\n' + source + '\n' + display;
+}
+
 function blockToMarkdown(block: VisualBlock): string {
   const title = block.title.trim();
   const value = block.content.trim();
   switch (block.type) {
     case 'heading': return title ? '## ' + title : value ? '## ' + value : '';
     case 'paragraph': return value;
-    case 'equation': return value ? '$$\n' + value + '\n$$' : '';
+    case 'equation': return normalizeEquationBlock(value);
     case 'list': return value.split(/\r?\n/).filter(Boolean).map((line) => '- ' + line.replace(/^\s*[-*]\s*/, '')).join('\n');
     case 'table': return value;
     case 'image': return value ? '![' + (title || 'Learning image') + '](' + value + ')' : '';
@@ -248,9 +262,11 @@ export function PythonStudioWorkspace({ onOpenBachelor, onLockComplete }: { onOp
 
   const views: Array<{ id: StudioView; label: string; icon: ComponentType<{ className?: string }> }> = [
     { id:'school', label:'School content (Grades 6–12)', icon:BookOpen },
+    { id:'notices', label:'Notices & announcements', icon:Newspaper },
     { id:'visual', label:'Rich lesson builder', icon:Sparkles },
     { id:'bulk', label:'Bulk Q&A', icon:Upload },
     { id:'mcq', label:'MCQ question bank', icon:FileQuestion },
+    { id:'calendar', label:'Academic calendar', icon:CalendarDays },
   ];
 
   return (
@@ -333,8 +349,15 @@ export function PythonStudioWorkspace({ onOpenBachelor, onLockComplete }: { onOp
 
         {view === 'school' && (
           <section className="space-y-4">
-            <SectionHeading title="School Content Studio" description="The existing managed Markdown/LaTeX editor, source-aware draft saving, attachments, ordered reading sections, student preview and version history." />
+            <SectionHeading title="School Content Studio" description="Create and edit Grades 6–12 lessons with the curriculum selector, Markdown / KaTeX content, managed media, student preview and version history." />
             <SchoolContentManager user={user} canCreate canEdit canPublish initialContentId={schoolInitialContentId} />
+          </section>
+        )}
+
+        {view === 'notices' && (
+          <section className="space-y-4">
+            <SectionHeading title="Notices & Announcements" description="Create, edit, schedule, preview and publish student-facing notices. Existing records remain in the managed content library with revision history." />
+            <SchoolContentManager user={user} canCreate canEdit canPublish initialContentType="notice" lockContentType />
           </section>
         )}
 
@@ -420,7 +443,7 @@ export function PythonStudioWorkspace({ onOpenBachelor, onLockComplete }: { onOp
           <section className="space-y-4">
             <SectionHeading title="Academic Calendar, Notices & Results" description="Calendar events are managed here. Notices and result pages are authored in the School Content editor using their dedicated content types." />
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => setView('school')} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-[#CFE0D1] bg-white px-3 text-xs font-semibold text-[#21652A]"><Newspaper className="h-4 w-4" /> Open Notices / Results editor</button>
+              <button type="button" onClick={() => setView('notices')} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-[#CFE0D1] bg-white px-3 text-xs font-semibold text-[#21652A]"><Newspaper className="h-4 w-4" /> Manage Notices / Announcements</button>
             </div>
             <AdminCalendarManager user={user} canCreate canEdit canPublish />
           </section>
@@ -500,7 +523,7 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
   const [chapterId, setChapterId] = useState(chapters[0]?.id || '');
   const [blocks, setBlocks] = useState<VisualBlock[]>(() => initialTemplate
     ? [{ id:'template-heading', type:'heading', title:initialTemplate.title, content:'' }, { id:'template-body', type:'paragraph', title:'', content:initialTemplate.body }]
-    : [{ id:'visual-intro', type:'heading', title:'Introduction', content:'' }]);
+    : [{ id:'visual-intro', type:'heading', title:'Introduction', content:'' }, { id:'visual-rich-content', type:'paragraph', title:'', content:'' }]);
   const [attachments, setAttachments] = useState<ManagedContentAttachment[]>([]);
   const [topicTitle, setTopicTitle] = useState('');
   const [subtopicTitle, setSubtopicTitle] = useState('');
@@ -513,6 +536,9 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
   const [notice, setNotice] = useState('');
   const [mediaPickerOpen, setMediaPickerOpen] = useState(false);
   const [activeMediaBlockId, setActiveMediaBlockId] = useState<string | null>(null);
+  const richTextEditorRef = useRef<HTMLTextAreaElement | null>(null);
+  const richTextSelectionRef = useRef<{ blockId: string; start: number; end: number } | null>(null);
+  const pendingRichTextSelectionRef = useRef<{ start: number; end: number } | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewWidth, setPreviewWidth] = useState<'desktop' | 'narrow'>('desktop');
   const [savedDrafts, setSavedDrafts] = useState<ManagedSiteContent[]>([]);
@@ -527,6 +553,14 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
   useEffect(() => {
     if (!chapters.some((item) => item.id === chapterId)) setChapterId(chapters[0]?.id || '');
   }, [chapters, chapterId]);
+
+  useEffect(() => {
+    const pending = pendingRichTextSelectionRef.current;
+    if (!pending || mediaPickerOpen || !richTextEditorRef.current) return;
+    richTextEditorRef.current.focus();
+    richTextEditorRef.current.setSelectionRange(pending.start, pending.end);
+    pendingRichTextSelectionRef.current = null;
+  }, [blocks, mediaPickerOpen]);
 
   const refreshDrafts = async () => {
     setLoadingDrafts(true);
@@ -639,7 +673,12 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
     setContentType('note');
     setLessonLabel('');
     setQuestionKind('standard');
-    setBlocks([{ id:'visual-intro-' + Date.now(), type:'heading', title:'Introduction', content:'' }]);
+    setBlocks([
+      { id:'visual-intro-' + Date.now(), type:'heading', title:'Introduction', content:'' },
+      { id:'visual-rich-content-' + Date.now(), type:'paragraph', title:'', content:'' },
+    ]);
+    richTextSelectionRef.current = null;
+    pendingRichTextSelectionRef.current = null;
     setAttachments([]);
     setTopicTitle('');
     setSubtopicTitle('');
@@ -659,6 +698,7 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
     const activeBlock = blocks.find((block) => block.id === activeMediaBlockId);
     if (!activeBlock) return;
     const compatibleKinds: Partial<Record<BlockType, string[]>> = {
+      paragraph: ['image', 'pdf', 'video', 'audio', 'document'],
       image: ['image'], pdf: ['pdf'], powerpoint: ['document'], word: ['document'],
       audio: ['audio'], video: ['video'],
     };
@@ -671,16 +711,46 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
       setNotice('This item already has the maximum of 20 managed attachments.');
       return;
     }
-    updateBlock(activeMediaBlockId, {
-      content: asset.url,
-      title: activeBlock.title.trim() || asset.label,
-    });
+
+    if (activeBlock.type === 'paragraph') {
+      const label = asset.label.replaceAll('\\', ' ').replaceAll('[', ' ').replaceAll(']', ' ').replaceAll('|', ' ').trim() || 'Educational resource';
+      const path = asset.url;
+      const extension = label.toLowerCase().match(/\.([a-z0-9]+)$/)?.[1] || '';
+      let embed: string;
+      if (asset.kind === 'image') embed = '![' + label + '](' + path + ')';
+      else if (asset.kind === 'pdf') embed = '@[pdf](' + path + '|' + label + ')';
+      else if (asset.kind === 'video') embed = '@[video](' + path + '|' + label + ')';
+      else if (asset.kind === 'audio') embed = '@[audio](' + path + '|' + label + ')';
+      else if (extension === 'pptx') embed = '@[slides](' + path + '|' + label + ')';
+      else if (extension === 'docx') embed = '@[docx](' + path + '|' + label + ')';
+      else embed = '[' + label + '](' + path + ')';
+
+      const storedSelection = richTextSelectionRef.current;
+      const cursor = storedSelection?.blockId === activeBlock.id
+        ? Math.max(0, Math.min(activeBlock.content.length, storedSelection.end))
+        : activeBlock.content.length;
+      const before = activeBlock.content.slice(0, cursor);
+      const after = activeBlock.content.slice(cursor);
+      const prefix = before && !before.endsWith('\n') ? '\n\n' : '';
+      const suffix = after && !after.startsWith('\n') ? '\n\n' : '';
+      const insertion = prefix + embed + suffix;
+      const nextContent = before + insertion + after;
+      const nextCursor = before.length + insertion.length;
+      pendingRichTextSelectionRef.current = { start: nextCursor, end: nextCursor };
+      updateBlock(activeBlock.id, { content: nextContent });
+    } else {
+      updateBlock(activeMediaBlockId, {
+        content: asset.url,
+        title: activeBlock.title.trim() || asset.label,
+      });
+    }
+
     setAttachments((items) => items.some((item) => item.storageKey === asset.storageKey)
       ? items
       : [...items, asset]);
     setMediaPickerOpen(false);
     setActiveMediaBlockId(null);
-    setNotice('Added "' + asset.label + '" to the selected block. It will remain private until the draft is published.');
+    setNotice('Inserted "' + asset.label + '" into the rich content box. The managed file remains private until the draft is published.');
   };
 
   const persistDraft = async (proofToken: string) => {
@@ -895,9 +965,22 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
                     <input value={block.title} onChange={(event) => updateBlock(block.id,{ title:event.target.value })} maxLength={500} className="mt-1 min-h-9 w-full rounded-lg border border-[#D2DAD2] px-3 text-xs font-normal" placeholder="Optional title, caption, image alternative text or code language" />
                   </label>}
                   <label className="text-[11px] font-semibold text-[#59665C]">{BLOCK_TYPES.find((item) => item.type === block.type)?.hint || 'Content'}
-                    <textarea rows={block.type === 'paragraph' || block.type === 'equation' || block.type === 'code' || block.type === 'diagram' || block.type === 'table' ? 6 : 3} value={block.content} onChange={(event) => updateBlock(block.id,{ content:event.target.value })} className="mt-1 w-full rounded-lg border border-[#D2DAD2] p-3 font-mono text-xs leading-5 font-normal" placeholder={BLOCK_TYPES.find((item) => item.type === block.type)?.hint} />
+                    <textarea
+                      ref={block.type === 'paragraph' ? richTextEditorRef : undefined}
+                      rows={block.type === 'paragraph' || block.type === 'equation' || block.type === 'code' || block.type === 'diagram' || block.type === 'table' ? 8 : 3}
+                      value={block.content}
+                      onChange={(event) => updateBlock(block.id,{ content:event.target.value })}
+                      onSelect={block.type === 'paragraph' ? (event) => { richTextSelectionRef.current = { blockId: block.id, start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd }; } : undefined}
+                      onBlur={block.type === 'paragraph' ? (event) => { richTextSelectionRef.current = { blockId: block.id, start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd }; } : undefined}
+                      className="mt-1 w-full rounded-lg border border-[#D2DAD2] p-3 font-mono text-xs leading-5 font-normal"
+                      placeholder={block.type === 'paragraph' ? 'Write Markdown and LaTeX here. Place the cursor where an image, PDF, video, audio or document should be inserted.' : block.type === 'equation' ? 'Paste raw LaTeX or a full expression: $$…$$, \\[ … \\], \\( … \\), or $…$' : BLOCK_TYPES.find((item) => item.type === block.type)?.hint}
+                    />
                   </label>
-                  {(['image','pdf','powerpoint','word','audio','video'] as BlockType[]).includes(block.type) ? (
+                  {block.type === 'paragraph' ? (
+                    <button type="button" onClick={() => { setActiveMediaBlockId(block.id); setMediaPickerOpen(true); }} className="inline-flex min-h-9 w-fit items-center gap-2 rounded-lg border border-[#BFD3C2] bg-[#F1F8F1] px-3 text-xs font-semibold text-[#21652A] hover:bg-[#E6F2E7]">
+                      <ImagePlus className="h-4 w-4" /> Insert image, PDF, video or document at cursor
+                    </button>
+                  ) : (['image','pdf','powerpoint','word','audio','video'] as BlockType[]).includes(block.type) ? (
                     <button type="button" onClick={() => { setActiveMediaBlockId(block.id); setMediaPickerOpen(true); }} className="inline-flex min-h-9 w-fit items-center gap-2 rounded-lg border border-[#BFD3C2] bg-[#F1F8F1] px-3 text-xs font-semibold text-[#21652A] hover:bg-[#E6F2E7]">
                       <ImagePlus className="h-4 w-4" /> Browse / upload managed media
                     </button>

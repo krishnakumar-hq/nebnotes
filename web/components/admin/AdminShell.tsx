@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   LayoutDashboard,
@@ -29,6 +29,8 @@ import {
   Code2,
   ChevronLeft,
   ChevronRight,
+  Moon,
+  Sun,
 } from 'lucide-react';
 import type { Permission, StaffRole } from '../../lib/rbac';
 import { useAdminPortalExit } from './AdminPortalNavigationGuard';
@@ -206,6 +208,19 @@ export function AdminShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+
+  useEffect(() => {
+    try {
+      const storedTheme = window.localStorage.getItem('nebnotes-admin-theme');
+      if (storedTheme === 'dark' || storedTheme === 'light') setTheme(storedTheme);
+    } catch { /* Browser storage is optional. */ }
+  }, []);
+
+  useEffect(() => {
+    try { window.localStorage.setItem('nebnotes-admin-theme', theme); }
+    catch { /* The in-memory toggle remains available. */ }
+  }, [theme]);
 
   const navItems: NavItemConfig[] = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard, group: 'workspace' },
@@ -308,7 +323,7 @@ export function AdminShell({
   );
 
   return (
-    <div className="min-h-screen flex bg-[#F1F5F0] text-[#172A20]">
+    <div className="admin-portal-root min-h-screen flex bg-[#F1F5F0] text-[#172A20]" data-admin-theme={theme}>
       {/* Desktop Left Sidebar */}
     <aside className={`hidden lg:flex shrink-0 flex-col bg-[#12261C] text-white border-r border-[#1E3B2C] sticky top-0 h-screen transition-[width] duration-200 ${sidebarCollapsed ? 'w-[5.25rem]' : 'w-64'}`}>
       <div className={`px-4 py-4 border-b border-white/10 flex items-center ${sidebarCollapsed ? 'justify-center' : 'gap-3'}`}>
@@ -436,6 +451,17 @@ export function AdminShell({
 
               <button
                 type="button"
+                onClick={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')}
+                aria-label={theme === 'dark' ? 'Switch admin portal to light mode' : 'Switch admin portal to dark mode'}
+                aria-pressed={theme === 'dark'}
+                title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                className="p-2 rounded-xl border border-[#E5E5EA] text-[#1D1D1F] hover:bg-[#F5F5F7]"
+              >
+                {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              </button>
+
+              <button
+                type="button"
                 onClick={() => handleSelect('reviews')}
                 title="Pending Editorial Reviews"
                 className="relative p-2 rounded-xl border border-[#E5E5EA] text-[#1D1D1F] hover:bg-[#F5F5F7]"
@@ -523,6 +549,42 @@ export function AdminShell({
           {children}
         </main>
       </div>
+      <style jsx global>{`
+        .admin-portal-root[data-admin-theme="dark"] { color-scheme: dark; background-color: #101812 !important; color: #e8f0e9 !important; }
+        .admin-portal-root[data-admin-theme="dark"] [class*="bg-white"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="bg-[#F1F5F0]"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="bg-[#F5F5F7]"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="bg-[#F8FAF8]"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="bg-[#FAFCFA]"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="bg-[#F6FAF6]"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="bg-[#F7F9F7]"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="bg-[#EFF5EF]"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="bg-slate-50"] { background-color: #1a271f !important; }
+        .admin-portal-root[data-admin-theme="dark"] [class*="bg-emerald-50"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="bg-green-50"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="bg-amber-50"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="bg-rose-50"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="bg-red-50"] { background-color: #26332a !important; }
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-[#1D1D1F]"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-[#172A20]"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-[#424245]"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-[#53645A]"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-[#59665C]"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-[#66736A]"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-[#68756A]"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-[#6E6E73]"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-[#707B72]"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-[#5D695F]"] { color: #d5e1d7 !important; }
+        .admin-portal-root[data-admin-theme="dark"] [class*="border-[#E5E5EA]"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="border-[#D2D2D7]"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="border-[#DCE5DC]"] { border-color: #34483a !important; }
+        .admin-portal-root[data-admin-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+        .admin-portal-root[data-admin-theme="dark"] textarea,
+        .admin-portal-root[data-admin-theme="dark"] select { color-scheme: dark; background-color: #111b15 !important; color: #edf4ee !important; border-color: #405747 !important; }
+        .admin-portal-root[data-admin-theme="dark"] input::placeholder,
+        .admin-portal-root[data-admin-theme="dark"] textarea::placeholder { color: #9eafa2 !important; }
+        .admin-portal-root[data-admin-theme="dark"] option { background: #111b15; color: #edf4ee; }
+      `}</style>
     </div>
   );
 }
