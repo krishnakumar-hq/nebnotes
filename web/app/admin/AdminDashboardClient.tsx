@@ -209,7 +209,7 @@ function AdminDashboardContent() {
   const [bachelorUploadBusy, setBachelorUploadBusy] = useState(false);
   const [resAttachLabel, setResAttachLabel] = useState('');
   const [resAttachUrl, setResAttachUrl] = useState('');
-  const [resStatus, setResStatus] = useState<'draft' | 'needs_review' | 'verified' | 'published' | 'archived'>('published');
+  const [resStatus, setResStatus] = useState<'draft' | 'needs_review' | 'verified' | 'published' | 'archived'>('draft');
   const [makePrimaryBachelorOnPublish, setMakePrimaryBachelorOnPublish] = useState(false);
   const [bachelorResources, setBachelorResources] = useState<BachelorCourseResource[]>([]);
   const [bachelorSearch, setBachelorSearch] = useState('');
@@ -660,6 +660,7 @@ function AdminDashboardContent() {
         setResTitle('');
         setResSummary('');
         setResContent('');
+        setResStatus('draft');
         setResAttachLabel('');
         setResAttachUrl('');
         setBachelorAttachments([]);
@@ -676,6 +677,14 @@ function AdminDashboardContent() {
       }
     };
 
+    const requiresStepUp = resStatus === 'published' || resStatus === 'verified' || resStatus === 'archived' ||
+      Boolean(editingBachelorResource &&
+        (editingBachelorResource.status === 'published' || editingBachelorResource.status === 'verified') &&
+        resStatus !== 'published' && resStatus !== 'verified');
+    if (!requiresStepUp) {
+      void commitSave();
+      return;
+    }
     setReauthActionLabel(`Save B.Sc. CSIT resource "${newItem.title}" (${resStatus})`);
     setPendingReauthBinding({ action: 'bachelor_resources_upsert', resourceType: 'bachelor_content', resourceId: newItem.id });
     setPendingReauthAction(() => (proofToken?: string) => {
@@ -1263,6 +1272,7 @@ function AdminDashboardContent() {
                   ref={(node) => { bachelorEditorRef.current = node; const firstText = bachelorBlocks.find((block) => block.type === 'text'); if (firstText?.id) { if (node) bachelorTextEditorRefs.current.set(firstText.id, node); else bachelorTextEditorRefs.current.delete(firstText.id); } }}
                   rows={6}
                   value={resContent}
+                  required={Boolean(!bachelorBlocks.some((block) => block.type === 'text' && block.text.trim()))}
                   onChange={(e) => updateBachelorMainText(e.target.value)}
                   onFocus={() => { const firstText = bachelorBlocks.find((block) => block.type === 'text'); if (firstText?.id) activeBachelorTextBlockIdRef.current = firstText.id; }}
                   onSelect={(e) => { const selection = { start: e.currentTarget.selectionStart, end: e.currentTarget.selectionEnd }; bachelorSelectionRef.current = selection; const firstText = bachelorBlocks.find((block) => block.type === 'text'); if (firstText?.id) { activeBachelorTextBlockIdRef.current = firstText.id; bachelorTextSelectionsRef.current.set(firstText.id, selection); } }}
@@ -1338,7 +1348,7 @@ function AdminDashboardContent() {
                   <Plus className="w-4 h-4" />
                   <span>{resStatus === 'draft' ? 'Save Draft' : resStatus === 'needs_review' ? 'Submit for Review' : resStatus === 'verified' ? 'Save as Verified' : resStatus === 'archived' ? 'Archive Resource' : 'Publish to Course'}</span>
                 </button>
-                {editingBachelorResource && <button type="button" onClick={() => { setEditingBachelorResource(null); setResTitle(''); setResSummary(''); setResContent(''); setResAttachLabel(''); setResAttachUrl(''); setBachelorAttachments([]); setBachelorQuestions([]); setBachelorBlocks([{ id: 'bch-text-main', type: 'text', text: '' }]); }} className="rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-semibold">Cancel edit</button>}
+                {editingBachelorResource && <button type="button" onClick={() => { setEditingBachelorResource(null); setResTitle(''); setResSummary(''); setResContent(''); setResAttachLabel(''); setResAttachUrl(''); setBachelorAttachments([]); setBachelorQuestions([]); setResStatus('draft'); activeBachelorTextBlockIdRef.current = 'bch-text-main'; bachelorTextSelectionsRef.current.clear(); setBachelorBlocks([{ id: 'bch-text-main', type: 'text', text: '' }]); }} className="rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-semibold">Cancel edit</button>}
               </div>
             </form>
           </div>
