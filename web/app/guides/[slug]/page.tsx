@@ -66,7 +66,7 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ sl
       publisher: {
         '@type': 'Organization',
         name: 'NEB Notes Nepal',
-        logo: { '@type': 'ImageObject', url: 'https://nebnotes.pages.dev/neb-notes-logo.png' },
+        logo: { '@type': 'ImageObject', url: 'https://nebnotes.pages.dev/neb-notes-logo-optimized.webp' },
       },
       mainEntityOfPage: canonicalUrl,
     },
