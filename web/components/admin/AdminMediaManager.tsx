@@ -19,6 +19,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { ReauthModal } from './AdminGovernancePanels';
+import type { ManagedContentAttachment } from '../../../shared/data/managedSiteContent';
 
 interface MediaAsset {
   id: string;
@@ -44,7 +45,7 @@ async function sha256Hex(buffer: ArrayBuffer): Promise<string> {
     .join('');
 }
 
-export function AdminMediaManager({ user }: { user: User }) {
+export function AdminMediaManager({ user, onSelectAsset }: { user: User; onSelectAsset?: (asset: ManagedContentAttachment) => void }) {
   const [assets, setAssets] = useState<MediaAsset[]>([]);
   const [quota, setQuota] = useState<MediaQuota | null>(null);
   const [chunkSizeBytes, setChunkSizeBytes] = useState<number>(1_500_000);
@@ -371,7 +372,7 @@ export function AdminMediaManager({ user }: { user: User }) {
               type="file"
               multiple
               className="hidden"
-              accept=".pdf,.png,.jpg,.jpeg,.webp,.svg,.gif,.mp4,.webm,.mp3,.wav,.pptx,.ppt,.docx,.doc,.txt,.md"
+              accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.mp4,.webm,.mov,.mp3,.m4a,.ogg,.wav,.pptx,.ppt,.docx,.doc,.xlsx,.xls,.txt,.csv"
               onChange={(e) => {
                 if (e.target.files) uploadFilesWithReauth(e.target.files);
                 e.target.value = '';
@@ -524,6 +525,21 @@ export function AdminMediaManager({ user }: { user: User }) {
                       </td>
                       <td className="py-3 pl-3 text-right">
                         <div className="inline-flex items-center gap-1.5">
+                          {onSelectAsset ? (
+                            <button
+                              type="button"
+                              onClick={() => onSelectAsset({
+                                id: asset.id, label: asset.label, url: asset.url,
+                                storageKey: asset.storageKey, size: asset.size,
+                                contentType: asset.contentType,
+                                kind: asset.kind as ManagedContentAttachment['kind'],
+                              })}
+                              title="Use this file in the Visual Builder"
+                              className="rounded-lg border border-[#BFD3C2] bg-[#F1F8F1] px-2 py-1 text-[10px] font-semibold text-[#21652A] hover:bg-[#E6F2E7]"
+                            >
+                              Use
+                            </button>
+                          ) : null}
                           <button
                             type="button"
                             onClick={() => void handlePreview(asset)}
