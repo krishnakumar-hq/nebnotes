@@ -228,6 +228,52 @@ function AdminDashboardContent() {
   }, [initialCourseId]);
 
   useEffect(() => {
+    const templateId = searchParams.get('csitTemplate');
+    if (!templateId) return;
+    try {
+      const serialized = window.sessionStorage.getItem('nebnotes:csit-template-handoff');
+      if (!serialized) throw new Error('The selected CSIT starter is no longer available. Return to Academic Content Studio and select it again.');
+      const payload = JSON.parse(serialized) as { templateId?: unknown; title?: unknown; description?: unknown; body?: unknown };
+      if (payload.templateId !== templateId || typeof payload.title !== 'string' || payload.title.length > 200 ||
+          typeof payload.description !== 'string' || payload.description.length > 800 ||
+          typeof payload.body !== 'string' || !payload.body.trim() || payload.body.length > 80_000) {
+        throw new Error('The CSIT starter data failed validation. No resource was changed.');
+      }
+      const resourceTypes: Record<string, BachelorResourceType> = {
+        'bachelor-notes': 'notes',
+        'bachelor-question': 'textbook_questions',
+        'bachelor-solved': 'solved_questions',
+        'bachelor-programming': 'resources',
+        'bachelor-lab': 'practical_lab',
+        'bachelor-past-question': 'past_questions',
+        'bachelor-past-solution': 'solved_questions',
+        'bachelor-assignment': 'assignments',
+        'bachelor-important': 'important_questions',
+        'bachelor-mcq': 'mcqs',
+        'bachelor-resource': 'resources',
+      };
+      const resourceType = resourceTypes[templateId];
+      if (!resourceType) throw new Error('This CSIT starter is not registered for the CSIT editor.');
+      setResType(resourceType);
+      setResTitle(payload.title);
+      setResSummary(payload.description);
+      setResContent(payload.body);
+      setBachelorBlocks([{ id: 'csit-template-' + templateId, type: 'text', text: payload.body }]);
+      setBachelorAttachments([]);
+      setBachelorQuestions([]);
+      setResStatus('draft');
+      setMakePrimaryBachelorOnPublish(false);
+      setEditingBachelorResource(null);
+      setBachelorNotice('Template "' + payload.title + '" loaded into the existing CSIT editor. Select the official semester, course and unit before saving this as a private draft.');
+      setActiveTab('bachelors');
+      window.sessionStorage.removeItem('nebnotes:csit-template-handoff');
+    } catch (cause) {
+      setBachelorError(cause instanceof Error ? cause.message : 'The CSIT starter could not be loaded.');
+      setActiveTab('bachelors');
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
     if (semCourses.length > 0 && !semCourses.some((c) => c.id === selectedCourseId)) {
       setSelectedCourseId(semCourses[0].id);
       setSelectedUnitNumber('all');
