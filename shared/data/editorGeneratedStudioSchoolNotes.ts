@@ -8,20 +8,21 @@ import item4 from './editor-content/universal-studio/school/notes/grade-11/g11-s
 import item5 from './editor-content/universal-studio/school/notes/grade-11/g11-sci-math/draft-d11683256dfb.note.json';
 import item6 from './editor-content/universal-studio/school/notes/grade-11/g11-sci-math/draft-e06a5d3e1cb8.note.json';
 import item7 from './editor-content/universal-studio/school/notes/grade-11/g11-sci-math/draft-e826595bfe4b.note.json';
-import item8 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-214e1e189e82.note.json';
-import item9 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-5b7af3c3983e.note.json';
-import item10 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-7c14bea086c6.note.json';
-import item11 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-9d0b1aca5c1f.note.json';
-import item12 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-a194c4c96884.note.json';
-import item13 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-a26a3986c806.note.json';
-import item14 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-b1debaceddcb.note.json';
-import item15 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-cbd9875bfad9.note.json';
-import item16 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-e231c416bb05.note.json';
-import item17 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-e8394535b7d7.note.json';
-import item18 from './editor-content/universal-studio/school/notes/grade-12/g12-sci-physics/draft-300dda7be3fb.note.json';
-import item19 from './editor-content/universal-studio/school/notes/grade-12/g12-sci-physics/draft-4b1f274f5250.note.json';
-import item20 from './editor-content/universal-studio/school/notes/grade-12/g12-sci-physics/draft-dca65d13a814.note.json';
-import item21 from './editor-content/universal-studio/school/notes/grade-12/g12-sci-physics/draft-fb1e0308f1a2.note.json';
+import item8 from './editor-content/universal-studio/school/notes/grade-11/g11-sci-math/draft-fc959529b474.note.json';
+import item9 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-214e1e189e82.note.json';
+import item10 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-5b7af3c3983e.note.json';
+import item11 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-7c14bea086c6.note.json';
+import item12 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-9d0b1aca5c1f.note.json';
+import item13 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-a194c4c96884.note.json';
+import item14 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-a26a3986c806.note.json';
+import item15 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-b1debaceddcb.note.json';
+import item16 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-cbd9875bfad9.note.json';
+import item17 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-e231c416bb05.note.json';
+import item18 from './editor-content/universal-studio/school/notes/grade-12/g12-nep/draft-e8394535b7d7.note.json';
+import item19 from './editor-content/universal-studio/school/notes/grade-12/g12-sci-physics/draft-300dda7be3fb.note.json';
+import item20 from './editor-content/universal-studio/school/notes/grade-12/g12-sci-physics/draft-4b1f274f5250.note.json';
+import item21 from './editor-content/universal-studio/school/notes/grade-12/g12-sci-physics/draft-dca65d13a814.note.json';
+import item22 from './editor-content/universal-studio/school/notes/grade-12/g12-sci-physics/draft-fb1e0308f1a2.note.json';
 
 export const EDITOR_STUDIO_SCHOOL_NOTES: ChapterNote[] = [
   item0 as ChapterNote,
@@ -46,4 +47,5 @@ export const EDITOR_STUDIO_SCHOOL_NOTES: ChapterNote[] = [
   item19 as ChapterNote,
   item20 as ChapterNote,
   item21 as ChapterNote,
+  item22 as ChapterNote,
 ]
