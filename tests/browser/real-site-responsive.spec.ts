@@ -48,8 +48,11 @@ test('homepage metadata is concise, canonical and does not render the removed ho
   );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://nebnotes.pages.dev');
   await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute('content', SITE_NAME);
-  await expect(page.locator('script[type="application/ld+json"]')).toContainText('NEB Notes Nepal');
-  await expect(page.locator('script[type="application/ld+json"]')).toContainText('nebnotes.pages.dev');
+  const structuredData = await page.locator('script[type="application/ld+json"]').evaluateAll(
+    (scripts) => scripts.map((script) => script.textContent ?? '').join('\\n'),
+  );
+  expect(structuredData).toContain('NEB Notes Nepal');
+  expect(structuredData).toContain('nebnotes.pages.dev');
   await expect(page.locator('img[src="/notices/website-coming-soon.jpg"]')).toHaveCount(0);
 });
 
