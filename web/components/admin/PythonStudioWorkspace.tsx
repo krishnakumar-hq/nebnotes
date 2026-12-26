@@ -752,7 +752,14 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
         actionLabel="Save Academic Content draft"
         reauthBinding={{ action: 'managed_site_content_save', resourceType: 'school_content', resourceId: '*' }}
         onClose={() => setReauthOpen(false)}
-        onSuccess={async (proofToken) => { setReauthOpen(false); await persistDraft(proofToken); }}
+        onSuccess={async (proofToken) => {
+          setReauthOpen(false);
+          if (!proofToken) {
+            setNotice('Password verification did not return a confirmation proof. No draft was saved. Please retry.');
+            return;
+          }
+          await persistDraft(proofToken);
+        }}
       />
       <SectionHeading
         title="Visual Content Builder"

@@ -11,6 +11,7 @@ import { Breadcrumb } from '../../components/Breadcrumb';
 import { CoverageMatrix } from '../../components/CoverageMatrix';
 import { AdminAnalyticsTab } from '../../components/AdminAnalyticsTab';
 import { SchoolContentManager } from '../../components/admin/SchoolContentManager';
+import type { ReauthOperationBinding } from '../../lib/adminReauthClient';
 import { PythonStudioWorkspace } from '../../components/admin/PythonStudioWorkspace';
 import { AdminCalendarManager } from '../../components/admin/AdminCalendarManager';
 import { AdminAuthEventsPanel } from '../../components/admin/AdminAuthEventsPanel';
@@ -98,7 +99,7 @@ function AdminDashboardContent() {
   const [reauthOpen, setReauthOpen] = useState<boolean>(false);
   const [reauthActionLabel, setReauthActionLabel] = useState<string>('');
   const [pendingReauthAction, setPendingReauthAction] = useState<((proofToken?: string) => void) | null>(null);
-  const [pendingReauthBinding, setPendingReauthBinding] = useState<{ action: string; resourceType?: string; resourceId?: string } | null>(null);
+  const [pendingReauthBinding, setPendingReauthBinding] = useState<ReauthOperationBinding | null>(null);
   const [globalSearch, setGlobalSearch] = useState<string>('');
   const [libraryContentId, setLibraryContentId] = useState<string | undefined>();
   const [pendingReviewCount, setPendingReviewCount] = useState<number>(0);
@@ -643,7 +644,11 @@ function AdminDashboardContent() {
 
     setReauthActionLabel(`Save B.Sc. CSIT resource "${newItem.title}" (${resStatus})`);
     setPendingReauthBinding({ action: 'bachelor_resources_upsert', resourceType: 'bachelor_content', resourceId: newItem.id });
-    setPendingReauthAction(() => (proofToken) => {
+    setPendingReauthAction(() => (proofToken?: string) => {
+      if (!proofToken) {
+        setBachelorError('Password verification did not return a confirmation proof. No changes were saved. Please retry.');
+        return;
+      }
       void commitSave(proofToken);
     });
     setReauthOpen(true);
@@ -653,7 +658,11 @@ function AdminDashboardContent() {
     if (!isAdmin || !user) return;
     setReauthActionLabel(`Unpublish / delete B.Sc. CSIT resource "${id}"`);
     setPendingReauthBinding({ action: 'bachelor_resources_delete', resourceType: 'bachelor_content', resourceId: id });
-    setPendingReauthAction(() => (proofToken) => {
+    setPendingReauthAction(() => (proofToken?: string) => {
+      if (!proofToken) {
+        setBachelorError('Password verification did not return a confirmation proof. No changes were made. Please retry.');
+        return;
+      }
       void (async () => {
         try {
           const idToken = await user.getIdToken(true);
