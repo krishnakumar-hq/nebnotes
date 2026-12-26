@@ -91,7 +91,8 @@ export function insertManagedAttachmentsAtCursor(
   attachments: ManagedContentAttachment[],
   incoming: ManagedContentAttachment[],
   cursor: number,
-  createId: (index: number, kind: 'block' | 'text') => string
+  createId: (index: number, kind: 'block' | 'text') => string,
+  targetTextBlockId?: string
 ): ManagedBlockInsertionResult {
   const existingKeys = new Set(attachments.map(managedAttachmentKey));
   const accepted: ManagedContentAttachment[] = [];
@@ -102,7 +103,10 @@ export function insertManagedAttachmentsAtCursor(
     accepted.push(attachment);
   }
 
-  const firstTextIndex = blocks.findIndex((block) => block.type === 'text');
+  const requestedTextIndex = targetTextBlockId
+    ? blocks.findIndex((block) => block.type === 'text' && block.id === targetTextBlockId)
+    : -1;
+  const firstTextIndex = requestedTextIndex >= 0 ? requestedTextIndex : blocks.findIndex((block) => block.type === 'text');
   const originalText = firstTextIndex >= 0
     ? blocks[firstTextIndex] as Extract<ManagedContentBlock, { type: 'text' }>
     : null;
