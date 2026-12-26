@@ -7,7 +7,7 @@ import type { User } from 'firebase/auth';
 import {
   Activity, ArrowUp, ArrowDown, BookOpen, Boxes, CalendarDays, CheckCircle2,
   ChevronRight, Code2, Copy, FileText, GraduationCap,
-  ImagePlus, Library, LockKeyhole, Newspaper, RefreshCw, Save, Search, ShieldCheck,
+  ImagePlus, Library, Newspaper, RefreshCw, Save, Search, ShieldCheck,
   Sparkles, Upload, Plus, Trash2, FileQuestion, HardDrive,
 } from 'lucide-react';
 import { useAuth } from '../../lib/authContext';
@@ -21,7 +21,6 @@ import { UnifiedContentLibrary } from './UnifiedContentLibrary';
 import { AdminMediaManager } from './AdminMediaManager';
 import { AdminCalendarManager } from './AdminCalendarManager';
 import { StitchSystemHealthPanel } from './StitchSystemHealthPanel';
-import { ReauthModal } from './AdminGovernancePanels';
 import { PYTHON_STUDIO_DESKTOP_COMPAT_VERSION, PYTHON_STUDIO_WEB_VERSION } from '../../lib/pythonStudioWebVersion';
 
 type StudioView =
@@ -215,49 +214,11 @@ export function PythonStudioWorkspace({ onOpenBachelor, onLockComplete }: { onOp
   const [schoolInitialContentId, setSchoolInitialContentId] = useState<string | undefined>();
   const [selectedTemplate, setSelectedTemplate] = useState<StudioTemplate | null>(null);
   const [workspaceMessage, setWorkspaceMessage] = useState('');
-  const [lockBusy, setLockBusy] = useState(false);
-  const [sessionVerified, setSessionVerified] = useState(false);
 
-  const lockStudio = useCallback(async () => {
-    setLockBusy(true);
-    setWorkspaceMessage('');
-    try {
-      const response = await fetch('/admin/python-studio/api/session', { method: 'DELETE', cache: 'no-store' });
-      if (!response.ok) throw new Error('The Studio could not be locked. Please try again.');
-      onLockComplete();
-      router.replace('/admin');
-    } catch {
-      setWorkspaceMessage('The Studio could not be locked. Your session is still open; please retry.');
-    } finally {
-      setLockBusy(false);
-    }
-  }, [onLockComplete, router]);
-
-  useEffect(() => {
-    let active = true;
-    const verifyUnlock = async () => {
-      try {
-        const response = await fetch('/admin/python-studio/api/session', { cache: 'no-store' });
-        const data = await response.json().catch(() => null) as { unlocked?: boolean } | null;
-        if (!active) return;
-        if (!response.ok || data?.unlocked !== true) {
-          router.replace('/admin/python-studio');
-          return;
-        }
-        setSessionVerified(true);
-      } catch {
-        if (active) router.replace('/admin/python-studio');
-      }
-    };
-    void verifyUnlock();
-    const interval = window.setInterval(() => { void verifyUnlock(); }, 30_000);
-    return () => { active = false; window.clearInterval(interval); };
-  }, [router]);
-
-
-
-  if (loading || !user || !sessionVerified) {
-    return <section className="rounded-2xl border border-[#DCE5DC] bg-white p-6 text-sm text-[#66736A]" role="status">{loading ? 'Checking administrator sign-in…' : 'Verifying the Academic Content Studio password session…'}</section>;
+  if (loading || !user) {
+    return <section className="rounded-2xl border border-[#DCE5DC] bg-white p-6 text-sm text-[#66736A]" role="status">
+      {loading ? 'Checking your Admin Portal session…' : 'Your Admin Portal session is unavailable. Return to the Admin Portal and sign in again.'}
+    </section>;
   }
 
   const views: Array<{ id: StudioView; label: string; icon: ComponentType<{ className?: string }> }> = [
@@ -276,10 +237,11 @@ export function PythonStudioWorkspace({ onOpenBachelor, onLockComplete }: { onOp
           <h2 className="text-lg font-bold tracking-tight text-[#1D1D1F]">Academic Content Studio</h2>
           <p className="mt-1 text-xs leading-5 text-[#66736A]">Create and prepare student-facing lessons, notes, files, questions and MCQs. Bachelor&apos;s resources use the separate CSIT course manager.</p>
         </div>
-        <button type="button" onClick={() => void lockStudio()} disabled={lockBusy} className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50">
-          <LockKeyhole className="h-3.5 w-3.5" />{lockBusy ? 'Locking…' : 'Lock and return to Admin Portal'}
+        <button type="button" onClick={onLockComplete} className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-[#DCE5DC] bg-white px-3 text-xs font-semibold text-[#35453A] hover:bg-[#F5F8F5]">
+          Return to Admin overview
         </button>
       </div>
+      {workspaceMessage && <p role="status" className="rounded-xl border border-[#DCE5DC] bg-white px-4 py-3 text-sm text-[#526256]">{workspaceMessage}</p>}
       <nav aria-label="Academic content tools" className="flex flex-wrap gap-2 rounded-2xl border border-[#DCE5DC] bg-white p-2">
         {views.map((item) => {
           const Icon = item.icon;
@@ -296,8 +258,7 @@ export function PythonStudioWorkspace({ onOpenBachelor, onLockComplete }: { onOp
       </nav>
 
       <div className="space-y-5">
-        {workspaceMessage && <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{workspaceMessage}</div>}
-
+  
         {view === 'home' && (
           <section className="space-y-5">
             <div className="rounded-3xl bg-[#12261C] p-6 text-white sm:p-8">
@@ -532,7 +493,6 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
   const [mcqExplanation, setMcqExplanation] = useState('');
   const [saving, setSaving] = useState(false);
   const [draggingBlockId, setDraggingBlockId] = useState<string | null>(null);
-  const [reauthOpen, setReauthOpen] = useState(false);
   const [notice, setNotice] = useState('');
   const [mediaPickerOpen, setMediaPickerOpen] = useState(false);
   const [activeMediaBlockId, setActiveMediaBlockId] = useState<string | null>(null);
@@ -753,7 +713,7 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
     setNotice('Inserted "' + asset.label + '" into the rich content box. The managed file remains private until the draft is published.');
   };
 
-  const persistDraft = async (proofToken: string) => {
+  const persistDraft = async (proofToken?: string) => {
     if (saving) return;
     setSaving(true); setNotice('');
     try {
@@ -769,7 +729,7 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
       };
       const response = await fetch('/api/admin/site-content', {
         method:'POST',
-        headers:{ Authorization:'Bearer ' + token, 'Content-Type':'application/json', 'X-Admin-Reauth-Proof': proofToken },
+        headers:{ Authorization:'Bearer ' + token, 'Content-Type':'application/json', ...(proofToken ? { 'X-Admin-Reauth-Proof': proofToken } : {}) },
         body:JSON.stringify({
           ...(editingId ? { id: editingId, version: editingVersion } : {}),
           contentType, destinationType, destinationId,
@@ -811,26 +771,11 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
       setNotice('An MCQ draft requires four non-empty options and one correct answer.');
       return;
     }
-    setReauthOpen(true);
+    void persistDraft();
   };
 
   return (
     <section className="space-y-4">
-      <ReauthModal
-        open={reauthOpen}
-        user={user}
-        actionLabel="Save Academic Content draft"
-        reauthBinding={{ action: 'managed_site_content_save', resourceType: 'school_content', resourceId: '*' }}
-        onClose={() => setReauthOpen(false)}
-        onSuccess={async (proofToken) => {
-          setReauthOpen(false);
-          if (!proofToken) {
-            setNotice('Password verification did not return a confirmation proof. No draft was saved. Please retry.');
-            return;
-          }
-          await persistDraft(proofToken);
-        }}
-      />
       <SectionHeading
         title="Visual Content Builder"
         description="Build student-facing lessons from ordered text, LaTeX, diagrams and managed media. Save protected drafts, reopen them later, and preview the rendered student page before publishing."
@@ -993,7 +938,7 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
           {mediaPickerOpen && (
             <section className="rounded-2xl border border-[#BFD3C2] bg-[#F7FAF7] p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div><h3 className="text-sm font-bold text-[#1D1D1F]">Choose or upload media</h3><p className="mt-1 text-xs text-[#66736A]">Choose a compatible file and it will be attached to the selected Visual Builder block. Uploads still require administrator reauthentication.</p></div>
+                <div><h3 className="text-sm font-bold text-[#1D1D1F]">Choose or upload media</h3><p className="mt-1 text-xs text-[#66736A]">Choose a compatible file and it will be attached at the selected cursor position. Uploads use your signed-in Admin Portal session; password confirmation is reserved for publishing.</p></div>
                 <button type="button" onClick={() => { setMediaPickerOpen(false); setActiveMediaBlockId(null); }} className="min-h-9 rounded-lg border border-[#DCE5DC] px-3 text-xs font-semibold">Close media library</button>
               </div>
               <AdminMediaManager user={user} onSelectAsset={insertMediaIntoActiveBlock} />
@@ -1074,7 +1019,6 @@ function BulkQuestionImporter({ user }: { user: User }) {
   const [records, setRecords] = useState<Array<{number:string;question:string;answer:string}>>([]);
   const [nextIndex, setNextIndex] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [reauthOpen, setReauthOpen] = useState(false);
   const [message, setMessage] = useState('');
 
   useEffect(() => { if (!subjects.some((item) => item.id === subjectId)) setSubjectId(subjects[0]?.id || ''); }, [subjects, subjectId]);
@@ -1122,18 +1066,11 @@ function BulkQuestionImporter({ user }: { user: User }) {
 
   const saveNextBatch = () => {
     if (!chapterId || busy || nextIndex >= records.length) return;
-    setReauthOpen(true);
+    void persistNextBatch();
   };
 
   return (
     <section className="space-y-4">
-      <ReauthModal
-        open={reauthOpen}
-        user={user}
-        actionLabel="Save the next batch of Q&A drafts"
-        onClose={() => setReauthOpen(false)}
-        onSuccess={async () => { setReauthOpen(false); await persistNextBatch(); }}
-      />
       <SectionHeading title="Bulk Question & Answer Import" description="Paste a labelled Q&A bank once. This deterministic parser preserves the authored question, Markdown, LaTeX and answer text. The browser saves batches of 40 to stay below the existing API rate limit; up to 250 pairs can be queued." />
       <div className="grid gap-3 rounded-2xl border border-[#E0E7E0] bg-white p-4 sm:grid-cols-3">
         <label className="text-xs font-semibold">Grade<select value={grade} onChange={(event) => setGrade(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border px-3 text-sm font-normal">{GRADES.map((item)=><option key={item.id} value={String(item.id)}>{item.name}</option>)}</select></label>
@@ -1281,7 +1218,6 @@ function TwoSourceMcqImporter({ user }: { user: User }) {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [reauthOpen, setReauthOpen] = useState(false);
 
   useEffect(() => {
     if (!gradeSubjects.some((subject) => subject.id === subjectId)) setSubjectId(gradeSubjects[0]?.id || '');
@@ -1375,13 +1311,6 @@ function TwoSourceMcqImporter({ user }: { user: User }) {
 
   return (
     <div className="rounded-2xl border border-[#DCE5DC] bg-white p-5 space-y-4">
-      <ReauthModal
-        open={reauthOpen}
-        user={user}
-        actionLabel={'Queue '+Math.min(35,Math.max(0,records.length-nextIndex))+' matched MCQ(s) for editorial review'}
-        onClose={()=>setReauthOpen(false)}
-        onSuccess={async()=>{ setReauthOpen(false); await saveBatch(); }}
-      />
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div><h3 className="text-sm font-bold">Two-source MCQ batch importer</h3><p className="mt-1 text-xs leading-5 text-[#66736A]">Paste questions/options and the separate answer key/explanations. Matching is deterministic by question number; unmatched or incomplete entries are flagged and cannot be queued.</p></div>
         <span className="rounded-lg bg-[#EFF5EF] px-2.5 py-1.5 text-[10px] font-bold text-[#28632E]">Up to 250 parsed · 35 per save batch</span>
@@ -1403,7 +1332,7 @@ function TwoSourceMcqImporter({ user }: { user: User }) {
         <button type="button" onClick={()=>{setQuestionSource('');setAnswerSource('');setRecords([]);setNextIndex(0);setMessage('');setError('');}} className="min-h-10 rounded-lg border border-[#DCE5DC] px-4 text-xs font-semibold">Clear sources</button>
       </div>
       {records.length>0 && <div className="rounded-xl border border-[#E1E8E1] p-3">
-        <div className="flex flex-wrap items-center justify-between gap-2"><div><div className="text-xs font-bold">Matched preview</div><div className="mt-1 text-[11px] text-[#6B786D]">{records.length} parsed · {records.filter((item)=>!item.reviewReasons.length).length} ready · {records.filter((item)=>item.reviewReasons.length).length} NEEDS REVIEW · {nextIndex} queued</div></div><button type="button" onClick={()=>setReauthOpen(true)} disabled={busy || !chapterId || records.some((item)=>item.reviewReasons.length) || nextIndex>=records.length} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#21652A] px-4 text-xs font-semibold text-white disabled:opacity-40"><ShieldCheck className="h-4 w-4" />{busy?'Queueing…':'Queue next batch'}</button></div>
+        <div className="flex flex-wrap items-center justify-between gap-2"><div><div className="text-xs font-bold">Matched preview</div><div className="mt-1 text-[11px] text-[#6B786D]">{records.length} parsed · {records.filter((item)=>!item.reviewReasons.length).length} ready · {records.filter((item)=>item.reviewReasons.length).length} NEEDS REVIEW · {nextIndex} queued</div></div><button type="button" onClick={()=>void saveBatch()} disabled={busy || !chapterId || records.some((item)=>item.reviewReasons.length) || nextIndex>=records.length} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#21652A] px-4 text-xs font-semibold text-white disabled:opacity-40"><ShieldCheck className="h-4 w-4" />{busy?'Queueing…':'Queue next batch'}</button></div>
         <div className="mt-3 max-h-[360px] space-y-2 overflow-y-auto">{records.map((item,index)=><div key={item.number+'-'+index} className="rounded-lg bg-[#F7F9F7] p-3"><div className="flex items-start justify-between gap-2"><span className="text-xs font-bold">Q{item.number} · {item.question.slice(0,180)}</span><span className={'shrink-0 rounded px-2 py-1 text-[9px] font-bold '+(item.reviewReasons.length?'bg-amber-100 text-amber-900':'bg-green-100 text-green-900')}>{item.reviewReasons.length?'NEEDS REVIEW':'READY'}</span></div><div className="mt-2 grid grid-cols-2 gap-1 text-[10px] text-[#657166]">{(['A','B','C','D'] as const).map((key)=><div key={key}>{key}) {item.options[key] || '—'}</div>)}</div>{item.reviewReasons.length>0&&<p className="mt-2 text-[10px] text-amber-900">{item.reviewReasons.join(' · ')}</p>}</div>)}</div>
       </div>}
       {message && <p role="status" className="rounded-xl border border-[#DCE5DC] bg-[#F7F9F7] p-3 text-xs text-[#526256]">{message}</p>}

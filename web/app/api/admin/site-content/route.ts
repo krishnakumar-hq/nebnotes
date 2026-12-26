@@ -146,14 +146,16 @@ export async function POST(req: NextRequest) {
   if (subtype === 'mcq' && (contentType !== 'question' || destinationType !== 'chapter' || !validManagedMcqMetadata(metadata))) {
     return jsonError('An MCQ requires a chapter, four nonempty options and a correct answer.', 400, 'INVALID_MCQ');
   }
-  const status = raw.status;
+  const status = typeof raw.status === 'string' && STATUSES.includes(raw.status as ManagedContentStatus)
+    ? raw.status as ManagedContentStatus
+    : null;
   const makePrimary = raw.makePrimary === true;
   const id = typeof raw.id === 'string' ? raw.id.trim() : '';
   const version = raw.version;
   if (!title || title.length > 200 || !body || body.length > 80_000 || summary.length > 800) {
     return jsonError('Title, summary, or body is empty or exceeds its allowed length.', 400);
   }
-  if (!STATUSES.includes(status as ManagedContentStatus)) return jsonError('Invalid publication status.', 400);
+  if (!status) return jsonError('Invalid publication status.', 400);
   if (id && !/^[a-zA-Z0-9_-]{6,96}$/.test(id)) return jsonError('Invalid stable content id.', 400);
   if (id && (!Number.isInteger(version) || Number(version) < 1)) return jsonError('A current version is required when editing content.', 400);
 
@@ -162,7 +164,7 @@ export async function POST(req: NextRequest) {
     : id ? 'content.edit' as const : 'content.create' as const;
   const auth = await requirePermission(req.headers, neededPermission, {
     primaryOwnerOnly: true,
-    requireReauth: true,
+    requireReauth: status === 'published' || status === 'unpublished' || status === 'archived',
     auditAction: status === 'published' ? 'managed_site_content_publish' : status === 'unpublished' ? 'managed_site_content_unpublish' : status === 'archived' ? 'managed_site_content_archive' : status === 'needs_review' ? 'managed_site_content_submit_review' : 'managed_site_content_save',
     auditTarget: '/api/admin/site-content',
   });
@@ -261,13 +263,18 @@ export async function POST(req: NextRequest) {
       }
     }
   }
-  if (previous && (previous.status === 'published' || previous.status === 'archived') && status === 'draft') {
+  if (previous && (previous.status === 'published' || previous.status === 'archived') &&
+      !['published', 'unpublished', 'archived'].includes(status)) {
     const transitionAuth = await requirePermission(req.headers, 'content.publish', {
-      primaryOwnerOnly: true, requireReauth: false,
+      primaryOwnerOnly: true, requireReauth: true,
       auditAction: previous.status === 'published' ? 'managed_site_content_unpublish' : 'managed_site_content_restore',
       auditTarget: '/api/admin/site-content',
     });
-    if (!transitionAuth.authorized) return jsonError(transitionAuth.error || 'Publishing permission and recent reauthentication are required to restore this item as a draft.', transitionAuth.status, transitionAuth.code);
+    if (!transitionAuth.authorized) return jsonError(
+      transitionAuth.error || 'Publishing permission and recent reauthentication are required to remove this item from student visibility.',
+      transitionAuth.status,
+      transitionAuth.code
+    );
   }
   if (!previous && id) return jsonError('Content was not found.', 404);
 

@@ -83,6 +83,7 @@ export interface ManagedBlockInsertionResult {
   attachments: ManagedContentAttachment[];
   body: string;
   cursor: number;
+  cursorBlockId: string;
 }
 
 /** Insert one or more media blocks at a text cursor, preserving the surrounding text and uploaded order. */
@@ -91,7 +92,8 @@ export function insertManagedAttachmentsAtCursor(
   attachments: ManagedContentAttachment[],
   incoming: ManagedContentAttachment[],
   cursor: number,
-  createId: (index: number, kind: 'block' | 'text') => string
+  createId: (index: number, kind: 'block' | 'text') => string,
+  targetTextBlockId?: string
 ): ManagedBlockInsertionResult {
   const existingKeys = new Set(attachments.map(managedAttachmentKey));
   const accepted: ManagedContentAttachment[] = [];
@@ -102,10 +104,27 @@ export function insertManagedAttachmentsAtCursor(
     accepted.push(attachment);
   }
 
-  const firstTextIndex = blocks.findIndex((block) => block.type === 'text');
+  const requestedTextIndex = targetTextBlockId
+    ? blocks.findIndex((block) => block.type === 'text' && block.id === targetTextBlockId)
+    : -1;
+  const firstTextIndex = requestedTextIndex >= 0 ? requestedTextIndex : blocks.findIndex((block) => block.type === 'text');
   const originalText = firstTextIndex >= 0
     ? blocks[firstTextIndex] as Extract<ManagedContentBlock, { type: 'text' }>
     : null;
+  if (accepted.length === 0) {
+    const cursorBlockId = originalText?.id || targetTextBlockId || 'text-main';
+    const safeCursor = Math.max(0, Math.min(originalText?.text.length || 0, Number.isFinite(cursor) ? Math.floor(cursor) : 0));
+    return {
+      blocks: [...blocks],
+      attachments: [...attachments],
+      body: blocks
+        .filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text')
+        .map((block) => block.text)
+        .join('\n\n'),
+      cursor: safeCursor,
+      cursorBlockId,
+    };
+  }
   // Editing a visual snapshot as plain School Editor text invalidates its original block layout.
   const firstText = originalText
     ? { id: originalText.id, type: 'text' as const, text: originalText.text }
@@ -120,16 +139,19 @@ export function insertManagedAttachmentsAtCursor(
   }));
 
   const nextBlocks = [...blocks];
+  const afterTextBlock = { id: createId(0, 'text'), type: 'text' as const, text: afterText };
+  const cursorBlockId = afterTextBlock.id;
+  const nextCursor = 0;
   if (firstTextIndex >= 0) {
     nextBlocks.splice(
       firstTextIndex,
       1,
       { ...firstText, text: beforeText },
       ...inserted,
-      ...(afterText ? [{ id: createId(0, 'text'), type: 'text' as const, text: afterText }] : [])
+      afterTextBlock
     );
   } else {
-    nextBlocks.push(firstText, ...inserted);
+    nextBlocks.push(firstText, ...inserted, afterTextBlock);
   }
   const nextAttachments = [...attachments, ...accepted];
   return {
@@ -139,7 +161,8 @@ export function insertManagedAttachmentsAtCursor(
       .filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text')
       .map((block) => block.text)
       .join('\n\n'),
-    cursor: beforeText.length,
+    cursor: nextCursor,
+    cursorBlockId,
   };
 }
 

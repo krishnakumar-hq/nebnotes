@@ -118,12 +118,20 @@ function AdminProfileContent() {
       setVerifying(true);
       setVerifyError(null);
       try {
-        const token = await user.getIdToken();
-        const res = await fetch('/api/admin/verify', {
+        let token = await user.getIdToken();
+        let res = await fetch('/api/admin/verify', {
           method: 'GET',
           headers: { Authorization: `Bearer ${token}` },
           cache: 'no-store',
         });
+        if (res.status === 401) {
+          token = await user.getIdToken(true);
+          res = await fetch('/api/admin/verify', {
+            method: 'GET',
+            headers: { Authorization: `Bearer ${token}` },
+            cache: 'no-store',
+          });
+        }
         const data = (await res.json().catch(() => null)) as {
           authorized?: boolean;
           role?: StaffRole;
@@ -361,10 +369,10 @@ function AdminProfileContent() {
             {verifyError || 'This account does not have active staff authorization.'}
           </p>
           <Link
-            href="/profile"
+            href="/admin"
             className="inline-flex items-center px-4 py-2 rounded-xl bg-slate-100 text-slate-800 text-xs font-semibold"
           >
-            Go to Student Profile
+            Back to Admin Portal
           </Link>
         </div>
       </div>

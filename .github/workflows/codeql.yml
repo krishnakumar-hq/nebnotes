@@ -21,11 +21,12 @@ concurrency:
 jobs:
   analyze:
     name: Analyze (${{ matrix.language }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       actions: read
       contents: read
+      security-events: write
     strategy:
       fail-fast: false
       matrix:
@@ -52,7 +53,6 @@ jobs:
           category: "/language:${{ matrix.language }}"
           # Private personal-account repositories cannot upload to GitHub Code Scanning
           # without a GitHub Code Security entitlement. Keep the full scan and retain SARIF.
-          upload: never
           output: codeql-results
 
       - name: Store CodeQL SARIF results
@@ -72,5 +72,5 @@ jobs:
             echo "## CodeQL analysis"
             echo "- The CodeQL scan runs for ${{ matrix.language }}."
             echo "- SARIF output is retained as a downloadable Actions artifact."
-            echo "- This private personal-account repository does not currently support Code Scanning uploads."
+            echo "- CodeQL results are uploaded to GitHub Code Scanning and retained as downloadable SARIF artifacts."
           } >> "$GITHUB_STEP_SUMMARY"
