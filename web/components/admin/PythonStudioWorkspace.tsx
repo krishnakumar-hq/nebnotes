@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import type { User } from 'firebase/auth';
 import {
   Activity, ArrowUp, ArrowDown, BookOpen, Boxes, CalendarDays, CheckCircle2,
@@ -20,7 +21,6 @@ import { UnifiedContentLibrary } from './UnifiedContentLibrary';
 import { AdminMediaManager } from './AdminMediaManager';
 import { AdminCalendarManager } from './AdminCalendarManager';
 import { StitchSystemHealthPanel } from './StitchSystemHealthPanel';
-import { ReauthModal } from './AdminGovernancePanels';
 import { PYTHON_STUDIO_DESKTOP_COMPAT_VERSION, PYTHON_STUDIO_WEB_VERSION } from '../../lib/pythonStudioWebVersion';
 
 type StudioView =
@@ -208,10 +208,12 @@ function SectionHeading({ title, description, actions }: { title: string; descri
 }
 
 export function PythonStudioWorkspace({ onOpenBachelor, onLockComplete }: { onOpenBachelor: () => void; onLockComplete: () => void }) {
+  const router = useRouter();
   const { user, loading } = useAuth();
   const [view, setView] = useState<StudioView>('school');
   const [schoolInitialContentId, setSchoolInitialContentId] = useState<string | undefined>();
   const [selectedTemplate, setSelectedTemplate] = useState<StudioTemplate | null>(null);
+  const [workspaceMessage, setWorkspaceMessage] = useState('');
 
   if (loading || !user) {
     return <section className="rounded-2xl border border-[#DCE5DC] bg-white p-6 text-sm text-[#66736A]" role="status">
@@ -239,6 +241,7 @@ export function PythonStudioWorkspace({ onOpenBachelor, onLockComplete }: { onOp
           Return to Admin overview
         </button>
       </div>
+      {workspaceMessage && <p role="status" className="rounded-xl border border-[#DCE5DC] bg-white px-4 py-3 text-sm text-[#526256]">{workspaceMessage}</p>}
       <nav aria-label="Academic content tools" className="flex flex-wrap gap-2 rounded-2xl border border-[#DCE5DC] bg-white p-2">
         {views.map((item) => {
           const Icon = item.icon;
@@ -1016,7 +1019,6 @@ function BulkQuestionImporter({ user }: { user: User }) {
   const [records, setRecords] = useState<Array<{number:string;question:string;answer:string}>>([]);
   const [nextIndex, setNextIndex] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [reauthOpen, setReauthOpen] = useState(false);
   const [message, setMessage] = useState('');
 
   useEffect(() => { if (!subjects.some((item) => item.id === subjectId)) setSubjectId(subjects[0]?.id || ''); }, [subjects, subjectId]);
@@ -1064,18 +1066,11 @@ function BulkQuestionImporter({ user }: { user: User }) {
 
   const saveNextBatch = () => {
     if (!chapterId || busy || nextIndex >= records.length) return;
-    setReauthOpen(true);
+    void persistNextBatch();
   };
 
   return (
     <section className="space-y-4">
-      <ReauthModal
-        open={reauthOpen}
-        user={user}
-        actionLabel="Save the next batch of Q&A drafts"
-        onClose={() => setReauthOpen(false)}
-        onSuccess={async () => { setReauthOpen(false); await persistNextBatch(); }}
-      />
       <SectionHeading title="Bulk Question & Answer Import" description="Paste a labelled Q&A bank once. This deterministic parser preserves the authored question, Markdown, LaTeX and answer text. The browser saves batches of 40 to stay below the existing API rate limit; up to 250 pairs can be queued." />
       <div className="grid gap-3 rounded-2xl border border-[#E0E7E0] bg-white p-4 sm:grid-cols-3">
         <label className="text-xs font-semibold">Grade<select value={grade} onChange={(event) => setGrade(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border px-3 text-sm font-normal">{GRADES.map((item)=><option key={item.id} value={String(item.id)}>{item.name}</option>)}</select></label>
@@ -1223,7 +1218,6 @@ function TwoSourceMcqImporter({ user }: { user: User }) {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [reauthOpen, setReauthOpen] = useState(false);
 
   useEffect(() => {
     if (!gradeSubjects.some((subject) => subject.id === subjectId)) setSubjectId(gradeSubjects[0]?.id || '');
@@ -1317,13 +1311,6 @@ function TwoSourceMcqImporter({ user }: { user: User }) {
 
   return (
     <div className="rounded-2xl border border-[#DCE5DC] bg-white p-5 space-y-4">
-      <ReauthModal
-        open={reauthOpen}
-        user={user}
-        actionLabel={'Queue '+Math.min(35,Math.max(0,records.length-nextIndex))+' matched MCQ(s) for editorial review'}
-        onClose={()=>setReauthOpen(false)}
-        onSuccess={async()=>{ setReauthOpen(false); await saveBatch(); }}
-      />
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div><h3 className="text-sm font-bold">Two-source MCQ batch importer</h3><p className="mt-1 text-xs leading-5 text-[#66736A]">Paste questions/options and the separate answer key/explanations. Matching is deterministic by question number; unmatched or incomplete entries are flagged and cannot be queued.</p></div>
         <span className="rounded-lg bg-[#EFF5EF] px-2.5 py-1.5 text-[10px] font-bold text-[#28632E]">Up to 250 parsed · 35 per save batch</span>
@@ -1345,7 +1332,7 @@ function TwoSourceMcqImporter({ user }: { user: User }) {
         <button type="button" onClick={()=>{setQuestionSource('');setAnswerSource('');setRecords([]);setNextIndex(0);setMessage('');setError('');}} className="min-h-10 rounded-lg border border-[#DCE5DC] px-4 text-xs font-semibold">Clear sources</button>
       </div>
       {records.length>0 && <div className="rounded-xl border border-[#E1E8E1] p-3">
-        <div className="flex flex-wrap items-center justify-between gap-2"><div><div className="text-xs font-bold">Matched preview</div><div className="mt-1 text-[11px] text-[#6B786D]">{records.length} parsed · {records.filter((item)=>!item.reviewReasons.length).length} ready · {records.filter((item)=>item.reviewReasons.length).length} NEEDS REVIEW · {nextIndex} queued</div></div><button type="button" onClick={()=>setReauthOpen(true)} disabled={busy || !chapterId || records.some((item)=>item.reviewReasons.length) || nextIndex>=records.length} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#21652A] px-4 text-xs font-semibold text-white disabled:opacity-40"><ShieldCheck className="h-4 w-4" />{busy?'Queueing…':'Queue next batch'}</button></div>
+        <div className="flex flex-wrap items-center justify-between gap-2"><div><div className="text-xs font-bold">Matched preview</div><div className="mt-1 text-[11px] text-[#6B786D]">{records.length} parsed · {records.filter((item)=>!item.reviewReasons.length).length} ready · {records.filter((item)=>item.reviewReasons.length).length} NEEDS REVIEW · {nextIndex} queued</div></div><button type="button" onClick={()=>void saveBatch()} disabled={busy || !chapterId || records.some((item)=>item.reviewReasons.length) || nextIndex>=records.length} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#21652A] px-4 text-xs font-semibold text-white disabled:opacity-40"><ShieldCheck className="h-4 w-4" />{busy?'Queueing…':'Queue next batch'}</button></div>
         <div className="mt-3 max-h-[360px] space-y-2 overflow-y-auto">{records.map((item,index)=><div key={item.number+'-'+index} className="rounded-lg bg-[#F7F9F7] p-3"><div className="flex items-start justify-between gap-2"><span className="text-xs font-bold">Q{item.number} · {item.question.slice(0,180)}</span><span className={'shrink-0 rounded px-2 py-1 text-[9px] font-bold '+(item.reviewReasons.length?'bg-amber-100 text-amber-900':'bg-green-100 text-green-900')}>{item.reviewReasons.length?'NEEDS REVIEW':'READY'}</span></div><div className="mt-2 grid grid-cols-2 gap-1 text-[10px] text-[#657166]">{(['A','B','C','D'] as const).map((key)=><div key={key}>{key}) {item.options[key] || '—'}</div>)}</div>{item.reviewReasons.length>0&&<p className="mt-2 text-[10px] text-amber-900">{item.reviewReasons.join(' · ')}</p>}</div>)}</div>
       </div>}
       {message && <p role="status" className="rounded-xl border border-[#DCE5DC] bg-[#F7F9F7] p-3 text-xs text-[#526256]">{message}</p>}
