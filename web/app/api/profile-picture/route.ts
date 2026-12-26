@@ -6,6 +6,8 @@ import { BoundedRateLimiter, getClientIp } from '../../../lib/securityUtils';
 
 const limiter = new BoundedRateLimiter(60_000, 12);
 const MAX_PROFILE_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_PROFILE_IMAGE_REQUEST_BYTES = MAX_PROFILE_IMAGE_BYTES + 64 * 1024;
+const MAX_DELETE_BODY_BYTES = 8 * 1024;
 const NO_STORE = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private' };
 const MEDIA_TYPES = {
   'image/jpeg': { extension: 'jpg', matches: (b: Uint8Array) => b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
@@ -14,6 +16,7 @@ const MEDIA_TYPES = {
 } as const;
 
 type SupportedImageType = keyof typeof MEDIA_TYPES;
+type LimitedBodyResult = { body: ArrayBuffer } | { tooLarge: true };
 
 function jsonError(message: string, status: number, code: string) {
   return NextResponse.json({ error: message, code }, { status, headers: NO_STORE });
@@ -21,7 +24,38 @@ function jsonError(message: string, status: number, code: string) {
 
 function sameOrigin(req: NextRequest): boolean {
   const origin = req.headers.get('origin');
-  return !origin || origin === req.nextUrl.origin;
+  if (origin) return origin === req.nextUrl.origin;
+  return req.headers.get('sec-fetch-site') === 'same-origin';
+}
+
+/** Enforces a byte limit while reading; Content-Length alone is not trusted. */
+async function readLimitedBody(req: Request, maxBytes: number): Promise<LimitedBodyResult> {
+  const declaredLength = Number(req.headers.get('content-length'));
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) return { tooLarge: true };
+
+  if (!req.body) return { body: new ArrayBuffer(0) };
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel().catch(() => undefined);
+      return { tooLarge: true };
+    }
+    chunks.push(value);
+  }
+
+  const combined = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    combined.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return { body: combined.buffer };
 }
 
 async function authenticate(req: NextRequest) {
@@ -31,7 +65,7 @@ async function authenticate(req: NextRequest) {
 
   const authorization = req.headers.get('authorization') || '';
   const match = authorization.match(/^Bearer\s+([A-Za-z0-9._-]+)$/);
-  if (!match) {
+  if (!match || match[1].length > 8192) {
     return { ok: false as const, response: jsonError('Sign in to manage your profile picture.', 401, 'UNAUTHENTICATED') };
   }
 
@@ -56,9 +90,28 @@ export async function POST(req: NextRequest) {
   const auth = await authenticate(req);
   if (!auth.ok) return auth.response;
 
-  const form = await req.formData().catch(() => null);
-  const file = form?.get('file');
-  if (!(file instanceof File)) return jsonError('Choose a profile image to upload.', 400, 'MISSING_FILE');
+  const bounded = await readLimitedBody(req, MAX_PROFILE_IMAGE_REQUEST_BYTES);
+  if ('tooLarge' in bounded) {
+    return jsonError('The upload request exceeds the 5 MiB file limit.', 413, 'PROFILE_IMAGE_REQUEST_TOO_LARGE');
+  }
+
+  let form: FormData | null = null;
+  try {
+    const replayableRequest = new Request(req.url, {
+      method: 'POST',
+      headers: req.headers,
+      body: bounded.body,
+    });
+    form = await replayableRequest.formData();
+  } catch {
+    return jsonError('The profile image upload is malformed.', 400, 'INVALID_MULTIPART_BODY');
+  }
+
+  const entries = Array.from(form.entries());
+  const file = form.get('file');
+  if (entries.length !== 1 || entries[0]?.[0] !== 'file' || !(file instanceof File)) {
+    return jsonError('Upload exactly one file in the file field.', 400, 'INVALID_FILE_FIELD');
+  }
   if (!file.size || file.size > MAX_PROFILE_IMAGE_BYTES) {
     return jsonError('Profile pictures must be between 1 byte and 5 MiB.', 413, 'PROFILE_IMAGE_SIZE_LIMIT');
   }
@@ -82,7 +135,7 @@ export async function POST(req: NextRequest) {
       httpMetadata: {
         contentType,
         contentDisposition: 'inline; filename="avatar.' + mediaType.extension + '"',
-        cacheControl: 'private, max-age=900, must-revalidate',
+        cacheControl: 'private, no-store',
       },
       customMetadata: {
         uploadedByUid: auth.identity.uid,
@@ -116,10 +169,21 @@ export async function DELETE(req: NextRequest) {
   const auth = await authenticate(req);
   if (!auth.ok) return auth.response;
 
-  const body = await req.json().catch(() => null) as { profileImagePath?: unknown } | null;
+  const bounded = await readLimitedBody(req, MAX_DELETE_BODY_BYTES);
+  if ('tooLarge' in bounded) {
+    return jsonError('The profile image deletion request is too large.', 413, 'REQUEST_TOO_LARGE');
+  }
+
+  let body: { profileImagePath?: unknown } | null = null;
+  try {
+    body = JSON.parse(new TextDecoder().decode(bounded.body)) as { profileImagePath?: unknown };
+  } catch {
+    return jsonError('The profile image deletion request is malformed.', 400, 'INVALID_JSON');
+  }
+
   const storageKey = body?.profileImagePath;
   if (!ownedProfileImageKey(storageKey, auth.identity.uid)) {
-    return jsonError('The profile image reference is invalid or does not belong to this account.', 400, 'INVALID_PROFILE_IMAGE_KEY');
+    return jsonError('The profile image reference is invalid or does not belong to this account.', 403, 'PROFILE_IMAGE_OWNER_MISMATCH');
   }
 
   const storage = getMediaStorage();
