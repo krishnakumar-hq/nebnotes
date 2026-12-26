@@ -135,7 +135,7 @@ export const Navbar: React.FC = () => {
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-3 sm:gap-4 sm:px-6 lg:px-8">
           <Link prefetch={false} href="/" className="inline-flex h-10 min-w-0 shrink-0 items-center gap-2.5 rounded-full pr-1" aria-label="NEB Notes Nepal home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/neb-notes-logo.png" alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-full object-contain" />
+            <img src="/neb-notes-logo-optimized.webp" alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-full object-contain" />
             <span className="hidden min-[360px]:inline whitespace-nowrap text-sm font-bold leading-none tracking-tight text-[#1D1D1F] sm:text-base">
               NEB Notes <span className="hidden sm:inline">Nepal</span>
             </span>
