@@ -207,7 +207,7 @@ export function StitchOverviewPanel({
             {stats ? stats.pendingReviews : '—'}
           </div>
           <div className="mt-1 text-xs text-[#6E6E73]">
-            {stats ? `${stats.needsReviewSchoolResources} awaiting QA` : 'Editorial review queue'}
+            {stats ? (stats.pendingReviews > 0 ? `${stats.pendingReviews} awaiting review` : 'All caught up') : 'Editorial review queue'}
           </div>
         </button>
 
@@ -338,10 +338,17 @@ export function StitchOverviewPanel({
                     {bar.detail} ({bar.pct}%)
                   </span>
                 </div>
-                <div className="w-full h-2.5 rounded-full bg-[#F5F5F7] overflow-hidden">
+                <div
+                  className="w-full h-2.5 rounded-full bg-[#F5F5F7] overflow-hidden"
+                  role="progressbar"
+                  aria-label={`${bar.label} content coverage`}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.max(0, Math.min(100, bar.pct))}
+                >
                   <div
                     className="h-full rounded-full bg-[#2E7D32] transition-all"
-                    style={{ width: `${Math.max(4, bar.pct)}%` }}
+                    style={{ width: `${Math.max(0, Math.min(100, bar.pct))}%` }}
                   />
                 </div>
               </button>
@@ -363,14 +370,22 @@ export function StitchOverviewPanel({
             </div>
 
             <div className="space-y-2.5">
-              <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-3">
-                <Clock className="w-4 h-4 text-amber-700 mt-0.5 shrink-0" />
+              <div className={`p-3.5 rounded-xl border flex items-start gap-3 ${stats && stats.pendingReviews > 0 ? 'bg-amber-50 border-amber-200' : 'bg-[#F0F7F2] border-[#C8E6C9]'}`}>
+                {stats && stats.pendingReviews > 0
+                  ? <Clock className="w-4 h-4 text-amber-700 mt-0.5 shrink-0" />
+                  : <CheckCircle2 className="w-4 h-4 text-[#2E7D32] mt-0.5 shrink-0" />}
                 <div className="text-xs">
-                  <div className="font-semibold text-amber-900">
-                    {stats?.pendingReviews ?? 0} Editorial Submissions Pending
+                  <div className={`font-semibold ${stats && stats.pendingReviews > 0 ? 'text-amber-900' : 'text-[#1D1D1F]'}`}>
+                    {stats
+                      ? stats.pendingReviews > 0
+                        ? `${stats.pendingReviews} submissions awaiting review`
+                        : 'No submissions awaiting review'
+                      : 'Checking editorial queue…'}
                   </div>
-                  <div className="text-amber-800/80 mt-0.5">
-                    Review drafts and resubmissions before public release.
+                  <div className={`mt-0.5 ${stats && stats.pendingReviews > 0 ? 'text-amber-800/80' : 'text-[#6E6E73]'}`}>
+                    {stats && stats.pendingReviews > 0
+                      ? 'Review submitted content before public release.'
+                      : 'There is nothing in the editorial queue requiring action.'}
                   </div>
                 </div>
               </div>
