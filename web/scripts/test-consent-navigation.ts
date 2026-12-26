@@ -114,4 +114,20 @@ for (const route of ['privacy', 'terms', 'cookies']) {
 assert.ok(read('web/app/editor-preview/page.tsx').includes("process.env.NODE_ENV !== 'development'"));
 assert.ok(read('web/app/dev/math-rendering-test/page.tsx').includes("process.env.NODE_ENV !== 'development'"));
 
+const adminGuard = read('web/components/admin/AdminPortalNavigationGuard.tsx');
+const adminLayout = read('web/app/admin/layout.tsx');
+const adminDashboard = read('web/app/admin/AdminDashboardClient.tsx');
+const adminShell = read('web/components/admin/AdminShell.tsx');
+const adminProfile = read('web/app/admin/profile/AdminProfileClient.tsx');
+assert.ok(adminLayout.includes('<AdminPortalNavigationGuard>{children}</AdminPortalNavigationGuard>'), 'all admin routes use the exit guard');
+assert.ok(adminGuard.includes("const STUDENT_PORTAL_PATH = '/dashboard'") && adminGuard.includes('router.replace(STUDENT_PORTAL_PATH)'), 'confirmed exit opens the student dashboard');
+assert.ok(adminGuard.includes('Your account will remain signed in') && !adminGuard.includes('signOutUser'), 'portal exit never signs out the Firebase account');
+assert.ok(adminGuard.includes("addEventListener('popstate'") && adminGuard.includes("addEventListener('beforeunload'"), 'browser Back/swipe and page unload are guarded');
+assert.ok(adminGuard.includes("event.preventDefault();") && adminGuard.includes('requestAdminPortalExit();'), 'same-tab links outside the admin area require confirmation');
+assert.ok(adminDashboard.includes('window.history.pushState') && adminDashboard.includes('__nebNotesAdminTab'), 'admin section changes create navigable browser history entries');
+assert.ok(adminDashboard.includes("window.addEventListener('popstate', handleAdminTabPopState)"), 'browser Back restores the preceding admin section');
+assert.ok(adminShell.includes('requestAdminPortalExit') && !adminShell.includes('onSignOut'), 'admin shell exit control requests portal exit instead of account sign-out');
+assert.ok(adminProfile.includes('requestAdminPortalExit') && !adminProfile.includes('signOutUser'), 'admin profile exit preserves the signed-in account');
+assert.ok(adminDashboard.includes('requestAdminPortalExit') && !adminDashboard.includes('signOutUser'), 'admin settings exit preserves the signed-in account');
+
 console.log('Consent choices, GA opt-in, navigation structure, contact Turnstile, same-origin APIs, legal routes and development-route guards passed.');
