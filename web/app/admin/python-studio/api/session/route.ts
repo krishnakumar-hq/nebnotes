@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
       payloadHash: '*',
     },
     auditAction: 'python_studio_unlock',
-    auditTarget: '/api/admin/python-studio/session',
+    auditTarget: '/admin/python-studio/api/session',
   });
 
   if (!auth.authorized || !auth.idToken || !auth.uid) {

@@ -258,7 +258,7 @@ export function PythonStudioWorkspace() {
       if (!valid) throw new Error('Every record needs contentType, destinationType, destinationId, title and body.');
       let saved = 0;
       for (const record of items) {
-        const token = await user.getIdToken();
+        const token = await user.getIdToken(true);
         const response = await fetch('/api/admin/site-content', {
           method: 'POST',
           headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
