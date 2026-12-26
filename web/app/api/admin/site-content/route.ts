@@ -261,13 +261,18 @@ export async function POST(req: NextRequest) {
       }
     }
   }
-  if (previous && (previous.status === 'published' || previous.status === 'archived') && status === 'draft') {
+  if (previous && (previous.status === 'published' || previous.status === 'archived') &&
+      !['published', 'unpublished', 'archived'].includes(status)) {
     const transitionAuth = await requirePermission(req.headers, 'content.publish', {
       primaryOwnerOnly: true, requireReauth: true,
       auditAction: previous.status === 'published' ? 'managed_site_content_unpublish' : 'managed_site_content_restore',
       auditTarget: '/api/admin/site-content',
     });
-    if (!transitionAuth.authorized) return jsonError(transitionAuth.error || 'Publishing permission and recent reauthentication are required to restore this item as a draft.', transitionAuth.status, transitionAuth.code);
+    if (!transitionAuth.authorized) return jsonError(
+      transitionAuth.error || 'Publishing permission and recent reauthentication are required to remove this item from student visibility.',
+      transitionAuth.status,
+      transitionAuth.code
+    );
   }
   if (!previous && id) return jsonError('Content was not found.', 404);
 
