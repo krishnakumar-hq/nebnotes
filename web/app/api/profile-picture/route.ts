@@ -97,9 +97,11 @@ export async function POST(req: NextRequest) {
 
   let form: FormData | null = null;
   try {
+    const replayHeaders = new Headers(req.headers);
+    replayHeaders.delete('content-length');
     const replayableRequest = new Request(req.url, {
       method: 'POST',
-      headers: req.headers,
+      headers: replayHeaders,
       body: bounded.body,
     });
     form = await replayableRequest.formData();
