@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Camera, CheckCircle2, Loader2, RefreshCw, Upload, X, AlertCircle } from 'lucide-react';
 import { validateProfileImageFile } from '../lib/bachelorAuthValidation';
+import { sanitizeProfileImageSrc } from '../lib/securityUtils';
 
 interface ProfilePhotoUploaderProps {
   avatarUrl?: string | null;
@@ -105,7 +106,9 @@ export function ProfilePhotoUploader({
     }
   };
 
-  const shownUrl = previewUrl || avatarUrl || null;
+  const shownUrl =
+    sanitizeProfileImageSrc(previewUrl, true) ||
+    sanitizeProfileImageSrc(avatarUrl);
   const gradientClass =
     accent === 'navy'
       ? 'from-[#0F172A] to-[#334155]'
