@@ -197,7 +197,7 @@ export default function ContactPage() {
               <div className="flex items-center space-x-3.5">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/neb-notes-logo.png"
+                  src="/neb-notes-logo-optimized.webp"
                   alt="NEB Notes Nepal Official Logo"
                   className="w-12 h-12 object-contain rounded-full shadow-sm"
                   width={48}
