@@ -82,6 +82,27 @@ assert.deepEqual(cursorInserted.blocks.map((block) =>
 ), ['alpha ', keys[1], keys[2], 'SELECTED omega']);
 assert.equal(cursorInserted.cursor, 6);
 assert.equal(cursorInserted.attachments.length, 2);
+
+// Insert into the SECOND text section, not the first section, after an existing image.
+// This reproduces: A → image → BCDEFG → image → PDF → HIJ.
+const targetedInsert = insertManagedAttachmentsAtCursor(
+  [
+    { id: 'section-a', type: 'text', text: 'A' },
+    { id: 'section-a-image', type: 'attachment', attachmentKey: keys[0] },
+    { id: 'section-b', type: 'text', text: 'BCDEFGHIJ' },
+  ],
+  [attachments[0]],
+  [attachments[1], attachments[2]],
+  6,
+  (index, kind) => kind + '-targeted-' + index,
+  'section-b'
+);
+assert.deepEqual(targetedInsert.blocks.map((block) =>
+  block.type === 'text' ? block.text : block.attachmentKey
+), ['A', keys[0], 'BCDEFG', keys[1], keys[2], 'HIJ']);
+assert.equal(targetedInsert.cursor, 6);
+assert.deepEqual(safeManagedContentBlocks(targetedInsert.blocks, targetedInsert.attachments, targetedInsert.body), targetedInsert.blocks,
+  'Ordered media inserted into later sections must survive validation and save/reload.');
 const duplicateInsert = insertManagedAttachmentsAtCursor(
   cursorInserted.blocks,
   cursorInserted.attachments,
@@ -265,7 +286,7 @@ assert.match(adminMediaManager, /filename: file\.name/);
 assert.doesNotMatch(adminMediaManager, /uploadFilesWithReauth/);
 assert.match(studentPreviewFrame, /admin-student-preview-root/);
 assert.match(studentPreviewFrame, /MutationObserver/);
-assert.match(editorPreview, /api\/media\/school/);
+assert.ok(editorPreview.includes(String.raw`\/api\/media\/school\/`), 'Editor preview allowlist must include the escaped managed-media route.');
 assert.match(adminShell, /handleSelect\('notifications'\)/);
 assert.ok(dashboard.includes("'audit', 'notifications', 'settings'"));
 assert.ok(adminShell.includes('[class*="bg-[#F0F7F2]"]'));
