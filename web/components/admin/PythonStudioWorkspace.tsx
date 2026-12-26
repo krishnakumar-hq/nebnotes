@@ -194,7 +194,7 @@ function SectionHeading({ title, description, actions }: { title: string; descri
   );
 }
 
-export function PythonStudioWorkspace({ onOpenBachelor }: { onOpenBachelor: () => void }) {
+export function PythonStudioWorkspace({ onOpenBachelor, onLockComplete }: { onOpenBachelor: () => void; onLockComplete: () => void }) {
   const router = useRouter();
   const { user, loading } = useAuth();
   const [view, setView] = useState<StudioView>('school');
@@ -210,13 +210,14 @@ export function PythonStudioWorkspace({ onOpenBachelor }: { onOpenBachelor: () =
     try {
       const response = await fetch('/admin/python-studio/api/session', { method: 'DELETE', cache: 'no-store' });
       if (!response.ok) throw new Error('The Studio could not be locked. Please try again.');
+      onLockComplete();
       router.replace('/admin');
     } catch {
       setWorkspaceMessage('The Studio could not be locked. Your session is still open; please retry.');
     } finally {
       setLockBusy(false);
     }
-  }, [router]);
+  }, [onLockComplete, router]);
 
   useEffect(() => {
     let active = true;

@@ -827,7 +827,7 @@ function AdminDashboardContent() {
       )}
 
       {activeTab === 'academicStudio' && isPrimarySuperAdmin && hasPerm('content.create') && (
-        <PythonStudioWorkspace onOpenBachelor={() => setActiveTab('bachelors')} />
+        <PythonStudioWorkspace onOpenBachelor={() => setActiveTab('bachelors')} onLockComplete={() => setActiveTab('overview')} />
       )}
 
       {activeTab === 'health' && hasPerm('content.read') && <StitchSystemHealthPanel user={user} />}
