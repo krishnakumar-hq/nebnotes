@@ -28,6 +28,32 @@ const blocks: ManagedContentBlock[] = [
 ];
 
 assert.deepEqual(safeManagedContentBlocks(blocks, attachments, 'Legacy body'), blocks);
+
+const visualSnapshots = [
+  { id: 'visual-heading', type: 'heading' as const, title: 'Introduction', content: '' },
+  { id: 'visual-equation', type: 'equation' as const, title: 'Newton second law', content: 'F=ma' },
+  { id: 'visual-image', type: 'image' as const, title: 'Free-body diagram', content: attachments[0].url },
+];
+const restoredVisual = safeManagedContentBlocks([
+  { id: 'visual-draft', type: 'text', text: '## Introduction\\n\\n$F=ma$', visualBlocks: visualSnapshots },
+], attachments, 'Fallback');
+assert.deepEqual(restoredVisual[0].type === 'text' ? restoredVisual[0].visualBlocks : undefined, visualSnapshots,
+  'Validated visual block snapshots must survive a save/reload conversion.');
+const rejectedVisual = safeManagedContentBlocks([
+  { id: 'visual-invalid', type: 'text', text: 'Safe fallback', visualBlocks: [
+    { id: 'duplicate', type: 'paragraph', title: '', content: 'one' },
+    { id: 'duplicate', type: 'script', title: '', content: 'not allowed' },
+  ] },
+], [], 'Fallback');
+assert.equal(rejectedVisual[0].type === 'text' ? rejectedVisual[0].visualBlocks : undefined, undefined,
+  'Invalid or duplicate visual blocks must be discarded instead of trusted.');
+const visualInsert = insertManagedAttachmentsAtCursor(
+  [{ id: 'visual-source', type: 'text', text: 'alpha omega', visualBlocks: visualSnapshots }],
+  [], [attachments[0]], 5, (index, kind) => kind + '-visual-' + index
+);
+assert.equal(visualInsert.blocks.some((block) => block.type === 'text' && 'visualBlocks' in block), false,
+  'Converting visual source to ordinary Markdown for cursor media insertion must not retain stale visual snapshots.');
+
 assert.deepEqual(
   safeManagedContentBlocks(null, attachments, 'Legacy body').map((block) => block.type),
   ['text', 'attachment', 'attachment', 'attachment', 'attachment', 'attachment'],
@@ -133,6 +159,10 @@ const blockHelper = source('shared/data/managedContentBlocks.ts');
 const adminApi = source('web/app/api/admin/site-content/route.ts');
 const publicApi = source('web/app/api/public-content/route.ts');
 const manager = source('web/components/admin/SchoolContentManager.tsx');
+const visualStudio = source('web/components/admin/PythonStudioWorkspace.tsx');
+const mediaManager = source('web/components/admin/AdminMediaManager.tsx');
+const adminShell = source('web/components/admin/AdminShell.tsx');
+
 const attachmentsRenderer = source('web/components/ManagedContentAttachments.tsx');
 const officeReader = source('web/components/OfficeDocumentViewer.tsx');
 const feed = source('web/components/PublishedContentFeed.tsx');
@@ -208,6 +238,19 @@ assert.match(dashboard, /uploadBachelorMedia/);
 assert.match(calendarPage, /\/api\/public-calendar-events/);
 assert.match(calendarPage, /managedCalendarEvents/);
 assert.match(manager, /status/);
+assert.match(visualStudio, /StudentPreviewFrame/);
+assert.match(visualStudio, /MathRenderer/);
+assert.match(visualStudio, /onSelectAsset/);
+assert.match(visualStudio, /visualBlocks:blocks/);
+assert.match(visualStudio, /sourceTool=python-studio-web/);
+assert.match(visualStudio, /records\.map\(/);
+assert.match(mediaManager, /onSelectAsset/);
+assert.match(manager, /makePrimary: status === 'published'/);
+assert.match(manager, /Show alongside existing/);
+assert.match(manager, /Replace current version/);
+assert.match(adminApi, /sourceTool === 'python-studio-web'/);
+assert.match(adminShell, /Academic Content Studio/);
+
 const noticePage = source('web/app/notices/NoticesPageContent.tsx');
 const resultPage = source('web/app/results/ResultsPageContent.tsx');
 const subjectPage = source('web/app/subjects/[subjectId]/SubjectDetailPageContent.tsx');
