@@ -1,6 +1,6 @@
 name = "nebnotes"
 workers_dev = true
-main = ".open-next/worker.js"
+main = "maintenance-worker.ts"
 compatibility_date = "2026-12-19"
 compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
 minify = true

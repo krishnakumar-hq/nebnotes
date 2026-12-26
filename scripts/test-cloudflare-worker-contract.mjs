@@ -79,6 +79,17 @@ const apiRoute = fs.readFileSync(path.join(root, 'web/app/api/admin/studio-libra
 assert.ok(apiRoute.includes('primaryOwnerOnly: true'),
   'Studio Library API must enforce primaryOwnerOnly authorization.');
 
+const workerConfig = fs.readFileSync(path.join(root, 'web/wrangler.worker.toml'), 'utf8');
+assert.match(workerConfig, /^main\s*=\s*"maintenance-worker\.ts"\s*$/m,
+  'Cloudflare must start through the global maintenance gate.');
+
+const maintenanceWorkerPath = path.join(root, 'web/maintenance-worker.ts');
+const maintenanceWorker = fs.readFileSync(maintenanceWorkerPath, 'utf8');
+assert.ok(maintenanceWorker.includes("import { default as openNextWorker } from './.open-next/worker.js'"),
+  'The maintenance wrapper must delegate normal traffic to the generated OpenNext Worker.');
+assert.ok(maintenanceWorker.includes('isMaintenanceExemptPath') && maintenanceWorker.includes('readMaintenanceMode'),
+  'The maintenance wrapper must preserve admin bypass and check the persistent setting.');
+
 const worker = path.join(root, 'web/.open-next/worker.js');
 assert.ok(fs.existsSync(worker), 'OpenNext Worker output is missing. Run cloudflare:build first.');
 const wranglerCli = path.join(root, 'node_modules/wrangler/bin/wrangler.js');
@@ -93,4 +104,4 @@ if (dryRun.status !== 0) {
   throw new Error('Wrangler Worker dry-run failed with exit ' + (dryRun.status ?? dryRun.error?.message) + '.');
 }
 process.stdout.write(output);
-console.log('Cloudflare Worker contract passed: Node runtime-only app routes, static curriculum routes, isolated preview D1 bindings, and Wrangler dry-run bundle validation.');
+console.log('Cloudflare Worker contract passed: Node runtime-only app routes, static curriculum routes, global maintenance wrapper, isolated preview D1 bindings, and Wrangler dry-run bundle validation.');

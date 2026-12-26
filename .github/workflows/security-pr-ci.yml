@@ -105,6 +105,9 @@ jobs:
       - name: Run shared D1 rate-limit tests
         run: npm run test:rate-limit
 
+      - name: Verify global maintenance enforcement and recovery bypass
+        run: npm run test:maintenance
+
       - name: Run analytics tests
         run: npm run test:analytics
 

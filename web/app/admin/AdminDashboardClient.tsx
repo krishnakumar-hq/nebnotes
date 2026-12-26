@@ -11,6 +11,7 @@ import { Breadcrumb } from '../../components/Breadcrumb';
 import { CoverageMatrix } from '../../components/CoverageMatrix';
 import { AdminAnalyticsTab } from '../../components/AdminAnalyticsTab';
 import { SchoolContentManager } from '../../components/admin/SchoolContentManager';
+import { AdminMaintenancePanel } from '../../components/admin/AdminMaintenancePanel';
 import type { ReauthOperationBinding } from '../../lib/adminReauthClient';
 import { PythonStudioWorkspace } from '../../components/admin/PythonStudioWorkspace';
 import { AdminCalendarManager } from '../../components/admin/AdminCalendarManager';
@@ -819,6 +820,10 @@ function AdminDashboardContent() {
           open={reauthOpen}
           user={user}
           actionLabel={reauthActionLabel}
+          requireSecondConfirmation={pendingReauthBinding?.action === 'platform_settings_update' && pendingReauthBinding?.resourceId === 'general'}
+          impactWarning={pendingReauthBinding?.action === 'platform_settings_update' && pendingReauthBinding?.resourceId === 'general'
+            ? 'This changes public website availability. Public pages and public APIs will show maintenance, while the Admin Portal remains accessible. Existing content and student data will not be changed.'
+            : undefined}
           onClose={() => {
             setReauthOpen(false);
             setPendingReauthAction(null);
@@ -932,7 +937,17 @@ function AdminDashboardContent() {
       )}
 
       {activeTab === 'settings' && hasPerm('settings.manage') && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="space-y-6">
+          <AdminMaintenancePanel
+            user={user}
+            onRequireReauth={(label, binding, retry) => {
+              setReauthActionLabel(label);
+              setPendingReauthBinding(binding);
+              setPendingReauthAction(() => retry);
+              setReauthOpen(true);
+            }}
+          />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-7 p-6 rounded-2xl bg-white border border-[#E5E5EA] space-y-4">
             <h2 className="text-base font-bold text-[#1D1D1F]">Security &amp; Platform Governance</h2>
             <p className="text-xs text-[#6E6E73] leading-relaxed">
@@ -986,6 +1001,7 @@ function AdminDashboardContent() {
                 Exit Admin Portal
               </button>
             </div>
+          </div>
           </div>
         </div>
       )}
