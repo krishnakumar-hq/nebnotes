@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { hasAnalyticsConsent, readConsent, saveConsent, trackAnalyticsEvent } from '../lib/consent';
+import { HOME_METADATA, SITE_ORIGIN, SITE_URL } from '../lib/siteIdentity';
 
 const values = new Map<string, string>();
 const events: string[] = [];
@@ -98,7 +99,9 @@ for (const rejected of ['Notice Board', 'Smart Study Tools', 'Engineered for Exa
   assert.ok(!home.includes(rejected), `homepage excludes the rejected ${rejected} section`);
 }
 assert.ok(!home.includes('ACADEMIC_CALENDAR_EVENTS') && !home.includes('Nepal Academic Calendar'));
-assert.ok(homePage.includes("alternates: { canonical: '/' }"), 'homepage canonical remains on the configured production origin');
+assert.equal(HOME_METADATA.alternates?.canonical, '/', 'homepage canonical remains at the root path');
+assert.equal(SITE_ORIGIN, 'https://nebnotes.pages.dev', 'homepage identity uses the configured production origin');
+assert.equal(HOME_METADATA.openGraph?.url, SITE_URL, 'homepage Open Graph URL matches the canonical site URL');
 assert.ok(contact.includes("action: 'contact'") && contact.includes('TURNSTILE_SECRET_KEY'));
 assert.ok(contactPage.includes('action="contact"') && contactPage.includes('turnstileToken'));
 assert.ok(!solver.includes('Access-Control-Allow-Origin') && !pdfProxy.includes('Access-Control-Allow-Origin'));
