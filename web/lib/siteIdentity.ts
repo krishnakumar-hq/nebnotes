@@ -2,9 +2,10 @@ import type { Metadata } from 'next';
 
 export const SITE_NAME = 'NEB Notes Nepal';
 export const SITE_ALTERNATE_NAME = 'NEB Notes';
+export const SITE_DOMAIN_NAME = 'nebnotes.pages.dev';
 export const SITE_ORIGIN = 'https://nebnotes.pages.dev';
 export const SITE_URL = `${SITE_ORIGIN}/`;
-export const SITE_DESCRIPTION = "Study notes, solved questions and practice resources for Nepal's Grades 6–12 curriculum and TU B.Sc. CSIT. Learn clearly and prepare with confidence.";
+export const SITE_DESCRIPTION = 'NEB and CDC curriculum notes, solved questions and exam preparation for Grades 6–12 (including SEE), plus TU B.Sc. CSIT course resources in Nepal.';
 
 export const HOME_METADATA: Metadata = {
   title: `${SITE_NAME} | Grades 6–12 & TU B.Sc. CSIT`,
@@ -47,7 +48,7 @@ export const SITE_STRUCTURED_DATA = {
       '@type': 'WebSite',
       '@id': `${SITE_URL}#website`,
       name: SITE_NAME,
-      alternateName: SITE_ALTERNATE_NAME,
+      alternateName: [SITE_ALTERNATE_NAME, SITE_DOMAIN_NAME],
       url: SITE_URL,
       description: SITE_DESCRIPTION,
       publisher: { '@id': `${SITE_URL}#organization` },
