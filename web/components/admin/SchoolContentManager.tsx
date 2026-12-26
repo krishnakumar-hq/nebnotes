@@ -65,7 +65,7 @@ const ChapterNotesReaderPreview = dynamic(
   { ssr: false, loading: () => <p role="status">Loading student lesson...</p> }
 );
 
-type Props = { user: User; canCreate: boolean; canEdit: boolean; canPublish: boolean; initialContentId?: string };
+type Props = { user: User; canCreate: boolean; canEdit: boolean; canPublish: boolean; initialContentId?: string; initialContentType?: ManagedContentType; lockContentType?: boolean };
 type HistoryRow = { version: number; action: string; snapshot_json: string; actor_email: string | null; created_at: string };
 type MediaAsset = ManagedContentAttachment & { uploadedAt?: string | null };
 type MediaQuota = {
@@ -143,10 +143,10 @@ function getFileMime(file: File): string {
   return extension ? mapping[extension] || '' : '';
 }
 
-export function SchoolContentManager({ user, canCreate, canEdit, canPublish, initialContentId }: Props) {
+export function SchoolContentManager({ user, canCreate, canEdit, canPublish, initialContentId, initialContentType = 'note', lockContentType = false }: Props) {
   const [items, setItems] = useState<ManagedSiteContent[]>([]);
   const [selectedId, setSelectedId] = useState('');
-  const [contentType, setContentType] = useState<ManagedContentType>('note');
+  const [contentType, setContentType] = useState<ManagedContentType>(initialContentType);
   const [destinationType, setDestinationType] = useState<ManagedDestinationType>('subject');
   const [destinationId, setDestinationId] = useState(SUBJECTS[0]?.id || '');
   const [title, setTitle] = useState('');
@@ -226,6 +226,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
   const filteredItems = useMemo(() => {
     const query = search.trim().toLowerCase();
     return items.filter((item) => {
+      if (lockContentType && item.contentType !== initialContentType) return false;
       if (typeFilter !== 'all' && item.contentType !== typeFilter) return false;
       if (statusFilter !== 'all' && item.status !== statusFilter) return false;
       if (!query) return true;
@@ -234,8 +235,14 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
         item.destinationId.toLowerCase().includes(query) ||
         item.contentType.includes(query);
     });
-  }, [items, search, typeFilter, statusFilter]);
+  }, [items, search, typeFilter, statusFilter, lockContentType, initialContentType]);
 
+  const selectedSubjectId = destinationType === 'chapter'
+    ? (CHAPTERS.find((chapter) => chapter.id === destinationId)?.subjectId || '')
+    : destinationType === 'subject' ? destinationId : '';
+  const selectedSubject = SUBJECTS.find((subject) => subject.id === selectedSubjectId);
+  const selectedGrade = selectedSubject ? String(selectedSubject.grade) : '';
+  const selectedSubjectChapters = CHAPTERS.filter((chapter) => chapter.subjectId === selectedSubjectId);
   const destinationLabel = destinationOptions.find((option) => option.id === destinationId)?.label || destinationId;
   const destinationLink = selectedId ? managedDestinationHref({ contentType, destinationType, destinationId }) : null;
   const attachedKeys = new Set(attachments.map((item) => item.storageKey).filter(Boolean));
@@ -501,9 +508,10 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
     closeMediaPreview();
     setSelectedId('');
     setVersion(0);
-    setContentType('note');
-    setDestinationType('subject');
-    setDestinationId(SUBJECTS[0]?.id || '');
+    setContentType(initialContentType);
+    const resetDestinationType: ManagedDestinationType = initialContentType === 'notice' ? 'notices' : initialContentType === 'result' ? 'results' : 'subject';
+    setDestinationType(resetDestinationType);
+    setDestinationId(initialContentType === 'notice' ? 'notice-board' : initialContentType === 'result' ? 'results-board' : (SUBJECTS[0]?.id || ''));
     setTitle('');
     setSummary('');
     setBody('');
@@ -1252,7 +1260,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <label className="block text-xs font-semibold text-[#53645A]">Content category
-                  <select value={contentType} onChange={(event) => changeContentType(event.target.value as ManagedContentType)} disabled={Boolean(selectedId) && !canEdit} className="mt-1 min-h-11 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 text-sm text-[#1D1D1F]">
+                  <select value={contentType} onChange={(event) => changeContentType(event.target.value as ManagedContentType)} disabled={lockContentType || (Boolean(selectedId) && !canEdit)} className="mt-1 min-h-11 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 text-sm text-[#1D1D1F]">
                     {Object.entries(TYPE_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
                   </select>
                 </label>
@@ -1268,92 +1276,49 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
 
               {contentType !== 'notice' && contentType !== 'result' && (
                 <div className="rounded-xl border border-[#D2D2D7] bg-[#F8FAF8] p-3 space-y-2">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#2E7D32]">
-                    Cascading Academic Selector (Grade → Subject → Chapter)
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <label className="block text-[11px] font-semibold text-[#53645A]">
-                      Grade (6–12)
-                      <select
-                        value={
-                          destinationType === 'chapter'
-                            ? (SUBJECTS.find((s) => s.id === CHAPTERS.find((c) => c.id === destinationId)?.subjectId)?.grade || '')
-                            : (SUBJECTS.find((s) => s.id === destinationId)?.grade || '')
-                        }
-                        onChange={(e) => {
-                          const g = e.target.value;
-                          const firstSubj = SUBJECTS.find((s) => s.grade === g);
-                          if (!firstSubj) return;
-                          if (destinationType === 'chapter') {
-                            const firstChap = CHAPTERS.find((c) => c.subjectId === firstSubj.id);
-                            if (firstChap) setDestinationId(firstChap.id);
-                          } else {
-                            setDestinationId(firstSubj.id);
-                          }
-                        }}
-                        className="mt-1 w-full rounded-lg border border-[#D2D2D7] bg-white px-2.5 py-1.5 text-xs text-[#1D1D1F]"
-                      >
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#2E7D32]">Academic destination · Grade → Subject → Lesson</div>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    <label className="block text-[11px] font-semibold text-[#53645A]">Grade (6–12)
+                      <select value={selectedGrade} onChange={(event) => {
+                        const firstSubject = SUBJECTS.find((subject) => String(subject.grade) === event.target.value);
+                        if (!firstSubject) return;
+                        const firstChapter = CHAPTERS.find((chapter) => chapter.subjectId === firstSubject.id);
+                        if (destinationType === 'chapter' && firstChapter) setDestinationId(firstChapter.id);
+                        else { setDestinationType('subject'); setDestinationId(firstSubject.id); }
+                      }} className="mt-1 w-full rounded-lg border border-[#D2D2D7] bg-white px-2.5 py-2 text-xs text-[#1D1D1F]">
                         <option value="">Select Grade</option>
-                        {[...GRADES].sort((a, b) => Number(a.id) - Number(b.id)).map((g) => (
-                          <option key={g.id} value={g.id}>{g.name}</option>
-                        ))}
+                        {[...GRADES].sort((a, b) => Number(a.id) - Number(b.id)).map((grade) => <option key={grade.id} value={String(grade.id)}>{grade.name}</option>)}
                       </select>
                     </label>
-                    <label className="block text-[11px] font-semibold text-[#53645A]">
-                      Subject
-                      <select
-                        value={
-                          destinationType === 'chapter'
-                            ? (CHAPTERS.find((c) => c.id === destinationId)?.subjectId || '')
-                            : destinationId
-                        }
-                        onChange={(e) => {
-                          const sid = e.target.value;
-                          if (destinationType === 'chapter') {
-                            const firstChap = CHAPTERS.find((c) => c.subjectId === sid);
-                            if (firstChap) setDestinationId(firstChap.id);
-                          } else {
-                            setDestinationId(sid);
-                          }
-                        }}
-                        className="mt-1 w-full rounded-lg border border-[#D2D2D7] bg-white px-2.5 py-1.5 text-xs text-[#1D1D1F]"
-                      >
+                    <label className="block text-[11px] font-semibold text-[#53645A]">Subject
+                      <select value={selectedSubjectId} onChange={(event) => {
+                        const subjectId = event.target.value;
+                        const firstChapter = CHAPTERS.find((chapter) => chapter.subjectId === subjectId);
+                        if (destinationType === 'chapter' && firstChapter) setDestinationId(firstChapter.id);
+                        else { setDestinationType('subject'); setDestinationId(subjectId); }
+                      }} disabled={!selectedGrade} className="mt-1 w-full rounded-lg border border-[#D2D2D7] bg-white px-2.5 py-2 text-xs text-[#1D1D1F] disabled:opacity-50">
                         <option value="">Select Subject</option>
-                        {SUBJECTS.filter((s) => {
-                          const activeGrade =
-                            destinationType === 'chapter'
-                              ? SUBJECTS.find((sub) => sub.id === CHAPTERS.find((c) => c.id === destinationId)?.subjectId)?.grade
-                              : SUBJECTS.find((sub) => sub.id === destinationId)?.grade;
-                          return !activeGrade || s.grade === activeGrade;
-                        }).map((s) => (
-                          <option key={s.id} value={s.id}>Grade {s.grade} · {s.name}</option>
-                        ))}
+                        {SUBJECTS.filter((subject) => !selectedGrade || String(subject.grade) === selectedGrade).map((subject) => <option key={subject.id} value={subject.id}>Grade {subject.grade} · {subject.name}{subject.stream ? ' (' + subject.stream + ')' : ''}</option>)}
                       </select>
                     </label>
-                    {destinationType === 'chapter' && (
-                      <label className="block text-[11px] font-semibold text-[#53645A]">
-                        Chapter / Lesson
-                        <select
-                          value={destinationId}
-                          onChange={(e) => setDestinationId(e.target.value)}
-                          className="mt-1 w-full rounded-lg border border-[#D2D2D7] bg-white px-2.5 py-1.5 text-xs text-[#1D1D1F]"
-                        >
-                          {CHAPTERS.filter((c) => c.subjectId === (CHAPTERS.find((ch) => ch.id === destinationId)?.subjectId || '')).map((c) => (
-                            <option key={c.id} value={c.id}>Ch {c.number}: {c.title}</option>
-                          ))}
-                        </select>
-                      </label>
-                    )}
+                    <label className="block text-[11px] font-semibold text-[#53645A]">Lesson / chapter
+                      <select aria-label="Choose lesson or chapter" value={destinationType === 'chapter' ? destinationId : ''} onChange={(event) => {
+                        const chapterId = event.target.value;
+                        if (chapterId) { setDestinationType('chapter'); setDestinationId(chapterId); }
+                        else { setDestinationType('subject'); setDestinationId(selectedSubjectId); }
+                      }} disabled={!selectedSubjectId} className="mt-1 w-full rounded-lg border border-[#D2D2D7] bg-white px-2.5 py-2 text-xs text-[#1D1D1F] disabled:opacity-50">
+                        <option value="">Subject page (no specific lesson)</option>
+                        {selectedSubjectChapters.map((chapter) => <option key={chapter.id} value={chapter.id}>Ch {chapter.number}: {chapter.title}</option>)}
+                      </select>
+                    </label>
                   </div>
+                  <p className="text-[11px] text-[#6E6E73]">Choose a lesson to publish directly to that lesson page. Leave the lesson empty to publish to the subject page.</p>
                 </div>
               )}
 
-              <label className="block text-xs font-semibold text-[#53645A]">Exact public destination
-                <select required value={destinationId} onChange={(event) => setDestinationId(event.target.value)} disabled={contentType === 'notice' || contentType === 'result'} className="mt-1 min-h-11 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 text-sm text-[#1D1D1F]">
-                  {destinationOptions.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
-                </select>
-                <span className="mt-1 block font-normal text-[#6E6E73]">This item will appear at: {destinationLabel}</span>
-              </label>
+              <p className="rounded-lg border border-[#E5E5EA] bg-[#FAFCFA] px-3 py-2 text-xs text-[#53645A]">
+                Student destination: <strong className="text-[#1D1D1F]">{destinationLabel}</strong>
+              </p>
 
               <label className="block text-xs font-semibold text-[#53645A]">Title
                 <input required maxLength={200} value={title} onChange={(event) => setTitle(event.target.value)} disabled={!canChangeSelected} placeholder="Enter the title students will see" className="mt-1 min-h-11 w-full rounded-xl border border-[#D2D2D7] px-3 text-sm text-[#1D1D1F]" />
