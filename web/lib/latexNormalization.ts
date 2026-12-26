@@ -10,6 +10,17 @@ function normalizeMathSegment(segment: string): string {
 }
 
 /**
+ * Converts legacy escaped line separators to real newlines while preserving TeX commands
+ * whose names begin with the characters "\\n".
+ */
+export function normalizeLegacyEscapedNewlines(content: string): string {
+  return content.replace(
+    /\\n(?!(?:eq|u|abla|otin|ot|ewline|oindent|ormalsize)\b)/g,
+    '\n'
+  );
+}
+
+/**
  * Repairs double-escaped TeX delimiters and known commands from JSON content.
  * Fenced and inline code spans are left unchanged.
  */

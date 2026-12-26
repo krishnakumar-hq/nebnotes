@@ -10,6 +10,7 @@ import {
 } from '../../../../lib/rbacServer';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 import { recordAdminActivity } from '../../../../lib/adminActivity';
+import { createSecureId } from '../../../../lib/secureIds';
 
 
 const rolesLimiter = new BoundedRateLimiter(60_000, 30);
@@ -19,10 +20,7 @@ const NO_STORE_HEADERS = {
 };
 
 function makeId(prefix: string): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return `${prefix}_${crypto.randomUUID()}`;
-  }
-  return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+  return createSecureId(prefix);
 }
 
 export async function GET(req: NextRequest) {

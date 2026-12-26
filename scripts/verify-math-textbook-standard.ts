@@ -31,11 +31,13 @@ for (const hubFile of [
 
 // 2. Ensure MathSolutionLayout supports structured steps, tables, and conclusions
 const layoutSrc = fs.readFileSync('web/components/MathSolutionLayout.tsx', 'utf8');
+const newlineNormalizationSrc = fs.readFileSync('web/lib/latexNormalization.ts', 'utf8');
 assert.ok(layoutSrc.includes('export interface SolutionStep'), 'MathSolutionLayout must export SolutionStep.');
 assert.ok(layoutSrc.includes('export interface WorkedSolution'), 'MathSolutionLayout must export WorkedSolution.');
 assert.ok(layoutSrc.includes('<table'), 'MathSolutionLayout must render HTML tables.');
 assert.ok(layoutSrc.includes('Conclusion:'), 'MathSolutionLayout must render Conclusion.');
-assert.ok(layoutSrc.includes('otin'), 'MathSolutionLayout newline normalization must preserve \\notin.');
+assert.ok(layoutSrc.includes('normalizeLegacyEscapedNewlines'), 'MathSolutionLayout must use the shared newline normalizer.');
+assert.ok(newlineNormalizationSrc.includes('otin'), 'Shared newline normalization must preserve \\notin.');
 
 for (const [hubPath, anchor] of [
   ['web/components/MathChapter1Hub.tsx', 'ex-1-1'],

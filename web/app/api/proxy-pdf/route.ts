@@ -19,12 +19,17 @@ const ALLOWED_HOSTS = [
   'www.prasiddhaacharya.com.np',
 ];
 
-function isHostAllowed(hostname: string): boolean {
-  const host = hostname.toLowerCase();
-  if (ALLOWED_HOSTS.includes(host)) return true;
-  // Allow official Nepal government educational portals
-  if (host.endsWith('.gov.np') && !host.includes('..')) return true;
-  return false;
+const ALLOWED_HOST_SET = new Set(ALLOWED_HOSTS);
+
+/** Validate every requested destination, including redirects, against the exact allowlist. */
+export function isAllowedPdfProxyDestination(url: URL): boolean {
+  return (
+    (url.protocol === 'http:' || url.protocol === 'https:') &&
+    !url.username &&
+    !url.password &&
+    !url.port &&
+    ALLOWED_HOST_SET.has(url.hostname.toLowerCase())
+  );
 }
 
 /**
@@ -49,7 +54,7 @@ export async function GET(req: NextRequest) {
     if (parsed.username || parsed.password) {
       return NextResponse.json({ error: 'Embedded URL credentials are not permitted.' }, { status: 400 });
     }
-    if (parsed.port && parsed.port !== '80' && parsed.port !== '443') {
+    if (parsed.port) {
       return NextResponse.json({ error: 'Non-standard ports are not permitted.' }, { status: 403 });
     }
   } catch {
@@ -57,7 +62,7 @@ export async function GET(req: NextRequest) {
   }
 
   // SSRF Protection: Enforce strict whitelist
-  if (!isHostAllowed(parsed.hostname)) {
+  if (!isAllowedPdfProxyDestination(parsed)) {
     return NextResponse.json(
       { error: 'Forbidden: Proxying is restricted to authorized Nepal educational authority domains.' },
       { status: 403 }
@@ -70,7 +75,7 @@ export async function GET(req: NextRequest) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000); // 15s timeout
 
-    let fetchTarget = targetUrl;
+    let fetchTarget = parsed.toString();
     let upstreamResponse = await fetch(fetchTarget, {
       signal: controller.signal,
       redirect: 'manual',
@@ -89,8 +94,15 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ error: 'Redirection location missing.' }, { status: 502 });
       }
 
-      const redirectUrl = new URL(redirectLocation, fetchTarget);
-      if (!isHostAllowed(redirectUrl.hostname)) {
+      let redirectUrl: URL;
+      try {
+        redirectUrl = new URL(redirectLocation, fetchTarget);
+      } catch {
+        clearTimeout(timeout);
+        return NextResponse.json({ error: 'Invalid proxy redirect destination.' }, { status: 502 });
+      }
+
+      if (!isAllowedPdfProxyDestination(redirectUrl)) {
         clearTimeout(timeout);
         return NextResponse.json(
           { error: 'Forbidden: Proxy redirect destination is outside authorized educational domains.' },

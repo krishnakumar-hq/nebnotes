@@ -10,8 +10,8 @@ const registry = readFileSync(new URL('../shared/data/grade11ScienceCurriculum.t
 const route = readFileSync(new URL('../web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx', import.meta.url), 'utf8');
 
 for (const heading of ['6.1 Oxidation and reduction', '6.2 Oxidation number and assignment rules', '6.3 Balancing by oxidation-number method', '6.4 Electrolysis and electrolytic cells', '6.4.1 Predicting products of electrolysis', '6.4.2 Faraday’s laws']) assert.ok(source.includes(heading), `Missing section ${heading}`);
-for (let n = 1; n <= 12; n += 1) assert.match(source, new RegExp(`\{number:${n},question:`), `Missing Unit 6 MCQ ${n}`);
-for (let n = 1; n <= 13; n += 1) assert.match(source, new RegExp(`\{number:${n},question:`), `Missing Unit 6 written question ${n}`);
+for (let n = 1; n <= 12; n += 1) assert.match(source, new RegExp(`{number:${n},question:`), `Missing Unit 6 MCQ ${n}`);
+for (let n = 1; n <= 13; n += 1) assert.match(source, new RegExp(`{number:${n},question:`), `Missing Unit 6 written question ${n}`);
 assert.equal((source.match(/export const CHEMISTRY_UNIT6_MCQS[\s\S]*?\n\];/)[0].match(/\{number:\d+,question:/g) ?? []).length, 12);
 assert.equal((source.match(/export const CHEMISTRY_UNIT6_WORKED[\s\S]*?\n\];/)[0].match(/\{number:\d+,question:/g) ?? []).length, 3);
 assert.match(source, /none of the four printed choices is correct/i);

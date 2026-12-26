@@ -101,14 +101,22 @@ async function runTests() {
   const mockGlobals = globalThis as unknown as Record<string, unknown>;
   const originalMockDb = mockGlobals.__MOCK_ANALYTICS_DB__;
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
-    const url = typeof input === 'string' ? input : input.toString();
-    if (url.includes('securetoken@system.gserviceaccount.com')) {
+    const requestUrl = input instanceof Request ? new URL(input.url) : new URL(input.toString());
+    if (
+      requestUrl.protocol === 'https:' &&
+      requestUrl.hostname === 'www.googleapis.com' &&
+      requestUrl.pathname === '/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'
+    ) {
       return new Response(JSON.stringify({ keys: [publicJwk] }), {
         status: 200,
         headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=3600' },
       });
     }
-    if (url.includes('firestore.googleapis.com')) {
+    if (
+      requestUrl.protocol === 'https:' &&
+      requestUrl.hostname === 'firestore.googleapis.com' &&
+      requestUrl.pathname.startsWith('/v1/projects/')
+    ) {
       return new Response(JSON.stringify([]), { status: 200 });
     }
     return originalFetch(input, init);

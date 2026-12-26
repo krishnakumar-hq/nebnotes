@@ -354,8 +354,12 @@ async function runTests() {
   // or testing requirePermission directly + route handlers with unauthenticated/malformed requests.
   const originalFetch = globalThis.fetch;
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
-    const url = typeof input === 'string' ? input : input.toString();
-    if (url.includes('securetoken@system.gserviceaccount.com')) {
+    const requestUrl = input instanceof Request ? new URL(input.url) : new URL(input.toString());
+    if (
+      requestUrl.protocol === 'https:' &&
+      requestUrl.hostname === 'www.googleapis.com' &&
+      requestUrl.pathname === '/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'
+    ) {
       return new Response(JSON.stringify({ keys: [publicJwk] }), {
         status: 200,
         headers: { 'content-type': 'application/json', 'cache-control': 'max-age=3600' },

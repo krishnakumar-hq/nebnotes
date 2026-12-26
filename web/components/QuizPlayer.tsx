@@ -7,6 +7,7 @@ import { SolvedQuestion } from '../../shared';
 import { MathRenderer } from './MathRenderer';
 import { analyticsTracker } from '../lib/analytics/tracker';
 import { NumberOdometer } from './ui/motion/AnimatedPrimitives';
+import { createSecureId } from '../lib/secureIds';
 
 interface QuizPlayerProps {
   questions: SolvedQuestion[];
@@ -25,7 +26,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({ questions, quizTitle, as
   const [quizCompleted, setQuizCompleted] = useState(false);
   const questionStartRef = useRef<number>(Date.now());
   const quizStartRef = useRef<number>(Date.now());
-  const quizSessionIdRef = useRef<string>(`qs_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`);
+  const quizSessionIdRef = useRef<string>(createSecureId('qs'));
   const attemptedCountRef = useRef<number>(0);
 
   if (mcqQuestions.length === 0) {
@@ -120,7 +121,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({ questions, quizTitle, as
     questionStartRef.current = Date.now();
     quizStartRef.current = Date.now();
     attemptedCountRef.current = 0;
-    quizSessionIdRef.current = `qs_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    quizSessionIdRef.current = createSecureId('qs');
   };
 
   if (quizCompleted) {

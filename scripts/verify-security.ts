@@ -21,9 +21,10 @@ import {
 import { POST as contactPost } from '../web/app/api/contact/route';
 import { POST as solverPost } from '../web/app/api/solver/route';
 import { GET as searchGet } from '../web/app/api/search/route';
-import { GET as proxyPdfGet } from '../web/app/api/proxy-pdf/route';
+import { GET as proxyPdfGet, isAllowedPdfProxyDestination } from '../web/app/api/proxy-pdf/route';
 import { POST as turnstilePost } from '../web/app/api/auth/verify-turnstile/route';
 import { bachelorStore } from '../web/lib/bachelorStore';
+import { normalizeLegacyEscapedNewlines } from '../web/lib/latexNormalization';
 
 function toBase64Url(input: Buffer | Uint8Array | string): string {
   const buf = typeof input === 'string' ? Buffer.from(input, 'utf8') : Buffer.from(input);
@@ -547,7 +548,7 @@ async function runSecurityRegressionSuite() {
 
     // Rate limiting on verify-turnstile
     let saw429 = false;
-    const turnstileRateLimitTestIp = `198.51.100.${Math.floor(Math.random() * 254) + 1}`;
+    const turnstileRateLimitTestIp = '198.51.100.247';
     for (let i = 0; i < 25; i++) {
       const res = await turnstilePost(
         new NextRequest('http://localhost:3000/api/auth/verify-turnstile', {
@@ -848,8 +849,12 @@ async function runSecurityRegressionSuite() {
     };
     process.env.GEMINI_API_KEY = 'test-only-solver-key';
     globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
-      const url = input instanceof Request ? input.url : String(input);
-      if (url.startsWith('https://generativelanguage.googleapis.com/')) {
+      const requestUrl = input instanceof Request ? new URL(input.url) : new URL(input.toString());
+      if (
+        requestUrl.protocol === 'https:' &&
+        requestUrl.hostname === 'generativelanguage.googleapis.com' &&
+        requestUrl.pathname.startsWith('/v1beta/models/')
+      ) {
         return new Response(JSON.stringify({
           candidates: [{
             content: {
@@ -921,6 +926,23 @@ async function runSecurityRegressionSuite() {
 
   // 7. XSS & Dangerous URL Sanitization (Cat 11)
   {
+    assert.equal(
+      normalizeLegacyEscapedNewlines(String.raw`Line one\nLine two`),
+      'Line one\nLine two',
+      'ordinary escaped line breaks become real newlines'
+    );
+    for (const texCommand of [
+      String.raw`\neq`,
+      String.raw`\nu`,
+      String.raw`\nabla`,
+      String.raw`\notin`,
+      String.raw`\not`,
+      String.raw`\newline`,
+      String.raw`\noindent`,
+      String.raw`\normalsize`,
+    ]) {
+      assert.equal(normalizeLegacyEscapedNewlines(texCommand), texCommand, `TeX command ${texCommand} is preserved`);
+    }
     assert.equal(sanitizeSafeUrl('javascript:alert(1)', { allowRelative: true }), null);
     assert.equal(sanitizeSafeUrl('data:text/html,<script>alert(1)</script>', { allowRelative: true }), null);
     assert.equal(sanitizeSafeUrl('//evil.com/payload', { allowRelative: true }), null);
@@ -931,6 +953,25 @@ async function runSecurityRegressionSuite() {
     assert.ok(!escaped.includes('<') && !escaped.includes('>'));
 
     const rootDir = path.resolve(__dirname, '..');
+    for (const sourcePath of [
+      'web/components/ProfilePhotoUploader.tsx',
+      'web/app/profile/page.tsx',
+      'web/app/auth/register/RegisterClient.tsx',
+      'web/app/auth/complete-profile/page.tsx',
+    ]) {
+      const source = fs.readFileSync(path.join(rootDir, sourcePath), 'utf8');
+      assert.doesNotMatch(
+        source,
+        /dangerouslySetInnerHTML|\.innerHTML\s*=|insertAdjacentHTML\s*\(/,
+        `${sourcePath} must not reinterpret user-controlled text as HTML`
+      );
+    }
+
+    const cookieConsentSrc = fs.readFileSync(path.join(rootDir, 'web/components/CookieConsent.tsx'), 'utf8');
+    assert.doesNotMatch(cookieConsentSrc, /dangerouslySetInnerHTML/);
+    assert.match(cookieConsentSrc, /createElement\('script'\)/);
+    assert.match(cookieConsentSrc, /encodeURIComponent\(MEASUREMENT_ID\)/);
+
     const mathRendererSrc = fs.readFileSync(
       path.join(rootDir, 'web/components/MathRenderer.tsx'),
       'utf8'
@@ -942,6 +983,58 @@ async function runSecurityRegressionSuite() {
 
   // 8. SSRF & Disguised PDF Proxy Protections (Cat 12 / SSRF)
   {
+    assert.equal(isAllowedPdfProxyDestination(new URL('https://neb.gov.np/document.pdf')), true);
+    assert.equal(isAllowedPdfProxyDestination(new URL('https://www.neb.gov.np/document.pdf')), true);
+    assert.equal(isAllowedPdfProxyDestination(new URL('https://unlisted.gov.np/document.pdf')), false);
+    assert.equal(isAllowedPdfProxyDestination(new URL('https://neb.gov.np.attacker.example/document.pdf')), false);
+    assert.equal(isAllowedPdfProxyDestination(new URL('https://user:pass@neb.gov.np/document.pdf')), false);
+    assert.equal(isAllowedPdfProxyDestination(new URL('https://neb.gov.np:8443/document.pdf')), false);
+    assert.equal(isAllowedPdfProxyDestination(new URL('http://neb.gov.np:443/document.pdf')), false);
+    assert.equal(isAllowedPdfProxyDestination(new URL('file:///etc/passwd')), false);
+
+    const originalProxyFetch = globalThis.fetch;
+    let proxyFetchCount = 0;
+    globalThis.fetch = (async () => {
+      proxyFetchCount += 1;
+      return new Response(null, {
+        status: 302,
+        headers: { location: 'http://127.0.0.1:8080/admin' },
+      });
+    }) as typeof fetch;
+    try {
+      const redirectedToPrivateNetwork = await proxyPdfGet(
+        new NextRequest('http://localhost:3000/api/proxy-pdf?url=https%3A%2F%2Fneb.gov.np%2Fsource.pdf')
+      );
+      assert.equal(redirectedToPrivateNetwork.status, 403);
+      assert.equal(proxyFetchCount, 1, 'private redirect target is rejected before a second outbound request');
+    } finally {
+      globalThis.fetch = originalProxyFetch;
+    }
+
+    let allowedRedirectCalls = 0;
+    globalThis.fetch = (async () => {
+      allowedRedirectCalls += 1;
+      if (allowedRedirectCalls === 1) {
+        return new Response(null, {
+          status: 302,
+          headers: { location: 'https://www.neb.gov.np/approved.pdf' },
+        });
+      }
+      return new Response(new Uint8Array([37, 80, 68, 70]), {
+        status: 200,
+        headers: { 'Content-Type': 'application/pdf' },
+      });
+    }) as typeof fetch;
+    try {
+      const allowedRedirect = await proxyPdfGet(
+        new NextRequest('http://localhost:3000/api/proxy-pdf?url=https%3A%2F%2Fneb.gov.np%2Fsource.pdf')
+      );
+      assert.equal(allowedRedirect.status, 200);
+      assert.equal(allowedRedirectCalls, 2, 'one approved redirect hop remains supported');
+    } finally {
+      globalThis.fetch = originalProxyFetch;
+    }
+
     const ssrfEvil = await proxyPdfGet(
       new NextRequest('http://localhost:3000/api/proxy-pdf?url=https://evil.example/secret.pdf')
     );
