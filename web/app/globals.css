@@ -1,5 +1,4 @@
 @import '../../design-system/neb-notes-nepal/tokens.css';
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Serif+Devanagari:wght@400;600;700&display=swap');
 @import 'katex/dist/katex.min.css';
 @tailwind base;
 @tailwind components;
