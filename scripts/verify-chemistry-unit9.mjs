@@ -1,11 +1,12 @@
+import { readChemistryLearning } from './chemistry-verification-source.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import ts from '../web/node_modules/typescript/lib/typescript.js';
+import ts from 'typescript';
 
 const require = createRequire(import.meta.url);
 const sourcePath = new URL('../shared/data/chemistryUnit9Learning.ts', import.meta.url);
-const routePath = new URL('../web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx', import.meta.url);
+const routePath = new URL('../web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx', import.meta.url);
 const unitsPath = new URL('../shared/data/grade11ChemistryUnits.ts', import.meta.url);
 const registryPath = new URL('../shared/data/grade11ScienceCurriculum.ts', import.meta.url);
 const hubPath = new URL('../web/components/ChemistryUnit9Hub.tsx', import.meta.url);
@@ -13,7 +14,7 @@ const visualsPath = new URL('../web/components/ChemistryUnit9Visuals.tsx', impor
 const questionCardPath = new URL('../web/components/ChemistryQuestionCard.tsx', import.meta.url);
 
 console.log('Compiling and loading shared/data/chemistryUnit9Learning.ts...');
-const compiled = ts.transpile(readFileSync(sourcePath, 'utf8'), {
+const compiled = ts.transpile(readChemistryLearning(sourcePath), {
   module: ts.ModuleKind.CommonJS,
   target: ts.ScriptTarget.ES2022
 });

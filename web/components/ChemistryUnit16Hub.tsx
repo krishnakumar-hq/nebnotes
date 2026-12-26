@@ -1,4 +1,8 @@
 'use client';
+import { useChemistryMcqBank, useChemistryCheckedSetter } from '../hooks/useChemistryMcqBank';
+import { ChemistryPreviewContext, ChemistryQuestionContext } from './ChemistryMcqFeedback';
+import type { SchoolLessonHubProps } from './SchoolLessonMcqs';
+import type { ChemistryUnit16Bank } from '../../shared/data/chemistryUnit16Mcqs.server';
 
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -16,18 +20,7 @@ import {
   TrendingUp,
   Layers
 } from 'lucide-react';
-import {
-  CHEMISTRY_UNIT16_METADATA,
-  CHEMISTRY_UNIT16_NOTES,
-  CHEMISTRY_UNIT16_WORKED,
-  CHEMISTRY_UNIT16_MCQS,
-  CHEMISTRY_UNIT16_SHORT,
-  CHEMISTRY_UNIT16_LONG,
-  CHEMISTRY_UNIT16_ACTIVITIES,
-  CHEMISTRY_UNIT16_IMPORTANT,
-  ChemistryUnit16Module,
-  ChemistryUnit16Question
-} from '../../shared/data/chemistryUnit16Learning';
+import { CHEMISTRY_UNIT16_METADATA, CHEMISTRY_UNIT16_NOTES, CHEMISTRY_UNIT16_WORKED, CHEMISTRY_UNIT16_SHORT, CHEMISTRY_UNIT16_LONG, CHEMISTRY_UNIT16_ACTIVITIES, CHEMISTRY_UNIT16_IMPORTANT, ChemistryUnit16Module, ChemistryUnit16Question } from '../../shared/data/chemistryUnit16Learning';
 import { ChemistryQuestionCard } from './ChemistryQuestionCard';
 import { MathRenderer } from './MathRenderer';
 import { ChemistryMcqFeedback, ChemistryMcqOption } from './ChemistryMcqFeedback';
@@ -55,7 +48,7 @@ const modules: { id: ChemistryUnit16Module; label: string; description: string; 
   {
     id: 'exercises',
     label: 'Exercises & Practice',
-    description: '13 textbook MCQs, 8 multi-part short answer questions, 6 long answer questions (including Q14 cash flow graph), and industrial survey project work.',
+    description: 'Interactive MCQs and complete written practice.',
     className: 'border-amber-200 bg-amber-50 text-amber-950'
   },
   {
@@ -101,11 +94,15 @@ function WrittenQuestion({
   );
 }
 
-export function ChemistryUnit16Hub() {
+export function ChemistryUnit16Hub({ previewItem }: SchoolLessonHubProps) {
   const [active, setActive] = useState<ChemistryUnit16Module>('notes');
   const [selected, setSelected] = useState<Record<number, number>>({});
-  const [checked, setChecked] = useState<Record<number, boolean>>({});
+  const [checked, setCheckedRaw] = useState<Record<number, boolean>>({});
   const [mcqSearch, setMcqSearch] = useState('');
+  const chemistryBank = useChemistryMcqBank<ChemistryUnit16Bank>("g11-chem-c14", 16, previewItem);
+  const CHEMISTRY_UNIT16_MCQS = chemistryBank.items;
+  const setChecked = useChemistryCheckedSetter(setCheckedRaw, checked, selected, chemistryBank.check);
+
 
   const resetMcqs = () => {
     setSelected({});
@@ -124,7 +121,7 @@ export function ChemistryUnit16Hub() {
       q.choices.some((c) => c.toLowerCase().includes(mcqSearch.toLowerCase()))
   );
 
-  return (
+  return <ChemistryPreviewContext.Provider value={Boolean(previewItem)}><ChemistryQuestionContext.Provider value={{ unit: 16, positions: chemistryBank.positions }}>{chemistryBank.error && <p role="alert" className="text-red-700">{chemistryBank.error}</p>}{((
     <main className="min-h-screen overflow-x-clip bg-[#fbfaf5] pb-16 text-slate-800">
       <div className="mx-auto w-full px-3.5 py-7 sm:px-6 lg:px-8">
         <Link
@@ -372,7 +369,7 @@ export function ChemistryUnit16Hub() {
                       >
                         <div className="flex items-baseline justify-between gap-2">
                           <span className="text-xs font-bold text-amber-800">MCQ {qIdx}</span>
-                          <span className="text-[11px] text-slate-400">{q.sourceId}</span>
+
                         </div>
                         <div className="mt-1 font-semibold text-slate-900">
                           <MathRenderer content={q.question} />
@@ -543,5 +540,5 @@ export function ChemistryUnit16Hub() {
         </div>
       </div>
     </main>
-  );
+  ))}</ChemistryQuestionContext.Provider></ChemistryPreviewContext.Provider>;
 }

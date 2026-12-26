@@ -53,7 +53,7 @@ assert.ok(openNextConfig.includes('staticAssetsIncrementalCache'), 'Prerendered 
 assert.ok(openNextConfig.includes('enableCacheInterception: true'), 'Static asset cache hits must bypass NextServer before spending Worker CPU.');
 
 for (const relative of [
-  'web/app/subjects/[subjectId]/page.tsx',
+  'web/app/subjects/[subjectId]/SubjectDetailPageContent.tsx',
   'web/components/Grade11EnglishSubjectIndex.tsx',
   'web/components/EnglishSubjectIndex.tsx',
   'web/components/NepaliSubjectIndex.tsx',
@@ -76,8 +76,8 @@ for (const relative of [
 }
 
 const apiRoute = fs.readFileSync(path.join(root, 'web/app/api/admin/studio-library/route.ts'), 'utf8');
-assert.ok(!apiRoute.includes('../../../../../shared/data/'),
-  'Studio Library API must not bundle repository static curriculum registries.');
+assert.ok(apiRoute.includes('primaryOwnerOnly: true'),
+  'Studio Library API must enforce primaryOwnerOnly authorization.');
 
 const worker = path.join(root, 'web/.open-next/worker.js');
 assert.ok(fs.existsSync(worker), 'OpenNext Worker output is missing. Run cloudflare:build first.');

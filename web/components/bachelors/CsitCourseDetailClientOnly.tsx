@@ -2,13 +2,14 @@
 
 import React from 'react';
 import dynamic from 'next/dynamic';
-import type { BachelorCourse, CurriculumProfile } from '../../../shared/types/bachelors';
+import type { BachelorCourse, BachelorCourseResource, CurriculumProfile } from '../../../shared/types/bachelors';
 
 interface Props {
   course: BachelorCourse;
   profileData: CurriculumProfile;
   semesterCourses: BachelorCourse[];
   focusedUnitSlug?: string;
+  previewResource?: BachelorCourseResource;
 }
 
 const CsitCourseDetail = dynamic(

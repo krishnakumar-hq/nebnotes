@@ -1,4 +1,8 @@
 'use client';
+import { useChemistryMcqBank, useChemistryCheckedSetter } from '../hooks/useChemistryMcqBank';
+import { ChemistryPreviewContext, ChemistryQuestionContext } from './ChemistryMcqFeedback';
+import type { SchoolLessonHubProps } from './SchoolLessonMcqs';
+import type { ChemistryUnit15Bank } from '../../shared/data/chemistryUnit15Mcqs.server';
 
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -14,18 +18,7 @@ import {
   Beaker,
   ShieldAlert
 } from 'lucide-react';
-import {
-  CHEMISTRY_UNIT15_METADATA,
-  CHEMISTRY_UNIT15_NOTES,
-  CHEMISTRY_UNIT15_WORKED,
-  CHEMISTRY_UNIT15_MCQS,
-  CHEMISTRY_UNIT15_SHORT,
-  CHEMISTRY_UNIT15_LONG,
-  CHEMISTRY_UNIT15_ACTIVITIES,
-  CHEMISTRY_UNIT15_IMPORTANT,
-  ChemistryUnit15Module,
-  ChemistryUnit15Question
-} from '../../shared/data/chemistryUnit15Learning';
+import { CHEMISTRY_UNIT15_METADATA, CHEMISTRY_UNIT15_NOTES, CHEMISTRY_UNIT15_WORKED, CHEMISTRY_UNIT15_SHORT, CHEMISTRY_UNIT15_LONG, CHEMISTRY_UNIT15_ACTIVITIES, CHEMISTRY_UNIT15_IMPORTANT, ChemistryUnit15Module, ChemistryUnit15Question } from '../../shared/data/chemistryUnit15Learning';
 import { ChemistryQuestionCard } from './ChemistryQuestionCard';
 import { MathRenderer } from './MathRenderer';
 import { ChemistryMcqFeedback, ChemistryMcqOption } from './ChemistryMcqFeedback';
@@ -97,11 +90,15 @@ function WrittenQuestion({
   );
 }
 
-export function ChemistryUnit15Hub() {
+export function ChemistryUnit15Hub({ previewItem }: SchoolLessonHubProps) {
   const [active, setActive] = useState<ChemistryUnit15Module>('notes');
   const [selected, setSelected] = useState<Record<number, number>>({});
-  const [checked, setChecked] = useState<Record<number, boolean>>({});
+  const [checked, setCheckedRaw] = useState<Record<number, boolean>>({});
   const [mcqSearch, setMcqSearch] = useState('');
+  const chemistryBank = useChemistryMcqBank<ChemistryUnit15Bank>("g11-chem-c13", 15, previewItem);
+  const CHEMISTRY_UNIT15_MCQS = chemistryBank.items;
+  const setChecked = useChemistryCheckedSetter(setCheckedRaw, checked, selected, chemistryBank.check);
+
 
   const resetMcqs = () => {
     setSelected({});
@@ -120,7 +117,7 @@ export function ChemistryUnit15Hub() {
       q.choices.some((c) => c.toLowerCase().includes(mcqSearch.toLowerCase()))
   );
 
-  return (
+  return <ChemistryPreviewContext.Provider value={Boolean(previewItem)}><ChemistryQuestionContext.Provider value={{ unit: 15, positions: chemistryBank.positions }}>{chemistryBank.error && <p role="alert" className="text-red-700">{chemistryBank.error}</p>}{((
     <main className="min-h-screen overflow-x-clip bg-[#fbfaf5] pb-16 text-slate-800">
       <div className="mx-auto w-full px-3.5 py-7 sm:px-6 lg:px-8">
         <Link
@@ -334,7 +331,7 @@ export function ChemistryUnit15Hub() {
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                   <div>
                     <span className="text-xs font-bold uppercase tracking-wider text-amber-800">Section A • Objective Assessment</span>
-                    <h3 className="text-xl font-extrabold text-slate-900">Textbook Multiple Choice Questions (10 MCQs)</h3>
+                    <h3 className="text-xl font-extrabold text-slate-900">Textbook Multiple Choice Questions (1MCQ practice)</h3>
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="rounded-full bg-amber-50 px-3.5 py-1 text-xs font-bold text-amber-900 border border-amber-200">
@@ -378,7 +375,7 @@ export function ChemistryUnit15Hub() {
                       >
                         <div className="flex items-baseline justify-between gap-2">
                           <span className="text-xs font-bold text-amber-800">MCQ {qNum}</span>
-                          <span className="text-[11px] text-slate-400">{q.sourceId}</span>
+
                         </div>
                         <div className="mt-1 font-semibold text-slate-900">
                           <MathRenderer content={q.question} />
@@ -532,5 +529,5 @@ export function ChemistryUnit15Hub() {
         </div>
       </div>
     </main>
-  );
+  ))}</ChemistryQuestionContext.Provider></ChemistryPreviewContext.Provider>;
 }

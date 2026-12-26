@@ -1,3 +1,6 @@
+import { getStaticSchoolMcqs, staticSchoolSource } from '../../../../lib/staticSchoolMcqs';
+import publishedMcqs from '../../../../../shared/data/publishedMcqs.json';
+import { validManagedMcqMetadata } from '../../../../lib/managedSchoolMcqs';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
@@ -7,6 +10,7 @@ import { safeManagedAttachments } from '../../../../lib/managedContentAttachment
 import { getMediaBucket } from '../../../../lib/mediaBucket';
 import { isManagedContentType, isManagedDestination, type ManagedContentStatus } from '../../../../../shared/data/managedSiteContent';
 import { safeManagedContentBlocks } from '../../../../../shared/data/managedContentBlocks';
+import { STATIC_EDITOR_CONTENT_RECORDS } from '../../../../../shared/data/editorContentCatalog.generated';
 
 
 const limiter = new BoundedRateLimiter(60_000, 50);
@@ -106,7 +110,7 @@ export async function POST(req: NextRequest) {
   const metadata: Record<string, string | number | boolean> = {};
   if (raw.metadata && typeof raw.metadata === 'object' && !Array.isArray(raw.metadata)) {
     for (const [key, value] of Object.entries(raw.metadata as Record<string, unknown>).slice(0, 30)) {
-      if (/^[a-zA-Z][a-zA-Z0-9_-]{0,39}$/.test(key) && (typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value)) || (typeof value === 'string' && value.length <= 500))) metadata[key] = value;
+      if (/^[a-zA-Z][a-zA-Z0-9_-]{0,39}$/.test(key) && (typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value)) || (typeof value === 'string' && value.length <= (key === 'mcqExplanation' ? 8000 : 500)))) metadata[key] = value;
     }
   }
   if (raw.attachments !== undefined && !Array.isArray(raw.attachments)) return jsonError('Attachments must be an array.', 400);
@@ -122,6 +126,9 @@ export async function POST(req: NextRequest) {
   if (typeof metadata.publishAt === 'string' && typeof metadata.expiresAt === 'string' &&
       Date.parse(metadata.expiresAt) <= Date.parse(metadata.publishAt)) {
     return jsonError('The notice expiry must be later than its scheduled publication time.', 400, 'INVALID_NOTICE_SCHEDULE');
+  }
+  if (subtype === 'mcq' && (contentType !== 'question' || destinationType !== 'chapter' || !validManagedMcqMetadata(metadata))) {
+    return jsonError('An MCQ requires a chapter, four nonempty options and a correct answer.', 400, 'INVALID_MCQ');
   }
   const status = raw.status;
   const makePrimary = raw.makePrimary === true;
@@ -139,7 +146,7 @@ export async function POST(req: NextRequest) {
     : id ? 'content.edit' as const : 'content.create' as const;
   const auth = await requirePermission(req.headers, neededPermission, {
     primaryOwnerOnly: true,
-    requireReauth: status === 'published' || status === 'unpublished' || status === 'archived',
+    requireReauth: true,
     auditAction: status === 'published' ? 'managed_site_content_publish' : status === 'unpublished' ? 'managed_site_content_unpublish' : status === 'archived' ? 'managed_site_content_archive' : status === 'needs_review' ? 'managed_site_content_submit_review' : 'managed_site_content_save',
     auditTarget: '/api/admin/site-content',
   });
@@ -167,12 +174,80 @@ export async function POST(req: NextRequest) {
 
   const now = new Date().toISOString();
   const resourceId = id || `site_${crypto.randomUUID().replace(/-/g, '')}`;
+  if (subtype === 'mcq') {
+    const index = await db.prepare("SELECT name FROM sqlite_master WHERE type='index' AND name='idx_managed_school_mcq_prompt'").first();
+    if (!index) return jsonError('MCQ editing requires schema migration 0016 in this environment.', 503, 'MCQ_MIGRATION_REQUIRED');
+    const legacyDuplicate = publishedMcqs.some((item) =>
+      item.status === 'published' && item.chapterId === destinationId && item.questionText?.trim() === body
+    );
+    if (legacyDuplicate) return jsonError('This prompt already exists in the published question bank.', 409, 'DUPLICATE_MCQ');
+    const duplicate = await db.prepare("SELECT id FROM managed_site_content WHERE content_type='question' AND subtype='mcq' AND destination_type='chapter' AND destination_id=?1 AND body=?2 AND id<>?3")
+      .bind(destinationId, body, id).first();
+    if (duplicate) return jsonError('This chapter already contains this MCQ prompt.', 409, 'DUPLICATE_MCQ');
+  }
   const previous = id ? await db.prepare(`SELECT * FROM managed_site_content WHERE id = ?1`).bind(id).first<ContentRow>() : null;
   if (id && !previous) return jsonError('Content was not found. Refresh the list and try again.', 404);
   if (previous && previous.version !== Number(version)) return jsonError('This content changed in another session. Reload the latest version before saving.', 409);
+  if (subtype === 'mcq') {
+    const sameSource = String(metadata.sourceIdentifier || safeObject(previous?.metadata_json).sourceIdentifier || '');
+    const duplicateSource = getStaticSchoolMcqs(String(destinationId)).find((item) =>
+      item.questionText?.trim() === body && item.id !== sameSource);
+    if (duplicateSource) return jsonError('This prompt already exists in the static lesson. Adopt that source instead.', 409, 'DUPLICATE_MCQ');
+  }
+  const previousMetadata = safeObject(previous?.metadata_json);
+  if (previousMetadata.sourceType === 'static-json') {
+    metadata.sourceType = 'static-json';
+    metadata.sourceIdentifier = previousMetadata.sourceIdentifier;
+  }
+  if (metadata.sourceType === 'static-json') {
+    const source = STATIC_EDITOR_CONTENT_RECORDS.find((entry) => entry.sourceIdentifier === metadata.sourceIdentifier) || staticSchoolSource(String(metadata.sourceIdentifier || ''));
+    if (source && staticSchoolSource(source.sourceIdentifier) && (!staticSchoolSource(source.sourceIdentifier)?.adoptable || subtype !== 'mcq')) {
+      return jsonError('This static MCQ must retain its question type and have four supported options.', 400, 'INVALID_STATIC_SOURCE');
+    }
+    if (!source || !['note', 'question'].includes(source.type) || contentType !== source.type ||
+        !source.record.chapterId || destinationType !== 'chapter' || destinationId !== source.record.chapterId) {
+      return jsonError('The static source or its destination is not supported for adoption.', 400, 'INVALID_STATIC_SOURCE');
+    }
+    try {
+      const existing = await db.prepare(`SELECT id FROM managed_site_content WHERE
+        json_extract(CASE WHEN json_valid(metadata_json) THEN metadata_json ELSE '{}' END, '$.sourceType')='static-json' AND
+        json_extract(CASE WHEN json_valid(metadata_json) THEN metadata_json ELSE '{}' END, '$.sourceIdentifier')=?1 LIMIT 1`)
+        .bind(source.sourceIdentifier).first<{ id: string }>();
+      if (existing && existing.id !== id) return NextResponse.json({ error: 'This source already has a managed copy. Open the existing record.', code: 'STATIC_SOURCE_ALREADY_ADOPTED', existingId: existing.id }, { status: 409, headers: HEADERS });
+      const guard = await db.prepare("SELECT name FROM sqlite_master WHERE type='index' AND name='idx_managed_content_static_source'").first<{ name: string }>();
+      if (!guard) return jsonError('Static adoption requires migration 0014 in this database.', 503, 'STATIC_VISIBILITY_MIGRATION_REQUIRED');
+    } catch {
+      return jsonError('Could not verify static source adoption in this database.', 503, 'STATIC_SOURCE_CHECK_FAILED');
+    }
+  }
+  if (status === 'published') {
+    const sourceIdentifier = typeof metadata.sourceIdentifier === 'string'
+      ? metadata.sourceIdentifier
+      : typeof previousMetadata.sourceIdentifier === 'string' ? previousMetadata.sourceIdentifier : '';
+    const isStaticAdoption = metadata.sourceType === 'static-json' || previousMetadata.sourceType === 'static-json';
+    if (isStaticAdoption && sourceIdentifier) {
+      try {
+        const visibility = await db.prepare(
+          `SELECT is_visible FROM managed_static_content_visibility WHERE source_identifier = ?1 LIMIT 1`
+        ).bind(sourceIdentifier).first<{ is_visible: number }>();
+        if (!visibility || visibility.is_visible !== 0) {
+          return jsonError('Hide the original static lesson from students before publishing its managed copy.', 409, 'STATIC_SOURCE_STILL_VISIBLE');
+        }
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (/no such table/i.test(message)) {
+          return jsonError('Static visibility controls are unavailable until migration 0014 is applied to this database.', 503, 'STATIC_VISIBILITY_MIGRATION_REQUIRED');
+        }
+        if (/no such column/i.test(message)) {
+          return jsonError('The static visibility table exists but its schema is incomplete. Verify migration 0014 in this database.', 503, 'STATIC_VISIBILITY_SCHEMA_INVALID');
+        }
+        return jsonError('Could not verify the original static lesson visibility. Nothing was published.', 503, 'STATIC_VISIBILITY_CHECK_FAILED');
+      }
+    }
+  }
   if (previous && (previous.status === 'published' || previous.status === 'archived') && status === 'draft') {
     const transitionAuth = await requirePermission(req.headers, 'content.publish', {
-      primaryOwnerOnly: true, requireReauth: true,
+      primaryOwnerOnly: true, requireReauth: false,
       auditAction: previous.status === 'published' ? 'managed_site_content_unpublish' : 'managed_site_content_restore',
       auditTarget: '/api/admin/site-content',
     });

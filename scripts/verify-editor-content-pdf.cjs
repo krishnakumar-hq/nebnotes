@@ -1,0 +1,13 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const crypto = require('node:crypto');
+require('tsx/cjs');
+const { EDITOR_CONTENT_PDF: pdf } = require('../web/lib/editorContentPdf.server.ts');
+const { EDITOR_STUDIO_SCHOOL_NOTES } = require('../shared/data/editorGeneratedStudioSchoolNotes.ts');
+const original = fs.readFileSync('shared/private-assets/editor-content/' + pdf.filename);
+assert.deepEqual(Buffer.from(pdf.base64, 'base64'), original);
+assert.equal(crypto.createHash('sha256').update(original).digest('hex'), pdf.sha256);
+assert.equal(fs.existsSync('web/public/documents/editor-content/' + pdf.filename), false);
+const note = EDITOR_STUDIO_SCHOOL_NOTES.find((item) => item.id === pdf.sourceContentId);
+assert.ok(note && note.lessonText.includes('/documents/editor-content/' + pdf.filename));
+console.log('PASS: original PDF preserved byte-for-byte outside public assets and linked to its visibility-controlled lesson');

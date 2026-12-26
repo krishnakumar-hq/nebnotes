@@ -9,6 +9,7 @@ import { GRADE11_MANAGEMENT_NOTES } from './grade11ManagementNotes';
 import { BASIC_SECONDARY_NOTES } from './basicSecondaryNotes';
 import { GRADE11_NEPALI_NOTES } from './grade11NepaliNotes';
 import { GRADE12_NEPALI_NOTES } from './grade12NepaliNotes';
+import { EDITOR_STUDIO_SCHOOL_NOTES } from './editorGeneratedStudioSchoolNotes';
 
 export { GRADE12_SCIENCE_NOTES } from './grade12ScienceNotes';
 export { GRADE12_MANAGEMENT_NOTES } from './grade12ManagementNotes';
@@ -21,12 +22,8 @@ export { BASIC_SECONDARY_NOTES } from './basicSecondaryNotes';
 export { GRADE11_NEPALI_NOTES } from './grade11NepaliNotes';
 export { GRADE12_NEPALI_NOTES } from './grade12NepaliNotes';
 
-import { EDITOR_SCHOOL_NOTES } from './editorGeneratedSchoolNotes';
-import { EDITOR_STUDIO_SCHOOL_NOTES } from './editorGeneratedStudioSchoolNotes';
 
 export const CHAPTER_NOTES: ChapterNote[] = [
-  ...EDITOR_SCHOOL_NOTES,
-  ...EDITOR_STUDIO_SCHOOL_NOTES,
   ...GRADE12_SCIENCE_NOTES,
   ...GRADE12_MANAGEMENT_NOTES,
   ...SEE_GRADE10_NOTES,
@@ -37,6 +34,7 @@ export const CHAPTER_NOTES: ChapterNote[] = [
   ...GRADE12_NEPALI_NOTES,
   ...GRADE11_MANAGEMENT_NOTES,
   ...BASIC_SECONDARY_NOTES,
+  ...EDITOR_STUDIO_SCHOOL_NOTES,
   {
     id: 'note-g12-phy-c01',
     chapterId: 'g12-phy-c01',

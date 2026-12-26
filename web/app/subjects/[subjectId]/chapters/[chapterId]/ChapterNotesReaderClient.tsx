@@ -1,8 +1,11 @@
 'use client';
+import { EDITOR_SCHOOL_NOTE_CHAPTERS } from '../../../../../../shared/data/editorSchoolNoteChapters.generated';
+import type { ChapterNote } from '../../../../../../shared/types';
 
 import React, { useState, useMemo, useEffect, Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
+import { useStaticContentVisibility } from '../../../../../lib/useStaticContentVisibility';
 import Link from 'next/link';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Breadcrumb } from '../../../../../components/Breadcrumb';
@@ -13,6 +16,7 @@ import { ChapterNoteGlossary } from '../../../../../components/ChapterNoteGlossa
 import { MathSolutionLayout } from '../../../../../components/MathSolutionLayout';
 import { BookmarkButton } from '../../../../../components/BookmarkButton';
 import { ChapterProgressTracker } from '../../../../../components/ChapterProgressTracker';
+import type { ManagedSiteContent } from '../../../../../../shared/data/managedSiteContent';
 import { PublishedContentFeed } from '../../../../../components/PublishedContentFeed';
 import { PublishedMcqPlayer } from '../../../../../components/PublishedMcqPlayer';
 const MathChapter1Hub = dynamic(() => import('../../../../../components/MathChapter1Hub').then((m) => m.MathChapter1Hub));
@@ -104,19 +108,35 @@ import {
 } from 'lucide-react';
 import { useToast } from '../../../../../components/ui/motion/ToastProvider';
 
-function ChapterNotesReaderContent() {
+function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, previewItem }: { previewSubjectId?: string; previewChapterId?: string; previewItem?: ManagedSiteContent } = {}) {
   const params = useParams();
   const searchParams = useSearchParams();
   const router = useRouter();
   const toast = useToast();
   const prefersReducedMotion = useReducedMotion();
 
-  const subjectId = params?.subjectId as string;
-  const chapterId = params?.chapterId as string;
+  const subjectId = previewSubjectId || params?.subjectId as string;
+  const chapterId = previewChapterId || params?.chapterId as string;
 
   const subject = dataStore.getSubjectById(subjectId);
   const chapter = dataStore.getChapterById(chapterId, subjectId);
-  const note = dataStore.getChapterNote(chapterId, subjectId);
+  const baseNote = dataStore.getChapterNote(chapterId, subjectId);
+  const controlledChapter = EDITOR_SCHOOL_NOTE_CHAPTERS.includes(chapterId);
+  const [loadedNote, setLoadedNote] = useState<{ chapterId: string; note: ChapterNote | null } | null>(null);
+  useEffect(() => {
+    if (!controlledChapter) return;
+    const controller = new AbortController();
+    fetch('/api/school-static-note?' + new URLSearchParams({ chapterId, subjectId }), { cache: 'no-store', signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('School note unavailable');
+        const data = await response.json() as { note: ChapterNote | null };
+        setLoadedNote({ chapterId, note: data.note });
+      }).catch(() => { /* Withhold controlled content if visibility cannot be checked. */ });
+    return () => controller.abort();
+  }, [chapterId, subjectId, controlledChapter]);
+  const sourceNote = controlledChapter ? (loadedNote?.chapterId === chapterId ? loadedNote.note : null) : baseNote;
+  const hiddenStaticContentIds = useStaticContentVisibility();
+  const note = sourceNote && hiddenStaticContentIds && !hiddenStaticContentIds.has(sourceNote.id) ? sourceNote : null;
   const isCurrentPythonStudioPairLesson = subjectId === 'g11-sci-math' && chapterId === 'g11-mat-text-c10';
   const studentFacingNoteSections = useMemo(() => {
     const sections = note?.sections || [];
@@ -126,9 +146,6 @@ function ChapterNotesReaderContent() {
       && sections[0].heading.trim().toLowerCase() === 'introduction'
       && /@\[(?:pdf|document)\]/i.test(sections[0].content)
     ) {
-      // The current Python Studio record contains a single attached study PDF,
-      // not a prose introduction. Give the student-facing attachment a clear
-      // section label without rewriting the authored source record.
       return [{ ...sections[0], heading: 'Chapter Study Material' }];
     }
     return sections;
@@ -143,12 +160,8 @@ function ChapterNotesReaderContent() {
     () => {
       if (isGrade11MathChapter1) return [];
       const questions = dataStore.getQuestions({ chapterId, subjectId })
-        .filter((question) => question.type !== 'mcq');
+        .filter((question) => hiddenStaticContentIds && question.type !== 'mcq' && !hiddenStaticContentIds.has(question.id));
       if (isCurrentPythonStudioPairLesson) {
-        // Legacy textbook solutions are retained for administrators in the
-        // source library, but are not mixed into the newer Python Studio lesson.
-        // Only explicitly published/verified records saved against the canonical
-        // chapter ID are student-facing.
         return questions.filter((question) => (
           question.chapterId === chapterId
           && (question.status === 'published' || question.status === 'verified')
@@ -163,7 +176,7 @@ function ChapterNotesReaderContent() {
       }
       return questions;
     },
-    [chapter?.number, chapterId, subjectId, isCurrentPythonStudioPairLesson, isGrade11MathChapter1, isGrade11MathFunctions],
+    [chapter?.number, chapterId, subjectId, isCurrentPythonStudioPairLesson, isGrade11MathChapter1, isGrade11MathFunctions, hiddenStaticContentIds],
   );
   const chapterImportantQuestions = useMemo(() => {
     const questions = dataStore.getImportantQuestions({ chapterId, subjectId });
@@ -216,6 +229,7 @@ function ChapterNotesReaderContent() {
   const crossSubject = crossSubjectChapter ? dataStore.getSubjectById(crossSubjectChapter.subjectId) : null;
 
   useEffect(() => {
+    if (previewChapterId) return;
     if (legacyMathChapter?.compatibility === 'redirect') {
       router.replace(`/subjects/${subjectId}/chapters/${getGrade11MathTextbookChapterId(legacyMathChapter.canonicalChapterNumbers[0])}`);
       return;
@@ -223,17 +237,17 @@ function ChapterNotesReaderContent() {
   if (crossSubjectChapter && crossSubjectChapter.subjectId !== subjectId) {
       router.replace(`/subjects/${crossSubjectChapter.subjectId}/chapters/${crossSubjectChapter.id}`);
     }
-  }, [crossSubjectChapter, defaultMathExerciseHref, isChapterOverview, isGrade11MathChapter1, legacyMathChapter, subjectId, router]);
+  }, [crossSubjectChapter, defaultMathExerciseHref, isChapterOverview, isGrade11MathChapter1, legacyMathChapter, subjectId, router, previewChapterId]);
 
   useEffect(() => {
     if (!chapter || !subject || legacyMathChapter?.compatibility === 'redirect') return;
-    if (crossSubjectChapter && crossSubjectChapter.subjectId !== subjectId) return;
+    if (previewChapterId || (crossSubjectChapter && crossSubjectChapter.subjectId !== subjectId)) return;
     try {
       setChapterHistoryUnavailable(!dataStore.recordChapterView(chapter.id, subject.id));
     } catch {
       setChapterHistoryUnavailable(true);
     }
-  }, [chapter, crossSubjectChapter, legacyMathChapter, subject, subjectId]);
+  }, [chapter, crossSubjectChapter, legacyMathChapter, subject, subjectId, previewChapterId]);
 
   // Read initial filter params
   const initialSection = searchParams.get('section') || 'all';
@@ -593,194 +607,194 @@ function ChapterNotesReaderContent() {
   }
 
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c01') {
-    return <ChemistryUnit1Hub />;
+    return <ChemistryUnit1Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-stoich-practice') {
-    return <ChemistryUnit2Hub />;
+    return <ChemistryUnit2Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c02') {
-    return <ChemistryUnit3Hub />;
+    return <ChemistryUnit3Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c03') {
-    return <ChemistryUnit4Hub />;
+    return <ChemistryUnit4Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c04') {
-    return <ChemistryUnit5Hub />;
+    return <ChemistryUnit5Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c05') {
-    return <ChemistryUnit6Hub />;
+    return <ChemistryUnit6Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-unit-7-gaseous-state') {
-    return <ChemistryUnit7Hub />;
+    return <ChemistryUnit7Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c06') {
-    return <ChemistryUnit8Hub />;
+    return <ChemistryUnit8Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c07') {
-    return <ChemistryUnit9Hub />;
+    return <ChemistryUnit9Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c08') {
-    return <ChemistryUnit10Hub />;
+    return <ChemistryUnit10Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c09') {
-    return <ChemistryUnit11Hub />;
+    return <ChemistryUnit11Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c10') {
-    return <ChemistryUnit12Hub />;
+    return <ChemistryUnit12Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c11') {
-    return <ChemistryUnit13Hub />;
+    return <ChemistryUnit13Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c12') {
-    return <ChemistryUnit14Hub />;
+    return <ChemistryUnit14Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c13') {
-    return <ChemistryUnit15Hub />;
+    return <ChemistryUnit15Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c14') {
-    return <ChemistryUnit16Hub />;
+    return <ChemistryUnit16Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c15') {
-    return <ChemistryUnit17Hub />;
+    return <ChemistryUnit17Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c01' || chapterId === 'chapter-1')) {
-    return <PhysicsChapter1Hub />;
+    return <PhysicsChapter1Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c02' || chapterId === 'chapter-2')) {
-    return <PhysicsChapter2Hub />;
+    return <PhysicsChapter2Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c03' || chapterId === 'chapter-3')) {
-    return <PhysicsChapter3Hub />;
+    return <PhysicsChapter3Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c04' || chapterId === 'chapter-4')) {
-    return <PhysicsChapter4Hub />;
+    return <PhysicsChapter4Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c05' || chapterId === 'chapter-5')) {
-    return <PhysicsChapter5Hub />;
+    return <PhysicsChapter5Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c06' || chapterId === 'chapter-6')) {
-    return <PhysicsChapter6Hub />;
+    return <PhysicsChapter6Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c07' || chapterId === 'chapter-7')) {
-    return <PhysicsChapter7Hub />;
+    return <PhysicsChapter7Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c08' || chapterId === 'chapter-8')) {
-    return <PhysicsChapter8Hub />;
+    return <PhysicsChapter8Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c09' || chapterId === 'chapter-9')) {
-    return <PhysicsChapter9Hub />;
+    return <PhysicsChapter9Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c10' || chapterId === 'chapter-10')) {
-    return <PhysicsChapter10Hub />;
+    return <PhysicsChapter10Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c11' || chapterId === 'chapter-11')) {
-    return <PhysicsChapter11Hub />;
+    return <PhysicsChapter11Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c12' || chapterId === 'chapter-12')) {
-    return <PhysicsChapter12Hub />;
+    return <PhysicsChapter12Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c13' || chapterId === 'chapter-13')) {
-    return <PhysicsChapter13Hub />;
+    return <PhysicsChapter13Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c14' || chapterId === 'chapter-14')) {
-    return <PhysicsChapter14Hub />;
+    return <PhysicsChapter14Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c15' || chapterId === 'chapter-15')) {
-    return <PhysicsChapter15Hub />;
+    return <PhysicsChapter15Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c16' || chapterId === 'chapter-16')) {
-    return <PhysicsChapter16Hub />;
+    return <PhysicsChapter16Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c17' || chapterId === 'chapter-17')) {
-    return <PhysicsChapter17Hub />;
+    return <PhysicsChapter17Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c18' || chapterId === 'chapter-18')) {
-    return <PhysicsChapter18Hub />;
+    return <PhysicsChapter18Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c19' || chapterId === 'chapter-19')) {
-    return <PhysicsChapter19Hub />;
+    return <PhysicsChapter19Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c20' || chapterId === 'chapter-20')) {
-    return <PhysicsChapter20Hub />;
+    return <PhysicsChapter20Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c21' || chapterId === 'chapter-21')) {
-    return <PhysicsChapter21Hub />;
+    return <PhysicsChapter21Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c22' || chapterId === 'chapter-22')) {
-    return <PhysicsChapter22Hub />;
+    return <PhysicsChapter22Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c23' || chapterId === 'chapter-23')) {
-    return <PhysicsChapter23Hub />;
+    return <PhysicsChapter23Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c24' || chapterId === 'chapter-24')) {
-    return <PhysicsChapter24Hub />;
+    return <PhysicsChapter24Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c25' || chapterId === 'chapter-25')) {
-    return <PhysicsChapter25Hub />;
+    return <PhysicsChapter25Hub previewItem={previewItem} />;
   }
   if (subjectId === 'g11-sci-physics' && (chapterId === 'g11-phy-c26' || chapterId === 'chapter-26')) {
-    return <PhysicsChapter26Hub />;
+    return <PhysicsChapter26Hub previewItem={previewItem} />;
   }
 
   // Grade 11 Computer Science Units 1 to 8 (Shared across Science & Management)
   if (chapterId === 'g11-cs-c01' || chapterId === 'computer-unit-1') {
-    return <ComputerUnitHub unitNumber={1} />;
+    return <ComputerUnitHub unitNumber={1} previewItem={previewItem} />;
   }
   if (chapterId === 'g11-cs-c02' || chapterId === 'computer-unit-2') {
-    return <ComputerUnitHub unitNumber={2} />;
+    return <ComputerUnitHub unitNumber={2} previewItem={previewItem} />;
   }
   if (chapterId === 'g11-cs-c03' || chapterId === 'computer-unit-3') {
-    return <ComputerUnitHub unitNumber={3} />;
+    return <ComputerUnitHub unitNumber={3} previewItem={previewItem} />;
   }
   if (chapterId === 'g11-cs-c04' || chapterId === 'computer-unit-4') {
-    return <ComputerUnitHub unitNumber={4} />;
+    return <ComputerUnitHub unitNumber={4} previewItem={previewItem} />;
   }
   if (chapterId === 'g11-cs-c05' || chapterId === 'computer-unit-5') {
-    return <ComputerUnitHub unitNumber={5} />;
+    return <ComputerUnitHub unitNumber={5} previewItem={previewItem} />;
   }
   if (chapterId === 'g11-cs-c06' || chapterId === 'computer-unit-6') {
-    return <ComputerUnitHub unitNumber={6} />;
+    return <ComputerUnitHub unitNumber={6} previewItem={previewItem} />;
   }
   if (chapterId === 'g11-cs-c07' || chapterId === 'computer-unit-7') {
-    return <ComputerUnitHub unitNumber={7} />;
+    return <ComputerUnitHub unitNumber={7} previewItem={previewItem} />;
   }
   if (chapterId === 'g11-cs-c08' || chapterId === 'computer-unit-8') {
-    return <ComputerUnitHub unitNumber={8} />;
+    return <ComputerUnitHub unitNumber={8} previewItem={previewItem} />;
   }
 
   // Grade 11 Mathematics Chapter 1: Logic, Sets and Real Number System Hub
   if (subjectId === 'g11-sci-math' && (chapterId === 'g11-mat-text-c01' || chapterId === 'g11-mat-c01' || chapterId === 'chapter-1')) {
-    return <MathChapter1Hub />;
+    return <MathChapter1Hub previewItem={previewItem} />;
   }
 
   // Grade 11 Mathematics Chapter 2: Unit 2 — Functions Hub
   if (subjectId === 'g11-sci-math' && (chapterId === 'g11-mat-text-c02' || chapterId === 'chapter-2')) {
-    return <MathChapter2Hub />;
+    return <MathChapter2Hub previewItem={previewItem} />;
   }
 
   // Grade 11 Mathematics Chapter 3: Curve Sketching Hub
   if (subjectId === 'g11-sci-math' && (chapterId === 'g11-mat-text-c03' || chapterId === 'chapter-3')) {
-    return <MathChapter3Hub />;
+    return <MathChapter3Hub previewItem={previewItem} />;
   }
 
   // Grade 11 Mathematics Chapter 15: Limits and Continuity Hub
   if (subjectId === 'g11-sci-math' && (chapterId === 'g11-mat-text-c15' || chapterId === 'g11-mat-c13' || chapterId === 'chapter-15')) {
-    return <MathChapter15Hub />;
+    return <MathChapter15Hub previewItem={previewItem} />;
   }
 
   // Grade 11 Mathematics Chapter 17: Application of Derivatives Hub
   if (subjectId === 'g11-sci-math' && (chapterId === 'g11-mat-text-c17' || chapterId === 'chapter-17')) {
-    return <MathChapter17Hub />;
+    return <MathChapter17Hub previewItem={previewItem} />;
   }
 
   // Grade 11 Mathematics Chapter 19: Numerical Computation Hub
   if (subjectId === 'g11-sci-math' && (chapterId === 'g11-mat-text-c19' || chapterId === 'chapter-19')) {
-    return <MathChapter19Hub />;
+    return <MathChapter19Hub previewItem={previewItem} />;
   }
 
   // Grade 11 Mathematics Chapter 20: Numerical Integration Hub
   if (subjectId === 'g11-sci-math' && (chapterId === 'g11-mat-text-c20' || chapterId === 'chapter-20')) {
-    return <MathChapter20Hub />;
+    return <MathChapter20Hub previewItem={previewItem} />;
   }
 
 
@@ -1051,14 +1065,14 @@ function ChapterNotesReaderContent() {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-start sm:justify-end gap-2 min-w-0 max-w-full">
-                  <BookmarkButton
+                  {!previewChapterId && <BookmarkButton
                     resourceId={note?.id || chapter.id}
                     resourceType="notes"
                     title={`${subject.name} - ${chapter.lessonTitle || chapter.title}`}
                     subjectId={subject.id}
                     chapterId={chapter.id}
-                  />
-                  <ChapterProgressTracker chapterId={chapter.id} subjectId={subject.id} />
+                  />}
+                  {!previewChapterId && <ChapterProgressTracker chapterId={chapter.id} subjectId={subject.id} />}
                 </div>
               </div>
 
@@ -1783,6 +1797,13 @@ function ChapterNotesReaderContent() {
                 </div>
               </div>
               <PublishedMcqPlayer
+                previewOnly={Boolean(previewChapterId)}
+                previewQuestion={previewItem?.subtype === 'mcq' ? {
+                  questionText: previewItem.body || previewItem.title,
+                  options: ['A', 'B', 'C', 'D'].map((key) => ({ key, text: String(previewItem.metadata?.['mcq' + key] || '') })),
+                  correctOption: String(previewItem.metadata?.mcqCorrect || ''),
+                  explanation: String(previewItem.metadata?.mcqExplanation || previewItem.body || ''),
+                } : undefined}
                 key={`${subject.id}-${chapter.id}`}
                 programme="school"
                 grade={String(subject.grade)}
@@ -2086,8 +2107,25 @@ function ChapterNotesReaderContent() {
         </div>
       </div>
 
-      <PublishedContentFeed destinationType="chapter" destinationId={chapter.id} />
     </div>
+  );
+}
+
+function ChapterPublishedContent() {
+  const params = useParams<{ subjectId: string; chapterId: string }>();
+  const chapter = dataStore.getChapterById(params.chapterId, params.subjectId);
+  return chapter ? <PublishedContentFeed destinationType="chapter" destinationId={chapter.id} /> : null;
+}
+
+/** Render the same chapter reader with an in-memory draft supplied by the authorized editor. */
+export function ChapterNotesReaderPreview({ subjectId, chapterId, item }: { subjectId: string; chapterId: string; item: ManagedSiteContent }) {
+  return (
+    <Suspense fallback={<p role="status">Loading lesson preview...</p>}>
+      <div className="academic-reading">
+        <ChapterNotesReaderContent previewSubjectId={subjectId} previewChapterId={chapterId} previewItem={item} />
+        <PublishedContentFeed destinationType="chapter" destinationId={chapterId} previewItem={item.subtype === 'mcq' ? undefined : item} />
+      </div>
+    </Suspense>
   );
 }
 
@@ -2114,6 +2152,7 @@ export default function ChapterNotesReaderPage() {
     >
       <div className="academic-reading">
         <ChapterNotesReaderContent />
+        <ChapterPublishedContent />
       </div>
     </Suspense>
   );

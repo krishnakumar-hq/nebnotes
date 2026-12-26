@@ -1,3 +1,5 @@
+import { buildPublishedMcqAssessmentDefinitions } from '../../../../lib/publishedMcqs';
+import { getManagedSchoolMcqs } from '../../../../lib/managedSchoolMcqs';
 import { NextRequest, NextResponse } from 'next/server';
 import publishedMcqs from '../../../../../shared/data/publishedMcqs.json';
 import { verifyVerifiedStudentRequest } from '../../../../lib/firebaseServerAuth';
@@ -6,6 +8,7 @@ import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { ingestAnalyticsBatch } from '../../../../lib/analytics/service';
 import type { CurriculumContext, AnalyticsBatchPayload } from '../../../../lib/analytics/types';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
+import { getHiddenSchoolContentIds, unavailableSchoolVisibilityIds } from '../../../../lib/staticContentVisibility';
 
 export const dynamic = 'force-dynamic';
 
@@ -85,9 +88,20 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: 'Quiz session is invalid. Restart the quiz and try again.' }, { status: 400, headers: NO_STORE });
   }
 
-  const record = (publishedMcqs as PublishedMcqRecord[]).find((item) =>
+  let records = publishedMcqs as PublishedMcqRecord[];
+  if (programme === 'school') {
+    try { records = [...records, ...await getManagedSchoolMcqs(undefined, questionId)]; }
+    catch { return NextResponse.json({ ok: false, error: 'Question storage is unavailable.' }, { status: 503, headers: NO_STORE }); }
+  }
+  const record = records.find((item) =>
     item.id === questionId && item.status === 'published' && (item.programme || 'school') === programme
   );
+  let hiddenIds = new Set<string>();
+  try { if (programme === 'school') hiddenIds = await getHiddenSchoolContentIds(); }
+  catch { hiddenIds = unavailableSchoolVisibilityIds(); }
+  if (hiddenIds.has(questionId)) {
+    return NextResponse.json({ ok: false, error: 'This question is no longer published.' }, { status: 404, headers: NO_STORE });
+  }
   if (!record || !record.correctOptionKey || !Array.isArray(record.options) || record.options.length !== 4) {
     return NextResponse.json({ ok: false, error: 'This question is not currently published or cannot be graded.' }, { status: 404, headers: NO_STORE });
   }
@@ -102,6 +116,21 @@ export async function POST(req: NextRequest) {
   const lessonId = String(record.chapterId || record.unitId || '');
   if (!subjectId || !lessonId || (!isCsit && !record.grade) || (isCsit && !record.courseId)) {
     return NextResponse.json({ ok: false, error: 'The question is missing its curriculum destination.' }, { status: 500, headers: NO_STORE });
+  }
+
+  let serverDefinitions: Parameters<typeof ingestAnalyticsBatch>[3];
+  if (!isCsit) {
+    try {
+      const managed = await getManagedSchoolMcqs(lessonId);
+      records = [...publishedMcqs as PublishedMcqRecord[], ...managed];
+      const definitions = buildPublishedMcqAssessmentDefinitions(records.filter((item) => item.chapterId === lessonId));
+      serverDefinitions = {
+        mcqKeys: new Map(managed.filter((item) => item.id && item.correctOptionKey).map((item) => [item.id!, item.correctOptionKey!])),
+        assessments: new Map(definitions.map((item) => [item.assessmentId, item])),
+      };
+    } catch {
+      return NextResponse.json({ ok: false, error: 'Question storage is unavailable.' }, { status: 503, headers: NO_STORE });
+    }
   }
 
   const context: CurriculumContext = {
@@ -120,7 +149,7 @@ export async function POST(req: NextRequest) {
   const assessmentId = isCsit
     ? 'published-mcq:csit:' + subjectId + ':' + lessonId
     : 'published-mcq:school:' + String(record.grade || '') + ':' + String(record.stream || '') + ':' + subjectId + ':' + lessonId;
-  const totalPublishedQuestions = (publishedMcqs as PublishedMcqRecord[]).filter((item) =>
+  const totalPublishedQuestions = records.filter((item) =>
     item.status === 'published' &&
     (item.programme || 'school') === programme &&
     String(item.subjectId || item.courseId || '') === subjectId &&
@@ -169,7 +198,7 @@ export async function POST(req: NextRequest) {
       educationLevel: context.educationLevel,
       gradeOrProgramme: context.gradeOrProgramme,
       semester: context.semester ?? null,
-    });
+    }, undefined, serverDefinitions);
     const checked = result.results?.find((item) => item.attemptId === attemptId) as
       | { attemptId: string; isCorrect: boolean; correctOption: string | null; verificationSource: string }
       | undefined;

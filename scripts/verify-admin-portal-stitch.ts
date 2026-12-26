@@ -7,6 +7,9 @@ import { GET as getContests, POST as postContests } from '../web/app/api/admin/c
 import { GET as getActivity, POST as postActivity } from '../web/app/api/admin/activity/route';
 import { POST as postStudents } from '../web/app/api/admin/students/route';
 import { POST as postReviews } from '../web/app/api/admin/content-reviews/route';
+import { GET as getLibrary, POST as postLibrary } from '../web/app/api/admin/studio-library/route';
+import { POST as postSiteContent } from '../web/app/api/admin/site-content/route';
+import { STATIC_EDITOR_CONTENT_RECORDS } from '../shared/data/editorContentCatalog.generated';
 
 async function run() {
   console.log('==========================================================');
@@ -86,6 +89,23 @@ async function run() {
     })
   );
   assert.equal(unauthReviewsPost.status, 401);
+  const staticNote = STATIC_EDITOR_CONTENT_RECORDS.find((entry) => entry.type === 'note' && typeof entry.record.chapterId === 'string');
+  assert.ok(staticNote);
+  assert.equal((await getLibrary(new NextRequest('http://localhost/api/admin/studio-library'))).status, 401);
+  for (const visible of [false, true]) {
+    const response = await postLibrary(new NextRequest('http://localhost/api/admin/studio-library', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'visibility', sourceIdentifier: staticNote.sourceIdentifier, visible }),
+    }));
+    assert.equal(response.status, 401);
+  }
+  const unauthAdoption = await postSiteContent(new NextRequest('http://localhost/api/admin/site-content', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contentType: 'note', destinationType: 'chapter', destinationId: staticNote.record.chapterId,
+      title: 'Test', body: 'Test body', status: 'draft', metadata: { sourceType: 'static-json', sourceIdentifier: staticNote.sourceIdentifier } }),
+  }));
+  assert.equal(unauthAdoption.status, 401);
+  console.log('PASS: Library, static hide/restore and adoption reject unauthenticated requests');
   console.log('PASS [3]: Unauthenticated requests rejected (401) across contests, activity, students, and reviews');
 
   // 4. Verify invalid GitHub webhook signature is rejected (401)

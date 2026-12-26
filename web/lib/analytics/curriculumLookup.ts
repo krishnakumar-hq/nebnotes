@@ -1,5 +1,5 @@
 import { SUBJECTS, CHAPTERS } from '../../../shared/data/curriculum';
-import { ALL_BACHELOR_COURSES, BACHELOR_RESOURCES } from '../../../shared/data/bachelors';
+import { ALL_BACHELOR_COURSES } from '../../../shared/data/bachelors';
 import { SOLVED_QUESTIONS } from '../../../shared/data/questions';
 
 export interface ResolvedQuestionDetail {
@@ -99,35 +99,6 @@ export function resolveQuestionDetailSync(
     };
   }
 
-  // Check public Unit 1 Bachelor resources
-  for (const res of BACHELOR_RESOURCES) {
-    if (!Array.isArray(res.questions)) continue;
-    const course = ALL_BACHELOR_COURSES.find((c) => c.id === res.courseId);
-    if (!course) continue;
-    for (let i = 0; i < res.questions.length; i++) {
-      const key = `${course.courseCode.toLowerCase()}-u${res.unitNumber || 1}-${res.id}-${i}`;
-      if (key === questionId) {
-        const q = res.questions[i];
-        const options = (q.options || []).map((text, idx) => ({
-          key: String(idx),
-          text: `${String.fromCharCode(65 + idx)}. ${text}`,
-        }));
-        const selIdx = Number(selectedOption);
-        const corIdx = correctOption !== null ? Number(correctOption) : q.correctIndex;
-        return {
-          questionText: q.question,
-          options,
-          selectedOptionText:
-            Number.isInteger(selIdx) && options[selIdx] ? options[selIdx].text : selectedOption,
-          correctOptionText:
-            typeof corIdx === 'number' && Number.isInteger(corIdx) && options[corIdx]
-              ? options[corIdx].text
-              : correctOption,
-          explanation: q.answer || null,
-        };
-      }
-    }
-  }
 
   return null;
 }
@@ -144,118 +115,105 @@ export async function loadQuestionDetailAsync(
   const corIdx = correctOption !== null ? Number(correctOption) : NaN;
 
   try {
+    // Public CSIT resource bodies are delivered through the visibility-aware API.
+    const csitMatch = questionId.match(/^(.+)-u1-(.+)-(\d+)$/);
+    if (csitMatch) {
+      const course = ALL_BACHELOR_COURSES.find((item) => item.courseCode.toLowerCase() === csitMatch[1]);
+      if (course) {
+        const response = await fetch('/api/bachelors/resources?' + new URLSearchParams({
+          courseId: course.id, profileId: course.curriculumProfileId,
+        }), { cache: 'no-store' });
+        if (response.ok) {
+          const data = await response.json() as { resources?: Array<{
+            id: string; questions?: Array<{ question: string; options?: string[]; correctIndex?: number; answer?: string }>;
+          }> };
+          const question = data.resources?.find((item) => item.id === csitMatch[2])?.questions?.[Number(csitMatch[3])];
+          if (question) {
+            const options = (question.options || []).map((text, index) => ({ key: String(index), text: `${String.fromCharCode(65 + index)}. ${text}` }));
+            return {
+              questionText: question.question, options,
+              selectedOptionText: options[selIdx]?.text || selectedOption,
+              correctOptionText: options[Number.isNaN(corIdx) ? (question.correctIndex ?? -1) : corIdx]?.text || correctOption,
+              explanation: question.answer || null,
+            };
+          }
+        }
+      }
+    }
     const chemMatch = questionId.match(/^chem-u(\d+)-mcq-(\d+)$/);
     if (chemMatch) {
       const unitNum = Number(chemMatch[1]);
       const qNum = Number(chemMatch[2]);
-      const mod = await import(`../../../shared/data/chemistryUnit${unitNum}Learning`);
-      const mcqs = mod[`CHEMISTRY_UNIT${unitNum}_MCQS`] as Array<{
-        number?: number;
-        question: string;
-        options: string[];
-        correctIndex: number;
-        explanation?: string;
-      }>;
-      const item = mcqs?.find((m) => m.number === qNum);
-      if (item) {
-        const options = item.options.map((t, i) => ({
-          key: String(i),
-          text: `${String.fromCharCode(65 + i)}. ${t}`,
-        }));
-        return {
-          questionText: item.question,
-          options,
-          selectedOptionText: options[selIdx]?.text || selectedOption,
-          correctOptionText: options[Number.isNaN(corIdx) ? item.correctIndex : corIdx]?.text || correctOption,
-          explanation: item.explanation || null,
-        };
-      }
+      const chapters = ['g11-chem-c01', 'g11-chem-stoich-practice', 'g11-chem-c02', 'g11-chem-c03',
+        'g11-chem-c04', 'g11-chem-c05', 'g11-chem-unit-7-gaseous-state',
+        ...Array.from({ length: 10 }, (_, index) => 'g11-chem-c' + String(index + 6).padStart(2, '0'))];
+      const chapterId = chapters[unitNum - 1];
+      if (!chapterId) return null;
+      const response = await fetch('/api/school-lesson-mcqs?chapterId=' + encodeURIComponent(chapterId), { cache: 'no-store' });
+      if (!response.ok) return null;
+      const data = await response.json() as { items?: Array<{ id: string; questionText: string;
+        chemistryPresentation?: { position?: number }; options: Array<{ key: string; text: string }> }> };
+      const item = data.items?.find((entry) => entry.chemistryPresentation?.position === qNum);
+      if (!item) return null;
+      const option = item.options[selIdx]?.key;
+      if (!option) return null;
+      const checked = await fetch('/api/school-lesson-mcqs', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chapterId, id: item.id, option }) });
+      if (!checked.ok) return null;
+      const result = await checked.json() as { correctOption?: string; explanation?: string };
+      const options = item.options.map((entry, index) => ({ key: String(index), text: entry.key + '. ' + entry.text }));
+      const correctIndex = item.options.findIndex((entry) => entry.key === result.correctOption);
+      return { questionText: item.questionText, options, selectedOptionText: options[selIdx]?.text || selectedOption,
+        correctOptionText: options[correctIndex]?.text || correctOption, explanation: result.explanation || null };
     }
 
     const phyMatch = questionId.match(/^phy-c(\d+)-(.+)$/);
     if (phyMatch) {
-      const chNum = Number(phyMatch[1]);
+      const chapterNumber = Number(phyMatch[1]);
+      if (chapterNumber < 1 || chapterNumber > 26) return null;
+      const chapterId = 'g11-phy-c' + String(chapterNumber).padStart(2, '0');
       const idPart = phyMatch[2];
-      const mod = await import(`../../../shared/data/physicsChapter${chNum}Learning`);
-      const mcqs = mod[`PHYSICS_CHAPTER${chNum}_MCQS`] as Array<{
-        id?: string;
-        questionNumber?: number;
-        question: string;
-        choices: string[];
-        correctIndex: number;
-        explanation?: string;
-      }>;
-      const item = mcqs?.find((m) => m.id === idPart || `mcq-${m.questionNumber}` === idPart);
-      if (item) {
-        const options = item.choices.map((t, i) => ({
-          key: String(i),
-          text: `${String.fromCharCode(65 + i)}. ${t}`,
-        }));
-        return {
-          questionText: item.question,
-          options,
-          selectedOptionText: options[selIdx]?.text || selectedOption,
-          correctOptionText: options[Number.isNaN(corIdx) ? item.correctIndex : corIdx]?.text || correctOption,
-          explanation: item.explanation || null,
-        };
-      }
+      const numbered = /^mcq-(\d+)$/.exec(idPart);
+      const sourceId = 'physics:' + chapterId + ':' + (numbered ? 'mcq-' + chapterNumber + '-' + numbered[1] : idPart);
+      const response = await fetch('/api/school-lesson-mcqs?chapterId=' + encodeURIComponent(chapterId), { cache: 'no-store' });
+      if (!response.ok) return null;
+      const data = await response.json() as { items?: Array<{ id: string; questionText: string; options: Array<{ key: string; text: string }> }> };
+      const item = data.items?.find((entry) => entry.id === sourceId);
+      if (!item) return null;
+      const option = item.options[selIdx]?.key || selectedOption;
+      if (!['A', 'B', 'C', 'D', 'E'].includes(option)) return null;
+      const checked = await fetch('/api/school-lesson-mcqs', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chapterId, id: item.id, option }) });
+      if (!checked.ok) return null;
+      const result = await checked.json() as { correctOption: string; explanation: string };
+      const options = item.options.map((entry, index) => ({ key: String(index), text: entry.key + '. ' + entry.text }));
+      const correct = item.options.find((entry) => entry.key === result.correctOption);
+      return { questionText: item.questionText, options, selectedOptionText: options[selIdx]?.text || selectedOption,
+        correctOptionText: correct ? correct.key + '. ' + correct.text : correctOption, explanation: result.explanation || null };
     }
 
-    const mathMatch = questionId.match(/^math-c(\d+)-(.+)$/);
-    if (mathMatch) {
-      const chNum = Number(mathMatch[1]);
-      const idPart = mathMatch[2];
-      const mod = await import(`../../../shared/data/grade11MathChapter${chNum}Learning`);
-      const mcqs = mod[`MATH_CHAPTER${chNum}_MCQS`] as Array<{
-        id: string;
-        questionText: string;
-        options: Array<{ key: string; text: string }>;
-        correctOptionKey: string;
-        explanation?: string;
-      }>;
-      const item = mcqs?.find((m) => m.id === idPart);
-      if (item) {
-        const selOpt = item.options.find((o) => o.key.toLowerCase() === selectedOption.toLowerCase());
-        const corOpt = item.options.find(
-          (o) => o.key.toLowerCase() === (correctOption || item.correctOptionKey).toLowerCase()
-        );
-        return {
-          questionText: item.questionText,
-          options: item.options,
-          selectedOptionText: selOpt ? `${selOpt.key}. ${selOpt.text}` : selectedOption,
-          correctOptionText: corOpt ? `${corOpt.key}. ${corOpt.text}` : correctOption,
-          explanation: item.explanation || null,
-        };
-      }
-    }
-
-    const compMatch = questionId.match(/^comp-u(\d+)-(.+)$/);
-    if (compMatch) {
-      const unitNum = Number(compMatch[1]);
-      const idPart = compMatch[2];
-      const mod = await import(`../../../shared/data/computerUnit${unitNum}Learning`);
-      const mcqs = mod[`COMPUTER_UNIT${unitNum}_MCQS`] as Array<{
-        id?: string;
-        questionNumber?: number;
-        question: string;
-        choices: string[];
-        correctIndex: number;
-        explanation?: string;
-      }>;
-      const item = mcqs?.find((m) => m.id === idPart || `mcq-${m.questionNumber}` === idPart);
-      if (item) {
-        const options = item.choices.map((t, i) => ({
-          key: String(i),
-          text: `${String.fromCharCode(65 + i)}. ${t}`,
-        }));
-        return {
-          questionText: item.question,
-          options,
-          selectedOptionText: options[selIdx]?.text || selectedOption,
-          correctOptionText: options[Number.isNaN(corIdx) ? item.correctIndex : corIdx]?.text || correctOption,
-          explanation: item.explanation || null,
-        };
-      }
+    const schoolMatch = questionId.match(/^(math-c|comp-u)(\d+)-(.+)$/);
+    if (schoolMatch) {
+      const number = Number(schoolMatch[2]);
+      const kind = schoolMatch[1] === 'math-c' ? 'math' : 'computer';
+      const chapterId = kind === 'math' ? 'g11-mat-text-c' + String(number).padStart(2, '0') : 'g11-cs-c0' + number;
+      const id = kind + ':' + chapterId + ':' + schoolMatch[3];
+      const response = await fetch('/api/school-lesson-mcqs?chapterId=' + encodeURIComponent(chapterId), { cache: 'no-store' });
+      if (!response.ok) return null;
+      const data = await response.json() as { items?: Array<{ id: string; questionText: string; options: Array<{ key: string; text: string }> }> };
+      const item = data.items?.find((entry) => entry.id === id);
+      if (!item) return null;
+      const option = item.options.find((entry) => entry.key.toLowerCase() === selectedOption.toLowerCase())?.key || item.options[selIdx]?.key;
+      if (!option) return null;
+      const checked = await fetch('/api/school-lesson-mcqs', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chapterId, id, option }) });
+      if (!checked.ok) return null;
+      const result = await checked.json() as { correctOption: string; explanation: string };
+      const options = item.options.map((entry) => ({ key: entry.key, text: entry.key + '. ' + entry.text }));
+      return { questionText: item.questionText, options,
+        selectedOptionText: options.find((entry) => entry.key === option)?.text || selectedOption,
+        correctOptionText: options.find((entry) => entry.key === result.correctOption)?.text || correctOption,
+        explanation: result.explanation || null };
     }
   } catch {
     // Unavailable or protected resource; caller renders explicit unavailable-content notice

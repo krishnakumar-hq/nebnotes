@@ -1,3 +1,4 @@
+import { readChemistryLearning } from './chemistry-verification-source.mjs';
 // Verification script for Grade 11 Chemistry Unit 16: Fundamentals of Applied Chemistry
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -7,12 +8,12 @@ import { createRequire } from 'node:module';
 
 const root = process.cwd();
 const require = createRequire(import.meta.url);
-const ts = require('../web/node_modules/typescript/lib/typescript.js');
+const ts = require('typescript');
 
 function loadData(relativePath) {
   const filename = path.join(root, relativePath);
   const fileRequire = createRequire(filename);
-  const source = fs.readFileSync(filename, 'utf8');
+  const source = readChemistryLearning(filename);
   const js = ts.transpile(source, { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 });
   const exports = {};
   vm.runInNewContext(`(function(exports, require, module) { ${js}\n})`, { console }, { filename })(exports, fileRequire, { exports });
@@ -92,8 +93,8 @@ assert.ok(scienceCurrSource.includes("id: 'g11-chem-c14'"), "g11-chem-c14 not fo
 console.log('Curriculum entry g11-chem-c14 verified successfully!');
 
 console.log('--- Verifying Router Dispatch in page.tsx ---');
-const pageSource = fs.readFileSync('web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx', 'utf8');
+const pageSource = fs.readFileSync('web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx', 'utf8');
 assert.ok(pageSource.includes("ChemistryUnit16Hub"), "ChemistryUnit16Hub import missing in page.tsx");
 assert.ok(pageSource.includes("chapterId === 'g11-chem-c14'"), "g11-chem-c14 router check missing in page.tsx");
-assert.ok(pageSource.includes("<ChemistryUnit16Hub />"), "ChemistryUnit16Hub component missing in page.tsx");
+assert.ok(pageSource.includes("<ChemistryUnit16Hub previewItem={previewItem} />"), "ChemistryUnit16Hub component missing in page.tsx");
 console.log('Router dispatch for g11-chem-c14 verified successfully!');

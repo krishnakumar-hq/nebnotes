@@ -1,4 +1,9 @@
 'use client';
+import { ChemistryFigureForPrompt } from './ChemistryQuestionFigure';
+import { useChemistryMcqBank, useChemistryCheckedSetter } from '../hooks/useChemistryMcqBank';
+import { ChemistryPreviewContext, ChemistryQuestionContext } from './ChemistryMcqFeedback';
+import type { SchoolLessonHubProps } from './SchoolLessonMcqs';
+import type { ChemistryUnit17Bank } from '../../shared/data/chemistryUnit17Mcqs.server';
 
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -16,18 +21,7 @@ import {
   Droplets,
   Layers
 } from 'lucide-react';
-import {
-  CHEMISTRY_UNIT17_METADATA,
-  CHEMISTRY_UNIT17_NOTES,
-  CHEMISTRY_UNIT17_WORKED,
-  CHEMISTRY_UNIT17_MCQS,
-  CHEMISTRY_UNIT17_SHORT,
-  CHEMISTRY_UNIT17_LONG,
-  CHEMISTRY_UNIT17_ACTIVITIES,
-  CHEMISTRY_UNIT17_IMPORTANT,
-  ChemistryUnit17Module,
-  ChemistryUnit17Question
-} from '../../shared/data/chemistryUnit17Learning';
+import { CHEMISTRY_UNIT17_METADATA, CHEMISTRY_UNIT17_NOTES, CHEMISTRY_UNIT17_WORKED, CHEMISTRY_UNIT17_SHORT, CHEMISTRY_UNIT17_LONG, CHEMISTRY_UNIT17_ACTIVITIES, CHEMISTRY_UNIT17_IMPORTANT, ChemistryUnit17Module, ChemistryUnit17Question } from '../../shared/data/chemistryUnit17Learning';
 import { ChemistryQuestionCard } from './ChemistryQuestionCard';
 import { MathRenderer } from './MathRenderer';
 import { ChemistryMcqFeedback, ChemistryMcqOption } from './ChemistryMcqFeedback';
@@ -54,7 +48,7 @@ const modules: { id: ChemistryUnit17Module; label: string; description: string; 
   {
     id: 'exercises',
     label: 'Exercises & Practice',
-    description: '14 textbook MCQs, 11 short answer questions (including Q7 reaction table, Q10 Solvay diagram A-E, Q11 NPK table), 5 long answer questions, and 3 project works.',
+    description: 'Interactive MCQs and complete written practice.',
     className: 'border-amber-200 bg-amber-50 text-amber-950'
   },
   {
@@ -100,11 +94,15 @@ function WrittenQuestion({
   );
 }
 
-export function ChemistryUnit17Hub() {
+export function ChemistryUnit17Hub({ previewItem }: SchoolLessonHubProps) {
   const [active, setActive] = useState<ChemistryUnit17Module>('notes');
   const [selected, setSelected] = useState<Record<number, number>>({});
-  const [checked, setChecked] = useState<Record<number, boolean>>({});
+  const [checked, setCheckedRaw] = useState<Record<number, boolean>>({});
   const [mcqSearch, setMcqSearch] = useState('');
+  const chemistryBank = useChemistryMcqBank<ChemistryUnit17Bank>("g11-chem-c15", 17, previewItem);
+  const CHEMISTRY_UNIT17_MCQS = chemistryBank.items;
+  const setChecked = useChemistryCheckedSetter(setCheckedRaw, checked, selected, chemistryBank.check);
+
 
   const resetMcqs = () => {
     setSelected({});
@@ -123,7 +121,7 @@ export function ChemistryUnit17Hub() {
       q.choices.some((c) => c.toLowerCase().includes(mcqSearch.toLowerCase()))
   );
 
-  return (
+  return <ChemistryPreviewContext.Provider value={Boolean(previewItem)}><ChemistryQuestionContext.Provider value={{ unit: 17, positions: chemistryBank.positions }}>{chemistryBank.error && <p role="alert" className="text-red-700">{chemistryBank.error}</p>}{((
     <main className="min-h-screen overflow-x-clip bg-[#fbfaf5] pb-16 text-slate-800">
       <div className="mx-auto w-full px-3.5 py-7 sm:px-6 lg:px-8">
         <Link
@@ -379,10 +377,11 @@ export function ChemistryUnit17Hub() {
                       >
                         <div className="flex items-baseline justify-between gap-2">
                           <span className="text-xs font-bold text-amber-800">MCQ {qIdx}</span>
-                          <span className="text-[11px] text-slate-400">{q.sourceId}</span>
+
                         </div>
                         <div className="mt-1 font-semibold text-slate-900">
                           <MathRenderer content={q.question} />
+                          <ChemistryFigureForPrompt unit={17} question={q.question} figureId={'figureId' in q ? String(q.figureId || '') : undefined} />
                         </div>
 
                         {/* Options */}
@@ -550,5 +549,5 @@ export function ChemistryUnit17Hub() {
         </div>
       </div>
     </main>
-  );
+  ))}</ChemistryQuestionContext.Provider></ChemistryPreviewContext.Provider>;
 }

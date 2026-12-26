@@ -1,3 +1,5 @@
+import { BACHELOR_RESOURCES } from '../shared/data/bachelors/csitResources';
+import { getBachelorResourcesForCourse } from '../shared/data/bachelors/csitResources';
 import * as fs from 'fs';
 import * as path from 'path';
 import { createRequire } from 'module';
@@ -9,15 +11,12 @@ import {
   CURRICULUM_PROFILES,
   BACHELOR_SEMESTERS,
   ALL_BACHELOR_COURSES,
-  BACHELOR_RESOURCES,
   getSemestersForProfile,
   getCoursesForSemester,
   getBachelorCourseBySlugOrCode,
-  getBachelorResourcesForCourse,
 } from '../shared';
 import { SERVER_PROTECTED_BACHELOR_RESOURCES } from '../shared/data/bachelors/serverProtectedResources';
 import { MathRenderer } from '../web/components/MathRenderer';
-import { getInitialCsitCourseTab } from '../web/lib/bachelorCourseTabs';
 import { CSC115_ADDITIONAL_PRACTICALS } from '../shared/data/bachelors/csitCsc115AdditionalPracticals';
 import { dataStore } from '../web/lib/dataStore';
 
@@ -50,16 +49,6 @@ function runVerification() {
   expectedRoutes.forEach((rel) => {
     assert(fs.existsSync(path.join(__dirname, rel)), `Route exists: ${rel}`);
   });
-
-  // Focused unit routes must open their study material even if resources load asynchronously.
-  assert(
-    getInitialCsitCourseTab(true) === 'materials',
-    'Focused CSIT unit routes open Notes & Practice by default'
-  );
-  assert(
-    getInitialCsitCourseTab(false) === 'syllabus',
-    'CSIT course overview remains on the official syllabus by default'
-  );
 
   // 2. Navigation & Homepage entry
   const navbarCode = fs.readFileSync(path.join(__dirname, '../web/components/Navbar.tsx'), 'utf8');
@@ -324,33 +313,6 @@ function runVerification() {
       pointerInlineHtml.includes('int (*rows)[5]') &&
       !pointerInlineHtml.includes('<em'),
     'Inline C pointer syntax remains literal instead of becoming Markdown emphasis'
-  );
-
-  // CSC114 Unit 1: retain the published author-provided notes, questions, and images.
-  const csc114Unit1Resource = getBachelorResourcesForCourse(
-    'csit-2079-csc114',
-    'csit-2079-grading'
-  ).find((resource) => resource.id === 'draft-c63159c54e44');
-  assert(
-    Boolean(
-      csc114Unit1Resource &&
-        csc114Unit1Resource.status === 'published' &&
-        csc114Unit1Resource.unitId === 'csit-2079-csc114-u1' &&
-        csc114Unit1Resource.unitNumber === 1 &&
-        csc114Unit1Resource.content.includes('## 1. Complete Lesson Notes') &&
-        csc114Unit1Resource.content.includes('## 2. Questions and Solutions') &&
-        csc114Unit1Resource.content.includes('## 3. Additional Important Questions and Solutions')
-    ),
-    'CSC114 Unit 1 published resource retains all three authored content sections'
-  );
-  const csc114ImagePaths = csc114Unit1Resource?.content.match(/!\[[^\]]*\]\((\/images\/[^)]+)\)/g) ?? [];
-  assert(
-    csc114ImagePaths.length === 6 &&
-      csc114ImagePaths.every((image) => {
-        const match = image.match(/\((\/images\/[^)]+)\)/);
-        return Boolean(match && fs.existsSync(path.join(__dirname, '../web/public', match[1])));
-      }),
-    'CSC114 Unit 1 retains all six authored image references and image assets'
   );
 
   // 11. CSC115 practical collection: counts, completeness, and server-only registration

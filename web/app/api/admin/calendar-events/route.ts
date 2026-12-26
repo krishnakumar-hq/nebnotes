@@ -1,3 +1,4 @@
+import { adminStorageDiagnostic } from '../../../../lib/adminStorageDiagnostics';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
@@ -61,8 +62,9 @@ export async function GET(req: NextRequest) {
     }
     const result = await db.prepare('SELECT * FROM managed_calendar_events ORDER BY date_iso ASC, updated_at DESC').all<CalendarRow>();
     return NextResponse.json({ events: (result.results || []).map(clientEvent) }, { headers: HEADERS });
-  } catch {
-    return fail('Calendar storage is unavailable. Apply migration 0008 before using calendar administration.', 503);
+  } catch (error) {
+    const diagnostic = adminStorageDiagnostic(error, 'Calendar');
+    return fail(diagnostic.error, 503, diagnostic.code);
   }
 }
 
@@ -103,7 +105,7 @@ export async function POST(req: NextRequest) {
 
   const permission = status === 'draft' ? (id ? 'content.edit' : 'content.create') : 'content.publish';
   const auth = await requirePermission(req.headers, permission, {
-    primaryOwnerOnly: true, requireReauth: status !== 'draft',
+    primaryOwnerOnly: true, requireReauth: true,
     auditAction: status === 'published' ? 'managed_calendar_publish' : status === 'archived' ? 'managed_calendar_archive' : 'managed_calendar_save',
     auditTarget: '/api/admin/calendar-events',
   });
@@ -175,7 +177,8 @@ export async function POST(req: NextRequest) {
       publicationStatus: status,
     });
     return NextResponse.json({ event }, { headers: HEADERS });
-  } catch {
-    return fail('The calendar event was not saved. Confirm migration 0008 is applied.', 503);
+  } catch (error) {
+    const diagnostic = adminStorageDiagnostic(error, 'Calendar');
+    return fail(diagnostic.error, 503, diagnostic.code);
   }
 }

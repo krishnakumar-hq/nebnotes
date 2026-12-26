@@ -1,4 +1,8 @@
 'use client';
+import { useChemistryMcqBank, useChemistryCheckedSetter } from '../hooks/useChemistryMcqBank';
+import { ChemistryPreviewContext, ChemistryQuestionContext } from './ChemistryMcqFeedback';
+import type { SchoolLessonHubProps } from './SchoolLessonMcqs';
+import type { ChemistryUnit3Bank } from '../../shared/data/chemistryUnit3Mcqs.server';
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -7,12 +11,12 @@ import { MathRenderer } from './MathRenderer';
 import { ChemistryMcqFeedback, ChemistryMcqOption } from './ChemistryMcqFeedback';
 import { getChemistryMcqOutcome } from '../lib/chemistryMcqFeedback';
 import { ChemistryQuestionCard } from './ChemistryQuestionCard';
-import { CHEMISTRY_UNIT3_EXERCISES, CHEMISTRY_UNIT3_HIGH_YIELD, CHEMISTRY_UNIT3_MCQS, CHEMISTRY_UNIT3_NOTES, CHEMISTRY_UNIT3_NUMERICALS, CHEMISTRY_UNIT3_TEST_YOURSELF, ChemistryUnit3Module, Unit3Question } from '../../shared/data/chemistryUnit3Learning';
+import { CHEMISTRY_UNIT3_EXERCISES, CHEMISTRY_UNIT3_HIGH_YIELD, CHEMISTRY_UNIT3_NOTES, CHEMISTRY_UNIT3_NUMERICALS, CHEMISTRY_UNIT3_TEST_YOURSELF, ChemistryUnit3Module, Unit3Question } from '../../shared/data/chemistryUnit3Learning';
 
 const modules: { id: ChemistryUnit3Module; label: string; eyebrow: string; description: string; count: string; color: string }[] = [
   { id: 'notes', label: 'Notes', eyebrow: '01 · Learn', description: 'From nuclear evidence to modern electron configurations.', count: `${CHEMISTRY_UNIT3_NOTES.length} topics`, color: 'border-emerald-200 bg-emerald-50 text-emerald-950' },
   { id: 'numericals', label: 'Numericals', eyebrow: '02 · Work through', description: 'Use quantum rules and matter-wave calculations step by step.', count: `${CHEMISTRY_UNIT3_NUMERICALS.length} worked examples`, color: 'border-sky-200 bg-sky-50 text-sky-950' },
-  { id: 'exercises', label: 'Exercises & Practice', eyebrow: '03 · Practise', description: 'Interactive source MCQs and complete exercise explanations.', count: `${CHEMISTRY_UNIT3_MCQS.length} MCQs · ${CHEMISTRY_UNIT3_EXERCISES.length} exercise answers`, color: 'border-orange-200 bg-orange-50 text-orange-950' },
+  { id: 'exercises', label: 'Exercises & Practice', eyebrow: '03 · Practise', description: 'Interactive source MCQs and complete exercise explanations.', count: `MCQ practice · ${CHEMISTRY_UNIT3_EXERCISES.length} exercise answers`, color: 'border-orange-200 bg-orange-50 text-orange-950' },
   { id: 'important', label: 'Important Questions', eyebrow: '04 · Revise', description: 'Source test-yourself prompts and curriculum review.', count: `${CHEMISTRY_UNIT3_TEST_YOURSELF.length} source prompts`, color: 'border-violet-200 bg-violet-50 text-violet-950' },
 ];
 
@@ -92,14 +96,18 @@ function AnswerCard({ item, id, label }: { item: Unit3Question; id: string; labe
   </ChemistryQuestionCard>;
 }
 
-export function ChemistryUnit3Hub() {
+export function ChemistryUnit3Hub({ previewItem }: SchoolLessonHubProps) {
   const [active,setActive] = useState<ChemistryUnit3Module>('notes');
   const [answers,setAnswers] = useState<Record<number,number>>({});
-  const [checked,setChecked] = useState<Record<number,boolean>>({});
+  const [checked,setCheckedRaw] = useState<Record<number,boolean>>({});
+  const chemistryBank = useChemistryMcqBank<ChemistryUnit3Bank>("g11-chem-c02", 3, previewItem);
+  const CHEMISTRY_UNIT3_MCQS = chemistryBank.items;
+  const setChecked = useChemistryCheckedSetter(setCheckedRaw, checked, answers, chemistryBank.check);
+
   const score = useMemo(()=>CHEMISTRY_UNIT3_MCQS.reduce((n,q)=>n+(checked[q.number]&&answers[q.number]===q.answer?1:0),0),[answers,checked]);
   const checkedCount = Object.values(checked).filter(Boolean).length;
   const reset = () => { setAnswers({}); setChecked({}); };
-  return <main className="min-h-screen overflow-x-clip bg-[#fbfaf5] pb-20 text-slate-800"><div className="mx-auto w-full px-3.5 py-7 sm:px-6 lg:px-8">
+  return <ChemistryPreviewContext.Provider value={Boolean(previewItem)}><ChemistryQuestionContext.Provider value={{ unit: 3, positions: chemistryBank.positions }}>{chemistryBank.error && <p role="alert" className="text-red-700">{chemistryBank.error}</p>}{(<main className="min-h-screen overflow-x-clip bg-[#fbfaf5] pb-20 text-slate-800"><div className="mx-auto w-full px-3.5 py-7 sm:px-6 lg:px-8">
     <Link href="/subjects/g11-sci-chem" className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-800 hover:text-emerald-950"><ArrowLeft className="h-4 w-4" aria-hidden="true"/>Back to Chemistry units</Link>
     <header className="mt-5 rounded-[2rem] border border-emerald-100 bg-[linear-gradient(118deg,#f1fbf5_0%,#f8fbf8_55%,#fff7e9_100%)] p-5 shadow-sm sm:p-8 lg:p-10"><div className="grid min-w-0 items-center gap-7 lg:grid-cols-[1fr_1fr]"><div className="min-w-0"><div className="flex flex-wrap gap-2 text-xs font-bold uppercase tracking-wider"><span className="rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-emerald-900">Grade 11 Chemistry</span><span className="rounded-full border border-orange-200 bg-orange-50 px-3 py-1.5 text-orange-900">Unit 3</span></div><h1 className="mt-5 text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl">Atomic Structure</h1><p className="mt-4 max-w-2xl text-base leading-7 text-slate-700 sm:text-lg">Study the evidence for the nucleus, quantized hydrogen spectra, matter waves, quantum numbers and electron configurations with worked examples and complete source-question explanations.</p><div className="mt-6 flex flex-wrap gap-2">{['Rutherford & Bohr','Hydrogen spectra','Quantum numbers','Electron filling'].map(x=><span key={x} className="rounded-full border border-white bg-white/85 px-3 py-1.5 text-xs font-semibold text-slate-700">{x}</span>)}</div><div className="mt-6 flex flex-wrap gap-5 text-sm text-slate-600"><span className="inline-flex items-center gap-2"><BookOpen className="h-4 w-4 text-emerald-700"/>{CHEMISTRY_UNIT3_NOTES.length} topics</span><span className="inline-flex items-center gap-2"><Calculator className="h-4 w-4 text-sky-700"/>{CHEMISTRY_UNIT3_NUMERICALS.length} examples</span><span className="inline-flex items-center gap-2"><CircleHelp className="h-4 w-4 text-orange-700"/>{CHEMISTRY_UNIT3_MCQS.length} MCQs</span></div></div><AtomicDiagram/></div></header>
     <section aria-label="Unit 3 modules" className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{modules.map(m=><button key={m.id} onClick={()=>setActive(m.id)} aria-pressed={active===m.id} className={`min-h-36 rounded-2xl border p-4 text-left shadow-sm transition hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${m.color} ${active===m.id?'ring-2 ring-emerald-700 ring-offset-2':''}`}><span className="text-[10px] font-extrabold uppercase tracking-[.18em] opacity-70">{m.eyebrow}</span><span className="mt-2 block text-lg font-bold">{m.label}</span><span className="mt-2 block text-xs leading-5">{m.description}</span><span className="mt-3 block text-[11px] font-bold">{m.count}</span></button>)}</section>
@@ -110,5 +118,5 @@ export function ChemistryUnit3Hub() {
       {active==='important'&&<><h2 className="text-2xl font-bold text-slate-950 sm:text-3xl">Important questions & practice prompts</h2><p className="mt-2 text-sm leading-6 text-slate-600">Short conceptual activities are numbered within this practice collection. Project Work is excluded.</p>{CHEMISTRY_UNIT3_TEST_YOURSELF.map((q,i)=><AnswerCard key={q.number} item={q} id={`u3-test-${i}`} label={`Question ${i+1}`}/>) }<h3 className="mt-9 border-t border-slate-200 pt-6 text-xl font-bold text-slate-950">Curriculum review</h3>{CHEMISTRY_UNIT3_HIGH_YIELD.map((q,i)=><AnswerCard key={q.number} item={{number:q.number,question:q.question,solution:q.answer}} id={`u3-review-${i}`} label={`Question ${i+1}`}/>)}</>}
     </div></section>
     <aside className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 text-xs leading-6 text-slate-600"><strong className="text-slate-800">References checked:</strong> <a className="text-emerald-800 underline" href="https://moecdc.gov.np/content/602/chemistry-grade---11/" target="_blank" rel="noreferrer">CDC Nepal, Grade 11 Chemistry feedback edition 2081</a> (official listing; the linked textbook file itself could not be confirmed in this session); <a className="text-emerald-800 underline" href="https://moecdc.gov.np/storage/gallery/1674713655.pdf" target="_blank" rel="noreferrer">CDC Secondary Level Curriculum 2078</a> (official alternative curriculum PDF; direct retrieval timed out); <a className="text-emerald-800 underline" href="https://goldbook.iupac.org/terms/view/A00500" target="_blank" rel="noreferrer">IUPAC Gold Book, atomic orbital</a>; <a className="text-emerald-800 underline" href="https://physics.nist.gov/cuu/Constants/" target="_blank" rel="noreferrer">NIST CODATA constants</a> (2022 values, including h and electron mass). The user-supplied textbook excerpt and companion notes were used as the working question source.</aside>
-  </div></main>;
+  </div></main>)}</ChemistryQuestionContext.Provider></ChemistryPreviewContext.Provider>;
 }

@@ -401,7 +401,7 @@ assert.match(adminMedia, /sameOrigin/);
 assert.match(adminMedia, /json_each\(COALESCE\(attachments_json/);
 
 assert.match(siteContent, /primaryOwnerOnly:\s*true/);
-assert.match(siteContent, /requireReauth:\s*status === 'published' \|\| status === 'unpublished' \|\| status === 'archived'/);
+assert.match(siteContent, /requireReauth:\s*true/);
 assert.match(siteContent, /MEDIA_OWNER_MISMATCH/);
 assert.match(siteContent, /bucket\.head/);
 
@@ -412,11 +412,13 @@ assert.match(bachelorMedia, /unit_number !== 1/);
 assert.match(bachelorMedia, /verifyVerifiedStudentRequest/);
 
 assert.match(publicContent, /safeManagedAttachments/);
-assert.match(editor, /reauthenticateWithCredential/);
+assert.match(editor, /obtainOperationReauthProof/);
+assert.match(source('web/lib/adminReauthClient.ts'), /reauthenticateWithCredential/);
 assert.match(editor, /Media library/);
 assert.match(editor, /Free D1 Media Storage Quota/);
 assert.ok(renderer.includes(String.raw`\/api\/media\/school`));
-assert.match(feed, /ManagedContentBlocksRenderer/);
+assert.match(feed, /PublishedContentCard/);
+assert.match(source('web/components/PublishedContentCard.tsx'), /ManagedContentBlocksRenderer/);
 assert.match(health, /school-media-storage/);
 assert.match(profileMediaUpload, /verifyFirebaseIdToken/);
 assert.match(profileMediaUpload, /getMediaStorage/);

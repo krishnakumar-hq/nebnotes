@@ -1,5 +1,8 @@
 'use client';
 
+import type { ManagedSiteContent } from '../../shared/data/managedSiteContent';
+import { usePhysicsLessonMcqs } from '../hooks/usePhysicsLessonMcqs';
+
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import {
@@ -7,7 +10,6 @@ import {
   PHYSICS_CHAPTER24_NOTES,
   PHYSICS_CHAPTER24_WORKED_EXAMPLES,
   PHYSICS_CHAPTER24_PROJECT_WORK,
-  PHYSICS_CHAPTER24_MCQS,
   PHYSICS_CHAPTER24_EXERCISES_WRITTEN,
   PHYSICS_CHAPTER24_REVISION_CONCEPTS,
 } from '../../shared/data/physicsChapter24Learning';
@@ -70,7 +72,8 @@ const MODULE_TABS: ModuleTab[] = [
   },
 ];
 
-export function PhysicsChapter24Hub() {
+export function PhysicsChapter24Hub({ previewItem }: { previewItem?: ManagedSiteContent }) {
+  const { items: PHYSICS_CHAPTER24_MCQS, check: checkLessonMcq, error: lessonMcqError } = usePhysicsLessonMcqs('g11-phy-c24', previewItem);
   const [activeTab, setActiveTab] = useState<PhysicsChapter24Module>('notes');
   const [expandedNotes, setExpandedNotes] = useState<Record<string, boolean>>({
     'note-24-1': true,
@@ -108,12 +111,17 @@ export function PhysicsChapter24Hub() {
     setSelectedAnswers((prev) => ({ ...prev, [mcqId]: choiceIdx }));
   };
 
-  const handleSubmitMCQ = (mcqId: string) => {
+  const handleSubmitMCQ = async (mcqId: string) => {
+    const selected = selectedAnswers[mcqId];
+    if (selected !== undefined && await checkLessonMcq(mcqId, selected)) handleSubmitMCQLocal(mcqId);
+  };
+
+  const handleSubmitMCQLocal = (mcqId: string) => {
     if (selectedAnswers[mcqId] !== undefined) {
       setSubmittedAnswers((prev) => ({ ...prev, [mcqId]: true }));
     const sel = selectedAnswers[mcqId];
     if (sel !== undefined) {
-      analyticsTracker.trackMcqAttempt({
+      if (!previewItem && mcqId.startsWith('mcq-')) analyticsTracker.trackMcqAttempt({
         questionId: `phy-c24-${mcqId}`,
         selectedOption: String(sel),
         timeTakenMs: 0,
@@ -148,7 +156,7 @@ export function PhysicsChapter24Hub() {
       total: PHYSICS_CHAPTER24_MCQS.length,
       attempted: Object.keys(submittedAnswers).length,
     };
-  }, [selectedAnswers, submittedAnswers]);
+  }, [selectedAnswers, submittedAnswers, PHYSICS_CHAPTER24_MCQS]);
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
@@ -406,6 +414,7 @@ export function PhysicsChapter24Hub() {
               </div>
 
               <div className="space-y-4">
+                {lessonMcqError && <p role="alert" className="text-sm text-rose-700">{lessonMcqError}</p>}
                 {PHYSICS_CHAPTER24_MCQS.map((mcq, mIdx) => {
                   const isSubmitted = submittedAnswers[mcq.id] ?? false;
                   const selectedIdx = selectedAnswers[mcq.id];

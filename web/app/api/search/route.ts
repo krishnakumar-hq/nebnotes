@@ -1,6 +1,10 @@
+import controlledIndex from '../../../../shared/data/controlledSearchIndex.generated.json';
+import { BACHELOR_RESOURCES } from '../../../../shared/data/bachelors/csitResources';
+import { getHiddenCsitSourceIds } from '../../../lib/csitContentVisibility';
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchStaticAsset } from '../../../lib/cloudflareStaticAssets';
 import { preetiToUnicode } from '../../../../shared/utils/preetiToUnicode';
+import { getHiddenSchoolContentIds, unavailableSchoolVisibilityIds } from '../../../lib/staticContentVisibility';
 
 
 interface CompactSearchRecord {
@@ -108,12 +112,23 @@ export async function GET(req: NextRequest) {
     );
   }
 
+  let hiddenIds: Set<string>;
+  try { hiddenIds = await getHiddenSchoolContentIds(); }
+  catch { hiddenIds = unavailableSchoolVisibilityIds(); }
+  let hiddenCsit: Set<string> | null = null;
+  try { hiddenCsit = await getHiddenCsitSourceIds(); } catch { /* Withhold controlled CSIT records. */ }
+  const publicCsitIds = new Set(BACHELOR_RESOURCES.filter((item) => item.unitNumber === 1).map((item) => item.id));
+  const controlled = (controlledIndex as CompactSearchRecord[]).filter((item) =>
+    item.l === 'school' ? !hiddenIds.has(item.id) : Boolean(hiddenCsit && publicCsitIds.has(item.id) && !hiddenCsit.has(item.id))
+  );
   // Keep only the requested page in memory; count all matches without building
   // a potentially large response array for phones or shared Worker isolates.
   const results = [];
+  const emittedIds = new Set<string>();
   let totalMatches = 0;
-  for (const item of searchIndex) {
+  for (const item of [...searchIndex, ...controlled]) {
     if (item.l === 'school') {
+      if ((item.c === 'notes' || item.c === 'solutions') && hiddenIds.has(item.id)) continue;
       if (!includeSchool) continue;
       if (grade && item.g !== grade) continue;
       if (subjectId && item.sid !== subjectId) continue;
@@ -145,7 +160,8 @@ export async function GET(req: NextRequest) {
           haySnippet.includes(unicodeCandidate) ||
           hayKey.includes(unicodeCandidate)));
 
-    if (matched) {
+    if (matched && !emittedIds.has(item.id)) {
+      emittedIds.add(item.id);
       totalMatches += 1;
       if (totalMatches > offset && results.length < limit) {
         results.push({

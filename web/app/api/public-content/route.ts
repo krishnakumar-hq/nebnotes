@@ -5,6 +5,7 @@ import { CHAPTERS, SUBJECTS } from '../../../../shared/data/curriculum';
 import { safeManagedAttachments } from '../../../lib/managedContentAttachments';
 import type { ManagedContentAttachment } from '../../../../shared/data/managedSiteContent';
 import { safeManagedContentBlocks } from '../../../../shared/data/managedContentBlocks';
+import { getHiddenSchoolContentIds } from '../../../lib/staticContentVisibility';
 
 
 const limiter = new BoundedRateLimiter(60_000, 120);
@@ -27,6 +28,14 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Too many requests.' }, { status: 429, headers: HEADERS });
   }
   const params = new URL(req.url).searchParams;
+  if (params.get('visibility') === 'school') {
+    try {
+      return NextResponse.json({ hiddenStaticContentIds: Array.from(await getHiddenSchoolContentIds()) }, { headers: HEADERS });
+    } catch (error) {
+      logD1Failure('school-visibility', error);
+      return NextResponse.json({ error: 'Content visibility is temporarily unavailable.' }, { status: 503, headers: HEADERS });
+    }
+  }
   const destinationType = params.get('destinationType') || '';
   const destinationId = params.get('destinationId') || '';
   if (!DESTINATIONS.has(destinationType) || !destinationId || destinationId.length > 128) {
@@ -44,30 +53,51 @@ export async function GET(req: NextRequest) {
   const db = getAnalyticsDb();
   if (!db) return NextResponse.json({ items: [], source: 'static-only', unavailable: true }, { headers: HEADERS });
   try {
-    const sql = (includeBlocks: boolean) => `SELECT id, content_type AS contentType, subtype, metadata_json AS metadataJson, attachments_json AS attachmentsJson${includeBlocks ? ', blocks_json AS blocksJson' : ''}, destination_type AS destinationType,
+    let hiddenStaticContentIds: string[] = [];
+    try {
+      const visibility = await db.prepare(
+        'SELECT source_content_id FROM managed_static_content_visibility WHERE destination_type=?1 AND destination_id=?2 AND is_visible=0'
+      ).bind(destinationType, destinationId).all<{ source_content_id: string }>();
+      hiddenStaticContentIds = (visibility.results || []).map((row) => row.source_content_id);
+    } catch (error) {
+      // Migration 0014 is additive. Keep static content visible until an override
+      // table exists; do not mistake an unavailable override for a hide request.
+      logD1Failure('public-content-static-visibility', error);
+      if (!(error instanceof Error && /no such table.*managed_static_content_visibility/i.test(error.message))) {
+        return NextResponse.json({ items: [], unavailable: true }, { status: 503, headers: HEADERS });
+      }
+    }
+    const sql = (includeBlocks: boolean, includeDisplayOrder: boolean) => `SELECT id, content_type AS contentType, subtype, metadata_json AS metadataJson, attachments_json AS attachmentsJson${includeBlocks ? ', blocks_json AS blocksJson' : ''}, destination_type AS destinationType,
        destination_id AS destinationId, title, summary, body, status, version,
-       updated_at AS updatedAt, published_at AS publishedAt
+       updated_at AS updatedAt, published_at AS publishedAt${includeDisplayOrder ? ', display_order AS displayOrder' : ''}
        FROM managed_site_content WHERE destination_type=?1 AND destination_id=?2
-       AND status='published' ORDER BY updated_at DESC LIMIT 200`;
+       AND status='published' ORDER BY ${includeDisplayOrder ? 'display_order ASC, ' : ''}COALESCE(published_at, updated_at) DESC LIMIT 200`;
     let rows: Record<string, unknown>[];
     try {
-      const result = await db.prepare(sql(true)).bind(destinationType, destinationId).all<Record<string, unknown>>();
+      const result = await db.prepare(sql(true, true)).bind(destinationType, destinationId).all<Record<string, unknown>>();
       rows = result.results ?? [];
     } catch (error) {
-      // Migration 0008 added ordered blocks. Keep published body content readable
-      // on databases that have the base 0005–0007 schema while reporting drift.
       logD1Failure('public-content-ordered-blocks', error);
-      const result = await db.prepare(sql(false)).bind(destinationType, destinationId).all<Record<string, unknown>>();
-      rows = result.results ?? [];
+      try {
+        const result = await db.prepare(sql(true, false)).bind(destinationType, destinationId).all<Record<string, unknown>>();
+        rows = result.results ?? [];
+      } catch (innerError) {
+        logD1Failure('public-content-base-schema', innerError);
+        const result = await db.prepare(sql(false, false)).bind(destinationType, destinationId).all<Record<string, unknown>>();
+        rows = result.results ?? [];
+      }
     }
     const now = Date.now();
     const items = rows.flatMap((row) => {
+      // MCQ keys are only available to the server-side grading endpoint.
+      if (row.subtype === 'mcq') return [];
       let metadata: Record<string, string | number | boolean> = {};
       let attachments: ManagedContentAttachment[] = [];
       try {
         const value = JSON.parse(String(row.metadataJson || '{}'));
         if (value && typeof value === 'object' && !Array.isArray(value)) {
           for (const [key, entry] of Object.entries(value as Record<string, unknown>).slice(0, 30)) {
+            if (key.startsWith('mcq')) continue;
             if (/^[a-zA-Z][a-zA-Z0-9_-]{0,39}$/.test(key) &&
               (typeof entry === 'boolean' || (typeof entry === 'number' && Number.isFinite(entry)) ||
                 (typeof entry === 'string' && entry.length <= 500))) {
@@ -92,7 +122,7 @@ export async function GET(req: NextRequest) {
       const { metadataJson: _metadataJson, attachmentsJson: _attachmentsJson, blocksJson: _blocksJson, ...item } = row;
       return [{ ...item, metadata, attachments, blocks }];
     });
-    return NextResponse.json({ items, source: 'cloudflare-d1' }, { headers: HEADERS });
+    return NextResponse.json({ items, source: 'cloudflare-d1', hiddenStaticContentIds }, { headers: HEADERS });
   } catch (error) {
     logD1Failure('public-content', error);
     return NextResponse.json({ items: [], source: 'static-only', unavailable: true }, { headers: HEADERS });

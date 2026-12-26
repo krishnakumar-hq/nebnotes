@@ -7,9 +7,12 @@ import { FlashcardDeck } from '../../components/FlashcardDeck';
 import { PublishedMcqPlayer } from '../../components/PublishedMcqPlayer';
 import { MathRenderer } from '../../components/MathRenderer';
 import { SUBJECTS, CHAPTERS } from '../../../shared/data/curriculum';
+import type { ChapterNote } from '../../../shared/types';
+import { EDITOR_SCHOOL_NOTE_IDS_BY_CHAPTER } from '../../../shared/data/editorSchoolNoteChapters.generated';
 import { CHAPTER_NOTES } from '../../../shared/data/notes';
 import { FLASHCARDS } from '../../../shared/data/flashcards';
 import { dataStore } from '../../lib/dataStore';
+import { useStaticContentVisibility } from '../../lib/useStaticContentVisibility';
 import {
   HelpCircle,
   FileText,
@@ -18,20 +21,37 @@ import {
 } from 'lucide-react';
 
 export default function StudyToolsPage() {
+  const hiddenIds = useStaticContentVisibility();
   const [activeTool, setActiveTool] = useState<'flashcards' | 'quiz' | 'formula_sheet' | 'checklist'>('flashcards');
   const [selectedSubject, setSelectedSubject] = useState<string>('g12-sci-physics');
   const [completedTasks, setCompletedTasks] = useState<Record<string, boolean>>({});
   const [checklistStorageError, setChecklistStorageError] = useState<string | null>(null);
 
+  const [controlledNotes, setControlledNotes] = useState<{ subjectId: string; notes: ChapterNote[] } | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/school-static-note?subjectId=' + encodeURIComponent(selectedSubject), { signal: controller.signal })
+      .then((response) => response.ok ? response.json() : { notes: [] })
+      .then((data: { notes: ChapterNote[] }) => {
+        if (!controller.signal.aborted) setControlledNotes({ subjectId: selectedSubject, notes: data.notes });
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [selectedSubject]);
+
   const allSubjects = SUBJECTS;
   const flashcards = FLASHCARDS.filter((card) => card.subjectId === selectedSubject);
   const subjectObj = SUBJECTS.find((subject) => subject.id === selectedSubject);
-  const subjectNotes = CHAPTER_NOTES.filter((note) => note.subjectId === selectedSubject);
+  const subjectNotes = [
+    ...CHAPTER_NOTES.filter((note) => note.subjectId === selectedSubject),
+    ...(controlledNotes?.subjectId === selectedSubject ? controlledNotes.notes : []),
+  ].filter((note) => hiddenIds && !hiddenIds.has(note.id));
   const subjectChapters = CHAPTERS.filter((chapter) => chapter.subjectId === selectedSubject).sort((a, b) => a.number - b.number);
-  const questions = dataStore.getQuestions({ subjectId: selectedSubject });
+  const questions = dataStore.getQuestions({ subjectId: selectedSubject }).filter((question) => hiddenIds && !hiddenIds.has(question.id));
   const revisionTasks = [
     ...dataStore.getChaptersBySubject(selectedSubject)
-      .filter((chapter) => Boolean(dataStore.getChapterNote(chapter.id, selectedSubject)))
+      .filter((chapter) => subjectNotes.some((note) => note.chapterId === chapter.id) || Boolean(hiddenIds && EDITOR_SCHOOL_NOTE_IDS_BY_CHAPTER[chapter.id]?.some((id) => !hiddenIds.has(id))))
       .slice(0, 3)
       .map((chapter) => ({
         id: `notes:${chapter.id}`,

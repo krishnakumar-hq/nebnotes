@@ -1,3 +1,4 @@
+import { adminStorageDiagnostic } from '../../../../lib/adminStorageDiagnostics';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { requirePermission, logSecurityAudit } from '../../../../lib/rbacServer';
@@ -126,11 +127,8 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ configured: true, contests, participants }, { status: 200, headers: NO_STORE_HEADERS });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : '';
-    if (msg.includes('no such table')) {
-      return NextResponse.json({ configured: true, migrationPending: true, contests: [], participants: [] }, { status: 200, headers: NO_STORE_HEADERS });
-    }
-    return NextResponse.json({ error: 'Unable to load school contests.' }, { status: 500, headers: NO_STORE_HEADERS });
+    const diagnostic = adminStorageDiagnostic(err, 'Contest');
+    return NextResponse.json(diagnostic, { status: 503, headers: NO_STORE_HEADERS });
   }
 }
 
@@ -196,6 +194,14 @@ export async function POST(req: NextRequest) {
       const rules = sanitizeText(body.rules, 4000);
       const registrationStart = sanitizeText(body.registrationStart, 32) || null;
       const registrationEnd = sanitizeText(body.registrationEnd, 32) || null;
+      const validDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+        Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+      if (!validDate(startDate) || !validDate(endDate) ||
+          (registrationStart && !validDate(registrationStart)) || (registrationEnd && !validDate(registrationEnd)) ||
+          (registrationStart && registrationEnd && registrationEnd < registrationStart) ||
+          (registrationEnd && registrationEnd > endDate)) {
+        return NextResponse.json({ error: 'Enter valid dates and a registration window ending no later than the contest.' }, { status: 400, headers: NO_STORE_HEADERS });
+      }
 
       await db
         .prepare(
@@ -340,10 +346,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ error: 'Unsupported contest action.' }, { status: 400, headers: NO_STORE_HEADERS });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : '';
-    if (msg.includes('no such table')) {
-      return NextResponse.json({ error: 'Contest migration 0013 has not been applied to D1 yet.' }, { status: 503, headers: NO_STORE_HEADERS });
-    }
-    return NextResponse.json({ error: 'Unable to save contest update.' }, { status: 500, headers: NO_STORE_HEADERS });
+    const diagnostic = adminStorageDiagnostic(err, 'Contest');
+    return NextResponse.json(diagnostic, { status: 503, headers: NO_STORE_HEADERS });
   }
 }

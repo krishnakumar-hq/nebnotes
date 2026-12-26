@@ -1,12 +1,11 @@
+import { MATH_CHAPTER3_MCQS } from '../shared/data/grade11MathChapter3Mcqs.server';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
   MATH_CHAPTER3_METADATA,
   MATH_CHAPTER3_NOTES,
   MATH_CHAPTER3_WORKED_EXAMPLES,
-  MATH_CHAPTER3_EXERCISE_3_1,
-  MATH_CHAPTER3_MCQS,
-  MATH_CHAPTER3_IMPORTANT_QUESTIONS,
+  MATH_CHAPTER3_EXERCISE_3_1,  MATH_CHAPTER3_IMPORTANT_QUESTIONS,
   MATH_CHAPTER3_ALL_SOLVED_QUESTIONS,
 } from '../shared/data/grade11MathChapter3Learning';
 import { SOLVED_QUESTIONS } from '../shared';

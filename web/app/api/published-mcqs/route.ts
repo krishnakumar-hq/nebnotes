@@ -1,8 +1,10 @@
+import { getManagedSchoolMcqs } from '../../../lib/managedSchoolMcqs';
 import { NextRequest, NextResponse } from 'next/server';
 import publishedMcqs from '../../../../shared/data/publishedMcqs.json';
 import { ALL_BACHELOR_COURSES } from '../../../../shared/data/bachelors';
 import { verifyVerifiedStudentRequest } from '../../../lib/firebaseServerAuth';
 import { filterPublishedMcqs, toStudentVisibleMcq, type PublishedMcqRecord } from '../../../lib/publishedMcqs';
+import { getHiddenSchoolContentIds, unavailableSchoolVisibilityIds } from '../../../lib/staticContentVisibility';
 
 const NO_STORE = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private' };
 
@@ -26,7 +28,6 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ ok: false, error: 'Grade, Subject and Chapter are required.' }, { status: 400 });
   }
 
-  let restrictedCsitUnit = false;
   if (programme === 'csit') {
     if (!courseId || !unitId) {
       return NextResponse.json({ ok: false, error: 'CSIT Course and Unit are required.' }, { status: 400 });
@@ -49,11 +50,18 @@ export async function GET(req: NextRequest) {
           { status: auth.status, headers: NO_STORE }
         );
       }
-      restrictedCsitUnit = true;
     }
   }
 
-  const items = filterPublishedMcqs(publishedMcqs as PublishedMcqRecord[], {
+  let hiddenIds = new Set<string>();
+  try { if (programme === 'school') hiddenIds = await getHiddenSchoolContentIds(); }
+  catch { hiddenIds = unavailableSchoolVisibilityIds(); }
+  let records = publishedMcqs as PublishedMcqRecord[];
+  if (programme === 'school') {
+    try { records = [...records, ...await getManagedSchoolMcqs(chapterId)]; }
+    catch { return NextResponse.json({ ok: false, error: 'Question storage is unavailable.' }, { status: 503, headers: NO_STORE }); }
+  }
+  const items = filterPublishedMcqs(records, {
     programme,
     grade,
     stream,
@@ -62,6 +70,7 @@ export async function GET(req: NextRequest) {
     courseId,
     unitId,
   })
+    .filter((record) => !hiddenIds.has(record.id || ''))
     .filter((record) =>
       Boolean(record.id && record.questionText?.trim() && Array.isArray(record.options) && record.options.length === 4)
     )
@@ -69,6 +78,6 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json(
     { ok: true, count: items.length, items },
-    { headers: restrictedCsitUnit ? NO_STORE : { 'Cache-Control': 'public, max-age=30, s-maxage=30, stale-while-revalidate=60' } }
+    { headers: NO_STORE }
   );
 }

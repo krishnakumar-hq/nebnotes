@@ -1,5 +1,8 @@
 'use client';
 
+import type { ManagedSiteContent } from '../../shared/data/managedSiteContent';
+import { usePhysicsLessonMcqs } from '../hooks/usePhysicsLessonMcqs';
+
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import {
@@ -30,7 +33,6 @@ import {
   PHYSICS_CHAPTER1_NOTES,
   PHYSICS_CHAPTER1_DIMENSIONS_TABLE,
   PHYSICS_CHAPTER1_WORKED_EXAMPLES,
-  PHYSICS_CHAPTER1_MCQS,
   PHYSICS_CHAPTER1_EXERCISES_WRITTEN,
   PHYSICS_CHAPTER1_REVISION_CONCEPTS,
   PhysicsChapter1Module,
@@ -76,7 +78,8 @@ const MODULES: { id: PhysicsChapter1Module; label: string; icon: React.ElementTy
   },
 ];
 
-export function PhysicsChapter1Hub() {
+export function PhysicsChapter1Hub({ previewItem }: { previewItem?: ManagedSiteContent }) {
+  const { items: PHYSICS_CHAPTER1_MCQS, check: checkLessonMcq, error: lessonMcqError } = usePhysicsLessonMcqs('g11-phy-c01', previewItem);
   const [activeModule, setActiveModule] = useState<PhysicsChapter1Module>('notes');
   const [fontSize, setFontSize] = useState<'normal' | 'large'>('normal');
 
@@ -103,11 +106,16 @@ export function PhysicsChapter1Hub() {
     setMcqChecked((prev) => ({ ...prev, [mcqId]: false }));
   };
 
-  const handleMcqCheck = (mcqId: string) => {
+  const handleMcqCheck = async (mcqId: string) => {
+    const selected = mcqSelected[mcqId];
+    if (selected !== undefined && await checkLessonMcq(mcqId, selected)) handleMcqCheckLocal(mcqId);
+  };
+
+  const handleMcqCheckLocal = (mcqId: string) => {
     setMcqChecked((prev) => ({ ...prev, [mcqId]: true }));
     const sel = mcqSelected[mcqId];
     if (sel !== undefined) {
-      analyticsTracker.trackMcqAttempt({
+      if (!previewItem && mcqId.startsWith('mcq-')) analyticsTracker.trackMcqAttempt({
         questionId: `phy-c1-${mcqId}`,
         selectedOption: String(sel),
         timeTakenMs: 0,
@@ -129,7 +137,7 @@ export function PhysicsChapter1Hub() {
       }
     });
     return score;
-  }, [mcqChecked, mcqSelected]);
+  }, [mcqChecked, mcqSelected, PHYSICS_CHAPTER1_MCQS]);
 
   const mcqAttempted = Object.keys(mcqChecked).filter((k) => mcqChecked[k]).length;
 
@@ -617,6 +625,7 @@ export function PhysicsChapter1Hub() {
 
               {/* MCQs List */}
               <div className="space-y-6">
+                {lessonMcqError && <p role="alert" className="text-sm text-rose-700">{lessonMcqError}</p>}
                 {PHYSICS_CHAPTER1_MCQS.map((mcq) => {
                   const selectedIdx = mcqSelected[mcq.id];
                   const isChecked = Boolean(mcqChecked[mcq.id]);

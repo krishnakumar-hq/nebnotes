@@ -53,6 +53,7 @@
     "cloudflare:deploy": "npm --prefix web run cloudflare:deploy",
     "test:media": "node scripts/run-tsx.cjs scripts/verify-managed-media.ts",
     "test:content-studio": "node scripts/run-tsx.cjs scripts/verify-managed-content-studio.ts",
+    "admin:generate-editor-catalog": "node scripts/generate-editor-content-catalog.mjs",
     "test:ui-states": "node scripts/run-tsx.cjs scripts/verify-seven-ui-states.ts",
     "test:e2e:preview": "node scripts/run-editor-preview-e2e.cjs",
     "test:glossary": "node scripts/run-tsx.cjs scripts/verify-glossary-index.ts",

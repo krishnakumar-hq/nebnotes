@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Breadcrumb } from './Breadcrumb';
 import { MathRenderer } from './MathRenderer';
 import { dataStore } from '../lib/dataStore';
+import { useStaticContentVisibility } from '../lib/useStaticContentVisibility';
 import {
   getGrade11MathExerciseHref,
   getGrade11MathTextbookChapterIdForExerciseId,
@@ -27,6 +28,7 @@ const exerciseDetails: Record<FunctionsExerciseId, { number: string; title: stri
 export function Grade11MathTextbookExercisePage({
   exerciseId,
 }: Grade11MathTextbookExercisePageProps) {
+  const hiddenIds = useStaticContentVisibility();
   const params = useParams<{ subjectId: string; chapterId: string }>();
   const router = useRouter();
   const exercise = exerciseDetails[exerciseId];
@@ -47,10 +49,11 @@ export function Grade11MathTextbookExercisePage({
       chapterId: canonicalChapterId,
       exercise: exercise.number,
     })
+      .filter((question) => hiddenIds && !hiddenIds.has(question.id))
       .filter((question) => question.exerciseNumber === exercise.number)
       .filter((question) => question.status === 'verified')
       .sort((left, right) => Number(left.questionNumber) - Number(right.questionNumber)),
-    [canonicalChapterId, exercise.number],
+    [canonicalChapterId, exercise.number, hiddenIds],
   );
   const isValidRoute = params.subjectId === 'g11-sci-math'
     && Boolean(canonicalChapterId && canonicalExerciseUrl)

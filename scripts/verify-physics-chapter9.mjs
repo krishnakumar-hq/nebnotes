@@ -39,7 +39,7 @@ console.log('====================================================');
 console.log('1. VERIFYING CHAPTER 9 STRUCTURAL INVENTORY');
 console.log('====================================================');
 
-const ch9Data = loadData('shared/data/physicsChapter9Learning.ts');
+const ch9Data = { ...loadData('shared/data/physicsChapter9Learning.ts'), ...loadData('shared/data/physicsChapter9Mcqs.server.ts') };
 
 const notes = ch9Data.PHYSICS_CHAPTER9_NOTES;
 const examples = ch9Data.PHYSICS_CHAPTER9_WORKED_EXAMPLES;

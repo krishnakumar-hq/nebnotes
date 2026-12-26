@@ -201,6 +201,27 @@ async function runTests() {
   assert.equal(String(storedStudioAttempt.correct_option).toLowerCase(), 'b');
   assert.equal(storedStudioAttempt.is_correct, 1);
   assert.equal(storedStudioAttempt.verification_source, 'server_registry');
+  const managedId = 'managed-mcq-server-test';
+  const managedAttempt = await ingestAnalyticsBatch(
+    {
+      sessionId: 'session-managed-mcq-test', platform: 'web',
+      mcqAttempts: [{
+        attemptId: 'attempt-managed-mcq-test', sessionId: 'session-managed-mcq-test', platform: 'web',
+        context: {
+          educationLevel: 'school', gradeOrProgramme: '12', subjectId: 'g12-sci-physics',
+          unitId: 'g12-phy-c25', lessonId: 'g12-phy-c25', topicId: 'Earthquake', resourceId: managedId,
+        },
+        questionId: managedId, selectedOption: 'B', timeTakenMs: 1000, attemptNumber: 1,
+        quizSessionId: 'quiz-managed-mcq-test',
+      }],
+    },
+    { studentKey: 'stu_managed_mcq_test', educationLevel: 'school', gradeOrProgramme: '12' },
+    studioD1,
+    { mcqKeys: new Map([[managedId, 'B']]), assessments: new Map() },
+  );
+  assert.equal(managedAttempt.storedMcqs, 1);
+  assert.equal(managedAttempt.results?.[0]?.isCorrect, true);
+  assert.equal(managedAttempt.results?.[0]?.verificationSource, 'server_registry');
   studioSqlite.close();
   delete (MCQ_ANSWER_KEY_MAP as Record<string, readonly string[]>)[studioTestId];
   console.log('PASS [1c]: Server-graded published MCQ attempts persist to authenticated student D1 rows');
@@ -813,8 +834,24 @@ async function runTests() {
         resolveLessonHref({ educationLevel: 'bachelors', subjectId: 'csc115', unitId: 'unit-6', semester: 1 }),
         '/bachelors/csit/semester-1/csc115-c-programming/unit-6'
       );
-      const resolvedPhy = await loadQuestionDetailAsync('phy-c1-mcq-1', '1', '0');
-      assert.ok(resolvedPhy && resolvedPhy.questionText.length > 5, 'Should resolve Physics question text');
+      const originalFetch = globalThis.fetch;
+      globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+        if (String(input).startsWith('/api/school-lesson-mcqs?')) {
+          return Response.json({ items: [{ id: 'physics:g11-phy-c01:mcq-1-1', questionText: 'Physics test question',
+            options: [{ key: 'A', text: 'First' }, { key: 'B', text: 'Second' }] }] });
+        }
+        if (String(input) === '/api/school-lesson-mcqs' && init?.method === 'POST') {
+          return Response.json({ correctOption: 'A', explanation: 'Physics test explanation' });
+        }
+        return originalFetch(input, init);
+      }) as typeof fetch;
+      try {
+        const resolvedPhy = await loadQuestionDetailAsync('phy-c1-mcq-1', '1', '0');
+        assert.ok(resolvedPhy && resolvedPhy.questionText.length > 5, 'Should resolve Physics question text');
+        assert.equal(resolvedPhy.explanation, 'Physics test explanation');
+      } finally {
+        globalThis.fetch = originalFetch;
+      }
 
       console.log('PASS [11]: Anonymous allowlist, unverified quiz fallback, and mistake/curriculum lookup verified');
     }

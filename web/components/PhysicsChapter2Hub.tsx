@@ -1,5 +1,8 @@
 'use client';
 
+import type { ManagedSiteContent } from '../../shared/data/managedSiteContent';
+import { usePhysicsLessonMcqs } from '../hooks/usePhysicsLessonMcqs';
+
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import {
@@ -7,7 +10,6 @@ import {
   PHYSICS_CHAPTER2_NOTES,
   PHYSICS_CHAPTER2_WORKED_EXAMPLES,
   PHYSICS_CHAPTER2_PROJECT_WORK,
-  PHYSICS_CHAPTER2_MCQS,
   PHYSICS_CHAPTER2_EXERCISES_WRITTEN,
   PHYSICS_CHAPTER2_REVISION_CONCEPTS,
   PhysicsChapter2Module,
@@ -81,7 +83,8 @@ const MODULE_TABS: ModuleTab[] = [
   },
 ];
 
-export function PhysicsChapter2Hub() {
+export function PhysicsChapter2Hub({ previewItem }: { previewItem?: ManagedSiteContent }) {
+  const { items: PHYSICS_CHAPTER2_MCQS, check: checkLessonMcq, error: lessonMcqError } = usePhysicsLessonMcqs('g11-phy-c02', previewItem);
   const [activeModule, setActiveModule] = useState<PhysicsChapter2Module>('notes');
   const [fontSize, setFontSize] = useState<'normal' | 'large'>('normal');
 
@@ -94,11 +97,16 @@ export function PhysicsChapter2Hub() {
     setMcqChecked((prev) => ({ ...prev, [mcqId]: false }));
   };
 
-  const handleMcqCheck = (mcqId: string) => {
+  const handleMcqCheck = async (mcqId: string) => {
+    const selected = mcqSelected[mcqId];
+    if (selected !== undefined && await checkLessonMcq(mcqId, selected)) handleMcqCheckLocal(mcqId);
+  };
+
+  const handleMcqCheckLocal = (mcqId: string) => {
     setMcqChecked((prev) => ({ ...prev, [mcqId]: true }));
     const sel = mcqSelected[mcqId];
     if (sel !== undefined) {
-      analyticsTracker.trackMcqAttempt({
+      if (!previewItem && mcqId.startsWith('mcq-')) analyticsTracker.trackMcqAttempt({
         questionId: `phy-c2-${mcqId}`,
         selectedOption: String(sel),
         timeTakenMs: 0,
@@ -120,7 +128,7 @@ export function PhysicsChapter2Hub() {
       }
     });
     return score;
-  }, [mcqChecked, mcqSelected]);
+  }, [mcqChecked, mcqSelected, PHYSICS_CHAPTER2_MCQS]);
 
   const mcqAttempted = Object.keys(mcqChecked).filter((k) => mcqChecked[k]).length;
 
@@ -451,7 +459,8 @@ export function PhysicsChapter2Hub() {
                 </div>
 
                 <div className="grid gap-6">
-                  {PHYSICS_CHAPTER2_MCQS.map((mcq) => {
+                  {lessonMcqError && <p role="alert" className="text-sm text-rose-700">{lessonMcqError}</p>}
+                {PHYSICS_CHAPTER2_MCQS.map((mcq) => {
                     const selectedIdx = mcqSelected[mcq.id];
                     const isChecked = mcqChecked[mcq.id];
                     const isCorrect = selectedIdx === mcq.correctIndex;

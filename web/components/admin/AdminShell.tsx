@@ -37,6 +37,7 @@ export type AdminSectionId =
   | 'analytics'
   | 'students'
   | 'schoolContent'
+  | 'library'
   | 'calendar'
   | 'coverage'
   | 'health'
@@ -99,6 +100,12 @@ const SECTION_META: Record<AdminSectionId, { breadcrumb: string; title: string; 
     title: 'School Contents & Academic Editor',
     footerLine1: 'Grades 6–12 Repository',
     footerLine2: 'CDC & NEB Aligned',
+  },
+  library: {
+    breadcrumb: 'Unified Content Library',
+    title: 'Unified Academic Content Library',
+    footerLine1: 'Static & Managed Sources',
+    footerLine2: 'Source-aware Content Index',
   },
   calendar: {
     breadcrumb: 'Academic Calendar',
@@ -199,6 +206,7 @@ export function AdminShell({
     { id: 'analytics', label: 'Learning Analytics', icon: BarChart3, requiredPerm: 'analytics.read', group: 'workspace' },
     { id: 'students', label: 'Student Management', icon: Users, requiredPerm: 'students.read', group: 'workspace' },
     { id: 'schoolContent', label: 'School Contents', icon: BookOpen, requiredPerm: 'content.read', group: 'content' },
+    { id: 'library', label: 'Unified Content Library', icon: FolderOpen, requiredPerm: 'content.read', group: 'content' },
     { id: 'coverage', label: 'School Curriculum', icon: GitBranch, requiredPerm: 'content.read', group: 'content' },
     { id: 'bachelors', label: "Bachelor's (CSIT)", icon: Terminal, requiredPerm: 'content.read', group: 'content' },
     { id: 'import', label: 'Content Imports & MCQs', icon: Upload, requiredPerm: 'content.create', group: 'content' },
@@ -444,6 +452,11 @@ export function AdminShell({
                   {initials}
                 </div>
                 <div className="text-right leading-tight">
+                  {isPrimarySuperAdmin && (
+                    <div className="text-[9px] font-extrabold uppercase tracking-wider text-[#2E7D32]">
+                      SUPER ADMINISTRATOR
+                    </div>
+                  )}
                   <div className="text-[11px] font-bold text-[#1D1D1F]">
                     {isPrimarySuperAdmin ? 'Primary Super Admin' : serverRole || 'Administrator'}
                   </div>

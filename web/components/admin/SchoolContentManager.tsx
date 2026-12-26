@@ -1,13 +1,12 @@
 'use client';
 
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import {
-  EmailAuthProvider,
-  GoogleAuthProvider,
-  reauthenticateWithCredential,
-  reauthenticateWithPopup,
   type User,
 } from 'firebase/auth';
+import { obtainOperationReauthProof, userHasPasswordCredential } from '../../lib/adminReauthClient';
 import {
   AlertCircle,
   ArrowUpRight,
@@ -32,7 +31,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { CHAPTERS, SUBJECTS } from '../../../shared/data/curriculum';
+import { CHAPTERS, GRADES, SUBJECTS } from '../../../shared/data/curriculum';
 import type {
   ManagedAttachmentKind,
   ManagedContentAttachment,
@@ -45,8 +44,12 @@ import type {
 import { managedDestinationHref } from '../../../shared/data/managedSiteContent';
 import { legacyManagedContentBlocks, managedAttachmentKey, insertManagedAttachmentsAtCursor, mergeManagedContentBlocks } from '../../../shared/data/managedContentBlocks';
 import { sanitizeSafeUrl } from '../../lib/securityUtils';
+import { editorMathIssues } from '../../lib/editorMathDiagnostics';
 import { ManagedContentAttachments } from '../ManagedContentAttachments';
-import { ManagedContentBlocksRenderer } from '../ManagedContentBlocksRenderer';
+import { StudentPreviewFrame } from './StudentPreviewFrame';
+import { NoticesPageContent } from '../../app/notices/NoticesPageContent';
+import { ResultsPageContent } from '../../app/results/ResultsPageContent';
+import { SubjectDetailContent } from '../../app/subjects/[subjectId]/SubjectDetailPageContent';
 import {
   DisabledReason,
   EmptyState,
@@ -57,7 +60,12 @@ import {
   useNetworkStatus,
 } from '../ui/states';
 
-type Props = { user: User; canCreate: boolean; canEdit: boolean; canPublish: boolean };
+const ChapterNotesReaderPreview = dynamic(
+  () => import('../../app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient').then((module) => module.ChapterNotesReaderPreview),
+  { ssr: false, loading: () => <p role="status">Loading student lesson...</p> }
+);
+
+type Props = { user: User; canCreate: boolean; canEdit: boolean; canPublish: boolean; initialContentId?: string };
 type HistoryRow = { version: number; action: string; snapshot_json: string; actor_email: string | null; created_at: string };
 type MediaAsset = ManagedContentAttachment & { uploadedAt?: string | null };
 type MediaQuota = {
@@ -70,7 +78,7 @@ type MediaQuota = {
   isFull: boolean;
 };
 type Panel = 'editor' | 'media';
-type ReauthAction = () => Promise<void>;
+type ReauthAction = (proofToken?: string) => Promise<void>;
 
 const TYPE_LABELS: Record<ManagedContentType, string> = {
   note: 'Notes',
@@ -135,7 +143,7 @@ function getFileMime(file: File): string {
   return extension ? mapping[extension] || '' : '';
 }
 
-export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: Props) {
+export function SchoolContentManager({ user, canCreate, canEdit, canPublish, initialContentId }: Props) {
   const [items, setItems] = useState<ManagedSiteContent[]>([]);
   const [selectedId, setSelectedId] = useState('');
   const [contentType, setContentType] = useState<ManagedContentType>('note');
@@ -145,6 +153,8 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   const [summary, setSummary] = useState('');
   const [body, setBody] = useState('');
   const [subtype, setSubtype] = useState('');
+  const [contentSourceIdentifier, setContentSourceIdentifier] = useState('');
+  const [preservedMetadata, setPreservedMetadata] = useState<Record<string, string | number | boolean>>({});
   const [attachments, setAttachments] = useState<ManagedContentAttachment[]>([]);
   const [blocks, setBlocks] = useState<ManagedContentBlock[]>([{ id: 'text-main', type: 'text', text: '' }]);
   const [status, setStatus] = useState<ManagedContentStatus>('draft');
@@ -153,6 +163,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   const [publishAt, setPublishAt] = useState('');
   const [expiresAt, setExpiresAt] = useState('');
   const [preview, setPreview] = useState(false);
+  const [previewWidth, setPreviewWidth] = useState<'desktop' | 'narrow'>('desktop');
   const [preparingPreview, setPreparingPreview] = useState(false);
   const [previewBody, setPreviewBody] = useState('');
   const [previewAttachments, setPreviewAttachments] = useState<ManagedContentAttachment[]>([]);
@@ -161,14 +172,13 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   const [assets, setAssets] = useState<MediaAsset[]>([]);
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState<ManagedContentType | 'all'>('all');
-  const [mergeSourceId, setMergeSourceId] = useState('');
-  const [mergedSourceIds, setMergedSourceIds] = useState<string[]>([]);
-  const [makePrimaryOnPublish, setMakePrimaryOnPublish] = useState(false);
   const [statusFilter, setStatusFilter] = useState<ManagedContentStatus | 'all'>('all');
   const [panel, setPanel] = useState<Panel>('editor');
   const [linkLabel, setLinkLabel] = useState('');
   const [linkUrl, setLinkUrl] = useState('');
   const [linkKind, setLinkKind] = useState<ManagedAttachmentKind>('link');
+  const [mergeSourceId, setMergeSourceId] = useState('');
+  const [makePrimaryOnPublish, setMakePrimaryOnPublish] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadingAssets, setLoadingAssets] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -193,9 +203,10 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const pendingActionRef = useRef<ReauthAction | null>(null);
   const objectUrlsRef = useRef<Map<string, string>>(new Map());
+  const initialSelectionAppliedRef = useRef('');
+  const academicDestinationRef = useRef<{ type: 'subject' | 'chapter'; id: string } | null>(null);
 
-  const canUsePassword = user.providerData.some((provider) => provider.providerId === 'password');
-  const canUseGoogle = user.providerData.some((provider) => provider.providerId === 'google.com');
+  const canUsePassword = userHasPasswordCredential(user);
 
   const destinationOptions = useMemo(() => {
     if (contentType === 'notice') return [{ id: 'notice-board', label: 'Notice Board' }];
@@ -225,23 +236,20 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     });
   }, [items, search, typeFilter, statusFilter]);
 
-  const mergeCandidates = useMemo(() => items.filter((item) =>
-    item.id !== selectedId &&
-    !mergedSourceIds.includes(item.id) &&
-    item.contentType === contentType &&
-    item.destinationType === destinationType &&
-    item.destinationId === destinationId &&
-    item.status !== 'archived'
-  ), [items, selectedId, mergedSourceIds, contentType, destinationType, destinationId]);
-
   const destinationLabel = destinationOptions.find((option) => option.id === destinationId)?.label || destinationId;
   const destinationLink = selectedId ? managedDestinationHref({ contentType, destinationType, destinationId }) : null;
   const attachedKeys = new Set(attachments.map((item) => item.storageKey).filter(Boolean));
+  const mathIssues = useMemo(() => blocks.flatMap((block, index) => block.type === 'text'
+    ? editorMathIssues(block.text).map((issue) => ({ ...issue, block: index + 1 })) : []), [blocks]);
   const primaryText = blocks.find((block) => block.type === 'text')?.type === 'text'
     ? (blocks.find((block) => block.type === 'text') as Extract<ManagedContentBlock, { type: 'text' }>).text
     : '';
   const autoSavePayload = useMemo(() => {
-    const metadata: Record<string, string | number | boolean> = {};
+    const metadata: Record<string, string | number | boolean> = { ...preservedMetadata };
+    if (contentSourceIdentifier) {
+      metadata.sourceType = 'static-json';
+      metadata.sourceIdentifier = contentSourceIdentifier;
+    }
     if (contentType === 'notice') {
       metadata.priority = priority;
       const publishIso = toIsoDateTime(publishAt);
@@ -255,7 +263,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
       body: blocks.filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text').map((block) => block.text).join('\n\n'),
       subtype, metadata, attachments, blocks, status: 'draft' as const,
     };
-  }, [selectedId, version, contentType, destinationType, destinationId, title, summary, blocks, subtype, attachments, priority, publishAt, expiresAt]);
+  }, [selectedId, version, contentType, destinationType, destinationId, title, summary, blocks, subtype, attachments, priority, publishAt, expiresAt, contentSourceIdentifier, preservedMetadata]);
   const autoSaveSignature = status === 'draft' && title.trim() && body.trim() && attachments.length <= 20
     ? JSON.stringify({ ...autoSavePayload, id: undefined, version: undefined })
     : '';
@@ -331,6 +339,17 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     objectUrlsRef.current.clear();
   }, []);
 
+  const changeContentType = (next: ManagedContentType) => {
+    if (destinationType === 'subject' || destinationType === 'chapter') {
+      academicDestinationRef.current = { type: destinationType, id: destinationId };
+    }
+    if (next !== 'notice' && next !== 'result' && academicDestinationRef.current) {
+      setDestinationType(academicDestinationRef.current.type);
+      setDestinationId(academicDestinationRef.current.id);
+    }
+    setContentType(next);
+  };
+
   const showReauthentication = (actionLabel: string, retry: ReauthAction) => {
     setPendingActionLabel(actionLabel);
     pendingActionRef.current = retry;
@@ -351,29 +370,25 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     return data;
   };
 
-  const reauthenticate = async (method: 'password' | 'google') => {
+  const reauthenticate = async () => {
     setReauthBusy(true);
     setReauthError(null);
     try {
-      if (method === 'password') {
-        if (!user.email || !reauthPassword) throw new Error('Enter your current account password.');
-        await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, reauthPassword));
-      } else {
-        await reauthenticateWithPopup(user, new GoogleAuthProvider());
-      }
-      await user.getIdToken(true);
+      const proofToken = await obtainOperationReauthProof(user, reauthPassword, {
+        action: pendingActionLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 60) || 'managed_site_content_mutation',
+        resourceType: 'school_content',
+        resourceId: '*',
+      });
       const retry = pendingActionRef.current;
       pendingActionRef.current = null;
       setReauthOpen(false);
       setReauthPassword('');
-      if (retry) await retry();
+      if (retry) await retry(proofToken);
     } catch (cause) {
       const code = (cause as { code?: string })?.code || '';
       const message = code === 'auth/wrong-password' || code === 'auth/invalid-credential'
         ? 'That password was not accepted. Check it and try again.'
-        : code === 'auth/popup-closed-by-user'
-          ? 'Google reauthentication was cancelled.'
-          : cause instanceof Error ? cause.message : 'Reauthentication could not be completed.';
+        : cause instanceof Error ? cause.message : 'Reauthentication could not be completed.';
       setReauthError(message);
     } finally {
       setReauthBusy(false);
@@ -493,14 +508,13 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     setSummary('');
     setBody('');
     setSubtype('');
+    setContentSourceIdentifier('');
+    setPreservedMetadata({});
     setAttachments([]);
     setBlocks([{ id: 'text-main', type: 'text', text: '' }]);
     autoSaveCompletedSignatureRef.current = '';
     setAutoSaveState('idle');
     setStatus('draft');
-    setMergeSourceId('');
-    setMergedSourceIds([]);
-    setMakePrimaryOnPublish(false);
     setPriority('normal');
     setPublishAt('');
     setExpiresAt('');
@@ -516,6 +530,8 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     closeStudentPreview();
     setSelectedId(item.id);
     setVersion(item.version);
+    academicDestinationRef.current = item.destinationType === 'subject' || item.destinationType === 'chapter'
+      ? { type: item.destinationType, id: item.destinationId } : null;
     setContentType(item.contentType);
     setDestinationType(item.destinationType);
     setDestinationId(item.destinationId);
@@ -523,21 +539,20 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     setSummary(item.summary);
     setBody(item.body);
     setSubtype(item.subtype || '');
+    setContentSourceIdentifier(typeof item.metadata?.sourceIdentifier === 'string' ? item.metadata.sourceIdentifier : '');
+    setPreservedMetadata(item.metadata || {});
     const selectedAttachments = Array.isArray(item.attachments) ? item.attachments : [];
     const selectedBlocks = Array.isArray(item.blocks) && item.blocks.length ? item.blocks : legacyManagedContentBlocks(item.body, selectedAttachments);
     setAttachments(selectedAttachments);
     setBlocks(selectedBlocks);
     setStatus(item.status);
-    setMergeSourceId('');
-    setMergedSourceIds([]);
-    setMakePrimaryOnPublish(false);
     const selectedPriority = item.metadata?.priority === 'urgent' || item.metadata?.priority === 'important' ? item.metadata.priority : 'normal';
     const selectedPublishAt = toLocalDateTime(item.metadata?.publishAt);
     const selectedExpiresAt = toLocalDateTime(item.metadata?.expiresAt);
     setPriority(selectedPriority);
     setPublishAt(selectedPublishAt);
     setExpiresAt(selectedExpiresAt);
-    const selectedMetadata: Record<string, string | number | boolean> = {};
+    const selectedMetadata: Record<string, string | number | boolean> = { ...(item.metadata || {}) };
     if (item.contentType === 'notice') {
       selectedMetadata.priority = selectedPriority;
       const publishIso = toIsoDateTime(selectedPublishAt);
@@ -579,59 +594,25 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     }
   };
 
+  useEffect(() => {
+    if (!initialContentId || loading || initialSelectionAppliedRef.current === initialContentId) return;
+    const item = items.find((candidate) => candidate.id === initialContentId);
+    if (!item) return;
+    initialSelectionAppliedRef.current = initialContentId;
+    void selectItem(item);
+    // selectItem is intentionally invoked with the current render's state after the list arrives.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialContentId, items, loading]);
 
-  const setStudentVisibility = async (item: ManagedSiteContent, visible: boolean) => {
-    if (!canPublish || isOffline) return;
-    const replaced = visible && item.destinationType === 'chapter'
-      ? items.filter((candidate) => candidate.id !== item.id && candidate.status === 'published' &&
-          candidate.destinationType === item.destinationType && candidate.destinationId === item.destinationId &&
-          candidate.contentType === item.contentType)
-      : [];
-    if (replaced.length > 0 && !window.confirm(
-      'Show "' + item.title + '" as the student version for this lesson? ' +
-      replaced.length + ' other published ' + TYPE_LABELS[item.contentType].toLowerCase() +
-      ' record(s) for this lesson will be unpublished. Their saved content and revision history will remain in the admin library.'
-    )) return;
-
-    await withReauthentication(visible ? 'show this version to students' : 'hide this version from students', async () => {
-      const token = await user.getIdToken();
-      const response = await fetch('/api/admin/site-content', {
-        method: 'POST',
-        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: item.id,
-          version: item.version,
-          contentType: item.contentType,
-          destinationType: item.destinationType,
-          destinationId: item.destinationId,
-          title: item.title,
-          summary: item.summary,
-          body: item.body,
-          subtype: item.subtype || '',
-          metadata: item.metadata || {},
-          attachments: item.attachments || [],
-          blocks: item.blocks?.length ? item.blocks : legacyManagedContentBlocks(item.body, item.attachments || []),
-          status: visible ? 'published' : 'unpublished',
-          makePrimary: visible && item.destinationType === 'chapter',
-        }),
-      });
-      const data = await parseApiResponse<{ item: ManagedSiteContent }>(response);
-      if (selectedId === item.id) {
-        setVersion(data.item.version);
-        setStatus(data.item.status);
-      }
-      await loadItems(true);
-      setNotice(visible
-        ? 'Student version selected: ' + data.item.title + '. Other published records of the same category at this lesson were unpublished where applicable.'
-        : 'Hidden from students: ' + data.item.title + '. The saved record and its history remain available in the admin library.');
-    });
-  };
-
-  const saveRequest = async (payload: Record<string, unknown>) => {
+  const saveRequest = async (payload: Record<string, unknown>, proofToken?: string) => {
     const token = await user.getIdToken();
     const response = await fetch('/api/admin/site-content', {
       method: 'POST',
-      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      headers: {
+        Authorization: 'Bearer ' + token,
+        'Content-Type': 'application/json',
+        ...(proofToken ? { 'X-Admin-Reauth-Proof': proofToken } : {}),
+      },
       body: JSON.stringify(payload),
     });
     const data = await parseApiResponse<{ item: ManagedSiteContent }>(response);
@@ -688,7 +669,11 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     setSaving(true);
     setError(null);
     setNotice(null);
-    const metadata: Record<string, string | number | boolean> = {};
+    const metadata: Record<string, string | number | boolean> = { ...preservedMetadata };
+    if (contentSourceIdentifier) {
+      metadata.sourceType = 'static-json';
+      metadata.sourceIdentifier = contentSourceIdentifier;
+    }
     if (contentType === 'notice') {
       metadata.priority = priority;
       const publishIso = toIsoDateTime(publishAt);
@@ -710,12 +695,11 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
       attachments,
       blocks,
       status,
-      makePrimary: status === 'published' && makePrimaryOnPublish && destinationType === 'chapter',
     };
-    await withReauthentication(status === 'published' ? 'publish this content' : status === 'unpublished' ? 'unpublish this content' : status === 'archived' ? 'archive this content' : status === 'needs_review' ? 'submit this content for review' : 'save this content', async () => {
+    await withReauthentication(status === 'published' ? 'publish this content' : status === 'unpublished' ? 'unpublish this content' : status === 'archived' ? 'archive this content' : status === 'needs_review' ? 'submit this content for review' : 'save this content', async (proofToken) => {
       setSaving(true);
       try {
-        await saveRequest(payload);
+        await saveRequest(payload, proofToken);
       } finally {
         setSaving(false);
       }
@@ -736,39 +720,6 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
     const next = blocks.map((block) => block.id === id && block.type === 'text' ? { ...block, text } : block);
     setBlocks(next);
     setBody(next.filter((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text').map((block) => block.text).join('\n\n'));
-  };
-
-
-  const mergeContentItem = (sourceItem: ManagedSiteContent) => {
-    if (!canChangeSelected) return;
-    if (sourceItem.id === selectedId || sourceItem.contentType !== contentType ||
-        sourceItem.destinationType !== destinationType || sourceItem.destinationId !== destinationId) {
-      setError('Only another saved item in the same lesson and content category can be merged here.');
-      return;
-    }
-
-    const sourceAttachments = sourceItem.attachments || [];
-    const sourceBlocks = sourceItem.blocks?.length
-      ? sourceItem.blocks
-      : legacyManagedContentBlocks(sourceItem.body, sourceAttachments);
-    try {
-      const merged = mergeManagedContentBlocks(
-        blocks,
-        attachments,
-        sourceBlocks,
-        sourceAttachments,
-        (index, kind) => 'merge-' + kind + '-' + index + '-' + crypto.randomUUID()
-      );
-      setAttachments(merged.attachments);
-      setBlocks(merged.blocks);
-      setBody(merged.body);
-      setMergedSourceIds((current) => [...current, sourceItem.id]);
-      setMergeSourceId('');
-      setNotice('Merged "' + sourceItem.title + '" into the current editor in its original block order. Existing student visibility is unchanged until you explicitly save or publish.');
-      setError(null);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'The selected content could not be merged. No content was changed.');
-    }
   };
 
   const addTextBlock = () => {
@@ -1067,6 +1018,102 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
   const canStartNew = canCreate || canPublish;
   const canChangeSelected = selectedId ? canEdit || canPublish : canStartNew;
 
+  const previewItem: ManagedSiteContent = {
+    id: selectedId || 'admin-preview-draft', contentType, destinationType, destinationId,
+    title: title || 'Untitled content', summary, subtype, body: previewBody || body,
+    blocks: blocks.map((block) => {
+      if (block.type !== 'text') return block;
+      let text = block.text;
+      attachments.forEach((attachment) => {
+        const url = attachment.storageKey ? objectUrlsRef.current.get(attachment.storageKey) : undefined;
+        if (url) text = text.split(attachment.url).join(url);
+      });
+      return { ...block, text };
+    }),
+    attachments: previewAttachments.length ? previewAttachments : attachments,
+    metadata: autoSavePayload.metadata, status: 'draft', version,
+    updatedAt: '', updatedBy: '', createdAt: '', createdBy: '', publishedAt: null,
+  };
+
+  const setStudentVisibility = async (item: ManagedSiteContent, visible: boolean) => {
+    if (!canPublish || isOffline) return;
+    await withReauthentication(
+      visible ? 'show this content to students' : 'hide this content from students',
+      async (proofToken) => {
+        setSaving(true);
+        try {
+          await saveRequest(
+            {
+              id: item.id,
+              version: item.version,
+              contentType: item.contentType,
+              destinationType: item.destinationType,
+              destinationId: item.destinationId,
+              title: item.title,
+              summary: item.summary,
+              body: item.body,
+              subtype: item.subtype,
+              metadata: item.metadata,
+              attachments: item.attachments,
+              blocks: item.blocks,
+              status: visible ? 'published' : 'unpublished',
+              makePrimary: visible && item.destinationType === 'chapter',
+            },
+            proofToken
+          );
+        } finally {
+          setSaving(false);
+        }
+      }
+    );
+  };
+
+  const mergeCandidates = useMemo(
+    () =>
+      items.filter(
+        (candidate) =>
+          candidate.id !== selectedId &&
+          candidate.contentType === contentType &&
+          candidate.destinationType === destinationType &&
+          candidate.destinationId === destinationId
+      ),
+    [items, selectedId, contentType, destinationType, destinationId]
+  );
+
+  const mergeContentItem = (sourceItem: ManagedSiteContent) => {
+    if (!canChangeSelected) return;
+    if (
+      sourceItem.id === selectedId ||
+      sourceItem.contentType !== contentType ||
+      sourceItem.destinationType !== destinationType ||
+      sourceItem.destinationId !== destinationId
+    ) {
+      setError('Only another saved item in the same lesson and content category can be merged here.');
+      return;
+    }
+    const sourceAttachments = sourceItem.attachments || [];
+    const sourceBlocks = sourceItem.blocks?.length
+      ? sourceItem.blocks
+      : legacyManagedContentBlocks(sourceItem.body, sourceAttachments);
+    try {
+      const merged = mergeManagedContentBlocks(
+        blocks,
+        attachments,
+        sourceBlocks,
+        sourceAttachments,
+        (index, kind) => 'merge-' + kind + '-' + index + '-' + crypto.randomUUID()
+      );
+      setBlocks(merged.blocks);
+      setAttachments(merged.attachments);
+      setBody(merged.body);
+      setMergeSourceId('');
+      setNotice(`Merged "${sourceItem.title}" into the current draft without modifying the source item.`);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to merge content blocks.');
+    }
+  };
+
   return (
     <div className="school-content-manager w-full min-w-0 space-y-5">
       <header className="rounded-2xl border border-[#E5E5EA] bg-white p-5 shadow-sm sm:p-6">
@@ -1159,26 +1206,28 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
               {loading ? <p role="status" className="p-4 text-sm text-[#6E6E73]">Loading saved content…</p> : null}
               {!loading && visibleItems.length === 0 ? <div className="rounded-xl bg-[#F8FAF8] p-4 text-sm text-[#53645A]">No content matches these filters. Create a new item to get started.</div> : null}
               {visibleItems.map((item) => (
-                <article key={item.id} className={`admin-content-library-item w-full rounded-xl border p-3 transition-all ${selectedId === item.id ? 'border-[#2E7D32] bg-[#F2F8F2] ring-1 ring-[#2E7D32]/20' : 'border-[#E5E5EA] bg-white'}`}>
+                <article key={item.id} className={selectedId === item.id ? 'admin-content-library-item rounded-xl border border-[#2E7D32] bg-[#F2F8F2] p-3 ring-1 ring-[#2E7D32]/20' : 'admin-content-library-item rounded-xl border border-[#E5E5EA] bg-white p-3 transition hover:border-[#B9CFBC] hover:bg-[#FAFCFA]'}>
                   <button type="button" aria-pressed={selectedId === item.id} onClick={() => void selectItem(item)} className="w-full text-left">
                     <span className="flex items-start justify-between gap-2">
                       <span className="min-w-0 text-sm font-semibold leading-5 text-[#1D1D1F]">{item.title}</span>
-                      <span className={item.status === 'published' ? 'shrink-0 rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-800' : item.status === 'draft' ? 'shrink-0 rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-900' : 'shrink-0 rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-700'}>{item.status === 'published' ? 'Student-visible' : item.status}</span>
+                      <span className={item.status === 'published' ? 'shrink-0 rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-800' : item.status === 'draft' ? 'shrink-0 rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-900' : 'shrink-0 rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-700'}>{item.status}</span>
                     </span>
                     <span className="mt-2 block text-[11px] capitalize text-[#6E6E73]">{TYPE_LABELS[item.contentType]} · v{item.version}</span>
                     <span className="mt-1 block truncate text-[11px] text-[#86868B]">{item.destinationId}</span>
                     {item.attachments?.length ? <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-[#2E7D32]"><ImagePlus className="h-3.5 w-3.5" /> {item.attachments.length} attached file{item.attachments.length === 1 ? '' : 's'}</span> : null}
                   </button>
-                  <div className="mt-3 flex flex-wrap gap-2 border-t border-[#E5E5EA] pt-2">
-                    {item.status === 'published' ? (
-                      <>
-                        <button type="button" onClick={() => void setStudentVisibility(item, false)} disabled={!canPublish || isOffline} className="min-h-8 rounded-lg border border-[#D2D2D7] px-3 text-[11px] font-semibold text-[#424245] disabled:opacity-40">Hide from students</button>
-                        {item.destinationType === 'chapter' ? <button type="button" onClick={() => void setStudentVisibility(item, true)} disabled={!canPublish || isOffline} className="min-h-8 rounded-lg border border-[#BFD3C2] bg-[#F1F8F1] px-3 text-[11px] font-semibold text-[#21652A] disabled:opacity-40">Make primary version</button> : null}
-                      </>
-                    ) : (
-                      <button type="button" onClick={() => void setStudentVisibility(item, true)} disabled={!canPublish || isOffline} className="min-h-8 rounded-lg border border-[#BFD3C2] bg-[#F1F8F1] px-3 text-[11px] font-semibold text-[#21652A] disabled:opacity-40">Show to students</button>
-                    )}
-                  </div>
+                  {canPublish && (
+                    <div className="mt-2 flex flex-wrap gap-1.5 border-t border-[#E5E5EA] pt-2">
+                      {item.status === 'published' ? (
+                        <>
+                          <button type="button" onClick={() => void setStudentVisibility(item, false)} disabled={isOffline} className="rounded border border-[#D2D2D7] bg-white px-2 py-1 text-[10px] font-semibold text-[#424245]">Hide from students</button>
+                          {item.destinationType === 'chapter' && <button type="button" onClick={() => void setStudentVisibility(item, true)} disabled={isOffline} className="rounded border border-[#BFD3C2] bg-[#F1F8F1] px-2 py-1 text-[10px] font-semibold text-[#21652A]">Make primary version</button>}
+                        </>
+                      ) : (
+                        <button type="button" onClick={() => void setStudentVisibility(item, true)} disabled={isOffline} className="rounded border border-[#BFD3C2] bg-[#F1F8F1] px-2 py-1 text-[10px] font-semibold text-[#21652A]">Show to students</button>
+                      )}
+                    </div>
+                  )}
                 </article>
               ))}
             </div>
@@ -1197,7 +1246,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <label className="block text-xs font-semibold text-[#53645A]">Content category
-                  <select value={contentType} onChange={(event) => setContentType(event.target.value as ManagedContentType)} disabled={Boolean(selectedId) && !canEdit} className="mt-1 min-h-11 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 text-sm text-[#1D1D1F]">
+                  <select value={contentType} onChange={(event) => changeContentType(event.target.value as ManagedContentType)} disabled={Boolean(selectedId) && !canEdit} className="mt-1 min-h-11 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 text-sm text-[#1D1D1F]">
                     {Object.entries(TYPE_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
                   </select>
                 </label>
@@ -1210,6 +1259,88 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
                   </select>
                 </label>
               </div>
+
+              {contentType !== 'notice' && contentType !== 'result' && (
+                <div className="rounded-xl border border-[#D2D2D7] bg-[#F8FAF8] p-3 space-y-2">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#2E7D32]">
+                    Cascading Academic Selector (Grade → Subject → Chapter)
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <label className="block text-[11px] font-semibold text-[#53645A]">
+                      Grade (6–12)
+                      <select
+                        value={
+                          destinationType === 'chapter'
+                            ? (SUBJECTS.find((s) => s.id === CHAPTERS.find((c) => c.id === destinationId)?.subjectId)?.grade || '')
+                            : (SUBJECTS.find((s) => s.id === destinationId)?.grade || '')
+                        }
+                        onChange={(e) => {
+                          const g = e.target.value;
+                          const firstSubj = SUBJECTS.find((s) => s.grade === g);
+                          if (!firstSubj) return;
+                          if (destinationType === 'chapter') {
+                            const firstChap = CHAPTERS.find((c) => c.subjectId === firstSubj.id);
+                            if (firstChap) setDestinationId(firstChap.id);
+                          } else {
+                            setDestinationId(firstSubj.id);
+                          }
+                        }}
+                        className="mt-1 w-full rounded-lg border border-[#D2D2D7] bg-white px-2.5 py-1.5 text-xs text-[#1D1D1F]"
+                      >
+                        <option value="">Select Grade</option>
+                        {[...GRADES].sort((a, b) => Number(a.id) - Number(b.id)).map((g) => (
+                          <option key={g.id} value={g.id}>{g.name}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="block text-[11px] font-semibold text-[#53645A]">
+                      Subject
+                      <select
+                        value={
+                          destinationType === 'chapter'
+                            ? (CHAPTERS.find((c) => c.id === destinationId)?.subjectId || '')
+                            : destinationId
+                        }
+                        onChange={(e) => {
+                          const sid = e.target.value;
+                          if (destinationType === 'chapter') {
+                            const firstChap = CHAPTERS.find((c) => c.subjectId === sid);
+                            if (firstChap) setDestinationId(firstChap.id);
+                          } else {
+                            setDestinationId(sid);
+                          }
+                        }}
+                        className="mt-1 w-full rounded-lg border border-[#D2D2D7] bg-white px-2.5 py-1.5 text-xs text-[#1D1D1F]"
+                      >
+                        <option value="">Select Subject</option>
+                        {SUBJECTS.filter((s) => {
+                          const activeGrade =
+                            destinationType === 'chapter'
+                              ? SUBJECTS.find((sub) => sub.id === CHAPTERS.find((c) => c.id === destinationId)?.subjectId)?.grade
+                              : SUBJECTS.find((sub) => sub.id === destinationId)?.grade;
+                          return !activeGrade || s.grade === activeGrade;
+                        }).map((s) => (
+                          <option key={s.id} value={s.id}>Grade {s.grade} · {s.name}</option>
+                        ))}
+                      </select>
+                    </label>
+                    {destinationType === 'chapter' && (
+                      <label className="block text-[11px] font-semibold text-[#53645A]">
+                        Chapter / Lesson
+                        <select
+                          value={destinationId}
+                          onChange={(e) => setDestinationId(e.target.value)}
+                          className="mt-1 w-full rounded-lg border border-[#D2D2D7] bg-white px-2.5 py-1.5 text-xs text-[#1D1D1F]"
+                        >
+                          {CHAPTERS.filter((c) => c.subjectId === (CHAPTERS.find((ch) => ch.id === destinationId)?.subjectId || '')).map((c) => (
+                            <option key={c.id} value={c.id}>Ch {c.number}: {c.title}</option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                  </div>
+                </div>
+              )}
 
               <label className="block text-xs font-semibold text-[#53645A]">Exact public destination
                 <select required value={destinationId} onChange={(event) => setDestinationId(event.target.value)} disabled={contentType === 'notice' || contentType === 'result'} className="mt-1 min-h-11 w-full rounded-xl border border-[#D2D2D7] bg-white px-3 text-sm text-[#1D1D1F]">
@@ -1227,6 +1358,68 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
               <label className="block text-xs font-semibold text-[#53645A]">Short summary (optional)
                 <textarea maxLength={800} rows={2} value={summary} onChange={(event) => setSummary(event.target.value)} disabled={!canChangeSelected} placeholder="A short description for the listing" className="mt-1 w-full rounded-xl border border-[#D2D2D7] px-3 py-2 text-sm text-[#1D1D1F]" />
               </label>
+
+              {contentType === 'question' && subtype === 'mcq' && (
+                <fieldset className="space-y-3 rounded-xl border border-emerald-200 p-4">
+                  <legend className="text-sm font-bold">Multiple-choice options</legend>
+                  {(['topicTitle', 'subtopicTitle'] as const).map((key) => <label key={key} className="block text-xs font-semibold">
+                    {key === 'topicTitle' ? 'Topic' : 'Subtopic'}
+                    <input maxLength={500} value={String(preservedMetadata[key] || '')} disabled={!canChangeSelected}
+                      onChange={(event) => setPreservedMetadata((current) => ({ ...current, [key]: event.target.value }))}
+                      className="mt-1 w-full rounded-lg border p-2 text-sm" />
+                  </label>)}
+                  {(['A', 'B', 'C', 'D'] as const).map((key) => <label key={key} className="block text-xs font-semibold">
+                    <span className="mr-2">{key}</span>
+                    <input maxLength={500} value={String(preservedMetadata['mcq' + key] || '')} disabled={!canChangeSelected}
+                      onChange={(event) => setPreservedMetadata((current) => ({ ...current, ['mcq' + key]: event.target.value }))}
+                      className="mt-1 w-full rounded-lg border p-2 text-sm" />
+                  </label>)}
+                  <label className="block text-xs font-semibold">Correct option
+                    <select value={String(preservedMetadata.mcqCorrect || '')} disabled={!canChangeSelected}
+                      onChange={(event) => setPreservedMetadata((current) => ({ ...current, mcqCorrect: event.target.value }))}
+                      className="mt-1 w-full rounded-lg border p-2">
+                      <option value="">Select an option</option>{['A', 'B', 'C', 'D'].map((key) => <option key={key} value={key}>{key}</option>)}
+                    </select>
+                  </label>
+                  <label className="block text-xs font-semibold">Explanation
+                    <textarea maxLength={8000} value={String(preservedMetadata.mcqExplanation || '')} disabled={!canChangeSelected}
+                      onChange={(event) => setPreservedMetadata((current) => ({ ...current, mcqExplanation: event.target.value }))}
+                      className="mt-1 w-full rounded-lg border p-2 text-sm" />
+                  </label>
+                </fieldset>
+              )}
+
+              {mergeCandidates.length > 0 && (
+                <section className="rounded-xl border border-[#E5E5EA] bg-[#FAFAFC] p-3 space-y-2">
+                  <div className="text-xs font-bold text-[#1D1D1F]">Merge another saved item into this draft</div>
+                  <div className="flex flex-wrap gap-2">
+                    <select
+                      aria-label="Choose saved item to merge"
+                      value={mergeSourceId}
+                      onChange={(e) => setMergeSourceId(e.target.value)}
+                      className="min-h-10 flex-1 rounded-lg border border-[#D2D2D7] bg-white px-3 text-xs"
+                    >
+                      <option value="">Choose another saved item…</option>
+                      {mergeCandidates.map((candidate) => (
+                        <option key={candidate.id} value={candidate.id}>
+                          {candidate.title} · {candidate.status} · v{candidate.version}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const sourceItem = mergeCandidates.find((candidate) => candidate.id === mergeSourceId);
+                        if (sourceItem) mergeContentItem(sourceItem);
+                      }}
+                      disabled={!canChangeSelected || !mergeSourceId}
+                      className="min-h-10 rounded-lg bg-[#1D1D1F] px-4 text-xs font-semibold text-white disabled:opacity-40"
+                    >
+                      Merge into current content
+                    </button>
+                  </div>
+                </section>
+              )}
 
               {contentType === 'notice' ? (
                 <section className="rounded-xl border border-amber-200 bg-amber-50/60 p-4">
@@ -1248,20 +1441,6 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
                 </section>
               ) : null}
 
-
-              <section className="rounded-xl border border-[#BFD3C2] bg-[#F6FAF6] p-4">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div><h4 className="text-sm font-bold text-[#1D1D1F]">Merge another saved item</h4><p className="mt-1 text-xs leading-5 text-[#53645A]">Only items from the same course destination and content category are offered. Text, LaTeX, ordered media blocks and attachments are appended without rewriting the source. The merge remains an edit to this item.</p></div>
-                  <span className="text-[11px] text-[#6E6E73]">{mergeCandidates.length} compatible item{mergeCandidates.length === 1 ? '' : 's'}</span>
-                </div>
-                <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                  <select value={mergeSourceId} onChange={(event) => setMergeSourceId(event.target.value)} disabled={!canChangeSelected || mergeCandidates.length === 0} aria-label="Choose saved content to merge" className="min-h-10 min-w-0 flex-1 rounded-lg border border-[#D2D2D7] bg-white px-3 text-xs disabled:opacity-50">
-                    <option value="">Choose another saved item…</option>
-                    {mergeCandidates.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.title} · {candidate.status} · v{candidate.version}</option>)}
-                  </select>
-                  <button type="button" onClick={() => { const sourceItem = mergeCandidates.find((candidate) => candidate.id === mergeSourceId); if (sourceItem) mergeContentItem(sourceItem); }} disabled={!canChangeSelected || !mergeSourceId} className="min-h-10 rounded-lg bg-[#1D1D1F] px-4 text-xs font-semibold text-white disabled:opacity-40">Merge into current content</button>
-                </div>
-              </section>
               <section className="min-w-0">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <label htmlFor="managed-content-body" className="text-xs font-semibold text-[#53645A]">Main content · Markdown and LaTeX supported</label>
@@ -1319,15 +1498,15 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
                 </div>
               </section>
 
-
               {destinationType === 'chapter' && status === 'published' && canPublish ? (
                 <label className="flex items-start gap-2 rounded-lg border border-[#BFD3C2] bg-[#F6FAF6] p-3 text-xs text-[#53645A]">
                   <input type="checkbox" checked={makePrimaryOnPublish} onChange={(event) => setMakePrimaryOnPublish(event.target.checked)} className="mt-0.5" />
                   <span><strong className="text-[#1D1D1F]">Make this the only student-visible {TYPE_LABELS[contentType].toLowerCase()} version for this lesson.</strong> Other published records with the same content category and lesson destination will be unpublished, but their saved versions remain in the admin library.</span>
                 </label>
               ) : null}
+
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E5EA] pt-4">
-                <span role="status" aria-live="polite" className="admin-autosave-status text-[11px] text-[#6E6E73]" data-save-state={autoSaveState}>{autoSaveState === 'saving' ? 'Autosaving draft…' : autoSaveState === 'saved' ? 'Draft autosaved' : autoSaveState === 'error' ? 'Autosave failed · use Save draft' : status === 'draft' ? 'Draft autosave is enabled' : ''}</span>
+                <span role="status" aria-live="polite" data-save-state={autoSaveState} className="text-[11px] text-[#6E6E73]">{autoSaveState === 'saving' ? 'Autosaving draft…' : autoSaveState === 'saved' ? 'Draft autosaved' : autoSaveState === 'error' ? 'Autosave failed · use Save draft' : status === 'draft' ? 'Draft autosave is enabled' : ''}</span>
                 <label className="text-xs font-semibold text-[#53645A]">Publication status
                   <select value={status} onChange={(event) => setStatus(event.target.value as ManagedContentStatus)} disabled={!canChangeSelected} className="ml-2 min-h-10 rounded-lg border border-[#D2D2D7] bg-white px-3 text-sm">
                     <option value="draft">Draft — admin only</option>
@@ -1337,7 +1516,15 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
                     <option value="archived" disabled={!canPublish}>Archived — removed from active library</option>
                   </select>
                 </label>
-                <div className="flex flex-wrap gap-2">
+                {mathIssues.length > 0 ? (
+                <div role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+                  <p className="font-semibold">Check the formulas before publishing</p>
+                  <ul className="mt-2 list-disc space-y-1 pl-5">
+                    {mathIssues.map((issue) => <li key={issue.block + ':' + issue.offset}>Block {issue.block}, character {issue.offset + 1} - {issue.message}</li>)}
+                  </ul>
+                </div>
+              ) : null}
+              <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={() => void prepareStudentPreview()} disabled={preparingPreview} className="min-h-10 rounded-lg border border-[#D2D2D7] px-4 text-xs font-semibold text-[#424245] hover:bg-[#F5F9F5] disabled:opacity-50">{preparingPreview ? 'Preparing preview…' : preview ? 'Close preview' : 'Preview student view'}</button>
                   <button type="submit" disabled={saving || !canChangeSelected || !title.trim() || !body.trim() || attachments.length > 20} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#2E7D32] px-4 text-xs font-bold text-white hover:bg-[#1B5E20] disabled:cursor-not-allowed disabled:opacity-45">
                     {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : status === 'published' ? <ShieldCheck className="h-4 w-4" /> : <Save className="h-4 w-4" />}
@@ -1350,10 +1537,21 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
 
             {preview ? (
               <section className="admin-student-preview rounded-2xl border border-[#BFD3C2] bg-white p-5 shadow-sm sm:p-6" aria-label="Student preview">
-                <p className="text-[11px] font-bold uppercase tracking-[.14em] text-[#2E7D32]">Student page preview · {destinationLabel}</p>
-                <h3 className="mt-2 text-xl font-bold text-[#1D1D1F]">{title || 'Untitled content'}</h3>
-                {summary ? <p className="mt-2 text-sm text-[#53645A]">{summary}</p> : null}
-                <div className="mt-4 text-sm leading-7"><ManagedContentBlocksRenderer body={previewBody || body} blocks={blocks} attachments={previewAttachments.length ? previewAttachments : attachments} /></div>
+                <div className="mb-3 flex gap-2" aria-label="Preview width">
+                  {(['desktop', 'narrow'] as const).map((width) => <button key={width} type="button" aria-pressed={previewWidth === width} onClick={() => setPreviewWidth(width)} className="rounded-lg border px-3 py-1 text-xs font-semibold aria-pressed:bg-emerald-100">{width === 'desktop' ? 'Desktop' : 'Narrow screen'}</button>)}
+                </div>
+                <StudentPreviewFrame width={previewWidth}>
+                  {destinationType === 'chapter' && CHAPTERS.some((chapter) => chapter.id === destinationId) ? (
+                    <ChapterNotesReaderPreview subjectId={CHAPTERS.find((chapter) => chapter.id === destinationId)!.subjectId}
+                      chapterId={destinationId} item={previewItem} />
+                  ) : destinationType === 'subject' ? (
+                    <SubjectDetailContent previewSubjectId={destinationId} previewItem={previewItem} />
+                  ) : destinationType === 'notices' ? (
+                    <NoticesPageContent previewItem={previewItem} />
+                  ) : destinationType === 'results' ? (
+                    <ResultsPageContent previewItem={previewItem} />
+                  ) : <p role="status">Select a valid destination to preview.</p>}
+                </StudentPreviewFrame>
               </section>
             ) : null}
 
@@ -1471,8 +1669,8 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
       )}
 
       {mediaPreview ? (
-        <div className="admin-media-preview-overlay fixed inset-0 z-[115] flex items-center justify-center bg-slate-950/55 p-4" role="presentation">
-          <section role="dialog" aria-modal="true" aria-label="Media preview" className="admin-media-preview-panel max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl">
+        <div className="fixed inset-0 z-[115] flex items-center justify-center bg-slate-950/55 p-4" role="presentation">
+          <section role="dialog" aria-modal="true" aria-label="Media preview" className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl">
             <div className="mb-3 flex items-center justify-between gap-3"><h2 className="min-w-0 truncate text-sm font-bold text-[#1D1D1F]">{mediaPreview.label}</h2><button type="button" onClick={closeMediaPreview} aria-label="Close media preview" className="rounded-lg p-2 hover:bg-[#F5F5F7]"><X className="h-5 w-5" /></button></div>
             <ManagedContentAttachments attachments={[mediaPreview]} />
           </section>
@@ -1480,23 +1678,25 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish }: P
       ) : null}
 
       {reauthOpen ? (
-        <div className="admin-media-preview-overlay fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/45 p-4" role="presentation">
-          <section role="dialog" aria-modal="true" aria-labelledby="managed-reauth-title" className="admin-media-preview-panel w-full max-w-md rounded-2xl border border-[#E5E5EA] bg-white p-5 shadow-2xl sm:p-6">
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/45 p-4" role="presentation">
+          <section role="dialog" aria-modal="true" aria-labelledby="managed-reauth-title" className="w-full max-w-md rounded-2xl border border-[#E5E5EA] bg-white p-5 shadow-2xl sm:p-6">
             <div className="flex items-start gap-3">
               <span className="rounded-xl bg-amber-50 p-2 text-amber-800"><ShieldCheck className="h-5 w-5" /></span>
               <div><h2 id="managed-reauth-title" className="text-lg font-bold text-[#1D1D1F]">Confirm it’s you</h2><p className="mt-1 text-sm leading-6 text-[#53645A]">Your security session is older than 15 minutes. Reauthenticate to {pendingActionLabel}. Your content will be retried automatically after verification.</p></div>
             </div>
             {reauthError ? <p role="alert" className="mt-4 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">{reauthError}</p> : null}
             {canUsePassword ? (
-              <form className="mt-4 space-y-3" onSubmit={(event) => { event.preventDefault(); void reauthenticate('password'); }}>
+              <form className="mt-4 space-y-3" onSubmit={(event) => { event.preventDefault(); void reauthenticate(); }}>
                 <label className="block text-xs font-semibold text-[#53645A]">Current account password
                   <input type="password" autoComplete="current-password" required value={reauthPassword} onChange={(event) => setReauthPassword(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-[#D2D2D7] px-3 text-sm" />
                 </label>
                 <button type="submit" disabled={reauthBusy || !reauthPassword} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#2E7D32] px-4 text-sm font-semibold text-white disabled:opacity-50">{reauthBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />} Reauthenticate and continue</button>
               </form>
-            ) : null}
-            {canUseGoogle ? <button type="button" onClick={() => void reauthenticate('google')} disabled={reauthBusy} className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#D2D2D7] px-4 text-sm font-semibold text-[#1D1D1F] disabled:opacity-50">{reauthBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Continue with Google to verify</button> : null}
-            {!canUsePassword && !canUseGoogle ? <p className="mt-4 text-sm text-rose-800">This account has no supported reauthentication provider. Sign out and sign in again before completing this action.</p> : null}
+            ) : (
+              <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
+                Google-only accounts must provision a password credential in <Link href="/admin/profile#password-security" className="font-semibold underline">Admin Profile</Link> before committing changes.
+              </div>
+            )}
             <button type="button" onClick={() => { pendingActionRef.current = null; setReauthOpen(false); setReauthError(null); }} disabled={reauthBusy} className="mt-3 min-h-10 w-full rounded-lg px-4 text-xs font-semibold text-[#6E6E73] hover:bg-[#F5F5F7] disabled:opacity-50">Cancel</button>
           </section>
         </div>

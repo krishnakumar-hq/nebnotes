@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import ts from '../web/node_modules/typescript/lib/typescript.js';
+import ts from 'typescript';
 const require = createRequire(import.meta.url);
 const sourcePath = new URL('../web/lib/chemistryMcqFeedback.ts', import.meta.url);
 const source = readFileSync(sourcePath, 'utf8');

@@ -1,19 +1,13 @@
 'use client';
+import { useChemistryMcqBank, useChemistryCheckedSetter } from '../hooks/useChemistryMcqBank';
+import { ChemistryPreviewContext, ChemistryQuestionContext } from './ChemistryMcqFeedback';
+import type { SchoolLessonHubProps } from './SchoolLessonMcqs';
+import type { ChemistryUnit10Bank } from '../../shared/data/chemistryUnit10Mcqs.server';
 
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, BookOpen, Calculator, RotateCcw, Search, Sparkles, Award } from 'lucide-react';
-import {
-  CHEMISTRY_UNIT10_ACTIVITIES,
-  CHEMISTRY_UNIT10_IMPORTANT,
-  CHEMISTRY_UNIT10_LONG,
-  CHEMISTRY_UNIT10_MCQS,
-  CHEMISTRY_UNIT10_NOTES,
-  CHEMISTRY_UNIT10_SHORT,
-  CHEMISTRY_UNIT10_WORKED,
-  ChemistryUnit10Module,
-  ChemistryUnit10Question
-} from '../../shared/data/chemistryUnit10Learning';
+import { CHEMISTRY_UNIT10_ACTIVITIES, CHEMISTRY_UNIT10_IMPORTANT, CHEMISTRY_UNIT10_LONG, CHEMISTRY_UNIT10_NOTES, CHEMISTRY_UNIT10_SHORT, CHEMISTRY_UNIT10_WORKED, ChemistryUnit10Module, ChemistryUnit10Question } from '../../shared/data/chemistryUnit10Learning';
 import { ChemistryQuestionCard } from './ChemistryQuestionCard';
 import {
   ChemistryMcqFeedback,
@@ -90,11 +84,15 @@ function WrittenQuestion({
   );
 }
 
-export function ChemistryUnit10Hub() {
+export function ChemistryUnit10Hub({ previewItem }: SchoolLessonHubProps) {
   const [active, setActive] = useState<ChemistryUnit10Module>('notes');
   const [selected, setSelected] = useState<Record<number, number>>({});
-  const [checked, setChecked] = useState<Record<number, boolean>>({});
+  const [checked, setCheckedRaw] = useState<Record<number, boolean>>({});
   const [mcqSearch, setMcqSearch] = useState('');
+  const chemistryBank = useChemistryMcqBank<ChemistryUnit10Bank>("g11-chem-c08", 10, previewItem);
+  const CHEMISTRY_UNIT10_MCQS = chemistryBank.items;
+  const setChecked = useChemistryCheckedSetter(setCheckedRaw, checked, selected, chemistryBank.check);
+
 
   const reset = () => {
     setSelected({});
@@ -113,7 +111,7 @@ export function ChemistryUnit10Hub() {
       q.choices.some((c) => c.toLowerCase().includes(mcqSearch.toLowerCase()))
   );
 
-  return (
+  return <ChemistryPreviewContext.Provider value={Boolean(previewItem)}><ChemistryQuestionContext.Provider value={{ unit: 10, positions: chemistryBank.positions }}>{chemistryBank.error && <p role="alert" className="text-red-700">{chemistryBank.error}</p>}{((
     <main className="min-h-screen overflow-x-clip bg-[#fbfaf5] pb-16 text-slate-800">
       <div className="mx-auto w-full px-3.5 py-7 sm:px-6 lg:px-8">
         <Link
@@ -505,5 +503,5 @@ export function ChemistryUnit10Hub() {
         </section>
       </div>
     </main>
-  );
+  ))}</ChemistryQuestionContext.Provider></ChemistryPreviewContext.Provider>;
 }

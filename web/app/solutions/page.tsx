@@ -9,6 +9,7 @@ import { MathRenderer } from '../../components/MathRenderer';
 import { BookmarkButton } from '../../components/BookmarkButton';
 import { QuizPlayer } from '../../components/QuizPlayer';
 import { dataStore } from '../../lib/dataStore';
+import { useStaticContentVisibility } from '../../lib/useStaticContentVisibility';
 import { GradeId, SolvedQuestion, StreamId } from '../../../shared';
 import {
   HelpCircle,
@@ -27,6 +28,7 @@ const hasPublishedAnswer = (question: SolvedQuestion) => Boolean(
 );
 
 function SolutionsContent() {
+  const hiddenIds = useStaticContentVisibility();
   const searchParams = useSearchParams();
 
   // Read initial params
@@ -295,8 +297,8 @@ function SolutionsContent() {
       topic: selectedTopic !== 'all' ? selectedTopic : undefined,
       type: selectedType !== 'all' ? selectedType : undefined,
       searchQuery: searchQuery || undefined,
-    });
-  }, [selectedGrade, selectedStream, selectedSubject, selectedChapter, selectedExercise, selectedTopic, selectedType, searchQuery]);
+    }).filter((question) => hiddenIds && !hiddenIds.has(question.id));
+  }, [selectedGrade, selectedStream, selectedSubject, selectedChapter, selectedExercise, selectedTopic, selectedType, searchQuery, hiddenIds]);
 
   const availableMarks = useMemo(
     () => Array.from(new Set(questionsInScope.map((question) => question.marks).filter((mark): mark is number => typeof mark === 'number'))).sort((a, b) => a - b),
