@@ -384,7 +384,7 @@ export function PythonStudioWorkspace({ onOpenBachelor, onLockComplete }: { onOp
         }} />}
 
         {view === 'visual' && (
-          <VisualComposer key={selectedTemplate?.id || 'blank'} user={user} initialTemplate={selectedTemplate} onSaved={(message) => { setWorkspaceMessage(message); setView('library'); }} />
+          <VisualComposer key={selectedTemplate?.id || 'blank'} user={user} initialTemplate={selectedTemplate} onSaved={setWorkspaceMessage} />
         )}
 
         {view === 'bulk' && <BulkQuestionImporter user={user} />}
