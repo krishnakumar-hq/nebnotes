@@ -279,7 +279,8 @@ export const bachelorStore = {
   async saveAdminResource(
     resource: BachelorCourseResource,
     isAdminUser: boolean,
-    idToken?: string
+    idToken?: string,
+    proofToken?: string
   ): Promise<{ savedRemotely: boolean; resource?: BachelorCourseResource }> {
     if (!isAdminUser || !idToken) {
       throw new Error('Unauthorized: Server-verified administrator session is required.');
@@ -290,6 +291,7 @@ export const bachelorStore = {
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${idToken}`,
+        ...(proofToken ? { 'X-Admin-Reauth-Proof': proofToken } : {}),
       },
       body: JSON.stringify(resource),
     });
@@ -302,7 +304,7 @@ export const bachelorStore = {
     return { savedRemotely: true, resource: data?.resource || resource };
   },
 
-  async deleteAdminResource(resourceId: string, isAdminUser: boolean, idToken?: string): Promise<void> {
+  async deleteAdminResource(resourceId: string, isAdminUser: boolean, idToken?: string, proofToken?: string): Promise<void> {
     if (!isAdminUser || !idToken) {
       throw new Error('Unauthorized: Server-verified administrator session is required.');
     }
@@ -311,6 +313,7 @@ export const bachelorStore = {
       method: 'DELETE',
       headers: {
         Authorization: `Bearer ${idToken}`,
+        ...(proofToken ? { 'X-Admin-Reauth-Proof': proofToken } : {}),
       },
     });
 
