@@ -49,7 +49,7 @@ test('homepage metadata is concise, canonical and does not render the removed ho
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://nebnotes.pages.dev');
   await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute('content', SITE_NAME);
   const structuredData = await page.locator('script[type="application/ld+json"]').evaluateAll(
-    (scripts) => scripts.map((script) => script.textContent ?? '').join('\\n'),
+    (scripts) => scripts.map((script) => script.textContent ?? '').join('\n'),
   );
   expect(structuredData).toContain('NEB Notes Nepal');
   expect(structuredData).toContain('nebnotes.pages.dev');
