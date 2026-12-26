@@ -93,21 +93,28 @@ export function sanitizeProfileImageSrc(
   }
 
   try {
-    const parsed = new URL(candidate, 'https://nebnotes.invalid');
-    if (parsed.username || parsed.password || parsed.port) return null;
+    // Absolute URLs are parsed without a base so relative input cannot be
+    // mistaken for an external HTTPS URL.
+    let parsed: URL;
+    try {
+      parsed = new URL(candidate);
+    } catch {
+      const relative = new URL(candidate, 'https://nebnotes.invalid');
+      const pathSegments = relative.pathname.split('/');
+      if (
+        relative.origin === 'https://nebnotes.invalid' &&
+        pathSegments[1] === 'api' &&
+        pathSegments[2] === 'profile-picture'
+      ) {
+        return `${relative.pathname}${relative.search}`;
+      }
+      return null;
+    }
 
+    if (parsed.username || parsed.password || parsed.port) return null;
     if (parsed.protocol === 'blob:' && allowBlobPreview && parsed.origin !== 'null') {
       return candidate;
     }
-
-    if (
-      parsed.origin === 'https://nebnotes.invalid' &&
-      parsed.pathname.split('/')[1] === 'api' &&
-      parsed.pathname.split('/')[2] === 'profile-picture'
-    ) {
-      return `${parsed.pathname}${parsed.search}`;
-    }
-
     if (parsed.protocol === 'https:') return parsed.toString();
     return null;
   } catch {
