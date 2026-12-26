@@ -51,6 +51,7 @@ export type AdminSectionId =
   | 'import'
   | 'roles'
   | 'audit'
+  | 'notifications'
   | 'settings'
   | 'media'
   | 'contests';
@@ -170,6 +171,12 @@ const SECTION_META: Record<AdminSectionId, { breadcrumb: string; title: string; 
     footerLine1: 'Append-Only Audit Trail',
     footerLine2: 'Admin • Studio • GitHub',
   },
+  notifications: {
+    breadcrumb: 'Admin Notifications',
+    title: 'Admin Notifications & Alerts',
+    footerLine1: 'Administrative Notifications',
+    footerLine2: 'Read status & destinations',
+  },
   settings: {
     breadcrumb: 'Settings',
     title: 'Regional Settings, Retention & Session',
@@ -240,12 +247,14 @@ export function AdminShell({
     { id: 'health', label: 'System Health & Verifications', icon: Activity, requiredPerm: 'content.read', group: 'governance' },
     { id: 'roles', label: 'Administrators', icon: ShieldCheck, requiredPerm: 'admins.read', group: 'governance' },
     { id: 'audit', label: 'Activity & Audit Logs', icon: History, requiredPerm: 'security.audit.read', group: 'governance' },
+    { id: 'notifications', label: 'Admin Notifications', icon: Bell, requiredPerm: 'settings.manage', group: 'governance' },
     { id: 'settings', label: 'Settings', icon: Settings, requiredPerm: 'settings.manage', group: 'governance' },
   ];
 
   const visibleItems = navItems.filter((item) => {
     if (item.id === 'calendar' && !isPrimarySuperAdmin) return false;
     if (item.id === 'academicStudio' && !isPrimarySuperAdmin) return false;
+    if (item.id === 'notifications' && !isPrimarySuperAdmin) return false;
     if (!item.requiredPerm) return true;
     return hasPerm(item.requiredPerm);
   });
@@ -462,14 +471,12 @@ export function AdminShell({
 
               <button
                 type="button"
-                onClick={() => handleSelect('reviews')}
-                title="Pending Editorial Reviews"
+                onClick={() => handleSelect('notifications')}
+                title="Admin Notifications"
+                aria-label="Open admin notifications"
                 className="relative p-2 rounded-xl border border-[#E5E5EA] text-[#1D1D1F] hover:bg-[#F5F5F7]"
               >
                 <Bell className="w-4 h-4" />
-                {pendingReviewCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#D92332]" />
-                )}
               </button>
 
               <button
@@ -510,6 +517,8 @@ export function AdminShell({
                 </Link>
                 <Link
                   href="/developer"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-[#E5E5EA] text-xs font-medium text-[#1D1D1F] hover:bg-[#F5F5F7]"
                 >
                   <Code2 className="w-3.5 h-3.5 text-[#0071E3]" />
@@ -584,6 +593,26 @@ export function AdminShell({
         .admin-portal-root[data-admin-theme="dark"] input::placeholder,
         .admin-portal-root[data-admin-theme="dark"] textarea::placeholder { color: #9eafa2 !important; }
         .admin-portal-root[data-admin-theme="dark"] option { background: #111b15; color: #edf4ee; }
+        .admin-portal-root[data-admin-theme="dark"] [class*="bg-slate-100"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="bg-slate-200"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="bg-gray-50"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="bg-[#F8FAFC]"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="bg-[#FFFFFF]"] { background-color: #1a271f !important; }
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-slate-950"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-slate-900"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-slate-800"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-slate-700"] { color: #e1eae2 !important; }
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-slate-600"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-slate-500"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-gray-600"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-gray-500"] { color: #afc0b2 !important; }
+        .admin-portal-root[data-admin-theme="dark"] [class*="border-slate-100"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="border-slate-200"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="border-slate-300"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="border-gray-200"] { border-color: #34483a !important; }
+        .admin-portal-root[data-admin-theme="dark"] [class*="divide-slate-100"] > :not([hidden]) ~ :not([hidden]),
+        .admin-portal-root[data-admin-theme="dark"] [class*="divide-slate-200"] > :not([hidden]) ~ :not([hidden]) { border-color: #34483a !important; }
+        .admin-portal-root[data-admin-theme="dark"] .admin-student-preview-root { background: #101812 !important; color: #e8f0e9 !important; }
       `}</style>
     </div>
   );
