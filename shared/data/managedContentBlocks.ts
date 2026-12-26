@@ -1,4 +1,4 @@
-import type { ManagedContentAttachment, ManagedContentBlock } from './managedSiteContent';
+import type { ManagedContentAttachment, ManagedContentBlock, ManagedVisualBlockSnapshot, ManagedVisualBlockType } from './managedSiteContent';
 
 export function managedAttachmentKey(attachment: ManagedContentAttachment): string {
   return attachment.id || attachment.storageKey || attachment.url;
@@ -15,6 +15,36 @@ export function legacyManagedContentBlocks(body: string, attachments: ManagedCon
   ];
 }
 
+const VISUAL_BLOCK_TYPES = new Set<ManagedVisualBlockType>([
+  'heading', 'paragraph', 'equation', 'list', 'table', 'image', 'diagram',
+  'pdf', 'powerpoint', 'word', 'audio', 'video', 'link', 'code', 'callout',
+]);
+
+function safeVisualBlockSnapshots(value: unknown): ManagedVisualBlockSnapshot[] | undefined {
+  if (!Array.isArray(value) || value.length < 1 || value.length > 80) return undefined;
+  const output: ManagedVisualBlockSnapshot[] = [];
+  const ids = new Set<string>();
+  let totalCharacters = 0;
+  for (const candidate of value) {
+    if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) return undefined;
+    const record = candidate as Record<string, unknown>;
+    if (typeof record.id !== 'string' || !/^[A-Za-z0-9_-]{1,120}$/.test(record.id) || ids.has(record.id)) return undefined;
+    if (typeof record.type !== 'string' || !VISUAL_BLOCK_TYPES.has(record.type as ManagedVisualBlockType)) return undefined;
+    if (typeof record.title !== 'string' || typeof record.content !== 'string') return undefined;
+    if (record.title.length > 500 || record.content.length > 80_000) return undefined;
+    totalCharacters += record.title.length + record.content.length;
+    if (totalCharacters > 80_000) return undefined;
+    ids.add(record.id);
+    output.push({
+      id: record.id,
+      type: record.type as ManagedVisualBlockType,
+      title: record.title,
+      content: record.content,
+    });
+  }
+  return output.length ? output : undefined;
+}
+
 export function safeManagedContentBlocks(value: unknown, attachments: ManagedContentAttachment[], legacyBody: string): ManagedContentBlock[] {
   const fallback = legacyManagedContentBlocks(legacyBody, attachments);
   if (!Array.isArray(value) || value.length === 0 || value.length > 80) return fallback;
@@ -28,7 +58,8 @@ export function safeManagedContentBlocks(value: unknown, attachments: ManagedCon
     const id = typeof record.id === 'string' && /^[A-Za-z0-9_-]{1,120}$/.test(record.id) ? record.id : '';
     if (!id || ids.has(id)) continue;
     if (record.type === 'text' && typeof record.text === 'string' && record.text.length <= 80_000) {
-      output.push({ id, type: 'text', text: record.text });
+      const visualBlocks = safeVisualBlockSnapshots(record.visualBlocks);
+      output.push({ id, type: 'text', text: record.text, ...(visualBlocks ? { visualBlocks } : {}) });
       ids.add(id);
     } else if (record.type === 'attachment' && typeof record.attachmentKey === 'string' &&
       record.attachmentKey.length <= 500 && keys.has(record.attachmentKey) && !referenced.has(record.attachmentKey)) {
@@ -72,8 +103,12 @@ export function insertManagedAttachmentsAtCursor(
   }
 
   const firstTextIndex = blocks.findIndex((block) => block.type === 'text');
-  const firstText = firstTextIndex >= 0
+  const originalText = firstTextIndex >= 0
     ? blocks[firstTextIndex] as Extract<ManagedContentBlock, { type: 'text' }>
+    : null;
+  // Editing a visual snapshot as plain School Editor text invalidates its original block layout.
+  const firstText = originalText
+    ? { id: originalText.id, type: 'text' as const, text: originalText.text }
     : { id: 'text-main', type: 'text' as const, text: '' };
   const position = Math.max(0, Math.min(firstText.text.length, Number.isFinite(cursor) ? Math.floor(cursor) : 0));
   const beforeText = firstText.text.slice(0, position);
