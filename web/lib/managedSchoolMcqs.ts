@@ -29,7 +29,7 @@ function toRecord(row: Row): PublishedMcqRecord | null {
     mcqExplanation: typeof metadata.mcqExplanation === 'string' ? metadata.mcqExplanation : '',
     ruleCitation: typeof metadata.mcqRuleCitation === 'string' ? metadata.mcqRuleCitation : undefined,
     marks: typeof metadata.mcqMarks === 'number' ? metadata.mcqMarks : 1,
-    difficulty: 'medium', status: 'published',
+    difficulty: ['easy', 'medium', 'hard'].includes(String(metadata.mcqDifficulty || '')) ? String(metadata.mcqDifficulty) : 'medium', status: 'published',
   };
 }
 

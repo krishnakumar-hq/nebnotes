@@ -446,6 +446,15 @@ export function AdminShell({
                 <HelpCircle className="w-4 h-4" />
               </button>
 
+              <Link
+                href="/admin/python-studio"
+                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#BFD3C2] bg-[#F1F8F1] text-xs font-semibold text-[#21652A] hover:bg-[#E6F2E7]"
+                title="Open the separately password-locked Python Studio Web Edition"
+              >
+                <Code2 className="w-3.5 h-3.5" />
+                Python Studio
+              </Link>
+
               <div className="hidden xl:flex items-center gap-2.5 pl-2 border-l border-[#E5E5EA]">
                 <div className="w-8 h-8 rounded-full bg-[#2E7D32] text-white font-bold text-xs flex items-center justify-center">
                   {initials}
