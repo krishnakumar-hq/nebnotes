@@ -723,6 +723,7 @@ function BulkQuestionImporter({ user }: { user: User }) {
   const [records, setRecords] = useState<Array<{number:string;question:string;answer:string}>>([]);
   const [nextIndex, setNextIndex] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [reauthOpen, setReauthOpen] = useState(false);
   const [message, setMessage] = useState('');
 
   useEffect(() => { if (!subjects.some((item) => item.id === subjectId)) setSubjectId(subjects[0]?.id || ''); }, [subjects, subjectId]);
@@ -731,21 +732,23 @@ function BulkQuestionImporter({ user }: { user: User }) {
   const parse = () => {
     try {
       const parsed = parseQuestionBank(source);
+      if (parsed.some((item) => item.question.length + item.answer.length > 79_900)) throw new Error('Each imported question and answer must fit within the 80,000-character server limit.');
       setRecords(parsed); setNextIndex(0); setMessage('Detected ' + parsed.length + ' complete question-and-answer pairs. Review the sample before saving.');
     } catch (cause) { setMessage(cause instanceof Error ? cause.message : 'Could not parse this question bank.'); }
   };
 
-  const saveNextBatch = async () => {
+  const persistNextBatch = async () => {
     if (!chapterId || busy || nextIndex >= records.length) return;
     setBusy(true); setMessage('');
     const batch = records.slice(nextIndex, nextIndex + 40);
     let saved = 0;
     try {
+      const token = await user.getIdToken(true);
       for (const item of batch) {
         const body = '**Question:**\n\n' + item.question + '\n\n**Answer / Solution:**\n\n' + item.answer;
         const response = await fetch('/api/admin/site-content', {
           method:'POST',
-          headers:{ Authorization:'Bearer ' + await user.getIdToken(), 'Content-Type':'application/json' },
+          headers:{ Authorization:'Bearer ' + token, 'Content-Type':'application/json' },
           body:JSON.stringify({
             contentType:'question', destinationType:'chapter', destinationId:chapterId,
             title:('Question ' + item.number + ': ' + item.question).slice(0,200),
@@ -766,8 +769,20 @@ function BulkQuestionImporter({ user }: { user: User }) {
     } finally { setBusy(false); }
   };
 
+  const saveNextBatch = () => {
+    if (!chapterId || busy || nextIndex >= records.length) return;
+    setReauthOpen(true);
+  };
+
   return (
     <section className="space-y-4">
+      <ReauthModal
+        open={reauthOpen}
+        user={user}
+        actionLabel="Save the next batch of Q&A drafts"
+        onClose={() => setReauthOpen(false)}
+        onSuccess={async () => { setReauthOpen(false); await persistNextBatch(); }}
+      />
       <SectionHeading title="Bulk Question & Answer Import" description="Paste a labelled Q&A bank once. This deterministic parser preserves the authored question, Markdown, LaTeX and answer text. The browser saves batches of 40 to stay below the existing API rate limit; up to 250 pairs can be queued." />
       <div className="grid gap-3 rounded-2xl border border-[#E0E7E0] bg-white p-4 sm:grid-cols-3">
         <label className="text-xs font-semibold">Grade<select value={grade} onChange={(event) => setGrade(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border px-3 text-sm font-normal">{GRADES.map((item)=><option key={item.id} value={String(item.id)}>{item.name}</option>)}</select></label>
