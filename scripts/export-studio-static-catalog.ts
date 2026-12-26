@@ -6,7 +6,6 @@ import { ASSIGNMENTS } from '../shared/data/assignments';
 import { IMPORTANT_QUESTIONS } from '../shared/data/importantQuestions';
 import { MODEL_PAPERS } from '../shared/data/modelPapers';
 import { FLASHCARDS } from '../shared/data/flashcards';
-import { BACHELOR_RESOURCES } from '../shared/data/bachelors';
 import { SERVER_PROTECTED_BACHELOR_RESOURCES } from '../shared/data/bachelors/serverProtectedResources';
 import { NOTICES } from '../shared/data/notices';
 import { OFFICIAL_RESULTS } from '../shared/data/results';
@@ -43,6 +42,7 @@ function addRecords(
   title: (record: RawRecord) => string = (record) => asText(record.title || record.questionText || record.id),
   status: (record: RawRecord) => string = (record) => asText(record.status || 'published'),
 ): void {
+  if (!Array.isArray(rows)) return;
   for (const value of rows) {
     if (!value || typeof value !== 'object') continue;
     const record = value as RawRecord;
