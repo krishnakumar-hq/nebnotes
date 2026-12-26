@@ -239,7 +239,7 @@ export function AdminMcqAndImportPanel({
                 Deterministic MCQ Importer
               </h2>
               <span className="text-[11px] font-semibold text-[#6E6E73]">
-                Mirrors Python Studio mcq_importer.py
+                Uses the same structured question-import format as the desktop authoring tool.
               </span>
             </div>
 
@@ -420,7 +420,7 @@ export function AdminMcqAndImportPanel({
             </h2>
           </div>
           <p className="text-xs text-[#6E6E73]">
-            Paste exported JSON from Python Universal Content Studio or structured content arrays to validate and ingest.
+            Paste an Academic Content Studio JSON export or structured content array to validate and ingest.
           </p>
           <textarea
             rows={10}

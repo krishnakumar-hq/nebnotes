@@ -39,7 +39,7 @@ interface ActivityEvent {
 
 const SOURCE_LABELS: Record<string, { label: string; color: string }> = {
   'admin-portal': { label: 'Admin Portal', color: 'bg-[#E8F5E9] text-[#2E7D32] border-[#C8E6C9]' },
-  'python-studio': { label: 'Python Universal Content Studio', color: 'bg-[#E3F2FD] text-[#0062C4] border-[#BBDEFB]' },
+  'python-studio': { label: 'Academic Content Studio', color: 'bg-[#E3F2FD] text-[#0062C4] border-[#BBDEFB]' },
   antigravity: { label: 'Antigravity', color: 'bg-purple-50 text-purple-800 border-purple-200' },
   'external-github': { label: 'External GitHub change — source not identified', color: 'bg-slate-100 text-slate-700 border-slate-200' },
   github: { label: 'GitHub', color: 'bg-slate-100 text-slate-700 border-slate-200' },
@@ -117,7 +117,7 @@ export function AdminActivityTimeline({ user }: { user: User }) {
           >
             <option value="all">All Sources</option>
             <option value="admin-portal">Admin Portal</option>
-            <option value="python-studio">Python Universal Content Studio</option>
+            <option value="python-studio">Academic Content Studio</option>
             <option value="external-github">External GitHub</option>
             <option value="antigravity">Antigravity</option>
           </select>
@@ -134,14 +134,14 @@ export function AdminActivityTimeline({ user }: { user: User }) {
         <div className="flex items-center gap-2">
           {githubSync && (
             <span
-              title={githubSync.reason}
+              title={githubSync.reason || 'Read-only GitHub activity check. This does not publish site content or confirm deployment.'}
               className={`px-2.5 py-1 rounded-full text-[11px] font-semibold ${
                 githubSync.available
                   ? 'bg-[#E8F5E9] text-[#2E7D32]'
                   : 'bg-amber-50 text-amber-800'
               }`}
             >
-              {githubSync.available ? 'GitHub Synced' : 'GitHub Sync Unavailable'}
+              {githubSync.available ? 'GitHub activity available' : 'GitHub activity unavailable'}
             </span>
           )}
           <button
@@ -159,7 +159,7 @@ export function AdminActivityTimeline({ user }: { user: User }) {
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#2E7D32] text-white text-xs font-semibold"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Sync
+            Refresh activity
           </button>
         </div>
       </div>

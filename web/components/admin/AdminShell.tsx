@@ -43,6 +43,7 @@ export type AdminSectionId =
   | 'coverage'
   | 'health'
   | 'bachelors'
+  | 'academicStudio'
   | 'reviews'
   | 'reports'
   | 'import'
@@ -131,6 +132,12 @@ const SECTION_META: Record<AdminSectionId, { breadcrumb: string; title: string; 
     footerLine1: 'Tribhuvan University',
     footerLine2: 'B.Sc. CSIT • 8 Semesters',
   },
+  academicStudio: {
+    breadcrumb: 'Academic Content Studio',
+    title: 'Academic Content Studio',
+    footerLine1: 'Grades 6–12 and TU B.Sc. CSIT',
+    footerLine2: 'Protected drafts • Student preview • Controlled publishing',
+  },
   reviews: {
     breadcrumb: 'Editorial Review',
     title: 'Editorial Review & Approval Workspace',
@@ -146,7 +153,7 @@ const SECTION_META: Record<AdminSectionId, { breadcrumb: string; title: string; 
   import: {
     breadcrumb: 'Content Imports & Files',
     title: 'Content Imports, MCQs & File Manager',
-    footerLine1: 'Python Studio Parity',
+    footerLine1: 'Academic Content Studio',
     footerLine2: 'Validated Ingestion',
   },
   roles: {
@@ -208,6 +215,7 @@ export function AdminShell({
     { id: 'library', label: 'Unified Content Library', icon: FolderOpen, requiredPerm: 'content.read', group: 'content' },
     { id: 'coverage', label: 'School Curriculum', icon: GitBranch, requiredPerm: 'content.read', group: 'content' },
     { id: 'bachelors', label: "Bachelor's (CSIT)", icon: Terminal, requiredPerm: 'content.read', group: 'content' },
+    { id: 'academicStudio', label: 'Academic Content Studio', icon: BookOpen, requiredPerm: 'content.create', group: 'content' },
     { id: 'import', label: 'Content Imports & MCQs', icon: Upload, requiredPerm: 'content.create', group: 'content' },
     { id: 'calendar', label: 'Calendar', icon: CalendarDays, requiredPerm: 'content.read', group: 'publishing' },
     { id: 'reviews', label: 'Editorial Review', icon: FileCheck, requiredPerm: 'content.review', badge: pendingReviewCount, group: 'publishing' },
@@ -222,6 +230,7 @@ export function AdminShell({
 
   const visibleItems = navItems.filter((item) => {
     if (item.id === 'calendar' && !isPrimarySuperAdmin) return false;
+    if (item.id === 'academicStudio' && !isPrimarySuperAdmin) return false;
     if (!item.requiredPerm) return true;
     return hasPerm(item.requiredPerm);
   });
@@ -446,15 +455,6 @@ export function AdminShell({
                 <HelpCircle className="w-4 h-4" />
               </button>
 
-              <Link
-                href="/admin/python-studio"
-                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#BFD3C2] bg-[#F1F8F1] text-xs font-semibold text-[#21652A] hover:bg-[#E6F2E7]"
-                title="Open the separately password-locked Python Studio Web Edition"
-              >
-                <Code2 className="w-3.5 h-3.5" />
-                Python Studio
-              </Link>
-
               <div className="hidden xl:flex items-center gap-2.5 pl-2 border-l border-[#E5E5EA]">
                 <div className="w-8 h-8 rounded-full bg-[#2E7D32] text-white font-bold text-xs flex items-center justify-center">
                   {initials}
@@ -504,7 +504,7 @@ export function AdminShell({
           {helpOpen && (
             <div className="px-4 sm:px-6 lg:px-8 py-3 bg-[#F0F7F2] border-t border-[#C8E6C9] text-xs text-[#1B4332] flex flex-wrap items-center justify-between gap-2">
               <span>
-                <strong>NEB Notes Admin Portal:</strong> All persistent mutations require fresh identity confirmation. School & CSIT content uses the shared 15-block Python Studio schema.
+                <strong>NEB Notes Admin Portal:</strong> All persistent mutations require fresh identity confirmation. School and Bachelor's resources use the same protected academic content and version-history workflows.
               </span>
               <button
                 type="button"

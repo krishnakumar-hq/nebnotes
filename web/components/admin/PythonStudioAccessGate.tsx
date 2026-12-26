@@ -35,11 +35,24 @@ export function PythonStudioAccessGate() {
         cache: 'no-store',
       });
       const result = await response.json().catch(() => null) as { error?: string } | null;
-      if (!response.ok) throw new Error(result?.error || 'The Studio could not be unlocked.');
+      if (!response.ok) throw new Error(result?.error || 'The Academic Content Studio could not be unlocked.');
       setPassword('');
-      router.refresh();
+      router.replace('/admin?tab=academicStudio');
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Password verification failed.');
+      const detail = cause && typeof cause === 'object' ? cause as { code?: unknown; message?: unknown } : null;
+      const code = typeof detail?.code === 'string' ? detail.code.toLowerCase() : '';
+      const message = typeof detail?.message === 'string' ? detail.message.toLowerCase() : '';
+      if (code.includes('too-many-requests') || message.includes('too-many-requests')) {
+        setError('Too many password attempts. Wait a moment, then try again.');
+      } else if (/wrong-password|invalid-credential|user-mismatch/.test(code + ' ' + message)) {
+        setError('The administrator password is incorrect. Check it and try again.');
+      } else if (/network-request-failed|failed to fetch|network error/.test(code + ' ' + message)) {
+        setError('A connection problem stopped password verification. Check your internet connection and retry.');
+      } else if (detail?.message && !/firebase|auth\//i.test(String(detail.message))) {
+        setError(String(detail.message));
+      } else {
+        setError('The administrator password could not be verified. Please try again.');
+      }
       setPassword('');
     } finally {
       setBusy(false);
@@ -59,9 +72,9 @@ export function PythonStudioAccessGate() {
         </div>
         <div className="mt-5">
           <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#2E7D32]">Additional security check</p>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#1D1D1F]">Unlock Python Studio</h1>
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#1D1D1F]">Unlock Academic Content Studio</h1>
           <p className="mt-2 text-sm leading-6 text-[#66736A]">
-            The Admin Portal sign-in alone does not unlock this workspace. Confirm the current administrator password to open the Studio for up to 15 minutes.
+            Your Admin Portal sign-in is not enough by itself. Confirm the current administrator password to unlock this workspace for up to 30 minutes.
           </p>
         </div>
 
@@ -79,9 +92,9 @@ export function PythonStudioAccessGate() {
           </div>
         ) : (
           <form onSubmit={unlock} className="mt-7 space-y-4">
-            <label className="block text-xs font-semibold text-[#303B33]" htmlFor="python-studio-password">Current administrator password</label>
+            <label className="block text-xs font-semibold text-[#303B33]" htmlFor="academic-content-studio-password">Current administrator password</label>
             <input
-              id="python-studio-password"
+              id="academic-content-studio-password"
               type="password"
               autoComplete="current-password"
               required
@@ -93,7 +106,7 @@ export function PythonStudioAccessGate() {
             {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
             <button type="submit" disabled={busy || !password} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#21652A] px-4 text-sm font-semibold text-white hover:bg-[#1B5E20] disabled:cursor-not-allowed disabled:opacity-60">
               <ShieldCheck className="h-4 w-4" />
-              {busy ? 'Verifying password…' : 'Verify and unlock Studio'}
+              {busy ? 'Verifying password…' : 'Verify and unlock Academic Content Studio'}
             </button>
             <p className="text-[11px] leading-5 text-[#78847B]">Your password is sent only to Firebase reauthentication. The Studio does not store it. The unlock proof is single-use and the session cookie is HttpOnly.</p>
           </form>

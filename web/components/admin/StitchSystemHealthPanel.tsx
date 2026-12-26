@@ -198,11 +198,11 @@ export function StitchSystemHealthPanel({ user }: { user: User }) {
               <GitBranch className="w-4 h-4 text-[#1D1D1F]" />
               GitHub Integration
             </span>
-            {statusBadge(githubAvailable, 'Synced', 'Unavailable')}
+            {statusBadge(githubAvailable, 'Activity API available', 'Activity API unavailable')}
           </div>
           <div className="text-sm font-bold text-[#1D1D1F]">krishnakumar-hq/nebnotes</div>
-          <div className="text-xs text-[#6E6E73] truncate" title={githubReason}>
-            {githubAvailable ? 'Commits & PRs synced' : githubReason || 'Token/API unavailable'}
+          <div className="text-xs text-[#6E6E73]" title={githubReason}>
+            {githubAvailable ? 'Recent commits and pull requests readable (read-only). This does not publish site content or confirm a Cloudflare deployment.' : githubReason || 'GitHub activity API unavailable'}
           </div>
         </div>
       </div>

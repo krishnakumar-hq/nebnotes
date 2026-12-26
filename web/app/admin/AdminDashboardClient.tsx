@@ -11,6 +11,8 @@ import { Breadcrumb } from '../../components/Breadcrumb';
 import { CoverageMatrix } from '../../components/CoverageMatrix';
 import { AdminAnalyticsTab } from '../../components/AdminAnalyticsTab';
 import { SchoolContentManager } from '../../components/admin/SchoolContentManager';
+import type { ReauthOperationBinding } from '../../lib/adminReauthClient';
+import { PythonStudioWorkspace } from '../../components/admin/PythonStudioWorkspace';
 import { AdminCalendarManager } from '../../components/admin/AdminCalendarManager';
 import { AdminAuthEventsPanel } from '../../components/admin/AdminAuthEventsPanel';
 import {
@@ -70,7 +72,7 @@ import {
 
 const ADMIN_SECTION_IDS: readonly AdminSectionId[] = [
   'overview', 'analytics', 'students', 'schoolContent', 'library', 'calendar',
-  'coverage', 'health', 'bachelors', 'reviews', 'reports', 'import', 'roles',
+  'coverage', 'health', 'bachelors', 'academicStudio', 'reviews', 'reports', 'import', 'roles',
   'audit', 'settings', 'media', 'contests',
 ];
 
@@ -96,7 +98,8 @@ function AdminDashboardContent() {
   const [verifyNonce, setVerifyNonce] = useState<number>(0);
   const [reauthOpen, setReauthOpen] = useState<boolean>(false);
   const [reauthActionLabel, setReauthActionLabel] = useState<string>('');
-  const [pendingReauthAction, setPendingReauthAction] = useState<(() => void) | null>(null);
+  const [pendingReauthAction, setPendingReauthAction] = useState<((proofToken?: string) => void) | null>(null);
+  const [pendingReauthBinding, setPendingReauthBinding] = useState<ReauthOperationBinding | null>(null);
   const [globalSearch, setGlobalSearch] = useState<string>('');
   const [libraryContentId, setLibraryContentId] = useState<string | undefined>();
   const [pendingReviewCount, setPendingReviewCount] = useState<number>(0);
@@ -203,6 +206,7 @@ function AdminDashboardContent() {
   const [resAttachLabel, setResAttachLabel] = useState('');
   const [resAttachUrl, setResAttachUrl] = useState('');
   const [resStatus, setResStatus] = useState<'draft' | 'needs_review' | 'verified' | 'published' | 'archived'>('published');
+  const [makePrimaryBachelorOnPublish, setMakePrimaryBachelorOnPublish] = useState(false);
   const [bachelorResources, setBachelorResources] = useState<BachelorCourseResource[]>([]);
   const [bachelorSearch, setBachelorSearch] = useState('');
   const [bachelorSemFilter, setBachelorSemFilter] = useState<string>('all');
@@ -211,6 +215,7 @@ function AdminDashboardContent() {
   const [csitPreview, setCsitPreview] = useState(false);
   const [csitPreviewWidth, setCsitPreviewWidth] = useState<'desktop' | 'narrow'>('desktop');
   const [editingBachelorResource, setEditingBachelorResource] = useState<BachelorCourseResource | null>(null);
+  const csitTemplateHandoffAppliedRef = useRef(false);
   const [bachelorHistory, setBachelorHistory] = useState<Array<{version:number;action:string;actor_email:string|null;created_at:string;snapshot:Partial<BachelorCourseResource>}>>([]);
   const [historyResourceId, setHistoryResourceId] = useState<string | null>(null);
   const [bachelorError, setBachelorError] = useState<string | null>(null);
@@ -225,6 +230,53 @@ function AdminDashboardContent() {
       }
     }
   }, [initialCourseId]);
+
+  useEffect(() => {
+    const templateId = searchParams.get('csitTemplate');
+    if (!templateId || csitTemplateHandoffAppliedRef.current) return;
+    csitTemplateHandoffAppliedRef.current = true;
+    try {
+      const serialized = window.sessionStorage.getItem('nebnotes:csit-template-handoff');
+      if (!serialized) throw new Error('The selected CSIT starter is no longer available. Return to Academic Content Studio and select it again.');
+      const payload = JSON.parse(serialized) as { templateId?: unknown; title?: unknown; description?: unknown; body?: unknown };
+      if (payload.templateId !== templateId || typeof payload.title !== 'string' || payload.title.length > 200 ||
+          typeof payload.description !== 'string' || payload.description.length > 800 ||
+          typeof payload.body !== 'string' || !payload.body.trim() || payload.body.length > 80_000) {
+        throw new Error('The CSIT starter data failed validation. No resource was changed.');
+      }
+      const resourceTypes: Record<string, BachelorResourceType> = {
+        'bachelor-notes': 'notes',
+        'bachelor-question': 'textbook_questions',
+        'bachelor-solved': 'solved_questions',
+        'bachelor-programming': 'resources',
+        'bachelor-lab': 'practical_lab',
+        'bachelor-past-question': 'past_questions',
+        'bachelor-past-solution': 'solved_questions',
+        'bachelor-assignment': 'assignments',
+        'bachelor-important': 'important_questions',
+        'bachelor-mcq': 'mcqs',
+        'bachelor-resource': 'resources',
+      };
+      const resourceType = resourceTypes[templateId];
+      if (!resourceType) throw new Error('This CSIT starter is not registered for the CSIT editor.');
+      setResType(resourceType);
+      setResTitle(payload.title);
+      setResSummary(payload.description);
+      setResContent(payload.body);
+      setBachelorBlocks([{ id: 'csit-template-' + templateId, type: 'text', text: payload.body }]);
+      setBachelorAttachments([]);
+      setBachelorQuestions([]);
+      setResStatus('draft');
+      setMakePrimaryBachelorOnPublish(false);
+      setEditingBachelorResource(null);
+      setBachelorNotice('Template "' + payload.title + '" loaded into the existing CSIT editor. Select the official semester, course and unit before saving this as a private draft.');
+      setActiveTab('bachelors');
+      window.sessionStorage.removeItem('nebnotes:csit-template-handoff');
+    } catch (cause) {
+      setBachelorError(cause instanceof Error ? cause.message : 'The CSIT starter could not be loaded.');
+      setActiveTab('bachelors');
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     if (semCourses.length > 0 && !semCourses.some((c) => c.id === selectedCourseId)) {
@@ -542,7 +594,7 @@ function AdminDashboardContent() {
       ? selectedCourse.units.find((u) => u.unitNumber === unitNum)
       : undefined;
 
-    const newItem: BachelorCourseResource = {
+    const newItem: BachelorCourseResource & { makePrimary?: boolean } = {
       id: editingBachelorResource?.id || `bch-${selectedCourse.courseCode.toLowerCase()}-${crypto.randomUUID().replaceAll('-', '')}`,
       programmeId: 'csit',
       curriculumProfileId: selectedProfileId,
@@ -558,16 +610,17 @@ function AdminDashboardContent() {
       blocks: bachelorBlocks,
       questions: bachelorQuestions,
       status: resStatus,
+      makePrimary: (resStatus === 'published' || resStatus === 'verified') && makePrimaryBachelorOnPublish,
       author: profile?.displayName || user?.email || 'Administrator',
       updatedAt: new Date().toISOString(),
       ...(editingBachelorResource?.version ? { version: editingBachelorResource.version } : {}),
       ...(editingBachelorResource?.restoreVersion ? { restoreVersion: true } : {}),
     };
 
-    const commitSave = async () => {
+    const commitSave = async (proofToken?: string) => {
       try {
         const idToken = await user.getIdToken(true);
-        const { resource: savedItem } = await bachelorStore.saveAdminResource(newItem, isAdmin, idToken);
+        const { resource: savedItem } = await bachelorStore.saveAdminResource(newItem, isAdmin, idToken, proofToken);
         const finalItem = savedItem || newItem;
         setBachelorResources((prev) => [finalItem, ...prev.filter((r) => r.id !== finalItem.id)]);
         setResTitle('');
@@ -579,6 +632,7 @@ function AdminDashboardContent() {
         setBachelorQuestions([]);
         setBachelorBlocks([{ id: 'bch-text-main', type: 'text', text: '' }]);
         setEditingBachelorResource(null);
+        setMakePrimaryBachelorOnPublish(false);
         setBachelorHistory([]);
         setHistoryResourceId(null);
         setBachelorNotice(`Saved "${finalItem.title}" to Cloudflare D1.`);
@@ -589,8 +643,13 @@ function AdminDashboardContent() {
     };
 
     setReauthActionLabel(`Save B.Sc. CSIT resource "${newItem.title}" (${resStatus})`);
-    setPendingReauthAction(() => () => {
-      void commitSave();
+    setPendingReauthBinding({ action: 'bachelor_resources_upsert', resourceType: 'bachelor_content', resourceId: newItem.id });
+    setPendingReauthAction(() => (proofToken?: string) => {
+      if (!proofToken) {
+        setBachelorError('Password verification did not return a confirmation proof. No changes were saved. Please retry.');
+        return;
+      }
+      void commitSave(proofToken);
     });
     setReauthOpen(true);
   };
@@ -598,11 +657,16 @@ function AdminDashboardContent() {
   const handleDeleteBachelorResource = async (id: string) => {
     if (!isAdmin || !user) return;
     setReauthActionLabel(`Unpublish / delete B.Sc. CSIT resource "${id}"`);
-    setPendingReauthAction(() => () => {
+    setPendingReauthBinding({ action: 'bachelor_resources_delete', resourceType: 'bachelor_content', resourceId: id });
+    setPendingReauthAction(() => (proofToken?: string) => {
+      if (!proofToken) {
+        setBachelorError('Password verification did not return a confirmation proof. No changes were made. Please retry.');
+        return;
+      }
       void (async () => {
         try {
           const idToken = await user.getIdToken(true);
-          await bachelorStore.deleteAdminResource(id, isAdmin, idToken);
+          await bachelorStore.deleteAdminResource(id, isAdmin, idToken, proofToken);
           setBachelorResources((prev) => prev.filter((r) => r.id !== id));
         } catch (err: unknown) {
           const eObj = err as { message?: string };
@@ -758,14 +822,21 @@ function AdminDashboardContent() {
           onClose={() => {
             setReauthOpen(false);
             setPendingReauthAction(null);
+            setPendingReauthBinding(null);
           }}
-          onSuccess={() => {
+          reauthBinding={pendingReauthBinding || undefined}
+          onSuccess={(proofToken) => {
             setReauthOpen(false);
             const fn = pendingReauthAction;
             setPendingReauthAction(null);
-            if (fn) fn();
+            setPendingReauthBinding(null);
+            if (fn) fn(proofToken);
           }}
         />
+      )}
+
+      {activeTab === 'academicStudio' && isPrimarySuperAdmin && hasPerm('content.create') && (
+        <PythonStudioWorkspace onOpenBachelor={() => setActiveTab('bachelors')} onLockComplete={() => setActiveTab('overview')} />
       )}
 
       {activeTab === 'health' && hasPerm('content.read') && <StitchSystemHealthPanel user={user} />}
@@ -955,6 +1026,7 @@ function AdminDashboardContent() {
             setResType(item.resourceType); setResTitle(item.title); setResSummary(item.summary || '');
             setResContent(item.blocks?.find((block) => block.type === 'text')?.text || item.content);
             setResStatus(item.status as 'draft' | 'needs_review' | 'verified' | 'published' | 'archived');
+            setMakePrimaryBachelorOnPublish(false);
             setBachelorAttachments(item.attachments || []); setBachelorQuestions(item.questions || []); setBachelorBlocks(item.blocks?.length ? item.blocks : legacyManagedContentBlocks(item.content, item.attachments || []));
             setResAttachLabel(''); setResAttachUrl(''); setActiveTab('bachelors');
           }}
@@ -1111,6 +1183,16 @@ function AdminDashboardContent() {
                   </select>
                 </div>
               </div>
+              <section className="rounded-xl border border-[#BFD3C2] bg-[#F6FAF6] p-3 text-xs text-[#53645A] space-y-2">
+                <p className="font-semibold text-[#1D1D1F]">What should students see for this course and unit?</p>
+                <p><strong>Keep A only:</strong> choose Draft / Needs Review; existing published material stays visible.</p>
+                <p><strong>Show A + B:</strong> choose Published / Verified and leave replacement unchecked.</p>
+                <label className="flex items-start gap-2 border-t border-[#DCE5DC] pt-2">
+                  <input type="checkbox" checked={makePrimaryBachelorOnPublish} onChange={(event) => setMakePrimaryBachelorOnPublish(event.target.checked)} disabled={resStatus !== 'published' && resStatus !== 'verified'} className="mt-0.5" />
+                  <span><strong className="text-[#1D1D1F]">Show only B (replace existing student-visible resources in this course, unit and category).</strong> Previous resources are unpublished, not deleted; their history remains available.</span>
+                </label>
+                {resStatus !== 'published' && resStatus !== 'verified' ? <p className="text-[11px] text-[#7A6550]">Show only B: choose Published / Verified and tick replacement. Show A only: keep this new resource as Draft / Needs Review.</p> : null}
+              </section>
 
               <div className="text-xs">
                 <label className="block font-semibold text-[#1D1D1F] mb-1">Title</label>

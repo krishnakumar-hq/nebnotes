@@ -199,7 +199,10 @@ async function fetchGitHubActivity(): Promise<{
       }
     }
 
-    return { available: true, events };
+    const reason = commitsRes.ok && prsRes.ok
+      ? undefined
+      : `Partial GitHub activity access: commits API ${commitsRes.ok ? 'available' : `returned ${commitsRes.status}`}; pull requests API ${prsRes.ok ? 'available' : `returned ${prsRes.status}`}.`;
+    return { available: commitsRes.ok || prsRes.ok, reason, events };
   } catch {
     return {
       available: false,

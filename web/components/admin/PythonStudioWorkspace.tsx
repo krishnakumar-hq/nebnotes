@@ -12,10 +12,12 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../lib/authContext';
 import { GRADES, SUBJECTS, CHAPTERS } from '../../../shared/data/curriculum';
+import type { ManagedContentAttachment, ManagedContentBlock, ManagedContentType, ManagedSiteContent, ManagedVisualBlockSnapshot, ManagedVisualBlockType } from '../../../shared/data/managedSiteContent';
+import { MathRenderer } from '../MathRenderer';
+import { StudentPreviewFrame } from './StudentPreviewFrame';
 import { ALL_BACHELOR_COURSES } from '../../../shared/data/bachelors';
 import { SchoolContentManager } from './SchoolContentManager';
 import { UnifiedContentLibrary } from './UnifiedContentLibrary';
-import { AdminMcqAndImportPanel } from './AdminMcqAndImportPanel';
 import { AdminMediaManager } from './AdminMediaManager';
 import { AdminCalendarManager } from './AdminCalendarManager';
 import { StitchSystemHealthPanel } from './StitchSystemHealthPanel';
@@ -68,12 +70,8 @@ const TEMPLATES: StudioTemplate[] = [
   { id:'calendar-event', title:'Academic Calendar Event', group:'Platform', description:'Event dates, scope, verification and official source.', contentType:'calendar', body:'# Academic Calendar Event\n\n**Event category:**\n\n**A.D. date:**\n\n**B.S. date:**\n\n**Audience / scope:**\n\n**Verification status:**\n\n**Official source:**' },
 ];
 
-type BlockType =
-  | 'heading' | 'paragraph' | 'equation' | 'list' | 'table'
-  | 'image' | 'diagram' | 'pdf' | 'powerpoint' | 'word'
-  | 'audio' | 'video' | 'link' | 'code' | 'callout';
-
-type VisualBlock = { id: string; type: BlockType; title: string; content: string };
+type BlockType = ManagedVisualBlockType;
+type VisualBlock = ManagedVisualBlockSnapshot;
 
 const BLOCK_TYPES: Array<{ type: BlockType; label: string; hint: string }> = [
   { type:'heading', label:'Section heading', hint:'Heading text' },
@@ -196,27 +194,30 @@ function SectionHeading({ title, description, actions }: { title: string; descri
   );
 }
 
-export function PythonStudioWorkspace() {
+export function PythonStudioWorkspace({ onOpenBachelor, onLockComplete }: { onOpenBachelor: () => void; onLockComplete: () => void }) {
   const router = useRouter();
   const { user, loading } = useAuth();
-  const [view, setView] = useState<StudioView>('home');
+  const [view, setView] = useState<StudioView>('school');
   const [schoolInitialContentId, setSchoolInitialContentId] = useState<string | undefined>();
   const [selectedTemplate, setSelectedTemplate] = useState<StudioTemplate | null>(null);
-  const [importJsonText, setImportJsonText] = useState('');
-  const [importStatus, setImportStatus] = useState('');
-  const [importReauthOpen, setImportReauthOpen] = useState(false);
   const [workspaceMessage, setWorkspaceMessage] = useState('');
   const [lockBusy, setLockBusy] = useState(false);
+  const [sessionVerified, setSessionVerified] = useState(false);
 
   const lockStudio = useCallback(async () => {
     setLockBusy(true);
+    setWorkspaceMessage('');
     try {
-      await fetch('/admin/python-studio/api/session', { method: 'DELETE', cache: 'no-store' });
+      const response = await fetch('/admin/python-studio/api/session', { method: 'DELETE', cache: 'no-store' });
+      if (!response.ok) throw new Error('The Studio could not be locked. Please try again.');
+      onLockComplete();
+      router.replace('/admin');
+    } catch {
+      setWorkspaceMessage('The Studio could not be locked. Your session is still open; please retry.');
     } finally {
-      router.refresh();
       setLockBusy(false);
     }
-  }, [router]);
+  }, [onLockComplete, router]);
 
   useEffect(() => {
     let active = true;
@@ -224,9 +225,14 @@ export function PythonStudioWorkspace() {
       try {
         const response = await fetch('/admin/python-studio/api/session', { cache: 'no-store' });
         const data = await response.json().catch(() => null) as { unlocked?: boolean } | null;
-        if (active && (!response.ok || data?.unlocked !== true)) router.refresh();
+        if (!active) return;
+        if (!response.ok || data?.unlocked !== true) {
+          router.replace('/admin/python-studio');
+          return;
+        }
+        setSessionVerified(true);
       } catch {
-        if (active) setWorkspaceMessage('The Studio unlock could not be revalidated. Refresh the page before making further changes.');
+        if (active) router.replace('/admin/python-studio');
       }
     };
     void verifyUnlock();
@@ -234,100 +240,46 @@ export function PythonStudioWorkspace() {
     return () => { active = false; window.clearInterval(interval); };
   }, [router]);
 
-  const handleLegacyImport = async () => {
-    if (!user) return;
-    setImportStatus('Validating JSON…');
-    try {
-      if (/"(?:__proto__|constructor|prototype)"\s*:/i.test(importJsonText)) {
-        throw new Error('Disallowed prototype keys were found in the JSON payload.');
-      }
-      const parsed = JSON.parse(importJsonText);
-      const items = Array.isArray(parsed) ? parsed : [parsed];
-      if (items.length < 1 || items.length > 40) {
-        throw new Error('Import 1–40 records per batch. Larger packages should be split into separate batches to respect the Admin API rate limit.');
-      }
-      const valid = items.every((record) =>
-        record && typeof record === 'object' &&
-        typeof record.contentType === 'string' &&
-        typeof record.destinationType === 'string' &&
-        typeof record.destinationId === 'string' &&
-        typeof record.title === 'string' &&
-        typeof record.body === 'string' &&
-        (record.summary === undefined || typeof record.summary === 'string')
-      );
-      if (!valid) throw new Error('Every record needs contentType, destinationType, destinationId, title and body.');
-      let saved = 0;
-      for (const record of items) {
-        const token = await user.getIdToken(true);
-        const response = await fetch('/api/admin/site-content', {
-          method: 'POST',
-          headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...record, status: 'draft' }),
-        });
-        const result = await response.json().catch(() => null) as { error?: string } | null;
-        if (!response.ok) throw new Error('Saved ' + saved + '/' + items.length + '. ' + (result?.error || 'The next item failed.'));
-        saved += 1;
-        setImportStatus('Saved ' + saved + '/' + items.length + ' protected drafts…');
-      }
-      setImportStatus('Complete: ' + saved + ' draft record(s) saved. Nothing was published.');
-    } catch (cause) {
-      setImportStatus(cause instanceof Error ? cause.message : 'Import failed.');
-    }
-  };
 
-  if (loading || !user) {
-    return <main className="min-h-screen bg-[#F5F7F5] p-8 text-sm text-[#66736A]">{loading ? 'Loading Python Studio…' : 'Administrator sign-in is required.'}</main>;
+
+  if (loading || !user || !sessionVerified) {
+    return <section className="rounded-2xl border border-[#DCE5DC] bg-white p-6 text-sm text-[#66736A]" role="status">{loading ? 'Checking administrator sign-in…' : 'Verifying the Academic Content Studio password session…'}</section>;
   }
 
   const views: Array<{ id: StudioView; label: string; icon: ComponentType<{ className?: string }> }> = [
-    { id:'home', label:'Overview', icon:Boxes },
-    { id:'school', label:'School Editor', icon:BookOpen },
-    { id:'csit', label:'CSIT', icon:GraduationCap },
-    { id:'templates', label:'Templates', icon:FileText },
-    { id:'visual', label:'Visual Builder', icon:Sparkles },
+    { id:'school', label:'School content (Grades 6–12)', icon:BookOpen },
+    { id:'visual', label:'Rich lesson builder', icon:Sparkles },
     { id:'bulk', label:'Bulk Q&A', icon:Upload },
-    { id:'mcq', label:'MCQ & Packages', icon:FileQuestion },
-    { id:'library', label:'Website Library', icon:Library },
-    { id:'media', label:'Media Library', icon:ImagePlus },
-    { id:'calendar', label:'Calendar', icon:CalendarDays },
-    { id:'diagnostics', label:'Diagnostics', icon:Activity },
-    { id:'publishing', label:'Publishing', icon:Code2 },
-    { id:'settings', label:'Settings', icon:ShieldCheck },
+    { id:'mcq', label:'MCQ question bank', icon:FileQuestion },
   ];
 
   return (
-    <main className="min-h-screen bg-[#F4F7F4] text-[#1D2B22]">
-      <header className="sticky top-0 z-40 border-b border-[#DCE5DC] bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAF4EC] text-[#21652A]"><BookOpen className="h-5 w-5" /></div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="truncate text-base font-bold text-[#1D1D1F] sm:text-lg">NEB Notes Python Studio</h1>
-                <span className="rounded-full border border-[#CFE0D1] bg-[#F2F8F2] px-2 py-0.5 text-[10px] font-bold text-[#24652C]">Web Edition {PYTHON_STUDIO_WEB_VERSION}</span>
-              </div>
-              <p className="text-[11px] text-[#6E786F]">Browser workspace · desktop {PYTHON_STUDIO_DESKTOP_COMPAT_VERSION} remains unchanged</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link href="/admin" className="hidden min-h-9 items-center rounded-lg border border-[#DCE5DC] px-3 text-xs font-semibold text-[#35453A] hover:bg-[#F6F8F6] sm:inline-flex">Admin Portal</Link>
-            <button type="button" onClick={() => void lockStudio()} disabled={lockBusy} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"><LockKeyhole className="h-3.5 w-3.5" />{lockBusy ? 'Locking…' : 'Lock Studio'}</button>
-          </div>
+    <section className="space-y-5 text-[#1D2B22]">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DCE5DC] bg-white p-4 sm:p-5">
+        <div className="min-w-0">
+          <h2 className="text-lg font-bold tracking-tight text-[#1D1D1F]">Academic Content Studio</h2>
+          <p className="mt-1 text-xs leading-5 text-[#66736A]">Create and prepare student-facing lessons, notes, files, questions and MCQs. Bachelor&apos;s resources use the separate CSIT course manager.</p>
         </div>
-        <nav aria-label="Python Studio sections" className="mx-auto flex max-w-[1680px] gap-1 overflow-x-auto px-3 pb-2 sm:px-5">
-          {views.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button key={item.id} type="button" onClick={() => setView(item.id)} aria-current={view === item.id ? 'page' : undefined}
-                className={'inline-flex min-h-9 shrink-0 items-center gap-2 rounded-lg px-3 text-xs font-semibold transition-colors ' + (view === item.id ? 'bg-[#21652A] text-white' : 'text-[#526256] hover:bg-[#EFF5EF]')}>
-                <Icon className="h-3.5 w-3.5" />{item.label}
-              </button>
-            );
-          })}
-        </nav>
-      </header>
+        <button type="button" onClick={() => void lockStudio()} disabled={lockBusy} className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50">
+          <LockKeyhole className="h-3.5 w-3.5" />{lockBusy ? 'Locking…' : 'Lock and return to Admin Portal'}
+        </button>
+      </div>
+      <nav aria-label="Academic content tools" className="flex flex-wrap gap-2 rounded-2xl border border-[#DCE5DC] bg-white p-2">
+        {views.map((item) => {
+          const Icon = item.icon;
+          return (
+            <button key={item.id} type="button" onClick={() => setView(item.id)} aria-current={view === item.id ? 'page' : undefined}
+              className={'inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-xs font-semibold transition-colors ' + (view === item.id ? 'bg-[#21652A] text-white' : 'text-[#526256] hover:bg-[#EFF5EF]')}>
+              <Icon className="h-3.5 w-3.5" />{item.label}
+            </button>
+          );
+        })}
+        <button type="button" onClick={onOpenBachelor} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#DCE5DC] px-3 text-xs font-semibold text-[#35453A] hover:bg-[#EFF5EF]">
+          <GraduationCap className="h-3.5 w-3.5" />Bachelor&apos;s (CSIT)
+        </button>
+      </nav>
 
-      <div className="mx-auto max-w-[1680px] space-y-5 px-4 py-6 sm:px-6">
+      <div className="space-y-5">
         {workspaceMessage && <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{workspaceMessage}</div>}
 
         {view === 'home' && (
@@ -389,7 +341,18 @@ export function PythonStudioWorkspace() {
         {view === 'csit' && (
           <section className="space-y-5">
             <SectionHeading title="TU B.Sc. CSIT Studio" description="Use the official eight-semester course registry and the existing protected CSIT editor. Existing course/resource identities and history are preserved." />
-            {selectedTemplate?.group === 'CSIT' && <div className="rounded-xl border border-[#DCE5DC] bg-white p-4"><div className="text-xs font-bold">Selected starter: {selectedTemplate.title}</div><p className="mt-1 text-xs text-[#66736A]">{selectedTemplate.description}</p><pre className="mt-3 max-h-56 overflow-auto whitespace-pre-wrap rounded-lg bg-[#F7F9F7] p-3 text-[11px] leading-5">{selectedTemplate.body}</pre></div>}
+            {selectedTemplate?.group === 'CSIT' && <div className="rounded-xl border border-[#DCE5DC] bg-white p-4"><div className="text-xs font-bold">Selected starter: {selectedTemplate.title}</div><p className="mt-1 text-xs text-[#66736A]">{selectedTemplate.description}</p><pre className="mt-3 max-h-56 overflow-auto whitespace-pre-wrap rounded-lg bg-[#F7F9F7] p-3 text-[11px] leading-5">{selectedTemplate.body}</pre><button type="button" onClick={() => {
+              try {
+                sessionStorage.setItem('nebnotes:csit-template-handoff', JSON.stringify({
+                  templateId: selectedTemplate.id, title: selectedTemplate.title,
+                  description: selectedTemplate.description, body: selectedTemplate.body,
+                  createdAt: Date.now(),
+                }));
+                router.push('/admin?tab=bachelors&csitTemplate=' + encodeURIComponent(selectedTemplate.id));
+              } catch {
+                setWorkspaceMessage('The CSIT template could not be handed off in this browser. Copy the starter text above and open the existing CSIT manager.');
+              }
+            }} className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#21652A] px-4 text-xs font-semibold text-white">Open this template in CSIT editor <ChevronRight className="h-4 w-4" /></button></div>}
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="rounded-2xl border border-[#E0E7E0] bg-white p-4"><div className="text-xs text-[#6B786D]">Semesters</div><div className="mt-1 text-2xl font-bold">8</div></div>
               <div className="rounded-2xl border border-[#E0E7E0] bg-white p-4"><div className="text-xs text-[#6B786D]">Registered courses</div><div className="mt-1 text-2xl font-bold">{ALL_BACHELOR_COURSES.length}</div></div>
@@ -421,31 +384,15 @@ export function PythonStudioWorkspace() {
         }} />}
 
         {view === 'visual' && (
-          <VisualComposer key={selectedTemplate?.id || 'blank'} user={user} initialTemplate={selectedTemplate} onSaved={(message) => { setWorkspaceMessage(message); setView('library'); }} />
+          <VisualComposer key={selectedTemplate?.id || 'blank'} user={user} initialTemplate={selectedTemplate} onSaved={setWorkspaceMessage} />
         )}
 
         {view === 'bulk' && <BulkQuestionImporter user={user} />}
 
         {view === 'mcq' && (
           <section className="space-y-4">
-            <ReauthModal
-              open={importReauthOpen}
-              user={user}
-              actionLabel="Import validated academic JSON drafts"
-              onClose={() => setImportReauthOpen(false)}
-              onSuccess={async () => { setImportReauthOpen(false); await handleLegacyImport(); }}
-            />
-            <SectionHeading title="MCQ Manager & Academic Package Import" description="Includes the original single-field importer, the separate questions/answer-key batch importer, and JSON academic-package ingestion." />
+            <SectionHeading title="School MCQ Question Bank" description="For Grades 6–12. Import question/options and a separate answer key, check every match, then queue complete questions for editorial review. Items are not published automatically." />
             <TwoSourceMcqImporter user={user} />
-
-            <AdminMcqAndImportPanel
-              user={user}
-              importJsonText={importJsonText}
-              onImportJsonTextChange={setImportJsonText}
-              onRunLegacyJsonImport={() => setImportReauthOpen(true)}
-              importStatus={importStatus || null}
-            />
-            <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900">The generic JSON import saves drafts only and is capped at 40 records per request window. Use the dedicated MCQ manager for answer-key validation; never move private answer keys into ordinary public lesson JSON.</p>
           </section>
         )}
 
@@ -498,7 +445,7 @@ export function PythonStudioWorkspace() {
           </section>
         )}
       </div>
-    </main>
+    </section>
   );
 
 }
@@ -512,7 +459,7 @@ function TemplateLibrary({ onUse }: { onUse: (template: StudioTemplate) => void 
   );
   return (
     <section className="space-y-4">
-      <SectionHeading title="Content Templates" description="29 starter templates from the Python Studio catalogue: School, TU B.Sc. CSIT and platform content. Templates insert starter text; they never publish automatically." />
+      <SectionHeading title="Content Templates" description="29 starter templates from the Academic Content Studio catalogue: School, TU B.Sc. CSIT and platform content. Templates insert starter text; they never publish automatically." />
       <div className="flex flex-wrap gap-2">
         {(['All','School','CSIT','Platform'] as const).map((value) => <button key={value} onClick={() => setGroup(value)} className={'min-h-9 rounded-lg px-3 text-xs font-semibold ' + (group === value ? 'bg-[#21652A] text-white' : 'border border-[#DCE5DC] bg-white text-[#526256]')}>{value}</button>)}
         <div className="relative min-w-[220px] flex-1"><Search className="absolute left-3 top-2.5 h-4 w-4 text-[#879188]" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search templates…" className="min-h-9 w-full rounded-lg border border-[#DCE5DC] bg-white pl-9 pr-3 text-xs outline-none focus:border-[#2E7D32]" /></div>
@@ -530,19 +477,49 @@ function TemplateLibrary({ onUse }: { onUse: (template: StudioTemplate) => void 
 }
 
 function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initialTemplate: StudioTemplate | null; onSaved: (message: string) => void }) {
+  const templateType = initialTemplate?.contentType === 'mcq'
+    ? 'question'
+    : initialTemplate?.contentType === 'calendar'
+      ? 'resource'
+      : initialTemplate?.contentType;
+  const allowedContentTypes: ManagedContentType[] = ['note', 'question', 'important_question', 'assignment', 'resource', 'notice', 'result'];
+  const startingContentType: ManagedContentType = allowedContentTypes.includes(templateType as ManagedContentType)
+    ? templateType as ManagedContentType
+    : 'note';
+  const firstGrade = String(GRADES.find((item) => String(item.id) === '6')?.id || GRADES[0]?.id || '6');
+
   const [title, setTitle] = useState(initialTemplate?.title || '');
   const [summary, setSummary] = useState(initialTemplate?.description || '');
-  const [contentType] = useState(initialTemplate?.contentType || 'note');
-  const [grade, setGrade] = useState(String(GRADES[0]?.id || '12'));
+  const [contentType, setContentType] = useState<ManagedContentType>(startingContentType);
+  const [lessonLabel, setLessonLabel] = useState('');
+  const [questionKind, setQuestionKind] = useState<'standard' | 'mcq'>(initialTemplate?.contentType === 'mcq' ? 'mcq' : 'standard');
+  const [grade, setGrade] = useState(firstGrade);
   const gradeSubjects = useMemo(() => SUBJECTS.filter((subject) => String(subject.grade) === grade), [grade]);
   const [subjectId, setSubjectId] = useState(gradeSubjects[0]?.id || '');
   const chapters = useMemo(() => CHAPTERS.filter((chapter) => chapter.subjectId === subjectId), [subjectId]);
   const [chapterId, setChapterId] = useState(chapters[0]?.id || '');
-  const [blocks, setBlocks] = useState<VisualBlock[]>(() => initialTemplate ? [{ id:'template-heading', type:'heading', title:initialTemplate.title, content:'' }, { id:'template-body', type:'paragraph', title:'', content:initialTemplate.body }] : [{ id:'visual-intro', type:'heading', title:'Introduction', content:'' }]);
+  const [blocks, setBlocks] = useState<VisualBlock[]>(() => initialTemplate
+    ? [{ id:'template-heading', type:'heading', title:initialTemplate.title, content:'' }, { id:'template-body', type:'paragraph', title:'', content:initialTemplate.body }]
+    : [{ id:'visual-intro', type:'heading', title:'Introduction', content:'' }]);
+  const [attachments, setAttachments] = useState<ManagedContentAttachment[]>([]);
+  const [topicTitle, setTopicTitle] = useState('');
+  const [subtopicTitle, setSubtopicTitle] = useState('');
+  const [mcqOptions, setMcqOptions] = useState<Record<'A'|'B'|'C'|'D', string>>({ A:'', B:'', C:'', D:'' });
+  const [mcqCorrect, setMcqCorrect] = useState('');
+  const [mcqExplanation, setMcqExplanation] = useState('');
   const [saving, setSaving] = useState(false);
   const [draggingBlockId, setDraggingBlockId] = useState<string | null>(null);
   const [reauthOpen, setReauthOpen] = useState(false);
   const [notice, setNotice] = useState('');
+  const [mediaPickerOpen, setMediaPickerOpen] = useState(false);
+  const [activeMediaBlockId, setActiveMediaBlockId] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewWidth, setPreviewWidth] = useState<'desktop' | 'narrow'>('desktop');
+  const [savedDrafts, setSavedDrafts] = useState<ManagedSiteContent[]>([]);
+  const [selectedDraftId, setSelectedDraftId] = useState('');
+  const [editingId, setEditingId] = useState('');
+  const [editingVersion, setEditingVersion] = useState(0);
+  const [loadingDrafts, setLoadingDrafts] = useState(false);
 
   useEffect(() => {
     if (!gradeSubjects.some((item) => item.id === subjectId)) setSubjectId(gradeSubjects[0]?.id || '');
@@ -550,6 +527,42 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
   useEffect(() => {
     if (!chapters.some((item) => item.id === chapterId)) setChapterId(chapters[0]?.id || '');
   }, [chapters, chapterId]);
+
+  const refreshDrafts = async () => {
+    setLoadingDrafts(true);
+    try {
+      const token = await user.getIdToken();
+      const response = await fetch('/api/admin/site-content?sourceTool=python-studio-web', {
+        headers: { Authorization: 'Bearer ' + token },
+        cache: 'no-store',
+      });
+      const data = await response.json().catch(() => null) as { items?: ManagedSiteContent[]; error?: string } | null;
+      if (!response.ok) throw new Error(data?.error || 'Saved Visual Builder drafts could not be loaded.');
+      setSavedDrafts(data?.items || []);
+    } catch (cause) {
+      setNotice(cause instanceof Error ? cause.message : 'Saved drafts could not be loaded.');
+    } finally {
+      setLoadingDrafts(false);
+    }
+  };
+
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const token = await user.getIdToken();
+        const response = await fetch('/api/admin/site-content?sourceTool=python-studio-web', {
+          headers: { Authorization: 'Bearer ' + token },
+          cache: 'no-store',
+        });
+        const data = await response.json().catch(() => null) as { items?: ManagedSiteContent[] } | null;
+        if (active && response.ok) setSavedDrafts(data?.items || []);
+      } catch {
+        if (active) setNotice('Saved drafts could not be loaded. You can still create a new draft.');
+      }
+    })();
+    return () => { active = false; };
+  }, [user]);
 
   const updateBlock = (id: string, patch: Partial<VisualBlock>) =>
     setBlocks((items) => items.map((item) => item.id === id ? { ...item, ...patch } : item));
@@ -577,33 +590,155 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
   const isResult = contentType === 'result';
   const destinationType = isNotice ? 'notices' : isResult ? 'results' : 'chapter';
   const destinationId = isNotice ? 'notice-board' : isResult ? 'results-board' : chapterId;
+  const isMcq = contentType === 'question' && questionKind === 'mcq';
 
-  const persistDraft = async () => {
+  const loadDraft = () => {
+    const item = savedDrafts.find((candidate) => candidate.id === selectedDraftId);
+    if (!item) return;
+    const textBlock = item.blocks?.find((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text');
+    const storedVisualBlocks = textBlock?.visualBlocks;
+    setTitle(item.title);
+    setSummary(item.summary || '');
+    setContentType(item.contentType);
+    setQuestionKind(item.subtype === 'mcq' ? 'mcq' : 'standard');
+    setLessonLabel(item.subtype === 'mcq' ? '' : item.subtype || '');
+    setAttachments(item.attachments || []);
+    setBlocks(storedVisualBlocks?.length
+      ? storedVisualBlocks
+      : [{ id:'restored-markdown-body', type:'paragraph', title:'Restored Markdown content', content:item.body }]);
+    const chapter = item.destinationType === 'chapter' ? CHAPTERS.find((candidate) => candidate.id === item.destinationId) : undefined;
+    if (chapter) {
+      const subject = SUBJECTS.find((candidate) => candidate.id === chapter.subjectId);
+      if (subject) {
+        setGrade(String(subject.grade));
+        setSubjectId(subject.id);
+      }
+      setChapterId(chapter.id);
+    }
+    const metadata = item.metadata || {};
+    setTopicTitle(String(metadata.topicTitle || ''));
+    setSubtopicTitle(String(metadata.subtopicTitle || ''));
+    setMcqOptions({
+      A: String(metadata.mcqA || ''), B: String(metadata.mcqB || ''),
+      C: String(metadata.mcqC || ''), D: String(metadata.mcqD || ''),
+    });
+    setMcqCorrect(String(metadata.mcqCorrect || ''));
+    setMcqExplanation(String(metadata.mcqExplanation || ''));
+    setEditingId(item.id);
+    setEditingVersion(item.version);
+    setPreviewOpen(false);
+    setMediaPickerOpen(false);
+    setNotice(storedVisualBlocks?.length
+      ? 'Restored the original editable Visual Builder blocks from this protected draft.'
+      : 'This saved record did not contain a Visual Builder layout. Its Markdown was restored as one editable text block.');
+  };
+
+  const startNewDraft = () => {
+    setTitle('');
+    setSummary('');
+    setContentType('note');
+    setLessonLabel('');
+    setQuestionKind('standard');
+    setBlocks([{ id:'visual-intro-' + Date.now(), type:'heading', title:'Introduction', content:'' }]);
+    setAttachments([]);
+    setTopicTitle('');
+    setSubtopicTitle('');
+    setMcqOptions({ A:'', B:'', C:'', D:'' });
+    setMcqCorrect('');
+    setMcqExplanation('');
+    setEditingId('');
+    setEditingVersion(0);
+    setSelectedDraftId('');
+    setPreviewOpen(false);
+    setMediaPickerOpen(false);
+    setNotice('Started a new protected Visual Builder draft.');
+  };
+
+  const insertMediaIntoActiveBlock = (asset: ManagedContentAttachment) => {
+    if (!activeMediaBlockId) return;
+    const activeBlock = blocks.find((block) => block.id === activeMediaBlockId);
+    if (!activeBlock) return;
+    const compatibleKinds: Partial<Record<BlockType, string[]>> = {
+      image: ['image'], pdf: ['pdf'], powerpoint: ['document'], word: ['document'],
+      audio: ['audio'], video: ['video'],
+    };
+    const allowedKinds = compatibleKinds[activeBlock.type] || [];
+    if (!asset.kind || !allowedKinds.includes(asset.kind)) {
+      setNotice('That file type does not match the selected ' + activeBlock.type + ' block. Choose a compatible file instead.');
+      return;
+    }
+    if (attachments.length >= 20 && !attachments.some((item) => item.storageKey === asset.storageKey)) {
+      setNotice('This item already has the maximum of 20 managed attachments.');
+      return;
+    }
+    updateBlock(activeMediaBlockId, {
+      content: asset.url,
+      title: activeBlock.title.trim() || asset.label,
+    });
+    setAttachments((items) => items.some((item) => item.storageKey === asset.storageKey)
+      ? items
+      : [...items, asset]);
+    setMediaPickerOpen(false);
+    setActiveMediaBlockId(null);
+    setNotice('Added "' + asset.label + '" to the selected block. It will remain private until the draft is published.');
+  };
+
+  const persistDraft = async (proofToken: string) => {
     if (saving) return;
     setSaving(true); setNotice('');
     try {
       const token = await user.getIdToken(true);
+      const metadata: Record<string, string | number | boolean> = {
+        sourceTool: 'python-studio-web',
+        contentLayout: 'visual-order',
+        ...(isMcq ? {
+          topicTitle, subtopicTitle,
+          mcqA: mcqOptions.A, mcqB: mcqOptions.B, mcqC: mcqOptions.C, mcqD: mcqOptions.D,
+          mcqCorrect, mcqExplanation,
+        } : {}),
+      };
       const response = await fetch('/api/admin/site-content', {
         method:'POST',
-        headers:{ Authorization:'Bearer ' + token, 'Content-Type':'application/json' },
+        headers:{ Authorization:'Bearer ' + token, 'Content-Type':'application/json', 'X-Admin-Reauth-Proof': proofToken },
         body:JSON.stringify({
+          ...(editingId ? { id: editingId, version: editingVersion } : {}),
           contentType, destinationType, destinationId,
-          title:title.trim(), summary:summary.trim(), body:markdown, status:'draft',
-          blocks:[{ id:'python-web-visual-content', type:'text', text:markdown }],
-          metadata:{ sourceTool:'python-studio-web', contentLayout:'visual-order' },
+          title:title.trim(), summary:summary.trim(), body:markdown,
+          subtype: isMcq ? 'mcq' : lessonLabel.trim().slice(0, 80),
+          status:'draft',
+          attachments,
+          blocks:[{
+            id:'python-web-visual-content', type:'text', text:markdown, visualBlocks:blocks,
+          }],
+          metadata,
         }),
       });
-      const data = await response.json().catch(() => null) as { item?: { id?: string }; error?: string } | null;
+      const data = await response.json().catch(() => null) as { item?: ManagedSiteContent; error?: string } | null;
       if (!response.ok || !data?.item?.id) throw new Error(data?.error || 'The draft could not be saved.');
-      onSaved('Saved protected draft "' + title.trim() + '" (' + data.item.id + '). It has not been published.');
+      setEditingId(data.item.id);
+      setEditingVersion(data.item.version);
+      setSavedDrafts((items) => [data.item!, ...items.filter((item) => item.id !== data.item!.id)]);
+      setSelectedDraftId(data.item.id);
+      onSaved('Saved protected draft "' + title.trim() + '" (' + data.item.id + ', version ' + data.item.version + '). It has not been published.');
+      setNotice('Saved successfully. The draft remains hidden from students until it is published in the School Content Manager.');
     } catch (cause) {
       setNotice(cause instanceof Error ? cause.message : 'Draft save failed.');
     } finally { setSaving(false); }
   };
 
   const save = () => {
-    if (!title.trim() || title.trim().length > 200 || summary.trim().length > 800 || markdown.length > 80_000 || (!isNotice && !isResult && !chapterId) || !markdown.trim() || saving) {
-      setNotice('Enter a title of at most 200 characters, summary of at most 800 characters, a registered chapter (unless this is a Notice or Result), and content under 80,000 characters.');
+    if (!title.trim() || title.trim().length > 200 || summary.trim().length > 800 ||
+        lessonLabel.trim().length > 80 || markdown.length > 80_000 ||
+        blocks.length < 1 || blocks.length > 80 || attachments.length > 20 ||
+        (!isNotice && !isResult && !chapterId) || !markdown.trim() || saving) {
+      setNotice('Check the title, summary, lesson label, selected chapter and content limits before saving.');
+      return;
+    }
+    if (isMcq && (
+      !mcqOptions.A.trim() || !mcqOptions.B.trim() || !mcqOptions.C.trim() || !mcqOptions.D.trim() ||
+      !['A', 'B', 'C', 'D'].includes(mcqCorrect)
+    )) {
+      setNotice('An MCQ draft requires four non-empty options and one correct answer.');
       return;
     }
     setReauthOpen(true);
@@ -614,21 +749,116 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
       <ReauthModal
         open={reauthOpen}
         user={user}
-        actionLabel="Save Visual Content draft"
+        actionLabel="Save Academic Content draft"
+        reauthBinding={{ action: 'managed_site_content_save', resourceType: 'school_content', resourceId: '*' }}
         onClose={() => setReauthOpen(false)}
-        onSuccess={async () => { setReauthOpen(false); await persistDraft(); }}
+        onSuccess={async (proofToken) => {
+          setReauthOpen(false);
+          if (!proofToken) {
+            setNotice('Password verification did not return a confirmation proof. No draft was saved. Please retry.');
+            return;
+          }
+          await persistDraft(proofToken);
+        }}
       />
-      <SectionHeading title="Visual Content Order" description="Create, drag to reorder, duplicate and remove the 15 desktop block types. Keyboard-friendly Up/Down controls are also available. Markdown and LaTeX remain the canonical stored format." />
-      <div className="rounded-xl border border-[#DCE5DC] bg-white p-4 text-xs text-[#66736A]">Content type: <strong className="text-[#26352B]">{contentType}</strong>{contentType === 'notice' ? ' · Destination: Notice Board' : contentType === 'result' ? ' · Destination: Results Board' : ' · Destination: selected School chapter'}</div>
+      <SectionHeading
+        title="Visual Content Builder"
+        description="Build student-facing lessons from ordered text, LaTeX, diagrams and managed media. Save protected drafts, reopen them later, and preview the rendered student page before publishing."
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={startNewDraft} className="min-h-9 rounded-lg border border-[#DCE5DC] px-3 text-xs font-semibold text-[#35453A]">New draft</button>
+          </div>
+        }
+      />
+
+      <div className="grid gap-3 rounded-2xl border border-[#E0E7E0] bg-white p-4 sm:grid-cols-2 xl:grid-cols-4">
+        <label className="text-xs font-semibold">Existing Visual Builder draft
+          <select value={selectedDraftId} onChange={(event) => setSelectedDraftId(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] bg-white px-3 text-sm font-normal">
+            <option value="">Select a saved draft…</option>
+            {savedDrafts.map((item) => <option key={item.id} value={item.id}>{item.title} · v{item.version} · {item.status}</option>)}
+          </select>
+        </label>
+        <div className="flex items-end gap-2">
+          <button type="button" onClick={loadDraft} disabled={!selectedDraftId} className="min-h-10 rounded-lg bg-[#21652A] px-3 text-xs font-semibold text-white disabled:opacity-40">Load draft</button>
+          <button type="button" onClick={() => void refreshDrafts()} disabled={loadingDrafts} className="min-h-10 rounded-lg border border-[#DCE5DC] px-3 text-xs font-semibold">{loadingDrafts ? 'Refreshing…' : 'Refresh'}</button>
+        </div>
+        <label className="text-xs font-semibold">Content type
+          <select value={contentType} onChange={(event) => setContentType(event.target.value as ManagedContentType)} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] bg-white px-3 text-sm font-normal">
+            <option value="note">Notes</option>
+            <option value="question">Questions &amp; answers</option>
+            <option value="important_question">Important questions</option>
+            <option value="assignment">Assignments</option>
+            <option value="resource">Learning resources / PDFs</option>
+            <option value="notice">Notice / announcement</option>
+            <option value="result">Examination results</option>
+          </select>
+        </label>
+        <div className="flex items-end text-xs text-[#66736A]">
+          {editingId ? <span>Editing protected draft <strong className="font-mono">{editingId}</strong> · v{editingVersion}</span> : <span>New content is saved privately as a protected draft.</span>}
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-[#DCE5DC] bg-[#F7F9F7] p-3 text-xs text-[#66736A]">
+        School content uses the Grades 6–12 curriculum below. Bachelor's content (TU B.Sc. CSIT) remains in its separate protected CSIT manager so course, semester and unit identities are not mixed with school grades.
+      </div>
+
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_310px]">
         <div className="space-y-3">
           <div className="grid gap-3 rounded-2xl border border-[#E0E7E0] bg-white p-4 sm:grid-cols-2">
-            <label className="text-xs font-semibold">Draft title<input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={200} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] px-3 text-sm font-normal" placeholder="Chapter title / lesson title" /></label>
-            <label className="text-xs font-semibold">Summary<input value={summary} onChange={(event) => setSummary(event.target.value)} maxLength={500} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] px-3 text-sm font-normal" placeholder="Optional short summary" /></label>
-            {!['notice','result'].includes(contentType) && <><label className="text-xs font-semibold">Grade<select value={grade} onChange={(event) => setGrade(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] bg-white px-3 text-sm font-normal">{GRADES.map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}</select></label>
-            <label className="text-xs font-semibold">Subject<select value={subjectId} onChange={(event) => setSubjectId(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] bg-white px-3 text-sm font-normal">{gradeSubjects.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-            <label className="text-xs font-semibold sm:col-span-2">Chapter<select value={chapterId} onChange={(event) => setChapterId(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] bg-white px-3 text-sm font-normal"><option value="">Select a chapter</option>{chapters.map((item) => <option key={item.id} value={item.id}>{item.number}. {item.title}</option>)}</select></label></>}
+            <label className="text-xs font-semibold">Title students will see
+              <input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={200} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] px-3 text-sm font-normal" placeholder="Lesson title / notes / resource title" />
+            </label>
+            <label className="text-xs font-semibold">Summary
+              <input value={summary} onChange={(event) => setSummary(event.target.value)} maxLength={800} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] px-3 text-sm font-normal" placeholder="Optional short summary" />
+            </label>
+            {!['notice','result'].includes(contentType) && <>
+              <label className="text-xs font-semibold">Grade (6–12)
+                <select value={grade} onChange={(event) => setGrade(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] bg-white px-3 text-sm font-normal">
+                  {[...GRADES].sort((a, b) => Number(a.id) - Number(b.id)).map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}
+                </select>
+              </label>
+              <label className="text-xs font-semibold">Subject
+                <select value={subjectId} onChange={(event) => setSubjectId(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] bg-white px-3 text-sm font-normal">
+                  {gradeSubjects.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                </select>
+              </label>
+              <label className="text-xs font-semibold sm:col-span-2">Lesson / chapter
+                <select value={chapterId} onChange={(event) => setChapterId(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] bg-white px-3 text-sm font-normal">
+                  <option value="">Select a lesson / chapter</option>
+                  {chapters.map((item) => <option key={item.id} value={item.id}>{item.number}. {item.title}</option>)}
+                </select>
+              </label>
+              <label className="text-xs font-semibold sm:col-span-2">Lesson section / topic label (optional)
+                <input value={lessonLabel} onChange={(event) => setLessonLabel(event.target.value)} maxLength={80} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] px-3 text-sm font-normal" placeholder="e.g. Notes, Worked examples, Exercise 1" />
+              </label>
+            </>}
           </div>
+
+          {isMcq && (
+            <section className="rounded-2xl border border-[#DCE5DC] bg-white p-4 space-y-3">
+              <div><h3 className="text-sm font-bold">MCQ details</h3><p className="mt-1 text-xs text-[#66736A]">The four options and correct answer are stored as controlled question metadata, not exposed as a public answer key in the body text.</p></div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="text-xs font-semibold">Topic<input value={topicTitle} onChange={(event) => setTopicTitle(event.target.value)} maxLength={500} className="mt-1 min-h-10 w-full rounded-lg border px-3 text-sm font-normal" /></label>
+                <label className="text-xs font-semibold">Subtopic<input value={subtopicTitle} onChange={(event) => setSubtopicTitle(event.target.value)} maxLength={500} className="mt-1 min-h-10 w-full rounded-lg border px-3 text-sm font-normal" /></label>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {(['A','B','C','D'] as const).map((key) => <label key={key} className="text-xs font-semibold">Option {key}
+                  <input value={mcqOptions[key]} onChange={(event) => setMcqOptions((current) => ({ ...current, [key]: event.target.value }))} maxLength={500} className="mt-1 min-h-10 w-full rounded-lg border px-3 text-sm font-normal" />
+                </label>)}
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="text-xs font-semibold">Correct answer
+                  <select value={mcqCorrect} onChange={(event) => setMcqCorrect(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border bg-white px-3 text-sm font-normal">
+                    <option value="">Select correct option</option>{(['A','B','C','D'] as const).map((key) => <option key={key} value={key}>{key}</option>)}
+                  </select>
+                </label>
+                <label className="text-xs font-semibold">Explanation
+                  <textarea value={mcqExplanation} onChange={(event) => setMcqExplanation(event.target.value)} rows={3} maxLength={8000} className="mt-1 w-full rounded-lg border p-3 text-sm font-normal" />
+                </label>
+              </div>
+            </section>
+          )}
+
           <div className="space-y-3">
             {blocks.map((block, index) => (
               <article
@@ -661,26 +891,40 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
                   <button type="button" onClick={() => setBlocks((items) => items.filter((item) => item.id !== block.id))} aria-label="Delete block" className="rounded-md border border-red-200 p-1.5 text-red-700"><Trash2 className="h-3.5 w-3.5" /></button>
                 </div>
                 <div className="mt-3 grid gap-2">
-                  {block.type !== 'paragraph' && <label className="text-[11px] font-semibold text-[#59665C]">Title / caption<input value={block.title} onChange={(event) => updateBlock(block.id,{ title:event.target.value })} className="mt-1 min-h-9 w-full rounded-lg border border-[#D2DAD2] px-3 text-xs font-normal" placeholder="Optional title, caption or code language" /></label>}
-                  <label className="text-[11px] font-semibold text-[#59665C]">{BLOCK_TYPES.find((item) => item.type === block.type)?.hint || 'Content'}<textarea rows={block.type === 'paragraph' || block.type === 'equation' || block.type === 'code' || block.type === 'diagram' || block.type === 'table' ? 6 : 3} value={block.content} onChange={(event) => updateBlock(block.id,{ content:event.target.value })} className="mt-1 w-full rounded-lg border border-[#D2DAD2] p-3 font-mono text-xs leading-5 font-normal" placeholder={BLOCK_TYPES.find((item) => item.type === block.type)?.hint} /></label>
+                  {block.type !== 'paragraph' && <label className="text-[11px] font-semibold text-[#59665C]">Title / caption / alt text
+                    <input value={block.title} onChange={(event) => updateBlock(block.id,{ title:event.target.value })} maxLength={500} className="mt-1 min-h-9 w-full rounded-lg border border-[#D2DAD2] px-3 text-xs font-normal" placeholder="Optional title, caption, image alternative text or code language" />
+                  </label>}
+                  <label className="text-[11px] font-semibold text-[#59665C]">{BLOCK_TYPES.find((item) => item.type === block.type)?.hint || 'Content'}
+                    <textarea rows={block.type === 'paragraph' || block.type === 'equation' || block.type === 'code' || block.type === 'diagram' || block.type === 'table' ? 6 : 3} value={block.content} onChange={(event) => updateBlock(block.id,{ content:event.target.value })} className="mt-1 w-full rounded-lg border border-[#D2DAD2] p-3 font-mono text-xs leading-5 font-normal" placeholder={BLOCK_TYPES.find((item) => item.type === block.type)?.hint} />
+                  </label>
+                  {(['image','pdf','powerpoint','word','audio','video'] as BlockType[]).includes(block.type) ? (
+                    <button type="button" onClick={() => { setActiveMediaBlockId(block.id); setMediaPickerOpen(true); }} className="inline-flex min-h-9 w-fit items-center gap-2 rounded-lg border border-[#BFD3C2] bg-[#F1F8F1] px-3 text-xs font-semibold text-[#21652A] hover:bg-[#E6F2E7]">
+                      <ImagePlus className="h-4 w-4" /> Browse / upload managed media
+                    </button>
+                  ) : null}
                 </div>
               </article>
             ))}
           </div>
+
+          {mediaPickerOpen && (
+            <section className="rounded-2xl border border-[#BFD3C2] bg-[#F7FAF7] p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div><h3 className="text-sm font-bold text-[#1D1D1F]">Choose or upload media</h3><p className="mt-1 text-xs text-[#66736A]">Choose a compatible file and it will be attached to the selected Visual Builder block. Uploads still require administrator reauthentication.</p></div>
+                <button type="button" onClick={() => { setMediaPickerOpen(false); setActiveMediaBlockId(null); }} className="min-h-9 rounded-lg border border-[#DCE5DC] px-3 text-xs font-semibold">Close media library</button>
+              </div>
+              <AdminMediaManager user={user} onSelectAsset={insertMediaIntoActiveBlock} />
+            </section>
+          )}
+
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E0E7E0] bg-white p-4">
-            <span className="text-xs text-[#66736A]">{blocks.length} block(s) · {markdown.length.toLocaleString()} Markdown characters</span>
+            <span className="text-xs text-[#66736A]">{blocks.length} block(s) · {markdown.length.toLocaleString()} Markdown characters · {attachments.length} managed attachment(s)</span>
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={() => {
                 const payload = {
-                  schemaVersion: 1,
-                  contentType,
-                  destinationType,
-                  destinationId,
-                  title: title.trim(),
-                  summary: summary.trim(),
-                  body: markdown,
-                  blocks,
-                  metadata: { sourceTool: 'python-studio-web', contentLayout: 'visual-order' },
+                  schemaVersion: 2, contentType, destinationType, destinationId,
+                  title: title.trim(), summary: summary.trim(), lessonLabel,
+                  body: markdown, blocks, attachments,
                 };
                 const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
                 const url = URL.createObjectURL(blob);
@@ -692,27 +936,51 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
                 anchor.remove();
                 window.setTimeout(() => URL.revokeObjectURL(url), 1000);
               }} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#DCE5DC] px-3 text-xs font-semibold text-[#35453A]"><FileText className="h-4 w-4" />Export JSON</button>
-              <button type="button" onClick={() => void save()} disabled={saving} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#21652A] px-4 text-xs font-semibold text-white disabled:opacity-50"><Save className="h-4 w-4" />{saving ? 'Saving draft…' : 'Save protected draft'}</button>
+              <button type="button" onClick={() => setPreviewOpen((current) => !current)} disabled={!markdown.trim()} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#DCE5DC] px-3 text-xs font-semibold text-[#35453A] disabled:opacity-40">{previewOpen ? 'Close student preview' : 'Preview as student'}</button>
+              <button type="button" onClick={() => void save()} disabled={saving} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#21652A] px-4 text-xs font-semibold text-white disabled:opacity-50"><Save className="h-4 w-4" />{saving ? 'Saving draft…' : editingId ? 'Update protected draft' : 'Save protected draft'}</button>
             </div>
           </div>
+
+          {previewOpen && (
+            <section className="rounded-2xl border border-[#BFD3C2] bg-white p-4 space-y-3" aria-label="Student preview">
+              <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-sm font-bold">Student view preview</h3><p className="mt-1 text-xs text-[#66736A]">Rendered with the site's Markdown, KaTeX and managed-media renderer. This preview does not publish the draft.</p></div>
+                <div className="flex gap-2">{(['desktop','narrow'] as const).map((width) => <button key={width} type="button" aria-pressed={previewWidth === width} onClick={() => setPreviewWidth(width)} className="rounded-lg border px-3 py-1.5 text-xs font-semibold aria-pressed:bg-emerald-100">{width === 'desktop' ? 'Desktop' : 'Mobile'}</button>)}</div>
+              </div>
+              <StudentPreviewFrame width={previewWidth}>
+                <article className="min-h-[400px] bg-white px-5 py-6 text-[#1D1D1F] sm:px-8">
+                  <header className="mb-6 border-b border-[#E5E5EA] pb-4">
+                    <h1 className="text-2xl font-bold">{title || 'Untitled learning resource'}</h1>
+                    {summary ? <p className="mt-2 text-sm leading-6 text-[#66736A]">{summary}</p> : null}
+                    {!isNotice && !isResult ? <p className="mt-2 text-xs text-[#6E6E73]">Grade {grade} · {gradeSubjects.find((item) => item.id === subjectId)?.name || 'Subject'} · {chapters.find((item) => item.id === chapterId)?.title || 'Lesson'}</p> : null}
+                  </header>
+                  <MathRenderer content={markdown} />
+                </article>
+              </StudentPreviewFrame>
+            </section>
+          )}
+
           {notice && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">{notice}</p>}
         </div>
+
         <aside className="h-fit rounded-2xl border border-[#DCE5DC] bg-white p-4">
           <h3 className="text-sm font-bold">Add a content block</h3>
-          <p className="mt-1 text-xs leading-5 text-[#6B786D]">Choose a block type. Use the arrows to change the published reading order.</p>
+          <p className="mt-1 text-xs leading-5 text-[#6B786D]">Choose a block type. Use the arrows or drag-and-drop to change the reading order.</p>
           <div className="mt-3 grid gap-1.5 sm:grid-cols-2 xl:grid-cols-1">
             {BLOCK_TYPES.map((item) => <button key={item.type} type="button" onClick={() => addBlock(item.type)} className="flex min-h-9 items-center justify-between rounded-lg border border-[#E4EAE4] px-3 text-left text-xs font-semibold text-[#35453A] hover:bg-[#F3F7F3]"><span>{item.label}</span><Plus className="h-3.5 w-3.5 text-[#2E7D32]" /></button>)}
           </div>
           <div className="mt-4 rounded-xl bg-[#F7F9F7] p-3">
-            <h4 className="text-xs font-bold">Markdown output</h4>
+            <h4 className="text-xs font-bold">Markdown source</h4>
             <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap break-words text-[10px] leading-4 text-[#5D695F]">{markdown || 'Your Markdown will appear here.'}</pre>
+          </div>
+          <div className="mt-4 rounded-xl bg-[#F7F9F7] p-3 text-xs text-[#66736A]">
+            <h4 className="font-bold text-[#1D1D1F]">Student visibility</h4>
+            <p className="mt-1 leading-5">The Visual Builder saves drafts only. Publish or change student visibility later in School Contents. Bachelor's courses and units are managed separately under the CSIT section.</p>
           </div>
         </aside>
       </div>
     </section>
   );
 }
-
 function BulkQuestionImporter({ user }: { user: User }) {
   const [grade, setGrade] = useState(String(GRADES[0]?.id || '12'));
   const subjects = useMemo(() => SUBJECTS.filter((subject) => String(subject.grade) === grade), [grade]);
@@ -799,7 +1067,31 @@ function BulkQuestionImporter({ user }: { user: User }) {
       </div>
       {records.length > 0 && <div className="rounded-2xl border border-[#E0E7E0] bg-white p-4">
         <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-sm font-bold">Import preview</h3><p className="mt-1 text-xs text-[#66736A]">{records.length} detected · {nextIndex} saved · {records.length-nextIndex} remaining</p></div><button type="button" onClick={()=>void saveNextBatch()} disabled={busy || nextIndex>=records.length || !chapterId} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#21652A] px-4 text-xs font-semibold text-white disabled:opacity-50"><Save className="h-4 w-4" />{busy?'Saving…':'Save next batch ('+Math.min(40,records.length-nextIndex)+')'}</button></div>
-        <div className="mt-3 space-y-2">{records.slice(0,3).map((item,index)=><div key={item.number+'-'+index} className="rounded-xl bg-[#F7F9F7] p-3"><div className="text-[10px] font-bold uppercase text-[#2E7D32]">Question {item.number}</div><p className="mt-1 text-xs font-semibold">{item.question}</p><p className="mt-1 whitespace-pre-wrap text-xs text-[#637065]">{item.answer.slice(0,500)}{item.answer.length>500?'…':''}</p></div>)}</div>
+        <div className="mt-3 max-h-[65vh] space-y-2 overflow-y-auto">
+          {records.map((item,index)=>(
+            <details key={item.number+'-'+index} open={index===0} className="rounded-xl border border-[#E5EAE5] bg-[#F7F9F7] p-3">
+              <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#26352B]">
+                <span>Question {item.number} · {item.question.slice(0,120) || 'Empty question'}{item.question.length>120?'…':''}</span>
+                <span className="text-[10px] font-bold uppercase text-[#2E7D32]">{index<nextIndex?'Saved draft':'Ready to review'}</span>
+              </summary>
+              <div className="mt-3 grid gap-3">
+                <label className="text-[11px] font-semibold text-[#53645A]">Question number
+                  <input value={item.number} disabled={index<nextIndex} onChange={(event)=>setRecords((items)=>items.map((record,recordIndex)=>recordIndex===index?{...record,number:event.target.value}:record))} className="mt-1 min-h-9 w-full rounded-lg border border-[#D2DAD2] bg-white px-3 text-xs font-normal disabled:bg-[#F1F1F1]" />
+                </label>
+                <label className="text-[11px] font-semibold text-[#53645A]">Complete question
+                  <textarea rows={4} value={item.question} disabled={index<nextIndex} onChange={(event)=>setRecords((items)=>items.map((record,recordIndex)=>recordIndex===index?{...record,question:event.target.value}:record))} className="mt-1 w-full rounded-lg border border-[#D2DAD2] bg-white p-3 text-xs font-normal leading-5 disabled:bg-[#F1F1F1]" />
+                </label>
+                <label className="text-[11px] font-semibold text-[#53645A]">Complete answer / solution
+                  <textarea rows={5} value={item.answer} disabled={index<nextIndex} onChange={(event)=>setRecords((items)=>items.map((record,recordIndex)=>recordIndex===index?{...record,answer:event.target.value}:record))} className="mt-1 w-full rounded-lg border border-[#D2DAD2] bg-white p-3 text-xs font-normal leading-5 disabled:bg-[#F1F1F1]" />
+                </label>
+                <div className="flex flex-wrap justify-between gap-2 text-[10px] text-[#66736A]">
+                  <span>{item.question.length.toLocaleString()} question characters · {item.answer.length.toLocaleString()} answer characters</span>
+                  <button type="button" disabled={index<nextIndex} onClick={()=>setRecords((items)=>items.filter((_record,recordIndex)=>recordIndex!==index))} className="rounded-lg border border-red-200 px-3 py-1.5 font-semibold text-red-700 disabled:cursor-not-allowed disabled:opacity-40">Exclude this question</button>
+                </div>
+              </div>
+            </details>
+          ))}
+        </div>
       </div>}
       {message && <p role="status" className="rounded-xl border border-[#DCE5DC] bg-white p-3 text-xs leading-5 text-[#526256]">{message}</p>}
     </section>
@@ -891,7 +1183,9 @@ function parseTwoSourceAnswerKey(source: string): Map<string,{ key:'A'|'B'|'C'|'
 }
 
 function TwoSourceMcqImporter({ user }: { user: User }) {
-  const [subjectId, setSubjectId] = useState(SUBJECTS[0]?.id || '');
+  const [grade, setGrade] = useState(String(SUBJECTS[0]?.grade ?? GRADES[0]?.id ?? '12'));
+  const gradeSubjects = useMemo(() => SUBJECTS.filter((subject) => String(subject.grade) === grade), [grade]);
+  const [subjectId, setSubjectId] = useState(gradeSubjects[0]?.id || '');
   const subjectChapters = useMemo(() => CHAPTERS.filter((chapter) => chapter.subjectId === subjectId), [subjectId]);
   const [chapterId, setChapterId] = useState(subjectChapters[0]?.id || '');
   const [topic, setTopic] = useState('');
@@ -905,6 +1199,10 @@ function TwoSourceMcqImporter({ user }: { user: User }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [reauthOpen, setReauthOpen] = useState(false);
+
+  useEffect(() => {
+    if (!gradeSubjects.some((subject) => subject.id === subjectId)) setSubjectId(gradeSubjects[0]?.id || '');
+  }, [gradeSubjects, subjectId]);
 
   useEffect(() => {
     if (!subjectChapters.some((chapter) => chapter.id === chapterId)) setChapterId(subjectChapters[0]?.id || '');
@@ -1005,9 +1303,10 @@ function TwoSourceMcqImporter({ user }: { user: User }) {
         <div><h3 className="text-sm font-bold">Two-source MCQ batch importer</h3><p className="mt-1 text-xs leading-5 text-[#66736A]">Paste questions/options and the separate answer key/explanations. Matching is deterministic by question number; unmatched or incomplete entries are flagged and cannot be queued.</p></div>
         <span className="rounded-lg bg-[#EFF5EF] px-2.5 py-1.5 text-[10px] font-bold text-[#28632E]">Up to 250 parsed · 35 per save batch</span>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="text-xs font-semibold">Subject<select value={subjectId} onChange={(event)=>setSubjectId(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] bg-white px-3 text-sm font-normal">{SUBJECTS.map((subject)=><option key={subject.id} value={subject.id}>Grade {subject.grade} · {subject.name}</option>)}</select></label>
-        <label className="text-xs font-semibold">Chapter<select value={chapterId} onChange={(event)=>setChapterId(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] bg-white px-3 text-sm font-normal"><option value="">Choose chapter</option>{subjectChapters.map((chapter)=><option key={chapter.id} value={chapter.id}>{chapter.title}</option>)}</select></label>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <label className="text-xs font-semibold">1. Grade<select value={grade} onChange={(event)=>setGrade(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] bg-white px-3 text-sm font-normal">{[...GRADES].sort((a,b)=>Number(a.id)-Number(b.id)).map((item)=><option key={item.id} value={String(item.id)}>{item.name}</option>)}</select></label>
+        <label className="text-xs font-semibold">2. Subject<select value={subjectId} onChange={(event)=>setSubjectId(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] bg-white px-3 text-sm font-normal"><option value="">Choose subject</option>{gradeSubjects.map((subject)=><option key={subject.id} value={subject.id}>{subject.name}</option>)}</select></label>
+        <label className="text-xs font-semibold">3. Chapter / Lesson<select value={chapterId} onChange={(event)=>setChapterId(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] bg-white px-3 text-sm font-normal"><option value="">Choose chapter</option>{subjectChapters.map((chapter)=><option key={chapter.id} value={chapter.id}>{chapter.title}</option>)}</select></label>
         <label className="text-xs font-semibold">Topic<input value={topic} onChange={(event)=>setTopic(event.target.value)} maxLength={200} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] px-3 text-sm font-normal" placeholder="Optional topic" /></label>
         <label className="text-xs font-semibold">Subtopic<input value={subtopic} onChange={(event)=>setSubtopic(event.target.value)} maxLength={200} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] px-3 text-sm font-normal" placeholder="Optional subtopic" /></label>
         <label className="text-xs font-semibold sm:col-span-2">Difficulty<select value={difficulty} onChange={(event)=>setDifficulty(event.target.value as 'easy'|'medium'|'hard')} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] bg-white px-3 text-sm font-normal"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>

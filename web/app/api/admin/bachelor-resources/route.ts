@@ -265,6 +265,7 @@ export async function POST(req: NextRequest) {
   const db = getAnalyticsDb();
   if (!db) return NextResponse.json({ error: 'Cloudflare D1 is unavailable. Confirm migration 0006.' }, { status: 503, headers: NO_STORE_HEADERS });
   const now = new Date().toISOString();
+  const makePrimary = raw.makePrimary === true && (status === 'published' || status === 'verified');
   const existing = rawId ? await db.prepare('SELECT version,status,created_at,created_by_uid,created_by_email FROM managed_bachelor_content WHERE id=?1').bind(resourceId).first<{version:number;status:string;created_at:string;created_by_uid:string;created_by_email:string|null}>().catch(() => null) : null;
   const version = Number.isInteger(raw.version) ? Number(raw.version) : undefined;
   if (existing && version !== existing.version) return NextResponse.json({error:'This CSIT item changed. Reload before saving.',code:'STALE_VERSION'}, {status:409,headers:NO_STORE_HEADERS});
@@ -288,7 +289,57 @@ export async function POST(req: NextRequest) {
     ] : [db.prepare(`INSERT INTO managed_bachelor_content(id,programme_id,curriculum_profile_id,semester_number,course_id,course_code,unit_id,unit_number,resource_type,title,summary,content,questions_json,attachments_json,status,blocks_json,created_by_uid,created_by_email,updated_by_uid,updated_by_email,created_at,updated_at,published_at,version) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?17,?18,?19,?19,?20,1)`).bind(resourceId,sanitizedResource.programmeId,sanitizedResource.curriculumProfileId,sanitizedResource.semesterNumber,sanitizedResource.courseId,course.courseCode,sanitizedResource.unitId || null,sanitizedResource.unitNumber || null,resourceType,title,summary || '',content,JSON.stringify(questions),JSON.stringify(attachments),status,JSON.stringify(blocks),auth.uid,auth.email || null,now,publishedAt)];
     const action = raw.restoreVersion === true ? 'restored' : String(status) === 'archived' ? 'archived' : String(existing?.status) === 'archived' && String(status) !== 'archived' ? 'restored' : status === 'published' ? 'published' : status === 'verified' ? 'verified' : status === 'needs_review' ? 'needs_review' : existing ? 'saved' : 'created';
     const history = db.prepare('INSERT INTO managed_bachelor_content_history(content_id,version,action,snapshot_json,actor_uid,actor_email,created_at) VALUES(?1,?2,?3,?4,?5,?6,?7)').bind(resourceId,nextVersion,action,JSON.stringify(snapshot),auth.uid,auth.email || null,now);
-    const results = await db.batch([...statements, history]);
+    const primaryVisibilityStatements = makePrimary ? [
+      db.prepare(
+        `INSERT INTO managed_bachelor_content_history(content_id,version,action,snapshot_json,actor_uid,actor_email,created_at)
+         SELECT id,version+1,'unpublished',
+           json_object(
+             'id',id,
+             'programmeId',programme_id,
+             'curriculumProfileId',curriculum_profile_id,
+             'semesterNumber',semester_number,
+             'courseId',course_id,
+             'unitId',unit_id,
+             'unitNumber',unit_number,
+             'resourceType',resource_type,
+             'title',title,
+             'summary',COALESCE(summary,''),
+             'content',content,
+             'questions',json(CASE WHEN json_valid(questions_json) THEN questions_json ELSE '[]' END),
+             'attachments',json(CASE WHEN json_valid(attachments_json) THEN attachments_json ELSE '[]' END),
+             'blocks',json(CASE WHEN json_valid(blocks_json) THEN blocks_json ELSE '[]' END),
+             'status','unpublished',
+             'version',version+1,
+             'author',COALESCE(updated_by_email,updated_by_uid),
+             'source','cloudflare-d1',
+             'updatedAt',?1,
+             'createdAt',created_at,
+             'publishedAt',NULL
+           ),
+           ?3,?4,?1
+         FROM managed_bachelor_content
+         WHERE course_id=?5 AND ((unit_id=?6) OR (unit_id IS NULL AND ?6 IS NULL))
+           AND resource_type=?7 AND id!=?8 AND status IN ('published','verified')
+           AND EXISTS (
+             SELECT 1 FROM managed_bachelor_content
+             WHERE id=?8 AND version=?9 AND status IN ('published','verified')
+               AND updated_at=?1 AND updated_by_uid=?3
+           )`
+      ).bind(now, auth.email || auth.uid, auth.uid, auth.email || null, course.id, unitId || null, resourceType, resourceId, nextVersion),
+      db.prepare(
+        `UPDATE managed_bachelor_content
+         SET status='unpublished',version=version+1,updated_at=?1,
+             updated_by_uid=?2,updated_by_email=?3,published_at=NULL
+         WHERE course_id=?4 AND ((unit_id=?5) OR (unit_id IS NULL AND ?5 IS NULL))
+           AND resource_type=?6 AND id!=?7 AND status IN ('published','verified')
+           AND EXISTS (
+             SELECT 1 FROM managed_bachelor_content
+             WHERE id=?7 AND version=?8 AND status IN ('published','verified')
+               AND updated_at=?1 AND updated_by_uid=?2
+           )`
+      ).bind(now, auth.uid, auth.email || null, course.id, unitId || null, resourceType, resourceId, nextVersion),
+    ] : [];
+    const results = await db.batch([...statements, history, ...primaryVisibilityStatements]);
     if (results.some((r) => !r.success) || (existing && Number((results[0]?.meta as {changes?:number})?.changes || 0) !== 1)) throw new Error('D1 transaction failed');
   } catch (error) {
     if (error instanceof Error && /hide the static CSIT source before publication/i.test(error.message)) {
@@ -303,7 +354,7 @@ export async function POST(req: NextRequest) {
     action: `bachelor_content_${raw.restoreVersion === true ? 'restored' : String(status) === 'archived' ? 'archived' : String(existing?.status) === 'archived' && String(status) !== 'archived' ? 'restored' : status === 'published' ? 'published' : status === 'verified' ? 'verified' : status === 'needs_review' ? 'needs_review' : existing ? 'saved' : 'created'}`,
     targetResource: `bachelor_content/${sanitizedResource.id}`,
     result: 'success',
-    context: { courseId, resourceType, status },
+    context: { courseId, unitId: unitId || null, resourceType, status, makePrimary },
     ip,
   });
 

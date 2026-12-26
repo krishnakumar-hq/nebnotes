@@ -67,7 +67,16 @@ export async function GET(req: NextRequest) {
   if (!db) return jsonError('Cloudflare D1 is unavailable.', 503);
 
   try {
-    const historyId = new URL(req.url).searchParams.get('historyFor');
+    const searchParams = new URL(req.url).searchParams;
+    const requestedId = searchParams.get('id');
+    if (requestedId) {
+      if (!/^[a-zA-Z0-9_-]{6,96}$/.test(requestedId)) return jsonError('Invalid content id.', 400);
+      const row = await db.prepare('SELECT * FROM managed_site_content WHERE id = ?1').bind(requestedId).first<ContentRow>();
+      if (!row) return jsonError('Content was not found.', 404);
+      return NextResponse.json({ item: clientItem(row) }, { headers: HEADERS });
+    }
+
+    const historyId = searchParams.get('historyFor');
     if (historyId) {
       const result = await db.prepare(
         `SELECT version, action, snapshot_json, actor_email, created_at
@@ -76,14 +85,21 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ history: result.results ?? [] }, { headers: HEADERS });
     }
 
-    const type = new URL(req.url).searchParams.get('type');
-    const rows = type
+    const type = searchParams.get('type');
+    const sourceTool = searchParams.get('sourceTool');
+    const rows = sourceTool === 'python-studio-web'
       ? await db.prepare(
-          `SELECT * FROM managed_site_content WHERE content_type = ?1 ORDER BY updated_at DESC`
-        ).bind(type).all<ContentRow>()
-      : await db.prepare(
-          `SELECT * FROM managed_site_content ORDER BY updated_at DESC`
-        ).all<ContentRow>();
+          `SELECT * FROM managed_site_content
+           WHERE json_extract(CASE WHEN json_valid(metadata_json) THEN metadata_json ELSE '{}' END, '$.sourceTool') = ?1
+           ORDER BY updated_at DESC LIMIT 250`
+        ).bind(sourceTool).all<ContentRow>()
+      : type
+        ? await db.prepare(
+            `SELECT * FROM managed_site_content WHERE content_type = ?1 ORDER BY updated_at DESC`
+          ).bind(type).all<ContentRow>()
+        : await db.prepare(
+            `SELECT * FROM managed_site_content ORDER BY updated_at DESC`
+          ).all<ContentRow>();
     return NextResponse.json({ items: (rows.results ?? []).map(clientItem) }, { headers: HEADERS });
   } catch {
     return jsonError('Content storage is unavailable. Confirm D1 migration 0005 is applied.', 503);
