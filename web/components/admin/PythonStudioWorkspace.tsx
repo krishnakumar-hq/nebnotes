@@ -540,6 +540,7 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
   const [chapterId, setChapterId] = useState(chapters[0]?.id || '');
   const [blocks, setBlocks] = useState<VisualBlock[]>(() => initialTemplate ? [{ id:'template-heading', type:'heading', title:initialTemplate.title, content:'' }, { id:'template-body', type:'paragraph', title:'', content:initialTemplate.body }] : [{ id:'visual-intro', type:'heading', title:'Introduction', content:'' }]);
   const [saving, setSaving] = useState(false);
+  const [draggingBlockId, setDraggingBlockId] = useState<string | null>(null);
   const [reauthOpen, setReauthOpen] = useState(false);
   const [notice, setNotice] = useState('');
 
@@ -562,6 +563,15 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
   });
   const duplicateBlock = (block: VisualBlock) =>
     setBlocks((items) => [...items, { ...block, id:'copy-' + Date.now() + '-' + Math.random().toString(16).slice(2,7) }]);
+  const moveBlockById = (sourceId: string, targetId: string) => setBlocks((items) => {
+    const sourceIndex = items.findIndex((item) => item.id === sourceId);
+    const targetIndex = items.findIndex((item) => item.id === targetId);
+    if (sourceIndex < 0 || targetIndex < 0 || sourceIndex === targetIndex) return items;
+    const next = [...items];
+    const [moving] = next.splice(sourceIndex, 1);
+    next.splice(targetIndex, 0, moving);
+    return next;
+  });
   const markdown = useMemo(() => blocks.map(blockToMarkdown).filter(Boolean).join('\n\n'), [blocks]);
   const isNotice = contentType === 'notice';
   const isResult = contentType === 'result';
@@ -608,7 +618,7 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
         onClose={() => setReauthOpen(false)}
         onSuccess={async () => { setReauthOpen(false); await persistDraft(); }}
       />
-      <SectionHeading title="Visual Content Order" description="Create, reorder, duplicate and remove the 15 desktop block types. Markdown and LaTeX remain the canonical stored format, so the layout is editable and renderer-compatible." />
+      <SectionHeading title="Visual Content Order" description="Create, drag to reorder, duplicate and remove the 15 desktop block types. Keyboard-friendly Up/Down controls are also available. Markdown and LaTeX remain the canonical stored format." />
       <div className="rounded-xl border border-[#DCE5DC] bg-white p-4 text-xs text-[#66736A]">Content type: <strong className="text-[#26352B]">{contentType}</strong>{contentType === 'notice' ? ' · Destination: Notice Board' : contentType === 'result' ? ' · Destination: Results Board' : ' · Destination: selected School chapter'}</div>
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_310px]">
         <div className="space-y-3">
@@ -621,7 +631,27 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
           </div>
           <div className="space-y-3">
             {blocks.map((block, index) => (
-              <article key={block.id} className="rounded-2xl border border-[#DCE5DC] bg-white p-4">
+              <article
+                key={block.id}
+                draggable
+                onDragStart={(event) => {
+                  event.dataTransfer.effectAllowed = 'move';
+                  event.dataTransfer.setData('text/plain', block.id);
+                  setDraggingBlockId(block.id);
+                }}
+                onDragOver={(event) => {
+                  event.preventDefault();
+                  event.dataTransfer.dropEffect = 'move';
+                }}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  const sourceId = event.dataTransfer.getData('text/plain');
+                  if (sourceId) moveBlockById(sourceId, block.id);
+                  setDraggingBlockId(null);
+                }}
+                onDragEnd={() => setDraggingBlockId(null)}
+                className={'rounded-2xl border border-[#DCE5DC] bg-white p-4 cursor-grab active:cursor-grabbing ' + (draggingBlockId === block.id ? 'opacity-60' : '')}
+              >
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EFF5EF] text-xs font-bold text-[#28632E]">{index + 1}</span>
                   <span className="min-w-0 flex-1 text-xs font-bold text-[#1D1D1F]">{BLOCK_TYPES.find((item) => item.type === block.type)?.label || block.type}</span>
