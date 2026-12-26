@@ -23,7 +23,7 @@
     "framer-motion": "^11.11.9",
     "jspdf": "4.2.1",
     "katex": "^0.19.1",
-    "lucide-react": "^0.453.0",
+    "lucide-react": "^1.95.0",
     "nepdate-core": "^1.0.0-rc.1",
     "nepdate-patro": "^1.0.0-rc.1",
     "next": "^16.5.3",
