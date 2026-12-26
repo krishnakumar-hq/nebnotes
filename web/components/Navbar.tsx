@@ -1,11 +1,16 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Bookmark, ChevronDown, GraduationCap, Menu, Search, User as UserIcon, LogIn, X, Moon, Sun } from 'lucide-react';
-import { SearchModal } from './SearchModal';
 import { useAuth } from '../lib/authContext';
+
+const SearchModal = dynamic(
+  () => import('./SearchModal').then((module) => module.SearchModal),
+  { ssr: false },
+);
 
 const grades = ['12', '11', '10', '9', '8', '7', '6'];
 const linkStyle = 'block rounded-xl px-3 py-2.5 text-sm font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] hover:text-[#2E7D32] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32]';
@@ -196,7 +201,7 @@ export const Navbar: React.FC = () => {
                 <Link prefetch={false} role="menuitem" href="/dashboard" {...navLinkState('/dashboard')} onClick={() => setAccountOpen(false)} className={linkStyle}><span className="flex items-center gap-2"><Bookmark aria-hidden="true" className="h-4 w-4" /> Student Dashboard</span></Link>
                 <Link prefetch={false} role="menuitem" href="/profile" {...navLinkState('/profile')} onClick={() => setAccountOpen(false)} className={linkStyle}><span className="flex items-center gap-2"><UserIcon aria-hidden="true" className="h-4 w-4" /> Student Profile</span></Link>
               </div>}
-            </div> : <Link prefetch={false} href="/auth/login" className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32]"><LogIn aria-hidden="true" className="h-4 w-4 shrink-0" /><span className="hidden sm:inline">Sign In</span></Link>}
+            </div> : <Link prefetch={false} href="/auth/login" aria-label="Sign in to NEB Notes Nepal" className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32]"><LogIn aria-hidden="true" className="h-4 w-4 shrink-0" /><span className="hidden sm:inline">Sign In</span></Link>}
 
             <button ref={hamburgerRef} type="button" aria-label={drawerOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={drawerOpen} aria-controls="site-navigation-drawer" onClick={() => setDrawerOpen((open) => !open)} className="inline-flex h-10 w-10 shrink-0 flex-col items-center justify-center gap-[5px] rounded-full hover:bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32] xl:hidden">
               <span className="h-0.5 w-5 rounded bg-[#1D1D1F]" /><span className="h-0.5 w-5 rounded bg-[#1D1D1F]" /><span className="h-0.5 w-5 rounded bg-[#1D1D1F]" />
@@ -225,7 +230,7 @@ export const Navbar: React.FC = () => {
           </nav>
         </aside>
       </div>}
-      <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+      {searchOpen && <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />}
     </>
   );
 };
