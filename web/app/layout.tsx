@@ -7,6 +7,7 @@ import { CookieConsent } from '../components/CookieConsent';
 import { OfflineIndicator } from '../components/ui/states';
 import { ToastProvider } from '../components/ui/motion/ToastProvider';
 import { NavigationScrollManager } from '../components/NavigationScrollManager';
+import { GoogleFontsLoader } from '../components/GoogleFontsLoader';
 import { SITE_NAME, SITE_URL, SITE_DESCRIPTION } from '../lib/siteIdentity';
 
 export const metadata: Metadata = {
@@ -69,7 +70,13 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://apis.google.com" />
+      </head>
       <body className="bg-cream-50 text-nepal-navy">
+        <GoogleFontsLoader />
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var t=localStorage.getItem('nebnotes-theme');if(t==='dark'||t==='light'){document.documentElement.dataset.theme=t;}}catch(e){}})();`,
