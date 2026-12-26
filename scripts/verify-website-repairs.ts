@@ -83,8 +83,8 @@ assert.match(gradeExplorer, /text-\[#004B80\]/, 'NEB badge text uses accessible 
 assert.match(gradeExplorer, /homepage-grade-card-title/, 'grade card title has an explicit dark-theme contrast hook');
 assert.match(gradeExplorer, /homepage-grade-card-nepali/, 'Nepali grade label has an explicit dark-theme contrast hook');
 assert.match(gradeExplorer, /homepage-grade-card-secondary/, 'grade counts and CTA have explicit dark-theme contrast hooks');
-assert.match(globalStylesForA11y, /homepage-grade-card-title[\\s\\S]*color: #F1F6F2 !important/);
-assert.match(globalStylesForA11y, /homepage-grade-card-secondary[\\s\\S]*color: #C4D8C9 !important/);
+assert.ok(globalStylesForA11y.includes('.homepage-grade-card-title {') && globalStylesForA11y.includes('color: #F1F6F2 !important'), 'dark homepage grade-card titles use a high-contrast color');
+assert.ok(globalStylesForA11y.includes('.homepage-grade-card-secondary {') && globalStylesForA11y.includes('color: #C4D8C9 !important'), 'dark homepage grade-card secondary labels use a high-contrast color');
 assert.match(toastProvider, /role="region" aria-label="Notifications"/, 'notification stack uses a permitted labelled landmark');
 assert.doesNotMatch(toastProvider, /framer-motion|AnimatedCheckmark/, 'root toast provider does not pull the animation runtime into initial JavaScript');
 
