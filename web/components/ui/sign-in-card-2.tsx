@@ -102,7 +102,7 @@ export function SignInCard({
         <div className="text-center space-y-2 mb-6">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#E5E5EA] bg-[#F5F5F7] p-1.5 shadow-xs">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/neb-notes-logo.png" alt="NEB Notes Nepal" width={36} height={36} className="h-9 w-9 rounded-full object-contain" />
+            <img src="/neb-notes-logo-optimized.webp" alt="NEB Notes Nepal" width={36} height={36} className="h-9 w-9 rounded-full object-contain" />
           </div>
           {badge && <div className="pt-1 flex justify-center">{badge}</div>}
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1D1D1F]">{title}</h1>
