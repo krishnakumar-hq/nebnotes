@@ -187,7 +187,8 @@ export async function POST(req: NextRequest) {
       : '';
     const inferredContentType = Object.entries(FILE_TYPES)
       .find(([, entry]) => entry.extension.test(name || ''))?.[0] || '';
-    const contentType = FILE_TYPES[declaredContentType] ? declaredContentType : inferredContentType || declaredContentType;
+    const declaredTypeMatchesExtension = Boolean(FILE_TYPES[declaredContentType]?.extension.test(name || ''));
+    const contentType = declaredTypeMatchesExtension ? declaredContentType : inferredContentType || declaredContentType;
     const size = typeof body?.size === 'number' ? body.size : Number(body?.size || 0);
     const spec = FILE_TYPES[contentType];
 
