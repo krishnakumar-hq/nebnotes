@@ -1,5 +1,13 @@
 name: Security & Cloudflare Workers CI
 
+# The verification workflow only reads repository content; no write token is needed.
+permissions:
+  contents: read
+
+concurrency:
+  group: nebnotes-security-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 on:
   pull_request:
     branches:
@@ -15,10 +23,13 @@ jobs:
   verify:
     name: Security, TypeScript & Cloudflare Workers Build
     runs-on: ubuntu-latest
+    timeout-minutes: 60
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js 24
         uses: actions/setup-node@v7
