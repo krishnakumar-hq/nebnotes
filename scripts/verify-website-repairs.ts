@@ -61,7 +61,8 @@ assert.match(miniCalendar, /Previous month/);
 assert.match(miniCalendar, /Next month/);
 
 const layout = read('web/app/layout.tsx');
-assert.match(layout, /neb-notes-logo\.png/);
+const siteIdentity = read('web/lib/siteIdentity.ts');
+assert.match(siteIdentity, /neb-notes-logo\.png/, 'official logo remains referenced by homepage Organization structured data');
 assert.match(layout, /favicon\.ico/);
 assert.match(layout, /apple-touch-icon\.png/);
 assert.ok(existsSync(resolve(root, 'web/public/favicon-16x16.png')));
