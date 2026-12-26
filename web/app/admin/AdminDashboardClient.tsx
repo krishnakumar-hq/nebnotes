@@ -200,6 +200,9 @@ function AdminDashboardContent() {
   const [resContent, setResContent] = useState('');
   const bachelorEditorRef = useRef<HTMLTextAreaElement | null>(null);
   const bachelorSelectionRef = useRef<{ start: number; end: number }>({ start: 0, end: 0 });
+  const bachelorTextEditorRefs = useRef<Map<string, HTMLTextAreaElement>>(new Map());
+  const bachelorTextSelectionsRef = useRef<Map<string, { start: number; end: number }>>(new Map());
+  const activeBachelorTextBlockIdRef = useRef('bch-text-main');
   const [bachelorAttachments, setBachelorAttachments] = useState<ManagedContentAttachment[]>([]);
   const [bachelorQuestions, setBachelorQuestions] = useState<BachelorResourceQuestion[]>([]);
   const [bachelorBlocks, setBachelorBlocks] = useState<ManagedContentBlock[]>([{ id: 'bch-text-main', type: 'text', text: '' }]);
@@ -445,7 +448,15 @@ function AdminDashboardContent() {
   };
 
   const addBachelorTextBlock = () => {
-    setBachelorBlocks((current) => [...current, { id: 'bch-text-' + crypto.randomUUID(), type: 'text', text: '' }]);
+    const id = 'bch-text-' + crypto.randomUUID();
+    activeBachelorTextBlockIdRef.current = id;
+    bachelorTextSelectionsRef.current.set(id, { start: 0, end: 0 });
+    setBachelorBlocks((current) => [...current, { id, type: 'text', text: '' }]);
+    requestAnimationFrame(() => {
+      const node = bachelorTextEditorRefs.current.get(id);
+      node?.focus();
+      node?.setSelectionRange(0, 0);
+    });
   };
 
   const updateBachelorTextBlock = (id: string, value: string) => {
@@ -474,16 +485,33 @@ function AdminDashboardContent() {
     if (!newAttachments.length) return;
     const remaining = Math.max(0, 10 - bachelorAttachments.length);
     const accepted = newAttachments.slice(0, remaining);
-    if (!accepted.length || bachelorBlocks.length + accepted.length > 80) {
-      setBachelorError('This CSIT resource has reached its attachment or content-block limit.');
+    const activeTextBlock = bachelorBlocks.find((block) => block.type === 'text' && block.id === activeBachelorTextBlockIdRef.current);
+    const targetTextBlock = activeTextBlock?.type === 'text'
+      ? activeTextBlock
+      : bachelorBlocks.find((block): block is Extract<ManagedContentBlock, { type: 'text' }> => block.type === 'text');
+    const targetTextBlockId = targetTextBlock?.id || 'bch-text-main';
+    const targetText = targetTextBlock?.text || '';
+    const targetNode = bachelorTextEditorRefs.current.get(targetTextBlockId) ||
+      (targetTextBlockId === bachelorBlocks.find((block) => block.type === 'text')?.id ? bachelorEditorRef.current : null);
+    const storedSelection = targetNode
+      ? { start: targetNode.selectionStart, end: targetNode.selectionEnd }
+      : bachelorTextSelectionsRef.current.get(targetTextBlockId) ||
+        (targetTextBlockId === bachelorBlocks.find((block) => block.type === 'text')?.id
+          ? bachelorSelectionRef.current
+          : { start: targetText.length, end: targetText.length });
+    const cursor = Math.max(0, Math.min(targetText.length, storedSelection.end));
+    const afterTextExists = cursor < targetText.length;
+    if (!accepted.length || bachelorBlocks.length + accepted.length + (afterTextExists ? 1 : 0) > 80) {
+      setBachelorError('This CSIT resource has reached its attachment or 80 ordered-block limit.');
       return;
     }
-    const selection = bachelorEditorRef.current
-      ? { start: bachelorEditorRef.current.selectionStart, end: bachelorEditorRef.current.selectionEnd }
-      : bachelorSelectionRef.current;
-    const end = Math.max(0, Math.min(resContent.length, selection.end));
-    const inserted = insertManagedAttachmentsAtCursor(bachelorBlocks, bachelorAttachments, accepted, end, (_index, kind) =>
-      (kind === 'block' ? 'bch-block-' : 'bch-text-') + crypto.randomUUID()
+    const inserted = insertManagedAttachmentsAtCursor(
+      bachelorBlocks,
+      bachelorAttachments,
+      accepted,
+      cursor,
+      (_index, kind) => (kind === 'block' ? 'bch-block-' : 'bch-text-') + crypto.randomUUID(),
+      targetTextBlockId
     );
     if (inserted.blocks.length > 80) {
       setBachelorError('This CSIT resource has reached the 80-block limit.');
@@ -493,12 +521,17 @@ function AdminDashboardContent() {
     setBachelorBlocks(inserted.blocks);
     const primaryText = inserted.blocks.find((block) => block.type === 'text');
     setResContent(primaryText?.type === 'text' ? primaryText.text : '');
-    bachelorSelectionRef.current = { start: inserted.cursor, end: inserted.cursor };
+    const cursorBlockId = inserted.cursorBlockId || targetTextBlockId;
+    activeBachelorTextBlockIdRef.current = cursorBlockId;
+    const nextSelection = { start: inserted.cursor, end: inserted.cursor };
+    bachelorSelectionRef.current = nextSelection;
+    bachelorTextSelectionsRef.current.set(cursorBlockId, nextSelection);
     requestAnimationFrame(() => {
-      const node = bachelorEditorRef.current;
+      const node = bachelorTextEditorRefs.current.get(cursorBlockId) ||
+        (cursorBlockId === inserted.blocks.find((block) => block.type === 'text')?.id ? bachelorEditorRef.current : null);
       if (!node) return;
       node.focus();
-      node.setSelectionRange(bachelorSelectionRef.current.start, bachelorSelectionRef.current.end);
+      node.setSelectionRange(nextSelection.start, nextSelection.end);
     });
     if (accepted.length < newAttachments.length) setBachelorError('Only the first files were inserted because the resource limit was reached.');
   };
@@ -546,7 +579,7 @@ function AdminDashboardContent() {
       };
       const uploadedAttachments: ManagedContentAttachment[] = [];
       for (const file of files) {
-        if (file.size < 1 || file.size > 100 * 1024 * 1024) throw new Error(file.name + ' exceeds the 100 MB upload limit.');
+        if (file.size < 1 || file.size > 20 * 1024 * 1024) throw new Error(file.name + ' exceeds the 20 MiB upload limit.');
         if (bachelorAttachments.length + files.indexOf(file) >= 10) throw new Error('A CSIT item may contain at most 10 attachments.');
         const extension = file.name.split('.').pop()?.toLowerCase() || '';
         const contentType = file.type || mimeByExtension[extension] || 'application/octet-stream';
@@ -631,7 +664,7 @@ function AdminDashboardContent() {
         setResAttachUrl('');
         setBachelorAttachments([]);
         setBachelorQuestions([]);
-        setBachelorBlocks([{ id: 'bch-text-main', type: 'text', text: '' }]);
+        activeBachelorTextBlockIdRef.current = 'bch-text-main'; bachelorTextSelectionsRef.current.clear(); setBachelorBlocks([{ id: 'bch-text-main', type: 'text', text: '' }]);
         setEditingBachelorResource(null);
         setMakePrimaryBachelorOnPublish(false);
         setBachelorHistory([]);
@@ -1227,12 +1260,13 @@ function AdminDashboardContent() {
                   Content (Supports Markdown &amp; LaTeX math)
                 </label>
                 <textarea
-                  ref={bachelorEditorRef}
+                  ref={(node) => { bachelorEditorRef.current = node; const firstText = bachelorBlocks.find((block) => block.type === 'text'); if (firstText?.id) { if (node) bachelorTextEditorRefs.current.set(firstText.id, node); else bachelorTextEditorRefs.current.delete(firstText.id); } }}
                   rows={6}
                   value={resContent}
                   onChange={(e) => updateBachelorMainText(e.target.value)}
-                  onSelect={(e) => { bachelorSelectionRef.current = { start: e.currentTarget.selectionStart, end: e.currentTarget.selectionEnd }; }}
-                  onBlur={(e) => { bachelorSelectionRef.current = { start: e.currentTarget.selectionStart, end: e.currentTarget.selectionEnd }; }}
+                  onFocus={() => { const firstText = bachelorBlocks.find((block) => block.type === 'text'); if (firstText?.id) activeBachelorTextBlockIdRef.current = firstText.id; }}
+                  onSelect={(e) => { const selection = { start: e.currentTarget.selectionStart, end: e.currentTarget.selectionEnd }; bachelorSelectionRef.current = selection; const firstText = bachelorBlocks.find((block) => block.type === 'text'); if (firstText?.id) { activeBachelorTextBlockIdRef.current = firstText.id; bachelorTextSelectionsRef.current.set(firstText.id, selection); } }}
+                  onBlur={(e) => { const selection = { start: e.currentTarget.selectionStart, end: e.currentTarget.selectionEnd }; bachelorSelectionRef.current = selection; const firstText = bachelorBlocks.find((block) => block.type === 'text'); if (firstText?.id) bachelorTextSelectionsRef.current.set(firstText.id, selection); }}
                   placeholder="Enter verified class notes, worked solutions, lab instructions, or assignment questions..."
                   className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs font-mono"
                   required
@@ -1288,7 +1322,7 @@ function AdminDashboardContent() {
                   const attachment = block.type === 'attachment' ? bachelorAttachments.find((item) => managedAttachmentKey(item) === block.attachmentKey) : null;
                   return <li key={block.id} className="rounded-xl border border-[#E5E5EA] bg-white p-3">
                     <div className="flex items-center gap-2"><span className="w-6 text-xs font-bold text-[#6E6E73]">{index + 1}.</span><span className="min-w-0 flex-1 truncate text-xs font-semibold text-[#30363B]">{block.type === 'text' ? 'Text section' : attachment?.label || 'Missing attachment'}</span><button type="button" onClick={() => moveBachelorBlock(index, -1)} disabled={index === 0} aria-label={'Move block ' + (index + 1) + ' up'} className="rounded border border-[#D2D2D7] px-2 py-1 text-xs disabled:opacity-30">↑</button><button type="button" onClick={() => moveBachelorBlock(index, 1)} disabled={index === bachelorBlocks.length - 1} aria-label={'Move block ' + (index + 1) + ' down'} className="rounded border border-[#D2D2D7] px-2 py-1 text-xs disabled:opacity-30">↓</button>{attachment ? <button type="button" onClick={() => removeBachelorAttachment(attachment)} className="rounded border border-rose-200 px-2 py-1 text-xs text-rose-700">Remove</button> : null}</div>
-                    {block.type === 'text' && block.id !== (bachelorBlocks.find((item) => item.type === 'text')?.id || '') ? <textarea value={block.text} onChange={(event) => updateBachelorTextBlock(block.id, event.target.value)} rows={3} aria-label={'Text section ' + (index + 1)} className="mt-2 w-full rounded-lg border border-[#D2D2D7] p-3 text-xs leading-6" /> : null}
+                    {block.type === 'text' && block.id !== (bachelorBlocks.find((item) => item.type === 'text')?.id || '') ? <textarea ref={(node) => { if (node) bachelorTextEditorRefs.current.set(block.id, node); else bachelorTextEditorRefs.current.delete(block.id); }} value={block.text} onChange={(event) => updateBachelorTextBlock(block.id, event.target.value)} onFocus={() => { activeBachelorTextBlockIdRef.current = block.id; }} onSelect={(event) => { const selection = { start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd }; activeBachelorTextBlockIdRef.current = block.id; bachelorTextSelectionsRef.current.set(block.id, selection); }} onBlur={(event) => { bachelorTextSelectionsRef.current.set(block.id, { start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd }); }} rows={3} aria-label={'Text section ' + (index + 1)} className="mt-2 w-full rounded-lg border border-[#D2D2D7] p-3 text-xs leading-6" /> : null}
                   </li>;
                 })}</ol> : <p className="text-xs text-[#6E6E73]">Add text or media blocks to prepare this course resource.</p>}
               </section>
