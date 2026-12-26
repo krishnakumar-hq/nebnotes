@@ -139,25 +139,19 @@ export function insertManagedAttachmentsAtCursor(
   }));
 
   const nextBlocks = [...blocks];
-  let cursorBlockId = firstText.id;
-  let nextCursor = beforeText.length;
+  const afterTextBlock = { id: createId(0, 'text'), type: 'text' as const, text: afterText };
+  const cursorBlockId = afterTextBlock.id;
+  const nextCursor = 0;
   if (firstTextIndex >= 0) {
-    const afterTextBlock = afterText
-      ? { id: createId(0, 'text'), type: 'text' as const, text: afterText }
-      : null;
     nextBlocks.splice(
       firstTextIndex,
       1,
       { ...firstText, text: beforeText },
       ...inserted,
-      ...(afterTextBlock ? [afterTextBlock] : [])
+      afterTextBlock
     );
-    if (afterTextBlock) {
-      cursorBlockId = afterTextBlock.id;
-      nextCursor = 0;
-    }
   } else {
-    nextBlocks.push(firstText, ...inserted);
+    nextBlocks.push(firstText, ...inserted, afterTextBlock);
   }
   const nextAttachments = [...attachments, ...accepted];
   return {
