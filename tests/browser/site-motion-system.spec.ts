@@ -25,7 +25,7 @@ test('homepage motion keeps primary learning destinations and ink theme preferen
   await expect(quickLinks.getByRole('link', { name: 'Contact Us' })).toHaveAttribute('href', '/contact#contact-form');
 
   await primary.click();
-  await expect(page).toHaveURL(/\\/grades$/);
+  await expect(page).toHaveURL(/\/grades$/);
   await expect(page.locator('#main-content')).toHaveClass(/public-route-enter/);
   await page.goto('/');
 
