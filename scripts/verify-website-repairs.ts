@@ -71,6 +71,7 @@ const layout = read('web/app/layout.tsx');
 const globalStyles = read('web/app/globals.css');
 const fontLoader = read('web/components/GoogleFontsLoader.tsx');
 const gradeExplorer = read('web/components/3d/GradeExplorer3D.tsx');
+const globalStylesForA11y = read('web/app/globals.css');
 const toastProvider = read('web/components/ui/motion/ToastProvider.tsx');
 assert.match(layout, /GoogleFontsLoader/, 'deferred Google Fonts loader is mounted');
 assert.match(layout, /fonts\.gstatic\.com/, 'font origin is preconnected');
