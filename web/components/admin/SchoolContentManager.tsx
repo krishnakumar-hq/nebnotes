@@ -1159,6 +1159,12 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
     }
   };
 
+  const quotaUsagePercent = quota
+    ? Math.min(100, Math.max(0, Math.round(
+        ((quota.usedBytes + quota.reservedBytes) / Math.max(1, quota.quotaBytes)) * 100
+      )))
+    : 0;
+
   return (
     <div className="school-content-manager w-full min-w-0 space-y-5">
       <header className="rounded-2xl border border-[#E5E5EA] bg-white p-5 shadow-sm sm:p-6">
@@ -1599,11 +1605,22 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
                   <span className="font-semibold text-[#424245]">
                     {formatBytes(quota.usedBytes)} used · {formatBytes(quota.reservedBytes)} reserved · {formatBytes(quota.remainingBytes)} remaining of {formatBytes(quota.quotaBytes)}
                   </span>
+                  <span className="rounded-full bg-[#F1F8F1] px-2 py-1 text-[11px] font-bold tabular-nums text-[#21652A]">
+                    {quotaUsagePercent}% used
+                  </span>
                 </div>
-                <div className="h-2 overflow-hidden rounded-full bg-[#E5E5EA]">
+                <div
+                  className="h-2 overflow-hidden rounded-full bg-[#E5E5EA]"
+                  role="progressbar"
+                  aria-label="D1 media storage quota used"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={quotaUsagePercent}
+                  aria-valuetext={`${quotaUsagePercent}% of media storage used`}
+                >
                   <div
                     className={`h-full rounded-full transition-all ${quota.isFull ? 'bg-rose-600' : 'bg-[#2E7D32]'}`}
-                    style={{ width: `${Math.min(100, Math.round(((quota.usedBytes + quota.reservedBytes) / Math.max(1, quota.quotaBytes)) * 100))}%` }}
+                    style={{ width: `${quotaUsagePercent}%` }}
                   />
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6E6E73]">

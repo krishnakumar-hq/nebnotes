@@ -48,6 +48,9 @@ for (const [name, source] of [
 
 assert.match(school, /Main content · Markdown and LaTeX supported/);
 assert.match(school, /Add media/);
+assert.match(school, /quotaUsagePercent/);
+assert.match(school, /aria-valuetext=\{`\$\{quotaUsagePercent\}% of media storage used`\}/);
+assert.match(school, /\{quotaUsagePercent\}% used/);
 assert.match(school, /Show A \+ B/);
 assert.match(school, /Show only B/);
 assert.match(studio, /Markdown \+ LaTeX/);
