@@ -9,7 +9,8 @@ if (!entry) {
 
 const repoRoot = path.resolve(__dirname, '..');
 const cli = path.join(repoRoot, 'node_modules', 'tsx', 'dist', 'cli.mjs');
-const result = spawnSync(process.execPath, [cli, path.resolve(repoRoot, entry), ...args], {
+const cssNoop = path.join(repoRoot, 'scripts', 'ignore-css-require.cjs');
+const result = spawnSync(process.execPath, ['--require', cssNoop, cli, path.resolve(repoRoot, entry), ...args], {
   stdio: 'inherit',
   env: { ...process.env, NODE_PATH: path.join(repoRoot, 'web', 'node_modules') },
 });
