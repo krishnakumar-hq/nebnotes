@@ -122,6 +122,7 @@ const adminProfile = read('web/app/admin/profile/AdminProfileClient.tsx');
 assert.ok(adminLayout.includes('<AdminPortalNavigationGuard>{children}</AdminPortalNavigationGuard>'), 'all admin routes use the exit guard');
 assert.ok(adminGuard.includes("const STUDENT_PORTAL_PATH = '/dashboard'") && adminGuard.includes('router.replace(STUDENT_PORTAL_PATH)'), 'confirmed exit opens the student dashboard');
 assert.ok(adminGuard.includes('Your account will remain signed in') && !adminGuard.includes('signOutUser'), 'portal exit never signs out the Firebase account');
+assert.ok(adminGuard.includes("fetch('/api/admin/session'") && adminGuard.includes("method: 'DELETE'") && adminGuard.includes('keepalive: true'), 'portal exit clears only the admin cookie before leaving');
 assert.ok(adminGuard.includes("addEventListener('popstate'") && adminGuard.includes("addEventListener('beforeunload'"), 'browser Back/swipe and page unload are guarded');
 assert.ok(adminGuard.includes("event.preventDefault();") && adminGuard.includes('requestAdminPortalExit();'), 'same-tab links outside the admin area require confirmation');
 assert.ok(adminDashboard.includes('window.history.pushState') && adminDashboard.includes('__nebNotesAdminTab'), 'admin section changes create navigable browser history entries');
