@@ -1,0 +1,45 @@
+{
+  "id": "draft-e826595bfe4b",
+  "subjectId": "g11-sci-math",
+  "chapterId": "g11-mat-text-c07",
+  "grade": "11",
+  "status": "published",
+  "stream": "science",
+  "title": "Complex Numbers",
+  "summary": "Study material for Complex Numbers.",
+  "introduction": "Study material for Complex Numbers.",
+  "lessonText": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-complex-num-b6674221ae.pdf|NEB_Notes_Nepal_Grade_11_Complex_Numbers_Solved_Exercises)",
+  "isPrescribedText": false,
+  "contentSchemaVersion": 2,
+  "sections": [
+    {
+      "heading": "Introduction",
+      "content": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-complex-num-b6674221ae.pdf|NEB_Notes_Nepal_Grade_11_Complex_Numbers_Solved_Exercises)"
+    }
+  ],
+  "definitions": [],
+  "formulas": [],
+  "stepByStepExamples": [],
+  "quickRevisionPoints": [],
+  "commonMistakesToAvoid": [],
+  "keyGlossary": [],
+  "sourceReferences": [],
+  "version": 1,
+  "author": "NEB Notes Nepal",
+  "lastUpdated": "2026-12-25T16:26:34Z",
+  "readTimeMinutes": 1,
+  "unitNumber": 1,
+  "unitTitle": "Algebra",
+  "section": "Textbook Units",
+  "outlinePath": [
+    "Complex Numbers"
+  ],
+  "contentModelVersion": 1,
+  "orderedContent": [
+    {
+      "type": "pdf",
+      "src": "/documents/editor-content/neb-notes-nepal-grade-11-complex-num-b6674221ae.pdf",
+      "caption": "NEB_Notes_Nepal_Grade_11_Complex_Numbers_Solved_Exercises"
+    }
+  ]
+}
