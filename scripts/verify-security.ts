@@ -1076,12 +1076,12 @@ async function runSecurityRegressionSuite() {
     const ssrfLocal = await proxyPdfGet(
       new NextRequest('http://localhost:3000/api/proxy-pdf?url=http://127.0.0.1:8080/admin')
     );
-    assert.equal(ssrfLocal.status, 403);
+    assert.equal(ssrfLocal.status, 400);
 
     const ssrfMetadata = await proxyPdfGet(
       new NextRequest('http://localhost:3000/api/proxy-pdf?url=http://169.254.169.254/latest/meta-data/')
     );
-    assert.equal(ssrfMetadata.status, 403);
+    assert.equal(ssrfMetadata.status, 400);
 
     const ssrfPort = await proxyPdfGet(
       new NextRequest('http://localhost:3000/api/proxy-pdf?url=https://neb.gov.np:8443/doc.pdf')
