@@ -6,7 +6,8 @@ const Module = require('node:module');
 const originalLoad = Module._load;
 
 Module._load = function loadWithoutStylesheet(request, parent, isMain) {
-  if (typeof request === 'string' && /\\.css(?:$|\\?)/i.test(request)) {
+  const requestPath = typeof request === 'string' ? request.split('?')[0].toLowerCase() : '';
+  if (requestPath.endsWith('.css')) {
     return {};
   }
   return originalLoad.call(this, request, parent, isMain);
