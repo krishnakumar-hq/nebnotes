@@ -297,7 +297,11 @@ export async function POST(req: NextRequest) {
 
   // Single-request binary upload path (streamed into <= 1.5 MB D1 BLOB chunks)
   const name = safeFileName(req.headers.get('x-file-name'));
-  const contentType = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  const declaredContentType = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  const inferredContentType = Object.entries(FILE_TYPES)
+    .find(([, entry]) => entry.extension.test(name || ''))?.[0] || '';
+  const declaredTypeMatchesExtension = Boolean(FILE_TYPES[declaredContentType]?.extension.test(name || ''));
+  const contentType = declaredTypeMatchesExtension ? declaredContentType : inferredContentType || declaredContentType;
   const sizeHeader = Number(req.headers.get('x-file-size') || req.headers.get('content-length') || 0);
   const spec = FILE_TYPES[contentType];
   if (!name || !spec || !spec.extension.test(name)) {
