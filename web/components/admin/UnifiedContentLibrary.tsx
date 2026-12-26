@@ -307,6 +307,9 @@ export function UnifiedContentLibrary({
           <div>
             <h2 className="text-lg font-bold text-[#1D1D1F]">Unified Academic Content Library</h2>
             <p className="mt-1 text-sm text-[#6E6E73]">Browse curriculum registry entries and managed school, CSIT, and calendar records together.</p>
+            <p className="mt-2 rounded-xl border border-[#DCE5DC] bg-[#F7F9F7] px-3 py-2 text-xs leading-5 text-[#53645A]" role="note">
+              Repository-backed static records are read-only in this library. To edit one, inspect it and choose <strong>Adopt as managed draft</strong>; the original source stays unchanged and the new draft opens in the School or CSIT editor.
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { MathRenderer } from '../MathRenderer';
 import { ReauthModal } from './AdminGovernancePanels';
+import { getEditorialQueueCounts } from '../../lib/adminEditorialQueue';
 
 interface QueueItem {
   key: string;
@@ -154,6 +155,7 @@ export function StitchEditorialWorkspace({
   }, [loadQueue]);
 
   const selected = items.find((i) => i.key === selectedKey) || null;
+  const queueCounts = getEditorialQueueCounts(items);
 
   useEffect(() => {
     if (!selected || selected.source === 'submission') {
@@ -290,16 +292,34 @@ export function StitchEditorialWorkspace({
         }}
       />
 
-      {/* Queue Strip */}
-      <div className="bg-white border border-[#E5E5EA] rounded-2xl p-5 space-y-4">
+      {/* Editorial queue summary */}
+      <section className="rounded-2xl border border-[#E5E5EA] bg-white p-5 space-y-4" aria-labelledby="editorial-queue-heading">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <h2 className="text-base font-bold text-[#1D1D1F]">Pending Editorial Queue</h2>
-            <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold tabular-nums">
-              {items.filter((i) => i.status === 'needs_review' || i.status === 'pending_review').length} Awaiting QA
-            </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#6E6E73] text-xs font-semibold tabular-nums">
-              {items.length} Total in Workspace
+          <div className="min-w-0">
+            <h2 id="editorial-queue-heading" className="text-base font-bold text-[#1D1D1F]">Editorial review queue</h2>
+            <p className="mt-1 text-xs text-[#6E6E73]">
+              {queueCounts.awaitingReview > 0
+                ? `${queueCounts.awaitingReview} submitted item${queueCounts.awaitingReview === 1 ? '' : 's'} need review.`
+                : 'No submitted items are waiting for review.'}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {queueCounts.awaitingReview > 0 ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800 tabular-nums">
+                {queueCounts.awaitingReview} awaiting review
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800">
+                <CheckCircle2 className="h-3.5 w-3.5" /> All caught up
+              </span>
+            )}
+            {queueCounts.drafts > 0 && (
+              <span className="rounded-full border border-[#DCE5DC] bg-[#F7F7F5] px-3 py-1.5 text-xs font-semibold text-[#53645A] tabular-nums">
+                {queueCounts.drafts} drafts
+              </span>
+            )}
+            <span className="rounded-full border border-[#E5E5EA] bg-white px-3 py-1.5 text-xs font-semibold text-[#53645A] tabular-nums">
+              {queueCounts.total} workspace records
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -337,8 +357,10 @@ export function StitchEditorialWorkspace({
         )}
 
         {items.length === 0 ? (
-          <div className="py-8 text-center text-xs text-[#6E6E73] bg-[#F7F7F5] rounded-xl border border-dashed border-[#D2D2D7]">
-            No pending submissions or drafts currently require editorial review.
+          <div className="rounded-xl border border-dashed border-[#D2D2D7] bg-[#F7F7F5] px-5 py-10 text-center">
+            <CheckCircle2 className="mx-auto h-7 w-7 text-emerald-700" aria-hidden="true" />
+            <p className="mt-3 text-sm font-semibold text-[#1D1D1F]">The review queue is clear</p>
+            <p className="mt-1 text-xs text-[#6E6E73]">New submissions will appear here when they are ready for editorial review.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -368,7 +390,7 @@ export function StitchEditorialWorkspace({
             })}
           </div>
         )}
-      </div>
+      </section>
 
       {/* Split Workspace: 7-col Preview + 5-col Checklist & Decisions */}
       {selected && (
