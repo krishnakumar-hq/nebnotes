@@ -4,7 +4,7 @@ import { hasEmailPasswordIdentity } from './adminReauth';
 import { PRIMARY_SUPER_ADMIN_UID } from './rbacServer';
 
 export const PYTHON_STUDIO_SESSION_COOKIE = 'neb_python_studio_session';
-export const PYTHON_STUDIO_SESSION_TTL_SECONDS = 15 * 60;
+export const PYTHON_STUDIO_SESSION_TTL_SECONDS = 30 * 60;
 
 export type PythonStudioSession = {
   uid: string;
@@ -13,7 +13,7 @@ export type PythonStudioSession = {
 
 /**
  * The ordinary Admin Portal cookie is not enough to open the Studio.
- * This separate, short-lived cookie is issued only after the current password
+ * This separate 30-minute cookie is issued only after the current password
  * challenge has been completed and consumed by the server.
  */
 export async function readPythonStudioSession(): Promise<PythonStudioSession | null> {

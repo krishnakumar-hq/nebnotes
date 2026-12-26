@@ -18,7 +18,6 @@ import { StudentPreviewFrame } from './StudentPreviewFrame';
 import { ALL_BACHELOR_COURSES } from '../../../shared/data/bachelors';
 import { SchoolContentManager } from './SchoolContentManager';
 import { UnifiedContentLibrary } from './UnifiedContentLibrary';
-import { AdminMcqAndImportPanel } from './AdminMcqAndImportPanel';
 import { AdminMediaManager } from './AdminMediaManager';
 import { AdminCalendarManager } from './AdminCalendarManager';
 import { StitchSystemHealthPanel } from './StitchSystemHealthPanel';
@@ -195,24 +194,26 @@ function SectionHeading({ title, description, actions }: { title: string; descri
   );
 }
 
-export function PythonStudioWorkspace() {
+export function PythonStudioWorkspace({ onOpenBachelor }: { onOpenBachelor: () => void }) {
   const router = useRouter();
   const { user, loading } = useAuth();
-  const [view, setView] = useState<StudioView>('home');
+  const [view, setView] = useState<StudioView>('school');
   const [schoolInitialContentId, setSchoolInitialContentId] = useState<string | undefined>();
   const [selectedTemplate, setSelectedTemplate] = useState<StudioTemplate | null>(null);
-  const [importJsonText, setImportJsonText] = useState('');
-  const [importStatus, setImportStatus] = useState('');
-  const [importReauthOpen, setImportReauthOpen] = useState(false);
   const [workspaceMessage, setWorkspaceMessage] = useState('');
   const [lockBusy, setLockBusy] = useState(false);
+  const [sessionVerified, setSessionVerified] = useState(false);
 
   const lockStudio = useCallback(async () => {
     setLockBusy(true);
+    setWorkspaceMessage('');
     try {
-      await fetch('/admin/python-studio/api/session', { method: 'DELETE', cache: 'no-store' });
+      const response = await fetch('/admin/python-studio/api/session', { method: 'DELETE', cache: 'no-store' });
+      if (!response.ok) throw new Error('The Studio could not be locked. Please try again.');
+      router.replace('/admin');
+    } catch {
+      setWorkspaceMessage('The Studio could not be locked. Your session is still open; please retry.');
     } finally {
-      router.refresh();
       setLockBusy(false);
     }
   }, [router]);
@@ -223,9 +224,14 @@ export function PythonStudioWorkspace() {
       try {
         const response = await fetch('/admin/python-studio/api/session', { cache: 'no-store' });
         const data = await response.json().catch(() => null) as { unlocked?: boolean } | null;
-        if (active && (!response.ok || data?.unlocked !== true)) router.refresh();
+        if (!active) return;
+        if (!response.ok || data?.unlocked !== true) {
+          router.replace('/admin/python-studio');
+          return;
+        }
+        setSessionVerified(true);
       } catch {
-        if (active) setWorkspaceMessage('The Studio unlock could not be revalidated. Refresh the page before making further changes.');
+        if (active) router.replace('/admin/python-studio');
       }
     };
     void verifyUnlock();
@@ -233,100 +239,46 @@ export function PythonStudioWorkspace() {
     return () => { active = false; window.clearInterval(interval); };
   }, [router]);
 
-  const handleLegacyImport = async () => {
-    if (!user) return;
-    setImportStatus('Validating JSON…');
-    try {
-      if (/"(?:__proto__|constructor|prototype)"\s*:/i.test(importJsonText)) {
-        throw new Error('Disallowed prototype keys were found in the JSON payload.');
-      }
-      const parsed = JSON.parse(importJsonText);
-      const items = Array.isArray(parsed) ? parsed : [parsed];
-      if (items.length < 1 || items.length > 40) {
-        throw new Error('Import 1–40 records per batch. Larger packages should be split into separate batches to respect the Admin API rate limit.');
-      }
-      const valid = items.every((record) =>
-        record && typeof record === 'object' &&
-        typeof record.contentType === 'string' &&
-        typeof record.destinationType === 'string' &&
-        typeof record.destinationId === 'string' &&
-        typeof record.title === 'string' &&
-        typeof record.body === 'string' &&
-        (record.summary === undefined || typeof record.summary === 'string')
-      );
-      if (!valid) throw new Error('Every record needs contentType, destinationType, destinationId, title and body.');
-      let saved = 0;
-      for (const record of items) {
-        const token = await user.getIdToken(true);
-        const response = await fetch('/api/admin/site-content', {
-          method: 'POST',
-          headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...record, status: 'draft' }),
-        });
-        const result = await response.json().catch(() => null) as { error?: string } | null;
-        if (!response.ok) throw new Error('Saved ' + saved + '/' + items.length + '. ' + (result?.error || 'The next item failed.'));
-        saved += 1;
-        setImportStatus('Saved ' + saved + '/' + items.length + ' protected drafts…');
-      }
-      setImportStatus('Complete: ' + saved + ' draft record(s) saved. Nothing was published.');
-    } catch (cause) {
-      setImportStatus(cause instanceof Error ? cause.message : 'Import failed.');
-    }
-  };
 
-  if (loading || !user) {
-    return <main className="min-h-screen bg-[#F5F7F5] p-8 text-sm text-[#66736A]">{loading ? 'Loading Academic Content Studio…' : 'Administrator sign-in is required.'}</main>;
+
+  if (loading || !user || !sessionVerified) {
+    return <section className="rounded-2xl border border-[#DCE5DC] bg-white p-6 text-sm text-[#66736A]" role="status">{loading ? 'Checking administrator sign-in…' : 'Verifying the Academic Content Studio password session…'}</section>;
   }
 
   const views: Array<{ id: StudioView; label: string; icon: ComponentType<{ className?: string }> }> = [
-    { id:'home', label:'Overview', icon:Boxes },
-    { id:'school', label:'School Editor', icon:BookOpen },
-    { id:'csit', label:'CSIT', icon:GraduationCap },
-    { id:'templates', label:'Templates', icon:FileText },
-    { id:'visual', label:'Visual Builder', icon:Sparkles },
+    { id:'school', label:'School content (Grades 6–12)', icon:BookOpen },
+    { id:'visual', label:'Rich lesson builder', icon:Sparkles },
     { id:'bulk', label:'Bulk Q&A', icon:Upload },
-    { id:'mcq', label:'MCQ & Packages', icon:FileQuestion },
-    { id:'library', label:'Website Library', icon:Library },
-    { id:'media', label:'Media Library', icon:ImagePlus },
-    { id:'calendar', label:'Calendar', icon:CalendarDays },
-    { id:'diagnostics', label:'Diagnostics', icon:Activity },
-    { id:'publishing', label:'Publishing', icon:Code2 },
-    { id:'settings', label:'Settings', icon:ShieldCheck },
+    { id:'mcq', label:'MCQ question bank', icon:FileQuestion },
   ];
 
   return (
-    <main className="min-h-screen bg-[#F4F7F4] text-[#1D2B22]">
-      <header className="sticky top-0 z-40 border-b border-[#DCE5DC] bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAF4EC] text-[#21652A]"><BookOpen className="h-5 w-5" /></div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="truncate text-base font-bold text-[#1D1D1F] sm:text-lg">NEB Notes Academic Content Studio</h1>
-                <span className="rounded-full border border-[#CFE0D1] bg-[#F2F8F2] px-2 py-0.5 text-[10px] font-bold text-[#24652C]">Web Edition {PYTHON_STUDIO_WEB_VERSION}</span>
-              </div>
-              <p className="text-[11px] text-[#6E786F]">Browser workspace · desktop {PYTHON_STUDIO_DESKTOP_COMPAT_VERSION} remains unchanged</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link href="/admin" className="hidden min-h-9 items-center rounded-lg border border-[#DCE5DC] px-3 text-xs font-semibold text-[#35453A] hover:bg-[#F6F8F6] sm:inline-flex">Admin Portal</Link>
-            <button type="button" onClick={() => void lockStudio()} disabled={lockBusy} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"><LockKeyhole className="h-3.5 w-3.5" />{lockBusy ? 'Locking…' : 'Lock Studio'}</button>
-          </div>
+    <section className="space-y-5 text-[#1D2B22]">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DCE5DC] bg-white p-4 sm:p-5">
+        <div className="min-w-0">
+          <h2 className="text-lg font-bold tracking-tight text-[#1D1D1F]">Academic Content Studio</h2>
+          <p className="mt-1 text-xs leading-5 text-[#66736A]">Create and prepare student-facing lessons, notes, files, questions and MCQs. Bachelor&apos;s resources use the separate CSIT course manager.</p>
         </div>
-        <nav aria-label="Academic Content Studio sections" className="mx-auto flex max-w-[1680px] gap-1 overflow-x-auto px-3 pb-2 sm:px-5">
-          {views.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button key={item.id} type="button" onClick={() => setView(item.id)} aria-current={view === item.id ? 'page' : undefined}
-                className={'inline-flex min-h-9 shrink-0 items-center gap-2 rounded-lg px-3 text-xs font-semibold transition-colors ' + (view === item.id ? 'bg-[#21652A] text-white' : 'text-[#526256] hover:bg-[#EFF5EF]')}>
-                <Icon className="h-3.5 w-3.5" />{item.label}
-              </button>
-            );
-          })}
-        </nav>
-      </header>
+        <button type="button" onClick={() => void lockStudio()} disabled={lockBusy} className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50">
+          <LockKeyhole className="h-3.5 w-3.5" />{lockBusy ? 'Locking…' : 'Lock and return to Admin Portal'}
+        </button>
+      </div>
+      <nav aria-label="Academic content tools" className="flex flex-wrap gap-2 rounded-2xl border border-[#DCE5DC] bg-white p-2">
+        {views.map((item) => {
+          const Icon = item.icon;
+          return (
+            <button key={item.id} type="button" onClick={() => setView(item.id)} aria-current={view === item.id ? 'page' : undefined}
+              className={'inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-xs font-semibold transition-colors ' + (view === item.id ? 'bg-[#21652A] text-white' : 'text-[#526256] hover:bg-[#EFF5EF]')}>
+              <Icon className="h-3.5 w-3.5" />{item.label}
+            </button>
+          );
+        })}
+        <button type="button" onClick={onOpenBachelor} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#DCE5DC] px-3 text-xs font-semibold text-[#35453A] hover:bg-[#EFF5EF]">
+          <GraduationCap className="h-3.5 w-3.5" />Bachelor&apos;s (CSIT)
+        </button>
+      </nav>
 
-      <div className="mx-auto max-w-[1680px] space-y-5 px-4 py-6 sm:px-6">
+      <div className="space-y-5">
         {workspaceMessage && <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{workspaceMessage}</div>}
 
         {view === 'home' && (
@@ -438,24 +390,8 @@ export function PythonStudioWorkspace() {
 
         {view === 'mcq' && (
           <section className="space-y-4">
-            <ReauthModal
-              open={importReauthOpen}
-              user={user}
-              actionLabel="Import validated academic JSON drafts"
-              onClose={() => setImportReauthOpen(false)}
-              onSuccess={async () => { setImportReauthOpen(false); await handleLegacyImport(); }}
-            />
-            <SectionHeading title="MCQ Manager & Academic Package Import" description="Includes the original single-field importer, the separate questions/answer-key batch importer, and JSON academic-package ingestion." />
+            <SectionHeading title="School MCQ Question Bank" description="For Grades 6–12. Import question/options and a separate answer key, check every match, then queue complete questions for editorial review. Items are not published automatically." />
             <TwoSourceMcqImporter user={user} />
-
-            <AdminMcqAndImportPanel
-              user={user}
-              importJsonText={importJsonText}
-              onImportJsonTextChange={setImportJsonText}
-              onRunLegacyJsonImport={() => setImportReauthOpen(true)}
-              importStatus={importStatus || null}
-            />
-            <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900">The generic JSON import saves drafts only and is capped at 40 records per request window. Use the dedicated MCQ manager for answer-key validation; never move private answer keys into ordinary public lesson JSON.</p>
           </section>
         )}
 
@@ -508,7 +444,7 @@ export function PythonStudioWorkspace() {
           </section>
         )}
       </div>
-    </main>
+    </section>
   );
 
 }
@@ -1239,7 +1175,9 @@ function parseTwoSourceAnswerKey(source: string): Map<string,{ key:'A'|'B'|'C'|'
 }
 
 function TwoSourceMcqImporter({ user }: { user: User }) {
-  const [subjectId, setSubjectId] = useState(SUBJECTS[0]?.id || '');
+  const [grade, setGrade] = useState(String(SUBJECTS[0]?.grade ?? GRADES[0]?.id ?? '12'));
+  const gradeSubjects = useMemo(() => SUBJECTS.filter((subject) => String(subject.grade) === grade), [grade]);
+  const [subjectId, setSubjectId] = useState(gradeSubjects[0]?.id || '');
   const subjectChapters = useMemo(() => CHAPTERS.filter((chapter) => chapter.subjectId === subjectId), [subjectId]);
   const [chapterId, setChapterId] = useState(subjectChapters[0]?.id || '');
   const [topic, setTopic] = useState('');
@@ -1253,6 +1191,10 @@ function TwoSourceMcqImporter({ user }: { user: User }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [reauthOpen, setReauthOpen] = useState(false);
+
+  useEffect(() => {
+    if (!gradeSubjects.some((subject) => subject.id === subjectId)) setSubjectId(gradeSubjects[0]?.id || '');
+  }, [gradeSubjects, subjectId]);
 
   useEffect(() => {
     if (!subjectChapters.some((chapter) => chapter.id === chapterId)) setChapterId(subjectChapters[0]?.id || '');
@@ -1353,9 +1295,10 @@ function TwoSourceMcqImporter({ user }: { user: User }) {
         <div><h3 className="text-sm font-bold">Two-source MCQ batch importer</h3><p className="mt-1 text-xs leading-5 text-[#66736A]">Paste questions/options and the separate answer key/explanations. Matching is deterministic by question number; unmatched or incomplete entries are flagged and cannot be queued.</p></div>
         <span className="rounded-lg bg-[#EFF5EF] px-2.5 py-1.5 text-[10px] font-bold text-[#28632E]">Up to 250 parsed · 35 per save batch</span>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="text-xs font-semibold">Subject<select value={subjectId} onChange={(event)=>setSubjectId(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] bg-white px-3 text-sm font-normal">{SUBJECTS.map((subject)=><option key={subject.id} value={subject.id}>Grade {subject.grade} · {subject.name}</option>)}</select></label>
-        <label className="text-xs font-semibold">Chapter<select value={chapterId} onChange={(event)=>setChapterId(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] bg-white px-3 text-sm font-normal"><option value="">Choose chapter</option>{subjectChapters.map((chapter)=><option key={chapter.id} value={chapter.id}>{chapter.title}</option>)}</select></label>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <label className="text-xs font-semibold">1. Grade<select value={grade} onChange={(event)=>setGrade(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] bg-white px-3 text-sm font-normal">{[...GRADES].sort((a,b)=>Number(a.id)-Number(b.id)).map((item)=><option key={item.id} value={String(item.id)}>{item.name}</option>)}</select></label>
+        <label className="text-xs font-semibold">2. Subject<select value={subjectId} onChange={(event)=>setSubjectId(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] bg-white px-3 text-sm font-normal"><option value="">Choose subject</option>{gradeSubjects.map((subject)=><option key={subject.id} value={subject.id}>{subject.name}</option>)}</select></label>
+        <label className="text-xs font-semibold">3. Chapter / Lesson<select value={chapterId} onChange={(event)=>setChapterId(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] bg-white px-3 text-sm font-normal"><option value="">Choose chapter</option>{subjectChapters.map((chapter)=><option key={chapter.id} value={chapter.id}>{chapter.title}</option>)}</select></label>
         <label className="text-xs font-semibold">Topic<input value={topic} onChange={(event)=>setTopic(event.target.value)} maxLength={200} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] px-3 text-sm font-normal" placeholder="Optional topic" /></label>
         <label className="text-xs font-semibold">Subtopic<input value={subtopic} onChange={(event)=>setSubtopic(event.target.value)} maxLength={200} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] px-3 text-sm font-normal" placeholder="Optional subtopic" /></label>
         <label className="text-xs font-semibold sm:col-span-2">Difficulty<select value={difficulty} onChange={(event)=>setDifficulty(event.target.value as 'easy'|'medium'|'hard')} className="mt-1 min-h-10 w-full rounded-lg border border-[#D2DAD2] bg-white px-3 text-sm font-normal"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>

@@ -11,6 +11,7 @@ import { Breadcrumb } from '../../components/Breadcrumb';
 import { CoverageMatrix } from '../../components/CoverageMatrix';
 import { AdminAnalyticsTab } from '../../components/AdminAnalyticsTab';
 import { SchoolContentManager } from '../../components/admin/SchoolContentManager';
+import { PythonStudioWorkspace } from '../../components/admin/PythonStudioWorkspace';
 import { AdminCalendarManager } from '../../components/admin/AdminCalendarManager';
 import { AdminAuthEventsPanel } from '../../components/admin/AdminAuthEventsPanel';
 import {
@@ -70,7 +71,7 @@ import {
 
 const ADMIN_SECTION_IDS: readonly AdminSectionId[] = [
   'overview', 'analytics', 'students', 'schoolContent', 'library', 'calendar',
-  'coverage', 'health', 'bachelors', 'reviews', 'reports', 'import', 'roles',
+  'coverage', 'health', 'bachelors', 'academicStudio', 'reviews', 'reports', 'import', 'roles',
   'audit', 'settings', 'media', 'contests',
 ];
 
@@ -825,6 +826,10 @@ function AdminDashboardContent() {
         />
       )}
 
+      {activeTab === 'academicStudio' && isPrimarySuperAdmin && hasPerm('content.create') && (
+        <PythonStudioWorkspace onOpenBachelor={() => setActiveTab('bachelors')} />
+      )}
+
       {activeTab === 'health' && hasPerm('content.read') && <StitchSystemHealthPanel user={user} />}
 
       {activeTab === 'overview' && <StitchOverviewPanel user={user} onNavigate={setActiveTab} />}
@@ -1171,13 +1176,13 @@ function AdminDashboardContent() {
               </div>
               <section className="rounded-xl border border-[#BFD3C2] bg-[#F6FAF6] p-3 text-xs text-[#53645A] space-y-2">
                 <p className="font-semibold text-[#1D1D1F]">What should students see for this course and unit?</p>
-                <p><strong>Draft / Needs Review:</strong> keep currently published material visible and save this item privately or for review.</p>
-                <p><strong>Published / Verified, unchecked:</strong> show this resource alongside existing resources in the same course, unit and category.</p>
+                <p><strong>Keep A only:</strong> choose Draft / Needs Review; existing published material stays visible.</p>
+                <p><strong>Show A + B:</strong> choose Published / Verified and leave replacement unchecked.</p>
                 <label className="flex items-start gap-2 border-t border-[#DCE5DC] pt-2">
                   <input type="checkbox" checked={makePrimaryBachelorOnPublish} onChange={(event) => setMakePrimaryBachelorOnPublish(event.target.checked)} disabled={resStatus !== 'published' && resStatus !== 'verified'} className="mt-0.5" />
-                  <span><strong className="text-[#1D1D1F]">Replace existing student-visible resources in this course, unit and category.</strong> Previous resources will be unpublished, not deleted. Their history remains available.</span>
+                  <span><strong className="text-[#1D1D1F]">Show only B (replace existing student-visible resources in this course, unit and category).</strong> Previous resources are unpublished, not deleted; their history remains available.</span>
                 </label>
-                {resStatus !== 'published' && resStatus !== 'verified' ? <p className="text-[11px] text-[#7A6550]">Choose Published or Verified to enable replacement.</p> : null}
+                {resStatus !== 'published' && resStatus !== 'verified' ? <p className="text-[11px] text-[#7A6550]">Show only B: choose Published / Verified and tick replacement. Show A only: keep this new resource as Draft / Needs Review.</p> : null}
               </section>
 
               <div className="text-xs">
