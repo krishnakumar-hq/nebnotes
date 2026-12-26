@@ -567,6 +567,8 @@ export function AdminShell({
         .admin-portal-root[data-admin-theme="dark"] [class*="bg-[#FAFCFA]"],
         .admin-portal-root[data-admin-theme="dark"] [class*="bg-[#F6FAF6]"],
         .admin-portal-root[data-admin-theme="dark"] [class*="bg-[#F7F9F7]"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="bg-[#F7F7F5]"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="bg-[#F8FCF8]"],
         .admin-portal-root[data-admin-theme="dark"] [class*="bg-[#EFF5EF]"],
         .admin-portal-root[data-admin-theme="dark"] [class*="bg-slate-50"] { background-color: #1a271f !important; }
         .admin-portal-root[data-admin-theme="dark"] [class*="bg-emerald-50"],
