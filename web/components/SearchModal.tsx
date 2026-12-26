@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useState, useEffect, useRef } from 'react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import {
   Search,
   X,
@@ -64,7 +64,6 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
   const loadMoreControllerRef = useRef<AbortController | null>(null);
   const closeRef = useRef(onClose);
-  const router = useRouter();
 
   useEffect(() => { closeRef.current = onClose; }, [onClose]);
 
@@ -196,8 +195,16 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       if (!controller.signal.aborted) {
         const nextResults = Array.isArray(payload?.results) ? payload.results : [];
         setResults((current) => {
+          const merged = [...current];
           const seen = new Set(current.map((item) => String(item.id)));
-          return [...current, ...nextResults.filter((item: any) => !seen.has(String(item.id)))];
+          for (const item of nextResults) {
+            const id = String(item.id);
+            if (!seen.has(id)) {
+              seen.add(id);
+              merged.push(item);
+            }
+          }
+          return merged;
         });
         setTotalResults(Number.isFinite(payload?.total) ? Math.max(0, Number(payload.total)) : totalResults);
         reportNetworkRecovered();
@@ -252,6 +259,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           <input
             ref={inputRef}
             type="text"
+            aria-label="Search learning resources"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search School (Grades 6–12) or Bachelor's CSIT courses (e.g. 'CSC115', 'Data Structures', 'torque')..."
@@ -413,14 +421,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             {results.map((item, idx) => {
               const isBachelor = item.learningSection === 'bachelors';
               return (
-                <button
-                  type="button"
+                <Link
+                  href={item.url}
                   key={`${item.id}-${idx}`}
-                  onClick={() => {
-                    onClose();
-                    router.push(item.url);
-                  }}
-                  className="w-full text-left p-3.5 rounded-xl border border-[#E5E5EA] bg-white hover:border-[#D2D2D7] hover:bg-[#F5F5F7] active:scale-[0.995] transition-colors space-y-1 group"
+                  onClick={onClose}
+                  className="block w-full text-left p-3.5 rounded-xl border border-[#E5E5EA] bg-white hover:border-[#D2D2D7] hover:bg-[#F5F5F7] active:scale-[0.995] transition-colors space-y-1 group"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -452,7 +457,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       {item.snippet || item.preview}
                     </p>
                   )}
-                </button>
+                </Link>
               );
             })}
             {hasMoreResults && (
