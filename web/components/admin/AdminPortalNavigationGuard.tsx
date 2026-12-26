@@ -24,6 +24,10 @@ function isAdminPath(pathname: string | null): boolean {
   return pathname === '/admin' || Boolean(pathname?.startsWith('/admin/'));
 }
 
+function isAdminWorkspacePath(pathname: string | null): boolean {
+  return isAdminPath(pathname) && pathname !== '/admin/login' && !pathname?.startsWith('/admin/login/');
+}
+
 function currentHref(): string {
   return window.location.pathname + window.location.search + window.location.hash;
 }
@@ -71,7 +75,7 @@ export function AdminPortalNavigationGuard({ children }: { children: React.React
 
   useEffect(() => {
     const isAdminLogin = pathname === '/admin/login' || Boolean(pathname?.startsWith('/admin/login/'));
-    if (!isAdminPath(pathname) || isAdminLogin) return;
+    if (!isAdminWorkspacePath(pathname) || isAdminLogin) return;
 
     const href = currentHref();
     lastAdminHrefRef.current = href;
@@ -100,7 +104,7 @@ export function AdminPortalNavigationGuard({ children }: { children: React.React
 
     const handlePopState = (event: PopStateEvent) => {
       const currentPath = window.location.pathname;
-      if (!isAdminPath(currentPath) || currentPath === '/admin/login') {
+      if (!isAdminWorkspacePath(currentPath)) {
         if (!confirmedExitRef.current && lastAdminHrefRef.current) {
           const state = historyState(event.state);
           window.history.pushState(
@@ -146,7 +150,7 @@ export function AdminPortalNavigationGuard({ children }: { children: React.React
 
       const target = event.target;
       if (!(target instanceof Element)) return;
-      const anchor = target.closest('a[href]');
+      const anchor = target.closest<HTMLAnchorElement>('a[href]');
       if (!anchor || anchor.hasAttribute('download')) return;
 
       const targetWindow = anchor.getAttribute('target');
@@ -160,7 +164,7 @@ export function AdminPortalNavigationGuard({ children }: { children: React.React
       }
 
       if (destination.protocol !== 'http:' && destination.protocol !== 'https:') return;
-      if (destination.origin === window.location.origin && isAdminPath(destination.pathname)) return;
+      if (destination.origin === window.location.origin && isAdminWorkspacePath(destination.pathname)) return;
 
       // Keep same-tab navigation inside the admin guard until the user confirms.
       event.preventDefault();
@@ -169,7 +173,7 @@ export function AdminPortalNavigationGuard({ children }: { children: React.React
     };
 
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-      if (confirmedExitRef.current || !isAdminPath(window.location.pathname)) return;
+      if (confirmedExitRef.current || !isAdminWorkspacePath(window.location.pathname)) return;
       event.preventDefault();
       event.returnValue = '';
     };
