@@ -608,6 +608,17 @@ export function AdminShell({
         .admin-portal-root[data-admin-theme="dark"] [class*="text-slate-500"],
         .admin-portal-root[data-admin-theme="dark"] [class*="text-gray-600"],
         .admin-portal-root[data-admin-theme="dark"] [class*="text-gray-500"] { color: #afc0b2 !important; }
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-emerald-900"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-emerald-800"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-amber-950"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-amber-900"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-amber-800"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-rose-900"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-rose-800"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-red-900"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-red-800"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-[#21652A]"],
+        .admin-portal-root[data-admin-theme="dark"] [class*="text-[#28632E]"] { color: #d5e1d7 !important; }
         .admin-portal-root[data-admin-theme="dark"] [class*="border-slate-100"],
         .admin-portal-root[data-admin-theme="dark"] [class*="border-slate-200"],
         .admin-portal-root[data-admin-theme="dark"] [class*="border-slate-300"],
