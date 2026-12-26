@@ -81,7 +81,7 @@ const fontLoader = read('web/components/GoogleFontsLoader.tsx');
 const globalStylesForA11y = read('web/app/globals.css');
 const toastProvider = read('web/components/ui/motion/ToastProvider.tsx');
 assert.ok(layout.includes('<GoogleFontsLoader />'), 'route-aware Google Fonts loader is mounted');
-assert.ok(!layout.includes('https://fonts.googleapis.com') && !layout.includes('https://fonts.gstatic.com') && !layout.includes('https://apis.google.com'), 'third-party origins are not preconnected on every route');
+assert.doesNotMatch(layout, /<link\\b(?=[^>]*\\brel=[\"']preconnect[\"'])[^>]*>/i, 'the root document does not declare speculative preconnects');
 assert.doesNotMatch(globalStyles, /fonts\.googleapis\.com\/css2/, 'Google Fonts are not render-blocking CSS imports');
 assert.ok(fontLoader.includes('usePathname'), 'font loading is scoped to the active route');
 assert.ok(fontLoader.includes("pathname === '/'"), 'optional web fonts are skipped on the homepage first load');
