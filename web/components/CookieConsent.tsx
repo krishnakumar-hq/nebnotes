@@ -95,10 +95,6 @@ export function CookieConsent() {
   if (!ready) return null;
 
   return <>
-    {preferences?.analytics && MEASUREMENT_ID && <>
-
-    </>}
-
     {!preferences && <section aria-labelledby="consent-title" aria-describedby="consent-description" className="fixed inset-x-3 bottom-3 z-[90] mx-auto max-w-3xl rounded-2xl border border-[#D9DFE7] bg-white p-4 shadow-2xl sm:inset-x-6 sm:bottom-6 sm:p-5">
       <div className="flex items-start gap-3"><Cookie aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-[#2E7D32]" /><div className="min-w-0 flex-1"><h2 id="consent-title" className="font-bold text-[#1D1D1F]">Your privacy choices</h2><p id="consent-description" className="mt-1 text-sm leading-relaxed text-[#555]">Essential storage keeps sign-in and saved preferences working. Optional analytics, including learning activity analytics, stay off unless you allow them.</p>
         <div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={() => save(true)} className="rounded-lg bg-[#2E7D32] px-3 py-2 text-sm font-semibold text-white hover:bg-[#1B5E20]">Accept All</button><button type="button" onClick={() => save(false)} className="rounded-lg border border-[#D2D2D7] px-3 py-2 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]">Reject Optional Cookies</button><button type="button" onClick={() => setShowPreferences(true)} className="rounded-lg px-3 py-2 text-sm font-semibold text-[#21652A] hover:bg-green-50"><span className="inline-flex items-center gap-1.5"><Settings2 aria-hidden="true" className="h-4 w-4" /> Manage Preferences</span></button></div>
