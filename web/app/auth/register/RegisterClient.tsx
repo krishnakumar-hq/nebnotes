@@ -618,7 +618,7 @@ function RegisterContent() {
                     <div className="relative w-14 h-14 rounded-full bg-white border border-[#D2D2D7] overflow-hidden flex items-center justify-center shrink-0">
                       {safeProfilePicturePreview ? (
                         <img
-                          src={safeProfilePicturePreview}
+                          src={encodeURI(safeProfilePicturePreview)}
                           alt="Profile preview"
                           className="w-full h-full object-cover"
                         />
