@@ -77,7 +77,7 @@ export async function POST(req: NextRequest) {
       httpOnly: true,
       secure: true,
       sameSite: 'strict',
-      path: '/admin/python-studio',
+      path: '/',
       maxAge,
     });
     return response;
@@ -98,7 +98,7 @@ export async function DELETE(req: NextRequest) {
     httpOnly: true,
     secure: true,
     sameSite: 'strict',
-    path: '/admin/python-studio',
+    path: '/',
     maxAge: 0,
   });
   return response;
