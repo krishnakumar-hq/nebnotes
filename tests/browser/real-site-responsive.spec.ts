@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
+import { ALL_BACHELOR_COURSES } from '../../shared/data/bachelors';
 
 const viewports = [
   { name: 'mobile-375x812', width: 375, height: 812 },
@@ -52,6 +53,224 @@ async function dismissOptionalCookies(page: import('@playwright/test').Page) {
   const rejectOptional = page.getByRole('button', { name: 'Reject Optional Cookies' });
   const visible = await rejectOptional.waitFor({ state: 'visible', timeout: 5_000 }).then(() => true).catch(() => false);
   if (visible) await rejectOptional.click();
+}
+
+async function verifyLessonContentLayout(
+  page: import('@playwright/test').Page,
+  viewportName: string,
+  viewportWidth: number,
+  requireTablesAndImages = false,
+) {
+  const readingContainer = page.locator('.academic-reading').first();
+  await expect(readingContainer, `lesson reader should be rendered at ${viewportName}`).toBeVisible();
+
+  // Not every Grade 6–12 lesson uses the Markdown .math-content renderer.
+  // Some lessons use dedicated subject readers or an editorial-availability
+  // state. Check MathRenderer output when it exists; the route heading and
+  // document-fit assertion below cover the other valid reader types.
+  const contentBlocks = page.locator('.academic-reading .math-content');
+  const contentCount = await contentBlocks.count();
+  if (contentCount > 0) {
+    const contentBlock = contentBlocks.first();
+    await expect(contentBlock, `lesson text should be rendered at ${viewportName}`).toBeVisible();
+    await expect(contentBlock).not.toBeEmpty();
+  }
+
+  const tableWraps = page.locator('.academic-reading .math-content .lesson-table-wrap');
+  const tableCount = await tableWraps.count();
+  const lessonImages = page.locator('.academic-reading .math-content img');
+  const imageCount = await lessonImages.count();
+
+  if (requireTablesAndImages) {
+    expect(tableCount, `the published Unit 1 notes must render their authored tables at ${viewportName}`).toBeGreaterThan(0);
+    expect(imageCount, `the published Unit 1 notes must render their authored images at ${viewportName}`).toBeGreaterThan(0);
+  }
+
+  if (tableCount > 0) {
+    const dimensions = await tableWraps.first().evaluate((element) => {
+      const content = element.closest('.math-content');
+      const table = element.querySelector('table');
+      const wrapperRect = element.getBoundingClientRect();
+      const contentRect = content?.getBoundingClientRect();
+      return {
+        wrapperWidth: wrapperRect.width,
+        contentWidth: contentRect?.width ?? 0,
+        tableClientWidth: table?.clientWidth ?? 0,
+        tableScrollWidth: table?.scrollWidth ?? 0,
+      };
+    });
+    expect(
+      dimensions.wrapperWidth,
+      `lesson table should use the reading width at ${viewportName}: ${JSON.stringify(dimensions)}`,
+    ).toBeGreaterThanOrEqual(dimensions.contentWidth * 0.95);
+    if (viewportWidth <= 640) {
+      expect(
+        dimensions.tableScrollWidth,
+        `lesson table should fit the phone screen at ${viewportName}: ${JSON.stringify(dimensions)}`,
+      ).toBeLessThanOrEqual(dimensions.tableClientWidth + 1);
+    }
+  }
+
+  if (imageCount > 0) {
+    const lessonImage = lessonImages.first();
+    await lessonImage.scrollIntoViewIfNeeded();
+    await expect.poll(
+      () => lessonImage.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0),
+      { message: `lesson image should load before measuring it at ${viewportName}` },
+    ).toBe(true);
+    const alignment = await lessonImage.evaluate((element) => {
+      const frame = element.closest('figure') || element.parentElement;
+      const imageRect = element.getBoundingClientRect();
+      const frameRect = frame?.getBoundingClientRect();
+      if (!frameRect) return { centered: false, offset: Number.POSITIVE_INFINITY };
+      const imageCenter = imageRect.left + imageRect.width / 2;
+      const frameCenter = frameRect.left + frameRect.width / 2;
+      return { centered: Math.abs(imageCenter - frameCenter) <= 4, offset: Math.abs(imageCenter - frameCenter) };
+    });
+    expect(alignment.centered, `lesson images should be centred at ${viewportName}: ${JSON.stringify(alignment)}`).toBe(true);
+  }
+
+  const fullWidthMetrics = await page.evaluate(() => {
+    const root = document.querySelector<HTMLElement>('.academic-reading');
+    if (!root) return null;
+
+    const visible = (element: Element) => {
+      const rect = element.getBoundingClientRect();
+      const style = window.getComputedStyle(element);
+      return rect.width > 0 && rect.height > 0 && style.display !== 'none'
+        && style.visibility !== 'hidden';
+    };
+    const contentBoxWidth = (element: Element) => {
+      const rect = element.getBoundingClientRect();
+      const style = window.getComputedStyle(element);
+      const horizontalInset = [
+        style.paddingLeft,
+        style.paddingRight,
+        style.borderLeftWidth,
+        style.borderRightWidth,
+      ].reduce((total, value) => total + (Number.parseFloat(value) || 0), 0);
+      return Math.max(0, rect.width - horizontalInset);
+    };
+    // KaTeX emits internal SVG paths for stretchy math glyphs (for example,
+    // square-root hooks). These belong to equation rendering, not the diagram layout.
+    // Exclude by semantic ancestor rather than size, so small real diagrams remain tested.
+    const nonDiagramSvgAncestorSelector = '.katex, .katex-display, .math-display-wrapper';
+    const decorativeSvgSelector = [
+      '.chemistry-reference-family-mark',
+      '.chemistry-reference-block-visual',
+      '.lesson-content-visual-mark',
+    ].join(', ');
+    const isAcademicDiagramSvg = (element: Element) =>
+      !element.matches(decorativeSvgSelector)
+      && !element.closest(nonDiagramSvgAncestorSelector);
+    const collect = (
+      selector: string,
+      referenceSelector: string,
+      compareToParentContent = false,
+      includeElement?: (element: Element) => boolean,
+    ) =>
+      Array.from(root.querySelectorAll(selector))
+        .filter(visible)
+        .filter((element) => !includeElement || includeElement(element))
+        .slice(0, 12)
+        .map((element) => {
+          const reference = element.closest(referenceSelector) || root;
+          const parent = element.parentElement;
+          const width = element.getBoundingClientRect().width;
+          // A paragraph inside a padded callout/card should fill its own
+          // parent's content box. Comparing it with the entire lesson column
+          // incorrectly counts intentional card gutters as missing width.
+          const referenceWidth = compareToParentContent && parent
+            ? contentBoxWidth(parent)
+            : reference.getBoundingClientRect().width;
+          return {
+            tag: element.tagName.toLowerCase(),
+            className: (element.getAttribute('class') || '').slice(0, 100),
+            width: Math.round(width * 10) / 10,
+            referenceWidth: Math.round(referenceWidth * 10) / 10,
+            ratio: referenceWidth > 0 ? Math.round((width / referenceWidth) * 1000) / 1000 : 0,
+          };
+        });
+
+    return {
+      rootWidth: Math.round(root.getBoundingClientRect().width * 10) / 10,
+      paragraphs: collect('.math-content p, article[id^="resource-"] p, .editorial-main p', '.math-content, article[id^="resource-"], .editorial-main', true),
+      // Figures can be wrapped by padded hero/cards; measure their outer width
+      // against the containing card's usable content box, not the page root.
+      figures: collect('figure', '.math-content, article[id^="resource-"], .editorial-main', true),
+      images: collect('figure img, article[id^="resource-"] img', 'figure, article[id^="resource-"], .math-content'),
+      equations: collect('.katex-display, .math-display-wrapper', '.math-content, article[id^="resource-"]'),
+      code: collect('.lesson-code-block, .math-content pre, article[id^="resource-"] .overflow-x-auto', '.math-content, article[id^="resource-"]'),
+      // A diagram must fill the usable content width of its immediate visual
+      // panel. The panel may have intentional padding; comparing its SVG with the
+      // entire page column counts that padding as missing diagram width.
+      diagrams: collect(
+        'svg:not([class*="lucide"]):not(.chemistry-reference-family-mark):not(.chemistry-reference-block-visual)',
+        '.math-content, figure, article[id^="resource-"], .academic-reading',
+        true,
+        isAcademicDiagramSvg,
+      ),
+      // A diagram layout container can live inside a padded visual card.
+      // Compare its width to the card's content box, not to the page outer width.
+      diagramContainers: collect(
+        '.grid:has(svg:not([class*="lucide"])), .flex:has(> * svg:not([class*="lucide"]))',
+        '.academic-reading',
+        true,
+        (container) => Array.from(container.querySelectorAll('svg:not([class*="lucide"])'))
+          .some(isAcademicDiagramSvg),
+      ),
+      tables: collect('.lesson-table-wrap, article[id^="resource-"] table', '.math-content, article[id^="resource-"]'),
+    };
+  });
+
+  expect(fullWidthMetrics, `academic reader should be measurable at ${viewportName}`).not.toBeNull();
+  expect(
+    fullWidthMetrics?.rootWidth ?? 0,
+    `academic reader itself should span the available page width at ${viewportName}: ${JSON.stringify(fullWidthMetrics)}`,
+  ).toBeGreaterThanOrEqual(viewportWidth * 0.9);
+  const widthGroups = [
+    ['paragraphs', 0.9],
+    ['figures', 0.85],
+    ['images', 0.9],
+    ['equations', 0.9],
+    ['code', 0.9],
+    ['diagrams', 0.8],
+    ['diagramContainers', 0.85],
+    ['tables', 0.9],
+  ] as const;
+  for (const [groupName, minimumRatio] of widthGroups) {
+    const elements = fullWidthMetrics?.[groupName] ?? [];
+    for (const element of elements) {
+      expect(
+        element.ratio,
+        `${groupName} should use the full available lesson width at ${viewportName}: ${JSON.stringify(element)}`,
+      ).toBeGreaterThanOrEqual(minimumRatio);
+    }
+  }
+
+  const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  const overflowDetails = documentWidth > viewportWidth + 1
+    ? await page.evaluate((maxWidth) => Array.from(document.body.querySelectorAll('*')).map((element) => {
+        const rect = element.getBoundingClientRect();
+        const style = window.getComputedStyle(element);
+        return {
+          tag: element.tagName.toLowerCase(),
+          id: element.id || '',
+          className: typeof element.className === 'string' ? element.className.slice(0, 120) : '',
+          left: Math.round(rect.left * 10) / 10,
+          right: Math.round(rect.right * 10) / 10,
+          width: Math.round(rect.width * 10) / 10,
+          position: style.position,
+          overflowX: style.overflowX,
+        };
+      }).filter((item) => item.width > 0 && item.right > maxWidth + 1 && item.left < maxWidth + 2)
+        .sort((a, b) => b.right - a.right)
+        .slice(0, 8), viewportWidth)
+    : [];
+  expect(
+    documentWidth,
+    `lesson page should not overflow horizontally at ${viewportName}: document width ${documentWidth}px; overflowing elements: ${JSON.stringify(overflowDetails)}`,
+  ).toBeLessThanOrEqual(viewportWidth + 1);
 }
 
 for (const route of pages) {
@@ -110,6 +329,30 @@ for (const route of pages) {
       if (route.name === 'nepali-subject') {
         await expect(page.locator('body')).toContainText('अनिवार्य नेपाली');
       }
+      if (route.name === 'chapter-reading') {
+        // Do not save a passing screenshot while the client-only lesson reader
+        // is still showing its loading fallback.
+        await expect(page.getByRole('status', { name: /Loading lesson/i })).toHaveCount(0);
+        await expect(page.locator('.lesson-reader-page h1').first()).toBeVisible();
+      }
+      if (route.name === 'academic-reading') {
+        // Unit 1 is public, but the reader and published resource can finish
+        // loading after the course shell. Do not capture a passing screenshot
+        // while the page still says "Loading study materials...".
+        await expect(page.getByText('Preparing course materials…')).toHaveCount(0, { timeout: 30_000 });
+        await expect(page.locator('h1').first()).toBeVisible();
+        await expect(page.getByRole('button', { name: /Notes & Practice/ })).toHaveAttribute('aria-pressed', 'true');
+        await expect(page.getByText('Loading study materials...', { exact: true })).toHaveCount(0, { timeout: 30_000 });
+
+        const unitOneMaterial = page.locator('article[id^="resource-"]').filter({ hasText: 'Complete Lesson Notes' }).first();
+        await expect(unitOneMaterial, 'CSC114 Unit 1 published material should be visible').toBeVisible();
+        await expect(unitOneMaterial.locator('h3').filter({ hasText: 'Introduction to Computer' })).toBeVisible();
+        await expect(unitOneMaterial.locator('.math-content').first()).toBeVisible();
+        await expect(unitOneMaterial.locator('.math-content').first()).not.toBeEmpty();
+      }
+      if (route.name === 'academic-reading' || route.name === 'chapter-reading') {
+        await verifyLessonContentLayout(page, viewport.name, viewport.width, route.name === 'academic-reading');
+      }
       await expect(page.locator('body')).toBeVisible();
       if (route.name === 'question-bank') {
         await expect(page.getByRole('navigation', { name: 'Question bank pagination' })).toBeVisible();
@@ -154,6 +397,102 @@ for (const route of pages) {
     }
   });
 }
+
+test('representative Grade 11–12 lesson routes finish rendering on desktop and mobile', async ({ page }) => {
+  test.setTimeout(120_000);
+  const lessonRoutes = [
+    '/subjects/g6-sci/chapters/g6-sci-u01',
+    '/subjects/g7-sci/chapters/g7-sci-u01',
+    '/subjects/g8-eng/chapters/g8-eng-c05',
+    '/subjects/g9-cmath/chapters/g9-cmath-c01',
+    '/subjects/g10-sci/chapters/g10-sci-c01',
+    '/subjects/g11-eng/chapters/g11-eng-u01-l01',
+    '/subjects/g12-eng/chapters/g12-eng-u01-l01',
+    '/subjects/g11-nep/chapters/g11-nep-p01',
+    '/subjects/g12-nep/chapters/g12-nep-p01',
+    '/subjects/g11-sci-physics/chapters/g11-phy-c01',
+    '/subjects/g12-sci-physics/chapters/g12-phy-c01',
+    '/subjects/g11-sci-chem/chapters/g11-chem-c01',
+    '/subjects/g12-sci-chem/chapters/g12-chem-c01',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c01',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c02',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c03',
+    '/subjects/g12-sci-math/chapters/g12-mat-c01',
+    '/subjects/g11-mgmt-bmath/chapters/g11-bmath-c01',
+    '/subjects/g12-mgmt-bmath/chapters/g12-bmath-c01',
+  ];
+  const serverErrors: string[] = [];
+  const pageErrors: string[] = [];
+  page.on('response', (response) => {
+    if (response.url().startsWith('http://127.0.0.1:3000/') && response.status() >= 500) {
+      serverErrors.push(`${response.status()} ${response.url()}`);
+    }
+  });
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+
+  for (const route of lessonRoutes) {
+    for (const viewport of [
+      { width: 1440, height: 900 },
+      { width: 375, height: 812 },
+    ]) {
+      await page.setViewportSize(viewport);
+      const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
+      expect(response?.status() ?? 500, route).toBeLessThan(400);
+      // English, Nepali, science and mathematics routes can render through
+      // dedicated subject hubs rather than the shared .lesson-reader-page
+      // wrapper. Assert the user-visible lesson heading instead of coupling
+      // this cross-subject smoke test to one implementation-specific class.
+      await expect(page.getByRole('status', { name: /Loading lesson/i })).toHaveCount(0, {
+        timeout: 15_000,
+      });
+      const lessonHeading = page.locator('main h1').first();
+      await expect(lessonHeading).toBeVisible({ timeout: 15_000 });
+      await expect(lessonHeading).not.toHaveText(/loading|not found/i);
+      await expect(page.getByRole('heading', { name: /Lesson or Chapter Not Found/i })).toHaveCount(0);
+      await verifyLessonContentLayout(page, `${route} at ${viewport.width}px`, viewport.width);
+    }
+  }
+
+  // Check a public B.Sc. CSIT Unit 1 page too: its client-side course reader
+  // must finish loading rather than leave the "Preparing course materials" fallback.
+  const courseResponse = await page.goto(
+    '/bachelors/csit/semester-1/csc114-introduction-to-information-technology/unit-1',
+    { waitUntil: 'domcontentloaded' },
+  );
+  expect(courseResponse?.status() ?? 500, 'public CSIT Unit 1').toBeLessThan(400);
+  await expect(page.getByText('Preparing course materials…')).toHaveCount(0);
+  await expect(page.locator('h1').first()).toBeVisible();
+  expect(serverErrors, 'Course/lesson requests must not return HTTP 5xx').toEqual([]);
+  expect(pageErrors, 'Course/lesson routes must not throw browser errors').toEqual([]);
+});
+
+test('every B.Sc. CSIT course uses the full-width lesson reader on desktop, with one mobile check per semester', async ({ page }) => {
+  test.setTimeout(300_000);
+  const courses = ALL_BACHELOR_COURSES.filter((course) => course.units.length > 0);
+  expect(courses.length, 'the CSIT curriculum should expose courses with at least one unit').toBeGreaterThan(0);
+
+  const sampledSemesters = new Set<number>();
+  for (const course of courses) {
+    const unit = course.units[0];
+    const route = `/bachelors/csit/semester-${course.semesterNumber}/${course.slug}/${unit.slug}`;
+    const viewports = sampledSemesters.has(course.semesterNumber)
+      ? [{ width: 1440, height: 900 }]
+      : [{ width: 1440, height: 900 }, { width: 375, height: 812 }];
+    sampledSemesters.add(course.semesterNumber);
+
+    for (const viewport of viewports) {
+      await page.setViewportSize(viewport);
+      const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
+      expect(response?.status() ?? 500, route).toBeLessThan(400);
+      await expect(page.getByText('Preparing course materials…')).toHaveCount(0, { timeout: 20_000 });
+      await expect(page.locator('.academic-reading')).toBeVisible();
+      await expect(page.locator('h1').first()).toBeVisible();
+      await verifyLessonContentLayout(page, `${course.courseCode} semester ${course.semesterNumber} at ${viewport.width}px`, viewport.width);
+    }
+  }
+  expect(sampledSemesters.size, 'every CSIT semester should be represented in the mobile checks').toBe(8);
+  expect(sampledSemesters.size, 'every CSIT semester should be represented in the mobile checks').toBe(8);
+});
 
 test('site drawer supports keyboard focus, Escape dismissal and focus restoration', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });

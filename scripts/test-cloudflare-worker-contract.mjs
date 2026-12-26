@@ -31,13 +31,49 @@ for (const absolute of collectSourceFiles(appRoot)) {
   );
 }
 
-for (const relative of ['web/app/subjects/[subjectId]/layout.tsx']) {
+const subjectLayoutPath = 'web/app/subjects/[subjectId]/layout.tsx';
+const subjectLayout = fs.readFileSync(path.join(root, subjectLayoutPath), 'utf8');
+assert.ok(subjectLayout.includes('generateStaticParams'), subjectLayoutPath + ' must enumerate public subject routes.');
+assert.ok(!subjectLayout.includes('dynamicParams = false'), subjectLayoutPath + ' must retain dynamic fallbacks for unlisted subject routes.');
+
+const chapterPagePath = 'web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx';
+const chapterPage = fs.readFileSync(path.join(root, chapterPagePath), 'utf8');
+assert.ok(!chapterPage.includes('generateStaticParams'), chapterPagePath + ' must not restrict the complete top-down route set with a page-level subset.');
+
+const chapterLayoutPath = 'web/app/subjects/[subjectId]/chapters/[chapterId]/layout.tsx';
+const chapterLayout = fs.readFileSync(path.join(root, chapterLayoutPath), 'utf8');
+assert.ok(chapterLayout.includes('generateStaticParams'), chapterLayoutPath + ' must enumerate every chapter beneath each generated subject.');
+assert.ok(chapterLayout.includes('CHAPTERS') && chapterLayout.includes('chapter.subjectId === subjectId'), 'Chapter generation must be scoped to the active parent subject.');
+assert.ok(chapterLayout.includes('GRADE11_MATH_LEGACY_CHAPTERS'), 'Legacy Grade 11 Mathematics routes must remain generated.');
+assert.ok(chapterLayout.includes('getGrade11MathTextbookChapterId(10)'), 'The current Python Studio Pair of Straight Lines lesson must remain generated.');
+assert.ok(!chapterLayout.includes('dynamicParams = false'), 'Chapter fallbacks must remain enabled for valid legacy exercise aliases.');
+
+const openNextConfig = fs.readFileSync(path.join(root, 'web/open-next.config.ts'), 'utf8');
+assert.ok(openNextConfig.includes('staticAssetsIncrementalCache'), 'Prerendered curriculum routes must use the Workers Static Assets cache.');
+assert.ok(openNextConfig.includes('enableCacheInterception: true'), 'Static asset cache hits must bypass NextServer before spending Worker CPU.');
+
+for (const relative of [
+  'web/app/subjects/[subjectId]/page.tsx',
+  'web/components/Grade11EnglishSubjectIndex.tsx',
+  'web/components/EnglishSubjectIndex.tsx',
+  'web/components/NepaliSubjectIndex.tsx',
+  'web/components/PhysicsSubjectIndex.tsx',
+  'web/components/ChemistrySubjectIndex.tsx',
+  'web/components/ComputerSubjectIndex.tsx',
+  'web/components/NepaliLessonHub.tsx',
+  'web/components/EnglishLessonHub.tsx',
+  'web/components/Grade11EnglishLessonHub.tsx',
+]) {
   const source = fs.readFileSync(path.join(root, relative), 'utf8');
-  assert.ok(source.includes('generateStaticParams'), relative + ' must enumerate public curriculum routes.');
-  assert.ok(!source.includes('dynamicParams = false'), relative + ' must retain dynamic fallbacks for unlisted curriculum paths.');
+  const lessonLinks = source.split('<Link').slice(1)
+    .map((fragment) => '<Link' + fragment.split('>')[0] + '>')
+    .filter((tag) => tag.includes('/chapters/')
+      || tag.includes('href={chapter.route}')
+      || tag.includes('href={unit.route!}')
+      || tag.includes('href={route}'));
+  assert.ok(lessonLinks.length > 0, relative + ' must retain its lesson links.');
+  assert.ok(lessonLinks.every((tag) => tag.includes('prefetch={false}')), relative + ' must not burst-prefetch lesson routes.');
 }
-// Chapter exercise aliases are not all represented in the canonical chapter
-// registry, so leave dynamic chapter fallbacks enabled to preserve those URLs.
 
 const apiRoute = fs.readFileSync(path.join(root, 'web/app/api/admin/studio-library/route.ts'), 'utf8');
 assert.ok(!apiRoute.includes('../../../../../shared/data/'),

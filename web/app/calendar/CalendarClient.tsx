@@ -51,6 +51,7 @@ import { CalendarYearView } from '../../components/calendar/CalendarYearView';
 import { CalendarDayModal } from '../../components/calendar/CalendarDayModal';
 import { CalendarDateConverter } from '../../components/calendar/CalendarDateConverter';
 import { CalendarSearch } from '../../components/calendar/CalendarSearch';
+import { SkeletonCalendarEvents } from '../../components/ui/states';
 
 export type ManagedPublicCalendarEvent = {
   id: string; title: string; nepaliTitle: string; description: string;
@@ -291,7 +292,7 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
   const isBoth = language === 'both';
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 bg-[#F1F5F0] min-h-screen">
+    <div className="calendar-page max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 bg-[#F1F5F0] min-h-screen">
       {/* Back to Home Navigation */}
       <div className="flex items-center justify-between">
         <Link
@@ -355,6 +356,7 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
           {/* Mode Switcher: BS vs AD */}
           <div className="flex items-center space-x-1.5 bg-[#F5F5F7] p-1 rounded-full border border-[#E5E5EA] text-xs">
             <button
+              aria-pressed={systemMode === 'BS'}
               onClick={() => setSystemMode('BS')}
               className={`px-4 py-1.5 rounded-full font-bold transition-all ${
                 systemMode === 'BS'
@@ -365,6 +367,7 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
               वि.सं. (B.S.)
             </button>
             <button
+              aria-pressed={systemMode === 'AD'}
               onClick={() => setSystemMode('AD')}
               className={`px-4 py-1.5 rounded-full font-bold transition-all ${
                 systemMode === 'AD'
@@ -379,6 +382,7 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
           {/* Language Selector: English / Nepali / Both */}
           <div className="flex items-center space-x-1.5 bg-[#F5F5F7] p-1 rounded-full border border-[#E5E5EA] text-xs">
             <button
+              aria-pressed={language === 'en'}
               onClick={() => setLanguage('en')}
               className={`px-3 py-1.5 rounded-full font-semibold transition-all ${
                 language === 'en'
@@ -389,6 +393,7 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
               English
             </button>
             <button
+              aria-pressed={language === 'ne'}
               onClick={() => setLanguage('ne')}
               className={`px-3 py-1.5 rounded-full font-semibold transition-all ${
                 language === 'ne'
@@ -399,6 +404,7 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
               नेपाली
             </button>
             <button
+              aria-pressed={language === 'both'}
               onClick={() => setLanguage('both')}
               className={`px-3 py-1.5 rounded-full font-semibold transition-all ${
                 language === 'both'
@@ -423,6 +429,7 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
             ).map((v) => (
               <button
                 key={v.id}
+                aria-pressed={viewType === v.id}
                 onClick={() => setViewType(v.id)}
                 className={`px-3.5 py-1.5 rounded-xl font-semibold transition-all shrink-0 ${
                   viewType === v.id
@@ -442,11 +449,7 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
         </div>
       </div>
 
-      {managedCalendarLoading && (
-        <p role="status" className="text-sm text-[#51645A]">
-          Loading published academic events…
-        </p>
-      )}
+      {managedCalendarLoading && <SkeletonCalendarEvents label="Loading published academic events" />}
       {managedCalendarError && (
         <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between">
           <p>
@@ -496,7 +499,7 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
 
           {/* Current Month & Year Display */}
           <div className="text-center">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1D1D1F] tracking-tight">
+            <h2 key={`${systemMode}-${systemMode === 'BS' ? activeBSYear : activeADYear}-${systemMode === 'BS' ? activeBSMonth : activeADMonth}`} className="calendar-month-title text-2xl sm:text-3xl font-extrabold text-[#1D1D1F] tracking-tight">
               {systemMode === 'BS'
                 ? isEn
                   ? `${BS_MONTHS_EN[activeBSMonth - 1]} ${activeBSYear}`
@@ -577,6 +580,7 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
 
       {/* VIEW 1: MONTH VIEW */}
       {viewType === 'month' && (
+        <div key={`month-${systemMode}-${systemMode === 'BS' ? activeBSYear : activeADYear}-${systemMode === 'BS' ? activeBSMonth : activeADMonth}`} className="calendar-content-transition">
         <CalendarMonthGrid
           gridData={gridData}
           language={language}
@@ -587,6 +591,7 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
             setIsModalOpen(true);
           }}
         />
+        </div>
       )}
 
       {/* VIEW 2: WEEK VIEW */}

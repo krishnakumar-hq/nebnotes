@@ -6,6 +6,7 @@ import { CheckCircle, XCircle, RotateCcw, Award, ArrowRight, HelpCircle } from '
 import { SolvedQuestion } from '../../shared';
 import { MathRenderer } from './MathRenderer';
 import { analyticsTracker } from '../lib/analytics/tracker';
+import { NumberOdometer } from './ui/motion/AnimatedPrimitives';
 
 interface QuizPlayerProps {
   questions: SolvedQuestion[];
@@ -131,8 +132,8 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({ questions, quizTitle, as
         </div>
         <h3 className="text-xl font-bold text-nepal-navy">Quiz Completed!</h3>
         <p className="text-sm text-nepal-slate">
-          You scored <span className="font-bold text-nepal-teal">{score}</span> out of{' '}
-          <span className="font-bold">{mcqQuestions.length}</span> ({percentage}%)
+          You scored <span className="font-bold text-nepal-teal"><NumberOdometer value={score} className="inline-flex" /></span> out of{' '}
+          <span className="font-bold"><NumberOdometer value={mcqQuestions.length} className="inline-flex" /></span> ({percentage}%)
         </p>
 
         <div className="w-full bg-cream-200 rounded-full h-3 overflow-hidden max-w-xs mx-auto">
@@ -174,7 +175,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({ questions, quizTitle, as
           </h4>
         </div>
         <div className="text-xs font-bold text-nepal-slate">
-          Score: {score} / {currentIndex + (isAnswered ? 1 : 0)}
+          Score: <NumberOdometer value={score} className="inline-flex" /> / {currentIndex + (isAnswered ? 1 : 0)}
         </div>
       </div>
 
@@ -186,7 +187,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({ questions, quizTitle, as
       </div>
 
       {/* Question Statement */}
-      <div className="text-sm sm:text-base font-semibold text-nepal-navy leading-relaxed">
+      <div key={currentQ.id} className="quiz-question-panel text-sm sm:text-base font-semibold text-nepal-navy leading-relaxed">
         <MathRenderer content={currentQ.questionText} />
       </div>
 

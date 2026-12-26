@@ -1,15 +1,19 @@
 'use client';
 
 import React, { useState, useEffect, Suspense } from 'react';
+import { AnimatePresence, Reorder, useDragControls, useReducedMotion } from 'framer-motion';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { StudentAnalyticsSection } from '../../components/StudentAnalyticsSection';
-import { EmptyState, SkeletonDashboard } from '../../components/ui/states';
+import { EmptyState, SkeletonDashboard, SkeletonGrid } from '../../components/ui/states';
 import { useAuth } from '../../lib/authContext';
 import { getActiveStreakCount } from '../../lib/studyStreak';
 import { dataStore } from '../../lib/dataStore';
 import { bachelorStore } from '../../lib/bachelorStore';
+import type { BachelorCourse } from '../../../shared/types/bachelors';
+import { NumberOdometer, DepthCarousel, SwipeActionRow } from '../../components/ui/motion/AnimatedPrimitives';
+import { useToast } from '../../components/ui/motion/ToastProvider';
 import { UserBookmark, UserStudyProgress, StudentBachelorState } from '../../../shared';
 import {
   Bookmark,
@@ -22,19 +26,106 @@ import {
   Clock,
   BookOpen,
   Sparkles,
+  Loader2,
+  GripVertical,
 } from 'lucide-react';
+
+
+type DashboardSavedCourse = BachelorCourse;
+
+type DashboardUndoAction =
+  | { kind: 'bookmark'; bookmark: UserBookmark }
+  | { kind: 'course'; courseId: string; courseCode: string };
+
+function SortableSavedCourseCard({
+  course,
+  removing,
+  onRemove,
+  onMove,
+}: {
+  course: DashboardSavedCourse;
+  removing: boolean;
+  onRemove: () => void;
+  onMove: (direction: -1 | 1) => void;
+}) {
+  const controls = useDragControls();
+  const prefersReducedMotion = Boolean(useReducedMotion());
+  return (
+    <Reorder.Item
+      value={course}
+      dragListener={false}
+      dragControls={controls}
+      whileDrag={prefersReducedMotion ? {} : { scale: 1.015, boxShadow: '0 18px 36px rgba(15, 35, 20, 0.16)', zIndex: 10 }}
+      exit={prefersReducedMotion ? undefined : { opacity: 0, height: 0, scale: 0.96, marginBottom: 0 }}
+      transition={{ layout: { duration: prefersReducedMotion ? 0 : 0.24 }, opacity: { duration: prefersReducedMotion ? 0 : 0.18 }, height: { duration: prefersReducedMotion ? 0 : 0.22 } }}
+      className="overflow-hidden rounded-2xl"
+    >
+      <SwipeActionRow actionLabel="Remove course" onAction={onRemove}>
+      <div className="bg-white rounded-2xl p-4 border border-[#E5E5EA] flex flex-col justify-between space-y-3">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-start gap-2">
+            <button
+              type="button"
+              data-swipe-ignore
+              onPointerDown={(event) => controls.start(event)}
+              onKeyDown={(event) => {
+                if (event.key === 'ArrowUp') { event.preventDefault(); onMove(-1); }
+                if (event.key === 'ArrowDown') { event.preventDefault(); onMove(1); }
+              }}
+              className="sortable-course-grip"
+              aria-label={`Reorder ${course.title}. Use arrow keys to move.`}
+              title="Drag to reorder; use arrow keys when focused"
+            >
+              <GripVertical className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <div className="min-w-0">
+              <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-[#1D1D1F] text-white">{course.courseCode}</span>
+              <span className="text-xs text-[#6E6E73] ml-2">Semester {course.semesterNumber} • {course.creditHours} Cr</span>
+              <h4 className="text-sm font-bold text-[#1D1D1F] mt-1.5">{course.title}</h4>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onRemove}
+            disabled={removing}
+            aria-busy={removing}
+            className="text-[#86868B] hover:text-rose-600 p-1 disabled:cursor-wait disabled:opacity-60"
+            title="Remove saved course"
+            aria-label={removing ? `Removing ${course.title}` : `Remove ${course.title} from saved courses`}
+          >
+            {removing ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />}
+          </button>
+        </div>
+        <Link
+          href={`/bachelors/csit/semester-${course.semesterNumber}/${course.slug}`}
+          className="text-xs font-semibold text-[#2E7D32] hover:underline inline-flex items-center gap-1"
+        >
+          <span>Open Syllabus &amp; Materials</span>
+          <ArrowRight className="w-3 h-3" aria-hidden="true" />
+        </Link>
+      </div>
+      </SwipeActionRow>
+    </Reorder.Item>
+  );
+}
 
 function DashboardContent() {
   const searchParams = useSearchParams();
   const initialTab = searchParams.get('tab') === 'bachelors' ? 'bachelors' : 'school';
 
   const { user, profile, loading: authLoading } = useAuth();
+  const toast = useToast();
   const [activeTab, setActiveTab] = useState<'school' | 'bachelors'>(initialTab);
   const [bookmarks, setBookmarks] = useState<UserBookmark[]>([]);
   const [progress, setProgress] = useState<Record<string, UserStudyProgress>>({});
   const [bachelorState, setBachelorState] = useState<StudentBachelorState>(() =>
     bachelorStore.getDefaultStudentState()
   );
+  const [bachelorSyncing, setBachelorSyncing] = useState(Boolean(user?.uid));
+  const [removingBachelorCourseIds, setRemovingBachelorCourseIds] = useState<Set<string>>(() => new Set());
+  const [savedCourseOrder, setSavedCourseOrder] = useState<string[]>([]);
+  const [undoAction, setUndoAction] = useState<DashboardUndoAction | null>(null);
+  const [undoingRemoval, setUndoingRemoval] = useState(false);
 
   const realStreak = getActiveStreakCount(profile?.streak);
 
@@ -52,9 +143,25 @@ function DashboardContent() {
   }, []);
 
   useEffect(() => {
-    if (user?.uid) {
-      bachelorStore.loadRemoteStudentState(user.uid).then(setBachelorState);
+    if (!user?.uid) {
+      setBachelorSyncing(false);
+      return;
     }
+    let active = true;
+    setBachelorSyncing(true);
+    bachelorStore.loadRemoteStudentState(user.uid)
+      .then((remoteState) => {
+        if (active) setBachelorState(remoteState);
+      })
+      .catch(() => {
+        // Keep the local student copy visible when the network is unavailable.
+      })
+      .finally(() => {
+        if (active) setBachelorSyncing(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [user?.uid]);
 
   useEffect(() => {
@@ -85,30 +192,133 @@ function DashboardContent() {
           : profile?.preferences?.targetStream
       ).slice(0, 3)
     : [];
-  const savedBachelorCourses = bachelorState.savedCourseIds
-    .map((id) => bachelorStore.getCourseById(id))
-    .filter(Boolean);
-  const recentBachelorCourses = bachelorState.recentCourseIds
-    .map((id) => bachelorStore.getCourseById(id))
-    .filter(Boolean);
+  const savedBachelorCourses = bachelorState.savedCourseIds.flatMap((id) => {
+    const course = bachelorStore.getCourseById(id);
+    return course ? [course] : [];
+  });
+  const recentBachelorCourses = bachelorState.recentCourseIds.flatMap((id) => {
+    const course = bachelorStore.getCourseById(id);
+    return course ? [course] : [];
+  });
+  const orderIndex = new Map(savedCourseOrder.map((id, index) => [id, index]));
+  const orderedSavedBachelorCourses = [...savedBachelorCourses].sort(
+    (left, right) => (orderIndex.get(left.id) ?? Number.MAX_SAFE_INTEGER) - (orderIndex.get(right.id) ?? Number.MAX_SAFE_INTEGER)
+  );
   const activitySemester = recentBachelorCourses[0]?.semesterNumber || savedBachelorCourses[0]?.semesterNumber;
   const activeBachelorSem = profile?.preferences?.bachelorSemester || activitySemester || (bachelorState.completedUnitIds.length ? bachelorState.currentSemester : undefined);
 
-  const handleRemoveBookmark = (resourceId: string, e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    dataStore.toggleBookmark({
-      resourceId,
-      resourceType: 'notes',
-      title: '',
-      subjectId: '',
-    });
+  useEffect(() => {
+    if (!user?.uid) {
+      setSavedCourseOrder([]);
+      return;
+    }
+    try {
+      const stored = window.localStorage.getItem(`nebnotes-csit-course-order:${user.uid}`);
+      const parsed = stored ? JSON.parse(stored) as string[] : [];
+      const currentIds = bachelorState.savedCourseIds;
+      const reconciled = [
+        ...parsed.filter((id) => currentIds.includes(id)),
+        ...currentIds.filter((id) => !parsed.includes(id)),
+      ];
+      setSavedCourseOrder(reconciled);
+    } catch {
+      setSavedCourseOrder([...bachelorState.savedCourseIds]);
+    }
+  }, [user?.uid, bachelorState.savedCourseIds]);
+
+  const persistSavedCourseOrder = (ids: string[]) => {
+    setSavedCourseOrder(ids);
+    if (!user?.uid) return;
+    try {
+      window.localStorage.setItem(`nebnotes-csit-course-order:${user.uid}`, JSON.stringify(ids));
+    } catch {
+      toast('Course order is available for this visit because browser storage is unavailable.', 'info');
+    }
+  };
+
+  const handleReorderSavedCourses = (courses: DashboardSavedCourse[]) => {
+    persistSavedCourseOrder(courses.map((course) => course.id));
+  };
+
+  const handleMoveSavedCourse = (courseId: string, direction: -1 | 1) => {
+    const next = [...orderedSavedBachelorCourses];
+    const index = next.findIndex((course) => course.id === courseId);
+    const target = index + direction;
+    if (index < 0 || target < 0 || target >= next.length) return;
+    [next[index], next[target]] = [next[target], next[index]];
+    persistSavedCourseOrder(next.map((course) => course.id));
+  };
+
+  const handleRemoveBookmark = (resourceId: string, e?: React.MouseEvent) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+    const bookmark = bookmarks.find((item) => item.resourceId === resourceId);
+    if (!bookmark) return;
+    dataStore.toggleBookmark(bookmark);
     setBookmarks(dataStore.getBookmarks());
+    setUndoAction({ kind: 'bookmark', bookmark });
+    toast('Bookmark removed. You can undo this from the dashboard.', 'success');
   };
 
   const handleRemoveBachelorCourse = async (courseId: string) => {
-    const next = await bachelorStore.toggleSavedCourse(courseId, user?.uid);
-    setBachelorState(next);
+    if (removingBachelorCourseIds.has(courseId)) return;
+    setRemovingBachelorCourseIds((current) => new Set(current).add(courseId));
+    try {
+      const { state: next, remoteSynced } = await bachelorStore.toggleSavedCourseWithSyncStatus(courseId, user?.uid);
+      setBachelorState(next);
+      const course = bachelorStore.getCourseById(courseId);
+      const courseCode = course?.courseCode || 'CSIT course';
+      setUndoAction({ kind: 'course', courseId, courseCode });
+      toast(
+        remoteSynced
+          ? `${courseCode} removed from your account’s saved courses. You can undo this from the dashboard.`
+          : `${courseCode} removed on this device; cloud sync could not be confirmed.`,
+        remoteSynced ? 'success' : 'info'
+      );
+    } catch (error) {
+      toast(error instanceof Error ? error.message : 'Could not remove this saved course. Please retry.', 'error');
+    } finally {
+      setRemovingBachelorCourseIds((current) => {
+        const next = new Set(current);
+        next.delete(courseId);
+        return next;
+      });
+    }
+  };
+
+  const handleUndoRemoval = async () => {
+    if (!undoAction || undoingRemoval) return;
+    setUndoingRemoval(true);
+    try {
+      if (undoAction.kind === 'bookmark') {
+        const stillSaved = dataStore.getBookmarks().some(
+          (item) => item.resourceId === undoAction.bookmark.resourceId
+        );
+        if (!stillSaved) dataStore.toggleBookmark(undoAction.bookmark);
+        setBookmarks(dataStore.getBookmarks());
+        toast('Bookmark restored to your saved study list.', 'success');
+      } else {
+        const current = bachelorStore.getLocalStudentState();
+        if (!current.savedCourseIds.includes(undoAction.courseId)) {
+          const { state, remoteSynced } = await bachelorStore.toggleSavedCourseWithSyncStatus(undoAction.courseId, user?.uid);
+          setBachelorState(state);
+          toast(
+            remoteSynced
+              ? `${undoAction.courseCode} restored to your saved courses.`
+              : `${undoAction.courseCode} restored on this device; cloud sync could not be confirmed.`,
+            remoteSynced ? 'success' : 'info'
+          );
+        } else {
+          setBachelorState(current);
+          toast('This course is already in your saved list.', 'info');
+        }
+      }
+      setUndoAction((current) => current === undoAction ? null : current);
+    } catch (error) {
+      toast(error instanceof Error ? error.message : 'Could not undo this removal. Please retry.', 'error');
+    } finally {
+      setUndoingRemoval(false);
+    }
   };
 
   if (authLoading || !user) {
@@ -122,6 +332,22 @@ function DashboardContent() {
   return (
     <div className="student-dashboard-page mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
       <Breadcrumb items={[{ label: 'Personal Study Dashboard' }]} />
+
+      {undoAction ? (
+        <div className="dashboard-undo-banner mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#BFD3C2] bg-[#F1F8F2] px-4 py-3" role="status" aria-live="polite">
+          <p className="text-sm font-medium text-[#205D2A]">
+            {undoAction.kind === 'bookmark' ? 'Bookmark removed from your saved study list.' : `${undoAction.courseCode} removed from saved courses.`}
+          </p>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => void handleUndoRemoval()} disabled={undoingRemoval} aria-busy={undoingRemoval} className="rounded-full border border-[#2E7D32] bg-white px-3.5 py-1.5 text-xs font-bold text-[#21652A] transition-colors hover:bg-[#EAF3EC] disabled:opacity-60">
+              {undoingRemoval ? 'Restoring…' : 'Undo'}
+            </button>
+            <button type="button" onClick={() => setUndoAction(null)} disabled={undoingRemoval} aria-label="Dismiss undo notification" className="rounded-full px-2.5 py-1.5 text-xs font-semibold text-[#53645A] hover:bg-[#E4EFE5] disabled:opacity-50">
+              Dismiss
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       {/* Unverified Email Warning Banner */}
       {user && !user.emailVerified && (
@@ -181,7 +407,7 @@ function DashboardContent() {
           <div className="text-center">
             <div className="flex items-center justify-center space-x-1 text-amber-500 font-bold text-lg">
               <Flame className="w-5 h-5 fill-amber-500" />
-              <span>{realStreak}</span>
+              <NumberOdometer value={realStreak} />
             </div>
             <span className="text-[10px] text-gray-400 uppercase font-semibold">
               {realStreak === 0 ? 'Start Streak' : `${realStreak}-Day Streak`}
@@ -190,7 +416,7 @@ function DashboardContent() {
           <div className="w-px h-8 bg-cream-300" />
           <div className="text-center">
             <div className="text-nepal-teal font-bold text-lg">
-              {activeTab === 'bachelors' ? bachelorState.completedUnitIds.length : completedChaptersCount}
+              <NumberOdometer value={activeTab === 'bachelors' ? bachelorState.completedUnitIds.length : completedChaptersCount} />
             </div>
             <span className="text-[10px] text-gray-400 uppercase font-semibold">
               {activeTab === 'bachelors' ? 'CSIT Units' : 'Units Mastered'}
@@ -199,7 +425,7 @@ function DashboardContent() {
           <div className="w-px h-8 bg-cream-300" />
           <div className="text-center">
             <div className="text-nepal-navy font-bold text-lg">
-              {activeTab === 'bachelors' ? savedBachelorCourses.length : bookmarks.length}
+              <NumberOdometer value={activeTab === 'bachelors' ? savedBachelorCourses.length : bookmarks.length} />
             </div>
             <span className="text-[10px] text-gray-400 uppercase font-semibold">
               {activeTab === 'bachelors' ? 'Saved Courses' : 'Saved Items'}
@@ -212,6 +438,7 @@ function DashboardContent() {
       <div className="flex flex-wrap items-center gap-2 border-b border-[#E5E5EA] pb-3">
         <button
           type="button"
+          aria-pressed={activeTab === 'school'}
           onClick={() => setActiveTab('school')}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
             activeTab === 'school'
@@ -225,6 +452,7 @@ function DashboardContent() {
 
         <button
           type="button"
+          aria-pressed={activeTab === 'bachelors'}
           onClick={() => setActiveTab('bachelors')}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
             activeTab === 'bachelors'
@@ -298,20 +526,15 @@ function DashboardContent() {
               {!targetGrade && <Link href="/profile" className="text-xs font-semibold text-nepal-teal hover:underline">Update profile</Link>}
             </div>
             {recommendedSubjects.length ? (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                {recommendedSubjects.map((subject) => (
-                  <Link
-                    key={subject.id}
-                    href={`/subjects/${subject.id}`}
-                    className="flex min-h-24 flex-col justify-between rounded-2xl border border-[#D5E0D7] bg-white p-4 shadow-soft transition hover:-translate-y-0.5 hover:shadow-card"
-                  >
-                    <span className="text-sm font-bold text-nepal-navy">{subject.name}</span>
-                    <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-nepal-teal">
-                      Explore materials <ArrowRight className="h-3.5 w-3.5" />
-                    </span>
-                  </Link>
-                ))}
-              </div>
+              <DepthCarousel
+                label="Recommended subjects for your study track"
+                items={recommendedSubjects.map((subject) => ({
+                  id: subject.id,
+                  title: subject.name,
+                  description: `Grade ${subject.grade} · Open verified subject materials`,
+                  href: `/subjects/${subject.id}`,
+                }))}
+              />
             ) : (
               <Link href="/grades" className="inline-flex items-center gap-2 rounded-xl border border-[#D5E0D7] bg-white px-4 py-3 text-sm font-semibold text-nepal-teal hover:bg-cream-50">
                 Browse the curriculum <ArrowRight className="h-4 w-4" />
@@ -343,8 +566,8 @@ function DashboardContent() {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {bookmarks.map((bm) => (
+                  <SwipeActionRow key={bm.id} actionLabel="Remove" onAction={() => handleRemoveBookmark(bm.resourceId)}>
                   <div
-                    key={bm.id}
                     className="bg-white rounded-2xl p-4 border border-cream-200 shadow-soft hover:shadow-card transition-all flex flex-col justify-between"
                   >
                     <div className="space-y-2">
@@ -382,6 +605,7 @@ function DashboardContent() {
                       </Link>
                     </div>
                   </div>
+                  </SwipeActionRow>
                 ))}
               </div>
             )}
@@ -460,7 +684,15 @@ function DashboardContent() {
               <span>Saved CSIT Courses ({savedBachelorCourses.length})</span>
             </h3>
 
-            {savedBachelorCourses.length === 0 ? (
+            {bachelorSyncing && savedBachelorCourses.length > 0 && (
+              <p role="status" aria-live="polite" className="flex items-center gap-2 text-xs text-[#6E6E73]">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#2E7D32]" aria-hidden="true" />
+                Syncing your saved CSIT courses. Your current list remains available.
+              </p>
+            )}
+            {bachelorSyncing && savedBachelorCourses.length === 0 ? (
+              <SkeletonGrid count={2} columnsClass="grid-cols-1 sm:grid-cols-2" label="Syncing saved CSIT courses" />
+            ) : savedBachelorCourses.length === 0 ? (
               <div className="bg-white rounded-2xl p-6 border border-[#E5E5EA] text-xs text-[#6E6E73] space-y-2">
                 <p>No CSIT courses saved yet. Open any semester and bookmark the courses you are taking.</p>
                 <Link href="/bachelors/csit" className="inline-flex items-center gap-1 text-[#2E7D32] font-semibold hover:underline">
@@ -469,43 +701,28 @@ function DashboardContent() {
                 </Link>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {savedBachelorCourses.map((course) =>
-                  course ? (
-                    <div
-                      key={course.id}
-                      className="bg-white rounded-2xl p-4 border border-[#E5E5EA] flex flex-col justify-between space-y-3"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-[#1D1D1F] text-white">
-                            {course.courseCode}
-                          </span>
-                          <span className="text-xs text-[#6E6E73] ml-2">
-                            Semester {course.semesterNumber} • {course.creditHours} Cr
-                          </span>
-                          <h4 className="text-sm font-bold text-[#1D1D1F] mt-1.5">{course.title}</h4>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveBachelorCourse(course.id)}
-                          className="text-[#86868B] hover:text-rose-600 p-1"
-                          title="Remove saved course"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                      <Link
-                        href={`/bachelors/csit/semester-${course.semesterNumber}/${course.slug}`}
-                        className="text-xs font-semibold text-[#2E7D32] hover:underline inline-flex items-center gap-1"
-                      >
-                        <span>Open Syllabus &amp; Materials</span>
-                        <ArrowRight className="w-3 h-3" />
-                      </Link>
-                    </div>
-                  ) : null
-                )}
-              </div>
+              <>
+                <p className="text-[11px] text-[#6E6E73]">Drag the grip to arrange your personal course list. This order is saved on this device for your account; course records remain unchanged.</p>
+                <Reorder.Group
+                  axis="y"
+                  values={orderedSavedBachelorCourses}
+                  onReorder={handleReorderSavedCourses}
+                  className="space-y-3"
+                  aria-label="Reorder saved CSIT courses"
+                >
+                  <AnimatePresence initial={false}>
+                    {orderedSavedBachelorCourses.map((course) => (
+                      <SortableSavedCourseCard
+                        key={course.id}
+                        course={course}
+                        removing={removingBachelorCourseIds.has(course.id)}
+                        onRemove={() => void handleRemoveBachelorCourse(course.id)}
+                        onMove={(direction) => handleMoveSavedCourse(course.id, direction)}
+                      />
+                    ))}
+                  </AnimatePresence>
+                </Reorder.Group>
+              </>
             )}
           </div>
 

@@ -1,0 +1,45 @@
+{
+  "id": "draft-9991031680c8",
+  "subjectId": "g11-sci-math",
+  "chapterId": "g11-mat-text-c06",
+  "grade": "11",
+  "status": "published",
+  "stream": "science",
+  "title": "Quadratic Equations",
+  "summary": "Study material for Quadratic Equations.",
+  "introduction": "Study material for Quadratic Equations.",
+  "lessonText": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-quadratic-e-771f11aaf2.pdf|NEB_Notes_Nepal_Grade_11_Quadratic_Equations_Solved_Exercises)",
+  "isPrescribedText": false,
+  "contentSchemaVersion": 2,
+  "sections": [
+    {
+      "heading": "Introduction",
+      "content": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-quadratic-e-771f11aaf2.pdf|NEB_Notes_Nepal_Grade_11_Quadratic_Equations_Solved_Exercises)"
+    }
+  ],
+  "definitions": [],
+  "formulas": [],
+  "stepByStepExamples": [],
+  "quickRevisionPoints": [],
+  "commonMistakesToAvoid": [],
+  "keyGlossary": [],
+  "sourceReferences": [],
+  "version": 1,
+  "author": "NEB Notes Nepal",
+  "lastUpdated": "2026-12-25T16:25:54Z",
+  "readTimeMinutes": 1,
+  "unitNumber": 1,
+  "unitTitle": "Algebra",
+  "section": "Textbook Units",
+  "outlinePath": [
+    "Quadratic Equations"
+  ],
+  "contentModelVersion": 1,
+  "orderedContent": [
+    {
+      "type": "pdf",
+      "src": "/documents/editor-content/neb-notes-nepal-grade-11-quadratic-e-771f11aaf2.pdf",
+      "caption": "NEB_Notes_Nepal_Grade_11_Quadratic_Equations_Solved_Exercises"
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../lib/authContext';
+import { useToast } from '../../components/ui/motion/ToastProvider';
 import { PhoneInput } from '../../components/PhoneInput';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { ProfilePhotoUploader } from '../../components/ProfilePhotoUploader';
@@ -82,6 +83,7 @@ function ProfileContent() {
     uploadProfilePicture,
     removeProfilePicture,
   } = useAuth();
+  const toast = useToast();
 
   // Verification & action state
   const [resending, setResending] = useState(false);
@@ -289,6 +291,7 @@ function ProfileContent() {
     try {
       await uploadProfilePicture(file);
       setSaveSuccess(true);
+      toast('Profile picture updated.', 'success');
     } catch (err: unknown) {
       const errObj = err as { message?: string };
       setActionError(errObj.message || 'Could not upload profile picture.');
@@ -303,6 +306,7 @@ function ProfileContent() {
     try {
       await removeProfilePicture();
       setSaveSuccess(true);
+      toast('Profile picture removed.', 'success');
     } catch (err: unknown) {
       const errObj = err as { message?: string };
       setActionError(errObj.message || 'Could not remove profile picture.');
@@ -457,6 +461,7 @@ function ProfileContent() {
       setDateOfBirth(dobTrimmed);
       setPreferredSubjects(validPreferredSubjects);
       setSaveSuccess(true);
+      toast('Student profile saved successfully.', 'success');
       setIsDirty(false);
     } catch (err: unknown) {
       console.error('Failed to update student profile:', err);
@@ -612,14 +617,6 @@ function ProfileContent() {
           >
             Student Dashboard <ArrowRight className="h-3.5 w-3.5" />
           </Link>
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="px-4 py-2 rounded-full border border-[#D2D2D7] bg-[#F5F5F7] hover:bg-[#E5E5EA] text-xs font-semibold text-[#1D1D1F] transition-all flex items-center space-x-1.5"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>Sign Out</span>
-          </button>
         </div>
       </div>
 
@@ -1348,6 +1345,24 @@ function ProfileContent() {
             Joined on {new Date(profile.createdAt).toLocaleDateString()}
           </p>
         )}
+      </div>
+
+      {/* Sign-out stays available, but is placed at the end of the student's profile. */}
+      <div className="flex flex-col gap-3 rounded-3xl border border-[#E5E5EA] bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-1">
+          <h2 className="text-sm font-bold text-[#1D1D1F]">Account actions</h2>
+          <p className="text-xs leading-relaxed text-[#6E6E73]">
+            Finished studying on this device? You can safely sign out here. Your account and saved learning progress are not deleted.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleSignOut}
+          className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-full border border-[#F0CACA] bg-[#FFF7F7] px-4 py-2.5 text-xs font-semibold text-[#A12626] transition-colors hover:bg-[#FDECEC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A12626] sm:self-center"
+        >
+          <LogOut className="h-3.5 w-3.5" />
+          Sign out of this device
+        </button>
       </div>
     </div>
   );

@@ -197,14 +197,14 @@ function VerifyEmailContent() {
           )}
 
           {error && (
-            <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 text-left flex items-start space-x-2">
+            <div role="alert" aria-live="assertive" className="auth-feedback-panel p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 text-left flex items-start space-x-2">
               <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
 
           {resendSuccess && (
-            <div className="p-3.5 rounded-2xl bg-[#34C759]/10 border border-[#34C759]/20 text-xs text-[#248A3D] text-left flex items-start space-x-2">
+            <div role="status" aria-live="polite" className="auth-feedback-panel p-3.5 rounded-2xl bg-[#34C759]/10 border border-[#34C759]/20 text-xs text-[#248A3D] text-left flex items-start space-x-2">
               <CheckCircle2 className="w-4 h-4 text-[#34C759] shrink-0 mt-0.5" />
               <span>A fresh verification link has been sent to your email. Please check your inbox and spam folder.</span>
             </div>
@@ -229,6 +229,7 @@ function VerifyEmailContent() {
                 type="button"
                 onClick={handleCheckStatus}
                 disabled={checkingStatus}
+                aria-busy={checkingStatus}
                 className="w-full py-3 px-4 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-sm font-semibold transition-all disabled:opacity-50 flex items-center justify-center space-x-2 shadow-apple-sm"
               >
                 {checkingStatus ? (
@@ -248,6 +249,7 @@ function VerifyEmailContent() {
                 type="button"
                 onClick={handleResend}
                 disabled={resendCooldown > 0 || resending}
+                aria-busy={resending}
                 className="w-full py-2.5 px-4 rounded-full border border-[#D2D2D7] bg-[#F5F5F7] hover:bg-[#E5E5EA] text-xs font-semibold text-[#1D1D1F] transition-all disabled:opacity-50 flex items-center justify-center space-x-2"
               >
                 {resending ? (

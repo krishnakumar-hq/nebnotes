@@ -66,7 +66,7 @@ function VisualContainer({
   legend,
 }: VisualContainerProps) {
   return (
-    <div className="my-6 rounded-2xl border border-[#DCE5E4] bg-white p-5 shadow-sm sm:p-7">
+    <div className="my-6 w-full min-w-0 rounded-2xl border border-[#DCE5E4] bg-white p-2 shadow-sm sm:p-7">
       <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2">
@@ -97,7 +97,7 @@ function VisualContainer({
         </div>
       </div>
 
-      <div className="relative overflow-hidden rounded-xl border border-[#DCE5E4] bg-[#F8F8F5] p-4">
+      <div className="relative w-full min-w-0 overflow-hidden rounded-xl border border-[#DCE5E4] bg-[#F8F8F5] p-2 sm:p-4">
         {children}
       </div>
 
@@ -153,7 +153,7 @@ export function Unit01CriticalThinkingVisual() {
         { label: 'Critical Precept', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_u01_l01" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -309,7 +309,7 @@ export function Unit02FamilyVisual() {
         { label: 'Caregiving Flow', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_u02_l01" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -465,7 +465,7 @@ export function Unit03SportsVisual() {
         { label: 'Mancini Revival', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_u03_l01" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -621,7 +621,7 @@ export function Unit04TechnologyVisual() {
         { label: 'Air Bearings', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_u04_l01" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -777,7 +777,7 @@ export function Unit05EducationVisual() {
         { label: 'Scientific Aspiration', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_u05_l01" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -933,7 +933,7 @@ export function Unit06MoneyEconomyVisual() {
         { label: 'Acquirer Clearing', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_u06_l01" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -1089,7 +1089,7 @@ export function Unit07HumourVisual() {
         { label: 'Social Cohesion', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_u07_l01" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -1245,7 +1245,7 @@ export function Unit08HumanCultureVisual() {
         { label: 'Cultural Cleanliness', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_u08_l01" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -1401,7 +1401,7 @@ export function Unit09EcologyEnvironmentVisual() {
         { label: 'Stafford Mudslide Buffer', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_u09_l01" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -1557,7 +1557,7 @@ export function Unit10CareerOpportunitiesVisual() {
         { label: 'Institutional Verification', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_u10_l01" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -1713,7 +1713,7 @@ export function Unit11HobbiesVisual() {
         { label: 'Thoreau\'s Morning Walk', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_u11_l01" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -1869,7 +1869,7 @@ export function Unit12AnimalWorldVisual() {
         { label: 'Cellular Co-existence', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_u12_l01" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -2025,7 +2025,7 @@ export function Unit13HistoryVisual() {
         { label: 'Rebuilding Hope', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_u13_l01" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -2181,7 +2181,7 @@ export function Unit14HumanRightsVisual() {
         { label: 'Systemic Restitution', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_u14_l01" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -2337,7 +2337,7 @@ export function Unit15LeisureEntertainmentVisual() {
         { label: 'Authentic Experience', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_u15_l01" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -2493,7 +2493,7 @@ export function Unit16FantasyVisual() {
         { label: 'Romantic Resolution', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_u16_l01" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -2649,7 +2649,7 @@ export function Unit17WarPeaceVisual() {
         { label: 'Juggut\'s Moral Sacrifice', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_u17_l01" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -2805,7 +2805,7 @@ export function Unit18MusicCreationVisual() {
         { label: 'Harmonic Mastery', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_u18_l01" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -2961,7 +2961,7 @@ export function Unit19MigrationDiasporaVisual() {
         { label: 'Hybrid Cultural Identity', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_u19_l01" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -3117,7 +3117,7 @@ export function Unit20PowerPoliticsVisual() {
         { label: 'Feminist Critique', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_u20_l01" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -3273,7 +3273,7 @@ export function Story01NeighboursVisual() {
         { label: 'Shared Childbirth Joy', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_ss_01" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -3429,7 +3429,7 @@ export function Story02RespectableWomanVisual() {
         { label: 'Decisive Epiphany', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_ss_02" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -3585,7 +3585,7 @@ export function Story03DevotedSonVisual() {
         { label: 'Loss of Autonomy', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_ss_03" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -3741,7 +3741,7 @@ export function Story04TreasureForestVisual() {
         { label: 'Lethal Plant Thorn', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_ss_04" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -3897,7 +3897,7 @@ export function Story05MyOldHomeVisual() {
         { label: 'The Road Created by Walking', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_ss_05" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -4053,7 +4053,7 @@ export function Story06HalfClosedEyesVisual() {
         { label: 'Buddha\'s Compassionate Gaze', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_ss_06" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -4209,7 +4209,7 @@ export function Story07EnormousWingsVisual() {
         { label: 'Patient Skyward Escape', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_ss_07" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -4365,7 +4365,7 @@ export function Poem01ADayVisual() {
         { label: 'Mortal Gray Twilight', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_pm_01" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -4521,7 +4521,7 @@ export function Poem02EveryMorningIWakeVisual() {
         { label: 'Reverent Acceptance', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_pm_02" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -4677,7 +4677,7 @@ export function Poem03OwnRouteVisual() {
         { label: 'Liberated Self-Determination', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_pm_03" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -4833,7 +4833,7 @@ export function Poem04AwakeningAgeVisual() {
         { label: 'Radiant Universal Brotherhood', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_pm_04" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -4989,7 +4989,7 @@ export function Poem05SoftStormVisual() {
         { label: 'Jacaranda Petals of Peace', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_pm_05" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -5145,7 +5145,7 @@ export function Essay01OnLibrariesVisual() {
         { label: 'Enduring Intellectual Freedom', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_es_01" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -5301,7 +5301,7 @@ export function Essay02MarriageSocialInstitutionVisual() {
         { label: 'Societal Cohesion', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_es_02" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -5457,7 +5457,7 @@ export function Essay03KnowledgeWisdomVisual() {
         { label: 'Emancipated Humanity', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_es_03" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -5613,7 +5613,7 @@ export function Essay04HumilityVisual() {
         { label: 'Self-Reflective Humility', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_es_04" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -5769,7 +5769,7 @@ export function Essay05HumanRightsInequalityVisual() {
         { label: 'Egalitarian Reorientation', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_es_05" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -5925,7 +5925,7 @@ export function Play01MatterForHusbandVisual() {
         { label: 'Boudoir Hidden Reality', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_pl_01" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -6081,7 +6081,7 @@ export function Play02FacingDeathVisual() {
         { label: 'Monsieur Durand\'s Sacrifice', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_pl_02" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -6237,7 +6237,7 @@ export function Play03TheBullVisual() {
         { label: 'Bhimnidhi Tiwari\'s Satire', color: '#244A50' },
       ]}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <svg viewBox="0 0 800 340" className="w-full h-auto max-h-[340px] select-none">
           <defs>
             <linearGradient id="gradTeal_g12_eng_pl_03" x1="0%" y1="0%" x2="100%" y2="100%">

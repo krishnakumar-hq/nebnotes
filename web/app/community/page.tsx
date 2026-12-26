@@ -4,6 +4,8 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Breadcrumb } from '../../components/Breadcrumb';
+import { AvatarFanout } from '../../components/ui/motion/AnimatedPrimitives';
+import { useToast } from '../../components/ui/motion/ToastProvider';
 import { useAuth } from '../../lib/authContext';
 import {
   MessageSquare,
@@ -85,6 +87,7 @@ const SAMPLE_POSTS: CommunityPost[] = [
 
 export default function CommunityPage() {
   const { user } = useAuth();
+  const toast = useToast();
   const [selectedSubject, setSelectedSubject] = useState<string>('All');
   const [isPosting, setIsPosting] = useState<boolean>(false);
   const [title, setTitle] = useState('');
@@ -127,6 +130,7 @@ export default function CommunityPage() {
     };
 
     setPosts([newPost, ...posts]);
+    toast('Your question is visible in this session only; community publishing is not connected yet.', 'info');
     setTitle('');
     setQuestion('');
     setIsPosting(false);
@@ -155,6 +159,16 @@ export default function CommunityPage() {
             <span>Academic Discussion & Doubt Clearing</span>
           </span>
           <span className="text-xs text-[#86868B] hidden sm:inline">• Moderated Community</span>
+          <div className="ml-auto flex items-center gap-2">
+            <AvatarFanout
+              label="Visible discussion contributors"
+              items={filteredPosts.slice(0, 5).map((post) => ({
+                label: post.authorName,
+                initials: post.authorName.split(/\s+/).map((part) => part[0] || '').join('').slice(0, 2).toUpperCase(),
+              }))}
+            />
+            <span className="hidden text-[10px] font-semibold text-[#6E6E73] sm:inline">Contributors</span>
+          </div>
         </div>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>

@@ -1,4 +1,3 @@
-import { readChemistryLearning } from './chemistry-verification-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,13 +13,13 @@ try {
   try {
     ts = require('../node_modules/typescript/lib/typescript.js');
   } catch {
-    ts = require('typescript');
+    ts = require('../web/node_modules/typescript/lib/typescript.js');
   }
 }
 
 function loadData(relativePath) {
   const filename = path.join(root, relativePath);
-  const source = readChemistryLearning(filename);
+  const source = fs.readFileSync(filename, 'utf8');
   const js = ts.transpile(source, { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 });
   const exports = {};
   vm.runInNewContext(`(function(exports, require, module) { ${js}\n})`, { console }, { filename })(exports, require, { exports });
@@ -32,7 +31,9 @@ const u2 = loadData('shared/data/chemistryUnit2Learning.ts');
 const u3 = loadData('shared/data/chemistryUnit3Learning.ts');
 const u4 = loadData('shared/data/chemistryUnit4Learning.ts');
 const curriculum = fs.readFileSync(path.join(root, 'shared/data/grade11ChemistryUnits.ts'), 'utf8');
+const routePage = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx'), 'utf8');
 const router = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx'), 'utf8');
+assert.match(routePage, /ChapterNotesReaderClient/, 'The canonical chapter route delegates rendering to ChapterNotesReaderClient.');
 
 const arrays = [
   ['Unit 1 MCQs', u1.CHEMISTRY_UNIT1_MCQS], ['Unit 1 short answers', u1.CHEMISTRY_UNIT1_SHORT_ANSWERS],
@@ -82,9 +83,47 @@ assert.match(u4.CHEMISTRY_UNIT4_EXERCISES[8].question, /S\s*\|/);
 assert.equal(u4.CHEMISTRY_UNIT4_EXERCISES[8].solution.includes('Sulfur'), true, 'Unit 4 electron-attachment table answer identifies sulfur');
 assert.equal(u4.CHEMISTRY_UNIT4_MCQS.length, 12, 'Unit 4 rendered MCQ array count is source-data derived');
 
+function hasCanonicalChemistryChapterRoute(source, chapterId) {
+  const sourceFile = ts.createSourceFile(
+    'ChapterNotesReaderClient.tsx',
+    source,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  );
+  const isExactEquality = (node, identifier, expectedValue) => (
+    ts.isBinaryExpression(node)
+    && node.operatorToken.kind === ts.SyntaxKind.EqualsEqualsEqualsToken
+    && ts.isIdentifier(node.left)
+    && node.left.text === identifier
+    && ts.isStringLiteral(node.right)
+    && node.right.text === expectedValue
+  );
+  let found = false;
+  const visit = (node) => {
+    if (ts.isIfStatement(node)) {
+      const condition = node.expression;
+      if (
+        ts.isBinaryExpression(condition)
+        && condition.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken
+        && isExactEquality(condition.left, 'subjectId', 'g11-sci-chem')
+        && isExactEquality(condition.right, 'chapterId', chapterId)
+      ) {
+        found = true;
+      }
+    }
+    if (!found) ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
+  return found;
+}
+
 for (const route of ['g11-chem-c01', 'g11-chem-stoich-practice', 'g11-chem-c02', 'g11-chem-c03']) {
   assert.ok(curriculum.includes(`route: '/subjects/g11-sci-chem/chapters/${route}'`), `${route} is in the Chemistry index`);
-  assert.ok(router.includes(`chapterId === '${route}'`), `${route} is handled by the canonical chapter renderer`);
+  assert.ok(
+    hasCanonicalChemistryChapterRoute(router, route),
+    `${route} has an exact subject/chapter condition in the canonical chapter renderer`,
+  );
 }
 assert.ok(!/Project Work/i.test(JSON.stringify(arrays.map(([, items]) => items))), 'Project Work is excluded from question data');
 

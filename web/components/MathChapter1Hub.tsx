@@ -90,15 +90,15 @@ export function MathChapter1Hub({ previewItem }: SchoolLessonHubProps) {
   return (
     <div className="min-h-screen bg-[#FAF8F5] pb-24">
       <div className="bg-white/90 backdrop-blur-md border-b border-[#E5E5EA] sticky top-14 sm:top-16 z-30">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5">
           <Link
             href="/subjects/g11-sci-math"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0071E3] hover:underline"
+            className="inline-flex min-w-0 items-center gap-1.5 text-xs font-semibold text-[#0071E3] hover:underline"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Grade 11 Mathematics</span>
+            <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+            <span className="min-w-0 break-words">Back to Grade 11 Mathematics</span>
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-2">
             <BookmarkButton
               resourceId="g11-mat-text-c01"
               resourceType="notes"
@@ -154,82 +154,6 @@ export function MathChapter1Hub({ previewItem }: SchoolLessonHubProps) {
             })}
           </div>
         </header>
-
-        {/* MODULE 1: NOTES & CONCEPTS */}
-        <section id="section-notes" className="scroll-mt-28 space-y-8">
-          <div className="flex items-center gap-2.5 border-b border-[#E5E5EA] pb-3">
-            <div className="p-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">
-              <BookOpen className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-2xl font-bold tracking-tight text-[#1D1D1F]">Notes &amp; Theoretical Foundations</h2>
-              <p className="text-xs sm:text-sm text-[#86868B]">Logic, Sets, Real Number Line, Intervals &amp; Absolute Value</p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <VennDiagramVisualizer />
-            <RealNumberIntervalVisualizer />
-          </div>
-
-          <div className="divide-y divide-[#E5E5EA]">
-            {MATH_CHAPTER1_NOTES.map((section) => (
-              <div key={section.id} className="py-6 space-y-4">
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-lg bg-[#1D1D1F] text-white text-xs font-bold font-mono">
-                    {section.number}
-                  </span>
-                  <h3 className="text-lg sm:text-xl font-bold text-[#1D1D1F]">{section.title}</h3>
-                </div>
-                <div className="text-xs text-[#424245] space-y-1 pl-3 border-l-2 border-emerald-500/40">
-                  <span className="font-bold text-[#1D1D1F] uppercase tracking-wider block">Learning Outcomes:</span>
-                  <ul className="list-disc list-inside space-y-0.5">
-                    {section.learningOutcomes.map((lo, idx) => (
-                      <li key={idx}>{lo}</li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="text-sm sm:text-base text-[#1D1D1F] leading-relaxed overflow-x-auto">
-                  <MathRenderer content={section.content} />
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* MODULE 2: WORKED EXAMPLES */}
-        <section id="section-worked" className="scroll-mt-28 space-y-6">
-          <div className="flex items-center gap-2.5 border-b border-[#E5E5EA] pb-3">
-            <div className="p-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200">
-              <Calculator className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-2xl font-bold tracking-tight text-[#1D1D1F]">Worked Examples</h2>
-              <p className="text-xs sm:text-sm text-[#86868B]">{MATH_CHAPTER1_WORKED_EXAMPLES.length} Step-by-Step Textbook Models</p>
-            </div>
-          </div>
-
-          <div className="divide-y divide-[#E5E5EA]">
-            {MATH_CHAPTER1_WORKED_EXAMPLES.map((we) => (
-              <article key={we.id} className="py-6 space-y-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-bold text-amber-900">Worked Example {we.exampleNumber}</span>
-                  <span className="text-xs font-semibold text-[#6E6E73]">• {we.concept}</span>
-                </div>
-                <h3 className="text-base sm:text-lg font-bold text-[#1D1D1F]">{we.title}</h3>
-                <div className="text-[16px] text-[#1D1D1F] leading-relaxed">
-                  <MathRenderer content={we.problem} />
-                </div>
-                <MathSolutionLayout
-                  steps={we.steps}
-                  finalAnswer={we.finalAnswer}
-                  conclusion={we.conclusion}
-                  formatBoxedAnswer={formatBoxedAnswer}
-                />
-              </article>
-            ))}
-          </div>
-        </section>
 
         {/* MODULE 3: TEXTBOOK EXERCISES (1.1, 1.2, 1.3 — ALL VISIBLE) */}
         <section id="section-exercises" className="scroll-mt-28 space-y-6">
@@ -327,6 +251,82 @@ export function MathChapter1Hub({ previewItem }: SchoolLessonHubProps) {
                   ))}
                 </div>
               </div>
+            ))}
+          </div>
+        </section>
+
+        {/* MODULE 1: NOTES & CONCEPTS */}
+        <section id="section-notes" className="scroll-mt-28 space-y-8">
+          <div className="flex items-center gap-2.5 border-b border-[#E5E5EA] pb-3">
+            <div className="p-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">
+              <BookOpen className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold tracking-tight text-[#1D1D1F]">Notes &amp; Theoretical Foundations</h2>
+              <p className="text-xs sm:text-sm text-[#86868B]">Logic, Sets, Real Number Line, Intervals &amp; Absolute Value</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6">
+            <VennDiagramVisualizer />
+            <RealNumberIntervalVisualizer />
+          </div>
+
+          <div className="divide-y divide-[#E5E5EA]">
+            {MATH_CHAPTER1_NOTES.map((section) => (
+              <div key={section.id} className="py-6 space-y-4">
+                <div className="flex items-center gap-2">
+                  <span className="px-2.5 py-0.5 rounded-lg bg-[#1D1D1F] text-white text-xs font-bold font-mono">
+                    {section.number}
+                  </span>
+                  <h3 className="text-lg sm:text-xl font-bold text-[#1D1D1F]">{section.title}</h3>
+                </div>
+                <div className="text-xs text-[#424245] space-y-1 pl-3 border-l-2 border-emerald-500/40">
+                  <span className="font-bold text-[#1D1D1F] uppercase tracking-wider block">Learning Outcomes:</span>
+                  <ul className="list-disc list-inside space-y-0.5">
+                    {section.learningOutcomes.map((lo, idx) => (
+                      <li key={idx}>{lo}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="text-sm sm:text-base text-[#1D1D1F] leading-relaxed overflow-x-auto">
+                  <MathRenderer content={section.content} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* MODULE 2: WORKED EXAMPLES */}
+        <section id="section-worked" className="scroll-mt-28 space-y-6">
+          <div className="flex items-center gap-2.5 border-b border-[#E5E5EA] pb-3">
+            <div className="p-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200">
+              <Calculator className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold tracking-tight text-[#1D1D1F]">Worked Examples</h2>
+              <p className="text-xs sm:text-sm text-[#86868B]">{MATH_CHAPTER1_WORKED_EXAMPLES.length} Step-by-Step Textbook Models</p>
+            </div>
+          </div>
+
+          <div className="divide-y divide-[#E5E5EA]">
+            {MATH_CHAPTER1_WORKED_EXAMPLES.map((we) => (
+              <article key={we.id} className="py-6 space-y-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm font-bold text-amber-900">Worked Example {we.exampleNumber}</span>
+                  <span className="text-xs font-semibold text-[#6E6E73]">• {we.concept}</span>
+                </div>
+                <h3 className="text-base sm:text-lg font-bold text-[#1D1D1F]">{we.title}</h3>
+                <div className="text-[16px] text-[#1D1D1F] leading-relaxed">
+                  <MathRenderer content={we.problem} />
+                </div>
+                <MathSolutionLayout
+                  steps={we.steps}
+                  finalAnswer={we.finalAnswer}
+                  conclusion={we.conclusion}
+                  formatBoxedAnswer={formatBoxedAnswer}
+                />
+              </article>
             ))}
           </div>
         </section>

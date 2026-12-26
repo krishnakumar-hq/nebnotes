@@ -58,6 +58,7 @@ export function AdminMediaManager({ user }: { user: User }) {
   const [showOrphansOnly, setShowOrphansOnly] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<string | null>(null);
+  const [uploadPercent, setUploadPercent] = useState<number | null>(null);
   const [previewAsset, setPreviewAsset] = useState<{ asset: MediaAsset; objectUrl: string } | null>(null);
 
   const [reauthState, setReauthState] = useState<{
@@ -136,6 +137,7 @@ export function AdminMediaManager({ user }: { user: User }) {
       run: async () => {
         const token = await user.getIdToken(true);
         let uploadedCount = 0;
+        setUploadPercent(0);
 
         for (let fIdx = 0; fIdx < files.length; fIdx++) {
           const file = files[fIdx];
@@ -174,6 +176,7 @@ export function AdminMediaManager({ user }: { user: User }) {
               setUploadProgress(
                 `Uploading ${file.name} — chunk ${chunkIndex + 1}/${totalChunks}...`
               );
+              setUploadPercent(Math.round(((fIdx + ((chunkIndex + 1) / totalChunks)) / files.length) * 100));
               const chunkRes = await fetch('/api/admin/media', {
                 method: 'POST',
                 headers: {
@@ -206,6 +209,7 @@ export function AdminMediaManager({ user }: { user: User }) {
               throw new Error(fErr?.error || `Finalization failed for ${file.name}.`);
             }
             uploadedCount++;
+            setUploadPercent(Math.round(((fIdx + 1) / files.length) * 100));
           } catch (err) {
             await fetch('/api/admin/media', {
               method: 'POST',
@@ -221,6 +225,7 @@ export function AdminMediaManager({ user }: { user: User }) {
         }
 
         setUploadProgress(null);
+        setUploadPercent(null);
         setNotice(`Successfully uploaded ${uploadedCount} file(s) to D1 Media Storage.`);
         await loadMedia();
       },
@@ -324,6 +329,7 @@ export function AdminMediaManager({ user }: { user: User }) {
               await fn();
             } catch (e) {
               setUploadProgress(null);
+              setUploadPercent(null);
               setError(e instanceof Error ? e.message : 'Media operation failed.');
             }
           }
@@ -345,7 +351,9 @@ export function AdminMediaManager({ user }: { user: User }) {
               uploadFilesWithReauth(e.dataTransfer.files);
             }
           }}
-          className={`lg:col-span-8 bg-white border-2 border-dashed rounded-2xl p-6 text-center transition-colors ${
+          data-drag-over={dragOver}
+          aria-label="Educational media file dropzone"
+          className={`admin-media-dropzone lg:col-span-8 bg-white border-2 border-dashed rounded-2xl p-6 text-center transition-colors ${
             dragOver ? 'border-[#2E7D32] bg-[#F0F7F2]' : 'border-[#D2D2D7]'
           }`}
         >
@@ -371,7 +379,12 @@ export function AdminMediaManager({ user }: { user: User }) {
             />
           </label>
           {uploadProgress && (
-            <div className="mt-3 text-xs font-semibold text-[#2E7D32]">{uploadProgress}</div>
+            <div className="admin-upload-progress mt-3 space-y-2" role="status" aria-live="polite">
+              <div className="h-1.5 overflow-hidden rounded-full bg-[#E8EEE9]" role="progressbar" aria-label="Media upload progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={uploadPercent ?? 0}>
+                <div className="h-full rounded-full bg-[#2E7D32] transition-[width] duration-150" style={{ width: `${uploadPercent ?? 0}%` }} />
+              </div>
+              <p className="text-xs font-semibold text-[#2E7D32]">{uploadProgress} {uploadPercent !== null ? `· ${uploadPercent}%` : ''}</p>
+            </div>
           )}
         </div>
 
@@ -559,8 +572,8 @@ export function AdminMediaManager({ user }: { user: User }) {
 
       {/* Preview Modal */}
       {previewAsset && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-3xl w-full p-5 space-y-4 shadow-2xl">
+        <div className="admin-media-preview-overlay fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+          <div className="admin-media-preview-panel bg-white rounded-2xl max-w-3xl w-full p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between border-b border-[#E5E5EA] pb-3">
               <div className="text-sm font-bold text-[#1D1D1F] truncate">{previewAsset.asset.label}</div>
               <button

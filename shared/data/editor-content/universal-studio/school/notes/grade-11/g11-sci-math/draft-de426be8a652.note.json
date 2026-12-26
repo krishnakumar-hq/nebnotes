@@ -1,0 +1,45 @@
+{
+  "id": "draft-de426be8a652",
+  "subjectId": "g11-sci-math",
+  "chapterId": "g11-mat-text-c14",
+  "grade": "11",
+  "status": "published",
+  "stream": "science",
+  "title": "Probability",
+  "summary": "Study material for Probability.",
+  "introduction": "Study material for Probability.",
+  "lessonText": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-chapter-14--bbe8618bff.pdf|NEB_Notes_Nepal_Grade_11_Chapter_14_Probability_Exercise_14_1_Solutions)",
+  "isPrescribedText": false,
+  "contentSchemaVersion": 2,
+  "sections": [
+    {
+      "heading": "Introduction",
+      "content": "@[pdf](/documents/editor-content/neb-notes-nepal-grade-11-chapter-14--bbe8618bff.pdf|NEB_Notes_Nepal_Grade_11_Chapter_14_Probability_Exercise_14_1_Solutions)"
+    }
+  ],
+  "definitions": [],
+  "formulas": [],
+  "stepByStepExamples": [],
+  "quickRevisionPoints": [],
+  "commonMistakesToAvoid": [],
+  "keyGlossary": [],
+  "sourceReferences": [],
+  "version": 1,
+  "author": "NEB Notes Nepal",
+  "lastUpdated": "2026-12-25T16:34:34Z",
+  "readTimeMinutes": 1,
+  "unitNumber": 5,
+  "unitTitle": "Statistics and Probability",
+  "section": "Textbook Units",
+  "outlinePath": [
+    "Probability"
+  ],
+  "contentModelVersion": 1,
+  "orderedContent": [
+    {
+      "type": "pdf",
+      "src": "/documents/editor-content/neb-notes-nepal-grade-11-chapter-14--bbe8618bff.pdf",
+      "caption": "NEB_Notes_Nepal_Grade_11_Chapter_14_Probability_Exercise_14_1_Solutions"
+    }
+  ]
+}

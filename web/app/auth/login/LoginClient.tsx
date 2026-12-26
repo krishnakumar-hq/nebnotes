@@ -1,7 +1,7 @@
 'use client';
 
 
-import React, { useState, Suspense } from 'react';
+import React, { useEffect, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../../../lib/authContext';
@@ -10,6 +10,7 @@ import { sanitizeReturnUrl } from '../../../lib/securityUtils';
 import { TurnstileWidget } from '../../../components/TurnstileWidget';
 import { Breadcrumb } from '../../../components/Breadcrumb';
 import { SignInCard } from '../../../components/ui/sign-in-card-2';
+import { LoadingState, SkeletonSignInCard } from '../../../components/ui/states';
 import { Sparkles } from 'lucide-react';
 
 function LoginContent() {
@@ -19,12 +20,13 @@ function LoginContent() {
   // Enforce strictly relative URLs starting with a single '/' to prevent open redirect vulnerabilities
   const returnUrl = sanitizeReturnUrl(rawReturnUrl, '/');
 
-  const { signInWithEmail, signInWithGoogle, isConfigured } = useAuth();
+  const { user, loading: authLoading, signInWithEmail, signInWithGoogle, isConfigured } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [emailLoginStage, setEmailLoginStage] = useState('');
   const [googleLoading, setGoogleLoading] = useState(false);
   const isGoogleSigningInRef = React.useRef(false);
   const isSubmittingRef = React.useRef(false);
@@ -33,6 +35,19 @@ function LoginContent() {
   const [error, setError] = useState<string | null>(null);
   const [loginSuccess, setLoginSuccess] = useState(false);
 
+  // Existing sessions should not see the sign-in form again. Wait for Firebase
+  // to finish restoring the session before choosing the safe destination.
+  useEffect(() => {
+    if (authLoading || loading || googleLoading || !user) return;
+
+    // Keep an explicit, safe destination from protected pages. A direct visit to
+    // the student login portal should open the signed-in student's own profile.
+    const destination = rawReturnUrl && !returnUrl.startsWith('/auth/login')
+      ? returnUrl
+      : '/profile';
+    router.replace(destination);
+  }, [authLoading, loading, googleLoading, user, rawReturnUrl, returnUrl, router]);
+
   const completeLoginNavigation = async (targetPath: string, isNewBachelorUser = false) => {
     const currentUser = auth.currentUser;
     if (isNewBachelorUser) {
@@ -40,7 +55,7 @@ function LoginContent() {
       return;
     }
 
-    let destination = '/';
+    let destination = sanitizeReturnUrl(targetPath, '/');
 
     if (currentUser?.emailVerified && !rawReturnUrl) {
       try {
@@ -58,15 +73,13 @@ function LoginContent() {
         // Default to student homepage destination '/'
       }
     }
-    void targetPath;
-
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     setLoginSuccess(true);
     await new Promise((resolve) => setTimeout(resolve, prefersReduced ? 60 : 320));
-    router.push(destination);
+    router.replace(destination);
   };
 
   const handleEmailLogin = async (e: React.FormEvent) => {
@@ -81,6 +94,7 @@ function LoginContent() {
 
     isSubmittingRef.current = true;
     setLoading(true);
+    setEmailLoginStage('Verifying security check…');
 
     try {
       // 1. Verify Turnstile token on server
@@ -95,6 +109,7 @@ function LoginContent() {
       }
 
       // 2. Sign in with Firebase
+      setEmailLoginStage('Signing in securely…');
       await signInWithEmail(email.trim(), password, rememberMe);
       if (returnUrl.startsWith('/bachelors') && auth.currentUser && !auth.currentUser.emailVerified) {
         router.push(`/auth/verify-email?returnUrl=${encodeURIComponent(returnUrl)}`);
@@ -118,6 +133,7 @@ function LoginContent() {
       }
     } finally {
       setLoading(false);
+      setEmailLoginStage('');
       isSubmittingRef.current = false;
     }
   };
@@ -162,6 +178,19 @@ function LoginContent() {
     }
   };
 
+  if (authLoading) {
+    return <SkeletonSignInCard label="Checking your student session" />;
+  }
+
+  if (user) {
+    return (
+      <LoadingState
+        variant="page"
+        message="You are already signed in. Opening your profile…"
+      />
+    );
+  }
+
   return (
     <div className="student-auth-page min-h-screen bg-[#F5F5F7]/60 py-10 px-4 sm:px-6 lg:px-8 flex flex-col justify-center">
       <div className="max-w-md w-full mx-auto space-y-6">
@@ -190,7 +219,7 @@ function LoginContent() {
           forgotPasswordHref="/auth/forgot-password"
           onSubmit={handleEmailLogin}
           submitLabel="Sign In to Account"
-          loadingLabel="Signing In..."
+          loadingLabel={emailLoginStage || "Signing In..."}
           loading={loading}
           success={loginSuccess}
           successLabel="Signed in — opening NEB Notes…"

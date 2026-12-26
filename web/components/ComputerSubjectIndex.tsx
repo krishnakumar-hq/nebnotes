@@ -16,6 +16,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { Breadcrumb } from './Breadcrumb';
+import { useNavigationMemoryState } from '../lib/useNavigationMemoryState';
 import { GRADE11_COMPUTER_UNITS_META } from '../../shared/data/grade11ComputerChapters';
 
 const UNIT_ICONS = [
@@ -29,13 +30,13 @@ const UNIT_ICONS = [
   ShieldCheck,    // Unit 8: Information Security & Cyber Law
 ];
 
-export function ComputerSubjectIndex() {
-  const [streamFilter, setStreamFilter] = useState<'all' | 'science' | 'management'>('all');
+export function ComputerSubjectIndex({ subjectId = 'g11-sci-cs' }: { subjectId?: string }) {
+  const [streamFilter, setStreamFilter] = useNavigationMemoryState<'all' | 'science' | 'management'>(subjectId, 'stream-filter', 'all');
 
   const units = GRADE11_COMPUTER_UNITS_META;
 
   return (
-    <div className="min-h-screen bg-slate-50/50 py-8">
+    <div className="computer-subject-index min-h-screen bg-slate-50/50 py-8">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Breadcrumb */}
         <Breadcrumb
@@ -46,7 +47,7 @@ export function ComputerSubjectIndex() {
         />
 
         {/* Hero Banner */}
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#40359B] via-[#5B4BCE] to-[#19A7B5] p-6 sm:p-10 text-white shadow-xl">
+        <div className="computer-subject-index__hero relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#40359B] via-[#5B4BCE] to-[#19A7B5] p-6 sm:p-10 text-white shadow-xl">
           <div className="relative z-10 max-w-3xl space-y-4">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur-md">
               <Laptop className="h-3.5 w-3.5 text-cyan-200" />
@@ -140,7 +141,7 @@ export function ComputerSubjectIndex() {
             return (
               <div
                 key={unit.id}
-                className="group relative flex flex-col justify-between rounded-3xl border border-indigo-100/80 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#5B4BCE]/40 hover:shadow-xl"
+                className="computer-subject-index__unit-card group relative flex flex-col justify-between rounded-3xl border border-indigo-100/80 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#5B4BCE]/40 hover:shadow-xl"
               >
                 <div>
                   {/* Top Bar */}
@@ -195,7 +196,7 @@ export function ComputerSubjectIndex() {
                     <span className="font-bold text-slate-700">{unit.theoryMarks} Theory Marks</span>
                   </div>
 
-                  <Link
+                  <Link prefetch={false}
                     href={route}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-[#5B4BCE] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#40359B]"
                   >

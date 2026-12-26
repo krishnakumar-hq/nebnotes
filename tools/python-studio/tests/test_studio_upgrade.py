@@ -36,7 +36,7 @@ from cloud.importers import compress_image_preserving_gif, import_docx, import_p
 from cloud.lesson_workspace import find_lesson_draft, list_lesson_drafts, normalize_content_label, save_private_lesson_mcq_drafts
 from cloud.manifest_client import load_local_manifest
 from cloud.mcq_importer import parse_mcq_text
-from cloud.preview_server import build_preview_server_env, build_preview_urls, find_available_loopback_port, preview_server_ready
+from cloud.preview_server import build_preview_server_env, build_preview_urls, find_available_loopback_port, find_existing_preview_port, preview_server_ready
 from cloud.studio_updater import backup_studio_and_drafts, read_installed_version
 from cloud.static_publisher import collect_static_media_paths, find_tsx_cli, stage_static_media_assets
 
@@ -223,6 +223,22 @@ class LessonWorkspaceTests(unittest.TestCase):
 
 
 class PreviewServerTests(unittest.TestCase):
+    def test_existing_preview_server_detection_accepts_only_next_loopback_message(self):
+        output = """
+Another next dev server is already running.
+
+You can access the existing server at http://127.0.0.1:61384,
+or run taskkill /PID 17800 /F to stop it and start a new one.
+"""
+        self.assertEqual(find_existing_preview_port(output), 61384)
+        self.assertIsNone(
+            find_existing_preview_port("You can access the existing server at http://localhost:61384")
+        )
+        self.assertIsNone(
+            find_existing_preview_port("You can access the existing server at http://127.0.0.1:70000")
+        )
+        self.assertIsNone(find_existing_preview_port("No existing server was reported."))
+
     def test_preview_urls_use_ipv4_loopback_and_validate_preview_id(self):
         page, draft = build_preview_urls(43127, "a" * 32)
         self.assertEqual(page, "http://127.0.0.1:43127/editor-preview?id=" + ("a" * 32))
@@ -712,7 +728,7 @@ class ManifestDiagnosticsUpdaterTests(unittest.TestCase):
         self.assertIsNotNone(manifest)
         self.assertGreater(len(manifest["subjects"]), 50)
         self.assertGreater(len(manifest["chapters"]), 300)
-        self.assertEqual(read_installed_version(STUDIO_DIR), "2.2.6")
+        self.assertEqual(read_installed_version(STUDIO_DIR), "2.3.0")
 
         with tempfile.TemporaryDirectory() as tmp:
             draft_dir = Path(tmp) / "drafts"

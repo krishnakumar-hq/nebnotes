@@ -8,7 +8,7 @@
     "dev": "npm --prefix web run dev",
     "start": "npm --prefix web run start",
     "lint": "npm --prefix web run lint",
-    "test": "node scripts/verify-chemistry-content.mjs && node scripts/run-tsx.cjs scripts/verify-grade11-english.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-chapter-map.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-lesson1.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-lesson2.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-lesson3.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-lesson15.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-lesson17.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-unit7.ts && node scripts/run-tsx.cjs scripts/verify-math-textbook-standard.ts && node scripts/verify-all-physics.mjs && node scripts/run-tsx.cjs scripts/audit_duplicates.ts && node scripts/run-tsx.cjs scripts/verify-calendar.ts && node scripts/run-tsx.cjs scripts/verify-bachelors-csit.ts",
+    "test": "node scripts/verify-chemistry-content.mjs && node scripts/run-tsx.cjs scripts/verify-grade11-english.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-chapter-map.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-exercise-first.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-lesson1.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-lesson2.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-lesson3.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-lesson15.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-lesson17.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-unit7.ts && node scripts/run-tsx.cjs scripts/verify-math-textbook-standard.ts && node scripts/verify-all-physics.mjs && node scripts/run-tsx.cjs scripts/audit_duplicates.ts && node scripts/run-tsx.cjs scripts/verify-calendar.ts && node scripts/run-tsx.cjs scripts/verify-bachelors-csit.ts",
     "test:bachelors": "node scripts/run-tsx.cjs scripts/verify-bachelors-csit.ts",
     "test:math-lesson1": "node scripts/run-tsx.cjs scripts/verify-grade11-math-lesson1.ts",
     "test:math-lesson2": "node scripts/run-tsx.cjs scripts/verify-grade11-math-lesson2.ts",
@@ -37,7 +37,7 @@
     "typecheck:mobile": "npm --prefix mobile run typecheck",
     "test:redesign": "node scripts/run-tsx.cjs scripts/verify-redesign-and-separation.ts && node scripts/run-tsx.cjs scripts/verify-student-progress.ts",
     "test:student-progress": "node scripts/run-tsx.cjs scripts/verify-student-progress.ts",
-    "test:security": "node -e \"const p=require('path'),cp=require('child_process'); for (const s of ['scripts/verify-security.ts','scripts/verify-bachelors-auth-security.ts','scripts/verify-admin-auth-events.ts','scripts/verify-rbac-security.ts','scripts/verify-portal-and-upload.ts']) { const r=cp.spawnSync(process.execPath,[p.resolve('node_modules/tsx/dist/cli.mjs'),p.resolve(s)],{stdio:'inherit',env:{...process.env,NODE_PATH:p.resolve('web/node_modules')}}); if ((r.status??1)!==0) process.exit(r.status??1); }\"",
+    "test:security": "node -e \"const p=require('path'),cp=require('child_process'); for (const s of ['scripts/verify-security.ts','scripts/verify-bachelors-auth-security.ts','scripts/verify-admin-auth-events.ts','scripts/verify-rbac-security.ts','scripts/verify-portal-and-upload.ts','scripts/verify-security-hardening.ts']) { const r=cp.spawnSync(process.execPath,[p.resolve('node_modules/tsx/dist/cli.mjs'),p.resolve(s)],{stdio:'inherit',env:{...process.env,NODE_PATH:p.resolve('web/node_modules')}}); if ((r.status??1)!==0) process.exit(r.status??1); }\"",
     "test:rbac": "node -e \"const p=require('path'),cp=require('child_process'); const r=cp.spawnSync(process.execPath,[p.resolve('node_modules/tsx/dist/cli.mjs'),p.resolve('scripts/verify-rbac-security.ts')],{stdio:'inherit',env:{...process.env,NODE_PATH:p.resolve('web/node_modules')}}); process.exit(r.status??1);\"",
     "test:bachelors-auth": "node -e \"const p=require('path'),cp=require('child_process'); const r=cp.spawnSync(process.execPath,[p.resolve('node_modules/tsx/dist/cli.mjs'),p.resolve('scripts/verify-bachelors-auth-security.ts')],{stdio:'inherit',env:{...process.env,NODE_PATH:p.resolve('web/node_modules')}}); process.exit(r.status??1);\"",
     "test:analytics": "node -e \"const p=require('path'),cp=require('child_process'); const r=cp.spawnSync(process.execPath,[p.resolve('node_modules/tsx/dist/cli.mjs'),p.resolve('scripts/verify-analytics.ts')],{stdio:'inherit',env:{...process.env,NODE_PATH:p.resolve('web/node_modules')}}); process.exit(r.status??1);\"",
@@ -56,7 +56,9 @@
     "admin:generate-editor-catalog": "node scripts/generate-editor-content-catalog.mjs",
     "test:ui-states": "node scripts/run-tsx.cjs scripts/verify-seven-ui-states.ts",
     "test:e2e:preview": "node scripts/run-editor-preview-e2e.cjs",
-    "test:glossary": "node scripts/run-tsx.cjs scripts/verify-glossary-index.ts"
+    "test:glossary": "node scripts/run-tsx.cjs scripts/verify-glossary-index.ts",
+    "test:motion-system": "node scripts/run-tsx.cjs scripts/verify-motion-system.ts",
+    "test:math-exercise-first": "node scripts/run-tsx.cjs scripts/verify-grade11-math-exercise-first.ts"
   },
   "keywords": [
     "neb",

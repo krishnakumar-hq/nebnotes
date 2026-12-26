@@ -59,7 +59,7 @@ console.log('\n====================================================');
 console.log('2. VERIFYING CHAPTER 2 STRUCTURAL INVENTORY');
 console.log('====================================================');
 
-const ch2Data = { ...loadData('shared/data/physicsChapter2Learning.ts'), ...loadData('shared/data/physicsChapter2Mcqs.server.ts') };
+const ch2Data = loadData('shared/data/physicsChapter2Learning.ts');
 
 console.log(`- Theory sections: ${ch2Data.PHYSICS_CHAPTER2_NOTES.length} (Expected: 6)`);
 console.log(`- Worked examples: ${ch2Data.PHYSICS_CHAPTER2_WORKED_EXAMPLES.length} (Expected: 11)`);
@@ -218,8 +218,11 @@ console.log('\n====================================================');
 console.log('6. VERIFYING ROUTING & COMPONENT INTEGRATION');
 console.log('====================================================');
 
-const pageContent = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx'), 'utf8');
-assert.ok(pageContent.includes('PhysicsChapter2Hub'), 'PhysicsChapter2Hub must be imported in chapter page');
+const pageContentShell = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/page.tsx'), 'utf8');
+assert.ok(pageContentShell.includes('ChapterNotesReaderClient'), 'Canonical chapter route must delegate to ChapterNotesReaderClient.');
+const chapterReaderContent = fs.readFileSync(path.join(root, 'web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx'), 'utf8');
+const pageContent = chapterReaderContent;
+assert.ok(pageContent.includes('PhysicsChapter2Hub'), 'PhysicsChapter2Hub must be imported in the canonical chapter reader');
 assert.ok(pageContent.includes("chapterId === 'g11-phy-c02' || chapterId === 'chapter-2'"), 'PhysicsChapter2Hub must be dispatched for g11-phy-c02');
 
 console.log('✓ Chapter 2 routing and component wiring verified.');

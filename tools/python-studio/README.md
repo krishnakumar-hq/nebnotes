@@ -7,6 +7,13 @@ Website: https://nebnotes.pages.dev
 
 ## Which Studio version should you run?
 
+### 2.3.0 draft safety and Windows installation
+
+- The default local draft location is `%LOCALAPPDATA%\NEBNotesNepal\ContentStudio\Drafts`, outside the repository checkout.
+- On first launch, legacy drafts in `tools/python-studio/drafts` and `%USERPROFILE%\\.nebnotes-content-editor\\drafts` are copied into the new location. Original files are retained; identical files are skipped and filename collisions are copied under `Legacy Imports` without overwriting the active draft.
+- Additions include the dedicated Windows PowerShell installation/update guide at `docs/PYTHON_STUDIO_WINDOWS_INSTALL_UPDATE.md`.
+- The repository is currently public. The app's GitHub authentication check disables cloud draft storage for public repositories; do not store unpublished questions, answers, answer keys or other private drafts on any branch of this repository.
+
 ### 2.2.6 authoring workspace fixes
 
 - The Study Content page now has its own vertical scrollbar and supports mouse-wheel scrolling without replacing the text editor's own scrollbar.
@@ -28,7 +35,7 @@ Website: https://nebnotes.pages.dev
 - The current Grade 6–7 chapter registry is still incomplete. The UI now exposes the subject entries that exist; empty chapter lists must be populated from the correct CDC textbooks before lesson authoring can use those subjects.
 
 
-The current release candidate is **Python Studio 2.2.6**. It builds on the secure student MCQ workflow and chapter bulk importer with screen-aware windows, a larger scrollable Markdown + LaTeX writing surface, a working School Q&A bank from Chapter Notes, corrected Grade 6–10 subject filtering and more reliable next-MCQ numbering.
+The current application release is **Python Studio 2.3.0**. It preserves the 2.2.6 authoring workflows and moves the default local draft store out of the public repository checkout, safely copies supported legacy draft folders, and documents clean installation, updating, backup and rollback on Windows.
 
 - Use the latest `master` branch; do not use the old PR #84 feature branch.
 - **Import whole School chapter once…** accepts notes plus very-short, short, long, numerical/derivation and important Q&A sections in one paste. Notes and each question are stored separately under the same lesson in one review PR.
@@ -38,11 +45,7 @@ The current release candidate is **Python Studio 2.2.6**. It builds on the secur
 - **D1 admin forms:** Calendar, Notice and Result forms now have clear New actions, scrollable labelled fields, pre-save validation, and a post-save refresh that reselects the updated record at its new version.
 - Keep the separate preservation checkout `C:\\Krishna\\EduAPP` untouched. Do not copy individual Python files into it.
 
-The intended integration checkout is:
-
-`C:\\Krishna\\EduAPP-cloud-studio-integration`
-
-Use that existing folder. Do not clone over it or overwrite the preservation checkout.
+For a separate installation, use `C:\\Krishna\\NEBNotes-Python-Studio`. Do not clone into, overwrite, or modify `C:\\Krishna\\EduAPP` or any existing worktree. Follow `docs/PYTHON_STUDIO_WINDOWS_INSTALL_UPDATE.md` for the exact PowerShell commands.
 
 ## 1. Requirements
 
@@ -57,7 +60,7 @@ The launcher creates a Python virtual environment under tools/python-studio/.ven
 
 ## 2. Sync the release before launching
 
-Use the latest `master` branch in the integration checkout. PR #84 and PR #89 are already merged. Do not switch back to the old feature branch. The current repository head is Python Studio 2.2.5. Chapter Notes is free-form for both School and CSIT. The optional School Q&A importer provides a complete answer preview, Markdown copy and an insert-into-notes action; separate question records are created only when explicitly selected.
+Use the latest `master` branch in the dedicated installation checkout. PR #84 and PR #93 are merged; do not use the stale `feature/nebnotes-cloud-first-python-studio` branch. The current application release is Python Studio 2.3.0. Chapter Notes is free-form for both School and CSIT. The optional School Q&A importer provides a complete answer preview, Markdown copy and an insert-into-notes action; separate question records are created only when explicitly selected.
 
 ## 3. Launch the app
 
@@ -71,26 +74,25 @@ Do not launch the old Python editor from a different checkout. The application d
 
 ## 4. Connect to GitHub cloud drafts
 
-The Studio can authenticate with GitHub CLI or the GH_TOKEN / GITHUB_TOKEN process environment. Cloud draft storage is intentionally allowed only when the target GitHub repository is **private**.
+The Studio can authenticate with GitHub CLI or the GH_TOKEN / GITHUB_TOKEN process environment. Cloud draft storage is intentionally allowed only when the target GitHub repository is **private**; this repository is currently public, so that feature is blocked.
 
-**Current repository visibility:** GitHub currently reports `krishnakumar-hq/nebnotes` as a **private** repository. Its `python-studio-drafts` branch inherits that repository visibility and is accessible to repository collaborators, not to the public website. The Studio's private-repository check should therefore allow **Save to Cloud** / **Cloud Drafts & Revs** when GitHub authentication is valid. Recheck the repository visibility before storing confidential material; if the repository is ever made public, every branch becomes publicly readable.
+**Current repository visibility (verified 2026-12-24):** GitHub reports `krishnakumar-hq/nebnotes` as **public**. The `python-studio-drafts` branch is therefore publicly readable. The existing `check_github_connection` implementation rejects cloud-draft sessions when the repository is public. Keep unpublished/private material in the LocalAppData draft folder; do not place it on any repository branch.
 
 The branch link is:
 
 https://github.com/krishnakumar-hq/nebnotes/tree/python-studio-drafts
 
-**Do not merge `python-studio-drafts` into `master`.** It is a draft-data branch, not a software feature branch. Private cloud drafts are not public curriculum content.
+**Do not merge `python-studio-drafts` into `master`.** It is a draft-data branch, not a software feature branch. Because this repository is public, any content on that branch is also publicly readable; audit its existing contents before assuming it contains only safe-to-share material. Unpublished cloud-draft data is not student-facing curriculum, but it is not private while the repository is public.
 
 ### Local drafts versus cloud drafts — read this carefully
 
 The current implementation still has local recovery behavior:
 
-- The **Save Draft** action writes to the local tools/python-studio/drafts folder.
-- The editor's automatic recovery also writes local draft and recovery JSON files.
-- Those local draft folders are ignored by Git and are not published to the website.
-- **Save to Cloud** writes to GitHub's python-studio-drafts branch and creates remote revision history.
+- **Save Draft** and automatic recovery use the per-user LocalAppData draft folder by default.
+- Existing repository-local and legacy editor draft folders are copy-migrated on first launch; originals are not deleted.
+- **Save to Cloud** is unavailable while this repository is public. The application rejects the cloud-draft session instead of writing unpublished content to a publicly readable branch.
 
-The application retains local recovery data. **Local Save Draft** is stored on this computer and is not published to the website. The repository is currently private, so **Save to Cloud** and **Cloud Drafts & Revs** pass the private-repository gate when GitHub authentication is valid. The `python-studio-drafts` branch is accessible to repository collaborators; do not merge it into `master` or treat its contents as student-facing publication.
+The application retains local recovery data in `%LOCALAPPDATA%\\NEBNotesNepal\\ContentStudio\\Drafts` by default. GitHub currently reports this repository as public, so **Save to Cloud** and **Cloud Drafts & Revs** are blocked by the app's private-repository gate. Never treat a branch in a public repository as private storage.
 
 ### Export all drafts as one file
 
@@ -101,7 +103,7 @@ When you need help reviewing your unfinished work, use the one-click exporter:
 3. Double-click `EXPORT_PYTHON_STUDIO_DRAFTS.bat`.
 4. Attach the resulting `NEBNotes-Python-Drafts.zip` from your Desktop (or Documents) in ChatGPT.
 
-The ZIP gathers JSON drafts from the configured Studio draft folder, the preserved LocalAppData folder, the older editor draft folder, and the repository-local draft folder. It can also download JSON from the private `python-studio-drafts` branch. Those contents are visible to repository collaborators; inspect the archive carefully before sharing it. A cloud-network failure does not stop the local export. It never changes, deletes, uploads or publishes your drafts. Review the ZIP before sharing; it contains unpublished content. Tokens, passwords, environment variables and Git credentials are excluded.
+The ZIP gathers JSON drafts from the configured Studio draft folder, the LocalAppData folder, the older editor draft folder, and the repository-local draft folder. It can also download JSON from the `python-studio-drafts` branch. That branch is publicly readable because the repository is public; audit existing content before downloading or sharing it. A cloud-network failure does not stop the local export. It never changes, deletes, uploads or publishes your drafts. Review the ZIP before sharing; it contains unpublished content. Tokens, passwords, environment variables and Git credentials are excluded.
 
 ## 5. Sync existing website content
 
@@ -160,13 +162,13 @@ Accepted starts include `Question 1:`, `Q1:`, or numbered headings such as `1. Q
 
 Use **MCQ bank for this chapter…** from the lesson composer. It inherits the selected Grade, Stream, Subject, Chapter, Topic and Subtopic. In **Import batch…**, paste all numbered questions and A–D options into the first box. Paste the separate answer-key and explanation source into the second box. Click **Parse questions + options + answer sheet**, inspect the complete queue, then click **Create one public MCQ PR**. The importer matches answer rows by the question numbers, not by list order.
 
-- **Save Cloud Draft**, **Save ALL as Cloud Drafts** and **Load private drafts** require private-repository access and valid GitHub authentication. This repository is currently private, so these actions should be available to authorized collaborators. Recheck repository visibility before storing unpublished content.
+- **Save Cloud Draft**, **Save ALL as Cloud Drafts** and **Load private drafts** require private-repository access and valid GitHub authentication. They are disabled while this repository is public. Do not store unpublished MCQ questions, correct answers or answer keys on any branch here.
 - **Create one public MCQ PR** publishes the complete validated import queue in one reviewable PR without using cloud drafts. It generates a unique ID for each MCQ and retains its source question number.
 - **NEEDS REVIEW** items (missing A–D option, answer key, explanation or other validation issue) block the public batch.
 - The publisher validates the exact Grade/Stream/Subject/Chapter destination, adds the questions to `shared/data/publishedMcqs.json`, regenerates the server-only answer-key map, and opens one GitHub PR. Correct answers are not sent to the student browser.
 - **Preview as Student** and **Preview in Website Renderer** let you inspect individual questions without publishing them.
 
-**Current MCQ content status:** The publishing and server-grading workflow is implemented, but `shared/data/publishedMcqs.json` is currently empty. The automated 22-item test uses synthetic questions; it does not mean the real Grade 12 Physics Chapter 25 question set has been entered.
+**Current MCQ content status (verified against `master` on 2026-12-24):** `shared/data/publishedMcqs.json` contains one Grade 12 Physics record for Chapter 22 (`g12-phy-c22`). It does not contain the requested Grade 12 Physics Chapter 25 collection of 22 MCQs. The automated 22-item test uses synthetic questions; it does not prove that the real Chapter 25 set has been entered. No fabricated MCQs were added as part of this software release.
 - Students see the question only after the content PR passes required checks, is reviewed and merged, and the production website deployment succeeds. The question/options are sent to the browser without the answer key. The server grades a verified student's submission and then returns correct/incorrect feedback and the explanation.
 
 **CSIT programming MCQs:** choose TU B.Sc. CSIT → Semester → Course → Unit in the main Study Content composer. Structured MCQs are extracted into the same server-only registry, keeping correctIndex out of the public course resource; long-answer questions remain in the normal resource. The published MCQ player appears on that matching CSIT Unit page.
@@ -219,19 +221,19 @@ A GitHub pull request being created is not the same as a page being published. F
 
 ## 8. Authentication and troubleshooting
 
-- **GitHub cloud save is disabled:** verify that the repository is still private and that `gh auth status` shows the correct account with repository access. If the repository has become public, stop storing unpublished answers and answer keys on its branches.
+- **GitHub cloud save is disabled:** this repository is currently public, so the application rejects cloud-draft connections. `gh auth status` only verifies CLI authentication; it does not make public branches private.
 - **Site Library shows unavailable sources:** connect a fresh Admin Firebase ID token and sync again. Do not interpret an unavailable source as zero records.
 - **D1 save returns a version conflict:** reload the current website record, compare versions, then re-apply the intended edit. Do not force an overwrite.
 - **Static PR cannot be prepared:** verify Git, GitHub CLI, Node.js, repository remote access, and the `tsx` dependency under root `node_modules` (npm workspace-hoisted) or `web/node_modules`. Run `npm ci --legacy-peer-deps` from the repository root if needed.
 - **Website preview does not open:** launch with `tools/python-studio/RUN_PYTHON_STUDIO.bat`. The renderer binds to a dedicated `127.0.0.1` port and uses the isolated `web/.next-python-studio-preview` output directory. Check `tools/python-studio/drafts/preview-server.log`. Run `npm ci --legacy-peer-deps` only if `npm ls --workspace web --depth=0` reports missing or invalid dependencies, or the package lock has changed.
-- **MCQ PR does not show the question yet:** private Cloud Drafts are not public. A school MCQ must be set to Published and sent with Create Public MCQ PR; a CSIT resource must be published from its exact Course/Unit. Merge the generated content PR and wait for a successful production deployment. Check that learning-progress recording is enabled for the student if attempt storage reports an opt-out.
+- **MCQ PR does not show the question yet:** saving a local private draft does not publish it, and cloud drafts are disabled while this repository is public. A school MCQ must be set to Published and sent with Create Public MCQ PR; a CSIT resource must be published from its exact Course/Unit. Merge the generated content PR and wait for a successful production deployment. Check that learning-progress recording is enabled for the student if attempt storage reports an opt-out.
 - **Launcher fails:** read tools/python-studio/logs/startup.log.
 
 Never paste access tokens into GitHub issues, pull-request descriptions, content drafts, screenshots, or this documentation.
 
 ## 9. Current verification limits
 
-This documentation is maintained with the current Python Studio source. The new whole-chapter importer, two-source MCQ batch import, question-category tabs and reader spacing changes are in draft PR #93 and are not yet part of master. Cloud draft storage requires private-repository access. A green CI run verifies automated tests/builds; it is not a substitute for checking your actual lesson in the local browser preview.
+This documentation describes the current Python Studio source. The whole-chapter importer, two-source MCQ batch import, question-category tabs and reader spacing work from PR #93 are merged into master. Cloud draft storage requires private-repository access and remains disabled while this repository is public. A green CI run verifies automated tests/builds; it is not a substitute for checking your actual lesson in the local browser preview.
 
 Still not verified end-to-end:
 

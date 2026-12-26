@@ -53,11 +53,11 @@ export function CalendarDayModal({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 md:p-6 animate-in fade-in duration-200"
+      className="calendar-day-modal fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 md:p-6 animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl sm:rounded-3xl w-full max-w-lg sm:max-w-xl max-h-[85dvh] sm:max-h-[88dvh] flex flex-col min-h-0 border border-[#E5E5EA] shadow-apple-2xl overflow-hidden transition-all transform scale-100 select-text"
+        className="calendar-day-modal-panel bg-white rounded-2xl sm:rounded-3xl w-full max-w-lg sm:max-w-xl max-h-[85dvh] sm:max-h-[88dvh] flex flex-col min-h-0 border border-[#E5E5EA] shadow-apple-2xl overflow-hidden transition-all transform scale-100 select-text"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Bar - Fixed, Non-scrolling */}

@@ -19,6 +19,7 @@ import {
 import { PhoneInput } from '../../../components/PhoneInput';
 import { Breadcrumb } from '../../../components/Breadcrumb';
 import { UserCheck, Loader2, AlertCircle, ArrowRight, Camera, X } from 'lucide-react';
+import { SkeletonProfileForm } from '../../../components/ui/states';
 
 function CompleteProfileContent() {
   const router = useRouter();
@@ -246,11 +247,7 @@ function CompleteProfileContent() {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-[#F1F5F0] flex items-center justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-[#0071E3]" />
-      </div>
-    );
+    return <SkeletonProfileForm label="Checking your student session and preparing the profile form" />;
   }
 
   return (

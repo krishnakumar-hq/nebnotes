@@ -76,20 +76,20 @@ export async function GET(req: NextRequest) {
   }
 
   const mediaStorage = getMediaBucket();
-  let mediaDetail = 'MEDIA_DB binding is unavailable. Create nebnotes-media-prod / nebnotes-media-preview and bind as MEDIA_DB.';
+  let mediaDetail = 'MEDIA_DB binding is unavailable. Bind the existing production and preview D1 media databases before profile image and lesson media uploads can work.';
   let mediaStatus: 'available' | 'unavailable' = 'unavailable';
   if (mediaStorage) {
     try {
       const quota = await mediaStorage.getQuotaSummary();
       mediaStatus = 'available';
-      mediaDetail = `D1 binary media storage (MEDIA_DB) is active: ${Math.round(quota.usedBytes / (1024 * 1024))} MiB used of ${Math.round(quota.quotaBytes / (1024 * 1024))} MiB free-tier cap.`;
+      mediaDetail = `Cloudflare D1 is active for profile pictures and managed lesson media: ${Math.round(quota.usedBytes / (1024 * 1024))} MiB used of ${Math.round(quota.quotaBytes / (1024 * 1024))} MiB free-tier cap.`;
     } catch (error) {
       mediaDetail = describeD1Failure(error, 'media storage quota/schema');
     }
   }
   checked({
     id: 'school-media-storage',
-    source: 'Cloudflare D1 media storage',
+    source: 'Cloudflare D1 media storage and profile pictures',
     status: mediaStatus,
     detail: mediaDetail,
   });

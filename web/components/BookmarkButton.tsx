@@ -5,6 +5,7 @@ import { Bookmark } from 'lucide-react';
 import { dataStore } from '../lib/dataStore';
 import { ResourceCategory } from '../../shared';
 import { analyticsTracker } from '../lib/analytics/tracker';
+import { useToast } from './ui/motion/ToastProvider';
 
 interface BookmarkButtonProps {
   resourceId: string;
@@ -25,6 +26,7 @@ export const BookmarkButton: React.FC<BookmarkButtonProps> = ({
 }) => {
   const [isSaved, setIsSaved] = useState(false);
   const [animating, setAnimating] = useState(false);
+  const toast = useToast();
 
   useEffect(() => {
     setIsSaved(dataStore.isBookmarked(resourceId));
@@ -40,6 +42,7 @@ export const BookmarkButton: React.FC<BookmarkButtonProps> = ({
       chapterId,
     });
     setIsSaved(newState);
+    toast(newState ? `Saved "${title}" for revision.` : `Removed "${title}" from saved items.`, 'success');
     if (newState) {
       analyticsTracker.trackEvent('lesson_bookmarked', {
         immediate: true,

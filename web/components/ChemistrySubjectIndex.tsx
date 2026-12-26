@@ -6,6 +6,7 @@ import { ArrowRight, Atom, BookOpen, CircleHelp, FlaskConical, LockKeyhole } fro
 import { GRADE11_CHEMISTRY_AREAS, GRADE11_CHEMISTRY_UNITS, Grade11ChemistryUnit } from '../../shared/data/grade11ChemistryUnits';
 import { dataStore } from '../lib/dataStore';
 import { Breadcrumb } from './Breadcrumb';
+import { useNavigationMemoryState } from '../lib/useNavigationMemoryState';
 
 const areaColors: Record<Grade11ChemistryUnit['area'], string> = {
   general: 'border-emerald-100 bg-emerald-50/45',
@@ -22,7 +23,7 @@ const badgeColors: Record<Grade11ChemistryUnit['status'], string> = {
 
 export function ChemistrySubjectIndex() {
   const subject = dataStore.getSubjectById('g11-sci-chem');
-  const [activeArea, setActiveArea] = useState<string>('all');
+  const [activeArea, setActiveArea] = useNavigationMemoryState('g11-sci-chem', 'active-area', 'all');
   const visibleUnits = useMemo(
     () => activeArea === 'all' ? GRADE11_CHEMISTRY_UNITS : GRADE11_CHEMISTRY_UNITS.filter((unit) => unit.area === activeArea),
     [activeArea],
@@ -34,7 +35,7 @@ export function ChemistrySubjectIndex() {
 
   const renderUnit = (unit: Grade11ChemistryUnit) => {
     const canOpen = Boolean(unit.route);
-    const className = `group relative flex min-h-[230px] flex-col rounded-2xl border p-4 shadow-[0_12px_35px_-34px_rgba(15,23,42,.7)] transition duration-200 sm:p-5 ${areaColors[unit.area]} ${canOpen ? 'hover:-translate-y-0.5 hover:shadow-md' : ''}`;
+    const className = `chemistry-subject-index__unit-card group relative flex min-h-[230px] flex-col rounded-2xl border p-4 shadow-[0_12px_35px_-34px_rgba(15,23,42,.7)] transition duration-200 sm:p-5 ${areaColors[unit.area]} ${canOpen ? 'hover:-translate-y-0.5 hover:shadow-md' : ''}`;
     const content = (
       <>
         <div className="flex items-start justify-between gap-3">
@@ -61,7 +62,7 @@ export function ChemistrySubjectIndex() {
     );
 
     return canOpen ? (
-      <Link key={unit.number} href={unit.route!} className={`${className} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700`} aria-label={`Unit ${unit.number}: ${unit.title}. ${unit.statusLabel}. ${unit.route === '/questions/q-g11-chem-stoich-01' ? 'Open the supplementary practice question.' : 'Open the lesson.'}`}>
+      <Link prefetch={false} key={unit.number} href={unit.route!} className={`${className} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700`} aria-label={`Unit ${unit.number}: ${unit.title}. ${unit.statusLabel}. ${unit.route === '/questions/q-g11-chem-stoich-01' ? 'Open the supplementary practice question.' : 'Open the lesson.'}`}>
         {content}
       </Link>
     ) : (
@@ -72,7 +73,7 @@ export function ChemistrySubjectIndex() {
   };
 
   return (
-    <main className="min-h-screen bg-[#fbfaf5] pb-16">
+    <main className="chemistry-subject-index min-h-screen bg-[#fbfaf5] pb-16">
       <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Link href="/grades/11" className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-800 hover:text-emerald-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">← Back to Grade 11</Link>
@@ -84,7 +85,7 @@ export function ChemistrySubjectIndex() {
         </div>
         <Breadcrumb items={[{ label: 'Grade 11 Subjects', href: '/grades/11' }, { label: 'Chemistry' }]} />
 
-        <section className="relative mt-5 overflow-hidden rounded-[2rem] border border-emerald-100 bg-[linear-gradient(116deg,#effaf3_0%,#f7fbf8_48%,#fff5e8_100%)] p-5 shadow-[0_18px_55px_-42px_rgba(16,79,54,.45)] sm:p-8 lg:p-10">
+        <section className="chemistry-subject-index__hero relative mt-5 overflow-hidden rounded-[2rem] border border-emerald-100 bg-[linear-gradient(116deg,#effaf3_0%,#f7fbf8_48%,#fff5e8_100%)] p-5 shadow-[0_18px_55px_-42px_rgba(16,79,54,.45)] sm:p-8 lg:p-10">
           <div className="pointer-events-none absolute -right-14 -top-20 h-64 w-64 rounded-full bg-emerald-200/30 blur-3xl" />
           <div className="relative grid items-center gap-7 lg:grid-cols-[1fr_auto]">
             <div className="max-w-3xl">

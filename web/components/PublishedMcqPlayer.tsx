@@ -1,10 +1,12 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { CheckCircle, XCircle, RotateCcw, Award, ArrowRight, LockKeyhole } from 'lucide-react';
+import { CheckCircle, XCircle, RotateCcw, Award, ArrowRight, LockKeyhole, Loader2 } from 'lucide-react';
+import { SkeletonMcqQuestion } from './ui/states';
 import { useAuth } from '../lib/authContext';
 import { auth } from '../lib/firebase';
 import { MathRenderer } from './MathRenderer';
+import { AnimatedCheckmark, NumberOdometer } from './ui/motion/AnimatedPrimitives';
 
 type ChapterOption = { id: string; title: string };
 type PublicOption = { key: string; text: string };
@@ -257,18 +259,18 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
   };
 
   if (loading) {
-    return <div className="rounded-2xl border border-[#E5E5EA] bg-white p-6 text-sm text-[#6E6E73]">Loading published MCQs for this chapter…</div>;
+    return <SkeletonMcqQuestion label="Loading published MCQs for this chapter" />;
   }
 
   return (
-    <section className="space-y-5 rounded-2xl border border-[#E5E5EA] bg-white p-5 sm:p-7">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <section className="space-y-5 rounded-2xl border border-[#E5E5EA] bg-white p-3 sm:p-7">
+      <div className="flex w-full min-w-0 flex-col gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-[#0071E3]">Published chapter MCQs</p>
           <h3 className="mt-1 text-xl font-semibold text-[#1D1D1F]">{subjectTitle}</h3>
           <p className="mt-1 text-sm text-[#6E6E73]">Questions are checked on the server. Answer explanations appear after you submit.</p>
         </div>
-        <label className="min-w-[220px] text-xs font-medium text-[#6E6E73]">
+        <label className="w-full text-xs font-medium text-[#6E6E73] sm:max-w-md sm:self-end">
           Chapter
           <select value={chapterId} onChange={(event) => setChapterId(event.target.value)} className="mt-1 block w-full rounded-lg border border-[#D2D2D7] bg-white px-3 py-2 text-sm text-[#1D1D1F]">
             {chapters.map((chapter) => <option key={chapter.id} value={chapter.id}>{chapter.title}</option>)}
@@ -289,7 +291,9 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
 
       {!loadError && items.length === 0 && (
         <div className="rounded-xl bg-[#F5F5F7] p-5 text-sm text-[#6E6E73]">
-          No published Studio MCQs are available for this chapter yet. Private drafts do not appear here.
+          {programme === 'csit'
+            ? 'No interactive MCQs have been published for this unit yet. The written questions and solutions in Notes & Practice remain available above; they are not automatically converted into multiple-choice options.'
+            : 'No published Studio MCQs are available for this chapter yet. Private drafts do not appear here.'}
         </div>
       )}
 
@@ -298,7 +302,7 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
           <Award className="mx-auto h-10 w-10 text-[#0071E3]" />
           <h4 className="text-xl font-semibold text-[#1D1D1F]">Chapter quiz completed</h4>
           <p className="text-sm text-[#6E6E73]">
-            {previewOnly ? 'Preview score' : 'Server-recorded score'}: {Number(quizSummary?.correct_answers ?? score)} / {Number(quizSummary?.total_questions ?? items.length)}
+            {previewOnly ? 'Preview score' : 'Server-recorded score'}: <NumberOdometer value={Number(quizSummary?.correct_answers ?? score)} className="inline-flex" /> / <NumberOdometer value={Number(quizSummary?.total_questions ?? items.length)} className="inline-flex" />
             {quizSummary?.accuracy_percent !== undefined ? ' · ' + Number(quizSummary.accuracy_percent) + '%' : ''}
           </p>
           <p className="text-xs text-[#6E6E73]">{previewOnly ? 'No student record was changed.' : 'Your submitted answers were saved to your student learning record.'}</p>
@@ -309,10 +313,10 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
       )}
 
       {!completed && current && (
-        <div className="space-y-5">
+        <div key={current.id} className="published-mcq-question space-y-5">
           <div className="flex items-center justify-between text-xs text-[#6E6E73]">
             <span>Question {currentIndex + 1} of {items.length} · {current.marks} mark(s) · {current.difficulty}</span>
-            <span>Score: {score} / {currentIndex + (feedback ? 1 : 0)}</span>
+            <span className="inline-flex items-center gap-1">Score: <NumberOdometer value={score} className="inline-flex" /> / {currentIndex + (feedback ? 1 : 0)}</span>
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-[#F0F0F2]">
             <div className="h-full rounded-full bg-[#0071E3] transition-all" style={{ width: (((currentIndex + 1) / items.length) * 100) + '%' }} />
@@ -330,13 +334,21 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
               if (feedback && isCorrect) style = 'border-emerald-500 bg-emerald-50 text-emerald-900';
               else if (feedback && isSelected) style = 'border-rose-400 bg-rose-50 text-rose-900';
               return (
-                <button key={option.key} type="button" onClick={() => void submitAnswer(option.key)} disabled={(previewOnly && !previewQuestion) || Boolean(selectedOption) || submitting || (!previewOnly && !verifiedStudent)} className={'flex w-full items-start justify-between gap-3 rounded-xl border p-4 text-left text-sm disabled:cursor-not-allowed disabled:opacity-70 ' + style}>
+                <button key={option.key} type="button" aria-pressed={isSelected} onClick={() => void submitAnswer(option.key)} disabled={(previewOnly && !previewQuestion) || Boolean(selectedOption) || submitting || (!previewOnly && !verifiedStudent)} aria-busy={isSelected && submitting} className={'published-mcq-option flex w-full items-start justify-between gap-3 rounded-xl border p-4 text-left text-sm disabled:cursor-not-allowed disabled:opacity-70 ' + style}>
                   <span className="flex items-start gap-3">
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[#D2D2D7] bg-white text-xs font-bold">{option.key}</span>
                     <span className="pt-0.5"><MathRenderer content={option.text} /></span>
                   </span>
-                  {feedback && isCorrect && <CheckCircle className="h-5 w-5 shrink-0 text-emerald-600" />}
-                  {feedback && isSelected && !isCorrect && <XCircle className="h-5 w-5 shrink-0 text-rose-600" />}
+                  {submitting && isSelected ? (
+                    <span className="inline-flex shrink-0 items-center gap-2 text-xs font-semibold text-[#2E7D32]" role="status" aria-label="Submitting answer">
+                      <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+                      <span className="sr-only">Submitting answer…</span>
+                    </span>
+                  ) : feedback && isCorrect ? (
+                    <AnimatedCheckmark size={22} className="shrink-0 text-emerald-600" />
+                  ) : feedback && isSelected && !isCorrect ? (
+                    <XCircle className="h-5 w-5 shrink-0 text-rose-600" />
+                  ) : null}
                 </button>
               );
             })}
@@ -350,11 +362,11 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
           )}
           {previewOnly && <p className="text-sm text-[#6E6E73]">Preview answers stay in this session and are never saved.</p>}
           {submitError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{submitError}</p>}
-          {submitting && <p className="text-sm text-[#6E6E73]">Checking your answer and saving your attempt…</p>}
+          {submitting && <p role="status" aria-live="polite" className="flex items-center gap-2 text-sm text-[#6E6E73]"><Loader2 className="h-4 w-4 animate-spin text-[#2E7D32]" aria-hidden="true" /> Checking your answer and saving your attempt…</p>}
 
           {feedback && (
             <div className={'space-y-2 rounded-xl border p-4 ' + (feedback.isCorrect ? 'border-emerald-200 bg-emerald-50' : 'border-rose-200 bg-rose-50')}>
-              <p className={'text-sm font-bold ' + (feedback.isCorrect ? 'text-emerald-800' : 'text-rose-800')}>{feedback.isCorrect ? 'Correct answer' : 'Incorrect answer'}</p>
+              <p className={'flex items-center gap-2 text-sm font-bold ' + (feedback.isCorrect ? 'text-emerald-800' : 'text-rose-800')}>{feedback.isCorrect && <AnimatedCheckmark size={20} />}<span>{feedback.isCorrect ? 'Correct answer' : 'Incorrect answer'}</span></p>
               <p className="text-sm text-[#1D1D1F]">Correct option: {feedback.correctOption}. <MathRenderer content={feedback.correctOptionText} /></p>
               {feedback.explanation && <div className="border-t border-black/10 pt-2 text-sm leading-relaxed text-[#374151]"><MathRenderer content={feedback.explanation} /></div>}
               <p className="text-xs font-medium text-emerald-800">Attempt saved to your student learning record.</p>

@@ -70,8 +70,20 @@ jobs:
       - name: Verify consent, navigation and approved homepage content
         run: npm run test:consent-navigation
 
+      - name: Verify homepage quick access, bilingual date and contact destinations
+        run: npm run test:website-repairs
+
+      - name: Verify shared UI states and progressive loading safeguards
+        run: npm run test:ui-states
+
+      - name: Verify global motion system and protected action wiring
+        run: npm run test:motion-system
+
       - name: Run LaTeX / KaTeX regression checks
         run: node scripts/run-tsx.cjs web/scripts/test-math-rendering.ts
+
+      - name: Run full curriculum and mathematics content verification
+        run: npm test
 
       - name: Run combined security test suites
         run: npm run test:security
@@ -110,6 +122,9 @@ jobs:
 
       - name: Run standard Next.js build
         run: npm run build
+
+      - name: Verify every curriculum lesson is pre-rendered for Workers Free
+        run: node scripts/run-tsx.cjs scripts/verify-static-lesson-prerender.ts
 
       - name: Build OpenNext Cloudflare Worker
         env:

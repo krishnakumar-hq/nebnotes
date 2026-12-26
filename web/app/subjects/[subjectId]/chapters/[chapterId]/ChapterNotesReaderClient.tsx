@@ -7,7 +7,7 @@ import dynamic from 'next/dynamic';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import { useStaticContentVisibility } from '../../../../../lib/useStaticContentVisibility';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Breadcrumb } from '../../../../../components/Breadcrumb';
 import { MathRenderer } from '../../../../../components/MathRenderer';
 import { StructuredNoteReader } from '../../../../../components/StructuredNoteReader';
@@ -97,17 +97,23 @@ import {
   Search,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   Layers,
   BookCheck,
   Star,
   X,
   AlertCircle,
+  Copy,
+  Check,
 } from 'lucide-react';
+import { useToast } from '../../../../../components/ui/motion/ToastProvider';
 
 function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, previewItem }: { previewSubjectId?: string; previewChapterId?: string; previewItem?: ManagedSiteContent } = {}) {
   const params = useParams();
   const searchParams = useSearchParams();
   const router = useRouter();
+  const toast = useToast();
+  const prefersReducedMotion = useReducedMotion();
 
   const subjectId = previewSubjectId || params?.subjectId as string;
   const chapterId = previewChapterId || params?.chapterId as string;
@@ -131,6 +137,19 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
   const sourceNote = controlledChapter ? (loadedNote?.chapterId === chapterId ? loadedNote.note : null) : baseNote;
   const hiddenStaticContentIds = useStaticContentVisibility();
   const note = sourceNote && hiddenStaticContentIds && !hiddenStaticContentIds.has(sourceNote.id) ? sourceNote : null;
+  const isCurrentPythonStudioPairLesson = subjectId === 'g11-sci-math' && chapterId === 'g11-mat-text-c10';
+  const studentFacingNoteSections = useMemo(() => {
+    const sections = note?.sections || [];
+    if (
+      isCurrentPythonStudioPairLesson
+      && sections.length === 1
+      && sections[0].heading.trim().toLowerCase() === 'introduction'
+      && /@\[(?:pdf|document)\]/i.test(sections[0].content)
+    ) {
+      return [{ ...sections[0], heading: 'Chapter Study Material' }];
+    }
+    return sections;
+  }, [isCurrentPythonStudioPairLesson, note]);
   const isGrade11MathChapter1 = subjectId === 'g11-sci-math' && chapterId === getGrade11MathTextbookChapterId(1);
   const isGrade11MathFunctions = subjectId === 'g11-sci-math' && chapterId === getGrade11MathTextbookChapterId(2);
   const isGrade11MathCurveSketching = subjectId === 'g11-sci-math' && chapterId === getGrade11MathTextbookChapterId(3);
@@ -142,6 +161,12 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
       if (isGrade11MathChapter1) return [];
       const questions = dataStore.getQuestions({ chapterId, subjectId })
         .filter((question) => hiddenStaticContentIds && question.type !== 'mcq' && !hiddenStaticContentIds.has(question.id));
+      if (isCurrentPythonStudioPairLesson) {
+        return questions.filter((question) => (
+          question.chapterId === chapterId
+          && (question.status === 'published' || question.status === 'verified')
+        ));
+      }
       if (isGrade11MathFunctions) return questions.filter((question) => question.status === 'verified');
       if (subjectId === 'g11-sci-math' && chapter?.number === 2) {
         return questions.sort((left, right) => (
@@ -151,11 +176,50 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
       }
       return questions;
     },
-    [chapter?.number, chapterId, subjectId, isGrade11MathChapter1, isGrade11MathFunctions, hiddenStaticContentIds],
+    [chapter?.number, chapterId, subjectId, isCurrentPythonStudioPairLesson, isGrade11MathChapter1, isGrade11MathFunctions, hiddenStaticContentIds],
   );
-  const chapterImportantQuestions = useMemo(() => dataStore.getImportantQuestions({ chapterId, subjectId }), [chapterId, subjectId]);
-  const questionSections = useMemo(() => dataStore.getQuestionSectionsByChapter(chapterId), [chapterId]);
-  const exercises = useMemo(() => dataStore.getExercisesByChapter(chapterId), [chapterId]);
+  const chapterImportantQuestions = useMemo(() => {
+    const questions = dataStore.getImportantQuestions({ chapterId, subjectId });
+    return isCurrentPythonStudioPairLesson
+      ? questions.filter((question) => (
+        question.chapterId === chapterId
+        && (question.status === 'published' || question.status === 'verified')
+      ))
+      : questions;
+  }, [chapterId, isCurrentPythonStudioPairLesson, subjectId]);
+  const questionSections = useMemo(() => {
+    if (!isCurrentPythonStudioPairLesson) return dataStore.getQuestionSectionsByChapter(chapterId);
+    const counts = new Map<string, number>();
+    allChapterQuestions.forEach((question) => {
+      if (question.sectionName) counts.set(question.sectionName, (counts.get(question.sectionName) || 0) + 1);
+    });
+    return Array.from(counts, ([sectionName, count]) => ({ sectionName, count }));
+  }, [allChapterQuestions, chapterId, isCurrentPythonStudioPairLesson]);
+  const exercises = useMemo(() => {
+    if (!isCurrentPythonStudioPairLesson) return dataStore.getExercisesByChapter(chapterId);
+    const entries = new Map<string, { exerciseNumber: string; count: number; topicTitle?: string; sectionName?: string; label?: string }>();
+    allChapterQuestions.forEach((question) => {
+      const exerciseNumber = question.exerciseNumber
+        || question.curriculumRef?.match(/Exercise\s+([\d.]+)/i)?.[1];
+      if (!exerciseNumber) return;
+      const key = question.sectionName ? `${question.sectionName}:::${exerciseNumber}` : exerciseNumber;
+      const existing = entries.get(key);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        entries.set(key, {
+          exerciseNumber,
+          count: 1,
+          topicTitle: question.topicTitle,
+          sectionName: question.sectionName,
+          label: question.sectionName ? `${question.sectionName} — Ex ${exerciseNumber}` : `Exercise ${exerciseNumber}`,
+        });
+      }
+    });
+    return Array.from(entries.values()).sort((left, right) => (
+      left.exerciseNumber.localeCompare(right.exerciseNumber, undefined, { numeric: true })
+    ));
+  }, [allChapterQuestions, chapterId, isCurrentPythonStudioPairLesson]);
   const dedicatedExercises = subjectId === 'g11-sci-math'
     ? GRADE11_MATH_TEXTBOOK_EXERCISES.filter((exercise) => exercise.chapterNumber === chapter?.number && exercise.dedicatedPage)
     : [];
@@ -193,10 +257,14 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
   const [selectedSection, setSelectedSection] = useState<string>(initialSection);
   const [selectedExercise, setSelectedExercise] = useState<string>(initialExercise);
   const [selectedType, setSelectedType] = useState<string>(initialType);
+  const [activeLearningSection, setActiveLearningSection] = useState<'notes' | 'questions' | 'important' | 'mcqs'>(
+    initialType === 'all' ? 'notes' : 'questions',
+  );
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   // Desktop sidebar collapsed state
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
+  // Start with the lesson reader expanded; the syllabus remains available in the narrow rail.
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(true);
   // Mobile drawer open state
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState<boolean>(false);
   const [chapterHistoryUnavailable, setChapterHistoryUnavailable] = useState(false);
@@ -204,6 +272,114 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
   // Font size toggle for prescribed lesson text
   const [readingTextFontSize, setReadingTextFontSize] = useState<'base' | 'lg'>('base');
   const [isReadingTextCollapsed, setIsReadingTextCollapsed] = useState<boolean>(false);
+  const [readingProgress, setReadingProgress] = useState(0);
+  const [copiedLessonLink, setCopiedLessonLink] = useState(false);
+
+  const handleCopyLessonLink = async () => {
+    if (typeof navigator === 'undefined' || typeof navigator.clipboard?.writeText !== 'function') {
+      toast('Clipboard access is unavailable in this browser.', 'error');
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedLessonLink(true);
+      toast('Lesson link copied to clipboard.', 'success');
+      window.setTimeout(() => setCopiedLessonLink(false), 1800);
+    } catch {
+      toast('Could not copy this lesson link. Copy the address from your browser instead.', 'error');
+    }
+  };
+
+  // Measure only prescribed lesson text, not the whole page or the later question bank.
+  useEffect(() => {
+    if (!note?.lessonText || isReadingTextCollapsed || typeof window === 'undefined') {
+      setReadingProgress(0);
+      return;
+    }
+    let frame = 0;
+    const updateProgress = () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        const section = document.getElementById('section-lesson-text');
+        if (!section) { setReadingProgress(0); return; }
+        const rect = section.getBoundingClientRect();
+        const sectionTop = window.scrollY + rect.top;
+        const sectionBottom = sectionTop + rect.height;
+        const readingLine = window.scrollY + Math.min(window.innerHeight * 0.72, window.innerHeight - 80);
+        const distance = Math.max(1, sectionBottom - sectionTop);
+        setReadingProgress(Math.round(Math.max(0, Math.min(100, ((readingLine - sectionTop) / distance) * 100))));
+      });
+    };
+    updateProgress();
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress);
+    return () => {
+      window.removeEventListener('scroll', updateProgress);
+      window.removeEventListener('resize', updateProgress);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [note?.lessonText, isReadingTextCollapsed]);
+
+  // Keep the sticky section navigation synchronized with the section currently in view.
+  useEffect(() => {
+    if (!isMobileDrawerOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsMobileDrawerOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isMobileDrawerOpen]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const sectionMap: Record<string, 'notes' | 'questions' | 'important' | 'mcqs'> = {
+      'section-lesson-text': 'notes',
+      'section-questions': 'questions',
+      'section-important': 'important',
+      'section-mcqs': 'mcqs',
+    };
+    const targets = Object.entries(sectionMap)
+      .map(([id, section]) => ({
+        section,
+        element: document.getElementById(id),
+      }))
+      .filter((target): target is { section: 'notes' | 'questions' | 'important' | 'mcqs'; element: HTMLElement } => Boolean(target.element));
+
+    if (!targets.length) return;
+
+    let frame = 0;
+    const updateActiveSection = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        // Pick the last section whose heading has crossed the reading line.
+        // This avoids long lesson sections masking the questions below them.
+        const readingLine = Math.max(140, Math.min(window.innerHeight * 0.35, 280));
+        let activeSection = targets[0].section;
+
+        for (const target of targets) {
+          if (target.element.getBoundingClientRect().top <= readingLine) {
+            activeSection = target.section;
+          } else {
+            break;
+          }
+        }
+
+        setActiveLearningSection(activeSection);
+      });
+    };
+
+    updateActiveSection();
+    window.addEventListener('scroll', updateActiveSection, { passive: true });
+    window.addEventListener('resize', updateActiveSection);
+
+    return () => {
+      window.removeEventListener('scroll', updateActiveSection);
+      window.removeEventListener('resize', updateActiveSection);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [allChapterQuestions.length, chapterImportantQuestions.length, note?.lessonText]);
 
   // Chapters of current subject grouped by structure for sidebar navigation
   const curriculumSections = useMemo(() => {
@@ -636,14 +812,14 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
   }
 
   return (
-    <div className={`min-h-screen bg-white pb-24 ${chemistryReferenceVariant ? `chemistry-reference-pilot chemistry-reference-pilot-${chemistryReferenceVariant}` : ''} ${isG12NepaliLesson1 ? 'g12-nepali' : ''}`}>
+    <div className={`lesson-reader-page min-h-screen bg-white pb-24 ${chemistryReferenceVariant ? `chemistry-reference-pilot chemistry-reference-pilot-${chemistryReferenceVariant}` : ''} ${isG12NepaliLesson1 ? 'g12-nepali' : ''}`}>
       {/* Top Breadcrumb & Mobile Lesson Switcher Bar */}
-      <div className="bg-white/80 backdrop-blur-md border-b border-[#E5E5EA] sticky top-14 sm:top-16 z-30">
+      <div className="chapter-topbar bg-white/80 backdrop-blur-md border-b border-[#E5E5EA] sticky top-14 sm:top-16 z-30">
         <div className="w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 overflow-x-auto min-w-0">
             <Link
               href={`/subjects/${subject.id}`}
-              className="shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0071E3] hover:underline"
+              className="chapter-back-link shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0071E3] hover:underline"
               title={`Back to ${subject.name}`}
             >
               <ArrowLeft className="w-3.5 h-3.5" />
@@ -686,6 +862,25 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
             />
           </div>
         </div>
+        {note?.lessonText && !isReadingTextCollapsed ? (
+          <div className="lesson-reading-progress" aria-label="Lesson reading progress">
+            <div
+              className="lesson-reading-progress__track"
+              role="progressbar"
+              aria-label="Lesson text reading progress"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={readingProgress}
+              aria-valuetext={`${readingProgress}% through lesson text`}
+            >
+              <div
+                className="lesson-reading-progress__fill"
+                aria-hidden="true"
+                style={{ transform: `scaleX(${readingProgress / 100})` }}
+              />
+            </div>
+          </div>
+        ) : null}
       </div>
 
       {chapterHistoryUnavailable && (
@@ -696,16 +891,84 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
 
       {/* Main Study Container: Sidebar + Content */}
       <div className="w-full mx-auto px-2.5 sm:px-5 lg:px-7 pt-5 sm:pt-7">
+        <div className="lesson-mobile-toc mb-4 lg:hidden">
+          <button
+            type="button"
+            aria-expanded={isMobileDrawerOpen}
+            aria-controls="lesson-mobile-toc-panel"
+            onClick={() => setIsMobileDrawerOpen((open) => !open)}
+            className="inline-flex min-h-10 w-full items-center justify-between gap-3 rounded-xl border border-[#DCE5DC] bg-white px-4 py-2.5 text-sm font-semibold text-[#1D1D1F] shadow-sm transition-colors hover:border-[#BFD3C2] hover:bg-[#F8FAF8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
+          >
+            <span className="inline-flex items-center gap-2">
+              <Layers className="h-4 w-4 text-[#2E7D32]" aria-hidden="true" />
+              Course contents
+            </span>
+            <ChevronDown className={`h-4 w-4 transition-transform ${isMobileDrawerOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+          </button>
+          <AnimatePresence initial={false}>
+            {isMobileDrawerOpen ? (
+              <motion.div
+                key="lesson-mobile-toc"
+                id="lesson-mobile-toc-panel"
+                role="region"
+                aria-label="Course table of contents"
+                initial={prefersReducedMotion ? false : { opacity: 0, height: 0, y: -5 }}
+                animate={{ opacity: 1, height: 'auto', y: 0 }}
+                exit={{ opacity: 0, height: 0, y: -5 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.18, ease: 'easeOut' }}
+                className="lesson-mobile-toc-panel mt-2 overflow-hidden rounded-xl border border-[#E5E5EA] bg-white shadow-sm"
+              >
+                <div className="max-h-[55vh] overflow-y-auto p-3">
+                  <p className="px-2 pb-2 text-[11px] font-bold uppercase tracking-wide text-[#6E6E73]">Jump to a lesson</p>
+                  {curriculumSections.map((sec, secIdx) => (
+                    <section key={sec.sectionTitle || secIdx} className="mb-3 last:mb-0">
+                      {curriculumSections.length > 1 ? (
+                        <h3 className="px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-[#0071E3]">{sec.sectionTitle}</h3>
+                      ) : null}
+                      {sec.groups.map((group) => (
+                        <div key={group.groupKey} className="mb-2 last:mb-0">
+                          <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#86868B]">{group.groupTitle}</p>
+                          <div className="space-y-0.5">
+                            {group.chapters.map((ch) => {
+                              const isActive = ch.id === chapterId;
+                              const label = group.isLiterature
+                                ? `${group.categoryTitle || 'Selection'} ${ch.chapterNumberInCategory || ch.number}: ${ch.title.replace(/^[^:]+:\s*/, '')}`
+                                : ch.lessonTitle
+                                  ? `${ch.curriculumRef ? `CDC ${ch.curriculumRef}` : `L${ch.lessonNumber || ch.number}`}: ${ch.lessonTitle || ch.title}`
+                                  : ch.title;
+                              return (
+                                <Link
+                                  key={ch.id}
+                                  href={`/subjects/${subject.id}/chapters/${ch.id}`}
+                                  aria-current={isActive ? 'page' : undefined}
+                                  onClick={() => setIsMobileDrawerOpen(false)}
+                                  className={`lesson-mobile-toc-link flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs transition-colors ${isActive ? 'bg-[#EAF3EC] font-bold text-[#205D2A]' : 'text-[#1D1D1F] hover:bg-[#F5F5F7]'}`}
+                                >
+                                  <span>{label}</span>
+                                  {isActive ? <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : null}
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </section>
+                  ))}
+                </div>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+        </div>
         <div className="flex gap-8 items-start">
           {/* ============================================================ */}
           {/* DESKTOP STICKY COLLAPSIBLE SIDEBAR                           */}
           {/* ============================================================ */}
           <aside
-            className={`hidden lg:block shrink-0 transition-all duration-300 ${
+            className={`lesson-curriculum-sidebar hidden lg:block shrink-0 transition-all duration-300 ${
               isSidebarCollapsed ? 'w-14' : 'w-72 xl:w-80'
             }`}
           >
-            <div className="sticky top-28 bg-white rounded-2xl border border-[#E5E5EA] shadow-apple-sm overflow-hidden flex flex-col max-h-[calc(100vh-8.5rem)]">
+            <div className="lesson-curriculum-sidebar__panel sticky top-28 bg-white rounded-2xl border border-[#E5E5EA] shadow-apple-sm overflow-hidden flex flex-col max-h-[calc(100vh-8.5rem)]">
               {/* Sidebar Header with Collapse Button */}
               <div className="p-4 border-b border-[#E5E5EA] bg-[#F5F5F7] flex items-center justify-between gap-2">
                 {!isSidebarCollapsed && (
@@ -719,6 +982,9 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                   </div>
                 )}
                 <button
+                  type="button"
+                  aria-expanded={!isSidebarCollapsed}
+                  aria-label={isSidebarCollapsed ? 'Expand syllabus navigation' : 'Collapse syllabus navigation'}
                   onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
                   className="p-1.5 rounded-lg hover:bg-[#E5E5EA] text-[#6E6E73] transition-colors"
                   title={isSidebarCollapsed ? 'Expand syllabus navigation' : 'Collapse syllabus navigation'}
@@ -754,7 +1020,9 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                                 <Link
                                   key={ch.id}
                                   href={`/subjects/${subject.id}/chapters/${ch.id}`}
-                                  className={`block px-3 py-1.5 rounded-xl text-[13px] font-medium transition-all leading-snug ${
+                                  data-active={isActive ? "true" : "false"}
+                                  aria-current={isActive ? "page" : undefined}
+                                  className={`lesson-curriculum-link block px-3 py-1.5 rounded-xl text-[13px] font-medium transition-all leading-snug ${
                                     isActive
                                       ? 'bg-[#0071E3]/10 text-[#0071E3] font-semibold'
                                       : 'text-[#1D1D1F] hover:bg-[#F5F5F7]'
@@ -783,7 +1051,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
           {/* ============================================================ */}
           <div className="flex-1 min-w-0 max-w-none mx-auto space-y-6 w-full editorial-main">
             {/* Lesson Master Header Card */}
-            <div className="bg-white rounded-2xl p-4 sm:p-7 border border-[#E5E5EA] shadow-apple-sm space-y-5">
+            <div className="w-full min-w-0 bg-white rounded-2xl p-3 sm:p-4 border border-[#E5E5EA] shadow-apple-sm space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA] uppercase tracking-wider">
@@ -828,47 +1096,97 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
 
             {/* Immediate chapter navigation — section choices are visible before scrolling. */}
             <nav
-                aria-label="Chapter learning sections"
-                className="sticky top-[6.25rem] z-20 -mx-1 flex flex-wrap items-center gap-2 rounded-2xl border border-[#E5E5EA] bg-white/95 p-2 shadow-sm backdrop-blur"
-              >
-                {note?.lessonText && (
-                  <a
-                    href="#section-lesson-text"
-                    className="shrink-0 rounded-full border border-[#E5E5EA] bg-[#F5F5F7] px-3.5 py-2 text-xs font-semibold text-[#1D1D1F] hover:bg-[#E5E5EA]"
-                  >
-                    Chapter Notes
-                  </a>
-                )}
-                {questionTypeTabs
-                  .filter((tab) => tab.value !== "all" && tab.count > 0)
-                  .map((tab) => (
+              aria-label="Chapter learning sections"
+              className="chapter-section-nav sticky top-[6.25rem] z-20 -mx-1 flex flex-wrap items-center gap-2 rounded-2xl border border-[#E5E5EA] bg-white/95 p-2 shadow-sm backdrop-blur"
+            >
+              {note?.lessonText && (
+                <a
+                  href="#section-lesson-text"
+                  onClick={() => {
+                    setActiveLearningSection('notes');
+                    setSelectedType('all');
+                    setSelectedSection('all');
+                    setSelectedExercise('all');
+                    setSearchQuery('');
+                  }}
+                  aria-current={activeLearningSection === 'notes' ? 'location' : undefined}
+                  data-active={activeLearningSection === 'notes'}
+                  className="chapter-section-nav__item shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors"
+                >
+                  Chapter Notes
+                </a>
+              )}
+              {allChapterQuestions.length > 0 && (
+                <a
+                  href="#section-questions"
+                  onClick={() => {
+                    setActiveLearningSection('questions');
+                    setSelectedType('all');
+                    setSelectedSection('all');
+                    setSelectedExercise('all');
+                    setSearchQuery('');
+                  }}
+                  aria-current={activeLearningSection === 'questions' && selectedType === 'all' ? 'location' : undefined}
+                  data-active={activeLearningSection === 'questions' && selectedType === 'all'}
+                  className="chapter-section-nav__item shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors"
+                >
+                  All Questions
+                </a>
+              )}
+              {questionTypeTabs
+                .filter((tab) => tab.value !== "all" && tab.count > 0)
+                .map((tab) => {
+                  const active = activeLearningSection === 'questions' && (
+                    selectedType === tab.value
+                    || (tab.value.startsWith('group:') && tab.types.includes(selectedType))
+                    || (tab.value.startsWith('type:') && selectedType === tab.value.slice(5))
+                  );
+                  return (
                     <a
                       key={tab.value}
                       href="#section-questions"
-                      onClick={() => setSelectedType(tab.value)}
-                      className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors ${
-                        selectedType === tab.value
-                          ? "border-[#1D1D1F] bg-[#1D1D1F] text-white"
-                          : "border-[#E5E5EA] bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E5E5EA]"
-                      }`}
+                      onClick={() => {
+                        setSelectedType(tab.value);
+                        setActiveLearningSection('questions');
+                      }}
+                      aria-current={active ? 'location' : undefined}
+                      data-active={active}
+                      className="chapter-section-nav__item shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors"
                     >
                       {tab.label}
                     </a>
-                  ))}
-                {chapterImportantQuestions.length > 0 && (
-                  <a
-                    href="#section-important"
-                    className="shrink-0 rounded-full border border-[#E5E5EA] bg-[#F5F5F7] px-3.5 py-2 text-xs font-semibold text-[#1D1D1F] hover:bg-[#E5E5EA]"
-                  >
-                    Important Questions
-                  </a>
-                )}
+                  );
+                })}
+              {chapterImportantQuestions.length > 0 && (
                 <a
-                  href="#section-mcqs"
-                  className="shrink-0 rounded-full border border-[#E5E5EA] bg-[#F5F5F7] px-3.5 py-2 text-xs font-semibold text-[#1D1D1F] hover:bg-[#E5E5EA]"
+                  href="#section-important"
+                  onClick={() => setActiveLearningSection('important')}
+                  aria-current={activeLearningSection === 'important' ? 'location' : undefined}
+                  data-active={activeLearningSection === 'important'}
+                  className="chapter-section-nav__item shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors"
                 >
-                  MCQ Practice
+                  Important Questions
                 </a>
+              )}
+              <a
+                href="#section-mcqs"
+                onClick={() => setActiveLearningSection('mcqs')}
+                aria-current={activeLearningSection === 'mcqs' ? 'location' : undefined}
+                data-active={activeLearningSection === 'mcqs'}
+                className="chapter-section-nav__item shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors"
+              >
+                MCQ Practice
+              </a>
+              <button
+                type="button"
+                onClick={() => void handleCopyLessonLink()}
+                className="chapter-copy-link-button inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#E5E5EA] bg-white px-3.5 py-2 text-xs font-semibold text-[#53645A] hover:border-[#BFD3C2] hover:bg-[#F1F8F2] hover:text-[#205D2A]"
+                aria-label={copiedLessonLink ? 'Lesson link copied' : 'Copy lesson link'}
+                title="Copy lesson link"
+              >
+                {copiedLessonLink ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
+                <span>{copiedLessonLink ? 'Copied' : 'Copy link'}</span>
+              </button>
             </nav>
 
             {chemistryReferenceVariant && (
@@ -962,6 +1280,8 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                       {/* Font Size Toggle */}
                       <div className="flex items-center bg-[#F5F5F7] rounded-full p-0.5 border border-[#E5E5EA] text-xs">
                         <button
+                          type="button"
+                          aria-pressed={readingTextFontSize === 'base'}
                           onClick={() => setReadingTextFontSize('base')}
                           className={`px-3 py-1 rounded-full font-semibold transition-all ${
                             readingTextFontSize === 'base' ? 'bg-white text-[#1D1D1F] shadow-apple-sm' : 'text-[#86868B]'
@@ -970,6 +1290,8 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                           A
                         </button>
                         <button
+                          type="button"
+                          aria-pressed={readingTextFontSize === 'lg'}
                           onClick={() => setReadingTextFontSize('lg')}
                           className={`px-3 py-1 rounded-full font-semibold transition-all ${
                             readingTextFontSize === 'lg' ? 'bg-white text-[#1D1D1F] shadow-apple-sm' : 'text-[#86868B]'
@@ -980,6 +1302,8 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                       </div>
 
                       <button
+                        type="button"
+                        aria-expanded={!isReadingTextCollapsed}
                         onClick={() => setIsReadingTextCollapsed(!isReadingTextCollapsed)}
                         className="px-3.5 py-1.5 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-xs font-semibold border border-[#E5E5EA] transition-colors"
                       >
@@ -1005,7 +1329,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                       )}
                       {subjectId === 'g11-sci-chem' && chapterId === 'g11-chem-c01' && <ChemistryUnit1Diagram />}
                       {note.contentSchemaVersion === 2 && note.sections?.length ? (
-                        <StructuredNoteReader sections={note.sections} topicTitle={note.topicTitle} subtopicTitle={note.subtopicTitle} />
+                        <StructuredNoteReader sections={studentFacingNoteSections} topicTitle={note.topicTitle} subtopicTitle={note.subtopicTitle} />
                       ) : (
                         <ChapterNoteContent note={note} />
                       )}
@@ -1025,7 +1349,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
             {note && (note.summary || (note.mainThemes && note.mainThemes.length > 0)) && (
               <section id="section-summary" className="scroll-mt-32 space-y-6">
                 {note.summary && (
-                  <div className="bg-[#F5F5F7] rounded-2xl p-7 sm:p-8 border border-[#E5E5EA] space-y-2">
+                  <div className="bg-[#F5F5F7] rounded-2xl p-4 sm:p-6 border border-[#E5E5EA] space-y-2">
                     {chemistryReferenceVariant && (
                       <LessonContentVisual kind="summary" nepali={isNepaliSubject} label={isNepaliSubject ? 'सारांश' : 'Summary and key concepts'} />
                     )}
@@ -1129,11 +1453,13 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                         {isLanguageSubject ? (
                           <>
                             <button
+                              aria-pressed={selectedSection === 'all'}
+                              data-selected={selectedSection === 'all' ? "true" : "false"}
                               onClick={() => {
                                 setSelectedSection('all');
                                 setSelectedExercise('all');
                               }}
-                              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
+                              className={`lesson-filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
                                 selectedSection === 'all'
                                   ? 'bg-[#1D1D1F] text-white'
                                   : 'bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#E5E5EA]'
@@ -1144,11 +1470,13 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                             {questionSections.map((sec) => (
                               <button
                                 key={sec.sectionName}
+                                aria-pressed={selectedSection === sec.sectionName}
+                                data-selected={selectedSection === sec.sectionName ? "true" : "false"}
                                 onClick={() => {
                                   setSelectedSection(sec.sectionName);
                                   setSelectedExercise('all');
                                 }}
-                                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
+                                className={`lesson-filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
                                   selectedSection === sec.sectionName
                                     ? 'bg-[#0071E3] text-white'
                                     : 'bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#E5E5EA]'
@@ -1161,8 +1489,10 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                         ) : (
                           <>
                             <button
+                              aria-pressed={selectedExercise === 'all'}
+                              data-selected={selectedExercise === 'all' ? "true" : "false"}
                               onClick={() => setSelectedExercise('all')}
-                              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
+                              className={`lesson-filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
                                 selectedExercise === 'all'
                                   ? 'bg-[#1D1D1F] text-white'
                                   : 'bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#E5E5EA]'
@@ -1173,8 +1503,10 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                             {exercises.map((ex) => (
                               <button
                                 key={ex.exerciseNumber}
+                                aria-pressed={selectedExercise === ex.exerciseNumber}
+                                data-selected={selectedExercise === ex.exerciseNumber ? "true" : "false"}
                                 onClick={() => setSelectedExercise(ex.exerciseNumber)}
-                                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
+                                className={`lesson-filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
                                   selectedExercise === ex.exerciseNumber
                                     ? 'bg-[#0071E3] text-white'
                                     : 'bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#E5E5EA]'
@@ -1203,9 +1535,13 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                             <button
                               key={tab.value}
                               type="button"
-                              onClick={() => setSelectedType(tab.value)}
+                              onClick={() => {
+                                setSelectedType(tab.value);
+                                setActiveLearningSection('questions');
+                              }}
                               aria-pressed={active}
-                              className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                              data-selected={active ? "true" : "false"}
+                              className={`lesson-filter-pill shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors ${
                                 active
                                   ? 'bg-[#1D1D1F] text-white border-[#1D1D1F]'
                                   : 'bg-[#F5F5F7] text-[#1D1D1F] border-[#E5E5EA] hover:bg-[#E5E5EA]'
@@ -1326,7 +1662,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
 
                           {/* Solution Area */}
                           {hasAnswer ? (
-                            <div className={subject.id === 'g11-sci-math' ? 'space-y-4' : 'pt-1 pl-3 sm:pl-4 border-l-2 border-[#34C759]/70 space-y-3'}>
+                            <div className={subject.id === 'g11-sci-math' ? 'space-y-4' : 'pt-1 pl-1 sm:pl-2 border-l-2 border-[#34C759]/70 space-y-3'}>
                               {subject.id !== 'g11-sci-math' && (
                                 <div className="flex items-center space-x-2 text-[#0071E3] pb-1">
                                   <CheckCircle2 className="w-4 h-4 text-[#34C759]" />
@@ -1358,7 +1694,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                                   {(q.givenData?.length || q.toCalculateOrProve) && (
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                                       {q.givenData && q.givenData.length > 0 && (
-                                        <div className="bg-[#F5F5F7] p-3.5 rounded-xl border border-[#E5E5EA]">
+                                        <div className="w-full min-w-0 bg-[#F5F5F7] p-2 sm:p-3 rounded-xl border border-[#E5E5EA]">
                                           <span className="font-semibold text-[#86868B] uppercase text-xs block mb-1">
                                             Given Data:
                                           </span>
@@ -1371,7 +1707,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                                       )}
 
                                       {q.toCalculateOrProve && (
-                                        <div className="bg-[#F5F5F7] p-3.5 rounded-xl border border-[#E5E5EA]">
+                                        <div className="w-full min-w-0 bg-[#F5F5F7] p-2 sm:p-3 rounded-xl border border-[#E5E5EA]">
                                           <span className="font-semibold text-[#86868B] uppercase text-xs block mb-1">
                                             Target / To Prove:
                                           </span>
@@ -1452,8 +1788,8 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
             {/* SECTION 4: SEPARATE PUBLISHED MCQ PRACTICE                    */}
             {/* ============================================================ */}
             <section id="section-mcqs" className="scroll-mt-32 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
+              <div className="flex w-full min-w-0 flex-col gap-2">
+                <div className="w-full min-w-0">
                   <h2 className="text-xl sm:text-2xl font-bold text-[#1D1D1F]">MCQ Practice</h2>
                   <p className="mt-1 text-sm text-[#6E6E73]">
                     Multiple-choice questions are kept separate from written answers, numericals and Chapter Notes.
@@ -1588,7 +1924,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
             {note && (note.quickRevisionPoints?.length > 0 || note.commonMistakesToAvoid?.length > 0) && (
               <section id="section-revision" className="scroll-mt-32 space-y-6">
                 {note.quickRevisionPoints?.length > 0 && (
-                  <div className="bg-white rounded-2xl p-7 sm:p-8 border border-[#E5E5EA] shadow-apple-sm space-y-4">
+                  <div className="w-full min-w-0 bg-white rounded-2xl p-3 sm:p-4 border border-[#E5E5EA] shadow-apple-sm space-y-4">
                     <h2 className="text-xl font-bold text-[#1D1D1F]">
                       Quick Revision Takeaways
                     </h2>
@@ -1604,7 +1940,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                 )}
 
                 {note.commonMistakesToAvoid?.length > 0 && (
-                  <div className="bg-[#F5F5F7] rounded-2xl p-7 sm:p-8 border border-[#E5E5EA] space-y-4">
+                  <div className="w-full min-w-0 bg-[#F5F5F7] rounded-2xl p-2 sm:p-4 border border-[#E5E5EA] space-y-4">
                     <h2 className="text-xl font-bold text-[#1D1D1F]">
                       Common Exam Pitfalls to Avoid
                     </h2>
@@ -1612,7 +1948,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                       {note.commonMistakesToAvoid.map((item, idx) => (
                         <div
                           key={idx}
-                          className="bg-white p-4 rounded-xl border border-[#E5E5EA] text-sm space-y-1"
+                          className="w-full min-w-0 bg-white p-0.5 sm:p-2 rounded-xl border border-[#E5E5EA] text-sm space-y-1"
                         >
                           <p className="text-[#1D1D1F] font-semibold">
                             ⚠️ Common Error: {item.mistake}
@@ -1637,11 +1973,11 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
             {/* SYLLABUS MAPPED EDITORIAL BANNER (For upcoming content)      */}
             {/* ============================================================ */}
             {!note && allChapterQuestions.length === 0 && chapterImportantQuestions.length === 0 && !isGrade11MathChapter1 && (
-              <div className="bg-[#F5F5F7] rounded-3xl p-8 sm:p-10 border border-[#E5E5EA] text-center space-y-5 my-8">
+              <div className="w-full min-w-0 bg-[#F5F5F7] rounded-3xl p-4 sm:p-10 border border-[#E5E5EA] text-center space-y-5 my-8">
                 <div className="w-14 h-14 rounded-2xl bg-[#2E7D32]/10 text-[#2E7D32] flex items-center justify-center mx-auto">
                   <BookOpen className="w-7 h-7" />
                 </div>
-                <div className="max-w-lg mx-auto space-y-2">
+                <div className="w-full max-w-none min-w-0 mx-auto space-y-2">
                   <span className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white text-[#2E7D32] border border-[#E5E5EA]">
                     Syllabus Mapped • Editorial Review
                   </span>
@@ -1654,7 +1990,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                       : `This lesson (${chapter.lessonTitle || chapter.title}) is officially mapped under Grade ${subject.grade} ${subject.name}. Published study materials are not yet available for this lesson.`}
                   </p>
                 </div>
-                <ul className="max-w-lg mx-auto grid grid-cols-1 sm:grid-cols-2 gap-2 text-left text-xs text-[#53645A]" aria-label="Resource availability status">
+                <ul className="w-full max-w-none min-w-0 mx-auto grid grid-cols-1 sm:grid-cols-2 gap-2 text-left text-xs text-[#53645A]" aria-label="Resource availability status">
                   <li className="rounded-xl bg-white px-3 py-2 border border-[#E5E5EA]">Notes not available yet.</li>
                   <li className="rounded-xl bg-white px-3 py-2 border border-[#E5E5EA]">Numericals not added yet.</li>
                   <li className="rounded-xl bg-white px-3 py-2 border border-[#E5E5EA]">Practice questions not available yet.</li>

@@ -16,6 +16,7 @@ import {
   Trash2,
   TrendingUp,
   XCircle,
+  Loader2,
 } from 'lucide-react';
 import { useAuth } from '../lib/authContext';
 import { analyticsTracker } from '../lib/analytics/tracker';
@@ -29,6 +30,9 @@ import {
   type ResolvedQuestionDetail,
 } from '../lib/analytics/curriculumLookup';
 import type { StudentDashboardData } from '../lib/analytics/types';
+import { Skeleton, SkeletonAnalyticsPanel } from './ui/states';
+import { DurationOdometer, NumberOdometer } from './ui/motion/AnimatedPrimitives';
+import { useToast } from './ui/motion/ToastProvider';
 
 function formatDuration(seconds: number): string {
   if (seconds < 60) return `${seconds}s`;
@@ -41,11 +45,14 @@ function formatDuration(seconds: number): string {
 
 export const StudentAnalyticsSection: React.FC = () => {
   const { user } = useAuth();
+  const toast = useToast();
   const [data, setData] = useState<StudentDashboardData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [goalInput, setGoalInput] = useState<number>(150);
   const [savingGoal, setSavingGoal] = useState(false);
+  const [savingConsent, setSavingConsent] = useState<boolean | null>(null);
+  const [loadingQuestionDetailId, setLoadingQuestionDetailId] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [optedOut, setOptedOut] = useState<boolean>(() => analyticsTracker.isOptedOut());
   const [levelFilter, setLevelFilter] = useState<'all' | 'school' | 'bachelors'>('all');
@@ -109,6 +116,7 @@ export const StudentAnalyticsSection: React.FC = () => {
       });
       if (res.ok) {
         setStatusMsg('Weekly study goal updated.');
+        toast('Weekly study goal updated.', 'success');
         await loadAnalytics();
       }
     } finally {
@@ -117,13 +125,14 @@ export const StudentAnalyticsSection: React.FC = () => {
   };
 
   const handleToggleConsent = async (accept: boolean) => {
-    if (!user) return;
+    if (!user || savingConsent !== null) return;
+    setSavingConsent(accept);
     setStatusMsg(null);
     analyticsTracker.setOptedOut(!accept);
     setOptedOut(!accept);
     try {
       const token = await user.getIdToken();
-      await fetch('/api/analytics/student', {
+      const response = await fetch('/api/analytics/student', {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -135,14 +144,22 @@ export const StudentAnalyticsSection: React.FC = () => {
             : { analyticsOptOut: true }
         ),
       });
+      if (!response.ok) {
+        throw new Error(`Analytics preference update failed (HTTP ${response.status}).`);
+      }
       setStatusMsg(
         accept
           ? 'Learning analytics enabled for your student account.'
           : 'Optional learning analytics paused. Your existing history remains visible below.'
       );
+      toast(accept ? 'Learning analytics enabled.' : 'Learning analytics paused.', 'success');
       await loadAnalytics();
     } catch {
+      analyticsTracker.setOptedOut(optedOut);
+      setOptedOut(optedOut);
       setError('Could not update analytics preference right now.');
+    } finally {
+      setSavingConsent(null);
     }
   };
 
@@ -158,11 +175,16 @@ export const StudentAnalyticsSection: React.FC = () => {
     }
     setExpandedMistakeId(attemptId);
     if (!questionCache[attemptId]) {
-      const resolved = await loadQuestionDetailAsync(questionId, selectedOption, correctOption);
-      setQuestionCache((prev) => ({
-        ...prev,
-        [attemptId]: resolved || 'unavailable',
-      }));
+      setLoadingQuestionDetailId(attemptId);
+      try {
+        const resolved = await loadQuestionDetailAsync(questionId, selectedOption, correctOption);
+        setQuestionCache((prev) => ({
+          ...prev,
+          [attemptId]: resolved || 'unavailable',
+        }));
+      } finally {
+        setLoadingQuestionDetailId(null);
+      }
     }
   };
 
@@ -193,9 +215,7 @@ export const StudentAnalyticsSection: React.FC = () => {
 
   if (loading && !data) {
     return (
-      <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-card text-xs text-nepal-slate">
-        Loading your learning analytics from Cloudflare D1...
-      </div>
+      <SkeletonAnalyticsPanel label="Loading your learning analytics from Cloudflare D1" />
     );
   }
 
@@ -238,17 +258,21 @@ export const StudentAnalyticsSection: React.FC = () => {
             <button
               type="button"
               onClick={() => void handleToggleConsent(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition-colors"
+              disabled={savingConsent !== null}
+              aria-busy={savingConsent !== null}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition-colors disabled:cursor-wait disabled:opacity-60"
             >
-              <span>Enable Learning Analytics</span>
+              {savingConsent !== null ? <><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> Updating preference…</> : <span>Enable Learning Analytics</span>}
             </button>
           ) : (
             <button
               type="button"
               onClick={() => void handleToggleConsent(false)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-cream-300 text-nepal-slate text-xs font-semibold hover:bg-cream-50 transition-colors"
+              disabled={savingConsent !== null}
+              aria-busy={savingConsent !== null}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-cream-300 text-nepal-slate text-xs font-semibold hover:bg-cream-50 transition-colors disabled:cursor-wait disabled:opacity-60"
             >
-              <span>Pause Analytics</span>
+              {savingConsent !== null ? <><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> Updating preference…</> : <span>Pause Analytics</span>}
             </button>
           )}
           <a
@@ -426,10 +450,10 @@ export const StudentAnalyticsSection: React.FC = () => {
                   <span>Active Study Time</span>
                 </div>
                 <p className="text-2xl font-extrabold text-nepal-navy mt-2">
-                  {formatDuration(kpiStudySeconds)}
+                  <DurationOdometer seconds={kpiStudySeconds} />
                 </p>
                 <p className="text-[11px] text-nepal-slate mt-1">
-                  Today: {formatDuration(ov.todayStudySeconds)} · Wk: {formatDuration(ov.weeklyStudySeconds)}
+                  Today: <DurationOdometer seconds={ov.todayStudySeconds} /> · Wk: <DurationOdometer seconds={ov.weeklyStudySeconds} />
                 </p>
               </div>
 
@@ -438,10 +462,10 @@ export const StudentAnalyticsSection: React.FC = () => {
                   <Target className="w-4 h-4 text-emerald-600" />
                   <span>Verified MCQ Accuracy</span>
                 </div>
-                <p className="text-2xl font-extrabold text-nepal-navy mt-2">{kpiAccuracy}%</p>
+                <p className="text-2xl font-extrabold text-nepal-navy mt-2"><NumberOdometer value={kpiAccuracy} />%</p>
                 <p className="text-[11px] text-nepal-slate mt-1">
-                  {kpiCorrect}✓ · {kpiIncorrect}✗ · {kpiAttempted} total
-                  {kpiUnverified > 0 ? ` (${kpiUnverified} unverified)` : ''}
+                  <NumberOdometer value={kpiCorrect} />✓ · <NumberOdometer value={kpiIncorrect} />✗ · <NumberOdometer value={kpiAttempted} /> total
+                  {kpiUnverified > 0 ? <> (<NumberOdometer value={kpiUnverified} /> unverified)</> : ''}
                 </p>
               </div>
 
@@ -454,7 +478,7 @@ export const StudentAnalyticsSection: React.FC = () => {
                   {kpiQuizAvg !== null ? `${kpiQuizAvg}%` : '—'}
                 </p>
                 <p className="text-[11px] text-nepal-slate mt-1">
-                  {filteredVerifiedQuizzes.length} verified / {filteredQuizzes.length} quizzes
+                  <NumberOdometer value={filteredVerifiedQuizzes.length} /> verified / <NumberOdometer value={filteredQuizzes.length} /> quizzes
                 </p>
               </div>
 
@@ -463,9 +487,9 @@ export const StudentAnalyticsSection: React.FC = () => {
                   <Flame className="w-4 h-4 text-orange-500" />
                   <span>Daily Study Streak</span>
                 </div>
-                <p className="text-2xl font-extrabold text-nepal-navy mt-2">{ov.currentStreak} days</p>
+                <p className="text-2xl font-extrabold text-nepal-navy mt-2"><NumberOdometer value={ov.currentStreak} /> days</p>
                 <p className="text-[11px] text-nepal-slate mt-1">
-                  Best: {ov.longestStreak}d · {ov.totalActiveDays} meaningful days
+                  Best: <NumberOdometer value={ov.longestStreak} />d · <NumberOdometer value={ov.totalActiveDays} /> meaningful days
                 </p>
               </div>
 
@@ -474,9 +498,9 @@ export const StudentAnalyticsSection: React.FC = () => {
                   <BookOpen className="w-4 h-4 text-violet-600" />
                   <span>Lessons Progress</span>
                 </div>
-                <p className="text-2xl font-extrabold text-nepal-navy mt-2">{kpiLessonsCompleted}</p>
+                <p className="text-2xl font-extrabold text-nepal-navy mt-2"><NumberOdometer value={kpiLessonsCompleted} /></p>
                 <p className="text-[11px] text-nepal-slate mt-1">
-                  Completed · {kpiLessonsInProgress} in progress
+                  Completed · <NumberOdometer value={kpiLessonsInProgress} /> in progress
                 </p>
               </div>
             </div>
@@ -979,9 +1003,11 @@ export const StudentAnalyticsSection: React.FC = () => {
                                     m.correctOption
                                   )
                                 }
-                                className="text-indigo-700 font-semibold hover:underline"
+                                disabled={loadingQuestionDetailId === m.attemptId}
+                                aria-busy={loadingQuestionDetailId === m.attemptId}
+                                className="inline-flex items-center gap-1 text-indigo-700 font-semibold hover:underline disabled:cursor-wait disabled:opacity-60"
                               >
-                                {isExpanded ? 'Hide' : 'Inspect'}
+                                {loadingQuestionDetailId === m.attemptId ? <><Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" /> Loading…</> : isExpanded ? 'Hide' : 'Inspect'}
                               </button>
                               <Link
                                 href={practiseHref}
@@ -995,7 +1021,11 @@ export const StudentAnalyticsSection: React.FC = () => {
                             <tr className="bg-cream-50/70">
                               <td colSpan={6} className="p-3 text-xs space-y-1.5">
                                 {!detail ? (
-                                  <p className="text-nepal-slate">Loading question content…</p>
+                                  <div role="status" aria-label="Loading question content" className="space-y-2 py-1">
+                                    <Skeleton className="h-4 w-full max-w-2xl" />
+                                    <Skeleton className="h-3 w-4/5" />
+                                    <Skeleton className="h-3 w-3/5" />
+                                  </div>
                                 ) : detail === 'unavailable' ? (
                                   <p className="text-nepal-slate">
                                     Full question statement is unavailable in static preview for this protected/unindexed item. Use <strong>Practise Again →</strong> to review it in its lesson.

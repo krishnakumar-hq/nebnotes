@@ -1,0 +1,73 @@
+name: Python Studio Windows CI
+
+on:
+  pull_request:
+    branches:
+      - master
+    paths:
+      - "tools/python-studio/**"
+      - "docs/PYTHON_STUDIO_USER_GUIDE.md"
+      - "docs/PYTHON_STUDIO_WINDOWS_INSTALL_UPDATE.md"
+      - ".github/workflows/python-studio-windows-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  python-studio-windows:
+    name: Python Studio on Windows / Python ${{ matrix.python-version }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install repository Node dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install Python Studio dependencies
+        run: python -m pip install --disable-pip-version-check -r tools/python-studio/requirements.txt
+
+      - name: Compile Python Studio sources
+        run: python -m compileall -q tools/python-studio
+
+      - name: Run Python Studio unit tests
+        run: python -m unittest discover -s tools/python-studio/tests -p "test_*.py" -v
+
+      - name: Verify canonical launcher and release metadata
+        shell: pwsh
+        run: |
+          $version = (Get-Content -LiteralPath "tools/python-studio/VERSION" -Raw).Trim()
+          if ($version -ne "2.3.0") {
+            throw "Expected Python Studio 2.3.0, found $version"
+          }
+
+          $launcherPath = "tools/python-studio/RUN_PYTHON_STUDIO.bat"
+          if (-not (Test-Path -LiteralPath $launcherPath)) {
+            throw "Canonical launcher missing: $launcherPath"
+          }
+
+          $launcher = Get-Content -LiteralPath $launcherPath -Raw
+          if ($launcher -notmatch "nebnotes_studio\.py") {
+            throw "Canonical launcher does not invoke nebnotes_studio.py"
+          }
+          if ($launcher -notmatch "Python 3\.10 or newer") {
+            throw "Launcher Python minimum-version check is missing"
+          }
+
+      - name: Verify Tkinter can be imported
+        run: python -c "import tkinter; print('Tkinter Tcl:', tkinter.TclVersion)"

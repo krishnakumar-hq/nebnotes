@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
 
 test('public navigation is responsive and the theme preference survives reload', async ({ page }) => {
   test.setTimeout(60_000);
@@ -21,7 +23,19 @@ test('public navigation is responsive and the theme preference survives reload',
     'href',
     '/auth/login?returnUrl=%2Fdashboard',
   );
-  await expect(page.getByRole('heading', { name: 'Start from your curriculum' })).toBeVisible();
+  await expect(page.getByText('Ctrl / ⌘ K')).toHaveCount(0);
+  await expect(page.locator('[title="Search (Ctrl/Command+K)"]')).toHaveCount(0);
+  const csitHeroLink = page.getByRole('link', { name: 'TU B.Sc. CSIT' }).first();
+  await expect(csitHeroLink).toHaveCSS('background-color', 'rgb(46, 125, 50)');
+  await expect(csitHeroLink).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await page.keyboard.press('Control+k');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('heading', { name: "TODAY'S DATE · आजको मिति" })).toBeVisible();
+  const quickLinks = page.getByRole('navigation', { name: 'Quick learning links' });
+  await expect(quickLinks.getByRole('link', { name: 'Chapter Notes' })).toBeVisible();
+  await expect(quickLinks.getByRole('link', { name: 'Practice Questions' })).toBeVisible();
+  await expect(quickLinks.getByRole('link', { name: 'Contact Us' })).toBeVisible();
   const mobileMenuButton = page.getByRole('button', { name: 'Open navigation menu' });
   const tabletNavigation = page.getByRole('navigation', { name: 'Tablet primary navigation' });
   for (const viewport of [
@@ -100,7 +114,7 @@ test('flashcard recall feedback and revision checklist persist', async ({ page }
   await page.getByRole('button', { name: 'Reveal Answer', exact: true }).click();
   await expect(page.getByRole('button', { name: 'I knew this' })).toBeVisible();
   await page.getByRole('button', { name: 'I knew this' }).click();
-  await expect(page.getByText('1 known · 0 to review')).toBeVisible();
+  await expect(page.getByRole('status', { name: '1 known · 0 to review' })).toBeVisible();
 
   await page.getByRole('button', { name: /Revision Checklist/ }).click();
   const firstTask = page.locator('input[type="checkbox"]').first();
@@ -133,7 +147,9 @@ test('question filters sync with browser history and MCQ feedback waits for an a
 
   await expect(page.getByText('Detailed Conceptual Explanation:', { exact: true })).toHaveCount(0);
   await expect(page.getByText('C (The solid sphere)', { exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Start MCQ practice' }).click();
+  const practiceToggle = page.getByRole('button', { name: 'Close practice' });
+  await expect(practiceToggle).toBeVisible();
+  await expect(practiceToggle).toHaveAttribute('aria-expanded', 'true');
   const answerOption = page.getByRole('button', { name: 'Option A: The thin circular ring' });
   await answerOption.click();
   await expect(answerOption).toHaveAttribute('aria-pressed', 'true');
@@ -215,4 +231,392 @@ test('question detail preserves an MCQ prompt when its source has no gradeable k
   await expect(page.getByText(/सबैभन्दा मिल्दो उत्तरमा रेजा/)).toBeVisible();
   await expect(page.getByRole('status')).toContainText('gradeable options are not available');
   await expect(page.getByRole('button', { name: /Option / })).toHaveCount(0);
+});
+
+test('Pair of Straight Lines has one current Python lesson and readable dark-mode navigation/social links', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/subjects/g11-sci-math/chapters/g11-mat-text-c10');
+
+  await expect(page.getByRole('heading', { name: 'Pair of Straight Lines' })).toBeVisible();
+  const notesSection = page.locator('#section-lesson-text');
+  await expect(notesSection.getByText('Chapter Study Material', { exact: true })).toBeVisible();
+  await expect(notesSection.getByRole('heading', { name: 'Introduction', exact: true })).toHaveCount(0);
+
+  // Legacy chapter aliases remain in the editorial source library, not in this
+  // student-facing current Python Studio lesson.
+  await expect(page.getByRole('heading', { name: 'Textbook Exercises & Solutions' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Numericals & Derivations', exact: true })).toHaveCount(0);
+
+  const chapterNotes = page.getByRole('link', { name: 'Chapter Notes', exact: true });
+  await expect(chapterNotes).toHaveAttribute('aria-current', 'location');
+  await expect(chapterNotes).toHaveCSS('background-color', 'rgb(29, 29, 31)');
+  await expect(chapterNotes).toHaveCSS('color', 'rgb(255, 255, 255)');
+
+  // The second navigation item changes state, and returning to notes restores
+  // the active black selection rather than leaving a stale question filter.
+  const mcqPractice = page.getByRole('link', { name: 'MCQ Practice', exact: true });
+  await mcqPractice.click();
+  await expect(mcqPractice).toHaveAttribute('aria-current', 'location');
+  await chapterNotes.click();
+  await expect(chapterNotes).toHaveAttribute('aria-current', 'location');
+  await expect(chapterNotes).toHaveCSS('background-color', 'rgb(29, 29, 31)');
+
+  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(chapterNotes).toHaveCSS('background-color', 'rgb(40, 93, 60)');
+  await expect(chapterNotes).toHaveCSS('color', 'rgb(243, 248, 244)');
+
+  // The full-width reader starts with the syllabus collapsed. Expand it
+  // explicitly before checking the appearance and hover state of its links.
+  const expandSyllabus = page.getByRole('button', { name: 'Expand syllabus navigation' });
+  await expect(expandSyllabus).toHaveAttribute('aria-expanded', 'false');
+  await expandSyllabus.click();
+  const collapseSyllabus = page.getByRole('button', { name: 'Collapse syllabus navigation' });
+  await expect(collapseSyllabus).toHaveAttribute('aria-expanded', 'true');
+
+  // The desktop sidebar animates its width for 300ms. Wait until its expanded
+  // width is settled before moving the pointer over a curriculum link.
+  const curriculumSidebar = page.locator('.lesson-curriculum-sidebar');
+  await expect.poll(
+    () => curriculumSidebar.evaluate((element) => Math.round(element.getBoundingClientRect().width)),
+    { timeout: 2_000 },
+  ).toBe(320);
+
+  const curriculumHoverLink = page.locator('.lesson-curriculum-link[data-active="false"]').first();
+  await expect(curriculumHoverLink).toBeVisible();
+  await curriculumHoverLink.hover();
+  await expect(curriculumHoverLink).toHaveCSS('background-color', 'rgb(43, 64, 50)');
+  await expect(curriculumHoverLink).toHaveCSS('color', 'rgb(243, 248, 244)');
+
+  const topbar = page.locator('.chapter-topbar');
+  await expect(topbar).toHaveCSS('background-color', 'rgb(24, 37, 28)');
+  const backLink = page.locator('.chapter-back-link');
+  await expect(backLink).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(backLink).toHaveCSS('color', 'rgb(131, 194, 255)');
+  await expect(page.locator('.site-breadcrumb__current')).toHaveCSS('color', 'rgb(230, 238, 232)');
+
+  const screenshotDir = path.resolve(__dirname, '../../artifacts/browser-screenshots');
+  fs.mkdirSync(screenshotDir, { recursive: true });
+  await page.screenshot({
+    path: path.join(screenshotDir, 'pair-of-straight-lines-dark-desktop-1440x900.png'),
+    fullPage: false,
+  });
+
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  const homepageDateCard = page.locator('.homepage-date-quick-card');
+  await expect(homepageDateCard).toBeVisible();
+  await expect(homepageDateCard).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(homepageDateCard).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+  await expect(homepageDateCard).toHaveCSS('box-shadow', 'none');
+  const facebookLink = page.locator('footer [data-social-account="facebook"]');
+  await expect(facebookLink).toBeVisible();
+  await expect(facebookLink).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(facebookLink).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+  const facebookIconTile = facebookLink.locator('div').first();
+  await expect(facebookIconTile).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(facebookIconTile).toHaveCSS('color', 'rgb(24, 119, 242)');
+  await page.screenshot({
+    path: path.join(screenshotDir, 'social-footer-dark-desktop-1440x900.png'),
+    fullPage: true,
+  });
+
+  await page.goto('/subjects/g12-nep/chapters/g12-nep-p01');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  const sapanaVisual = page.locator('.g12-nepali-sapana-visual');
+  await expect(sapanaVisual).toBeVisible();
+  await expect(sapanaVisual).toHaveCSS('background-color', 'rgb(24, 37, 28)');
+  const sapanaDetail = page.locator('.g12-nepali-sapana-detail');
+  await expect(sapanaDetail).toHaveCSS('background-color', 'rgb(34, 52, 42)');
+  await expect(sapanaDetail.locator('strong')).toHaveCSS('color', 'rgb(243, 214, 154)');
+  const sapanaStep = page.locator('.g12-nepali-sapana-steps button').nth(1);
+  await sapanaStep.hover();
+  await expect(sapanaStep).toHaveCSS('color', 'rgb(243, 248, 244)');
+  const glossaryPanel = page.locator('.lesson-glossary-panel').first();
+  await expect(glossaryPanel).toBeVisible();
+  await expect(glossaryPanel).toContainText('Definitions and abbreviations in this lesson');
+  await expect(glossaryPanel).toHaveCSS('background-color', 'rgb(24, 37, 28)');
+  const glossaryEntry = glossaryPanel.locator('.lesson-glossary-entry').first();
+  await expect(glossaryEntry).toBeVisible();
+  await expect(glossaryEntry).toHaveCSS('background-color', 'rgb(34, 52, 42)');
+  await expect(glossaryEntry.locator('dd').first()).toHaveCSS('color', 'rgb(230, 238, 232)');
+});
+
+
+test('dark theme remains legible across representative school, language, science, maths and CSIT routes', async ({ page }) => {
+  test.setTimeout(300_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+  const routes = [
+    '/grades',
+    '/grades/6',
+    '/grades/7',
+    '/grades/8',
+    '/grades/9',
+    '/grades/10',
+    '/grades/11',
+    '/grades/12',
+    '/subjects',
+    '/subjects/g6-cmath',
+    '/subjects/g7-cmath',
+    '/subjects/g8-cmath',
+    '/subjects/g9-cmath',
+    '/subjects/g9-optmath',
+    '/subjects/g10-cmath',
+    '/subjects/g10-optmath',
+    '/subjects/g11-sci-math',
+    '/subjects/g11-mgmt-bmath',
+    '/subjects/g12-sci-math',
+    '/subjects/g12-mgmt-bmath',
+    '/subjects/g6-cmath/chapters/g6-cmath-c01',
+    '/subjects/g7-cmath/chapters/g7-cmath-l01',
+    '/subjects/g7-cmath/chapters/g7-cmath-l02',
+    '/subjects/g7-cmath/chapters/g7-cmath-l03',
+    '/subjects/g7-cmath/chapters/g7-cmath-l04',
+    '/subjects/g7-cmath/chapters/g7-cmath-l05',
+    '/subjects/g7-cmath/chapters/g7-cmath-l06',
+    '/subjects/g7-cmath/chapters/g7-cmath-l07',
+    '/subjects/g7-cmath/chapters/g7-cmath-l08',
+    '/subjects/g7-cmath/chapters/g7-cmath-l09',
+    '/subjects/g7-cmath/chapters/g7-cmath-l10',
+    '/subjects/g7-cmath/chapters/g7-cmath-l11',
+    '/subjects/g7-cmath/chapters/g7-cmath-l12',
+    '/subjects/g7-cmath/chapters/g7-cmath-l13',
+    '/subjects/g7-cmath/chapters/g7-cmath-l14',
+    '/subjects/g7-cmath/chapters/g7-cmath-l15',
+    '/subjects/g7-cmath/chapters/g7-cmath-l16',
+    '/subjects/g7-cmath/chapters/g7-cmath-l17',
+    '/subjects/g7-cmath/chapters/g7-cmath-l18',
+    '/subjects/g7-cmath/chapters/g7-cmath-l19',
+    '/subjects/g7-cmath/chapters/g7-cmath-l20',
+    '/subjects/g7-cmath/chapters/g7-cmath-l21',
+    '/subjects/g9-cmath/chapters/g9-cmath-c01',
+    '/subjects/g9-cmath/chapters/g9-cmath-c02',
+    '/subjects/g9-cmath/chapters/g9-cmath-c03',
+    '/subjects/g9-cmath/chapters/g9-cmath-c04',
+    '/subjects/g9-optmath/chapters/g9-optmath-c01',
+    '/subjects/g9-optmath/chapters/g9-optmath-c02',
+    '/subjects/g9-optmath/chapters/g9-optmath-c03',
+    '/subjects/g10-cmath/chapters/g10-cmath-c01',
+    '/subjects/g10-cmath/chapters/g10-cmath-c02',
+    '/subjects/g10-cmath/chapters/g10-cmath-c03',
+    '/subjects/g10-cmath/chapters/g10-cmath-c04',
+    '/subjects/g10-cmath/chapters/g10-cmath-c05',
+    '/subjects/g10-cmath/chapters/g10-cmath-c06',
+    '/subjects/g10-cmath/chapters/g10-cmath-c07',
+    '/subjects/g10-cmath/chapters/g10-cmath-c08',
+    '/subjects/g10-cmath/chapters/g10-cmath-c09',
+    '/subjects/g10-cmath/chapters/g10-cmath-c10',
+    '/subjects/g10-cmath/chapters/g10-cmath-c11',
+    '/subjects/g10-cmath/chapters/g10-cmath-c12',
+    '/subjects/g10-cmath/chapters/g10-cmath-c13',
+    '/subjects/g10-cmath/chapters/g10-cmath-c14',
+    '/subjects/g10-cmath/chapters/g10-cmath-c15',
+    '/subjects/g10-optmath/chapters/g10-optmath-c01',
+    '/subjects/g10-optmath/chapters/g10-optmath-c02',
+    '/subjects/g10-optmath/chapters/g10-optmath-c03',
+    '/subjects/g10-optmath/chapters/g10-optmath-c04',
+    '/subjects/g10-optmath/chapters/g10-optmath-c05',
+    '/subjects/g10-optmath/chapters/g10-optmath-c06',
+    '/subjects/g10-optmath/chapters/g10-optmath-c07',
+    '/subjects/g10-optmath/chapters/g10-optmath-c08',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c01',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c02',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c03',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c04',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c05',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c06',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c07',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c08',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c09',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c10',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c11',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c12',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c13',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c14',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c15',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c16',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c17',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c18',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c19',
+    '/subjects/g11-sci-math/chapters/g11-mat-text-c20',
+    '/subjects/g11-mgmt-bmath/chapters/g11-bmath-c01',
+    '/subjects/g11-mgmt-bmath/chapters/g11-bmath-c02',
+    '/subjects/g11-mgmt-bmath/chapters/g11-bmath-c03',
+    '/subjects/g11-mgmt-bmath/chapters/g11-bmath-c04',
+    '/subjects/g11-mgmt-bmath/chapters/g11-bmath-c05',
+    '/subjects/g11-mgmt-bmath/chapters/g11-bmath-c06',
+    '/subjects/g12-sci-math/chapters/g12-mat-c01',
+    '/subjects/g12-sci-math/chapters/g12-mat-c02',
+    '/subjects/g12-sci-math/chapters/g12-mat-c03',
+    '/subjects/g12-sci-math/chapters/g12-mat-c04',
+    '/subjects/g12-sci-math/chapters/g12-mat-c05',
+    '/subjects/g12-sci-math/chapters/g12-mat-c06',
+    '/subjects/g12-sci-math/chapters/g12-mat-c07',
+    '/subjects/g12-sci-math/chapters/g12-mat-c08',
+    '/subjects/g12-sci-math/chapters/g12-mat-c09',
+    '/subjects/g12-sci-math/chapters/g12-mat-c10',
+    '/subjects/g12-sci-math/chapters/g12-mat-c11',
+    '/subjects/g12-sci-math/chapters/g12-mat-c12',
+    '/subjects/g12-sci-math/chapters/g12-mat-c13',
+    '/subjects/g12-sci-math/chapters/g12-mat-c14',
+    '/subjects/g12-sci-math/chapters/g12-mat-c15',
+    '/subjects/g12-sci-math/chapters/g12-mat-c16',
+    '/subjects/g12-mgmt-bmath/chapters/g12-bmath-c01',
+    '/subjects/g12-mgmt-bmath/chapters/g12-bmath-c02',
+    '/subjects/g12-mgmt-bmath/chapters/g12-bmath-c03',
+    '/subjects/g12-mgmt-bmath/chapters/g12-bmath-c04',
+    '/subjects/g12-mgmt-bmath/chapters/g12-bmath-c05',
+    '/subjects/g12-mgmt-bmath/chapters/g12-bmath-c06',
+    '/subjects/g11-sci-physics',
+    '/subjects/g12-sci-physics',
+    '/subjects/g11-sci-chem',
+    '/subjects/g12-sci-chem',
+    '/subjects/g11-nep',
+    '/subjects/g12-nep',
+    '/subjects/g11-nep/chapters/g11-nep-p01',
+    '/subjects/g12-nep/chapters/g12-nep-p01',
+    '/subjects/g11-eng',
+    '/subjects/g12-eng',
+    '/subjects/g11-eng/chapters/g11-eng-u01-l01',
+    '/subjects/g12-eng/chapters/g12-eng-u01-l01',
+    '/calendar',
+    '/notices',
+    '/solutions',
+    '/model-papers',
+    '/bachelors/csit',
+    '/auth/login',
+  ];
+
+  for (const route of routes) {
+    const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
+    expect(response?.status() ?? 500, route + ' should load successfully').toBeLessThan(400);
+    await expect(page.locator('html'), route + ' should retain dark theme').toHaveAttribute('data-theme', 'dark');
+    const contrastIssues = await page.evaluate(() => {
+      const parseColor = (value: string) => {
+        const match = value.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/);
+        if (!match) return null;
+        return {
+          r: Number(match[1]),
+          g: Number(match[2]),
+          b: Number(match[3]),
+          a: match[4] === undefined ? 1 : Number(match[4]),
+        };
+      };
+      const composite = (front: NonNullable<ReturnType<typeof parseColor>>, back: NonNullable<ReturnType<typeof parseColor>>) => ({
+        r: front.r * front.a + back.r * (1 - front.a),
+        g: front.g * front.a + back.g * (1 - front.a),
+        b: front.b * front.a + back.b * (1 - front.a),
+        a: 1,
+      });
+      const luminance = (color: NonNullable<ReturnType<typeof parseColor>>) => {
+        const channels = [color.r, color.g, color.b].map((channel) => {
+          const value = channel / 255;
+          return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+        });
+        return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+      };
+      const issues: Array<{ tag: string; className: string; text: string; foreground: string; background: string; ratio: number; required: number }> = [];
+      const candidates = Array.from(document.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,a,button,label,td,th,small,strong,span,code,blockquote'));
+      const rootColor = parseColor(getComputedStyle(document.documentElement).backgroundColor) || { r: 16, g: 26, b: 20, a: 1 };
+
+      for (const element of candidates) {
+        if (element.closest('[aria-hidden="true"],svg,script,style')) continue;
+        const directText = Array.from(element.childNodes)
+          .filter((child) => child.nodeType === Node.TEXT_NODE)
+          .map((child) => child.textContent || '')
+          .join(' ')
+          .trim();
+        if (!directText) continue;
+        const style = getComputedStyle(element);
+        if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) < 0.5) continue;
+        const rect = element.getBoundingClientRect();
+        if (rect.width < 1 || rect.height < 1) continue;
+        const foreground = parseColor(style.color);
+        if (!foreground) continue;
+
+        const chain: Element[] = [];
+        let ancestor: Element | null = element;
+        while (ancestor) {
+          chain.unshift(ancestor);
+          ancestor = ancestor.parentElement;
+        }
+        let background = rootColor;
+        for (const node of chain) {
+          const layer = parseColor(getComputedStyle(node).backgroundColor);
+          if (layer && layer.a > 0) background = composite(layer, background);
+        }
+        const visibleForeground = foreground.a < 1 ? composite(foreground, background) : foreground;
+        const high = Math.max(luminance(visibleForeground), luminance(background));
+        const low = Math.min(luminance(visibleForeground), luminance(background));
+        const ratio = (high + 0.05) / (low + 0.05);
+        const fontSize = Number.parseFloat(style.fontSize);
+        const bold = Number.parseInt(style.fontWeight, 10) >= 700;
+        const required = fontSize >= 24 || (fontSize >= 18.66 && bold) ? 3 : 4.5;
+        if (ratio + 0.01 < required) {
+          issues.push({
+            tag: element.tagName.toLowerCase(),
+            className: typeof element.className === 'string' ? element.className.slice(0, 120) : '',
+            text: directText.slice(0, 90),
+            foreground: style.color,
+            background: 'rgb(' + Math.round(background.r) + ', ' + Math.round(background.g) + ', ' + Math.round(background.b) + ')',
+            ratio: Math.round(ratio * 100) / 100,
+            required,
+          });
+        }
+        if (issues.length >= 25) break;
+      }
+      return issues;
+    });
+    expect(
+      contrastIssues,
+      route + ' has text below WCAG contrast thresholds: ' + JSON.stringify(contrastIssues.slice(0, 8)),
+    ).toEqual([]);
+  }
+
+  await page.goto('/subjects/g11-eng/chapters/g11-eng-u01-l01');
+  const grade11EnglishRoot = page.locator('.g11-english');
+  await expect(grade11EnglishRoot).toBeVisible();
+  await expect(grade11EnglishRoot).toHaveCSS('background-color', 'rgb(16, 26, 20)');
+  const englishContentCard = grade11EnglishRoot.locator('.bg-white').first();
+  await expect(englishContentCard).toBeVisible();
+  await expect(englishContentCard).toHaveCSS('background-color', 'rgb(24, 37, 28)');
+  await expect(englishContentCard).toHaveCSS('border-color', 'rgb(58, 80, 65)');
+  const grade11EnglishNavLink = grade11EnglishRoot.locator('nav a').first();
+  await expect(grade11EnglishNavLink).toBeVisible();
+  await grade11EnglishNavLink.hover();
+  await expect(grade11EnglishNavLink).toHaveCSS('background-color', 'rgb(43, 64, 50)');
+  await expect(grade11EnglishNavLink).toHaveCSS('color', 'rgb(243, 248, 244)');
+
+  await page.goto('/subjects/g11-nep/chapters/g11-nep-p01');
+  const grade11NepaliRoot = page.locator('.font-nepali').first();
+  await expect(grade11NepaliRoot).toBeVisible();
+  await expect(grade11NepaliRoot).toHaveCSS('background-color', 'rgb(16, 26, 20)');
+  const nepaliContentCard = grade11NepaliRoot.locator('.bg-white').first();
+  await expect(nepaliContentCard).toBeVisible();
+  await expect(nepaliContentCard).toHaveCSS('background-color', 'rgb(24, 37, 28)');
+  const grade11NepaliNavButton = grade11NepaliRoot.locator('nav button').first();
+  await expect(grade11NepaliNavButton).toBeVisible();
+  await grade11NepaliNavButton.hover();
+  await expect(grade11NepaliNavButton).toHaveCSS('background-color', 'rgb(43, 64, 50)');
+  await expect(grade11NepaliNavButton).toHaveCSS('color', 'rgb(243, 248, 244)');
+
+  await page.goto('/subjects/g12-nep/chapters/g12-nep-p01');
+  await expect(page.locator('.g12-nepali')).toBeVisible();
+  await expect(page.locator('.g12-nepali')).toHaveCSS('background-color', 'rgb(16, 26, 20)');
+
+  await page.goto('/subjects/g11-sci-math/chapters/g11-mat-text-c01');
+  const mathGlyph = page.locator('.math-content .katex .mord').first();
+  await expect(mathGlyph).toBeVisible();
+  await expect(mathGlyph).toHaveCSS('color', 'rgb(230, 238, 232)');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/subjects/g11-sci-math/chapters/g11-mat-text-c20');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(34, 52, 42)');
+  await expect(page.getByRole('button', { name: 'Switch to light theme' })).toBeVisible();
 });
