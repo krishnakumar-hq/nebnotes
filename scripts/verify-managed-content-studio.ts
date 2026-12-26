@@ -80,7 +80,8 @@ const cursorInserted = insertManagedAttachmentsAtCursor(
 assert.deepEqual(cursorInserted.blocks.map((block) =>
   block.type === 'text' ? block.text : block.attachmentKey
 ), ['alpha ', keys[1], keys[2], 'SELECTED omega']);
-assert.equal(cursorInserted.cursor, 6);
+assert.equal(cursorInserted.cursor, 0);
+assert.equal(cursorInserted.cursorBlockId, 'text-0');
 assert.equal(cursorInserted.attachments.length, 2);
 
 // Insert into the SECOND text section, not the first section, after an existing image.
@@ -100,7 +101,8 @@ const targetedInsert = insertManagedAttachmentsAtCursor(
 assert.deepEqual(targetedInsert.blocks.map((block) =>
   block.type === 'text' ? block.text : block.attachmentKey
 ), ['A', keys[0], 'BCDEFG', keys[1], keys[2], 'HIJ']);
-assert.equal(targetedInsert.cursor, 6);
+assert.equal(targetedInsert.cursor, 0);
+assert.equal(targetedInsert.cursorBlockId, 'text-targeted-0');
 assert.deepEqual(safeManagedContentBlocks(targetedInsert.blocks, targetedInsert.attachments, targetedInsert.body), targetedInsert.blocks,
   'Ordered media inserted into later sections must survive validation and save/reload.');
 const duplicateInsert = insertManagedAttachmentsAtCursor(
