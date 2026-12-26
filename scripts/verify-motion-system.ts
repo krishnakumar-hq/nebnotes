@@ -54,8 +54,8 @@ assert.match(layout, /<ToastProvider>/);
 assert.match(layout, /<ToastProvider>[\s\S]*<AnalyticsTrackerProvider>/);
 
 assert.doesNotMatch(home, /ScrambleText/, 'homepage headline stays static to avoid post-paint layout shifts');
-assert.match(home, /Learn Clearly\\./, 'homepage keeps its first headline line');
-assert.match(home, /Practice Smartly\\./, 'homepage keeps its second headline line');
+assert.match(home, /Learn Clearly\./, 'homepage keeps its first headline line');
+assert.match(home, /Practice Smartly\./, 'homepage keeps its second headline line');
 for (const href of [
   'href="/grades"',
   'href="/bachelors/csit"',
