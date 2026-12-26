@@ -25,7 +25,7 @@
     "katex": "^0.19.1",
     "lucide-react": "^0.453.0",
     "nepdate-core": "^1.0.0-rc.1",
-    "nepdate-patro": "^1.0.0-rc.1",
+    "nepdate-patro": "^1.0.0",
     "next": "^16.5.3",
     "pdfjs-dist": "4.10.38",
     "react": "^18.3.1",
