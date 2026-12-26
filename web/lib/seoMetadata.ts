@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
-
-const SITE_NAME = 'NEB Notes Nepal';
+import { SITE_NAME } from './siteIdentity';
 
 export function publicPageMetadata({
   title,
