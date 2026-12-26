@@ -149,18 +149,18 @@ export async function GET(req: NextRequest) {
       totalMatches += 1;
       if (totalMatches > offset && results.length < limit) {
         results.push({
-        id: item.id,
-        title: item.t,
-        snippet: item.sn,
-        category: item.c,
-        learningSection: item.l,
-        url: item.u,
-        ...(item.g ? { grade: item.g } : {}),
-        ...(item.sub ? { subjectName: item.sub } : {}),
-        ...(item.b ? { badgeText: item.b } : {}),
-        ...(item.pid ? { programmeId: item.pid } : {}),
-        ...(item.sem ? { semesterNumber: item.sem } : {}),
-        ...(item.code ? { courseCode: item.code } : {}),
+          id: item.id,
+          title: item.t,
+          snippet: item.sn,
+          category: item.c,
+          learningSection: item.l,
+          url: item.u,
+          ...(item.g ? { grade: item.g } : {}),
+          ...(item.sub ? { subjectName: item.sub } : {}),
+          ...(item.b ? { badgeText: item.b } : {}),
+          ...(item.pid ? { programmeId: item.pid } : {}),
+          ...(item.sem ? { semesterNumber: item.sem } : {}),
+          ...(item.code ? { courseCode: item.code } : {}),
         });
       }
     }
