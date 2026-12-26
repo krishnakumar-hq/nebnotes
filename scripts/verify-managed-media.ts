@@ -379,6 +379,7 @@ const bachelorMedia = source('web/app/api/bachelors/media/[...key]/route.ts');
 const siteContent = source('web/app/api/admin/site-content/route.ts');
 const publicContent = source('web/app/api/public-content/route.ts');
 const editor = source('web/components/admin/SchoolContentManager.tsx');
+const adminMediaManager = source('web/components/admin/AdminMediaManager.tsx');
 const renderer = source('web/components/MathRenderer.tsx');
 const feed = source('web/components/PublishedContentFeed.tsx');
 const health = source('web/app/api/admin/data-sources/route.ts');
@@ -399,14 +400,19 @@ assert.match(workerConfig, /\[env\.preview\]/);
 assert.match(workerConfig, /nebnotes-media-preview/);
 
 assert.match(adminMedia, /primaryOwnerOnly:\s*true/);
-assert.match(adminMedia, /requireReauth:\s*permission !== 'content\.read'/);
+assert.match(adminMedia, /requireReauth:\s*permission === 'content\.edit'/);
+assert.match(adminMedia, /typeof body\?\.fileName === 'string'/);
+assert.match(adminMedia, /inferredContentType/);
 assert.match(adminMedia, /MEDIA_DB_UNAVAILABLE/);
+assert.match(adminMediaManager, /filename: file\.name/);
+assert.doesNotMatch(adminMediaManager, /uploadFilesWithReauth/);
 assert.match(adminMedia, /safeOwnedKey/);
 assert.match(adminMedia, /sameOrigin/);
 assert.match(adminMedia, /json_each\(COALESCE\(attachments_json/);
 
 assert.match(siteContent, /primaryOwnerOnly:\s*true/);
-assert.match(siteContent, /requireReauth:\s*true/);
+assert.match(siteContent, /requireReauth:\s*status === 'published' \|\| status === 'unpublished' \|\| status === 'archived'/);
+assert.doesNotMatch(siteContent, /requireReauth:\s*true/);
 assert.match(siteContent, /MEDIA_OWNER_MISMATCH/);
 assert.match(siteContent, /bucket\.head/);
 
