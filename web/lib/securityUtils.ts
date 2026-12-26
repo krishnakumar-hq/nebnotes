@@ -78,6 +78,44 @@ export function sanitizeSafeUrl(
 }
 
 /**
+ * Validates a profile image URL before it is placed in an HTML image src.
+ * Stored/remote images must use HTTPS. Blob URLs are accepted only for the
+ * short-lived preview URLs created locally from a validated File object.
+ */
+export function sanitizeProfileImageSrc(
+  raw: unknown,
+  allowBlobPreview = false
+): string | null {
+  if (typeof raw !== 'string') return null;
+  const candidate = raw.trim();
+  if (!candidate || candidate.length > 4096 || /[\x00-\x1f\x7f]/.test(candidate)) {
+    return null;
+  }
+
+  try {
+    const parsed = new URL(candidate, 'https://nebnotes.invalid');
+    if (parsed.username || parsed.password || parsed.port) return null;
+
+    if (parsed.protocol === 'blob:' && allowBlobPreview && parsed.origin !== 'null') {
+      return candidate;
+    }
+
+    if (
+      parsed.origin === 'https://nebnotes.invalid' &&
+      parsed.pathname.split('/')[1] === 'api' &&
+      parsed.pathname.split('/')[2] === 'profile-picture'
+    ) {
+      return `${parsed.pathname}${parsed.search}`;
+    }
+
+    if (parsed.protocol === 'https:') return parsed.toString();
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Extracts best-effort client IP from Cloudflare / proxy headers.
  */
 export function getClientIp(headers: Headers): string {
