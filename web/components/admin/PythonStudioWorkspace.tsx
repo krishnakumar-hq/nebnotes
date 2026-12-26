@@ -421,7 +421,7 @@ export function PythonStudioWorkspace() {
         }} />}
 
         {view === 'visual' && (
-          <VisualComposer user={user} initialTemplate={selectedTemplate} onSaved={(message) => { setWorkspaceMessage(message); setView('library'); }} />
+          <VisualComposer key={selectedTemplate?.id || 'blank'} user={user} initialTemplate={selectedTemplate} onSaved={(message) => { setWorkspaceMessage(message); setView('library'); }} />
         )}
 
         {view === 'bulk' && <BulkQuestionImporter user={user} />}
@@ -639,7 +639,31 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E0E7E0] bg-white p-4">
             <span className="text-xs text-[#66736A]">{blocks.length} block(s) · {markdown.length.toLocaleString()} Markdown characters</span>
-            <button type="button" onClick={() => void save()} disabled={saving} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#21652A] px-4 text-xs font-semibold text-white disabled:opacity-50"><Save className="h-4 w-4" />{saving ? 'Saving draft…' : 'Save protected draft'}</button>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => {
+                const payload = {
+                  schemaVersion: 1,
+                  contentType,
+                  destinationType,
+                  destinationId,
+                  title: title.trim(),
+                  summary: summary.trim(),
+                  body: markdown,
+                  blocks,
+                  metadata: { sourceTool: 'python-studio-web', contentLayout: 'visual-order' },
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const anchor = document.createElement('a');
+                anchor.href = url;
+                anchor.download = (title.trim().replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-|-$/g, '') || 'nebnotes-content') + '.json';
+                document.body.appendChild(anchor);
+                anchor.click();
+                anchor.remove();
+                window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+              }} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#DCE5DC] px-3 text-xs font-semibold text-[#35453A]"><FileText className="h-4 w-4" />Export JSON</button>
+              <button type="button" onClick={() => void save()} disabled={saving} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#21652A] px-4 text-xs font-semibold text-white disabled:opacity-50"><Save className="h-4 w-4" />{saving ? 'Saving draft…' : 'Save protected draft'}</button>
+            </div>
           </div>
           {notice && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">{notice}</p>}
         </div>
