@@ -82,6 +82,8 @@ assert.ok(apiRoute.includes('primaryOwnerOnly: true'),
 const workerConfig = fs.readFileSync(path.join(root, 'web/wrangler.worker.toml'), 'utf8');
 assert.match(workerConfig, /^main\s*=\s*"maintenance-worker\.ts"\s*$/m,
   'Cloudflare must start through the global maintenance gate.');
+assert.match(workerConfig, /^run_worker_first\s*=\s*true\s*$/m,
+  'Cloudflare must invoke the maintenance gate before serving any static asset.');
 
 const maintenanceWorkerPath = path.join(root, 'web/maintenance-worker.ts');
 const maintenanceWorker = fs.readFileSync(maintenanceWorkerPath, 'utf8');
