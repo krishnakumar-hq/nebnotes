@@ -10,6 +10,10 @@ import {
 } from '../web/app/api/profile-picture/route';
 import type { VerifiedFirebaseToken } from '../web/lib/firebaseServerAuth';
 import { PROFILE_SESSION_COOKIE } from '../web/lib/profileImageSession';
+import {
+  DELETE as deleteProfileImageSession,
+  isSameOriginMutation,
+} from '../web/app/api/profile-picture/session/route';
 
 function file(relativePath: string): string {
   return fs.readFileSync(path.resolve(__dirname, '..', relativePath), 'utf8');
@@ -114,6 +118,49 @@ async function run() {
     assert.match(authContext, /method:\s*'DELETE'/);
     assert.match(authContext, /profileSessionQueue/);
     console.log('PASS [3]: HttpOnly profile image sessions synchronize with sign-in, refresh and sign-out.');
+  }
+
+  // 3a. Session-cookie deletion must work behind the local Workers proxy without weakening CSRF checks.
+  {
+    const proxyRequest = new NextRequest('http://127.0.0.1:3000/api/profile-picture/session', {
+      method: 'DELETE',
+      headers: { 'X-NEB-Profile-Session': '1' },
+    });
+    assert.equal(isSameOriginMutation(proxyRequest), true);
+    const cleared = await deleteProfileImageSession(proxyRequest);
+    assert.equal(cleared.status, 200, 'The first signed-out callback must clear a stale private-image cookie.');
+    const setCookie = cleared.headers.get('set-cookie') || '';
+    assert.match(setCookie, /neb_profile_session=/);
+    assert.match(setCookie, /HttpOnly/i);
+    assert.match(setCookie, /Secure/i);
+    assert.match(setCookie, /SameSite=Strict/i);
+    assert.match(setCookie, /Max-Age=0/i);
+    assert.match(setCookie, /Path=\/api\/profile-picture/i);
+
+    const noProof = new NextRequest('https://nebnotes.pages.dev/api/profile-picture/session', {
+      method: 'DELETE',
+    });
+    assert.equal(isSameOriginMutation(noProof), false);
+    const noProofResponse = await deleteProfileImageSession(noProof);
+    assert.equal(noProofResponse.status, 403);
+
+    const crossSite = new NextRequest('https://nebnotes.pages.dev/api/profile-picture/session', {
+      method: 'DELETE',
+      headers: {
+        'Sec-Fetch-Site': 'cross-site',
+        'X-NEB-Profile-Session': '1',
+      },
+    });
+    assert.equal(isSameOriginMutation(crossSite), false);
+    const crossSiteResponse = await deleteProfileImageSession(crossSite);
+    assert.equal(crossSiteResponse.status, 403);
+
+    const foreignOrigin = new NextRequest('https://nebnotes.pages.dev/api/profile-picture/session', {
+      method: 'DELETE',
+      headers: { Origin: 'https://attacker.example', 'X-NEB-Profile-Session': '1' },
+    });
+    assert.equal(isSameOriginMutation(foreignOrigin), false);
+    console.log('PASS [3a]: profile session cookie cleanup succeeds behind the proxy while unauthenticated CSRF attempts remain denied.');
   }
 
   // 4. AI learner content is separate from the trusted system policy and size-bounded.
