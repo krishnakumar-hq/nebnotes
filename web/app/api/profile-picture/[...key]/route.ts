@@ -72,6 +72,7 @@ async function handle(req: NextRequest, headOnly = false) {
   if (!image) return jsonError('Profile picture not found.', 404, 'PROFILE_IMAGE_NOT_FOUND');
 
   // Enforce identity-to-resource ownership before reading any D1 metadata or bytes.
+  const key = image.key;
   const authorization = await authorizeProfileImageOwner(req, image.uid);
   if (!authorization.ok) return authorization.response;
 
@@ -79,7 +80,7 @@ async function handle(req: NextRequest, headOnly = false) {
   if (!storage) return jsonError('Profile image storage is unavailable.', 503, 'MEDIA_DB_UNAVAILABLE');
 
   try {
-    const metadata = await storage.head(image.key);
+    const metadata = await storage.head(key);
     if (!metadata) return jsonError('Profile picture not found.', 404, 'PROFILE_IMAGE_NOT_FOUND');
     const contentType = metadata.httpMetadata?.contentType || '';
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(contentType) || metadata.size < 1 || metadata.size > 5 * 1024 * 1024) {
@@ -92,7 +93,7 @@ async function handle(req: NextRequest, headOnly = false) {
     if (metadata.etag) headers.set('ETag', '"' + metadata.etag + '"');
     if (headOnly) return new Response(null, { status: 200, headers });
 
-    const object = await storage.get(image.key);
+    const object = await storage.get(key);
     if (!object) return jsonError('Profile picture not found.', 404, 'PROFILE_IMAGE_NOT_FOUND');
     return new Response(object.body, { status: 200, headers });
   } catch {
