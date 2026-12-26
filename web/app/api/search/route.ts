@@ -26,6 +26,13 @@ interface CompactSearchRecord {
   k: string;
 }
 
+const DEFAULT_SEARCH_PAGE_SIZE = 20;
+const MAX_SEARCH_PAGE_SIZE = 50;
+const MAX_SEARCH_OFFSET = 100_000;
+const PUBLIC_SEARCH_CACHE_HEADERS = {
+  'Cache-Control': 'public, max-age=30, s-maxage=60, stale-while-revalidate=300',
+};
+
 let cachedSearchIndex: Promise<CompactSearchRecord[]> | undefined;
 
 async function getSearchIndex(requestUrl: string): Promise<CompactSearchRecord[]> {
@@ -50,6 +57,16 @@ async function getSearchIndex(requestUrl: string): Promise<CompactSearchRecord[]
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const q = searchParams.get('q') || '';
+  const rawLimit = searchParams.get('limit');
+  const rawOffset = searchParams.get('offset');
+  const limit = rawLimit === null ? DEFAULT_SEARCH_PAGE_SIZE : Number(rawLimit);
+  const offset = rawOffset === null ? 0 : Number(rawOffset);
+  if (
+    !Number.isSafeInteger(limit) || limit < 1 || limit > MAX_SEARCH_PAGE_SIZE ||
+    !Number.isSafeInteger(offset) || offset < 0 || offset > MAX_SEARCH_OFFSET
+  ) {
+    return NextResponse.json({ error: 'Invalid search pagination parameters.' }, { status: 400 });
+  }
   const grade = searchParams.get('grade') || undefined;
   const stream = searchParams.get('stream') || undefined;
   const category = searchParams.get('category') || undefined;
@@ -104,8 +121,11 @@ export async function GET(req: NextRequest) {
   const controlled = (controlledIndex as CompactSearchRecord[]).filter((item) =>
     item.l === 'school' ? !hiddenIds.has(item.id) : Boolean(hiddenCsit && publicCsitIds.has(item.id) && !hiddenCsit.has(item.id))
   );
+  // Keep only the requested page in memory; count all matches without building
+  // a potentially large response array for phones or shared Worker isolates.
   const results = [];
   const emittedIds = new Set<string>();
+  let totalMatches = 0;
   for (const item of [...searchIndex, ...controlled]) {
     if (item.l === 'school') {
       if ((item.c === 'notes' || item.c === 'solutions') && hiddenIds.has(item.id)) continue;
@@ -142,22 +162,28 @@ export async function GET(req: NextRequest) {
 
     if (matched && !emittedIds.has(item.id)) {
       emittedIds.add(item.id);
-      results.push({
-        id: item.id,
-        title: item.t,
-        snippet: item.sn,
-        category: item.c,
-        learningSection: item.l,
-        url: item.u,
-        ...(item.g ? { grade: item.g } : {}),
-        ...(item.sub ? { subjectName: item.sub } : {}),
-        ...(item.b ? { badgeText: item.b } : {}),
-        ...(item.pid ? { programmeId: item.pid } : {}),
-        ...(item.sem ? { semesterNumber: item.sem } : {}),
-        ...(item.code ? { courseCode: item.code } : {}),
-      });
+      totalMatches += 1;
+      if (totalMatches > offset && results.length < limit) {
+        results.push({
+          id: item.id,
+          title: item.t,
+          snippet: item.sn,
+          category: item.c,
+          learningSection: item.l,
+          url: item.u,
+          ...(item.g ? { grade: item.g } : {}),
+          ...(item.sub ? { subjectName: item.sub } : {}),
+          ...(item.b ? { badgeText: item.b } : {}),
+          ...(item.pid ? { programmeId: item.pid } : {}),
+          ...(item.sem ? { semesterNumber: item.sem } : {}),
+          ...(item.code ? { courseCode: item.code } : {}),
+        });
+      }
     }
   }
 
-  return NextResponse.json({ query: q, total: results.length, results });
+  return NextResponse.json(
+    { query: q, total: totalMatches, offset, limit, results },
+    { headers: PUBLIC_SEARCH_CACHE_HEADERS }
+  );
 }

@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useMemo } from 'react';
+import { useNavigationMemoryState } from '../../../lib/useNavigationMemoryState';
 import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
@@ -51,7 +52,7 @@ export function SubjectDetailContent({ previewSubjectId, previewItem }: { previe
   const isGrade12Nepali = subjectId === 'g12-nep';
 
   // Filter states
-  const [selectedFilter, setSelectedFilter] = useState<string>('all');
+  const [selectedFilter, setSelectedFilter] = useNavigationMemoryState(subjectId, 'selected-filter', 'all');
 
   const filteredSections = useMemo(() => {
     if (selectedFilter === 'all') return curriculumSections;
@@ -244,6 +245,7 @@ export function SubjectDetailContent({ previewSubjectId, previewItem }: { previe
 
           <div className="flex flex-wrap gap-2">
             <button
+              aria-pressed={selectedFilter === 'all'}
               onClick={() => setSelectedFilter('all')}
               className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${
                 selectedFilter === 'all'
@@ -254,6 +256,7 @@ export function SubjectDetailContent({ previewSubjectId, previewItem }: { previe
               All Sections ({chapters.length})
             </button>
             <button
+              aria-pressed={selectedFilter === 'section:language'}
               onClick={() => setSelectedFilter('section:language')}
               className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${
                 selectedFilter === 'section:language'
@@ -264,6 +267,7 @@ export function SubjectDetailContent({ previewSubjectId, previewItem }: { previe
               Section I: Language Development (20 Units)
             </button>
             <button
+              aria-pressed={selectedFilter === 'section:literature'}
               onClick={() => setSelectedFilter('section:literature')}
               className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${
                 selectedFilter === 'section:literature'
@@ -478,6 +482,7 @@ export function SubjectDetailContent({ previewSubjectId, previewItem }: { previe
 
                           <div className="shrink-0 flex items-center">
                             <Link
+                              prefetch={false}
                               href={`/subjects/${subject.id}/chapters/${chap.id}`}
                               className="w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-[#0071E3] text-[#1D1D1F] hover:text-white border border-[#D2D2D7] text-xs font-semibold shadow-apple-sm transition-all"
                             >

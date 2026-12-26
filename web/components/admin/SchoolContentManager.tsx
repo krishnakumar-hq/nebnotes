@@ -42,7 +42,7 @@ import type {
   ManagedSiteContent,
 } from '../../../shared/data/managedSiteContent';
 import { managedDestinationHref } from '../../../shared/data/managedSiteContent';
-import { legacyManagedContentBlocks, managedAttachmentKey, insertManagedAttachmentsAtCursor } from '../../../shared/data/managedContentBlocks';
+import { legacyManagedContentBlocks, managedAttachmentKey, insertManagedAttachmentsAtCursor, mergeManagedContentBlocks } from '../../../shared/data/managedContentBlocks';
 import { sanitizeSafeUrl } from '../../lib/securityUtils';
 import { editorMathIssues } from '../../lib/editorMathDiagnostics';
 import { ManagedContentAttachments } from '../ManagedContentAttachments';
@@ -177,6 +177,8 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
   const [linkLabel, setLinkLabel] = useState('');
   const [linkUrl, setLinkUrl] = useState('');
   const [linkKind, setLinkKind] = useState<ManagedAttachmentKind>('link');
+  const [mergeSourceId, setMergeSourceId] = useState('');
+  const [makePrimaryOnPublish, setMakePrimaryOnPublish] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadingAssets, setLoadingAssets] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -1033,6 +1035,85 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
     updatedAt: '', updatedBy: '', createdAt: '', createdBy: '', publishedAt: null,
   };
 
+  const setStudentVisibility = async (item: ManagedSiteContent, visible: boolean) => {
+    if (!canPublish || isOffline) return;
+    await withReauthentication(
+      visible ? 'show this content to students' : 'hide this content from students',
+      async (proofToken) => {
+        setSaving(true);
+        try {
+          await saveRequest(
+            {
+              id: item.id,
+              version: item.version,
+              contentType: item.contentType,
+              destinationType: item.destinationType,
+              destinationId: item.destinationId,
+              title: item.title,
+              summary: item.summary,
+              body: item.body,
+              subtype: item.subtype,
+              metadata: item.metadata,
+              attachments: item.attachments,
+              blocks: item.blocks,
+              status: visible ? 'published' : 'unpublished',
+              makePrimary: visible && item.destinationType === 'chapter',
+            },
+            proofToken
+          );
+        } finally {
+          setSaving(false);
+        }
+      }
+    );
+  };
+
+  const mergeCandidates = useMemo(
+    () =>
+      items.filter(
+        (candidate) =>
+          candidate.id !== selectedId &&
+          candidate.contentType === contentType &&
+          candidate.destinationType === destinationType &&
+          candidate.destinationId === destinationId
+      ),
+    [items, selectedId, contentType, destinationType, destinationId]
+  );
+
+  const mergeContentItem = (sourceItem: ManagedSiteContent) => {
+    if (!canChangeSelected) return;
+    if (
+      sourceItem.id === selectedId ||
+      sourceItem.contentType !== contentType ||
+      sourceItem.destinationType !== destinationType ||
+      sourceItem.destinationId !== destinationId
+    ) {
+      setError('Only another saved item in the same lesson and content category can be merged here.');
+      return;
+    }
+    const sourceAttachments = sourceItem.attachments || [];
+    const sourceBlocks = sourceItem.blocks?.length
+      ? sourceItem.blocks
+      : legacyManagedContentBlocks(sourceItem.body, sourceAttachments);
+    try {
+      const merged = mergeManagedContentBlocks(
+        blocks,
+        attachments,
+        sourceBlocks,
+        sourceAttachments,
+        (index, kind) => 'merge-' + kind + '-' + index + '-' + crypto.randomUUID()
+      );
+      setBlocks(merged.blocks);
+      setAttachments(merged.attachments);
+      setBody(merged.body);
+      setMergeSourceId('');
+      setNotice(`Merged "${sourceItem.title}" into the current draft without modifying the source item.`);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to merge content blocks.');
+    }
+  };
+
   return (
     <div className="school-content-manager w-full min-w-0 space-y-5">
       <header className="rounded-2xl border border-[#E5E5EA] bg-white p-5 shadow-sm sm:p-6">
@@ -1125,15 +1206,29 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
               {loading ? <p role="status" className="p-4 text-sm text-[#6E6E73]">Loading saved content…</p> : null}
               {!loading && visibleItems.length === 0 ? <div className="rounded-xl bg-[#F8FAF8] p-4 text-sm text-[#53645A]">No content matches these filters. Create a new item to get started.</div> : null}
               {visibleItems.map((item) => (
-                <button key={item.id} type="button" onClick={() => void selectItem(item)} className={selectedId === item.id ? 'w-full rounded-xl border border-[#2E7D32] bg-[#F2F8F2] p-3 text-left ring-1 ring-[#2E7D32]/20' : 'w-full rounded-xl border border-[#E5E5EA] bg-white p-3 text-left transition hover:border-[#B9CFBC] hover:bg-[#FAFCFA]'}>
-                  <span className="flex items-start justify-between gap-2">
-                    <span className="min-w-0 text-sm font-semibold leading-5 text-[#1D1D1F]">{item.title}</span>
-                    <span className={item.status === 'published' ? 'shrink-0 rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-800' : item.status === 'draft' ? 'shrink-0 rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-900' : 'shrink-0 rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-700'}>{item.status}</span>
-                  </span>
-                  <span className="mt-2 block text-[11px] capitalize text-[#6E6E73]">{TYPE_LABELS[item.contentType]} · v{item.version}</span>
-                  <span className="mt-1 block truncate text-[11px] text-[#86868B]">{item.destinationId}</span>
-                  {item.attachments?.length ? <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-[#2E7D32]"><ImagePlus className="h-3.5 w-3.5" /> {item.attachments.length} attached file{item.attachments.length === 1 ? '' : 's'}</span> : null}
-                </button>
+                <article key={item.id} className={selectedId === item.id ? 'admin-content-library-item rounded-xl border border-[#2E7D32] bg-[#F2F8F2] p-3 ring-1 ring-[#2E7D32]/20' : 'admin-content-library-item rounded-xl border border-[#E5E5EA] bg-white p-3 transition hover:border-[#B9CFBC] hover:bg-[#FAFCFA]'}>
+                  <button type="button" aria-pressed={selectedId === item.id} onClick={() => void selectItem(item)} className="w-full text-left">
+                    <span className="flex items-start justify-between gap-2">
+                      <span className="min-w-0 text-sm font-semibold leading-5 text-[#1D1D1F]">{item.title}</span>
+                      <span className={item.status === 'published' ? 'shrink-0 rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-800' : item.status === 'draft' ? 'shrink-0 rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-900' : 'shrink-0 rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-700'}>{item.status}</span>
+                    </span>
+                    <span className="mt-2 block text-[11px] capitalize text-[#6E6E73]">{TYPE_LABELS[item.contentType]} · v{item.version}</span>
+                    <span className="mt-1 block truncate text-[11px] text-[#86868B]">{item.destinationId}</span>
+                    {item.attachments?.length ? <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-[#2E7D32]"><ImagePlus className="h-3.5 w-3.5" /> {item.attachments.length} attached file{item.attachments.length === 1 ? '' : 's'}</span> : null}
+                  </button>
+                  {canPublish && (
+                    <div className="mt-2 flex flex-wrap gap-1.5 border-t border-[#E5E5EA] pt-2">
+                      {item.status === 'published' ? (
+                        <>
+                          <button type="button" onClick={() => void setStudentVisibility(item, false)} disabled={isOffline} className="rounded border border-[#D2D2D7] bg-white px-2 py-1 text-[10px] font-semibold text-[#424245]">Hide from students</button>
+                          {item.destinationType === 'chapter' && <button type="button" onClick={() => void setStudentVisibility(item, true)} disabled={isOffline} className="rounded border border-[#BFD3C2] bg-[#F1F8F1] px-2 py-1 text-[10px] font-semibold text-[#21652A]">Make primary version</button>}
+                        </>
+                      ) : (
+                        <button type="button" onClick={() => void setStudentVisibility(item, true)} disabled={isOffline} className="rounded border border-[#BFD3C2] bg-[#F1F8F1] px-2 py-1 text-[10px] font-semibold text-[#21652A]">Show to students</button>
+                      )}
+                    </div>
+                  )}
+                </article>
               ))}
             </div>
           </aside>
@@ -1294,6 +1389,38 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
                 </fieldset>
               )}
 
+              {mergeCandidates.length > 0 && (
+                <section className="rounded-xl border border-[#E5E5EA] bg-[#FAFAFC] p-3 space-y-2">
+                  <div className="text-xs font-bold text-[#1D1D1F]">Merge another saved item into this draft</div>
+                  <div className="flex flex-wrap gap-2">
+                    <select
+                      aria-label="Choose saved item to merge"
+                      value={mergeSourceId}
+                      onChange={(e) => setMergeSourceId(e.target.value)}
+                      className="min-h-10 flex-1 rounded-lg border border-[#D2D2D7] bg-white px-3 text-xs"
+                    >
+                      <option value="">Choose another saved item…</option>
+                      {mergeCandidates.map((candidate) => (
+                        <option key={candidate.id} value={candidate.id}>
+                          {candidate.title} · {candidate.status} · v{candidate.version}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const sourceItem = mergeCandidates.find((candidate) => candidate.id === mergeSourceId);
+                        if (sourceItem) mergeContentItem(sourceItem);
+                      }}
+                      disabled={!canChangeSelected || !mergeSourceId}
+                      className="min-h-10 rounded-lg bg-[#1D1D1F] px-4 text-xs font-semibold text-white disabled:opacity-40"
+                    >
+                      Merge into current content
+                    </button>
+                  </div>
+                </section>
+              )}
+
               {contentType === 'notice' ? (
                 <section className="rounded-xl border border-amber-200 bg-amber-50/60 p-4">
                   <div className="flex items-center gap-2 text-sm font-bold text-amber-950"><CalendarClock className="h-4 w-4" /> Notice publishing options</div>
@@ -1371,8 +1498,15 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
                 </div>
               </section>
 
+              {destinationType === 'chapter' && status === 'published' && canPublish ? (
+                <label className="flex items-start gap-2 rounded-lg border border-[#BFD3C2] bg-[#F6FAF6] p-3 text-xs text-[#53645A]">
+                  <input type="checkbox" checked={makePrimaryOnPublish} onChange={(event) => setMakePrimaryOnPublish(event.target.checked)} className="mt-0.5" />
+                  <span><strong className="text-[#1D1D1F]">Make this the only student-visible {TYPE_LABELS[contentType].toLowerCase()} version for this lesson.</strong> Other published records with the same content category and lesson destination will be unpublished, but their saved versions remain in the admin library.</span>
+                </label>
+              ) : null}
+
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E5EA] pt-4">
-                <span role="status" aria-live="polite" className="text-[11px] text-[#6E6E73]">{autoSaveState === 'saving' ? 'Autosaving draft…' : autoSaveState === 'saved' ? 'Draft autosaved' : autoSaveState === 'error' ? 'Autosave failed · use Save draft' : status === 'draft' ? 'Draft autosave is enabled' : ''}</span>
+                <span role="status" aria-live="polite" data-save-state={autoSaveState} className="text-[11px] text-[#6E6E73]">{autoSaveState === 'saving' ? 'Autosaving draft…' : autoSaveState === 'saved' ? 'Draft autosaved' : autoSaveState === 'error' ? 'Autosave failed · use Save draft' : status === 'draft' ? 'Draft autosave is enabled' : ''}</span>
                 <label className="text-xs font-semibold text-[#53645A]">Publication status
                   <select value={status} onChange={(event) => setStatus(event.target.value as ManagedContentStatus)} disabled={!canChangeSelected} className="ml-2 min-h-10 rounded-lg border border-[#D2D2D7] bg-white px-3 text-sm">
                     <option value="draft">Draft — admin only</option>
@@ -1402,7 +1536,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
             </form>
 
             {preview ? (
-              <section className="rounded-2xl border border-[#BFD3C2] bg-white p-5 shadow-sm sm:p-6" aria-label="Student preview">
+              <section className="admin-student-preview rounded-2xl border border-[#BFD3C2] bg-white p-5 shadow-sm sm:p-6" aria-label="Student preview">
                 <div className="mb-3 flex gap-2" aria-label="Preview width">
                   {(['desktop', 'narrow'] as const).map((width) => <button key={width} type="button" aria-pressed={previewWidth === width} onClick={() => setPreviewWidth(width)} className="rounded-lg border px-3 py-1 text-xs font-semibold aria-pressed:bg-emerald-100">{width === 'desktop' ? 'Desktop' : 'Narrow screen'}</button>)}
                 </div>
@@ -1422,7 +1556,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
             ) : null}
 
             {selectedId ? (
-              <section className="rounded-2xl border border-[#E5E5EA] bg-white p-5">
+              <section className="admin-version-history rounded-2xl border border-[#E5E5EA] bg-white p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-bold text-[#1D1D1F]">Version history</h3><span className="text-xs text-[#6E6E73]">{history.length} version event{history.length === 1 ? '' : 's'}</span></div>
                 {history.length === 0 ? <p className="mt-3 text-xs text-[#6E6E73]">No history records were returned.</p> : <ol className="mt-3 space-y-2">{history.map((entry) => <li key={entry.version} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F8FAF8] p-3 text-xs text-[#424245]"><span className="min-w-0 flex-1"><strong>v{entry.version} · {entry.action}</strong> · {entry.actor_email || 'Administrator'}<time className="ml-2 text-[#6E6E73]">{new Date(entry.created_at).toLocaleString()}</time></span><button type="button" onClick={() => restoreRevision(entry)} disabled={!canPublish} className="rounded-lg border border-[#D2D2D7] bg-white px-3 py-2 text-[11px] font-semibold disabled:opacity-40">Restore to draft</button></li>)}</ol>}
               </section>

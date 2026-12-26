@@ -1,13 +1,37 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useCallback, useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import {
   Search,
   X,
   ArrowRight,
 } from 'lucide-react';
 import { EmptyState, ErrorState, LoadingState, reportNetworkFailure, reportNetworkRecovered } from './ui/states';
+
+const SEARCH_PAGE_SIZE = 20;
+
+type SearchScope = 'all' | 'school' | 'bachelors';
+
+function buildSearchParams(
+  query: string,
+  scopeFilter: SearchScope,
+  gradeFilter: string,
+  semesterFilter: string,
+  categoryFilter: string,
+  offset: number
+): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set('q', query.trim());
+  params.set('scope', scopeFilter);
+  params.set('limit', String(SEARCH_PAGE_SIZE));
+  params.set('offset', String(offset));
+  if (scopeFilter !== 'bachelors' && gradeFilter !== 'all') params.set('grade', gradeFilter);
+  if (scopeFilter !== 'school' && semesterFilter !== 'all') params.set('semester', semesterFilter);
+  if (scopeFilter === 'bachelors') params.set('programmeId', 'csit');
+  if (categoryFilter !== 'all') params.set('category', categoryFilter);
+  return params;
+}
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -31,10 +55,15 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const [isSearching, setIsSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
+  const [totalResults, setTotalResults] = useState(0);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const resultsContainerRef = useRef<HTMLDivElement>(null);
+  const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
+  const loadMoreControllerRef = useRef<AbortController | null>(null);
   const closeRef = useRef(onClose);
-  const router = useRouter();
 
   useEffect(() => { closeRef.current = onClose; }, [onClose]);
 
@@ -84,6 +113,13 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
   useEffect(() => {
     const trimmed = query.trim();
+    loadMoreControllerRef.current?.abort();
+    loadMoreControllerRef.current = null;
+    setIsLoadingMore(false);
+    setLoadMoreError(null);
+    setTotalResults(0);
+    setResults([]);
+    setSearchError(null);
     if (!trimmed) {
       setResults([]);
       setIsSearching(false);
@@ -95,22 +131,14 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
     const timer = setTimeout(async () => {
       try {
-        const params = new URLSearchParams();
-        params.set('q', trimmed);
-        params.set('scope', scopeFilter);
-        if (scopeFilter !== 'bachelors' && gradeFilter !== 'all') {
-          params.set('grade', gradeFilter);
-        }
-        if (scopeFilter !== 'school' && semesterFilter !== 'all') {
-          params.set('semester', semesterFilter);
-        }
-        if (scopeFilter === 'bachelors') {
-          params.set('programmeId', 'csit');
-        }
-        if (categoryFilter !== 'all') {
-          params.set('category', categoryFilter);
-        }
-
+        const params = buildSearchParams(
+          trimmed,
+          scopeFilter,
+          gradeFilter,
+          semesterFilter,
+          categoryFilter,
+          0
+        );
         const response = await fetch(`/api/search?${params.toString()}`, {
           signal: controller.signal,
         });
@@ -119,6 +147,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         }
         const payload = await response.json();
         setResults(Array.isArray(payload?.results) ? payload.results : []);
+        setTotalResults(Number.isFinite(payload?.total) ? Math.max(0, Number(payload.total)) : 0);
         setSearchError(null);
         reportNetworkRecovered();
       } catch (err) {
@@ -134,13 +163,82 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           setIsSearching(false);
         }
       }
-    }, 80);
+    }, 250);
 
     return () => {
       clearTimeout(timer);
       controller.abort();
+      loadMoreControllerRef.current?.abort();
+      loadMoreControllerRef.current = null;
     };
   }, [query, scopeFilter, gradeFilter, semesterFilter, categoryFilter, retryNonce]);
+
+  const loadMore = useCallback(async () => {
+    if (isSearching || isLoadingMore || results.length >= totalResults || !query.trim()) return;
+    if (loadMoreControllerRef.current) return;
+
+    const controller = new AbortController();
+    loadMoreControllerRef.current = controller;
+    setIsLoadingMore(true);
+    setLoadMoreError(null);
+
+    try {
+      const params = buildSearchParams(
+        query,
+        scopeFilter,
+        gradeFilter,
+        semesterFilter,
+        categoryFilter,
+        results.length
+      );
+      const response = await fetch(`/api/search?${params.toString()}`, { signal: controller.signal });
+      if (!response.ok) throw new Error(`Search page failed (${response.status})`);
+      const payload = await response.json();
+      if (!controller.signal.aborted) {
+        const nextResults = Array.isArray(payload?.results) ? payload.results : [];
+        setResults((current) => {
+          const merged = [...current];
+          const seen = new Set(current.map((item) => String(item.id)));
+          for (const item of nextResults) {
+            const id = String(item.id);
+            if (!seen.has(id)) {
+              seen.add(id);
+              merged.push(item);
+            }
+          }
+          return merged;
+        });
+        setTotalResults(Number.isFinite(payload?.total) ? Math.max(0, Number(payload.total)) : totalResults);
+        reportNetworkRecovered();
+      }
+    } catch (err) {
+      if ((err as Error)?.name !== 'AbortError') {
+        setLoadMoreError('More results could not be loaded. Check your connection and try again.');
+        if (typeof navigator !== 'undefined' && !navigator.onLine) reportNetworkFailure();
+      }
+    } finally {
+      if (loadMoreControllerRef.current === controller) loadMoreControllerRef.current = null;
+      if (!controller.signal.aborted) setIsLoadingMore(false);
+    }
+  }, [
+    query, scopeFilter, gradeFilter, semesterFilter, categoryFilter,
+    results, totalResults, isSearching, isLoadingMore,
+  ]);
+
+  const hasMoreResults = results.length < totalResults;
+
+  useEffect(() => {
+    if (!isOpen || !hasMoreResults || isSearching || isLoadingMore || searchError || loadMoreError) return;
+    const root = resultsContainerRef.current;
+    const sentinel = loadMoreSentinelRef.current;
+    if (!root || !sentinel || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) void loadMore();
+    }, { root, rootMargin: '120px 0px' });
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [isOpen, hasMoreResults, isSearching, isLoadingMore, searchError, loadMoreError, loadMore]);
 
   if (!isOpen) return null;
 
@@ -163,6 +261,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           <input
             ref={inputRef}
             type="text"
+            aria-label="Search learning resources"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search School (Grades 6–12) or Bachelor's CSIT courses (e.g. 'CSC115', 'Data Structures', 'torque')..."
@@ -267,14 +366,18 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           )}
 
           {results.length > 0 && (
-            <span className="ml-auto text-[#2E7D32] font-semibold">
-              {results.length} {results.length === 1 ? 'match' : 'matches'}
+            <span className="ml-auto text-[#2E7D32] font-semibold" role="status" aria-live="polite">
+              Showing {results.length} of {totalResults} {totalResults === 1 ? 'match' : 'matches'}
             </span>
           )}
         </div>
 
         {/* Results Body */}
-        <div className="overflow-y-auto p-4 space-y-2.5 flex-1">
+        <div
+          ref={resultsContainerRef}
+          className="overflow-y-auto p-4 space-y-2.5 flex-1 overscroll-contain"
+          aria-busy={isSearching || isLoadingMore}
+        >
           {query.trim() === '' ? (
             <div className="py-12 text-center">
               <div className="w-10 h-10 rounded-full bg-[#F5F5F7] text-[#86868B] flex items-center justify-center mx-auto mb-3">
@@ -316,16 +419,16 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               }}
             />
           ) : (
-            results.map((item, idx) => {
+            <>
+            {results.map((item, idx) => {
               const isBachelor = item.learningSection === 'bachelors';
               return (
-                <div
+                <Link
+                  href={item.url}
+                  prefetch={false}
                   key={`${item.id}-${idx}`}
-                  onClick={() => {
-                    onClose();
-                    router.push(item.url);
-                  }}
-                  className="p-3.5 rounded-xl border border-[#E5E5EA] hover:border-[#D2D2D7] hover:bg-[#F5F5F7] cursor-pointer transition-colors space-y-1 group"
+                  onClick={onClose}
+                  className="block w-full text-left p-3.5 rounded-xl border border-[#E5E5EA] bg-white hover:border-[#D2D2D7] hover:bg-[#F5F5F7] active:scale-[0.995] transition-colors space-y-1 group"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -345,7 +448,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                         {isBachelor ? item.subjectName : `Class ${item.grade} • ${item.subjectName}`}
                       </span>
                     </div>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#86868B] group-hover:text-[#2E7D32] group-hover:translate-x-0.5 transition-all shrink-0" />
+                    <ArrowRight aria-hidden="true" className="w-3.5 h-3.5 text-[#86868B] group-hover:text-[#2E7D32] group-hover:translate-x-0.5 transition-all shrink-0" />
                   </div>
 
                   <div className="text-[14px] font-semibold text-[#1D1D1F] group-hover:text-[#2E7D32] transition-colors line-clamp-1">
@@ -357,9 +460,36 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       {item.snippet || item.preview}
                     </p>
                   )}
-                </div>
+                </Link>
               );
-            })
+            })}
+            {hasMoreResults && (
+              <div ref={loadMoreSentinelRef} className="flex flex-col items-center gap-2 py-3">
+                {loadMoreError ? (
+                  <div className="flex flex-col items-center gap-2" role="alert">
+                    <p className="text-sm text-[#6E6E73]">{loadMoreError}</p>
+                    <button
+                      type="button"
+                      onClick={() => void loadMore()}
+                      className="min-h-11 rounded-lg border border-[#D2D2D7] bg-white px-4 py-2 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                    >
+                      Retry loading more
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => void loadMore()}
+                    disabled={isLoadingMore}
+                    className="min-h-11 rounded-lg border border-[#D2D2D7] bg-white px-4 py-2 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7] disabled:cursor-wait disabled:opacity-60"
+                    aria-busy={isLoadingMore}
+                  >
+                    {isLoadingMore ? 'Loading more results…' : 'Load more results'}
+                  </button>
+                )}
+              </div>
+            )}
+            </>
           )}
         </div>
       </div>

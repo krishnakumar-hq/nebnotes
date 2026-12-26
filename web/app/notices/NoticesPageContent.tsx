@@ -94,6 +94,7 @@ export function NoticesPageContent({ previewItem }: { previewItem?: ManagedSiteC
         {CATEGORIES.map((cat) => (
           <button
             key={cat}
+            aria-pressed={selectedCategory === cat}
             onClick={() => setSelectedCategory(cat)}
             className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all shrink-0 ${
               selectedCategory === cat
@@ -133,7 +134,7 @@ export function NoticesPageContent({ previewItem }: { previewItem?: ManagedSiteC
         {filteredNotices.map((notice) => (
           <article
             key={notice.id}
-            className={`bg-white rounded-2xl border transition-all duration-200 overflow-hidden ${
+            className={`notice-card-interactive bg-white rounded-2xl border transition-all duration-200 overflow-hidden ${
               notice.pinned
                 ? 'border-[#2E7D32]/40 shadow-apple-sm ring-1 ring-[#2E7D32]/20'
                 : 'border-[#E5E5EA] shadow-apple-sm hover:border-[#D2D2D7]'

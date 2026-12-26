@@ -739,6 +739,16 @@ async function runSecurityRegressionSuite() {
     );
     assert.equal(badSearchRes.status, 400);
 
+    const badSearchLimitRes = await searchGet(
+      new NextRequest('http://localhost:3000/api/search?q=cs&limit=51')
+    );
+    assert.equal(badSearchLimitRes.status, 400);
+
+    const badSearchOffsetRes = await searchGet(
+      new NextRequest('http://localhost:3000/api/search?q=cs&offset=-1')
+    );
+    assert.equal(badSearchOffsetRes.status, 400);
+
     const longSearchRes = await searchGet(
       new NextRequest(`http://localhost:3000/api/search?q=${'a'.repeat(4000)}`)
     );
