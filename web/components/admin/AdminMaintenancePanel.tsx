@@ -32,7 +32,7 @@ interface AdminMaintenancePanelProps {
 
 const DEFAULT_GENERAL_SETTINGS: GeneralSettings = {
   platformName: 'NEB Notes Nepal',
-  supportEmail: 'nebnotes1@gmail.com',
+  supportEmail: 'support@nebnotes.np',
   maintenanceMode: false,
 };
 

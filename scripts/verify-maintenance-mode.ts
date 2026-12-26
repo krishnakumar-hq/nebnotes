@@ -18,7 +18,7 @@ function createMockDb(valueJson: string | null, shouldFail = false): Maintenance
             async first<T>() {
               if (shouldFail) throw new Error('settings table unavailable');
               if (valueJson === null) return null;
-              return { value_json: valueJson } as T;
+              return { value_json: valueJson } as unknown as T;
             },
           };
         },
@@ -36,10 +36,10 @@ async function run() {
   assert.equal(await readMaintenanceMode(createMockDb(null, true)), false);
   assert.equal(await readMaintenanceMode(null), false);
 
-  for (const path of ['/admin', '/admin/', '/admin/login', '/admin/settings', '/api/admin', '/api/admin/settings', '/api/admin/reauth/verify']) {
+  for (const path of ['/admin', '/admin/', '/admin/login', '/admin/settings', '/api/admin', '/api/admin/settings', '/api/admin/reauth/verify', '/api/analytics/admin', '/api/analytics/admin/export']) {
     assert.equal(isMaintenanceExemptPath(path), true, path + ' must preserve the Admin Portal.');
   }
-  for (const path of ['/admin-evil', '/administrator', '/api/administer', '/dashboard', '/auth/login', '/api/auth/login', '/api/public-content']) {
+  for (const path of ['/admin-evil', '/administrator', '/api/administer', '/dashboard', '/auth/login', '/api/auth/login', '/api/public-content', '/api/analytics/events']) {
     assert.equal(isMaintenanceExemptPath(path), false, path + ' must not receive the admin bypass.');
   }
 
@@ -61,6 +61,7 @@ async function run() {
     'https://www.facebook.com/share/14oKZmyumpr/',
     'https://www.instagram.com/nebnotesnepal/',
     'https://www.tiktok.com/@nebnotesnepal',
+    'Follow @nebnotesnepal on Instagram and TikTok',
   ]) assert.ok(page.includes(expected), 'Maintenance page must contain ' + expected);
 
   const apiResponse = createMaintenanceResponse(new Request('https://nebnotes.pages.dev/api/public-content'));
