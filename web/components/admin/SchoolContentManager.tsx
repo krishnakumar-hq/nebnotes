@@ -845,15 +845,16 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
     setAttachments(inserted.attachments);
     setBlocks(inserted.blocks);
     setBody(inserted.body);
-    activeTextBlockIdRef.current = targetTextBlockId;
+    const cursorBlockId = inserted.cursorBlockId || targetTextBlockId;
+    activeTextBlockIdRef.current = cursorBlockId;
     const nextSelection = { start: inserted.cursor, end: inserted.cursor };
     editorSelectionRef.current = nextSelection;
-    textEditorSelectionsRef.current.set(targetTextBlockId, nextSelection);
+    textEditorSelectionsRef.current.set(cursorBlockId, nextSelection);
     setPanel('editor');
     setNotice('Inserted ' + normalized.label + ' at the selected text section and cursor. The same position is preserved in preview and after publishing.');
     requestAnimationFrame(() => {
-      const node = textEditorRefs.current.get(targetTextBlockId) ||
-        (targetTextBlockId === primaryTextBlock?.id ? editorRef.current : null);
+      const node = textEditorRefs.current.get(cursorBlockId) ||
+        (cursorBlockId === primaryTextBlock?.id ? editorRef.current : null);
       if (!node) return;
       node.focus();
       node.setSelectionRange(nextSelection.start, nextSelection.end);
