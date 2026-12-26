@@ -38,6 +38,7 @@ export const SITE_STRUCTURED_DATA = {
       '@type': 'Organization',
       '@id': `${SITE_URL}#organization`,
       name: SITE_NAME,
+      alternateName: SITE_ALTERNATE_NAME,
       url: SITE_URL,
       logo: {
         '@type': 'ImageObject',
