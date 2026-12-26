@@ -46,7 +46,8 @@ assert.match(toast, /onFocusCapture=\{\(\) => setFocused\(true\)\}/);
 assert.match(primitives, /role="img"/);
 
 assert.match(toast, /export function ToastProvider/);
-assert.match(toast, /AnimatePresence/);
+assert.doesNotMatch(toast, /AnimatePresence|framer-motion/, 'root toast stack stays out of the initial animation runtime');
+assert.match(toast, /role="region" aria-label="Notifications"/, 'toast stack is exposed as a named notification landmark');
 assert.match(toast, /slice\(-4\)/);
 assert.match(toast, /role=\{toast\.variant === 'error' \? 'alert' : 'status'\}/);
 assert.match(layout, /<ToastProvider>/);
