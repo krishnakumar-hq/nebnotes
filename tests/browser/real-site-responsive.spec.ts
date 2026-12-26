@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ALL_BACHELOR_COURSES } from '../../shared/data/bachelors';
+import { SITE_DESCRIPTION, SITE_NAME } from '../../web/lib/siteIdentity';
 
 const viewports = [
   { name: 'mobile-375x812', width: 375, height: 812 },
@@ -43,9 +44,12 @@ test('homepage metadata is concise, canonical and does not render the removed ho
   await expect(page).toHaveTitle('NEB Notes Nepal | Grades 6–12 & TU B.Sc. CSIT');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     'content',
-    "Study notes, solved questions and practice resources for Nepal's Grades 6–12 curriculum and TU B.Sc. CSIT. Learn clearly and prepare with confidence.",
+    SITE_DESCRIPTION,
   );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://nebnotes.pages.dev');
+  await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute('content', SITE_NAME);
+  await expect(page.locator('script[type="application/ld+json"]')).toContainText('NEB Notes Nepal');
+  await expect(page.locator('script[type="application/ld+json"]')).toContainText('nebnotes.pages.dev');
   await expect(page.locator('img[src="/notices/website-coming-soon.jpg"]')).toHaveCount(0);
 });
 
