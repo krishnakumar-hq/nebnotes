@@ -27,10 +27,10 @@ assert.doesNotMatch(shell, /:root\[data-admin-theme/);
 
 for (const token of [
   'bg-[#FAFAFC]', 'bg-[#F7F7F5]', 'bg-[#F1F8F1]', 'bg-[#F0F6FE]',
-  'bg-amber-100', 'bg-red-50', 'bg-blue-50', 'bg-green-100', 'bg-purple-50', 'bg-[#F2F8F4]',
+  'bg-amber-100', 'bg-red-50', 'bg-blue-50', 'bg-green-100', 'bg-purple-50', 'bg-[#F2F8F4]', 'bg-[#F5F7F5]', 'bg-[#EAF4EC]', 'bg-[#C8E6C9]',
   'text-[#30363B]', 'text-[#405B4C]', 'text-[#7A6550]',
-  'text-blue-700', 'text-amber-950', 'text-[#526256]', 'text-[#D92332]', 'text-purple-600', 'text-green-900',
-  'border-[#D2DAD2]', 'border-slate-100', 'divide-[#E5E5EA]', 'border-purple-200', 'border-[#DCE9DF]',
+  'text-blue-700', 'text-amber-950', 'text-[#526256]', 'text-[#D92332]', 'text-purple-600', 'text-green-900', 'text-[#303B33]', 'text-[#78847B]',
+  'border-[#D2DAD2]', 'border-slate-100', 'divide-[#E5E5EA]', 'border-purple-200', 'border-[#DCE9DF]', 'border-[#C9D5CB]', 'border-t-[#2E7D32]', 'ring-emerald-600', 'ring-red-600',
 ]) {
   assert.ok(shell.includes(token), `Admin dark theme must explicitly cover ${token}`);
 }
