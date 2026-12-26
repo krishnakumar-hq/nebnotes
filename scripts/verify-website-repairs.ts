@@ -38,6 +38,9 @@ assert.match(homePage, /const initialToday = getHomepageDateLabels\(\)/, 'homepa
 assert.match(homePage, /<HomeClient initialToday=\{initialToday\}/, 'initial server date is passed into the client component');
 assert.match(home, /useState<HomepageDateLabels>\(initialToday\)/, 'homepage date state starts populated to avoid cumulative layout shift');
 assert.doesNotMatch(home, /ScrambleText/, 'homepage headline does not run a post-paint text animation');
+assert.match(home, /import type \\{ HomepageDateLabels \\}/, 'Nepali date converter is not statically imported into the homepage client');
+assert.match(home, /await import\\('..\\/lib\\/nepalDateLabels'\\)/, 'Nepali date converter is loaded only on demand');
+assert.match(home, /timeZone: 'Asia\\/Kathmandu'[\\s\\S]*hourCycle: 'h23'/, 'date refresh is scheduled against Nepal midnight');
 assert.match(home, /const SearchModal = dynamic\(/, 'homepage search modal is split from initial JavaScript');
 assert.match(home, /searchOpen && <SearchModal/, 'homepage search modal only mounts when requested');
 const quickAccessStart = home.indexOf('<section aria-labelledby="quick-start-heading"');
