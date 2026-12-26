@@ -50,3 +50,6 @@ jobs:
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: "/language:${{ matrix.language }}"
+          # This repository is private without GitHub Advanced Security/code scanning enabled.
+          # Keep CodeQL extraction and analysis in CI, but don't call the unavailable upload API.
+          upload: false
