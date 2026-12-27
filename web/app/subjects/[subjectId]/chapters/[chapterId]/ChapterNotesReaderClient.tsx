@@ -123,12 +123,12 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
   const sourceSubject = dataStore.getSubjectById(subjectId);
   const subjectOverride = getOverride('subject', subjectId);
   const subject = sourceSubject && subjectOverride
-    ? { ...sourceSubject, name: subjectOverride.title, description: subjectOverride.description || sourceSubject.description }
+    ? { ...sourceSubject, name: subjectOverride.title, description: subjectOverride.description ?? sourceSubject.description }
     : sourceSubject;
   const sourceChapter = dataStore.getChapterById(chapterId, subjectId);
   const chapterOverride = getOverride('chapter', chapterId);
   const chapter = sourceChapter && chapterOverride
-    ? { ...sourceChapter, title: chapterOverride.title, lessonTitle: chapterOverride.title, description: chapterOverride.description || sourceChapter.description }
+    ? { ...sourceChapter, title: chapterOverride.title, lessonTitle: chapterOverride.title, description: chapterOverride.description ?? sourceChapter.description }
     : sourceChapter;
   const baseNote = dataStore.getChapterNote(chapterId, subjectId);
   const controlledChapter = EDITOR_SCHOOL_NOTE_CHAPTERS.includes(chapterId);
@@ -403,7 +403,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
       ...group,
       chapters: group.chapters.map((entry) => {
         const override = getOverride('chapter', entry.id);
-        return override ? { ...entry, title: override.title, lessonTitle: override.title, description: override.description || entry.description } : entry;
+        return override ? { ...entry, title: override.title, lessonTitle: override.title, description: override.description ?? entry.description } : entry;
       }),
     })),
   })), [sourceCurriculumSections, getOverride]);
@@ -412,7 +412,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
     if (!subject) return [];
     return dataStore.getChaptersBySubject(subject.id).map((entry) => {
       const override = getOverride('chapter', entry.id);
-      return override ? { ...entry, title: override.title, lessonTitle: override.title, description: override.description || entry.description } : entry;
+      return override ? { ...entry, title: override.title, lessonTitle: override.title, description: override.description ?? entry.description } : entry;
     });
   }, [subject?.id, getOverride]);
 
