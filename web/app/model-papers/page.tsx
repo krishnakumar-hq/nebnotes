@@ -83,9 +83,9 @@ export default function ModelPapersPage() {
                 </div>
 
                 <div className="flex items-center space-x-3">
-                  {paper.officialSourceUrl ? (
+                  {sourcePresentation.url ? (
                     <a
-                      href={paper.officialSourceUrl}
+                      href={sourcePresentation.url}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-xs font-medium text-[#0071E3] hover:underline flex items-center gap-1"
