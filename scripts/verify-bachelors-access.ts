@@ -10,6 +10,7 @@ import { PRIMARY_SUPER_ADMIN_EMAIL, PRIMARY_SUPER_ADMIN_UID } from '../web/lib/r
 import { verifyActiveStudentAccount } from '../web/lib/firebaseServerAuth';
 import { deriveStudentKey } from '../web/lib/analytics/pseudonym';
 import type { D1DatabaseLike, D1PreparedStatementLike } from '../web/lib/analytics/types';
+import { deleteStudentAnalyticsData } from '../web/lib/analytics/service';
 
 const enc = (value: Uint8Array | string) => Buffer.from(value).toString('base64url');
 function toSqlInputValue(value: unknown): SQLInputValue {
@@ -186,6 +187,12 @@ async function run() {
   await localD1.prepare(
     `UPDATE analytics_users SET account_status='deactivated', updated_at=?1 WHERE student_key=?2`
   ).bind(nowIso, studentKey).run();
+  const activityDeleted = await deleteStudentAnalyticsData(studentKey, localD1);
+  assert.equal(activityDeleted, true, 'learning activity deletion succeeds for the suspended account');
+  const retainedSuspendedAccount = await localD1.prepare(
+    'SELECT account_status FROM analytics_users WHERE student_key=?1'
+  ).bind(studentKey).first<{ account_status: string }>();
+  assert.equal(retainedSuspendedAccount?.account_status, 'deactivated', 'learning activity deletion must never clear the suspension record');
   const suspendedAccess = await verifyActiveStudentAccount(PRIMARY_SUPER_ADMIN_UID, verifiedHeaders, studentStatusUrl);
   assert.equal(suspendedAccess.authorized, false, 'deactivated student is blocked at the central account gate');
   assert.equal(suspendedAccess.status, 403);
