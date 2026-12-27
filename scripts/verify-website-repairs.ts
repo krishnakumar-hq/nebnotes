@@ -54,7 +54,7 @@ assert.ok(quickAccessStart >= 0 && quickAccessEnd > quickAccessStart, 'homepage 
 const quickAccess = home.slice(quickAccessStart, quickAccessEnd);
 assert.match(quickAccess, /href="\/subjects"/, 'Chapter Notes opens the subject and chapter directory');
 assert.match(quickAccess, /href="\/solutions\?type=mcq#question-bank-mcq-practice"/, 'Practice Questions opens filtered MCQ practice');
-assert.match(quickAccess, /href="\/contact#contact-form"/, 'Contact Us targets the feedback form');
+assert.match(quickAccess, /href="\/contact#contribute-notes"/, 'Contact Us opens the contribution box');
 assert.doesNotMatch(quickAccess, /href="\/grades"|href="\/bachelors\/csit"|Start from your curriculum|School &amp; University Directories/);
 assert.match(home, /bg-white hover:bg-\[#F1F7F3\]/, 'Explore All Grades uses a light neutral/green treatment');
 assert.doesNotMatch(home, /Ctrl \/ ⌘ K/, 'homepage search button hides the keyboard shortcut hint');
@@ -68,7 +68,10 @@ assert.match(solutions, /useState\(initialType === 'mcq'\)/, 'MCQ filter opens t
 assert.match(solutions, /setMcqPracticeOpen\(nextType === 'mcq'\)/, 'MCQ filter keeps the attempt panel open');
 assert.match(solutions, /id="question-bank-mcq-practice"/, 'MCQ practice anchor exists');
 const contactPage = read('web/app/contact/page.tsx');
-assert.match(contactPage, /id="contact-form"/, 'contact form has a direct scroll target');
+assert.match(contactPage, /id="contribute-notes"/, 'contribution box has a direct scroll target');
+assert.match(contactPage, /Email Your Contribution/, 'contact box retains the email contribution action');
+assert.match(contactPage, /Prefer social media\?/, 'contact box retains one social contact option');
+assert.doesNotMatch(contactPage, /Student Feedback & Suggestions|Official NEB Notes Channels|contact-form|SocialLinks/, 'removed feedback and social-directory UI stays removed');
 const miniCalendar = read('web/components/calendar/MiniNepalCalendar.tsx');
 assert.match(miniCalendar, /getCurrentNepalDate/);
 assert.match(miniCalendar, /generateBSMonthGrid/);
