@@ -3,6 +3,7 @@ export type PaperSourceKind =
   | 'institution_page'
   | 'institution_portal'
   | 'third_party'
+  | 'possible_textbook'
   | 'site_file'
   | 'missing';
 
@@ -47,6 +48,22 @@ export function getPaperSourcePresentation(sourceUrl?: string): PaperSourcePrese
       kind: 'missing',
       label: 'Source link could not be checked',
       description: 'Only ordinary HTTP or HTTPS source links can be opened from this resource record.',
+    };
+  }
+
+  const filename = (() => {
+    try {
+      return decodeURIComponent(url.pathname.split('/').pop() || '');
+    } catch {
+      return url.pathname.split('/').pop() || '';
+    }
+  })();
+  if (/(^|[-_\\s])(textbook|text-book|book)(?=$|[-_.\\s])/i.test(filename)) {
+    return {
+      kind: 'possible_textbook',
+      label: 'Possible textbook link — review required',
+      description: 'The linked filename appears to describe a book or textbook, not a model question paper. It is not evidence of this paper’s official origin, so the link is withheld from this listing until the source is reviewed.',
+      host: url.hostname,
     };
   }
 
