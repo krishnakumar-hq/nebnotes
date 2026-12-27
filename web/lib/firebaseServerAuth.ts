@@ -495,6 +495,15 @@ export async function verifyActiveStudentAccount(
     // Mirror the same account status into the student's Firestore profile so
     // Firestore and Cloud Storage rules reject direct SDK/REST access as well.
     const firebaseStatus = await getFirebaseStudentAccountStatus(uid, tokenMatch[1]);
+    if (firebaseStatus === 'uninitialized') {
+      return {
+        authorized: false,
+        status: 503,
+        studentKey,
+        code: 'ACCOUNT_STATUS_UNAVAILABLE',
+        error: 'Your account access is being verified. Please retry shortly or contact NEB Notes Nepal support.',
+      };
+    }
     if (firebaseStatus !== 'active') {
       return {
         authorized: false,
