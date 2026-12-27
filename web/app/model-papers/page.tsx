@@ -6,6 +6,7 @@ import { Breadcrumb } from '../../components/Breadcrumb';
 import { MathRenderer } from '../../components/MathRenderer';
 import { ModelPaperPractice } from '../../components/ModelPaperPractice';
 import { dataStore } from '../../lib/dataStore';
+import { getPaperDisplayTitle, getPaperSourcePresentation, getPaperTypeLabel } from '../../lib/contentSourcePresentation';
 import {
   ExternalLink,
   ChevronDown,
@@ -63,6 +64,7 @@ export default function ModelPapersPage() {
         {modelPapers.map((paper) => {
           const isExpanded = expandedPaperId === paper.id;
           const subject = dataStore.getSubjectById(paper.subjectId);
+          const sourcePresentation = getPaperSourcePresentation(paper.officialSourceUrl);
 
           return (
             <div
@@ -73,7 +75,7 @@ export default function ModelPapersPage() {
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5EA] pb-3">
                 <div className="flex items-center space-x-2">
                   <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA] uppercase tracking-wider">
-                    {paper.examinationType.replace(/_/g, ' ')}
+                    {getPaperTypeLabel(paper.examinationType)}
                   </span>
                   <span className="text-xs text-[#86868B] font-medium">
                     Session {paper.academicYear} BS
@@ -81,16 +83,18 @@ export default function ModelPapersPage() {
                 </div>
 
                 <div className="flex items-center space-x-3">
-                  {paper.officialSourceUrl && (
+                  {paper.officialSourceUrl ? (
                     <a
                       href={paper.officialSourceUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-xs font-medium text-[#0071E3] hover:underline flex items-center gap-1"
                     >
-                      <span>Official Source</span>
+                      <span>{sourcePresentation.label}</span>
                       <ExternalLink className="w-3 h-3" />
                     </a>
+                  ) : (
+                    <span className="text-xs text-[#86868B]">{sourcePresentation.label}</span>
                   )}
                   <button
                     onClick={() => toggleExpand(paper.id)}
@@ -117,10 +121,13 @@ export default function ModelPapersPage() {
               {/* Title & Exam Meta */}
               <div>
                 <h3 className="text-xl font-bold text-[#1D1D1F]">
-                  {paper.title}
+                  {getPaperDisplayTitle(paper.title, sourcePresentation)}
                 </h3>
                 <p className="text-xs text-[#6E6E73] mt-0.5 font-medium">
                   Subject: {subject?.name} (Code: {subject?.code}) • Class {paper.grade}
+                </p>
+                <p className="mt-2 text-xs leading-relaxed text-[#6E6E73]" role="note">
+                  {sourcePresentation.description}
                 </p>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 text-xs">
