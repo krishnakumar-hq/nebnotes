@@ -71,10 +71,18 @@ export async function GET(req: NextRequest) {
     const stmt = db.prepare(sql);
     const res = await (binds.length > 0 ? stmt.bind(...binds) : stmt).all<Record<string, unknown>>();
     const students = res.results ?? [];
-    const previouslyRestricted = students.filter((student) => {
-      const status = String(student.account_status || '');
-      return status !== 'active' || Boolean(student.deleted_at);
-    });
+    const restrictedResult = await db.prepare(
+      `SELECT student_key, account_status, deleted_at
+       FROM analytics_users
+       WHERE account_status IN ('deactivated', 'suspended', 'deleted')
+          OR deleted_at IS NOT NULL
+       ORDER BY updated_at DESC
+       LIMIT 5000`
+    ).all<Record<string, unknown>>();
+    const previouslyRestricted = restrictedResult.results ?? [];
+    if (previouslyRestricted.length >= 5000) {
+      throw new Error('Restricted account reconciliation exceeded its safe bounded batch size.');
+    }
 
     // Backfill legacy D1 suspensions into the Firestore profile field that
     // Firestore and Storage Security Rules also enforce. Only restrictive
