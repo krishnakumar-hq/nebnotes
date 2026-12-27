@@ -31,6 +31,8 @@ includes(profileApi, /requireReauthProof:\s*true/, 'Custom permission changes mu
 includes(profileApi, /PERMISSION_ESCALATION_BLOCKED/, 'The API must reject permissions outside the assigned role.');
 includes(profileApi, /staff_permission_profile_history/, 'Every custom permission change must be version/audit recorded.');
 
+const modelPaperManager = read('web/components/admin/ModelPaperManager.tsx');
+includes(modelPaperManager, /model paper|model-paper|question paper/i, 'Existing structured model-paper authoring must remain integrated.');
 const flashcardManager = read('web/components/admin/FlashcardManager.tsx');
 includes(flashcardManager, /status\s*===\s*'needs_review'/, 'Flashcards must use the editorial review state.');
 includes(flashcardManager, /\/api\/admin\/site-content/, 'Flashcards must use the central managed-content API.');
