@@ -19,7 +19,8 @@ assert.match(api, /verifyVerifiedStudentRequest\(req\.headers, \{ requestUrl: re
 assert.match(api, /filterCourseWideResources\(/, 'course-wide public resource filter');
 assert.doesNotMatch(api, /publicCsc115Practicals|publicPracticalIds/, 'no public practical exception');
 const storageRules = read('storage.rules');
-assert.match(storageRules, /match \/bachelors\/protected\/\{allPaths=\*\*\}[\s\S]*?allow read: if isEmailVerified\(\) \|\| isAdmin\(\);/);
+assert.match(storageRules, /match \/bachelors\/protected\/\{allPaths=\*\*\}[\s\S]*?allow read: if \(isEmailVerified\(\) && isStudentAccountActive\(\)\) \|\| isAdmin\(\);/, 'protected Storage reads require verified email and an active account');
+assert.match(storageRules, /firestore\.exists\(userPath\)[\s\S]*?firestore\.get\(userPath\)\.data\.accountStatus == 'active'/, 'missing or suspended profile status is denied by Storage rules');
 
 const subjectPage = read('web/app/subjects/[subjectId]/page.tsx');
 assert.doesNotMatch(subjectPage, /पाठ्यक्रम अवलोकन|g12-nepali-curriculum-table/);
