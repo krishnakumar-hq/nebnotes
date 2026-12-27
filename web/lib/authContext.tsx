@@ -285,7 +285,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     },
   });
 
-  // Load and enrich user profile from Firestore asynchronously in the background
+  // Load and enrich user profile from Firestore. The account-status field is
+  // server-controlled: only the immutable primary owner may run the legacy
+  // account-control reconciliation; ordinary students can never self-promote.
   const loadProfile = async (firebaseUser: User) => {
     setProfileLoading(true);
     try {
@@ -293,18 +295,49 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       const docSnap = await getDoc(userDocRef);
 
       if (docSnap.exists()) {
-        const data = docSnap.data() as UserProfile;
+        let data = docSnap.data() as UserProfile;
+
+        // Existing profile documents created before account controls may not
+        // contain accountStatus. Ask the owner-only server reconciliation to
+        // migrate those records, then read this profile again. D1's existing
+        // restrictive status wins, so suspended/deleted accounts stay blocked.
+        if (
+          data.accountStatus === undefined &&
+          firebaseUser.uid === 'EOEsG9lRroa5NjqAnGLSOU8VWi93'
+        ) {
+          try {
+            const idToken = await firebaseUser.getIdToken();
+            const reconciliation = await fetch('/api/admin/students', {
+              method: 'GET',
+              headers: { Authorization: `Bearer ${idToken}` },
+              credentials: 'same-origin',
+              cache: 'no-store',
+              signal: AbortSignal.timeout(12000),
+            });
+            if (reconciliation.ok) {
+              const refreshedDoc = await getDoc(userDocRef);
+              if (refreshedDoc.exists()) data = refreshedDoc.data() as UserProfile;
+            } else {
+              console.warn('Primary-owner student account reconciliation was not confirmed.');
+            }
+          } catch (reconciliationError) {
+            console.warn('Primary-owner student account reconciliation failed:', reconciliationError);
+          }
+        }
 
         setProfile(data);
         setNeedsProfileCompletion(false);
       } else {
-        // Document does not exist yet (e.g. first-time Google sign-in)
+        // Older Firebase Auth users may predate the Firestore profile flow.
+        // Persist the same validated baseline used by new registrations;
+        // local React state alone is insufficient for server-side access checks.
         const fallbackProfile = createBaselineProfile(firebaseUser);
+        await setDoc(userDocRef, removeUndefined(fallbackProfile), { merge: true });
         setProfile(fallbackProfile);
         setNeedsProfileCompletion(false);
       }
     } catch (err) {
-      console.warn('Could not load profile from Firestore:', err);
+      console.warn('Could not load or initialise the Firestore student profile:', err);
     } finally {
       setProfileLoading(false);
     }
