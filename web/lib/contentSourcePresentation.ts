@@ -110,6 +110,7 @@ export function getPaperDisplayTitle(title: string, source: PaperSourcePresentat
   return title
     .replace(/\b(?:NEB|CDC)\b/gi, ' ')
     .replace(/\bofficial\b/gi, ' ')
+    .replace(/\bboard\b/gi, ' ')
     .replace(/\s+/g, ' ')
     .replace(/\s+—\s+/g, ' — ')
     .trim();
