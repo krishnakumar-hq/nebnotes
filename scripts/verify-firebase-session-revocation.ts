@@ -40,7 +40,7 @@ async function run() {
   }), 'explicit-key', 'explicitly injected test/runtime keys take precedence');
 
   const wranglerConfig = fs.readFileSync('web/wrangler.worker.toml', 'utf8');
-  const configuredFirebaseKeys = [...wranglerConfig.matchAll(/NEXT_PUBLIC_FIREBASE_API_KEY\\s*=\\s*"([^"]+)"/g)]
+  const configuredFirebaseKeys = [...wranglerConfig.matchAll(/NEXT_PUBLIC_FIREBASE_API_KEY\s*=\s*"([^"]+)"/g)]
     .map((match) => match[1]);
   assert.equal(configuredFirebaseKeys.length, 3, 'production, preview and named preview Firebase API key entries must exist');
   assert.equal(new Set(configuredFirebaseKeys).size, 1, 'all Worker environments must use the same Firebase project API key');
