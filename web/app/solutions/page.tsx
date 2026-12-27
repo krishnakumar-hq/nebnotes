@@ -11,6 +11,7 @@ import { QuizPlayer } from '../../components/QuizPlayer';
 import { dataStore } from '../../lib/dataStore';
 import { useStaticContentVisibility } from '../../lib/useStaticContentVisibility';
 import { GradeId, SolvedQuestion, StreamId } from '../../../shared';
+import { getSubjectCategoryLabel, getSubjectDisplayCode } from '../../../shared/subjectAcademicMetadata';
 import {
   HelpCircle,
   Filter,
@@ -124,14 +125,18 @@ function SolutionsContent() {
 
   // Cascading Change Handlers
   const handleGradeChange = (grade: string) => {
+    const nextStream = grade === '11' || grade === '12'
+      ? (selectedStream === 'general' ? 'all' : selectedStream)
+      : 'all';
     setSelectedGrade(grade);
+    setSelectedStream(nextStream);
     setSelectedSubject('all');
     setSelectedChapter('all');
     setSelectedExercise('all');
     setSelectedTopic('all');
     updateUrl({
       grade,
-      stream: selectedStream,
+      stream: nextStream,
       subjectId: undefined,
       chapterId: undefined,
       exercise: undefined,
@@ -165,10 +170,20 @@ function SolutionsContent() {
       const s = dataStore.getSubjectById(subjectId);
       if (s) {
         setSelectedGrade(s.grade);
-        if (s.stream) setSelectedStream(s.stream);
+        const selectedStreamStillApplies = selectedStream !== 'all' && (
+          s.category === 'compulsory'
+          || s.stream === selectedStream
+          || s.applicableStreams?.includes(selectedStream as StreamId)
+        );
+        const nextStream = selectedStreamStillApplies
+          ? selectedStream
+          : s.applicableStreams?.length === 1
+            ? s.applicableStreams[0]
+            : s.stream || selectedStream;
+        if (nextStream) setSelectedStream(nextStream);
         updateUrl({
           grade: s.grade,
-          stream: s.stream || selectedStream,
+          stream: nextStream,
           subjectId,
           chapterId: undefined,
           exercise: undefined,
@@ -482,7 +497,7 @@ function SolutionsContent() {
               <option value="all">All Streams</option>
               {availableStreams.map((st) => (
                 <option key={st.id} value={st.id}>
-                  {st.name} ({st.nepaliName})
+                  {st.id === 'general' ? 'Compulsory / General' : st.name} ({st.nepaliName})
                 </option>
               ))}
             </select>
@@ -503,7 +518,7 @@ function SolutionsContent() {
               </option>
               {availableSubjects.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name} ({s.code})
+                  {s.name} · {getSubjectDisplayCode(s)} · {getSubjectCategoryLabel(s)}
                 </option>
               ))}
             </select>

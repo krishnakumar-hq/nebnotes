@@ -12,6 +12,7 @@ import {
   GradeId,
   StreamId,
 } from '../../shared';
+import { filterSubjectsByAcademicScope, findSubjectForAcademicScope, subjectBelongsToStream } from '../../shared/subjectAcademicMetadata';
 
 export interface MobileBookmark {
   id: string;
@@ -51,11 +52,7 @@ class MobileDataStore {
   }
 
   getSubjects(grade?: GradeId, stream?: StreamId) {
-    return SUBJECTS.filter((s) => {
-      if (grade && s.grade !== grade) return false;
-      if (stream && s.stream && s.stream !== stream && s.category === 'stream_core') return false;
-      return true;
-    });
+    return filterSubjectsByAcademicScope(SUBJECTS, grade, stream);
   }
 
   getSubjectById(id: string) {
@@ -84,7 +81,10 @@ class MobileDataStore {
     }
     return SOLVED_QUESTIONS.filter((q) => {
       if (filter?.grade && q.grade !== filter.grade) return false;
-      if (filter?.stream && q.stream && q.stream !== filter.stream) return false;
+      if (filter?.stream) {
+        const subject = findSubjectForAcademicScope(SUBJECTS, q.subjectId);
+        if (!subject || !subjectBelongsToStream(subject, filter.stream)) return false;
+      }
       if (filter?.subjectId && q.subjectId !== filter.subjectId) return false;
       if (filter?.chapterId && q.chapterId !== filter.chapterId) return false;
       if (filter?.type && q.type !== filter.type) return false;
@@ -121,7 +121,10 @@ class MobileDataStore {
     }
     return IMPORTANT_QUESTIONS.filter((iq) => {
       if (filter?.grade && iq.grade !== filter.grade) return false;
-      if (filter?.stream && iq.stream && iq.stream !== filter.stream) return false;
+      if (filter?.stream) {
+        const subject = findSubjectForAcademicScope(SUBJECTS, iq.subjectId);
+        if (!subject || !subjectBelongsToStream(subject, filter.stream)) return false;
+      }
       if (filter?.subjectId && iq.subjectId !== filter.subjectId) return false;
       if (filter?.chapterId && iq.chapterId !== filter.chapterId) return false;
       if (filter?.category && iq.category !== filter.category) return false;

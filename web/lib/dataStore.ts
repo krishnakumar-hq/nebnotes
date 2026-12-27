@@ -30,6 +30,7 @@ import {
   ALL_BACHELOR_COURSES,
 } from '../../shared';
 import { EDITOR_STUDIO_SCHOOL_NOTES } from '../../shared/data/editorGeneratedStudioSchoolNotes';
+import { filterSubjectsByAcademicScope, findSubjectForAcademicScope, subjectBelongsToStream } from '../../shared/subjectAcademicMetadata';
 import { supabase, isSupabaseConfigured } from './supabase';
 
 const BOOKMARKS_STORAGE_KEY = 'neb_notes_user_bookmarks';
@@ -104,25 +105,8 @@ export const dataStore = {
   getStreamById: (id: StreamId) => STREAMS.find((s) => s.id === id),
 
   // Subjects
-  getSubjects: (grade?: GradeId | string, stream?: StreamId | string) => {
-    return SUBJECTS.filter((s) => {
-      if (grade && grade !== 'all' && s.grade !== grade) return false;
-      if (stream && stream !== 'all') {
-        const isCompulsory = s.category === 'compulsory' || !s.stream || s.stream === 'general';
-        if (stream === 'general') {
-          return isCompulsory;
-        }
-        if (s.applicableStreams && s.applicableStreams.includes(stream as StreamId)) {
-          return true;
-        }
-        // If subject has a specific stream (science or management), it MUST match the selected stream!
-        if (s.stream && s.stream !== 'general' && s.stream !== stream) {
-          return false;
-        }
-      }
-      return true;
-    }).sort((a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999));
-  },
+  getSubjects: (grade?: GradeId | string, stream?: StreamId | string) =>
+    filterSubjectsByAcademicScope(SUBJECTS, grade, stream),
   getSubjectById: (id: string) => {
     if (id === 'g11-mgmt-cs' || id === 'g11-cs') {
       return SUBJECTS.find((s) => s.id === 'g11-sci-cs');
@@ -331,7 +315,10 @@ export const dataStore = {
   }) => {
     return SOLVED_QUESTIONS.filter((q) => {
       if (filter?.grade && q.grade !== filter.grade) return false;
-      if (filter?.stream && q.stream && q.stream !== filter.stream) return false;
+      if (filter?.stream) {
+        const subject = findSubjectForAcademicScope(SUBJECTS, q.subjectId);
+        if (!subject || !subjectBelongsToStream(subject, filter.stream)) return false;
+      }
       if (filter?.subjectId && q.subjectId !== filter.subjectId) return false;
       if (filter?.chapterId && filter.subjectId === 'g11-sci-math' && filter.chapterId.startsWith('g11-mat-text-c')) {
         if (getGrade11MathChapterForRecord(q) !== filter.chapterId) return false;
@@ -447,7 +434,10 @@ export const dataStore = {
   }) => {
     return IMPORTANT_QUESTIONS.filter((iq) => {
       if (filter?.grade && iq.grade !== filter.grade) return false;
-      if (filter?.stream && iq.stream && iq.stream !== filter.stream) return false;
+      if (filter?.stream) {
+        const subject = findSubjectForAcademicScope(SUBJECTS, iq.subjectId);
+        if (!subject || !subjectBelongsToStream(subject, filter.stream)) return false;
+      }
       if (filter?.subjectId && iq.subjectId !== filter.subjectId) return false;
       if (filter?.chapterId && filter.subjectId === 'g11-sci-math' && filter.chapterId.startsWith('g11-mat-text-c')) {
         if (getGrade11MathChapterForRecord(iq) !== filter.chapterId) return false;

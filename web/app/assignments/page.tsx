@@ -7,6 +7,7 @@ import { Breadcrumb } from '../../components/Breadcrumb';
 import { MathRenderer } from '../../components/MathRenderer';
 import { BookmarkButton } from '../../components/BookmarkButton';
 import { dataStore } from '../../lib/dataStore';
+import { getSubjectCategoryLabel, getSubjectDisplayCode } from '../../../shared/subjectAcademicMetadata';
 import { GradeId } from '../../../shared';
 import {
   Clock,
@@ -21,7 +22,9 @@ function AssignmentsContent() {
   const [selectedGrade, setSelectedGrade] = useState<string>(initialGrade);
   const [selectedSubject, setSelectedSubject] = useState<string>(initialSubjectId);
 
-  const allSubjects = dataStore.getSubjects();
+  const allSubjects = dataStore.getSubjects(
+    selectedGrade !== 'all' ? (selectedGrade as GradeId) : undefined,
+  );
   const assignments = dataStore.getAssignments({
     grade: selectedGrade !== 'all' ? (selectedGrade as GradeId) : undefined,
     subjectId: selectedSubject !== 'all' ? selectedSubject : undefined,
@@ -44,7 +47,10 @@ function AssignmentsContent() {
       <div className="bg-[#F5F5F7] rounded-2xl p-4 border border-[#E5E5EA] flex flex-wrap items-center gap-3 text-xs">
         <select
           value={selectedGrade}
-          onChange={(e) => setSelectedGrade(e.target.value)}
+          onChange={(e) => {
+            setSelectedGrade(e.target.value);
+            setSelectedSubject('all');
+          }}
           className="bg-white border border-[#D2D2D7] rounded-xl px-3 py-1.5 font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
         >
           <option value="all">All Grades</option>
@@ -63,7 +69,7 @@ function AssignmentsContent() {
           <option value="all">All Subjects</option>
           {allSubjects.map((s) => (
             <option key={s.id} value={s.id}>
-              {s.name} (Class {s.grade})
+              {s.name} (Class {s.grade}) · {getSubjectDisplayCode(s)} · {getSubjectCategoryLabel(s)}
             </option>
           ))}
         </select>

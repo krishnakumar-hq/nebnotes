@@ -3123,3 +3123,10 @@ html[data-theme="dark"] .site-home .homepage-grade-card-nepali,
 html[data-theme="dark"] .site-home .homepage-grade-card-secondary {
   color: #C4D8C9 !important;
 }
+
+/* Keep academic category badges readable when the optional dark theme is enabled.
+   Tailwind's dark palette transforms the violet surface but leaves violet-900 text
+   too dark; use a light foreground against the existing dark violet surface. */
+html[data-theme="dark"] .subject-academic-category-badge--optional-2 {
+  color: #eee7ff !important;
+}

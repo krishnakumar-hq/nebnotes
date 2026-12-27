@@ -7,6 +7,7 @@ import { ModelPaperPractice } from '../../components/ModelPaperPractice';
 import { dataStore } from '../../lib/dataStore';
 import { getPaperDisplayTitle, getPaperSourcePresentation, getPaperTypeLabel } from '../../lib/contentSourcePresentation';
 import type { ModelPaper } from '../../../shared/types';
+import { getSubjectCategoryLabel, getSubjectDisplayCode } from '../../../shared/subjectAcademicMetadata';
 import { ExternalLink, ChevronDown, ChevronUp, FileText } from 'lucide-react';
 
 export default function ModelPapersPage() {
@@ -99,7 +100,9 @@ export default function ModelPapersPage() {
           >
             <option value="all">All available subjects</option>
             {availableSubjects.map((subject) => (
-              <option key={subject.id} value={subject.id}>{subject.name}</option>
+              <option key={subject.id} value={subject.id}>
+                {subject.name} · {getSubjectDisplayCode(subject)} · {getSubjectCategoryLabel(subject)}
+              </option>
             ))}
           </select>
         </label>

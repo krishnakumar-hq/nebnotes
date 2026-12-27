@@ -9,27 +9,25 @@ import { NumberOdometer } from '../../../components/ui/motion/AnimatedPrimitives
 import { gradeCatalog } from '../../../lib/gradeCatalog';
 import type { GradeId, StreamId } from '../../../../shared/types';
 import {
-  BookOpen,
-  ArrowRight,
-  ArrowLeft,
-  Atom,
-  TrendingUp,
-  Layers,
-  ChevronRight,
-  Users,
-  GraduationCap,
-  Scale,
-} from 'lucide-react';
+  HIGHER_SECONDARY_STREAMS,
+  getSubjectDisplayCode,
+  subjectMatchesCategoryFilter,
+  type SubjectCategoryFilter,
+} from '../../../../shared/subjectAcademicMetadata';
+import { SubjectAcademicBadges } from '../../../components/SubjectAcademicMetadata';
+import { BookOpen, ArrowLeft, ChevronRight } from 'lucide-react';
 
 function GradeDetailContent({ gradeId }: { gradeId: GradeId }) {
   const searchParams = useSearchParams();
-  const initialStream = (searchParams.get('stream') as StreamId) || 'all';
-
-  const [selectedStream, setSelectedStream] = useState<string>(initialStream);
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
-
   const grade = gradeCatalog.getGradeById(gradeId);
   const isHigherSec = gradeId === '11' || gradeId === '12';
+  const requestedStream = searchParams.get('stream');
+  const isValidStream = requestedStream === 'general'
+    || HIGHER_SECONDARY_STREAMS.includes(requestedStream as (typeof HIGHER_SECONDARY_STREAMS)[number]);
+  const initialStream = isHigherSec && isValidStream ? requestedStream as StreamId : 'all';
+
+  const [selectedStream, setSelectedStream] = useState<string>(initialStream);
+  const [selectedCategory, setSelectedCategory] = useState<SubjectCategoryFilter>('all');
 
   // Strictly filter subjects with zero stream leakage
   const rawSubjects = useMemo(() => {
@@ -39,14 +37,10 @@ function GradeDetailContent({ gradeId }: { gradeId: GradeId }) {
     );
   }, [gradeId, selectedStream]);
 
-  const subjects = useMemo(() => {
-    return rawSubjects.filter((s) => {
-      if (selectedCategory === 'all') return true;
-      if (selectedCategory === 'compulsory') return s.category === 'compulsory';
-      if (selectedCategory === 'optional') return s.category !== 'compulsory';
-      return true;
-    });
-  }, [rawSubjects, selectedCategory]);
+  const subjects = useMemo(
+    () => rawSubjects.filter((subject) => subjectMatchesCategoryFilter(subject, selectedCategory)),
+    [rawSubjects, selectedCategory],
+  );
 
   if (!grade) {
     return (
@@ -108,87 +102,43 @@ function GradeDetailContent({ gradeId }: { gradeId: GradeId }) {
         </div>
 
         {/* Stream Filter Pills */}
-        <div className="flex w-full min-w-0 flex-wrap items-center gap-2.5 self-start md:w-auto md:self-center">
-          {isHigherSec ? (
-            <div className="max-w-full shrink-0 overflow-x-auto overscroll-x-contain bg-[#F5F5F7] p-1 rounded-full border border-[#E5E5EA] flex items-center space-x-1">
+      <div className="flex w-full min-w-0 flex-wrap items-center gap-2.5 self-start md:w-auto md:self-center">
+        {isHigherSec ? (
+          <div
+            role="group"
+            aria-label="Filter subjects by academic pathway"
+            className="flex w-full min-w-0 flex-wrap gap-2 rounded-2xl border border-[#E5E5EA] bg-[#F5F5F7] p-2 md:w-auto"
+          >
+            {[
+              { id: 'all', label: 'All Streams' },
+              { id: 'science', label: 'Science' },
+              { id: 'management', label: 'Management' },
+              { id: 'humanities', label: 'Humanities' },
+              { id: 'education', label: 'Education' },
+              { id: 'law', label: 'Law' },
+              { id: 'general', label: 'Compulsory' },
+            ].map((stream) => (
               <button
-                aria-pressed={selectedStream === 'all'}
-                onClick={() => setSelectedStream('all')}
-                className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
-                  selectedStream === 'all'
-                    ? 'bg-white text-[#1D1D1F] shadow-apple-sm'
-                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
-                }`}
-              >
-                All Streams
-              </button>
-              <button
-                aria-pressed={selectedStream === 'science'}
-                onClick={() => setSelectedStream('science')}
-                className={`flex items-center space-x-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
-                  selectedStream === 'science'
-                    ? 'bg-[#0071E3] text-white shadow-apple-sm'
-                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
-                }`}
-              >
-                <Atom className="w-3.5 h-3.5" />
-                <span>Science</span>
-              </button>
-              <button
-                aria-pressed={selectedStream === 'management'}
-                onClick={() => setSelectedStream('management')}
-                className={`flex items-center space-x-1.5 px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
-                  selectedStream === 'management'
+                key={stream.id}
+                type="button"
+                aria-pressed={selectedStream === stream.id}
+                onClick={() => setSelectedStream(stream.id)}
+                className={`min-h-9 max-w-full rounded-full px-3 py-2 text-xs font-semibold transition-colors ${
+                  selectedStream === stream.id
                     ? 'bg-[#1D1D1F] text-white shadow-apple-sm'
-                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                    : 'border border-[#E5E5EA] bg-white text-[#4A4A4F] hover:border-[#B8C9BC] hover:text-[#1D1D1F]'
                 }`}
               >
-                <TrendingUp className="w-3.5 h-3.5" />
-                <span>Management</span>
+                {stream.label}
               </button>
-              <button
-                aria-pressed={selectedStream === 'humanities'}
-                onClick={() => setSelectedStream('humanities')}
-                className={`flex items-center space-x-1.5 px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
-                  selectedStream === 'humanities'
-                    ? 'bg-[#2E7D32] text-white shadow-apple-sm'
-                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
-                }`}
-              >
-                <Users className="w-3.5 h-3.5" />
-                <span>Humanities</span>
-              </button>
-              <button
-                aria-pressed={selectedStream === 'education'}
-                onClick={() => setSelectedStream('education')}
-                className={`flex items-center space-x-1.5 px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
-                  selectedStream === 'education'
-                    ? 'bg-[#D97706] text-white shadow-apple-sm'
-                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
-                }`}
-              >
-                <GraduationCap className="w-3.5 h-3.5" />
-                <span>Education</span>
-              </button>
-              <button
-                aria-pressed={selectedStream === 'law'}
-                onClick={() => setSelectedStream('law')}
-                className={`flex items-center space-x-1.5 px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
-                  selectedStream === 'law'
-                    ? 'bg-[#4B5563] text-white shadow-apple-sm'
-                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
-                }`}
-              >
-                <Scale className="w-3.5 h-3.5" />
-                <span>Law</span>
-              </button>
-            </div>
-          ) : (
-            <div className="px-4 py-1.5 rounded-full bg-[#F5F5F7] text-xs font-semibold text-[#1D1D1F] border border-[#E5E5EA]">
-              National Standard Track
-            </div>
-          )}
-        </div>
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-full border border-[#E5E5EA] bg-[#F5F5F7] px-4 py-1.5 text-xs font-semibold text-[#1D1D1F]">
+            National Standard Track
+          </div>
+        )}
+      </div>
       </div>
 
       {/* Scope Counter & Secondary Filter */}
@@ -199,28 +149,27 @@ function GradeDetailContent({ gradeId }: { gradeId: GradeId }) {
         </span>
 
         {isHigherSec && (
-          <div className="flex items-center space-x-2">
-            <button
-              aria-pressed={selectedCategory === 'all'}
-              onClick={() => setSelectedCategory('all')}
-              className={`grade-detail-filter-pill rounded-full px-3 py-1 text-xs font-semibold transition-all ${selectedCategory === 'all' ? 'is-active bg-[#1D1D1F] text-white' : 'is-inactive bg-[#F5F5F7] text-[#6E6E73] hover:text-[#1D1D1F]'}`}
-            >
-              All Types
-            </button>
-            <button
-              aria-pressed={selectedCategory === 'compulsory'}
-              onClick={() => setSelectedCategory('compulsory')}
-              className={`grade-detail-filter-pill rounded-full px-3 py-1 text-xs font-semibold transition-all ${selectedCategory === 'compulsory' ? 'is-active bg-[#1D1D1F] text-white' : 'is-inactive bg-[#F5F5F7] text-[#6E6E73] hover:text-[#1D1D1F]'}`}
-            >
-              Compulsory Only
-            </button>
-            <button
-              aria-pressed={selectedCategory === 'optional'}
-              onClick={() => setSelectedCategory('optional')}
-              className={`grade-detail-filter-pill rounded-full px-3 py-1 text-xs font-semibold transition-all ${selectedCategory === 'optional' ? 'is-active bg-[#1D1D1F] text-white' : 'is-inactive bg-[#F5F5F7] text-[#6E6E73] hover:text-[#1D1D1F]'}`}
-            >
-              Stream Core / Electives
-            </button>
+          <div role="group" aria-label="Filter subjects by category" className="flex min-w-0 flex-wrap items-center gap-2">
+            {[
+              { id: 'all', label: 'All types' },
+              { id: 'compulsory', label: 'Compulsory' },
+              { id: 'stream_core', label: 'Stream core' },
+              { id: 'elective', label: 'Electives' },
+            ].map((category) => (
+              <button
+                key={category.id}
+                type="button"
+                aria-pressed={selectedCategory === category.id}
+                onClick={() => setSelectedCategory(category.id as SubjectCategoryFilter)}
+                className={`grade-detail-filter-pill rounded-full px-3 py-2 text-xs font-semibold transition-colors ${
+                  selectedCategory === category.id
+                    ? 'is-active bg-[#1D1D1F] text-white'
+                    : 'is-inactive border border-[#E5E5EA] bg-[#F5F5F7] text-[#6E6E73] hover:text-[#1D1D1F]'
+                }`}
+              >
+                {category.label}
+              </button>
+            ))}
           </div>
         )}
       </div>
@@ -246,19 +195,16 @@ function GradeDetailContent({ gradeId }: { gradeId: GradeId }) {
           {subjects.map((sub) => (
             <Link
               key={sub.id}
+              prefetch={false}
               href={`/subjects/${sub.id}`}
               className="grade-subject-card bg-white rounded-2xl p-6 border border-[#E5E5EA] hover:border-[#D2D2D7] hover:shadow-apple-card hover:-translate-y-0.5 transition-all flex flex-col justify-between group"
             >
               <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA]">
-                    {sub.code}
+                <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                  <span className="max-w-full break-words rounded-full border border-[#E5E5EA] bg-[#F5F5F7] px-2.5 py-1 text-xs font-medium text-[#1D1D1F]">
+                    {getSubjectDisplayCode(sub)}
                   </span>
-                  {sub.stream && (
-                    <span className="text-xs font-semibold text-[#0071E3] uppercase tracking-wider">
-                      {sub.stream}
-                    </span>
-                  )}
+                  <SubjectAcademicBadges subject={sub} />
                 </div>
 
                 <div>

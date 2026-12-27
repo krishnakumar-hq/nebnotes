@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { BookOpen, GraduationCap, ArrowRight, Layers, CheckCircle2 } from 'lucide-react';
 import { SUBJECTS, CHAPTERS } from '../../../shared/data/curriculum';
+import { filterSubjectsByAcademicScope } from '../../../shared/subjectAcademicMetadata';
 import { dataStore } from '../../lib/dataStore';
 import { bachelorStore } from '../../lib/bachelorStore';
 import { CoverageMatrix } from '../CoverageMatrix';
@@ -24,13 +25,10 @@ export function StitchCurriculumManager({
 
   const coverageData = useMemo(() => dataStore.getContentCoverage(), []);
 
-  const gradeSubjects = useMemo(() => {
-    return SUBJECTS.filter((s) => {
-      if (String(s.grade) !== selectedGrade) return false;
-      if (selectedStream !== 'all' && (s.stream || 'general') !== selectedStream) return false;
-      return true;
-    });
-  }, [selectedGrade, selectedStream]);
+  const gradeSubjects = useMemo(
+    () => filterSubjectsByAcademicScope(SUBJECTS, selectedGrade, selectedStream),
+    [selectedGrade, selectedStream],
+  );
 
   const activeSubject = useMemo(
     () => gradeSubjects.find((s) => s.id === selectedSubjectId) || gradeSubjects[0] || null,
@@ -112,6 +110,7 @@ export function StitchCurriculumManager({
                   onClick={() => {
                     setSelectedGrade(g);
                     setSelectedSubjectId('');
+                    if (g !== '11' && g !== '12') setSelectedStream('all');
                   }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold ${
                     selectedGrade === g

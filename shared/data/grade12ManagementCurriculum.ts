@@ -13,7 +13,7 @@ export const GRADE12_MANAGEMENT_SUBJECTS: Subject[] = [
     name: 'Social Studies & Life Skill Education',
     nepaliName: 'सामाजिक अध्ययन तथा जीवनोपयोगी शिक्षा (कक्षा १२)',
     grade: '12',
-    stream: 'management',
+    applicableStreams: ['science', 'management', 'humanities', 'education', 'law'],
     category: 'compulsory',
     description:
       'संविधान र नागरिक सचेतना (Constitution of Nepal, fundamental rights, judiciary), सहरीकरण र बसाइँसराइ (Urban planning, migration impacts), अर्थतन्त्र र विकास (Public revenue, financial literacy, investment in Nepal), तथा शिक्षा र सामाजिक विकास (Education policies, human capital development).',
