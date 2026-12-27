@@ -216,17 +216,20 @@ export default function ContactPage() {
               <div>
                 <h3 className="text-sm font-semibold text-[#1D1D1F]">What to include</h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-[#555]">
-                  Include the grade or university level, stream, subject, chapter or topic, the creator’s name, and links or references for any material used. Tell us whether the work is yours or whether you have the rights holder’s permission. Also tell us how you would like your public credit to appear: your name, a preferred display name, or anonymous.
+                  Include the grade or university level, stream, subject, chapter or topic, the creator’s name, and links or references for any material used. Tell us whether the work is yours or whether you have the rights holder’s permission. Also tell us how you would like your public credit to appear: your name, a preferred display name, or anonymous. Do not include passwords, student ID numbers, home addresses or other sensitive personal information.
                 </p>
               </div>
               <div>
                 <h3 className="text-sm font-semibold text-[#1D1D1F]">Review before publication</h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-[#555]">
-                  Our team checks accuracy, originality, sources and permission before deciding whether to publish. We may improve formatting and presentation while preserving meaning. Nothing is published automatically, and sending material does not guarantee publication or transfer copyright ownership. We confirm publication permission and the agreed contributor credit before publishing.
+                  Our team checks accuracy, originality, sources and permission before deciding whether to publish. We prepare accepted material for the site and may improve its formatting, layout and clarity while preserving its meaning. Nothing is published automatically, and sending material does not guarantee publication or transfer copyright ownership. We confirm publication permission and the agreed contributor credit before publishing.
                 </p>
               </div>
             </div>
 
+            <p className="mt-4 text-xs leading-relaxed text-[#555]">
+              Contributor credit reflects the actual role: a verified creator may be named as <strong>Prepared by [Name]</strong>; someone who only forwards or submits material may be named as <strong>Submitted by [Name]</strong>. We show a name only with the contributor’s consent and can use a preferred name or anonymous community credit.
+            </p>
             <div className="mt-5 flex flex-col gap-2 border-t border-[#DCE8DD] pt-4 text-xs sm:flex-row sm:items-center sm:justify-between">
               <p className="leading-relaxed text-[#626A62]">Prefer social media? Contact us through an official account and arrange to send the material privately. Do not post personal contact details publicly.</p>
               <Link href="#official-social-accounts" className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#246B2C] underline underline-offset-2">
@@ -259,7 +262,7 @@ export default function ContactPage() {
                 </div>
               </div>
               <p className="text-xs sm:text-[13px] text-[#6E6E73] leading-relaxed">
-                Connect directly with our editorial committee for syllabus clarifications, curriculum revisions, partnership inquiries, or general support.
+                Connect with the NEB Notes Nepal team for curriculum questions, content corrections, contribution enquiries, partnership inquiries or general support.
               </p>
             </div>
 
@@ -426,7 +429,7 @@ export default function ContactPage() {
                       ))}
                     </select>
                     <span className="text-[11px] text-[#86868B] block mt-1">
-                      Helps our academic committee direct your note to the appropriate department.
+                      Helps the NEB Notes Nepal team route your message to the right person.
                     </span>
                   </div>
 
