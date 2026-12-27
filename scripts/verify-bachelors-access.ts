@@ -214,6 +214,10 @@ async function run() {
   const malformedFirebaseAccess = await verifyActiveStudentAccount(PRIMARY_SUPER_ADMIN_UID, verifiedHeaders, studentStatusUrl);
   assert.equal(malformedFirebaseAccess.authorized, false, 'malformed Firestore account status fails closed');
   assert.equal(malformedFirebaseAccess.status, 503);
+  firestoreAccountStatus = null;
+  const uninitializedFirebaseAccess = await verifyActiveStudentAccount(PRIMARY_SUPER_ADMIN_UID, verifiedHeaders, studentStatusUrl);
+  assert.equal(uninitializedFirebaseAccess.authorized, false, 'profiles without an initialized status fail closed');
+  assert.equal(uninitializedFirebaseAccess.status, 503);
   firestoreAccountStatus = 'active';
 
   await localD1.prepare(
