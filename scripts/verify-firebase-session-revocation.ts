@@ -48,9 +48,9 @@ async function run() {
   assert.equal(classifyFirebaseTokenFailure(new Error('unexpected verification failure')), 'TOKEN_VALIDATION_FAILED');
 
   const nextConfigSource = fs.readFileSync('web/next.config.js', 'utf8');
-  assert.match(nextConfigSource, /vars\\[key\\] = val;/,
+  assert.match(nextConfigSource, /vars\[key\] = val;/,
     'Next.js must inline Firebase client values from the selected Wrangler environment');
-  assert.doesNotMatch(nextConfigSource, /vars\\[key\\] = .*process\\.env\\[key\\]/,
+  assert.doesNotMatch(nextConfigSource, /vars\[key\] = .*process\.env\[key\]/,
     'stale build/dashboard variables must not override Worker Firebase project values');
 
   const wranglerConfig = fs.readFileSync('web/wrangler.worker.toml', 'utf8');
