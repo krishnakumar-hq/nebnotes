@@ -76,7 +76,7 @@ async function run() {
   {
     const ownRequest = new NextRequest(
       'https://nebnotes.pages.dev/api/profile-picture/student-a/00000000-0000-4000-8000-000000000001-avatar.png',
-      { headers: { Cookie: PROFILE_SESSION_COOKIE + '=test-token' } }
+      { headers: { Cookie: PROFILE_SESSION_COOKIE + '=test.header.signature' } }
     );
     const ownAccess = await authorizeProfileImageOwner(
       ownRequest,
