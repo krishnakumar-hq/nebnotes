@@ -85,19 +85,19 @@ export default function ModelPapersPage() {
                   </span>
                 </div>
 
-                <div className="flex items-center space-x-3">
+                <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
                   {sourcePresentation.url ? (
                     <a
                       href={sourcePresentation.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-xs font-medium text-[#0071E3] hover:underline flex items-center gap-1"
+                      className="max-w-full break-words text-xs font-medium text-[#0071E3] hover:underline flex items-center gap-1"
                     >
                       <span>{sourcePresentation.label}</span>
                       <ExternalLink className="w-3 h-3" />
                     </a>
                   ) : (
-                    <span className="text-xs text-[#86868B]">{sourcePresentation.label}</span>
+                    <span className="max-w-full break-words text-xs text-[#86868B]">{sourcePresentation.label}</span>
                   )}
                   <button
                     onClick={() => toggleExpand(paper.id)}
