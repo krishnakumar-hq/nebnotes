@@ -61,7 +61,7 @@ for (const href of [
   'href="/bachelors/csit"',
   'href="/subjects"',
   'href="/solutions?type=mcq#question-bank-mcq-practice"',
-  'href="/contact#contact-form"',
+  'href="/contact#contribute-notes"',
 ]) assert.ok(home.includes(href), `Homepage destination changed: ${href}`);
 
 assert.match(chrome, /public-route-enter/);
@@ -133,9 +133,10 @@ assert.match(register, /verificationEmailSent/);
 assert.match(verifyEmail, /resendVerificationEmail/);
 assert.match(verifyEmail, /handleCheckStatus/);
 assert.match(verifyEmail, /emailVerified/);
-assert.match(contact, /TurnstileWidget/);
-assert.match(contact, /if \(!turnstileToken\)/);
-assert.match(contact, /disabled=\{isSubmitting \|\| !turnstileToken\}/);
+assert.match(contact, /id="contribute-notes"/);
+assert.match(contact, /Email Your Contribution/);
+assert.match(contact, /Prefer social media\?/);
+assert.doesNotMatch(contact, /TurnstileWidget|turnstileToken|Student Feedback & Suggestions|Official NEB Notes Channels|SocialLinks|contact-form/);
 assert.match(analytics, /Authorization: `Bearer \$\{token\}`/);
 assert.match(analytics, /NumberOdometer/);
 assert.match(analytics, /DurationOdometer seconds=\{kpiStudySeconds\}/);
