@@ -3,7 +3,12 @@ import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { deleteStudentAnalyticsData } from '../../../../lib/analytics/service';
 import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
 import { sha256Hex } from '../../../../lib/adminReauth';
-import { findFirebaseUidForStudentKey, setFirebaseStudentAccountStatus } from '../../../../lib/firebaseAccountControls';
+import {
+  findFirebaseUidForStudentKey,
+  getFirebaseStudentAccountStatus,
+  listFirebaseStudentUidMap,
+  setFirebaseStudentAccountStatus,
+} from '../../../../lib/firebaseAccountControls';
 import { recordAdminActivity } from '../../../../lib/adminActivity';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 
@@ -65,6 +70,55 @@ export async function GET(req: NextRequest) {
 
     const stmt = db.prepare(sql);
     const res = await (binds.length > 0 ? stmt.bind(...binds) : stmt).all<Record<string, unknown>>();
+    const students = res.results ?? [];
+    const previouslyRestricted = students.filter((student) => {
+      const status = String(student.account_status || '');
+      return status !== 'active' || Boolean(student.deleted_at);
+    });
+
+    // Backfill legacy D1 suspensions into the Firestore profile field that
+    // Firestore and Storage Security Rules also enforce. Only restrictive
+    // transitions are made here; this read endpoint can never reactivate users.
+    let reconciledAccountControls = 0;
+    if (previouslyRestricted.length > 0) {
+      if (!auth.idToken) throw new Error('Primary-owner Firebase token is unavailable.');
+      const uidByStudentKey = await listFirebaseStudentUidMap(auth.idToken, req.headers, req.url);
+      const rank: Record<string, number> = { active: 0, deactivated: 1, suspended: 2, deleted: 3 };
+      for (const student of previouslyRestricted) {
+        const studentKey = String(student.student_key || '');
+        const firebaseUid = uidByStudentKey.get(studentKey);
+        if (!firebaseUid) throw new Error('A restricted analytics account has no verifiable Firebase profile.');
+        const desiredStatus = student.deleted_at
+          ? 'deleted'
+          : String(student.account_status || '');
+        if (!(desiredStatus in rank) || desiredStatus === 'active') {
+          throw new Error('A restricted analytics account has an invalid status.');
+        }
+        const currentStatus = await getFirebaseStudentAccountStatus(firebaseUid, auth.idToken);
+        if (!(currentStatus in rank)) throw new Error('A Firebase account has an invalid status.');
+        if (rank[currentStatus] < rank[desiredStatus]) {
+          await setFirebaseStudentAccountStatus(
+            firebaseUid,
+            desiredStatus as 'deactivated' | 'suspended' | 'deleted',
+            auth.idToken,
+            new Date().toISOString()
+          );
+          reconciledAccountControls += 1;
+        }
+      }
+    }
+
+    if (reconciledAccountControls > 0) {
+      await logSecurityAudit({
+        actorUid: auth.uid,
+        actorRole: auth.role,
+        action: 'students_account_controls_reconciled',
+        targetResource: 'firebase_student_profiles',
+        result: 'success',
+        context: { reconciledCount: reconciledAccountControls },
+        ip,
+      });
+    }
 
     await logSecurityAudit({
       actorUid: auth.uid,
@@ -77,7 +131,7 @@ export async function GET(req: NextRequest) {
     });
 
     return NextResponse.json(
-      { configured: true, students: res.results ?? [] },
+      { configured: true, students },
       { status: 200, headers: NO_STORE_HEADERS }
     );
   } catch {
