@@ -1,0 +1,143 @@
+import assert from 'node:assert/strict';
+import { verifyFirebaseIdToken } from '../web/lib/firebaseServerAuth';
+
+function toBase64Url(input: Buffer | Uint8Array | string): string {
+  const bytes = typeof input === 'string' ? Buffer.from(input, 'utf8') : Buffer.from(input);
+  return bytes.toString('base64').replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
+}
+
+async function createSignedToken(
+  privateKey: CryptoKey,
+  kid: string,
+  claims: Record<string, unknown>,
+): Promise<string> {
+  const header = toBase64Url(JSON.stringify({ alg: 'RS256', typ: 'JWT', kid }));
+  const payload = toBase64Url(JSON.stringify(claims));
+  const signingInput = new TextEncoder().encode(header + '.' + payload);
+  const signature = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', privateKey, signingInput);
+  return header + '.' + payload + '.' + toBase64Url(new Uint8Array(signature));
+}
+
+async function run() {
+  const projectId = 'nebnotes-nepal';
+  const uid = 'revocation-test-user';
+  const kid = 'revocation-test-key';
+  const now = Math.floor(Date.now() / 1000);
+  const authTime = now - 120;
+  const pair = await crypto.subtle.generateKey(
+    { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
+    true,
+    ['sign', 'verify'],
+  );
+  const publicJwk = await crypto.subtle.exportKey('jwk', pair.publicKey) as JsonWebKey & { kid?: string };
+  publicJwk.kid = kid;
+  const token = await createSignedToken(pair.privateKey, kid, {
+    iss: 'https://securetoken.google.com/' + projectId,
+    aud: projectId,
+    sub: uid,
+    email: 'revocation-test@example.com',
+    email_verified: true,
+    iat: now - 60,
+    auth_time: authTime,
+    exp: now + 3600,
+  });
+
+  const options = {
+    projectId,
+    apiKey: 'test-api-key',
+    jwksOverride: [publicJwk],
+  };
+  const lookup = (record: Record<string, unknown>, status = 200) => (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(input instanceof Request ? input.url : String(input));
+    assert.equal(url.origin, 'https://identitytoolkit.googleapis.com');
+    assert.equal(url.pathname, '/v1/accounts:lookup');
+    assert.equal(url.searchParams.get('key'), 'test-api-key');
+    assert.equal(init?.method, 'POST');
+    assert.equal(new Headers(init?.headers).get('content-type'), 'application/json');
+    assert.deepEqual(JSON.parse(String(init?.body)), { idToken: token });
+    return new Response(JSON.stringify(record), { status, headers: { 'content-type': 'application/json' } });
+  }) as typeof fetch;
+
+  const healthy = await verifyFirebaseIdToken(token, {
+    ...options,
+    fetchImpl: lookup({ users: [{ localId: uid, validSince: String(authTime - 1), disabled: false }] }),
+  });
+  assert.equal(healthy.uid, uid);
+
+  // Firebase's validSince timestamp is the boundary before which tokens are revoked.
+  const boundary = await verifyFirebaseIdToken(token, {
+    ...options,
+    fetchImpl: lookup({ users: [{ localId: uid, validSince: String(authTime), disabled: false }] }),
+  });
+  assert.equal(boundary.uid, uid);
+
+  await assert.rejects(
+    () => verifyFirebaseIdToken(token, {
+      ...options,
+      fetchImpl: lookup({ users: [{ localId: uid, validSince: String(authTime + 1), disabled: false }] }),
+    }),
+    /revoked/i,
+  );
+
+  await assert.rejects(
+    () => verifyFirebaseIdToken(token, {
+      ...options,
+      fetchImpl: lookup({ users: [{ localId: uid, validSince: String(authTime - 1), disabled: true }] }),
+    }),
+    /revoked/i,
+  );
+
+  await assert.rejects(
+    () => verifyFirebaseIdToken(token, {
+      ...options,
+      fetchImpl: lookup({ users: [{ localId: 'different-user', validSince: String(authTime - 1), disabled: false }] }),
+    }),
+    /revoked/i,
+  );
+
+  for (const malformed of [
+    { users: [] },
+    { users: [{ localId: uid, disabled: false }] },
+    { users: [{ localId: uid, validSince: '', disabled: false }] },
+    { users: [{ localId: uid, validSince: 'not-a-timestamp', disabled: false }] },
+    { users: [{ localId: uid, validSince: String(authTime - 1) }] },
+    { users: [
+      { localId: uid, validSince: String(authTime - 1), disabled: false },
+      { localId: uid, validSince: String(authTime - 1), disabled: false },
+    ] },
+  ]) {
+    await assert.rejects(
+      () => verifyFirebaseIdToken(token, { ...options, fetchImpl: lookup(malformed) }),
+      /revoked/i,
+    );
+  }
+
+  await assert.rejects(
+    () => verifyFirebaseIdToken(token, { ...options, fetchImpl: lookup({}, 503) }),
+    /unavailable/i,
+  );
+
+  await assert.rejects(
+    () => verifyFirebaseIdToken(token, {
+      ...options,
+      fetchImpl: (async () => { throw new Error('upstream network details must not leak'); }) as typeof fetch,
+    }),
+    /unavailable/i,
+  );
+
+  await assert.rejects(
+    () => verifyFirebaseIdToken(token, {
+      projectId,
+      jwksOverride: [publicJwk],
+      fetchImpl: lookup({ users: [{ localId: uid, validSince: String(authTime - 1), disabled: false }] }),
+    }),
+    /unavailable/i,
+  );
+
+  console.log('Firebase session revocation tests passed: active, boundary, revoked, disabled, wrong UID, malformed account state, upstream failure, and missing API key.');
+}
+
+run().catch((error) => {
+  console.error('FIREBASE SESSION REVOCATION TEST FAILED:', error);
+  process.exit(1);
+});
