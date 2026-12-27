@@ -374,12 +374,11 @@ export async function requirePermission(
           nowSeconds: options?.nowSeconds,
         });
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : 'Invalid authentication session.';
     return {
       authorized: false,
       status: 401,
       code: 'INVALID_TOKEN',
-      error: msg,
+      error: 'Your authentication session is invalid, expired, or revoked. Please sign in again.',
     };
   }
 
