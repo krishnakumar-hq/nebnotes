@@ -272,7 +272,7 @@ function RegisterContent() {
       setTurnstileResetKey((k) => k + 1);
       const e = err as { code?: string; message?: string };
       if (e.code === 'auth/email-already-in-use') {
-        setError('An account with this email address already exists. Please sign in instead.');
+        setError('Could not complete registration. Please check your details and try again.');
       } else if (e.code === 'auth/invalid-email') {
         setError('The email address provided is not properly formatted.');
       } else if (e.code === 'auth/weak-password') {
@@ -329,7 +329,7 @@ function RegisterContent() {
         const currentHost = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
         setError(`Domain not authorized: Please ensure ${currentHost} is listed under Authorized Domains in the Firebase Console (Authentication > Settings).`);
       } else if (e.code === 'auth/account-exists-with-different-credential') {
-        setError('An account already exists with this email using a different sign-in method. Please sign in instead.');
+        setError('Google registration failed. Please try again.');
       } else if (e.code === 'auth/network-request-failed') {
         setError('Network error during Google registration. Please verify your internet connection.');
       } else {
