@@ -1,0 +1,116 @@
+export type PaperSourceKind =
+  | 'institution_document'
+  | 'institution_page'
+  | 'institution_portal'
+  | 'third_party'
+  | 'site_file'
+  | 'missing';
+
+export interface PaperSourcePresentation {
+  kind: PaperSourceKind;
+  label: string;
+  description: string;
+  host?: string;
+}
+
+const isInstitutionHost = (hostname: string) => {
+  const host = hostname.toLowerCase();
+  return host === 'gov.np'
+    || host.endsWith('.gov.np')
+    || host === 'tu.edu.np'
+    || host.endsWith('.tu.edu.np');
+};
+
+export function getPaperSourcePresentation(sourceUrl?: string): PaperSourcePresentation {
+  if (!sourceUrl?.trim()) {
+    return {
+      kind: 'missing',
+      label: 'Source link not recorded',
+      description: 'No source link is recorded for this paper. Its issuing source has not been established here.',
+    };
+  }
+
+  let url: URL;
+  try {
+    url = new URL(sourceUrl, 'https://nebnotes.pages.dev');
+  } catch {
+    return {
+      kind: 'missing',
+      label: 'Source link could not be checked',
+      description: 'The recorded source address is not a valid web link.',
+    };
+  }
+
+  if (url.hostname === 'nebnotes.pages.dev') {
+    return {
+      kind: 'site_file',
+      label: 'NEB Notes-hosted file',
+      description: 'This file is hosted by NEB Notes Nepal. The hosting location alone does not establish who originally created or owns the material.',
+      host: url.hostname,
+    };
+  }
+
+  const host = url.hostname.toLowerCase();
+  if (isInstitutionHost(host)) {
+    const isPortal = (url.pathname === '/' || url.pathname === '') && !url.search;
+    if (isPortal) {
+      return {
+        kind: 'institution_portal',
+        label: 'Official portal only — not the exact paper',
+        description: 'This opens a general government or university portal, not the specific paper. It cannot independently verify this paper.',
+        host,
+      };
+    }
+
+    const isPdf = url.pathname.toLowerCase().endsWith('.pdf')
+      || url.searchParams.get('ext')?.toLowerCase() === 'pdf';
+    if (isPdf) {
+      return {
+        kind: 'institution_document',
+        label: 'Government / university document link',
+        description: 'This link is on a government or university domain. Check the document itself for its title, issuing body and date; the link does not grant permission to reproduce it.',
+        host,
+      };
+    }
+
+    return {
+      kind: 'institution_page',
+      label: 'Government / university page',
+      description: 'This is an institutional webpage, not necessarily the exact paper. Verify that the specific document is available on the linked page.',
+      host,
+    };
+  }
+
+  return {
+    kind: 'third_party',
+    label: `Third-party link — ${host}`,
+    description: 'This link is hosted by a third-party website, not by the named examination authority. Its filename or page title does not establish official origin or permission to reproduce the material.',
+    host,
+  };
+}
+
+export function getPaperTypeLabel(
+  examinationType: 'neb_official_sample' | 'neb_past_paper' | 'practice_model_set',
+): string {
+  switch (examinationType) {
+    case 'neb_official_sample':
+      return 'Sample / model paper';
+    case 'neb_past_paper':
+      return 'Past-paper practice';
+    default:
+      return 'Practice model set';
+  }
+}
+
+export function getPaperDisplayTitle(title: string, source: PaperSourcePresentation): string {
+  if (source.kind === 'institution_document') return title;
+
+  // Historical titles may contain unverified issuer or "official" wording.
+  // Keep the subject and grade while avoiding an unsupported provenance claim.
+  return title
+    .replace(/\b(?:NEB|CDC)\b/gi, ' ')
+    .replace(/\bofficial\b/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/\s+—\s+/g, ' — ')
+    .trim();
+}
