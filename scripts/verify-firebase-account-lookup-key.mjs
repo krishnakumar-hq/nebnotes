@@ -2,9 +2,22 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const config = fs.readFileSync('web/wrangler.worker.toml', 'utf8');
-const productionVars = config.match(/^\[vars\]([\s\S]*?)(?=^\[|$)/m)?.[1] ?? '';
-const keyMatch = productionVars.match(/^NEXT_PUBLIC_FIREBASE_API_KEY\s*=\s*"([^"]+)"\s*$/m);
-const apiKey = keyMatch?.[1]?.trim();
+let inProductionVars = false;
+let apiKey: string | undefined;
+
+for (const line of config.split(/\r?\n/)) {
+  const trimmed = line.trim();
+  if (trimmed.startsWith('[')) {
+    inProductionVars = trimmed === '[vars]';
+    continue;
+  }
+  if (!inProductionVars) continue;
+  const match = trimmed.match(/^NEXT_PUBLIC_FIREBASE_API_KEY\s*=\s*"([^"]+)"\s*$/);
+  if (match) {
+    apiKey = match[1].trim();
+    break;
+  }
+}
 
 assert.ok(
   apiKey && apiKey.length >= 30,
