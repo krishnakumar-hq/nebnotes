@@ -60,7 +60,8 @@
     "test:motion-system": "node scripts/run-tsx.cjs scripts/verify-motion-system.ts",
     "test:math-exercise-first": "node scripts/run-tsx.cjs scripts/verify-grade11-math-exercise-first.ts",
     "test:maintenance": "node scripts/run-tsx.cjs scripts/verify-maintenance-mode.ts",
-    "test:admin-theme": "node scripts/run-tsx.cjs scripts/verify-admin-theme.ts"
+    "test:admin-theme": "node scripts/run-tsx.cjs scripts/verify-admin-theme.ts",
+    "test:content-provenance": "node scripts/run-tsx.cjs scripts/verify-content-provenance.ts"
   },
   "keywords": [
     "neb",
