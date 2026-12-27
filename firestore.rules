@@ -16,11 +16,9 @@ service cloud.firestore {
     function isStudentAccountActive() {
       let userPath = /databases/$(database)/documents/users/$(request.auth.uid);
       return isSignedIn()
-        && (
-          !exists(userPath)
-          || !('accountStatus' in get(userPath).data)
-          || get(userPath).data.accountStatus == 'active'
-        );
+        && exists(userPath)
+        && ('accountStatus' in get(userPath).data)
+        && get(userPath).data.accountStatus == 'active';
     }
 
     function isValidAccountStatusUpdate(userId) {
@@ -106,8 +104,9 @@ service cloud.firestore {
         && hasOnlyAllowedUserKeys(request.resource.data)
         && request.resource.data.uid == userId
         && request.resource.data.role == 'student'
-        && !('accountStatus' in request.resource.data)
-        && !('accountStatusUpdatedAt' in request.resource.data)
+        && request.resource.data.accountStatus == 'active'
+        && request.resource.data.accountStatusUpdatedAt is string
+        && request.resource.data.accountStatusUpdatedAt.size() <= 40
         && request.resource.data.phoneVerified == false
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() > 0
