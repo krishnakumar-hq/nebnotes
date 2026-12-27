@@ -10,6 +10,7 @@ export const SEE_GRADE10_MODEL_PAPERS: ModelPaper[] = [
   // -------------------------------------------------------------------------
   {
     id: 'mp-g10-cmath-2081',
+    coverageStatus: 'partial',
     subjectId: 'g10-cmath',
     grade: '10',
     title: 'Secondary Education Examination (SEE) 2081 Model Question Set — Compulsory Mathematics',
