@@ -82,6 +82,9 @@ jobs:
       - name: Verify sourced glossary and abbreviation index
         run: npm run test:glossary
 
+      - name: Verify content provenance, source labels and copyright disclosures
+        run: npm run test:content-provenance
+
       - name: Verify consent, navigation and approved homepage content
         run: npm run test:consent-navigation
 
