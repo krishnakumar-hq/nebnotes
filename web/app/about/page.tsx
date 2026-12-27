@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Breadcrumb } from '../../components/Breadcrumb';
-import { ShieldCheck, GraduationCap, Heart, ExternalLink, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, GraduationCap, ExternalLink } from 'lucide-react';
 
 export default function AboutPage() {
   return (
