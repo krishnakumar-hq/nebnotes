@@ -1,9 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { Breadcrumb } from '../../components/Breadcrumb';
-import { SocialLinks, OFFICIAL_SOCIAL_ACCOUNTS } from '../../components/SocialLinks';
+import { SocialLinks } from '../../components/SocialLinks';
 import { useAuth } from '../../lib/authContext';
 import { TurnstileWidget } from '../../components/TurnstileWidget';
 import { trackAnalyticsEvent } from '../../lib/consent';
@@ -174,20 +173,6 @@ export default function ContactPage() {
       </div>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14">
-        {/* Page Header */}
-        <div className="max-w-3xl mb-12">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#0071E3]/10 text-[#0071E3] text-xs font-semibold uppercase tracking-wider mb-3">
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span>Community & Editorial Support</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#1D1D1F] tracking-tight">
-            Contact NEB Notes Nepal
-          </h1>
-          <p className="text-base sm:text-lg text-[#6E6E73] mt-3 leading-relaxed">
-            Have a question, found an issue, or would like to contribute learning material? Contact the NEB Notes Nepal team through the official channels below.
-          </p>
-        </div>
-
         <section
           id="contribute-notes"
           aria-labelledby="contribute-notes-heading"
@@ -197,9 +182,9 @@ export default function ContactPage() {
             <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
               <div className="max-w-3xl">
                 <p className="text-xs font-bold uppercase tracking-wider text-[#2E7D32]">Community Contributions</p>
-                <h2 id="contribute-notes-heading" className="mt-2 text-2xl font-bold tracking-tight text-[#1D1D1F]">Contribute Notes</h2>
+                <h1 id="contribute-notes-heading" className="mt-2 text-2xl font-bold tracking-tight text-[#1D1D1F]">Contribute Notes</h1>
                 <p className="mt-2 text-sm leading-relaxed text-[#555]">
-                  Have original or properly authorised notes, worked examples, solved numericals, questions or other useful learning resources? Send them to our team by email, or contact us through our official social accounts to arrange a submission.
+                  Have original or properly authorised notes, worked examples, solved numericals, questions or other useful learning resources? Email them to our team using the contribution option below.
                 </p>
               </div>
               <a
@@ -230,17 +215,29 @@ export default function ContactPage() {
             <p className="mt-4 text-xs leading-relaxed text-[#555]">
               Contributor credit reflects the actual role: a verified creator may be named as <strong>Prepared by [Name]</strong>; someone who only forwards or submits material may be named as <strong>Submitted by [Name]</strong>. We show a name only with the contributor’s consent and can use a preferred name or anonymous community credit.
             </p>
-            <div className="mt-5 flex flex-col gap-2 border-t border-[#DCE5DC] pt-4 text-xs sm:flex-row sm:items-center sm:justify-between">
-              <p className="leading-relaxed text-[#62626A]">Prefer social media? Contact us through an official account and arrange to send the material privately. Do not post personal contact details publicly.</p>
-              <Link href="#official-social-accounts" className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#2E7D32] underline underline-offset-2">
-                View official social channels <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            </div>
           </div>
         </section>
 
-        {/* Two-Column Grid: Left (Official Channels) | Right (Feedback Form) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <section
+          id="contact-neb-notes"
+          aria-labelledby="contact-neb-notes-heading"
+          className="scroll-mt-24"
+        >
+          <div className="max-w-3xl mb-8">
+            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#0071E3]/10 text-[#0071E3] text-xs font-semibold uppercase tracking-wider mb-3">
+              <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Community & Editorial Support</span>
+            </div>
+            <h2 id="contact-neb-notes-heading" className="text-3xl sm:text-4xl font-extrabold text-[#1D1D1F] tracking-tight">
+              Contact NEB Notes Nepal
+            </h2>
+            <p className="text-base sm:text-lg text-[#6E6E73] mt-3 leading-relaxed">
+              Have a question, found an issue, or would like to contribute? Contact the NEB Notes Nepal team through the official channels below.
+            </p>
+          </div>
+
+          {/* Two-Column Grid: Left (Official Channels) | Right (Feedback Form) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* LEFT COLUMN: Official Channels, Social Media, Direct Email */}
           <div className="lg:col-span-5 space-y-6">
             {/* Brand Intro Card */}
@@ -575,7 +572,8 @@ export default function ContactPage() {
               )}
             </div>
           </div>
-        </div>
+          </div>
+        </section>
       </div>
     </div>
   );

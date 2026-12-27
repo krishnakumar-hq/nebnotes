@@ -114,7 +114,7 @@ export const Footer: React.FC = () => {
               B.Sc. CSIT course materials.
             </p>
             <Link prefetch={false}
-              href="/contact"
+              href="/contact#contact-neb-notes"
               className="inline-flex items-center text-xs font-semibold text-[#2E7D32] transition-colors hover:underline"
             >
               Contact & Feedback Form <span aria-hidden="true" className="ml-1">→</span>
@@ -155,7 +155,7 @@ export const Footer: React.FC = () => {
             <Link prefetch={false} href="/terms" className={footerLinkClass}>Terms</Link>
             <Link prefetch={false} href="/cookies" className={footerLinkClass}>Cookie Policy</Link>
             <CookiePreferencesButton />
-            <Link prefetch={false} href="/contact" className={footerLinkClass}>Contact Us</Link>
+            <Link prefetch={false} href="/contact#contact-neb-notes" className={footerLinkClass}>Contact Us</Link>
           </div>
         </div>
       </div>
