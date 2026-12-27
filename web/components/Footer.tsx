@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { CookiePreferencesButton } from './CookieConsent';
+import { SocialLinks } from './SocialLinks';
 
 const curriculumLinks = [
   { href: '/grades/12', label: 'Grade 12 — NEB Final Board' },
@@ -77,6 +78,17 @@ export const Footer: React.FC = () => {
                 </li>
               ))}
             </ul>
+            <div className="pt-1">
+              <Link
+                prefetch={false}
+                href="/contact#contribute-notes"
+                className="inline-flex min-h-10 w-full items-center justify-between gap-3 rounded-xl border border-[#CDE2CE] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#2E7D32] transition-colors hover:bg-[#F3F8F3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
+              >
+                <span>Contribute Notes</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+              <p className="mt-1.5 text-[10px] leading-relaxed text-[#86868B]">Reviewed before publication</p>
+            </div>
           </nav>
 
           <section aria-labelledby="footer-brand-heading" className="space-y-3.5">
@@ -101,15 +113,32 @@ export const Footer: React.FC = () => {
               exercises, practice questions and exam resources for Grades 6–12, alongside TU
               B.Sc. CSIT course materials.
             </p>
-            <Link
-              prefetch={false}
-              href="/contact#contribute-notes"
+            <Link prefetch={false}
+              href="/contact"
               className="inline-flex items-center text-xs font-semibold text-[#2E7D32] transition-colors hover:underline"
             >
-              Contact NEB Notes Nepal <span aria-hidden="true" className="ml-1">→</span>
+              Contact & Feedback Form <span aria-hidden="true" className="ml-1">→</span>
             </Link>
+            <a
+              href="mailto:nebnotes1@gmail.com"
+              className="block text-xs font-medium text-[#0071E3] transition-colors hover:underline"
+            >
+              nebnotes1@gmail.com
+            </a>
           </section>
         </div>
+
+        <section aria-labelledby="footer-social-heading" className="border-t border-[#E5E5EA] pb-5 pt-7">
+          <div className="mb-4">
+            <h2 id="footer-social-heading" className="text-xs font-semibold uppercase tracking-wider text-[#1D1D1F]">
+              Official Social Media & Direct Support
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-[#86868B]">
+              Follow NEB Notes Nepal for study tips, exam reminders, platform announcements and new learning resources.
+            </p>
+          </div>
+          <SocialLinks variant="footer" showLabels />
+        </section>
 
         <div className="flex flex-col gap-4 border-t border-[#E5E5EA] pt-6 text-[12px] sm:flex-row sm:items-center sm:justify-between">
           <p className="max-w-3xl leading-relaxed">
