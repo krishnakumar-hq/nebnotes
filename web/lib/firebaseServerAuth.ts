@@ -504,13 +504,13 @@ export async function verifyActiveStudentAccount(
     // session cookie; both paths must use the same Firestore account check.
     const firebaseStatus = await getFirebaseStudentAccountStatus(uid, idToken);
     if (firebaseStatus === 'uninitialized') {
-      return {
-        authorized: false,
-        status: 503,
-        studentKey,
-        code: 'ACCOUNT_STATUS_UNAVAILABLE',
-        error: 'Your account access is being verified. Please retry shortly or contact NEB Notes Nepal support.',
-      };
+      // Legacy Firestore profiles may predate the accountStatus field. The
+      // authoritative D1 control check above has already rejected every
+      // suspended, deleted, deactivated, or malformed account row. A missing
+      // D1 row follows the documented new/untouched-account policy. Do not
+      // block a verified student solely because the legacy Firestore field
+      // has not yet been backfilled by the primary-owner reconciliation.
+      return { authorized: true, status: 200, studentKey };
     }
     if (firebaseStatus !== 'active') {
       return {
