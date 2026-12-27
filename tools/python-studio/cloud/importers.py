@@ -31,7 +31,7 @@ MAX_LEGACY_TEXT_BYTES = 5 * 1024 * 1024
 
 
 def validate_openxml_archive(path: Path) -> None:
-    """Reject unsafe or zip-bomb-like DOCX/PPTX containers before parsing XML."""
+    """Reject unsafe, macro-enabled or zip-bomb-like DOCX/PPTX containers."""
     if path.stat().st_size > MAX_OPENXML_TOTAL_BYTES:
         raise ValueError("Office document exceeds the 120 MB compressed file limit.")
     with zipfile.ZipFile(path, "r") as archive:
@@ -43,29 +43,39 @@ def validate_openxml_archive(path: Path) -> None:
         for info in infos:
             name = info.filename
             normalized = name.rstrip("/")
-            candidate = PurePosixPath(normalized)
+            raw_parts = normalized.split("/")
             mode = (info.external_attr >> 16) & 0xFFFF
+            lower_name = normalized.lower()
             if (
                 not normalized
                 or "\\" in name
-                or candidate.is_absolute()
-                or any(part in {"", ".", ".."} for part in candidate.parts)
+                or ":" in name
+                or name.startswith("/")
+                or any(part in {"", ".", ".."} for part in raw_parts)
                 or normalized in names
                 or stat.S_ISLNK(mode)
                 or (info.flag_bits & 0x1)
+                or "vbaproject.bin" in lower_name
+                or "macroenabled" in lower_name
             ):
-                raise ValueError("Office archive contains an unsafe, duplicate or encrypted entry.")
+                raise ValueError("Office archive contains an unsafe, duplicate, encrypted or macro-enabled entry.")
             names.add(normalized)
             if info.is_dir():
                 continue
             if info.file_size > MAX_OPENXML_ENTRY_BYTES:
                 raise ValueError("An Office archive entry exceeds the 60 MB safety limit.")
+            if info.file_size and not info.compress_size:
+                raise ValueError("Office archive contains an invalid compressed entry.")
             total += info.file_size
             if total > MAX_OPENXML_TOTAL_BYTES:
                 raise ValueError("Office archive exceeds the 120 MB uncompressed size limit.")
             if info.file_size > 1024 * 1024 and info.compress_size > 0:
                 if info.file_size / info.compress_size > 1000:
                     raise ValueError("Office archive contains a suspiciously compressed entry.")
+            if lower_name.endswith((".xml", ".rels")):
+                xml_bytes = archive.read(info).upper()
+                if b"<!DOCTYPE" in xml_bytes or b"<!ENTITY" in xml_bytes:
+                    raise ValueError("Office XML with DTD or entity declarations is not accepted.")
 
 
 class _LegacyHtmlParser(HTMLParser):
