@@ -16,6 +16,7 @@ import { AdminPlatformSettingsPanel } from '../../components/admin/AdminPlatform
 import type { ReauthOperationBinding } from '../../lib/adminReauthClient';
 import { PythonStudioWorkspace } from '../../components/admin/PythonStudioWorkspace';
 import { ModelPaperManager } from '../../components/admin/ModelPaperManager';
+import { FlashcardManager } from '../../components/admin/FlashcardManager';
 import { AdminCalendarManager } from '../../components/admin/AdminCalendarManager';
 import { AdminAuthEventsPanel } from '../../components/admin/AdminAuthEventsPanel';
 import {
@@ -38,6 +39,7 @@ import { AdminContestManager } from '../../components/admin/AdminContestManager'
 import { UnifiedContentLibrary } from '../../components/admin/UnifiedContentLibrary';
 import { AdminActivityTimeline } from '../../components/admin/AdminActivityTimeline';
 import { AdminNotificationsPanel } from '../../components/admin/AdminNotificationsPanel';
+import { AdminCustomPermissionProfileManager } from '../../components/admin/AdminCustomPermissionProfileManager';
 import { AdminMcqAndImportPanel } from '../../components/admin/AdminMcqAndImportPanel';
 import { StitchCurriculumManager } from '../../components/admin/StitchCurriculumManager';
 import { ALL_STAFF_ROLES, hasPermission, ROLE_METADATA, ROLE_PERMISSIONS, type Permission, type StaffRole } from '../../lib/rbac';
@@ -75,7 +77,7 @@ import {
 } from 'lucide-react';
 
 const ADMIN_SECTION_IDS: readonly AdminSectionId[] = [
-  'overview', 'analytics', 'students', 'schoolContent', 'modelPapers', 'library', 'calendar',
+  'overview', 'analytics', 'students', 'schoolContent', 'modelPapers', 'flashcards', 'library', 'calendar',
   'coverage', 'health', 'bachelors', 'academicStudio', 'reviews', 'reports', 'import', 'roles',
   'audit', 'notifications', 'settings', 'media', 'contests',
 ];
@@ -889,6 +891,10 @@ function AdminDashboardContent() {
         <ModelPaperManager user={user} />
       )}
 
+      {activeTab === 'flashcards' && isPrimarySuperAdmin && hasPerm('content.create') && (
+        <FlashcardManager user={user} />
+      )}
+
       {activeTab === 'academicStudio' && isPrimarySuperAdmin && hasPerm('content.create') && (
         <PythonStudioWorkspace onOpenBachelor={() => setActiveTab('bachelors')} onLockComplete={() => setActiveTab('overview')} />
       )}
@@ -912,6 +918,9 @@ function AdminDashboardContent() {
               setReauthOpen(true);
             }}
           />
+          {isPrimarySuperAdmin && hasPerm('admins.manage') && (
+            <AdminCustomPermissionProfileManager user={user} canManage />
+          )}
 
           {/* Stitch Screen 8: Role & Permission Matrix derived from ROLE_PERMISSIONS */}
           <div className="bg-white border border-[#E5E5EA] rounded-2xl p-6 space-y-4">
