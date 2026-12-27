@@ -1372,20 +1372,63 @@ def replace_once(path: Path, old: str, new: str) -> None:
     path.write_text(cleaned_source.replace(old, new, 1), encoding="utf-8")
 
 
+def integrate_notes_registry(repo: Path, school_root: str) -> None:
+    """Attach the Studio notes registry without colliding with existing notes exports.
+
+    The website's canonical notes registry has existed under two export names.
+    Support both known forms and keep the new Content Studio export uniquely
+    named so it cannot shadow the existing EDITOR_STUDIO_SCHOOL_NOTES symbol.
+    """
+    notes_path = repo / "shared/data/notes.ts"
+    source = notes_path.read_text(encoding="utf-8")
+    variants = (
+        "EDITOR_STUDIO_SCHOOL_NOTES",
+        "EDITOR_SCHOOL_NOTES",
+    )
+    matches = [
+        alias for alias in variants
+        if f"import {{ {alias} }} from './editorGeneratedSchoolNotes';" in source
+        and f"  ...{alias}," in source
+    ]
+    if len(matches) != 1:
+        raise RuntimeError(
+            "Could not identify exactly one supported existing school-notes "
+            f"registry import/spread in {notes_path}; refusing an unsafe edit."
+        )
+
+    existing_alias = matches[0]
+    studio_alias = "EDITOR_CONTENT_STUDIO_SCHOOL_NOTES"
+    write_registry(
+        repo,
+        f"{school_root}/notes",
+        "shared/data/editorGeneratedStudioSchoolNotes.ts",
+        "ChapterNote",
+        "../types",
+        studio_alias,
+        "*.note.json",
+    )
+    replace_once(
+        notes_path,
+        f"import {{ {existing_alias} }} from './editorGeneratedSchoolNotes';",
+        f"import {{ {existing_alias} }} from './editorGeneratedSchoolNotes';\n"
+        f"import {{ {studio_alias} }} from './editorGeneratedStudioSchoolNotes';",
+    )
+    replace_once(
+        notes_path,
+        f"  ...{existing_alias},",
+        f"  ...{existing_alias},\n  ...{studio_alias},",
+    )
+
+
 def integrate_registries(repo: Path) -> list[str]:
     """Generate isolated Studio registries; never rewrite legacy editor indexes."""
     # Separate directories/modules ensure old editor-generated content remains intact.
     school_root = "shared/data/editor-content/universal-studio/school"
-    write_registry(repo, f"{school_root}/notes", "shared/data/editorGeneratedStudioSchoolNotes.ts", "ChapterNote", "../types", "EDITOR_STUDIO_SCHOOL_NOTES", "*.note.json")
+    integrate_notes_registry(repo, school_root)
     write_registry(repo, f"{school_root}/questions", "shared/data/editorGeneratedStudioSchoolQuestions.ts", "SolvedQuestion", "../types", "EDITOR_STUDIO_SCHOOL_QUESTIONS")
     write_registry(repo, f"{school_root}/assignments", "shared/data/editorGeneratedStudioSchoolAssignments.ts", "AssignmentItem", "../types", "EDITOR_STUDIO_SCHOOL_ASSIGNMENTS")
     write_registry(repo, f"{school_root}/important", "shared/data/editorGeneratedStudioSchoolImportantQuestions.ts", "ImportantQuestion", "../types", "EDITOR_STUDIO_SCHOOL_IMPORTANT_QUESTIONS")
     write_registry(repo, f"{school_root}/model-papers", "shared/data/editorGeneratedStudioSchoolModelPapers.ts", "ModelPaper", "../types", "EDITOR_STUDIO_SCHOOL_MODEL_PAPERS")
-
-    replace_once(repo / "shared/data/notes.ts",
-                 "import { EDITOR_SCHOOL_NOTES } from './editorGeneratedSchoolNotes';",
-                 "import { EDITOR_SCHOOL_NOTES } from './editorGeneratedSchoolNotes';\nimport { EDITOR_STUDIO_SCHOOL_NOTES } from './editorGeneratedStudioSchoolNotes';")
-    replace_once(repo / "shared/data/notes.ts", "  ...EDITOR_SCHOOL_NOTES,", "  ...EDITOR_SCHOOL_NOTES,\n  ...EDITOR_STUDIO_SCHOOL_NOTES,")
 
     replace_once(repo / "shared/data/questions.ts",
                  "import { EDITOR_SCHOOL_QUESTIONS } from './editorGeneratedSchoolQuestions';",
