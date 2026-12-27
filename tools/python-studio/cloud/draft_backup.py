@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
 import re
+import tempfile
 import zipfile
 import xml.etree.ElementTree as ET
 from pathlib import Path, PurePosixPath
@@ -294,9 +296,17 @@ def export_draft_library_backup(draft_root: Path, public_root: Path, output_path
     """
     draft_root = Path(draft_root)
     public_root = Path(public_root)
-    output_path = Path(output_path).expanduser().resolve()
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    if output_path.is_dir():
+    requested_output = Path(output_path).expanduser()
+    if requested_output.is_symlink():
+        raise ValueError("Choose a regular ZIP destination, not a symbolic link.")
+    if not requested_output.name or requested_output.name in {".", ".."}:
+        raise ValueError("Choose a valid ZIP file path.")
+    output_parent = requested_output.parent.resolve()
+    output_parent.mkdir(parents=True, exist_ok=True)
+    output_path = output_parent / requested_output.name
+    if output_path.is_symlink():
+        raise ValueError("Refusing to replace a symbolic link at the ZIP destination.")
+    if output_path.exists() and output_path.is_dir():
         raise ValueError("Choose a ZIP file path, not a folder.")
 
     drafts = _load_draft_files(draft_root, output_path)
@@ -384,7 +394,13 @@ def export_draft_library_backup(draft_root: Path, public_root: Path, output_path
     if 2 + len(assets) > 1024:
         raise ValueError("The ZIP backup contains too many files.")
 
-    temporary = output_path.with_name(output_path.name + ".tmp")
+    temp_fd, temp_name = tempfile.mkstemp(
+        prefix=f".{output_path.name}.",
+        suffix=".tmp",
+        dir=str(output_path.parent),
+    )
+    os.close(temp_fd)
+    temporary = Path(temp_name)
     try:
         with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
             archive.writestr("README.txt", README)
@@ -398,7 +414,7 @@ def export_draft_library_backup(draft_root: Path, public_root: Path, output_path
             checked_manifest = json.loads(archive.read("manifest.json").decode("utf-8"))
             if checked_manifest.get("schema") != SCHEMA or len(checked_manifest.get("records", [])) != len(drafts):
                 raise ValueError("The generated backup failed manifest verification.")
-        temporary.replace(output_path)
+        os.replace(temporary, output_path)
     except Exception:
         try:
             temporary.unlink(missing_ok=True)
