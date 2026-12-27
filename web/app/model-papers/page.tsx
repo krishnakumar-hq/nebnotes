@@ -114,6 +114,8 @@ export default function ModelPapersPage() {
           const subject = dataStore.getSubjectById(paper.subjectId);
           const hasQuestions = paper.sections.some((section) => section.questions.length > 0);
           const sourceUrl = paper.paperFileUrl || paper.officialSourceUrl;
+          const coverageStatus = paper.coverageStatus || (hasQuestions ? 'complete' : 'source_only');
+          const canPractice = hasQuestions && coverageStatus === 'complete';
           const currentListing = /current listing/i.test(paper.academicYear);
           return (
             <article key={paper.id} className="bg-white rounded-2xl p-6 sm:p-8 border border-[#E5E5EA] shadow-apple-sm hover:border-[#D2D2D7] transition-all space-y-4">
@@ -133,12 +135,14 @@ export default function ModelPapersPage() {
                   {hasQuestions && (
                     <>
                       <button type="button" onClick={() => toggleExpand(paper.id)} aria-expanded={isExpanded} aria-controls={'paper-' + paper.id + '-content'} className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-[#D2D2D7] transition-colors flex items-center gap-1">
-                        <span>{isExpanded ? 'Collapse Paper' : 'View Full Paper'}</span>
+                        <span>{isExpanded ? 'Collapse Paper' : coverageStatus === 'partial' ? 'View transcribed questions' : 'View Full Paper'}</span>
                         {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                       </button>
-                      <button type="button" onClick={() => { setExpandedPaperId(paper.id); setPracticePaperId(paper.id); }} className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#2E7D32] text-white hover:bg-[#21652A] transition-colors">
-                        Practice with timer
-                      </button>
+                      {canPractice && (
+                        <button type="button" onClick={() => { setExpandedPaperId(paper.id); setPracticePaperId(paper.id); }} className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#2E7D32] text-white hover:bg-[#21652A] transition-colors">
+                          Practice with timer
+                        </button>
+                      )}
                     </>
                   )}
                 </div>
@@ -151,21 +155,28 @@ export default function ModelPapersPage() {
                   <div className="p-3 rounded-xl bg-[#F5F5F7]"><span className="text-[10px] text-[#86868B] uppercase font-semibold block">Full Marks</span><span className="font-bold text-[#1D1D1F] text-sm">{paper.fullMarks}</span></div>
                   <div className="p-3 rounded-xl bg-[#F5F5F7]"><span className="text-[10px] text-[#86868B] uppercase font-semibold block">Pass Marks</span><span className="font-bold text-[#1D1D1F] text-sm">{paper.passMarks}</span></div>
                   <div className="p-3 rounded-xl bg-[#F5F5F7]"><span className="text-[10px] text-[#86868B] uppercase font-semibold block">Time Limit</span><span className="font-bold text-[#1D1D1F] text-sm">{paper.timeAllowedHours} Hours</span></div>
-                  <div className="p-3 rounded-xl bg-[#F5F5F7]"><span className="text-[10px] text-[#86868B] uppercase font-semibold block">Paper content</span><span className="font-bold text-[#1D1D1F] text-sm">{hasQuestions ? paper.sections.length + ' sections' : 'Source-hosted'}</span></div>
+                  <div className="p-3 rounded-xl bg-[#F5F5F7]"><span className="text-[10px] text-[#86868B] uppercase font-semibold block">Paper content</span><span className="font-bold text-[#1D1D1F] text-sm">{coverageStatus === 'partial' ? 'Partial transcription' : coverageStatus === 'source_only' ? 'Source-hosted' : paper.sections.length + ' sections'}</span></div>
                 </div>
               </div>
 
-              {!hasQuestions && (
+              {coverageStatus === 'source_only' && (
                 <div className="rounded-xl border border-[#E5E5EA] bg-[#F8F9FA] p-4 text-sm text-[#5E6670]">
                   <div className="flex items-center gap-2 font-semibold text-[#29323B]"><FileText className="h-4 w-4" />Full paper hosted at the source</div>
-                  <p className="mt-1 text-xs leading-5">This record provides a verified source link. Its question text and worked answers have not yet been transcribed into the NEB Notes structured reader.</p>
+                  <p className="mt-1 text-xs leading-5">This is a source-only listing. The question text and worked answers have not been transcribed into the NEB Notes structured reader.</p>
                   {sourceUrl && <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#0071E3] hover:underline">Open the source paper <ExternalLink className="h-3 w-3" /></a>}
+                </div>
+              )}
+              {coverageStatus === 'partial' && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+                  <div className="flex items-center gap-2 font-semibold"><FileText className="h-4 w-4" />Partial transcription — not a complete paper</div>
+                  <p className="mt-1 text-xs leading-5">Only the questions shown below have been transcribed. The full paper is not available in this structured reader, so the timed practice mode is disabled.</p>
+                  {sourceUrl && <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#0071E3] hover:underline">Open the full source paper <ExternalLink className="h-3 w-3" /></a>}
                 </div>
               )}
 
               {isExpanded && hasQuestions && (
                 <div id={'paper-' + paper.id + '-content'} className="space-y-6 pt-4 border-t border-[#E5E5EA]">
-                  {practicePaperId === paper.id && <ModelPaperPractice paper={paper} onClose={() => setPracticePaperId(null)} />}
+                  {practicePaperId === paper.id && canPractice && <ModelPaperPractice paper={paper} onClose={() => setPracticePaperId(null)} />}
                   {paper.specificationGridNotes && (
                     <div className="p-4 rounded-xl bg-[#F5F5F7] border border-[#E5E5EA] text-xs text-[#6E6E73] space-y-1">
                       <span className="font-semibold text-[#1D1D1F] uppercase text-[10px] tracking-wider block">Specification Grid Notes:</span>
