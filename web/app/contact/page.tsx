@@ -193,7 +193,7 @@ export default function ContactPage() {
           aria-labelledby="contribute-notes-heading"
           className="mb-10 scroll-mt-24"
         >
-          <div className="rounded-3xl border border-[#DCE8DD] bg-[#F7FAF7] p-6 sm:p-7">
+          <div className="rounded-3xl border border-[#DCE5DC] bg-[#F7FAF6] p-6 sm:p-7">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
               <div className="max-w-3xl">
                 <p className="text-xs font-bold uppercase tracking-wider text-[#2E7D32]">Community Contributions</p>
