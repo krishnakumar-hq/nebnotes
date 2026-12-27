@@ -8,12 +8,22 @@
  */
 const ANALYTICS_PEPPER_HEADER = "x-nebnotes-internal-analytics-pepper";
 
+// These route families derive or reconcile pseudonymous student identities.
+// The Pages gateway must replace any browser-supplied value with its own runtime
+// secret before forwarding them to the private application Worker.
+const ANALYTICS_PEPPER_PATH_PREFIXES = [
+  "/api/analytics",
+  "/api/admin/auth-events",
+  "/api/admin/students",
+  "/api/bachelors",
+  "/api/contact",
+  "/api/profile-picture",
+  "/api/published-mcqs",
+];
+
 function needsAnalyticsPepper(pathname) {
-  return (
-    pathname === "/api/analytics" ||
-    pathname.startsWith("/api/analytics/") ||
-    pathname === "/api/admin/auth-events" ||
-    pathname === "/api/published-mcqs/attempts"
+  return ANALYTICS_PEPPER_PATH_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
 }
 

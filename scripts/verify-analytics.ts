@@ -516,12 +516,23 @@ async function runTests() {
   const gatewaySource = fs.readFileSync(path.resolve('web/pages-gateway/_worker.js'), 'utf8');
   assert.match(gatewaySource, /headers\.delete\(ANALYTICS_PEPPER_HEADER\)/);
   assert.match(gatewaySource, /headers\.set\(ANALYTICS_PEPPER_HEADER, pepper\.trim\(\)\)/);
-  assert.match(gatewaySource, /pathname\.startsWith\("\/api\/analytics\/"\)/);
-  assert.match(gatewaySource, /pathname === "\/api\/admin\/auth-events"/);
-  assert.match(gatewaySource, /pathname === "\/api\/published-mcqs\/attempts"/);
+  assert.match(gatewaySource, /ANALYTICS_PEPPER_PATH_PREFIXES\.some/);
 
-  // Exercise the real Pages gateway: it must replace a client-spoofed header
-  // with the encrypted Pages runtime value and preserve the POST body.
+  const requiredPepperPrefixes = [
+    "/api/analytics",
+    "/api/admin/auth-events",
+    "/api/admin/students",
+    "/api/bachelors",
+    "/api/contact",
+    "/api/profile-picture",
+    "/api/published-mcqs",
+  ];
+  for (const prefix of requiredPepperPrefixes) {
+    assert.ok(gatewaySource.includes(`"${prefix}"`), `Pages gateway forwards its trusted identity secret for ${prefix}`);
+  }
+
+  // Exercise the real Pages gateway: it must replace client-supplied headers
+  // with the encrypted Pages runtime value on each identity-dependent API.
   const gatewayModuleUrl = `data:text/javascript;base64,${Buffer.from(gatewaySource).toString('base64')}`;
   const { default: pagesGateway } = await import(gatewayModuleUrl);
   let forwardedRequest: Request | null = null;
@@ -544,6 +555,32 @@ async function runTests() {
   assert.ok(forwardedRequest);
   assert.equal(forwardedRequest.headers.get('x-nebnotes-internal-analytics-pepper'), forwardedPepper);
   assert.equal(await forwardedRequest.text(), originalBody);
+
+  const identityDependentRoutes = [
+    '/api/bachelors/resources?courseId=csit-2079-csc115&unitNumber=2',
+    '/api/bachelors/media/protected/example.pdf',
+    '/api/published-mcqs?subjectId=csc115&unitNumber=2',
+    '/api/profile-picture/session',
+    '/api/contact',
+    '/api/admin/students',
+    '/api/admin/auth-events',
+  ];
+  for (const route of identityDependentRoutes) {
+    forwardedRequest = null;
+    const request = new Request(`https://nebnotes.pages.dev${route}`, {
+      headers: { 'x-nebnotes-internal-analytics-pepper': 'attacker-value' },
+    });
+    await pagesGateway.fetch(request, {
+      NEB_NOTES_WORKER: fakeService,
+      ANALYTICS_PSEUDONYM_PEPPER: forwardedPepper,
+    });
+    assert.ok(forwardedRequest, `Gateway forwarded ${route}`);
+    assert.equal(
+      forwardedRequest.headers.get('x-nebnotes-internal-analytics-pepper'),
+      forwardedPepper,
+      `Gateway replaced browser-supplied secret for ${route}`,
+    );
+  }
 
   // When the Pages secret is absent, the gateway must strip a spoofed value.
   forwardedRequest = null;
