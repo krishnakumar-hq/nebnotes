@@ -111,14 +111,20 @@ def _safe_public_file(public_root: Path, url: str) -> Path:
     if relative.is_absolute() or not relative.parts or any(part in {"", ".", ".."} for part in relative.parts):
         raise ValueError(f"Unsafe local media URL in a draft: {url!r}")
     root = public_root.resolve()
-    candidate = (root.joinpath(*relative.parts)).resolve()
+    candidate = root
+    for part in relative.parts:
+        candidate = candidate / part
+        if candidate.is_symlink():
+            raise ValueError(f"Referenced media path contains a symbolic link: {url}")
+    resolved = candidate.resolve()
     try:
-        candidate.relative_to(root)
+        resolved.relative_to(root)
     except ValueError as exc:
         raise ValueError(f"Media path escapes the public directory: {url}") from exc
-    if candidate.is_symlink() or not candidate.is_file():
+    if not resolved.is_file():
         raise ValueError(f"Referenced local media is missing or unsafe: {url}")
-    return candidate
+    return resolved
+
 
 
 def _load_draft_files(draft_root: Path, output_path: Path):
