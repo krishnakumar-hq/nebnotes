@@ -1,6 +1,7 @@
 import { readEnvVar } from './edgeEnv';
 import { getAnalyticsDb } from './analytics/d1Client';
 import { deriveStudentKey } from './analytics/pseudonym';
+import { PROFILE_SESSION_COOKIE } from './profileImageSession';
 import { getFirebaseStudentAccountStatus } from './firebaseAccountControls';
 import { requirePermission } from './rbacServer';
 import type { Permission, StaffRole } from './rbac';
@@ -482,8 +483,14 @@ export async function verifyActiveStudentAccount(
     }
 
     const authorization = headers.get('authorization') || headers.get('Authorization') || '';
-    const tokenMatch = authorization.match(/^Bearer\s+([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/);
-    if (!tokenMatch) {
+    const bearerMatch = authorization.match(/^Bearer\s+([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/);
+    const cookieHeader = headers.get('cookie') || '';
+    const profileCookie = cookieHeader.split(';')
+      .map((part) => part.trim())
+      .find((part) => part.startsWith(PROFILE_SESSION_COOKIE + '='));
+    const cookieToken = profileCookie ? profileCookie.slice(PROFILE_SESSION_COOKIE.length + 1) : '';
+    const idToken = bearerMatch?.[1] || (/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(cookieToken) ? cookieToken : '');
+    if (!idToken) {
       return {
         authorized: false,
         status: 503,
@@ -492,9 +499,10 @@ export async function verifyActiveStudentAccount(
       };
     }
 
-    // Mirror the same account status into the student's Firestore profile so
-    // Firestore and Cloud Storage rules reject direct SDK/REST access as well.
-    const firebaseStatus = await getFirebaseStudentAccountStatus(uid, tokenMatch[1]);
+    // API calls carry the Firebase ID token in Authorization. Private profile
+    // image GET/HEAD calls carry that same ID token in the HttpOnly profile
+    // session cookie; both paths must use the same Firestore account check.
+    const firebaseStatus = await getFirebaseStudentAccountStatus(uid, idToken);
     if (firebaseStatus === 'uninitialized') {
       return {
         authorized: false,
