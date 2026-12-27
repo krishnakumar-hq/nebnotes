@@ -48,6 +48,10 @@ jobs:
       - name: Validate unified content editor Python syntax
         run: python -m py_compile scripts/nebnotes_unified_content_editor.py scripts/nebnotes_school_notes_editor.py scripts/nebnotes_content_editor.py
 
+      - name: Verify production Firebase account-lookup API key
+        run: node scripts/verify-firebase-account-lookup-key.mjs
+
+
       - name: Install Python Studio dependencies
         run: python -m pip install --disable-pip-version-check -r tools/python-studio/requirements.txt
 
