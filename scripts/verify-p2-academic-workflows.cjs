@@ -62,7 +62,7 @@ includes(backup, /restoreMode.*new-private-drafts/, 'Backup manifest must restor
 const studio = read('tools/python-studio/nebnotes_studio.py');
 includes(studio, /def _backup_draft_library\(/, 'Python Studio must expose full draft backup.');
 includes(studio, /def _restore_draft_library\(/, 'Python Studio must expose private backup restore.');
-includes(studio, /len\(records\)>1000/, 'Academic package restore must enforce the 1,000-record ceiling.');
+includes(studio, /len\\(records\\)\\s*>\\s*1000/, 'Academic package restore must enforce the 1,000-record ceiling.');
 includes(studio, /created_media\.append\(destination\)/, 'Restore must track newly created media for rollback.');
 includes(studio, /created_drafts\.append\(draft_path\)/, 'Restore must track new draft files for rollback.');
 includes(studio, /def _import_legacy_document\(/, 'Python Studio must expose legacy document conversion.');
