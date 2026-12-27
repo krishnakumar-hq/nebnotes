@@ -4292,6 +4292,28 @@ class ContentStudio(tk.Tk):
             return ROOT / "web/public/audio/editor-content", "/audio/editor-content"
         raise ValueError(f"Unsupported academic package asset kind: {kind!r}")
 
+    def _safe_package_media_directory(self, destination: Path) -> Path:
+        """Reject repo media directories that traverse or contain symlinks."""
+        public_root = ROOT / "web" / "public"
+        resolved_root = public_root.resolve()
+        try:
+            relative = Path(destination).relative_to(public_root)
+        except ValueError as exc:
+            raise ValueError("Academic package media destination is outside web/public.") from exc
+        current = public_root
+        if current.is_symlink():
+            raise ValueError("The public media root cannot be a symbolic link.")
+        for part in relative.parts:
+            current = current / part
+            if current.is_symlink():
+                raise ValueError("The package media destination contains a symbolic link.")
+        resolved = current.resolve()
+        try:
+            resolved.relative_to(resolved_root)
+        except ValueError as exc:
+            raise ValueError("The package media destination escapes web/public.") from exc
+        return resolved
+
     def _import_package(self, selected_path: str | None = None):
         path = selected_path or filedialog.askopenfilename(
             title="Import NEB Notes academic package",
@@ -4453,10 +4475,19 @@ class ContentStudio(tk.Tk):
                         else:
                             raise ValueError(f"Unsupported asset type for {asset_id}: {asset_kind!r}")
                     dest_dir, public_prefix = self._package_media_destination(asset_kind, context, suffix)
-                    digest = hashlib.sha256(raw_bytes).hexdigest()[:12]
-                    stored_name = f"{slug(Path(str(asset.get('file'))).stem)[:32]}-{digest}{suffix}"
+                    dest_dir = self._safe_package_media_directory(dest_dir)
+                    full_digest = hashlib.sha256(raw_bytes).hexdigest()
+                    stored_name = f"{slug(Path(str(asset.get('file')).stem)[:32])}-{full_digest[:12]}{suffix}"
                     destination = dest_dir / stored_name
-                    if not destination.exists():
+                    if destination.is_symlink():
+                        raise ValueError(f"Refusing to reuse a symbolic link at the media destination: {destination.name}")
+                    if destination.exists():
+                        if not destination.is_file():
+                            raise ValueError(f"Media destination is not a regular file: {destination.name}")
+                        existing_digest = hashlib.sha256(destination.read_bytes()).hexdigest()
+                        if existing_digest != full_digest:
+                            raise ValueError(f"Existing media does not match its content-addressed name: {destination.name}")
+                    else:
                         pending_media[destination] = raw_bytes
                     public_url = public_prefix + "/" + stored_name
                     caption = str(asset.get("caption") or Path(str(asset.get("file"))).stem).replace(")", "")
@@ -4491,8 +4522,8 @@ class ContentStudio(tk.Tk):
                     "createdAt": now_iso(),
                     "updatedAt": now_iso(),
                 }
-                if not draft["body"].strip() and not draft["question"]:
-                    raise ValueError(f"records[{index - 1}] has no body or question.")
+                if not draft_has_authored_content(draft):
+                    raise ValueError(f"records[{index - 1}] does not contain a complete authored draft.")
                 created.append(draft)
 
             # Validate every record and asset before writing anything to the draft
