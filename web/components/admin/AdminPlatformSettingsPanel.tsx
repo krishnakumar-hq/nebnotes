@@ -19,7 +19,7 @@ export function AdminPlatformSettingsPanel({ user, onRequireReauth }: {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [integrations, setIntegrations] = useState<SettingsResponse['integrations']>({});
+  const [integrations, setIntegrations] = useState<NonNullable<SettingsResponse['integrations']>>({});
 
   const loadSettings = useCallback(async () => {
     setLoading(true); setError('');
@@ -55,7 +55,7 @@ export function AdminPlatformSettingsPanel({ user, onRequireReauth }: {
 
   const requestSave = (key: 'general' | 'workflow') => {
     if (loading || saving || !storageReady) return;
-    const value: Record<string, unknown> = key === 'general' ? { platformName: general.platformName.trim(), supportEmail: general.supportEmail.trim().toLowerCase() } : { defaultSortOrder: sortOrder };
+    const value: Record<string, unknown> = key === 'general' ? { platformName: general.platformName.trim(), supportEmail: general.supportEmail.trim().toLowerCase(), maintenanceMode: general.maintenanceMode } : { defaultSortOrder: sortOrder };
     if (key === 'general' && (String(value.platformName).length < 3 || String(value.platformName).length > 80)) { setError('Platform name must be between 3 and 80 characters.'); return; }
     if (key === 'general' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value.supportEmail))) { setError('Enter a valid support recipient email address.'); return; }
     const payload = { key, value };

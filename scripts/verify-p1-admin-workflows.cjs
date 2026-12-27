@@ -78,6 +78,7 @@ assert.match(settingsApi, /requireReauthProof: true/);
 assert.match(settingsApi, /ALLOWED_FIELDS/);
 assert.match(settingsApi, /defaultSortOrder/);
 assert.match(settingsUi, /x-admin-reauth-proof/);
+assert.match(settingsUi, /maintenanceMode: general\.maintenanceMode/);
 assert.match(read('web/app/api/contact/route.ts'), /readPlatformSettingsGroup/);
 assert.match(read('web/app/api/admin/site-content/route.ts'), /sortDirection/);
 assert.match(read('web/app/admin/AdminDashboardClient.tsx'), /AdminPlatformSettingsPanel/);
