@@ -10,16 +10,18 @@ const read = (path: string) => readFileSync(path, 'utf8');
 
 for (const url of [
   'https://www.collegenp.com/uploads/paper.pdf',
-  'https://hupen.com.np/files/Class-9-Book-Compulsory-Math.pdf',
   'https://www.readersnepal.com/neb-class-11-account-solved-model-questions-and-numericals',
 ]) {
   assert.equal(getPaperSourcePresentation(url).kind, 'third_party', `${url} must be shown as third-party hosted`);
 }
 
 assert.equal(getPaperSourcePresentation('https://neb.gov.np/').kind, 'institution_portal');
-const possibleTextbook = getPaperSourcePresentation('https://www.hupen.com.np/files/Class-9-Book-Compulsory-Math_1754408454.pdf');
+const possibleTextbook = getPaperSourcePresentation('https://hupen.com.np/files/Class-9-Book-Compulsory-Math_1754408454.pdf');
 assert.equal(possibleTextbook.kind, 'possible_textbook');
 assert.equal(possibleTextbook.url, undefined);
+const seeGrade10Textbook = getPaperSourcePresentation('https://hupen.com.np/files/Class-10-Book-Compulsory-Math_1754404535.pdf');
+assert.equal(seeGrade10Textbook.kind, 'possible_textbook');
+assert.equal(seeGrade10Textbook.url, undefined);
 assert.match(possibleTextbook.description, /model question paper/i);
 const physicsBook = getPaperSourcePresentation('https://www.collegenp.com/uploads/pdf/2026/06/neb-class-11-physics-book.pdf');
 assert.equal(physicsBook.kind, 'possible_textbook');
