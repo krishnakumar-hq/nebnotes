@@ -197,7 +197,7 @@ export const CsitSemesterDashboard: React.FC<CsitSemesterDashboardProps> = ({
   const renderCourseRow = (course: BachelorCourse) => {
     const courseOverride = getOverride('course', course.id);
     const displayCourseTitle = courseOverride?.title || course.title;
-    const displayCourseDescription = courseOverride?.description || course.description;
+    const displayCourseDescription = courseOverride?.description ?? course.description;
     const isSaved = studentState.savedCourseIds.includes(course.id);
     const isSavingCourse = savingCourseIds.has(course.id);
     const completedUnitsCount = course.units.filter((u) =>
