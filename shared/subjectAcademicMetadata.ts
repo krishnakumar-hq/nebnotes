@@ -2,6 +2,19 @@ import type { GradeId, StreamId, Subject } from './types';
 
 export type SubjectCategoryFilter = 'all' | 'compulsory' | 'stream_core' | 'elective';
 
+const SUBJECT_ID_ALIASES: Readonly<Record<string, string>> = {
+  'g11-mgmt-cs': 'g11-sci-cs',
+  'g11-cs': 'g11-sci-cs',
+};
+
+export function findSubjectForAcademicScope(
+  subjects: readonly Subject[],
+  subjectId: string,
+): Subject | undefined {
+  const canonicalId = SUBJECT_ID_ALIASES[subjectId] || subjectId;
+  return subjects.find((subject) => subject.id === canonicalId);
+}
+
 export const HIGHER_SECONDARY_STREAMS: readonly Exclude<StreamId, 'general'>[] = [
   'science',
   'management',
