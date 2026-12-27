@@ -5,6 +5,37 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    // Only the immutable primary owner may change account access controls or
+    // enumerate student profile documents for server-side account resolution.
+    function isPrimarySuperAdmin() {
+      return isSignedIn()
+        && request.auth.uid == 'EOEsG9lRroa5NjqAnGLSOU8VWi93'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isStudentAccountActive() {
+      let userPath = /databases/$(database)/documents/users/$(request.auth.uid);
+      return isSignedIn()
+        && (
+          !exists(userPath)
+          || !('accountStatus' in get(userPath).data)
+          || get(userPath).data.accountStatus == 'active'
+        );
+    }
+
+    function isValidAccountStatusUpdate(userId) {
+      return isPrimarySuperAdmin()
+        && resource.data.uid == userId
+        && request.resource.data.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'accountStatus',
+          'accountStatusUpdatedAt'
+        ])
+        && request.resource.data.accountStatus in ['active', 'deactivated', 'suspended', 'deleted']
+        && request.resource.data.accountStatusUpdatedAt is string
+        && request.resource.data.accountStatusUpdatedAt.size() <= 40;
+    }
+
     function isEmailVerified() {
       return isSignedIn() && request.auth.token.email_verified == true;
     }
@@ -44,7 +75,9 @@ service cloud.firestore {
         'preferences',
         'education',
         'location',
-        'streak'
+        'streak',
+        'accountStatus',
+        'accountStatusUpdatedAt'
       ]);
     }
 
@@ -73,6 +106,8 @@ service cloud.firestore {
         && hasOnlyAllowedUserKeys(request.resource.data)
         && request.resource.data.uid == userId
         && request.resource.data.role == 'student'
+        && !('accountStatus' in request.resource.data)
+        && !('accountStatusUpdatedAt' in request.resource.data)
         && request.resource.data.phoneVerified == false
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() > 0
@@ -98,7 +133,9 @@ service cloud.firestore {
           'uid',
           'role',
           'phoneVerified',
-          'createdAt'
+          'createdAt',
+          'accountStatus',
+          'accountStatusUpdatedAt'
         ])
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['email'])
           || (request.auth.token.email_verified == true
@@ -199,9 +236,10 @@ service cloud.firestore {
 
     // Student User Profiles — strict owner-only access, zero self-privilege escalation
     match /users/{userId} {
-      allow read: if isSignedIn() && request.auth.uid == userId;
+      allow get: if (isSignedIn() && request.auth.uid == userId) || isPrimarySuperAdmin();
+      allow list: if isPrimarySuperAdmin() && request.query.limit <= 100;
       allow create: if isValidUserCreate(userId);
-      allow update: if isValidUserUpdate(userId);
+      allow update: if isValidUserUpdate(userId) || isValidAccountStatusUpdate(userId);
       allow delete: if isSignedIn() && request.auth.uid == userId;
 
       // Separated Bachelor's learning progress & saved courses (owner only, validated schema)
@@ -224,7 +262,7 @@ service cloud.firestore {
           resource.data.status in ['published', 'verified']
           && (
             resource.data.unitNumber == 1
-            || (isEmailVerified() && resource.data.unitNumber is int && resource.data.unitNumber >= 2)
+            || (isEmailVerified() && isStudentAccountActive() && resource.data.unitNumber is int && resource.data.unitNumber >= 2)
           )
         );
       allow create, update: if isAdmin() && isValidBachelorContent(request.resource.data);
