@@ -266,7 +266,7 @@ export function PythonStudioWorkspace({ onOpenBachelor, onLockComplete }: { onOp
                 <div className="max-w-3xl">
                   <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-200">Universal Content Studio · Browser edition</p>
                   <h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">Create, organise and review academic content in one workspace.</h2>
-                  <p className="mt-3 max-w-2xl text-sm leading-6 text-emerald-50/80">Use the website's protected content APIs and curriculum registries. Changes are saved as drafts until you explicitly publish through the existing review and publishing controls.</p>
+                  <p className="mt-3 max-w-2xl text-sm leading-6 text-emerald-50/80">Use the website&apos;s protected content APIs and curriculum registries. Changes are saved as drafts until you explicitly publish through the existing review and publishing controls.</p>
                 </div>
                 <div className="rounded-2xl border border-white/15 bg-white/10 p-4 text-right">
                   <div className="text-[10px] uppercase tracking-widest text-emerald-200">Edition</div>
@@ -817,7 +817,7 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
       </div>
 
       <div className="rounded-xl border border-[#DCE5DC] bg-[#F7F9F7] p-3 text-xs text-[#66736A]">
-        School content uses the Grades 6–12 curriculum below. Bachelor's content (TU B.Sc. CSIT) remains in its separate protected CSIT manager so course, semester and unit identities are not mixed with school grades.
+        School content uses the Grades 6–12 curriculum below. Bachelor&apos;s content (TU B.Sc. CSIT) remains in its separate protected CSIT manager so course, semester and unit identities are not mixed with school grades.
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_310px]">
@@ -974,7 +974,7 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
 
           {previewOpen && (
             <section className="rounded-2xl border border-[#BFD3C2] bg-white p-4 space-y-3" aria-label="Student preview">
-              <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-sm font-bold">Student view preview</h3><p className="mt-1 text-xs text-[#66736A]">Rendered with the site's Markdown, KaTeX and managed-media renderer. This preview does not publish the draft.</p></div>
+              <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-sm font-bold">Student view preview</h3><p className="mt-1 text-xs text-[#66736A]">Rendered with the site&apos;s Markdown, KaTeX and managed-media renderer. This preview does not publish the draft.</p></div>
                 <div className="flex gap-2">{(['desktop','narrow'] as const).map((width) => <button key={width} type="button" aria-pressed={previewWidth === width} onClick={() => setPreviewWidth(width)} className="rounded-lg border px-3 py-1.5 text-xs font-semibold aria-pressed:bg-emerald-100">{width === 'desktop' ? 'Desktop' : 'Mobile'}</button>)}</div>
               </div>
               <StudentPreviewFrame width={previewWidth}>
@@ -1005,7 +1005,7 @@ function VisualComposer({ user, initialTemplate, onSaved }: { user: User; initia
           </div>
           <div className="mt-4 rounded-xl bg-[#F7F9F7] p-3 text-xs text-[#66736A]">
             <h4 className="font-bold text-[#1D1D1F]">Student visibility</h4>
-            <p className="mt-1 leading-5">The Visual Builder saves drafts only. Publish or change student visibility later in School Contents. Bachelor's courses and units are managed separately under the CSIT section.</p>
+            <p className="mt-1 leading-5">The Visual Builder saves drafts only. Publish or change student visibility later in School Contents. Bachelor&apos;s courses and units are managed separately under the CSIT section.</p>
           </div>
         </aside>
       </div>
