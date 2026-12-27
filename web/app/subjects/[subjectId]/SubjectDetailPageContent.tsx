@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useNavigationMemoryState } from '../../../lib/useNavigationMemoryState';
 import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
@@ -31,6 +31,7 @@ import {
   Layers,
   ChevronRight,
   BookMarked,
+  Search,
 } from 'lucide-react';
 
 export function SubjectDetailContent({ previewSubjectId, previewItem }: { previewSubjectId?: string; previewItem?: ManagedSiteContent }) {
@@ -55,6 +56,7 @@ export function SubjectDetailContent({ previewSubjectId, previewItem }: { previe
 
   // Filter states
   const [selectedFilter, setSelectedFilter] = useNavigationMemoryState(subjectId, 'selected-filter', 'all');
+  const [chapterQuery, setChapterQuery] = useState('');
 
   const filteredSections = useMemo(() => {
     if (selectedFilter === 'all') return curriculumSections;
@@ -92,11 +94,26 @@ export function SubjectDetailContent({ previewSubjectId, previewItem }: { previe
       .filter(Boolean) as typeof curriculumSections;
   }, [curriculumSections, selectedFilter]);
 
+  const searchedSections = useMemo(() => {
+    const query = chapterQuery.trim().toLocaleLowerCase();
+    if (!query) return filteredSections;
+    return filteredSections
+      .map((section) => ({
+        ...section,
+        groups: section.groups
+          .map((group) => ({
+            ...group,
+            chapters: group.chapters.filter((chapter) => [chapter.title, chapter.nepaliTitle, chapter.lessonTitle, chapter.curriculumRef, chapter.unitTitle, chapter.categoryTitle]
+              .filter(Boolean).join(' ').toLocaleLowerCase().includes(query)),
+          }))
+          .filter((group) => group.chapters.length > 0),
+      }))
+      .filter((section) => section.groups.length > 0);
+  }, [filteredSections, chapterQuery]);
+
   const totalVisibleChapters = useMemo(() => {
-    return filteredSections.reduce((acc, sec) => {
-      return acc + sec.groups.reduce((gAcc, g) => gAcc + g.chapters.length, 0);
-    }, 0);
-  }, [filteredSections]);
+    return searchedSections.reduce((acc, sec) => acc + sec.groups.reduce((gAcc, group) => gAcc + group.chapters.length, 0), 0);
+  }, [searchedSections]);
 
   if (!subject) {
     return (
@@ -377,16 +394,23 @@ export function SubjectDetailContent({ previewSubjectId, previewItem }: { previe
 
       {/* CURRICULUM SECTIONS & CHAPTERS DISPLAY */}
       <div className="space-y-10">
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-[#1D1D1F] tracking-tight">
-            Curriculum Structure & Lessons
-          </h2>
-          <span className="text-sm text-[#86868B] font-medium">
-            Showing {totalVisibleChapters} of {chapters.length} Chapters
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-2xl font-bold text-[#1D1D1F] tracking-tight">Curriculum Structure & Lessons</h2>
+          <div className="flex w-full flex-wrap items-center justify-between gap-3 sm:w-auto sm:flex-1 sm:justify-end">
+            <label className="flex min-h-10 w-full items-center gap-2 rounded-xl border border-[#D2D2D7] bg-white px-3 text-sm shadow-sm sm:max-w-xs">
+              <Search className="h-4 w-4 shrink-0 text-[#86868B]" aria-hidden="true" />
+              <input type="search" aria-label="Search chapters, lessons, units or curriculum codes" value={chapterQuery} onChange={(event) => setChapterQuery(event.target.value)} placeholder="Search chapters or lessons" className="min-w-0 w-full bg-transparent text-sm text-[#1D1D1F] outline-none placeholder:text-[#86868B]" />
+            </label>
+            <span className="text-sm text-[#86868B] font-medium" role="status" aria-live="polite">Showing {totalVisibleChapters} of {chapters.length} Chapters</span>
+          </div>
         </div>
 
-        {filteredSections.map((sec, secIdx) => (
+        {searchedSections.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-[#D2D2D7] bg-white p-6 text-center" role="status">
+            <p className="text-sm font-semibold text-[#1D1D1F]">No chapters match this search or curriculum filter.</p>
+            <button type="button" onClick={() => { setChapterQuery(''); setSelectedFilter('all'); }} className="mt-3 text-sm font-semibold text-[#0071E3] hover:underline">Clear chapter search and filters</button>
+          </div>
+        ) : searchedSections.map((sec, secIdx) => (
           <div key={sec.sectionTitle || secIdx} className="space-y-6">
             {/* Section Header (Distinct & Professional) */}
             {hasSections && (
