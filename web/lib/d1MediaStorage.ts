@@ -195,7 +195,8 @@ export function hasValidManagedMediaSignature(contentType: string, bytes: Uint8A
     case 'text/csv': {
       const sample = bytes.subarray(0, Math.min(bytes.byteLength, 4096));
       if (sample.includes(0)) return false;
-      for (const value of sample) {
+      for (let index = 0; index < sample.length; index++) {
+        const value = sample[index];
         if (value === 0x7f || (value < 0x20 && value !== 0x09 && value !== 0x0a && value !== 0x0d)) {
           return false;
         }
