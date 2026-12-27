@@ -15,7 +15,7 @@ import {
   type SubjectCategoryFilter,
 } from '../../../../shared/subjectAcademicMetadata';
 import { SubjectAcademicBadges } from '../../../components/SubjectAcademicMetadata';
-import { BookOpen, ArrowLeft, ChevronRight } from 'lucide-react';
+import { BookOpen, ArrowLeft, ChevronRight, Search } from 'lucide-react';
 
 function GradeDetailContent({ gradeId }: { gradeId: GradeId }) {
   const searchParams = useSearchParams();
@@ -28,6 +28,7 @@ function GradeDetailContent({ gradeId }: { gradeId: GradeId }) {
 
   const [selectedStream, setSelectedStream] = useState<string>(initialStream);
   const [selectedCategory, setSelectedCategory] = useState<SubjectCategoryFilter>('all');
+  const [subjectQuery, setSubjectQuery] = useState('');
 
   // Strictly filter subjects with zero stream leakage
   const rawSubjects = useMemo(() => {
@@ -37,10 +38,16 @@ function GradeDetailContent({ gradeId }: { gradeId: GradeId }) {
     );
   }, [gradeId, selectedStream]);
 
-  const subjects = useMemo(
-    () => rawSubjects.filter((subject) => subjectMatchesCategoryFilter(subject, selectedCategory)),
-    [rawSubjects, selectedCategory],
-  );
+  const subjects = useMemo(() => {
+    const query = subjectQuery.trim().toLocaleLowerCase();
+    return rawSubjects.filter((subject) => {
+      if (!subjectMatchesCategoryFilter(subject, selectedCategory)) return false;
+      if (!query) return true;
+      const searchableText = [subject.name, subject.nepaliName, subject.code, subject.cdcCurriculumCode, subject.description]
+        .filter(Boolean).join(' ').toLocaleLowerCase();
+      return searchableText.includes(query);
+    });
+  }, [rawSubjects, selectedCategory, subjectQuery]);
 
   if (!grade) {
     return (
@@ -142,7 +149,13 @@ function GradeDetailContent({ gradeId }: { gradeId: GradeId }) {
           {selectedStream !== 'all' ? ` (${selectedStream.charAt(0).toUpperCase() + selectedStream.slice(1)} Stream)` : ''}
         </span>
 
+        <label className="flex min-h-10 w-full items-center gap-2 rounded-xl border border-[#D2D2D7] bg-white px-3 text-sm shadow-sm sm:w-64">
+          <Search className="h-4 w-4 shrink-0 text-[#86868B]" aria-hidden="true" />
+          <input type="search" aria-label="Search subjects by name or curriculum code" value={subjectQuery} onChange={(event) => setSubjectQuery(event.target.value)} placeholder="Search subjects or codes" className="min-w-0 w-full bg-transparent text-sm text-[#1D1D1F] outline-none placeholder:text-[#86868B]" />
+        </label>
+
         {isHigherSec && (
+
           <div role="group" aria-label="Filter subjects by category" className="neb-filter-group neb-filter-group--inline flex-wrap">
             {[
               { id: 'all', label: 'All types' },
@@ -174,6 +187,7 @@ function GradeDetailContent({ gradeId }: { gradeId: GradeId }) {
             onClick={() => {
               setSelectedStream('all');
               setSelectedCategory('all');
+              setSubjectQuery('');
             }}
             className="neb-button neb-button--primary"
           >
