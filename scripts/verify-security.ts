@@ -192,7 +192,7 @@ async function runSecurityRegressionSuite() {
   {
     const verifiedUserA = await verifyFirebaseIdToken(userAToken, {
       projectId,
-      jwksOverride: [publicJwk],
+      jwksOverride: [publicJwk], checkRevoked: false
     });
     assert.equal(verifiedUserA.uid, 'user-a-uid');
     assert.equal(verifiedUserA.adminClaim, false);
@@ -216,20 +216,20 @@ async function runSecurityRegressionSuite() {
       () =>
         verifyFirebaseIdToken(`${parts[0]}.${forgedPayload}.${parts[2]}`, {
           projectId,
-          jwksOverride: [publicJwk],
+          jwksOverride: [publicJwk], checkRevoked: false
         }),
       /signature/i
     );
 
     // Expired token rejected
     await assert.rejects(
-      () => verifyFirebaseIdToken(expiredToken, { projectId, jwksOverride: [publicJwk] }),
+      () => verifyFirebaseIdToken(expiredToken, { projectId, jwksOverride: [publicJwk], checkRevoked: false }),
       /expired/i
     );
 
     // Wrong audience rejected
     await assert.rejects(
-      () => verifyFirebaseIdToken(wrongAudToken, { projectId, jwksOverride: [publicJwk] }),
+      () => verifyFirebaseIdToken(wrongAudToken, { projectId, jwksOverride: [publicJwk], checkRevoked: false }),
       /audience/i
     );
     console.log('PASS [1]: Cryptographic RS256 token verification rejects forged, expired, and cross-project tokens');
@@ -282,7 +282,7 @@ async function runSecurityRegressionSuite() {
         adminEmailsEnv: '',
         fetchImpl: mockFirestoreStudentFetch,
         verifyTokenOverride: (t) =>
-          verifyFirebaseIdToken(t, { projectId, jwksOverride: [publicJwk] }),
+          verifyFirebaseIdToken(t, { projectId, jwksOverride: [publicJwk], checkRevoked: false }),
       }
     );
     assert.equal(studentAuth.authorized, false);
@@ -295,7 +295,7 @@ async function runSecurityRegressionSuite() {
         projectId,
         fetchImpl: mockFirestoreStudentFetch,
         verifyTokenOverride: (t) =>
-          verifyFirebaseIdToken(t, { projectId, jwksOverride: [publicJwk] }),
+          verifyFirebaseIdToken(t, { projectId, jwksOverride: [publicJwk], checkRevoked: false }),
       }
     );
     assert.equal(unverifiedAuth.authorized, false);
@@ -308,7 +308,7 @@ async function runSecurityRegressionSuite() {
         projectId,
         fetchImpl: mockFirestoreStudentFetch,
         verifyTokenOverride: (t) =>
-          verifyFirebaseIdToken(t, { projectId, jwksOverride: [publicJwk] }),
+          verifyFirebaseIdToken(t, { projectId, jwksOverride: [publicJwk], checkRevoked: false }),
       }
     );
     assert.equal(adminAuth.authorized, true);
@@ -324,7 +324,7 @@ async function runSecurityRegressionSuite() {
         adminEmailsEnv: '',
         fetchImpl: mockFirestoreAdminFetch,
         verifyTokenOverride: (t) =>
-          verifyFirebaseIdToken(t, { projectId, jwksOverride: [publicJwk] }),
+          verifyFirebaseIdToken(t, { projectId, jwksOverride: [publicJwk], checkRevoked: false }),
       }
     );
     assert.equal(firestoreAdminAuth.authorized, true);
@@ -340,7 +340,7 @@ async function runSecurityRegressionSuite() {
         adminEmailsEnv: '',
         fetchImpl: mockFirestoreAdminFetch,
         verifyTokenOverride: (t) =>
-          verifyFirebaseIdToken(t, { projectId, jwksOverride: [publicJwk] }),
+          verifyFirebaseIdToken(t, { projectId, jwksOverride: [publicJwk], checkRevoked: false }),
       }
     );
     assert.equal(unverifiedFirestoreAdminAuth.authorized, false);
