@@ -1,4 +1,5 @@
 import { Breadcrumb } from '../../components/Breadcrumb';
+import { ArrowRight, Mail } from 'lucide-react';
 
 export default function ContributeNotesPage() {
   return (
