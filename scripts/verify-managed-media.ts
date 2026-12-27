@@ -14,6 +14,7 @@ import {
   D1_MEDIA_MAX_FILE_BYTES,
   D1_MEDIA_QUOTA_BYTES,
   D1MediaStorageAdapter,
+  hasValidManagedMediaSignature,
   MediaStorageError,
 } from '../web/lib/d1MediaStorage';
 import { getMediaStorage } from '../web/lib/mediaBucket';
@@ -42,6 +43,36 @@ assert.equal(MANAGED_MEDIA_CHUNK_BYTES, 1_500_000);
 assert.equal(D1_MEDIA_CHUNK_BYTES, 1_500_000);
 assert.equal(D1_MEDIA_MAX_FILE_BYTES, 20 * 1024 * 1024);
 assert.equal(D1_MEDIA_QUOTA_BYTES, 400 * 1024 * 1024);
+
+const signatureFixtures: Array<[string, Uint8Array]> = [
+  ['image/jpeg', Uint8Array.from([0xff, 0xd8, 0xff, 0x00])],
+  ['image/png', Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])],
+  ['image/webp', Uint8Array.from([0x52, 0x49, 0x46, 0x46, 0x00, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50])],
+  ['image/gif', new TextEncoder().encode('GIF89a')],
+  ['video/mp4', Uint8Array.from([0, 0, 0, 0, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d])],
+  ['video/quicktime', Uint8Array.from([0, 0, 0, 0, 0x66, 0x74, 0x79, 0x70, 0x71, 0x74, 0x20, 0x20])],
+  ['video/webm', Uint8Array.from([0x1a, 0x45, 0xdf, 0xa3, 0x00])],
+  ['audio/mpeg', new TextEncoder().encode('ID3')],
+  ['audio/mp4', Uint8Array.from([0, 0, 0, 0, 0x66, 0x74, 0x79, 0x70, 0x4d, 0x34, 0x41, 0x20])],
+  ['audio/ogg', new TextEncoder().encode('OggS')],
+  ['audio/wav', new TextEncoder().encode('RIFF0000WAVE')],
+  ['audio/webm', Uint8Array.from([0x1a, 0x45, 0xdf, 0xa3, 0x00])],
+  ['application/pdf', new TextEncoder().encode('%PDF-1.7')],
+  ['application/msword', Uint8Array.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])],
+  ['application/vnd.ms-excel', Uint8Array.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])],
+  ['application/vnd.ms-powerpoint', Uint8Array.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])],
+  ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', Uint8Array.from([0x50, 0x4b, 0x03, 0x04])],
+  ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', Uint8Array.from([0x50, 0x4b, 0x03, 0x04])],
+  ['application/vnd.openxmlformats-officedocument.presentationml.presentation', Uint8Array.from([0x50, 0x4b, 0x03, 0x04])],
+  ['text/plain', new TextEncoder().encode('Plain text file\n')],
+  ['text/csv', new TextEncoder().encode('name,score\nA,10\n')],
+];
+for (const [contentType, header] of signatureFixtures) {
+  assert.equal(hasValidManagedMediaSignature(contentType, header), true, `valid ${contentType} signature`);
+}
+assert.equal(hasValidManagedMediaSignature('application/pdf', new TextEncoder().encode('<html>')), false);
+assert.equal(hasValidManagedMediaSignature('image/png', new TextEncoder().encode('%PDF-')), false);
+assert.equal(hasValidManagedMediaSignature('text/plain', Uint8Array.from([0x61, 0x00, 0x62])), false);
 
 const normalized = safeManagedAttachments([{
   id: 'lesson-file',
@@ -202,6 +233,17 @@ class MockMediaD1 implements D1DatabaseLike {
           const s = db.sessions.get(String(params[0]));
           return { success: true, results: s ? [s as unknown as T] : [] };
         }
+        if (q.startsWith('SELECT o.content_type, c.data FROM media_objects o INNER JOIN media_chunks c')) {
+          const object = db.objects.get(String(params[0]));
+          const chunk = db.chunks.get(String(params[0]) + ':0');
+          const creatorMatches = object?.creator_uid === params[1] && object?.upload_status === 'pending';
+          return {
+            success: true,
+            results: creatorMatches && chunk
+              ? [{ content_type: object?.content_type, data: chunk.data } as unknown as T]
+              : [],
+          };
+        }
         if (q.startsWith('SELECT byte_length, sha256 FROM media_chunks WHERE media_id = ?1 AND chunk_index = ?2')) {
           const c = db.chunks.get(`${params[0]}:${params[1]}`);
           return { success: true, results: c ? [{ byte_length: c.byte_length, sha256: c.sha256 } as unknown as T] : [] };
@@ -278,6 +320,7 @@ async function verifyD1MediaAdapter() {
   // 1-3: Create upload session + multi-chunk upload (> 1.5 MB)
   const multiBytes = new Uint8Array(1_600_000);
   for (let i = 0; i < multiBytes.length; i++) multiBytes[i] = (i * 13) % 251;
+  multiBytes.set(new TextEncoder().encode('%PDF-1.7\\n'));
   const multiKey = 'school/' + uid + '/' + uuid + '-multi.pdf';
 
   const session = await resolved.createUploadSession({
@@ -332,6 +375,31 @@ async function verifyD1MediaAdapter() {
   assert.equal(finalized.size, multiBytes.byteLength);
   assert.equal(finalized.quota.usedBytes, multiBytes.byteLength);
   assert.equal(finalized.quota.reservedBytes, 0);
+
+  // A PDF MIME type with HTML bytes is rejected before the D1 object becomes readable.
+  const spoofKey = 'school/' + uid + '/' + uuid + '-spoofed.pdf';
+  const spoofBytes = new TextEncoder().encode('<html>');
+  const spoofSession = await resolved.createUploadSession({
+    key: spoofKey,
+    originalFilename: 'spoofed.pdf',
+    safeFilename: 'spoofed.pdf',
+    contentType: 'application/pdf',
+    fileExtension: 'pdf',
+    totalSize: spoofBytes.byteLength,
+    creatorUid: uid,
+  });
+  await resolved.uploadChunk({
+    sessionId: spoofSession.sessionId,
+    creatorUid: uid,
+    chunkIndex: 0,
+    bytes: spoofBytes,
+  });
+  await assert.rejects(
+    () => resolved.finalizeUpload({ sessionId: spoofSession.sessionId, creatorUid: uid }),
+    (err: unknown) => err instanceof MediaStorageError && err.code === 'MEDIA_SIGNATURE_MISMATCH'
+  );
+  assert.equal(await resolved.head(spoofKey), null, 'signature-mismatched files must never become readable');
+  assert.equal((await resolved.getQuotaSummary()).reservedBytes, 0, 'rejected upload releases its reserved quota');
 
   // Full retrieval + cross-chunk byte-range retrieval
   const fullObj = await resolved.get(multiKey);
