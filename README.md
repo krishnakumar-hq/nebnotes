@@ -706,7 +706,8 @@ The website is the primary student-facing learning platform.
 | `/results` | Examination-result information and official links. |
 | `/calendar` | Academic dates and public holidays. |
 | `/community` | Student community area. |
-| `/contact` | Contact and feedback. |
+| `/contact` | Contact NEB Notes Nepal, official social accounts and student feedback form. |
+| `/contribute-notes` | Dedicated notes and learning-material contribution instructions. |
 | `/profile` | Student profile. |
 | `/dashboard` | Student learning dashboard. |
 | `/about` | Project mission and educational policy. |
