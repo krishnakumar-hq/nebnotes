@@ -29,14 +29,14 @@ export default function SubjectsCatalogPage() {
   }, [selectedGrade, selectedStream]);
 
   const filteredSubjects = useMemo(() => {
-    if (!searchQuery.trim()) return scopedSubjects;
-    const q = searchQuery.toLowerCase();
+    const query = searchQuery.trim().toLowerCase();
     return scopedSubjects.filter((subject) => {
       if (!subjectMatchesCategoryFilter(subject, selectedCategory)) return false;
-      const matchName = subject.name.toLowerCase().includes(q);
-      const matchCode = getSubjectDisplayCode(subject).toLowerCase().includes(q)
-        || subject.code.toLowerCase().includes(q);
-      const matchNep = subject.nepaliName.includes(q);
+      if (!query) return true;
+      const matchName = subject.name.toLowerCase().includes(query);
+      const matchCode = getSubjectDisplayCode(subject).toLowerCase().includes(query)
+        || subject.code.toLowerCase().includes(query);
+      const matchNep = subject.nepaliName.includes(query);
       return matchName || matchCode || matchNep;
     });
   }, [scopedSubjects, searchQuery, selectedCategory]);
