@@ -22,6 +22,7 @@ for (const name of ['sm','md','lg','xl','2xl','pill']) assert.ok(hasToken('radiu
 for (const name of ['sm','card','hover','elevated']) assert.ok(hasToken('shadow',name), 'shadow token: '+name);
 for (const name of ['button-height','button-radius','card-radius','card-padding','filter-min-height','filter-gap','page-max-width']) assert.ok(hasToken('component',name), 'component token: '+name);
 assert.equal(typeof tokens.shadow.card.$value, 'object', 'shadow follows the structured design-token format');
+assert.equal(typeof tokens.typography.lineHeight.tight.$value, 'number', 'line-height values use the design-token number type');
 
 for (const name of ['--color-primary:','--color-secondary:','--color-background:','--color-foreground:','--space-md:','--radius-lg:','--radius-pill:','--shadow-card:','--shadow-hover:','--font-nepali:','--button-height:','--card-padding:','--filter-min-height:']) assert.ok(tokenCss.includes(name), 'CSS token export includes '+name);
 for (const font of ['NotoSansDevanagariUI-Regular.ttf','NotoSansDevanagariUI-Bold.ttf','Mukta-Regular.ttf','Mukta-Bold.ttf']) {
