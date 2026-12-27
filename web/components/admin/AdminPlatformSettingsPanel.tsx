@@ -82,7 +82,7 @@ export function AdminPlatformSettingsPanel({ user, onRequireReauth }: {
         <button type="button" onClick={() => requestSave('workflow')} disabled={saving || !storageReady} className="rounded-xl border border-[#176B4B] px-4 py-2.5 text-xs font-bold text-[#176B4B] disabled:opacity-50">Save workflow settings</button>
         <div className="rounded-xl border border-[#E5E5EA] bg-[#FAFAFA] p-3 text-xs text-[#66736A]"><ShieldCheck className="mr-1 inline h-3.5 w-3.5" />Authentication and access-control policies remain enforced by server code and are not editable preferences.</div>
       </div>
-      <div className="rounded-xl border border-[#E5E5EA] bg-[#FAFAFA] p-4 text-xs text-[#66736A] lg:col-span-2"><div className="font-semibold text-[#424245]">Connected services</div><div className="mt-2 grid gap-2 sm:grid-cols-3"><span>D1 analytics: {integrations.d1AnalyticsBinding ? 'Connected' : 'Unavailable'}</span><span>Firebase project: {integrations.firebaseProjectId || 'Not reported'}</span><span>Media: {integrations.mediaStorageEngine || 'Not reported'}</span></div></div>
+      <div className="rounded-xl border border-[#E5E5EA] bg-[#FAFAFA] p-4 text-xs text-[#66736A] lg:col-span-2"><div className="font-semibold text-[#424245]">Connected services</div><div className="mt-2 grid gap-2 sm:grid-cols-3"><span>D1 analytics: {integrations?.d1AnalyticsBinding ? 'Connected' : 'Unavailable'}</span><span>Firebase project: {integrations?.firebaseProjectId || 'Not reported'}</span><span>Media: {integrations?.mediaStorageEngine || 'Not reported'}</span></div></div>
     </div>}
   </section>;
 }
