@@ -164,7 +164,7 @@ class DraftLibraryBackupTests(unittest.TestCase):
                 "question": "",
                 "body": "",
                 "fields": {"sections": [{"title": "Section A", "questions": [{"question": "Define a wave."}]}]},
-                "fieldsText": "{\\"sections\\":[invalid legacy editor text",
+                "fieldsText": r'{"sections":[invalid legacy editor text',
                 "context": {
                     "programme": "school",
                     "grade": "12",
