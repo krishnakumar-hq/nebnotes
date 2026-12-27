@@ -239,7 +239,7 @@ test('Contribute Notes and Contact NEB Notes Nepal remain separate sections with
   await expect(contribution).toBeVisible();
   await expect(contribution.getByRole('heading', { name: 'Contribute Notes' })).toBeVisible();
   await expect(contribution.getByRole('link', { name: 'Email Your Contribution' }))
-    .toHaveAttribute('href', /^mailto:nebnotes1@gmail\\.com\\?/);
+    .toHaveAttribute('href', /^mailto:nebnotes1@gmail\.com\?/);
   await expect(contribution.getByRole('heading', { name: 'Student Feedback & Suggestions' })).toHaveCount(0);
   await expect(contribution.locator('[data-social-account]')).toHaveCount(0);
   await expect(contribution.locator('#contact-form')).toHaveCount(0);
