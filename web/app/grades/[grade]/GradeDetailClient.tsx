@@ -139,6 +139,7 @@ function GradeDetailContent({ gradeId }: { gradeId: GradeId }) {
           </div>
         )}
       </div>
+      </div>
 
       {/* Scope Counter & Secondary Filter */}
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm px-1">
