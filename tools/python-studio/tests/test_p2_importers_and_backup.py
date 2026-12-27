@@ -123,8 +123,8 @@ class DraftLibraryBackupTests(unittest.TestCase):
             public_root = base / "public"
             media = public_root / "images" / "notes" / "12" / "physics" / "chapter-25"
             media.mkdir(parents=True)
-            (media / "figure.png").write_bytes(b"PNG-test-data")
-            url = "/images/notes/12/physics/chapter-25/figure.png"
+            (media / "figure.gif").write_bytes(b"GIF89a" + bytes((1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 59)))
+            url = "/images/notes/12/physics/chapter-25/figure.gif"
             self._write_draft(draft_root, "draft-one", f"![Diagram]({url})")
             self._write_draft(draft_root, "draft-two", f"Reused image: ![Diagram]({url})")
             (draft_root / "recovery.json").write_text(
@@ -144,8 +144,68 @@ class DraftLibraryBackupTests(unittest.TestCase):
                 self.assertIn("{{asset:asset-0001}}", manifest["records"][1]["body"])
                 self.assertEqual(
                     archive.read(manifest["assets"][0]["file"]),
-                    b"PNG-test-data",
+                    b"GIF89a" + bytes((1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 59)),
                 )
+
+    def test_structured_only_model_paper_and_metadata_are_preserved(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            draft_root = base / "drafts"
+            draft_root.mkdir()
+            public_root = base / "public"
+            public_root.mkdir()
+            draft = {
+                "schemaVersion": 1,
+                "id": "model-paper-structured",
+                "contentType": "school-model-paper",
+                "contentLabel": "Model question paper",
+                "title": "Chapter 25",
+                "summary": "",
+                "question": "",
+                "body": "",
+                "fields": {"sections": [{"title": "Section A", "questions": [{"question": "Define a wave."}]}]},
+                "fieldsText": "{\\"sections\\":[invalid legacy editor text",
+                "context": {
+                    "programme": "school",
+                    "grade": "12",
+                    "subjectId": "g12-sci-physics",
+                    "chapterId": "g12-phy-c25",
+                    "chapterTitle": "Chapter 25",
+                },
+                "dateInput": "2083-09-12",
+                "dateSystem": "BS",
+                "status": "draft",
+                "createdAt": "2026-01-01T00:00:00Z",
+                "updatedAt": "2026-01-02T00:00:00Z",
+            }
+            (draft_root / "model-paper.json").write_text(json.dumps(draft), encoding="utf-8")
+            output = base / "model-paper.zip"
+
+            result = export_draft_library_backup(draft_root, public_root, output)
+
+            self.assertEqual(result["drafts"], 1)
+            with zipfile.ZipFile(output, "r") as archive:
+                manifest = json.loads(archive.read("manifest.json").decode("utf-8"))
+            record = manifest["records"][0]
+            self.assertEqual(record["fields"], draft["fields"])
+            self.assertEqual(record["fieldsText"], draft["fieldsText"])
+            self.assertEqual(record["dateInput"], "2083-09-12")
+            self.assertEqual(record["dateSystem"], "BS")
+            self.assertEqual(record["contentLabel"], "Model question paper")
+
+    def test_backup_rejects_traversal_in_referenced_media_path(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            draft_root = base / "drafts"
+            public_root = base / "public"
+            public_root.mkdir()
+            self._write_draft(
+                draft_root,
+                "draft-traversal",
+                "![Outside](/images/../outside.gif)",
+            )
+            with self.assertRaises(ValueError):
+                export_draft_library_backup(draft_root, public_root, base / "backup.zip")
 
     def test_backup_fails_when_referenced_media_is_missing(self):
         with tempfile.TemporaryDirectory() as temp:
