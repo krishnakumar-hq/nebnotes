@@ -4410,6 +4410,15 @@ class ContentStudio(tk.Tk):
                     "body": str(item.get("body") or ""),
                     "fields": item.get("fields") or {},
                 }
+                if "fieldsText" in item:
+                    if not isinstance(item["fieldsText"], str) or len(item["fieldsText"]) > 20 * 1024 * 1024:
+                        raise ValueError(f"records[{index - 1}].fieldsText must be text within 20 MB.")
+                    record_payload["fieldsText"] = item["fieldsText"]
+                for date_key in ("dateInput", "dateSystem"):
+                    if date_key in item:
+                        if not isinstance(item[date_key], str) or len(item[date_key]) > 100:
+                            raise ValueError(f"records[{index - 1}].{date_key} must be short text.")
+                        record_payload[date_key] = item[date_key]
                 if len(record_payload["title"]) > 200 or len(record_payload["summary"]) > 800:
                     raise ValueError(f"records[{index - 1}] title or summary exceeds the allowed length.")
                 if len(record_payload["body"]) > 80000 or len(record_payload["question"]) > 80000:
