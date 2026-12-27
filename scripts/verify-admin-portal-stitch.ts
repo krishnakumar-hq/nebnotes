@@ -111,7 +111,14 @@ async function run() {
   assert.match(accountManagementSource, /reauthBinding/, 'Admin UI binds confirmation to the selected student and action');
   assert.match(analyticsServiceSource, /UPDATE analytics_users[\s\S]*current_streak = 0/, 'learning-data deletion preserves the account-control row');
   assert.doesNotMatch(analyticsServiceSource, /DELETE FROM analytics_users WHERE student_key/, 'learning-data deletion must not erase account status');
-  assert.match(studentRouteSource, /student_account_controls_initialized/, 'legacy profile reconciliation is persisted and does not rescan on every directory query');
+  assert.match(studentRouteSource, /student_account_controls_initialized_v2/, 'versioned legacy profile reconciliation reruns once for the new account-control rollout');
+  assert.match(studentRouteSource, /listFirebaseStudentAccounts/, 'primary-owner reconciliation includes existing Firestore profiles');
+  assert.match(firebaseAccountControlsSource, /'uninitialized'/, 'missing Firestore status is a distinct fail-closed state');
+  assert.match(authContextSource, /await setDoc\(userDocRef, removeUndefined\(fallbackProfile\)/, 'missing Auth-only profiles are persisted to Firestore on sign-in');
+  assert.match(authContextSource, /data\.accountStatus === undefined[\s\S]*?EOEsG9lRroa5NjqAnGLSOU8VWi93[\s\S]*?\/api\/admin\/students/, 'only the immutable primary owner can trigger legacy status reconciliation');
+  assert.match(authContextSource, /const refreshedDoc = await getDoc\(userDocRef\)/, 'the owner profile is refreshed after server reconciliation');
+  assert.match(authContextSource, /accountStatus: 'active'/, 'new student profiles explicitly initialize active status');
+  assert.doesNotMatch(authContextSource, /data\.accountStatus === undefined[\s\S]{0,500}accountStatus:\s*'active'/, 'legacy accounts are not client-promoted to active');
   assert.match(studentRouteSource, /listFirebaseStudentAccounts/, 'primary-owner reconciliation includes existing Firestore profiles');
   assert.match(firebaseAccountControlsSource, /'uninitialized'/, 'missing Firestore status is a distinct fail-closed state');
   assert.match(authContextSource, /accountStatus: 'active'/, 'new student profiles explicitly initialize active status');
