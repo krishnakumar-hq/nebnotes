@@ -5,7 +5,7 @@ import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer'
 import { sha256Hex } from '../../../../lib/adminReauth';
 import {
   findFirebaseUidForStudentKey,
-  getFirebaseStudentAccountStatus,
+  listFirebaseStudentAccounts,
   listFirebaseStudentUidMap,
   setFirebaseStudentAccountStatus,
 } from '../../../../lib/firebaseAccountControls';
@@ -71,51 +71,68 @@ export async function GET(req: NextRequest) {
     const stmt = db.prepare(sql);
     const res = await (binds.length > 0 ? stmt.bind(...binds) : stmt).all<Record<string, unknown>>();
     const students = res.results ?? [];
-    const restrictedResult = await db.prepare(
+    // One bounded owner-only reconciliation initializes legacy profiles and
+    // mirrors any more-restrictive D1 account state into Firestore. The strict
+    // Firestore/Storage rules deny profiles whose status remains uninitialized.
+    if (!auth.idToken) throw new Error('Primary-owner Firebase token is unavailable.');
+    const accountRows = await db.prepare(
       `SELECT student_key, account_status, deleted_at
        FROM analytics_users
-       WHERE account_status IN ('deactivated', 'suspended', 'deleted')
-          OR deleted_at IS NOT NULL
        ORDER BY updated_at DESC
-       LIMIT 5000`
+       LIMIT 10000`
     ).all<Record<string, unknown>>();
-    const previouslyRestricted = restrictedResult.results ?? [];
-    if (previouslyRestricted.length >= 5000) {
-      throw new Error('Restricted account reconciliation exceeded its safe bounded batch size.');
+    if ((accountRows.results ?? []).length >= 10000) {
+      throw new Error('Student account reconciliation exceeded its safe bounded batch size.');
+    }
+    const d1ByStudentKey = new Map<string, { status: string; deletedAt: string | null }>();
+    for (const row of accountRows.results ?? []) {
+      const studentKey = String(row.student_key || '');
+      const status = String(row.account_status || '');
+      const deletedAt = typeof row.deleted_at === 'string' ? row.deleted_at : null;
+      if (!studentKey || !['active', 'deactivated', 'suspended', 'deleted'].includes(status)) {
+        throw new Error('Student directory contains an invalid account-control record.');
+      }
+      d1ByStudentKey.set(studentKey, { status: deletedAt ? 'deleted' : status, deletedAt });
     }
 
-    // Backfill legacy D1 suspensions into the Firestore profile field that
-    // Firestore and Storage Security Rules also enforce. Only restrictive
-    // transitions are made here; this read endpoint can never reactivate users.
+    const firebaseAccounts = await listFirebaseStudentAccounts(auth.idToken, req.headers, req.url);
+    const rank: Record<'active' | 'deactivated' | 'suspended' | 'deleted', number> = {
+      active: 0,
+      deactivated: 1,
+      suspended: 2,
+      deleted: 3,
+    };
     let reconciledAccountControls = 0;
-    if (previouslyRestricted.length > 0) {
-      if (!auth.idToken) throw new Error('Primary-owner Firebase token is unavailable.');
-      const uidByStudentKey = await listFirebaseStudentUidMap(auth.idToken, req.headers, req.url);
-      const rank: Record<string, number> = { active: 0, deactivated: 1, suspended: 2, deleted: 3 };
-      for (const student of previouslyRestricted) {
-        const studentKey = String(student.student_key || '');
-        const firebaseUid = uidByStudentKey.get(studentKey);
-        if (!firebaseUid) throw new Error('A restricted analytics account has no verifiable Firebase profile.');
-        const desiredStatus = student.deleted_at
-          ? 'deleted'
-          : String(student.account_status || '');
-        if (!(desiredStatus in rank) || desiredStatus === 'active') {
-          throw new Error('A restricted analytics account has an invalid status.');
-        }
-        const currentStatus = await getFirebaseStudentAccountStatus(firebaseUid, auth.idToken);
-        if (!(currentStatus in rank)) throw new Error('A Firebase account has an invalid status.');
-        if (rank[currentStatus] < rank[desiredStatus]) {
-          await setFirebaseStudentAccountStatus(
-            firebaseUid,
-            desiredStatus as 'deactivated' | 'suspended' | 'deleted',
-            auth.idToken,
-            new Date().toISOString()
-          );
-          reconciledAccountControls += 1;
-        }
+    for (const [studentKey, firebaseAccount] of firebaseAccounts) {
+      const d1Account = d1ByStudentKey.get(studentKey);
+      const d1Status = (d1Account?.status || 'active') as keyof typeof rank;
+      const firebaseStatus = firebaseAccount.status;
+      const effectiveStatus = firebaseStatus !== 'uninitialized' && rank[firebaseStatus] > rank[d1Status]
+        ? firebaseStatus
+        : d1Status;
+      const now = new Date().toISOString();
+
+      if (firebaseStatus !== effectiveStatus) {
+        await setFirebaseStudentAccountStatus(firebaseAccount.uid, effectiveStatus, auth.idToken, now);
+        reconciledAccountControls += 1;
+      }
+
+      if (d1Account && d1Account.status !== effectiveStatus) {
+        const deletedAt = effectiveStatus === 'deleted'
+          ? d1Account.deletedAt || now
+          : null;
+        await db.prepare(
+          `UPDATE analytics_users
+           SET account_status = ?1, deleted_at = ?2, updated_at = ?3
+           WHERE student_key = ?4`
+        ).bind(effectiveStatus, deletedAt, now, studentKey).run();
+        reconciledAccountControls += 1;
       }
     }
 
+    // A D1 record without a Firestore profile remains blocked: the strict
+    // Firebase rules deny reads when the profile document is absent, and the
+    // API account gate treats its Firestore status as uninitialized.
     if (reconciledAccountControls > 0) {
       await logSecurityAudit({
         actorUid: auth.uid,
@@ -123,11 +140,10 @@ export async function GET(req: NextRequest) {
         action: 'students_account_controls_reconciled',
         targetResource: 'firebase_student_profiles',
         result: 'success',
-        context: { reconciledCount: reconciledAccountControls },
+        context: { reconciledCount: reconciledAccountControls, profilesScanned: firebaseAccounts.size },
         ip,
       });
     }
-
     await logSecurityAudit({
       actorUid: auth.uid,
       actorRole: auth.role,
