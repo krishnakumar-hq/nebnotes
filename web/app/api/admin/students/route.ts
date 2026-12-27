@@ -6,7 +6,6 @@ import { sha256Hex } from '../../../../lib/adminReauth';
 import {
   findFirebaseUidForStudentKey,
   listFirebaseStudentAccounts,
-  listFirebaseStudentUidMap,
   setFirebaseStudentAccountStatus,
 } from '../../../../lib/firebaseAccountControls';
 import { recordAdminActivity } from '../../../../lib/adminActivity';
