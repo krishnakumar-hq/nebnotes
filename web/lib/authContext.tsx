@@ -68,6 +68,10 @@ export interface UserProfile {
   phoneNumber: string;
   phoneVerified: boolean; // STRICTLY false per specification: No SMS OTP, recorded as unverified contact
   role: 'student' | 'admin';
+accountStatus: 'active',
+accountStatusUpdatedAt: new Date().toISOString(),
+  accountStatus?: 'active' | 'deactivated' | 'suspended' | 'deleted';
+  accountStatusUpdatedAt?: string;
   createdAt: string;
   updatedAt: string;
   photoURL?: string;
@@ -272,6 +276,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     phoneNumber: firebaseUser.phoneNumber || '',
     phoneVerified: false,
     role: 'student',
+accountStatus: 'active',
+accountStatusUpdatedAt: new Date().toISOString(),
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
     photoURL: firebaseUser.photoURL || undefined,
@@ -331,6 +337,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           ...fields,
           uid: targetUser.uid,
           role: 'student' as const,
+accountStatus: 'active',
+accountStatusUpdatedAt: new Date().toISOString(),
           phoneVerified: false,
           createdAt: baseline.createdAt,
         })
@@ -453,6 +461,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       phoneNumber: phone,
       phoneVerified: false, // Per prompt: phone is required profile info, not SMS-verified
       role: 'student',
+accountStatus: 'active',
+accountStatusUpdatedAt: new Date().toISOString(),
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       preferences: {
@@ -639,6 +649,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       phoneNumber: cleanPhone,
       phoneVerified: false,
       role: 'student',
+accountStatus: 'active',
+accountStatusUpdatedAt: new Date().toISOString(),
       currentCollege: cleanCollege,
       ...(cleanPrevEdu ? { previousEducation: cleanPrevEdu } : {}),
       ...(cleanPrevCollege ? { previousCollege: cleanPrevCollege } : {}),
@@ -733,6 +745,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         phoneNumber: '',
         phoneVerified: false,
         role: 'student',
+accountStatus: 'active',
+accountStatusUpdatedAt: new Date().toISOString(),
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
         photoURL: googleUser.photoURL || undefined,
@@ -800,6 +814,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         phoneNumber: cleanPhone,
         phoneVerified: false,
         role: 'student',
+accountStatus: 'active',
+accountStatusUpdatedAt: new Date().toISOString(),
         createdAt: nowIso,
         updatedAt: nowIso,
         ...(cleanDob ? { dateOfBirth: cleanDob } : {}),
@@ -919,6 +935,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         phoneNumber: cleanPhone,
         phoneVerified: false,
         role: 'student',
+accountStatus: 'active',
+accountStatusUpdatedAt: new Date().toISOString(),
         createdAt: nowIso,
         updatedAt: nowIso,
         preferences: { targetGrade: '12', targetStream: 'science' },
@@ -962,6 +980,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         phoneNumber: '',
         phoneVerified: false,
         role: 'student',
+accountStatus: 'active',
+accountStatusUpdatedAt: new Date().toISOString(),
         createdAt: nowIso,
         updatedAt: nowIso,
         photoURL: currentUser.photoURL || undefined,
@@ -1029,6 +1049,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         phoneNumber: '',
         phoneVerified: false,
         role: 'student',
+accountStatus: 'active',
+accountStatusUpdatedAt: new Date().toISOString(),
         createdAt: nowIso,
         updatedAt: nowIso,
         photoURL: currentUser.photoURL || undefined,
@@ -1055,6 +1077,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       subscription: _stripSub,
       permissions: _stripPerms,
       accountStatus: _stripStatus,
+      accountStatusUpdatedAt: _stripAccountStatusUpdatedAt,
       verified: _stripVerified,
       streak: _stripStreak,
       ...safeUpdates
@@ -1249,6 +1272,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         phoneNumber: cleanPhone || '',
         phoneVerified: false,
         role: 'student',
+accountStatus: 'active',
+accountStatusUpdatedAt: new Date().toISOString(),
         createdAt: nowIso,
         updatedAt: nowIso,
         photoURL: currentUser.photoURL || undefined,
