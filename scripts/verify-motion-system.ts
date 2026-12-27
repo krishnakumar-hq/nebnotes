@@ -61,7 +61,7 @@ for (const href of [
   'href="/bachelors/csit"',
   'href="/subjects"',
   'href="/solutions?type=mcq#question-bank-mcq-practice"',
-  'href="/contact#contact-form"',
+  'href="/contact#contribute-notes"',
 ]) assert.ok(home.includes(href), `Homepage destination changed: ${href}`);
 
 assert.match(chrome, /public-route-enter/);
