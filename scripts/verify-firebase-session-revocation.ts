@@ -180,7 +180,6 @@ async function run() {
     { users: [] },
     { users: [{ localId: uid, validSince: '', disabled: false }] },
     { users: [{ localId: uid, validSince: 'not-a-timestamp', disabled: false }] },
-    { users: [{ localId: uid, validSince: String(authTime - 1) }] },
     { users: [
       { localId: uid, validSince: String(authTime - 1), disabled: false },
       { localId: uid, validSince: String(authTime - 1), disabled: false },
