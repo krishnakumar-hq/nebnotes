@@ -13,6 +13,13 @@ interface FirebaseAccountLookupUser {
   disabled?: boolean;
 }
 
+export class FirebaseSessionStatusUnavailableError extends Error {
+  constructor() {
+    super('Firebase session status is unavailable.');
+    this.name = 'FirebaseSessionStatusUnavailableError';
+  }
+}
+
 async function verifyFirebaseSessionNotRevoked(
   idToken: string,
   uid: string,
@@ -20,7 +27,7 @@ async function verifyFirebaseSessionNotRevoked(
   options?: { apiKey?: string; fetchImpl?: typeof fetch }
 ): Promise<void> {
   const apiKey = options?.apiKey || readEnvVar('NEXT_PUBLIC_FIREBASE_API_KEY');
-  if (!apiKey) throw new Error('Firebase session status is unavailable.');
+  if (!apiKey) throw new FirebaseSessionStatusUnavailableError();
 
   let response: Response;
   try {
@@ -33,16 +40,16 @@ async function verifyFirebaseSessionNotRevoked(
       }
     );
   } catch {
-    throw new Error('Firebase session status is unavailable.');
+    throw new FirebaseSessionStatusUnavailableError();
   }
-  if (!response.ok) throw new Error('Firebase session status is unavailable.');
+  if (!response.ok) throw new FirebaseSessionStatusUnavailableError();
 
   let users: FirebaseAccountLookupUser[] | undefined;
   try {
     const data = await response.json() as { users?: FirebaseAccountLookupUser[] };
     users = data.users;
   } catch {
-    throw new Error('Firebase session status is unavailable.');
+    throw new FirebaseSessionStatusUnavailableError();
   }
   const account = Array.isArray(users) && users.length === 1 ? users[0] : undefined;
   const validSinceRaw = account?.validSince;
@@ -84,7 +91,7 @@ export interface VerifiedFirebaseToken {
 
 export interface AdminAuthResult {
   authorized: boolean;
-  status: 200 | 401 | 403;
+  status: 200 | 401 | 403 | 503;
   uid?: string;
   email?: string;
   emailVerified?: boolean;
@@ -101,7 +108,7 @@ export interface StudentAuthResult {
   uid?: string;
   email?: string;
   emailVerified: boolean;
-  code?: 'UNAUTHENTICATED' | 'EMAIL_NOT_VERIFIED' | 'INVALID_TOKEN';
+  code?: 'UNAUTHENTICATED' | 'EMAIL_NOT_VERIFIED' | 'INVALID_TOKEN' | 'AUTH_STATUS_UNAVAILABLE';
   error?: string;
   idToken?: string;
 }
@@ -357,6 +364,15 @@ export async function verifyVerifiedStudentRequest(
           checkRevoked: options?.checkRevoked,
         });
   } catch (err: unknown) {
+    if (err instanceof FirebaseSessionStatusUnavailableError) {
+      return {
+        authorized: false,
+        status: 503,
+        emailVerified: false,
+        code: 'AUTH_STATUS_UNAVAILABLE',
+        error: 'Sign-in validation is temporarily unavailable. Please retry.',
+      };
+    }
     return {
       authorized: false,
       status: 401,
