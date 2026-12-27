@@ -24,18 +24,18 @@ Token files are master-level only; `--page` overrides do not emit tokens.
 |------|-----|--------------|
 | Primary | `#2E7D32` | `--color-primary` |
 | On Primary | `#FFFFFF` | `--color-on-primary` |
-| Secondary | `#0071E3` | `--color-secondary` |
-| On Secondary | `#0F172A` | `--color-on-secondary` |
+| Secondary | `#005A96` | `--color-secondary` |
+| On Secondary | `#FFFFFF` | `--color-on-secondary` |
 | Accent/CTA | `#2E7D32` | `--color-accent` |
 | On Accent/CTA | `#FFFFFF` | `--color-on-accent` |
-| Background | `#FFFFFF` | `--color-background` |
-| Foreground | `#1D1D1F` | `--color-foreground` |
+| Background | `#F1F5F0` | `--color-background` |
+| Foreground | `#172A20` | `--color-foreground` |
 | Card | `#FFFFFF` | `--color-card` |
-| Card Foreground | `#1D1D1F` | `--color-card-foreground` |
-| Muted | `#F5F5F7` | `--color-muted` |
-| Muted Foreground | `#53645A` | `--color-muted-foreground` |
-| Border | `#E5E5EA` | `--color-border` |
-| Destructive | `#DC2626` | `--color-destructive` |
+| Card Foreground | `#172A20` | `--color-card-foreground` |
+| Muted | `#E7EEE8` | `--color-muted` |
+| Muted Foreground | `#51645A` | `--color-muted-foreground` |
+| Border | `#D5E0D7` | `--color-border` |
+| Destructive | `#B4232D` | `--color-destructive` |
 | On Destructive | `#FFFFFF` | `--color-on-destructive` |
 | Ring | `#2E7D32` | `--color-ring` |
 
@@ -43,10 +43,10 @@ Token files are master-level only; `--page` overrides do not emit tokens.
 
 ### Typography
 
-- **Heading Font:** System sans-serif stack (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif`)
-- **Body Font:** System sans-serif stack (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif`)
-- **Mood:** clear, premium, calm, educational, readable
-- **Web Fonts:** `Noto Sans Devanagari` / `Noto Serif Devanagari` for Nepali curriculum scripts; zero extra English network font dependencies.
+- **Heading Font:** system sans-serif stack with the bundled Devanagari fallback.
+- **Body Font:** same system stack, with local Noto Sans Devanagari UI and Mukta font faces.
+- **Mood:** clear, premium, calm, educational, readable.
+- **Nepali Fonts:** bundled under `web/public/fonts`; use `--font-nepali` and `--font-nepali-serif`. The learning routes do not request Google Fonts at runtime.
 
 ### Spacing Variables
 
@@ -61,6 +61,23 @@ Token files are master-level only; `--page` overrides do not emit tokens.
 | `--space-xl` | `32px` / `2rem` | Large gaps |
 | `--space-2xl` | `48px` / `3rem` | Section margins |
 | `--space-3xl` | `64px` / `4rem` | Hero padding |
+
+### Shared Component Tokens
+
+Use the same named values across all public grade pages and curriculum directories.
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| `--radius-sm` | `10px` | Inputs and compact surfaces |
+| `--radius-md` | `14px` | Small panels and filter groups |
+| `--radius-lg` | `18px` | Standard cards |
+| `--radius-xl` | `24px` | Feature panels and hero surfaces |
+| `--radius-pill` | `9999px` | Buttons and filters |
+| `--card-padding` | `24px` | Standard card padding |
+| `--control-height` | `44px` | Buttons and form controls |
+| `--filter-gap` | `8px` | Filter pill spacing |
+
+Shared primitives are `.neb-card`, `.neb-button`, `.neb-filter-group`, and `.neb-filter`. All Grade 6–12 detail routes use the same `.neb-grade-page` template and responsive grid. Do not add route-specific copies of these base styles.
 
 ### Shadow Depths
 
