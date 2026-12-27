@@ -109,16 +109,15 @@ export async function setFirebaseStudentAccountStatus(
  * This is used only by the primary-owner Admin API; users collection listing is
  * separately restricted to the primary administrator by Firestore rules.
  */
-export async function findFirebaseUidForStudentKey(
-  studentKey: string,
+export async function listFirebaseStudentUidMap(
   idToken: string,
   headers: Headers,
   requestUrl: string,
   fetchImpl: typeof fetch = fetch
-): Promise<string | null> {
+): Promise<Map<string, string>> {
   const collectionUrl = `${getFirestoreDocumentsUrl()}/users`;
   let pageToken: string | undefined;
-  let matchedUid: string | null = null;
+  const matches = new Map<string, string>();
 
   for (let page = 0; page < MAX_USER_DOCUMENT_PAGES; page += 1) {
     const url = new URL(collectionUrl);
@@ -150,21 +149,32 @@ export async function findFirebaseUidForStudentKey(
       const uid = fullName.split('/').pop() || '';
       if (!uid || uid.length > 128) continue;
       const derivedKey = await deriveStudentKey(uid, headers, requestUrl);
-      if (derivedKey !== studentKey) continue;
-      if (matchedUid && matchedUid !== uid) {
-        throw new Error('Multiple Firebase identities match this student analytics record.');
+      const existingUid = matches.get(derivedKey);
+      if (existingUid && existingUid !== uid) {
+        throw new Error('Multiple Firebase identities match one student analytics record.');
       }
-      matchedUid = uid;
+      matches.set(derivedKey, uid);
     }
 
     pageToken = typeof pageData.nextPageToken === 'string' && pageData.nextPageToken
       ? pageData.nextPageToken
       : undefined;
-    if (!pageToken) return matchedUid;
+    if (!pageToken) return matches;
   }
 
   if (pageToken) {
     throw new Error('Firebase student directory exceeds the safe account-resolution limit.');
   }
-  return matchedUid;
+  return matches;
+}
+
+export async function findFirebaseUidForStudentKey(
+  studentKey: string,
+  idToken: string,
+  headers: Headers,
+  requestUrl: string,
+  fetchImpl: typeof fetch = fetch
+): Promise<string | null> {
+  const matches = await listFirebaseStudentUidMap(idToken, headers, requestUrl, fetchImpl);
+  return matches.get(studentKey) || null;
 }
