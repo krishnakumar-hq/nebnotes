@@ -408,6 +408,10 @@ export interface ModelPaper {
   timeAllowedHours: number;
   specificationGridNotes: string;
   officialSourceUrl?: string;
+  /** Direct page/PDF URL when the full paper is hosted outside NEB Notes. */
+  paperFileUrl?: string;
+  /** Honest source label, e.g. CDC textbook reference or third-party question bank. */
+  sourceLabel?: string;
   sections: {
     sectionName: string;
     instructions: string;
