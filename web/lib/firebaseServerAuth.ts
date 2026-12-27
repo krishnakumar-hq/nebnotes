@@ -441,9 +441,19 @@ export async function verifyActiveStudentAccount(
       .bind(studentKey)
       .first<{ account_status?: string | null }>();
 
+    // Only a missing row represents a not-yet-tracked account. A present
+    // but malformed status must never be interpreted as an active account.
     if (!row) return { authorized: true, status: 200, studentKey };
+    if (typeof row.account_status !== 'string' || !row.account_status.trim()) {
+      return {
+        authorized: false,
+        status: 503,
+        code: 'ACCOUNT_STATUS_UNAVAILABLE',
+        error: 'Student account status is invalid and access cannot be confirmed.',
+      };
+    }
 
-    const accountStatus = typeof row.account_status === 'string' ? row.account_status : 'active';
+    const accountStatus = row.account_status;
     if (accountStatus === 'active') return { authorized: true, status: 200, studentKey };
 
     if (accountStatus === 'deactivated' || accountStatus === 'deleted' || accountStatus === 'suspended') {
