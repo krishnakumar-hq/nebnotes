@@ -55,7 +55,7 @@ assert.ok(quickAccessStart >= 0 && quickAccessEnd > quickAccessStart, 'homepage 
 const quickAccess = home.slice(quickAccessStart, quickAccessEnd);
 assert.match(quickAccess, /href="\/subjects"/, 'Chapter Notes opens the subject and chapter directory');
 assert.match(quickAccess, /href="\/solutions\?type=mcq#question-bank-mcq-practice"/, 'Practice Questions opens filtered MCQ practice');
-assert.match(quickAccess, /href="\/contact#contact-form"/, 'Contact Us targets the feedback form');
+assert.match(quickAccess, /href="\\/contact#contact-neb-notes"/, 'Contact Us targets the Contact NEB Notes Nepal section');
 assert.doesNotMatch(quickAccess, /href="\/grades"|href="\/bachelors\/csit"|Start from your curriculum|School &amp; University Directories/);
 assert.match(home, /bg-white hover:bg-\[#F1F7F3\]/, 'Explore All Grades uses a light neutral/green treatment');
 assert.doesNotMatch(home, /Ctrl \/ ⌘ K/, 'homepage search button hides the keyboard shortcut hint');
