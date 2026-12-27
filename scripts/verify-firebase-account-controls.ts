@@ -47,19 +47,18 @@ async function main() {
       /malformed/
     );
 
-    let capturedUrl: URL | null = null;
-    let capturedBody: Record<string, unknown> | null = null;
+    const captured: { url?: URL; body?: Record<string, unknown> } = {};
     const patchResponse = await setFirebaseStudentAccountStatus(uid, 'deactivated', idToken, '2026-12-27T00:00:00.000Z', async (input, init) => {
-      capturedUrl = new URL(String(input));
+      captured.url = new URL(String(input));
       assert.equal(init?.method, 'PATCH');
       assert.equal(new Headers(init?.headers).get('authorization'), `Bearer ${idToken}`);
-      capturedBody = JSON.parse(String(init?.body || '{}')) as Record<string, unknown>;
+      captured.body = JSON.parse(String(init?.body || '{}')) as Record<string, unknown>;
       return Response.json({ name: `projects/nebnotes-nepal/databases/(default)/documents/users/${uid}` });
     });
     assert.equal(patchResponse, undefined);
-    assert.ok(capturedUrl);
-    assert.deepEqual(capturedUrl.searchParams.getAll('updateMask.fieldPaths'), ['accountStatus', 'accountStatusUpdatedAt']);
-    assert.deepEqual(capturedBody, {
+    assert.ok(captured.url);
+    assert.deepEqual(captured.url?.searchParams.getAll('updateMask.fieldPaths'), ['accountStatus', 'accountStatusUpdatedAt']);
+    assert.deepEqual(captured.body, {
       fields: {
         accountStatus: { stringValue: 'deactivated' },
         accountStatusUpdatedAt: { stringValue: '2026-12-27T00:00:00.000Z' },
