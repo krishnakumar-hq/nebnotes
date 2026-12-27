@@ -46,7 +46,7 @@ export function getSubjectDisplayCode(
 }
 
 export function getSubjectStreamLabel(
-  subject: Pick<Subject, 'stream' | 'applicableStreams'>,
+  subject: Pick<Subject, 'stream' | 'applicableStreams' | 'category' | 'grade'>,
 ): string | null {
   const applicableStreams = subject.applicableStreams?.filter((stream) => stream !== 'general');
   if (applicableStreams?.length) {
@@ -54,7 +54,11 @@ export function getSubjectStreamLabel(
     return applicableStreams.map((stream) => STREAM_LABELS[stream]).join(' · ');
   }
 
-  if (!subject.stream || subject.stream === 'general') return null;
+  if (!subject.stream || subject.stream === 'general') {
+    return subject.category === 'compulsory' && (subject.grade === '11' || subject.grade === '12')
+      ? 'All streams'
+      : null;
+  }
   return STREAM_LABELS[subject.stream];
 }
 
