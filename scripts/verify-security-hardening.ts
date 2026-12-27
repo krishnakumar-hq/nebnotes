@@ -31,13 +31,13 @@ async function run() {
     for (const source of [registration, login]) {
       assert.doesNotMatch(source, /An account (?:with this email address|already exists with this email)/i);
     }
-    assert.match(registration, /auth\\/email-already-in-use/);
-    assert.match(registration, /Could not complete registration\\. Please check your details and try again\\./);
-    assert.match(login, /auth\\/account-exists-with-different-credential/);
-    assert.match(login, /Google sign-in could not be completed\\. Please try again\\./);
+    assert.ok(registration.includes('auth/email-already-in-use'));
+    assert.ok(registration.includes('Could not complete registration. Please check your details and try again.'));
+    assert.ok(login.includes('auth/account-exists-with-different-credential'));
+    assert.ok(login.includes('Google sign-in could not be completed. Please try again.'));
     const forgotPassword = file('web/app/auth/forgot-password/page.tsx');
-    assert.match(forgotPassword, /auth\\/user-not-found/);
-    assert.match(forgotPassword, /Neutral display message to prevent user enumeration/);
+    assert.ok(forgotPassword.includes('auth/user-not-found'));
+    assert.ok(forgotPassword.includes('Neutral display message to prevent user enumeration'));
     console.log('PASS [0]: account registration, Google sign-in and password-reset errors do not disclose account existence.');
   }
 
