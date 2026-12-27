@@ -138,8 +138,14 @@ function ProfileContent() {
       setDisplayName(profile.displayName || user?.displayName || '');
       setPhoneInput(profile.phoneNumber || '+977 ');
       setDateOfBirth(profile.dateOfBirth || '');
-      setSelectedGrade(profile.preferences?.targetGrade || '12');
-      setSelectedStream(profile.preferences?.targetStream || 'science');
+      const profileGrade = profile.preferences?.targetGrade || '12';
+      const savedStream = profile.preferences?.targetStream || 'science';
+      setSelectedGrade(profileGrade);
+      setSelectedStream(profileGrade === '11' || profileGrade === '12'
+        ? (HIGHER_SECONDARY_STREAMS.includes(savedStream as (typeof HIGHER_SECONDARY_STREAMS)[number])
+          ? savedStream
+          : 'science')
+        : 'general');
       setCurrentSchool(profile.education?.currentSchool || '');
       setAcademicYear(profile.education?.academicYear || '');
       setStudyStatus(profile.education?.studyStatus || 'currently_studying');
@@ -249,8 +255,14 @@ function ProfileContent() {
       setDisplayName(profile.displayName || user?.displayName || '');
       setPhoneInput(profile.phoneNumber || '+977 ');
       setDateOfBirth(profile.dateOfBirth || '');
-      setSelectedGrade(profile.preferences?.targetGrade || '12');
-      setSelectedStream(profile.preferences?.targetStream || 'science');
+      const profileGrade = profile.preferences?.targetGrade || '12';
+      const savedStream = profile.preferences?.targetStream || 'science';
+      setSelectedGrade(profileGrade);
+      setSelectedStream(profileGrade === '11' || profileGrade === '12'
+        ? (HIGHER_SECONDARY_STREAMS.includes(savedStream as (typeof HIGHER_SECONDARY_STREAMS)[number])
+          ? savedStream
+          : 'science')
+        : 'general');
       setCurrentSchool(profile.education?.currentSchool || '');
       setAcademicYear(profile.education?.academicYear || '');
       setStudyStatus(profile.education?.studyStatus || 'currently_studying');
