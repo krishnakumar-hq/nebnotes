@@ -114,6 +114,9 @@ jobs:
       - name: Verify P1 Admin operational workflows
         run: npm run test:p1-admin-workflows
 
+      - name: Verify P2 academic authoring, portability and governance workflows
+        run: npm run test:p2-academic-workflows
+
       - name: Verify proof-bound Admin student account actions and audit controls
         run: npm run test:p0-admin-account
 
