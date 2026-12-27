@@ -64,7 +64,47 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json().catch(() => null);
+    let rawText = '';
+    const reader = req.body?.getReader();
+    if (!reader) {
+      return NextResponse.json(
+        { success: false, error: 'invalid_json', message: 'A JSON request body is required.' },
+        { status: 400 }
+      );
+    }
+    const decoder = new TextDecoder();
+    let bodyBytes = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        bodyBytes += value.byteLength;
+        if (bodyBytes > 12_288) {
+          await reader.cancel().catch(() => undefined);
+          return NextResponse.json(
+            { success: false, error: 'payload_too_large', message: 'The report is too large. Please shorten it and retry.' },
+            { status: 413 }
+          );
+        }
+        rawText += decoder.decode(value, { stream: true });
+      }
+      rawText += decoder.decode();
+    } catch {
+      return NextResponse.json(
+        { success: false, error: 'invalid_json', message: 'The request body could not be read. Please retry.' },
+        { status: 400 }
+      );
+    }
+
+    let body: unknown = null;
+    try {
+      body = JSON.parse(rawText);
+    } catch {
+      return NextResponse.json(
+        { success: false, error: 'invalid_json', message: 'Invalid JSON request body.' },
+        { status: 400 }
+      );
+    }
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return NextResponse.json(
         { success: false, error: 'invalid_json', message: 'Invalid request body.' },
