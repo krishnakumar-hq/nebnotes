@@ -62,6 +62,8 @@ const footer = read('web/components/Footer.tsx');
 const provenanceCard = read('web/components/ProvenanceCard.tsx');
 
 assert.doesNotMatch(modelPage, /Official Source/);
+assert.match(modelPage, /Each paper shows its recorded source status/);
+assert.doesNotMatch(modelPage, /source-backed question sets/);
 assert.match(modelPage, /sourcePresentation\.url \? \(/);
 assert.match(modelPage, /href=\{sourcePresentation\.url\}/);
 assert.match(modelPage, /getPaperSourcePresentation/);
