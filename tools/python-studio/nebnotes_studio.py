@@ -36,6 +36,8 @@ except ImportError:  # Pillow is installed by the Windows installer; keep a safe
     ImageTk = None
 
 from cloud.admin_export import build_admin_import_instructions, build_admin_panel_payload, build_ordered_blocks_from_markdown
+from cloud.draft_backup import export_draft_library_backup
+from cloud.importers import import_docx, import_legacy_html, import_legacy_text, import_pdf, import_pptx
 from cloud.block_model import blocks_to_markdown, markdown_to_blocks, stage_block_media, upload_staged_media_to_d1, validate_blocks_for_publish, validate_math_markdown
 from cloud.d1_admin_client import AdminApiError, D1AdminClient
 from cloud.draft_workspace import MCQ_CONTENT_LABEL, VISIBLE_CONTENT_LABELS, contexts_match_for_lesson, context_identity, display_content_label_for_draft, draft_has_authored_content, find_matching_workspace_draft, question_type_for_label
@@ -708,6 +710,22 @@ def normalize_math_markdown(markdown: str) -> str:
         result.append(line)
     return "".join(result)
 
+def validate_audio(path: Path) -> None:
+    """Validate supported local audio signatures before package restoration."""
+    data = path.read_bytes()
+    ext = path.suffix.lower()
+    if not data or len(data) > 12 * 1024 * 1024:
+        raise ValueError("Audio files must be non-empty and no larger than 12 MB")
+    valid = (
+        (ext == ".mp3" and (data.startswith(b"ID3") or (len(data) > 1 and data[0] == 0xFF and (data[1] & 0xE0) == 0xE0)))
+        or (ext == ".wav" and len(data) >= 12 and data.startswith(b"RIFF") and data[8:12] == b"WAVE")
+        or (ext == ".ogg" and data.startswith(b"OggS"))
+        or (ext == ".m4a" and len(data) >= 12 and data[4:8] == b"ftyp")
+    )
+    if not valid:
+        raise ValueError("Only valid MP3, WAV, OGG and M4A audio files are supported")
+
+
 def validate_video(path: Path) -> None:
     data = path.read_bytes()
     if not data or len(data) > 50 * 1024 * 1024:
@@ -723,7 +741,7 @@ def validate_video(path: Path) -> None:
 CONTENT_MODEL_VERSION = 1
 ORDERED_MEDIA_RE = re.compile(
     r"!\[(?P<alt>[^\]\n]*)\]\((?P<image>/(?:images/(?:notes|csit|editor-content)|notices)/[^)\s]+)\)"
-    r"|@\[(?P<kind>pdf|video|slides|pptx|docx)\]\((?P<media>/(?:documents/editor-content|videos/editor-content)/[^)|\s]+)(?:\|(?P<caption>[^)]*))?\)",
+    r"|@\[(?P<kind>pdf|video|slides|pptx|docx|audio)\]\((?P<media>/(?:documents/editor-content|videos/editor-content|audio/editor-content)/[^)|\s]+)(?:\|(?P<caption>[^)]*))?\)",
     re.IGNORECASE,
 )
 
@@ -4253,6 +4271,8 @@ class ContentStudio(tk.Tk):
             return ROOT / "web/public/documents/editor-content", "/documents/editor-content"
         if kind == "docx":
             return ROOT / "web/public/documents/editor-content", "/documents/editor-content"
+        if kind == "audio":
+            return ROOT / "web/public/audio/editor-content", "/audio/editor-content"
         raise ValueError(f"Unsupported academic package asset kind: {kind!r}")
 
     def _import_package(self):
