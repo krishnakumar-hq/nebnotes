@@ -64,7 +64,7 @@ async function verifyFirebaseSessionNotRevoked(
     account.localId !== uid ||
     account.disabled !== false ||
     !Number.isSafeInteger(validSince) ||
-    validSince <= 0 ||
+    validSince < 0 ||
     authTimeSeconds < validSince
   ) {
     throw new Error('Firebase session is invalid or has been revoked.');
