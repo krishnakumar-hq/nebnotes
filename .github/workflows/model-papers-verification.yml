@@ -70,8 +70,9 @@ jobs:
         run: npm run test:security
 
       - name: Lint changed web surfaces
+        working-directory: web
         run: >
-          npm --prefix web exec -- eslint
+          npm exec -- eslint
           app/model-papers/page.tsx
           app/api/model-papers/route.ts
           components/admin/ModelPaperManager.tsx
