@@ -278,7 +278,7 @@ function RegisterContent() {
       } else if (e.code === 'auth/weak-password') {
         setError('Password is too weak. Use at least 10 characters with uppercase, lowercase, a number, and a special symbol.');
       } else {
-        setError(e.message || 'Could not complete registration. Please try again.');
+        setError('Could not complete registration. Please check your details and try again.');
       }
     } finally {
       setLoading(false);
