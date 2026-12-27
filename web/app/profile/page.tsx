@@ -1358,7 +1358,7 @@ function ProfileContent() {
         </h2>
         <p className="text-xs text-[#6E6E73] leading-relaxed">
           Your student account and learning records are protected under NEB Notes Nepal privacy standards. For verified account or data deletion requests by a student, guardian, or administrator, please contact us via the{' '}
-          <Link href="/contact" className="text-[#0071E3] font-semibold hover:underline">
+          <Link href="/contact#contact-neb-notes" className="text-[#0071E3] font-semibold hover:underline">
             Support & Contact page
           </Link>
           .
