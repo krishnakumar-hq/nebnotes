@@ -341,6 +341,8 @@ async function runTests() {
   assert.ok(firestoreRules.includes('resource.data.unitNumber == 1'));
   assert.ok(
     firestoreRules.includes('isEmailVerified() && isStudentAccountActive() && resource.data.unitNumber is int && resource.data.unitNumber >= 2')
+  assert.ok(firestoreRules.includes('function isValidStudentAccountInitialization(userId)'));
+  assert.ok(firestoreRules.includes("!('accountStatus' in resource.data)"));
   );
   assert.ok(firestoreRules.includes('selectedSemester'));
 
