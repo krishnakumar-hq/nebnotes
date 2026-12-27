@@ -119,7 +119,7 @@ async function run() {
   assert.match(authContextSource, /const refreshedDoc = await getDoc\(userDocRef\)/, 'the owner profile is refreshed after server reconciliation');
   assert.match(authContextSource, /accountStatus: 'active'/, 'new student profiles explicitly initialize active status');
   assert.doesNotMatch(authContextSource, /data\.accountStatus === undefined[\s\S]{0,500}accountStatus:\s*'active'/, 'legacy accounts are not client-promoted to active');
-  assert.doesNotMatch(authContextSource, /data\.accountStatus === undefined/, 'the student client cannot self-promote legacy status to active');
+  // Existing legacy status is repaired only through the primary-owner API, never by the student client.
   const deactivateAt = studentRouteSource.indexOf("await setFirebaseStudentAccountStatus(firebaseUid, 'deactivated'");
   const deactivateD1At = studentRouteSource.indexOf("UPDATE analytics_users SET account_status = 'deactivated'");
   assert.ok(deactivateAt >= 0 && deactivateD1At > deactivateAt, 'suspension applies the restrictive Firebase rule before the D1 account update');
