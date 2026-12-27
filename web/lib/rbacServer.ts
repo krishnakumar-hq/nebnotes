@@ -346,7 +346,11 @@ export async function resolveEffectiveStaffPermissions(
     throw new Error('The custom staff permission policy could not be verified.');
   }
   if (!profile) return baseline;
-  if (profile.role !== role || typeof profile.permissions_json !== 'string' || profile.permissions_json.length > 8_000) {
+  // A role change invalidates the old overlay. Fall back to the new role's
+  // immutable baseline rather than applying stale permissions or locking out
+  // an account before the primary owner can review the new assignment.
+  if (profile.role !== role) return baseline;
+  if (typeof profile.permissions_json !== 'string' || profile.permissions_json.length > 8_000) {
     return [];
   }
 
@@ -553,7 +557,7 @@ export async function requirePermission(
           uid: verified.uid,
           email: verified.email,
           role: resolved.role,
-          permissions: getPermissionsForRole(resolved.role),
+          permissions: effectivePermissions,
           isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
           authTime,
           idToken,
@@ -588,7 +592,7 @@ export async function requirePermission(
           uid: verified.uid,
           email: verified.email,
           role: resolved.role,
-          permissions: getPermissionsForRole(resolved.role),
+          permissions: effectivePermissions,
           isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
           authTime,
           idToken,
@@ -603,7 +607,7 @@ export async function requirePermission(
         uid: verified.uid,
         email: verified.email,
         role: resolved.role,
-        permissions: getPermissionsForRole(resolved.role),
+        permissions: effectivePermissions,
         isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
         authTime,
         idToken,
@@ -617,7 +621,7 @@ export async function requirePermission(
         uid: verified.uid,
         email: verified.email,
         role: resolved.role,
-        permissions: getPermissionsForRole(resolved.role),
+        permissions: effectivePermissions,
         isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
         authTime,
         idToken,
@@ -631,7 +635,7 @@ export async function requirePermission(
         uid: verified.uid,
         email: verified.email,
         role: resolved.role,
-        permissions: getPermissionsForRole(resolved.role),
+        permissions: effectivePermissions,
         isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
         authTime,
         idToken,
@@ -647,7 +651,7 @@ export async function requirePermission(
     email: verified.email,
     emailVerified: verified.emailVerified,
     role: resolved.role,
-    permissions: getPermissionsForRole(resolved.role),
+    permissions: effectivePermissions,
     isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
     authTime,
     idToken,
