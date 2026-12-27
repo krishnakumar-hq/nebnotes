@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { NextRequest } from 'next/server';
 import { POST as contactPost } from '../web/app/api/contact/route';
@@ -37,6 +38,14 @@ function createD1(sqlite: DatabaseSync): D1DatabaseLike {
 }
 
 async function main() {
+  const dashboardSource = readFileSync('web/app/dashboard/DashboardClient.tsx', 'utf8');
+  const reportSource = readFileSync('web/components/StudentIssueReport.tsx', 'utf8');
+  assert.match(dashboardSource, /<StudentIssueReport/, 'the authenticated student dashboard exposes the report workflow');
+  assert.match(reportSource, /fetch\('\/api\/contact'/, 'student reports submit to the central support endpoint');
+  assert.match(reportSource, /Authorization: `Bearer \$\{idToken\}`/, 'student reports include the Firebase identity token');
+  assert.match(reportSource, /TurnstileWidget action="contact"/, 'student reports require the contact security challenge');
+  assert.match(reportSource, /ticketId/, 'students receive a persistent support ticket reference');
+
   const sqlite = new DatabaseSync(':memory:');
   sqlite.exec(`
     CREATE TABLE api_rate_limit_windows (
