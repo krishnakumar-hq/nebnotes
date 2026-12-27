@@ -136,9 +136,18 @@ async function runTests() {
     if (
       requestUrl.protocol === 'https:' &&
       requestUrl.hostname === 'firestore.googleapis.com' &&
-      requestUrl.pathname.startsWith('/v1/projects/')
+      requestUrl.pathname.startsWith('/v1/projects/') &&
+      requestUrl.pathname.includes('/documents/users/')
     ) {
-      return new Response(JSON.stringify([]), { status: 200 });
+      return new Response(null, { status: 404 });
+    }
+    if (
+      requestUrl.protocol === 'https:' &&
+      requestUrl.hostname === 'firestore.googleapis.com' &&
+      requestUrl.pathname.startsWith('/v1/projects/') &&
+      requestUrl.pathname.endsWith('/documents/users')
+    ) {
+      return Response.json({ documents: [] });
     }
     return originalFetch(input, init);
   }) as typeof fetch;
