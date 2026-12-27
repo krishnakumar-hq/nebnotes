@@ -204,8 +204,16 @@ async function run() {
   const deletedAccess = await verifyActiveStudentAccount(PRIMARY_SUPER_ADMIN_UID, verifiedHeaders, studentStatusUrl);
   assert.equal(deletedAccess.authorized, false, 'retired account is blocked at the central account gate');
   await localD1.prepare(
+    `UPDATE analytics_users SET account_status='unknown_status', deleted_at=NULL, updated_at=?1 WHERE student_key=?2`
+  ).bind(nowIso, studentKey).run();
+  const malformedAccess = await verifyActiveStudentAccount(PRIMARY_SUPER_ADMIN_UID, verifiedHeaders, studentStatusUrl);
+  assert.equal(malformedAccess.authorized, false, 'unrecognized account status must fail closed');
+  assert.equal(malformedAccess.status, 503);
+  await localD1.prepare(
     `UPDATE analytics_users SET account_status='active', deleted_at=NULL, updated_at=?1 WHERE student_key=?2`
   ).bind(nowIso, studentKey).run();
+  const restoredAccess = await verifyActiveStudentAccount(PRIMARY_SUPER_ADMIN_UID, verifiedHeaders, studentStatusUrl);
+  assert.equal(restoredAccess.authorized, true, 'explicitly restored student accounts may access protected resources');
 
   const publicCourse = await getResources(request(`courseId=${courseId}`));
   assert.equal(publicCourse.status, 200);
