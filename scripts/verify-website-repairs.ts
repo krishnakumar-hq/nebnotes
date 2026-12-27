@@ -58,6 +58,7 @@ assert.match(quickAccess, /href="\/solutions\?type=mcq#question-bank-mcq-practic
 assert.match(quickAccess, /href="\/contact#contact-neb-notes"/, 'Contact Us targets the Contact NEB Notes Nepal section');
 const contactPage = read('web/app/contact/page.tsx');
 const contributePage = read('web/app/contribute-notes/page.tsx');
+const footer = read('web/components/Footer.tsx');
 assert.match(contactPage, /id="contact-neb-notes"/, 'Contact page has its own scroll target');
 assert.match(contactPage, /h1 id="contact-neb-notes-heading"/, 'Contact NEB Notes Nepal is the Contact page heading');
 assert.match(contactPage, /Student Feedback & Suggestions/, 'Contact page retains the feedback form');
