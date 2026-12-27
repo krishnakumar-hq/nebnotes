@@ -136,8 +136,15 @@ class DraftLibraryBackupTests(unittest.TestCase):
                 json.dumps({"temporary": "recovery snapshot"}), encoding="utf-8"
             )
             output = base / "complete-backup.zip"
+            predictable_temp = base / "complete-backup.zip.tmp"
+            predictable_temp.write_text("do not overwrite this file", encoding="utf-8")
 
             result = export_draft_library_backup(draft_root, public_root, output)
+
+            self.assertEqual(
+                predictable_temp.read_text(encoding="utf-8"),
+                "do not overwrite this file",
+            )
             self.assertEqual(result["drafts"], 2)
             self.assertEqual(result["assets"], 1)
             with zipfile.ZipFile(output, "r") as archive:
