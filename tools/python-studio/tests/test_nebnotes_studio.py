@@ -834,17 +834,21 @@ class MediaAndDraftTests(unittest.TestCase):
 
 
 class RegistryIntegrationTests(unittest.TestCase):
-    def fixture_repo(self, root: Path):
+    def fixture_repo(self, root: Path, notes_alias: str = "EDITOR_STUDIO_SCHOOL_NOTES"):
         data = root / "shared/data"
         (data / "bachelors").mkdir(parents=True, exist_ok=True)
         for filename in ("csitCoursesSem1to4.ts", "csitCoursesSem5to6.ts", "csitCoursesSem7to8.ts"):
             (data / "bachelors" / filename).write_text("export const COURSES = [];", encoding="utf-8")
         rows = COURSES
         (data / "bachelors/csitCoursesSem1to4.ts").write_text("export const COURSES = " + json.dumps(rows) + ";", encoding="utf-8")
-        old_notes = "// legacy module must be preserved\nexport const EDITOR_SCHOOL_NOTES = [];\n"
+        old_notes = f"// legacy module must be preserved\nexport const {notes_alias} = [];\n"
         (data / "editorGeneratedSchoolNotes.ts").write_text(old_notes, encoding="utf-8")
         (data / "editorGeneratedSchoolQuestions.ts").write_text("export const EDITOR_SCHOOL_QUESTIONS = [];\n", encoding="utf-8")
-        (data / "notes.ts").write_text("import { EDITOR_SCHOOL_NOTES } from './editorGeneratedSchoolNotes';\nexport const CHAPTER_NOTES = [\n  ...EDITOR_SCHOOL_NOTES,\n];\n", encoding="utf-8")
+        (data / "notes.ts").write_text(
+            f"import {{ {notes_alias} }} from './editorGeneratedSchoolNotes';\n"
+            f"export const CHAPTER_NOTES = [\n  ...{notes_alias},\n];\n",
+            encoding="utf-8",
+        )
         (data / "questions.ts").write_text("import { EDITOR_SCHOOL_QUESTIONS } from './editorGeneratedSchoolQuestions';\nimport { CORE_SOLVED_QUESTIONS } from './core';\nexport const SOLVED_QUESTIONS = [\n  ...CORE_SOLVED_QUESTIONS,\n];\n", encoding="utf-8")
         (data / "assignments.ts").write_text("import { BASIC_SECONDARY_ASSIGNMENTS } from './basicSecondaryAssignments';\nexport const ASSIGNMENTS = [\n  ...BASIC_SECONDARY_ASSIGNMENTS,\n];\n", encoding="utf-8")
         (data / "importantQuestions.ts").write_text("import { GRADE12_NEPALI_IMPORTANT_QUESTIONS } from './grade12NepaliImportantQuestions';\nexport const IMPORTANT_QUESTIONS = [\n  ...GRADE12_NEPALI_IMPORTANT_QUESTIONS,\n];\n", encoding="utf-8")
@@ -863,6 +867,32 @@ class RegistryIntegrationTests(unittest.TestCase):
         (school / "one.note.json").write_text(json.dumps({"id": "note-one"}), encoding="utf-8")
         return data
 
+    def test_notes_registry_supports_legacy_export_alias_without_name_collision(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            data = self.fixture_repo(root, notes_alias="EDITOR_SCHOOL_NOTES")
+
+            studio.integrate_registries(root)
+            studio.integrate_registries(root)
+
+            notes = (data / "notes.ts").read_text(encoding="utf-8")
+            generated = (data / "editorGeneratedStudioSchoolNotes.ts").read_text(encoding="utf-8")
+
+            self.assertIn(
+                "import { EDITOR_SCHOOL_NOTES } from './editorGeneratedSchoolNotes';",
+                notes,
+            )
+            self.assertIn(
+                "import { EDITOR_CONTENT_STUDIO_SCHOOL_NOTES } from './editorGeneratedStudioSchoolNotes';",
+                notes,
+            )
+            self.assertIn("  ...EDITOR_SCHOOL_NOTES,", notes)
+            self.assertIn("  ...EDITOR_CONTENT_STUDIO_SCHOOL_NOTES,", notes)
+            self.assertIn(
+                "export const EDITOR_CONTENT_STUDIO_SCHOOL_NOTES: ChapterNote[] = [",
+                generated,
+            )
+
     def test_generated_school_registries_are_isolated_and_bachelors_units_partitioned(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -874,8 +904,8 @@ class RegistryIntegrationTests(unittest.TestCase):
             # versions after publishing the same category more than once.
             managed = {
                 "notes.ts": [
-                    "import { EDITOR_STUDIO_SCHOOL_NOTES } from './editorGeneratedStudioSchoolNotes';",
-                    "  ...EDITOR_STUDIO_SCHOOL_NOTES,",
+                    "import { EDITOR_CONTENT_STUDIO_SCHOOL_NOTES } from './editorGeneratedStudioSchoolNotes';",
+                    "  ...EDITOR_CONTENT_STUDIO_SCHOOL_NOTES,",
                 ],
                 "questions.ts": [
                     "import { EDITOR_STUDIO_SCHOOL_QUESTIONS } from './editorGeneratedStudioSchoolQuestions';",
