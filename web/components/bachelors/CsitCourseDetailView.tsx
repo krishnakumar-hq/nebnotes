@@ -263,7 +263,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
   const { getOverride } = usePublishedCurriculumOverrides('csit');
   const courseOverride = getOverride('course', course.id);
   const displayCourseTitle = courseOverride?.title || course.title;
-  const displayCourseDescription = courseOverride?.description || course.description;
+  const displayCourseDescription = courseOverride?.description ?? course.description;
   const displayUnitTitle = (unit: BachelorCourseUnit) => getOverride('unit', unit.id)?.title || unit.title;
   const toast = useToast();
   const isServerAdmin = useServerAdminCheck(user);
@@ -1002,7 +1002,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
                 unitNumber={focusedUnit!.unitNumber}
                 unitTitle={focusedUnit!.title}
                 courseCode={course.courseCode}
-                courseTitle={course.title}
+                courseTitle={displayCourseTitle}
                 returnUrl={currentUnitPath}
                 unit1Url={unit1Url}
               />
@@ -1252,7 +1252,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
             courseId={course.id}
             unitId={focusedUnit.id}
             unitNumber={focusedUnit.unitNumber}
-            subjectTitle={course.courseCode + ' · ' + course.title}
+            subjectTitle={course.courseCode + ' · ' + displayCourseTitle}
             chapters={[{
               id: focusedUnit.id,
               title: 'Unit ' + focusedUnit.unitNumber + ': ' + focusedUnit.title,
