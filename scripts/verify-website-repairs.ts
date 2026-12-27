@@ -55,7 +55,7 @@ assert.ok(quickAccessStart >= 0 && quickAccessEnd > quickAccessStart, 'homepage 
 const quickAccess = home.slice(quickAccessStart, quickAccessEnd);
 assert.match(quickAccess, /href="\/subjects"/, 'Chapter Notes opens the subject and chapter directory');
 assert.match(quickAccess, /href="\/solutions\?type=mcq#question-bank-mcq-practice"/, 'Practice Questions opens filtered MCQ practice');
-assert.match(quickAccess, /href="\\/contact#contact-neb-notes"/, 'Contact Us targets the Contact NEB Notes Nepal section');
+assert.match(quickAccess, /href="\/contact#contact-neb-notes"/, 'Contact Us targets the Contact NEB Notes Nepal section');
 assert.match(contactPage, /id="contact-neb-notes"/, 'Contact section has its own scroll target');
 assert.match(contactPage, /h1 id="contribute-notes-heading"/, 'Contribute Notes is the first section heading');
 assert.match(contactPage, /h2 id="contact-neb-notes-heading"/, 'Contact NEB Notes Nepal is a separate section heading');
