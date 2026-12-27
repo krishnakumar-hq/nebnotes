@@ -109,6 +109,9 @@ jobs:
       - name: Verify P0 student account enforcement and centralized support reporting
         run: npm run test:p0-support-reporting
 
+      - name: Syntax-check read-only production D1/media acceptance gate
+        run: node --check scripts/verify-p0-production-acceptance.mjs
+
       - name: Run Bachelor auth security tests
         run: npm run test:bachelors-auth
 
