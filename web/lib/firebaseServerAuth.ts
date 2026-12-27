@@ -437,13 +437,22 @@ export async function verifyActiveStudentAccount(
     }
 
     const row = await db
-      .prepare('SELECT account_status FROM analytics_users WHERE student_key = ?1 LIMIT 1')
+      .prepare('SELECT account_status, deleted_at FROM analytics_users WHERE student_key = ?1 LIMIT 1')
       .bind(studentKey)
-      .first<{ account_status?: string | null }>();
+      .first<{ account_status?: string | null; deleted_at?: string | null }>();
 
     // Only a missing row represents a not-yet-tracked account. A present
     // but malformed status must never be interpreted as an active account.
     if (!row) return { authorized: true, status: 200, studentKey };
+    if (row.deleted_at !== null && row.deleted_at !== undefined) {
+      return {
+        authorized: false,
+        status: 403,
+        studentKey,
+        code: 'STUDENT_ACCOUNT_SUSPENDED',
+        error: 'Access to this retired student account has been suspended. Contact NEB Notes Nepal support for assistance.',
+      };
+    }
     if (typeof row.account_status !== 'string' || !row.account_status.trim()) {
       return {
         authorized: false,
