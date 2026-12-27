@@ -261,6 +261,17 @@ export function ModelPaperManager({ user }: { user: User }) {
       const questionCount = paperSections.reduce((sum, section) => sum + section.questions.length, 0);
       if (!questionCount && !safePaperUrl) throw new Error('Add at least one question or provide a secure source-paper URL.');
       if (questionCount > 250) throw new Error('A model paper may contain up to 250 question items.');
+      if (status === 'needs_review' && questionCount > 0) {
+        const missingSolutions = paperSections.flatMap((section) => section.questions)
+          .filter((question) => !question.fullSolution?.trim());
+        if (missingSolutions.length > 0) {
+          throw new Error(`Complete every answer / worked solution before submitting this paper for review. ${missingSolutions.length} question(s) still need a solution. You can save a private draft meanwhile.`);
+        }
+        const sectionMarks = paperSections.reduce((sum, section) => sum + section.totalMarks, 0);
+        if (Math.abs(sectionMarks - full) > 0.001) {
+          throw new Error(`Section totals add up to ${sectionMarks}, but the paper full marks are ${full}. Correct the section totals before review.`);
+        }
+      }
 
       const paperId = typeof editing?.metadata.modelPaperId === 'string'
         ? editing.metadata.modelPaperId
