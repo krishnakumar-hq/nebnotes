@@ -134,8 +134,9 @@ async function run() {
   assert.match(pagesGatewaySource, /\/api\/auth\/profile-bootstrap/, 'Pages gateway forwards the trusted pepper to the bootstrap route');
   assert.match(gatewayVerificationSource, /\/api\/auth\/profile-bootstrap/, 'gateway secret-forwarding test covers profile bootstrap');
     assert.match(authContextSource, /await setDoc\(userDocRef, removeUndefined\(fallbackProfile\)/, 'missing Auth-only profiles are persisted to Firestore on sign-in');
-  assert.match(authContextSource, /data\.accountStatus === undefined[\s\S]*?EOEsG9lRroa5NjqAnGLSOU8VWi93[\s\S]*?\/api\/admin\/students/, 'only the immutable primary owner can trigger legacy status reconciliation');
-  assert.match(authContextSource, /const refreshedDoc = await getDoc\(userDocRef\)/, 'the owner profile is refreshed after server reconciliation');
+  assert.match(authContextSource, /firebaseUser\.uid === PRIMARY_SUPER_ADMIN_UID/, 'only the immutable primary owner can trigger legacy status reconciliation');
+  assert.match(authContextSource, /ensurePrimaryOwnerAccountControlsReconciled/, 'owner login initiates the versioned one-time account-control migration');
+  assert.match(authContextSource, /ownerAccountControlsReconciled && data\.accountStatus === undefined/, 'the owner profile is refreshed after server reconciliation');
   assert.match(authContextSource, /accountStatus: 'active'/, 'new student profiles explicitly initialize active status');
   assert.doesNotMatch(authContextSource, /data\.accountStatus === undefined[\s\S]{0,500}accountStatus:\s*'active'/, 'legacy accounts are not client-promoted to active');
   // Existing legacy status is repaired only through the primary-owner API, never by the student client.
