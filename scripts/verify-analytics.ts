@@ -90,8 +90,13 @@ async function runTests() {
     path.resolve('migrations/0002_quiz_verification_and_optout.sql'),
     'utf8'
   );
+  const migration13Sql = fs.readFileSync(
+    path.resolve('migrations/0013_admin_portal_contests_and_activity.sql'),
+    'utf8'
+  );
   sqlite.exec(migrationSql);
   sqlite.exec(migration2Sql);
+  sqlite.exec(migration13Sql);
   const d1 = createSqliteD1Adapter(sqlite);
   (globalThis as unknown as Record<string, unknown>).__MOCK_ANALYTICS_DB__ = d1;
 
@@ -160,6 +165,7 @@ async function runTests() {
   const studioSqlite = new DatabaseSync(':memory:');
   studioSqlite.exec(migrationSql);
   studioSqlite.exec(migration2Sql);
+  studioSqlite.exec(migration13Sql);
   const studioD1 = createSqliteD1Adapter(studioSqlite);
   const studioTestId = 'published-test-server-grade-001';
   (MCQ_ANSWER_KEY_MAP as Record<string, readonly string[]>)[studioTestId] = ['B'];
