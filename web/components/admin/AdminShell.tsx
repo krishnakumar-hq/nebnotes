@@ -42,6 +42,7 @@ export type AdminSectionId =
   | 'students'
   | 'schoolContent'
   | 'modelPapers'
+  | 'flashcards'
   | 'library'
   | 'calendar'
   | 'coverage'
@@ -113,6 +114,12 @@ const SECTION_META: Record<AdminSectionId, { breadcrumb: string; title: string; 
     title: 'Question Paper & Model Paper Manager',
     footerLine1: 'Grades 6–12',
     footerLine2: 'Protected authoring • Editorial review • Controlled publishing',
+  },
+  flashcards: {
+    breadcrumb: 'Flashcard Authoring',
+    title: 'Structured Academic Flashcards',
+    footerLine1: 'Grades 6–12',
+    footerLine2: 'Chapter-linked • Versioned drafts • Editorial review',
   },
   library: {
     breadcrumb: 'Unified Content Library',
@@ -264,6 +271,7 @@ export function AdminShell({
     { id: 'students', label: 'Student Management', icon: Users, requiredPerm: 'students.read', group: 'workspace' },
     { id: 'schoolContent', label: 'School Contents', icon: BookOpen, requiredPerm: 'content.read', group: 'content' },
     { id: 'modelPapers', label: 'Question Papers & Model Papers', icon: BookOpen, requiredPerm: 'content.create', group: 'content' },
+    { id: 'flashcards', label: 'Flashcard Authoring', icon: BookOpen, requiredPerm: 'content.create', group: 'content' },
     { id: 'library', label: 'Unified Content Library', icon: FolderOpen, requiredPerm: 'content.read', group: 'content' },
     { id: 'coverage', label: 'School Curriculum', icon: GitBranch, requiredPerm: 'content.read', group: 'content' },
     { id: 'bachelors', label: "Bachelor's (CSIT)", icon: Terminal, requiredPerm: 'content.read', group: 'content' },
@@ -284,6 +292,7 @@ export function AdminShell({
   const visibleItems = navItems.filter((item) => {
     if (item.id === 'calendar' && !isPrimarySuperAdmin) return false;
     if (item.id === 'modelPapers' && !isPrimarySuperAdmin) return false;
+    if (item.id === 'flashcards' && !isPrimarySuperAdmin) return false;
     if (item.id === 'academicStudio' && !isPrimarySuperAdmin) return false;
     if (item.id === 'notifications' && !isPrimarySuperAdmin) return false;
     if (!item.requiredPerm) return true;
