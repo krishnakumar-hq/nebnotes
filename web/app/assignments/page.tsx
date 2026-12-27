@@ -7,6 +7,7 @@ import { Breadcrumb } from '../../components/Breadcrumb';
 import { MathRenderer } from '../../components/MathRenderer';
 import { BookmarkButton } from '../../components/BookmarkButton';
 import { dataStore } from '../../lib/dataStore';
+import { getSubjectCategoryLabel, getSubjectDisplayCode } from '../../../shared/subjectAcademicMetadata';
 import { GradeId } from '../../../shared';
 import {
   Clock,
@@ -21,7 +22,9 @@ function AssignmentsContent() {
   const [selectedGrade, setSelectedGrade] = useState<string>(initialGrade);
   const [selectedSubject, setSelectedSubject] = useState<string>(initialSubjectId);
 
-  const allSubjects = dataStore.getSubjects();
+  const allSubjects = dataStore.getSubjects(
+    selectedGrade !== 'all' ? (selectedGrade as GradeId) : undefined,
+  );
   const assignments = dataStore.getAssignments({
     grade: selectedGrade !== 'all' ? (selectedGrade as GradeId) : undefined,
     subjectId: selectedSubject !== 'all' ? selectedSubject : undefined,
@@ -63,7 +66,7 @@ function AssignmentsContent() {
           <option value="all">All Subjects</option>
           {allSubjects.map((s) => (
             <option key={s.id} value={s.id}>
-              {s.name} (Class {s.grade})
+              {s.name} (Class {s.grade}) · {getSubjectDisplayCode(s)} · {getSubjectCategoryLabel(s)}
             </option>
           ))}
         </select>
