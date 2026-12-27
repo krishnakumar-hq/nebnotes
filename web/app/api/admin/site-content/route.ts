@@ -3,6 +3,7 @@ import publishedMcqs from '../../../../../shared/data/publishedMcqs.json';
 import { validManagedMcqMetadata } from '../../../../lib/managedSchoolMcqs';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
+import { readPlatformSettingsGroup } from '../../../../lib/platformSettings';
 import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
 import { recordAdminActivity } from '../../../../lib/adminActivity';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
@@ -65,6 +66,8 @@ export async function GET(req: NextRequest) {
   if (!auth.authorized) return jsonError(auth.error || 'Forbidden', auth.status);
   const db = getAnalyticsDb();
   if (!db) return jsonError('Cloudflare D1 is unavailable.', 503);
+  const workflowSettings = await readPlatformSettingsGroup(db, 'workflow', { defaultSortOrder: 'newest-first' });
+  const sortDirection = workflowSettings.defaultSortOrder === 'oldest-first' ? 'ASC' : 'DESC';
 
   try {
     const searchParams = new URL(req.url).searchParams;
@@ -91,14 +94,14 @@ export async function GET(req: NextRequest) {
       ? await db.prepare(
           `SELECT * FROM managed_site_content
            WHERE json_extract(CASE WHEN json_valid(metadata_json) THEN metadata_json ELSE '{}' END, '$.sourceTool') = ?1
-           ORDER BY updated_at DESC LIMIT 250`
+           ORDER BY updated_at ${sortDirection} LIMIT 250`
         ).bind(sourceTool).all<ContentRow>()
       : type
         ? await db.prepare(
-            `SELECT * FROM managed_site_content WHERE content_type = ?1 ORDER BY updated_at DESC`
+            `SELECT * FROM managed_site_content WHERE content_type = ?1 ORDER BY updated_at ${sortDirection}`
           ).bind(type).all<ContentRow>()
         : await db.prepare(
-            `SELECT * FROM managed_site_content ORDER BY updated_at DESC`
+            `SELECT * FROM managed_site_content ORDER BY updated_at ${sortDirection}`
           ).all<ContentRow>();
     return NextResponse.json({ items: (rows.results ?? []).map(clientItem) }, { headers: HEADERS });
   } catch {

@@ -3,6 +3,7 @@
 import { type FormEvent, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { TurnstileWidget } from './TurnstileWidget';
+import { StudentSupportTickets } from './StudentSupportTickets';
 
 const FEEDBACK_TYPES = [
   'Incorrect answer or study material',
@@ -99,6 +100,7 @@ export function StudentIssueReport({
   };
 
   return (
+    <div className="space-y-4">
     <section className="rounded-2xl border border-[#DCE8DE] bg-white p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
@@ -188,5 +190,7 @@ export function StudentIssueReport({
         </form>
       )}
     </section>
+    <StudentSupportTickets user={user} />
+    </div>
   );
 }

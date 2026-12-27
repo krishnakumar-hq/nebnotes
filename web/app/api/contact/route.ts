@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkSharedRateLimit } from '../../../lib/sharedRateLimit';
 import { getAnalyticsDb } from '../../../lib/analytics/d1Client';
+import { readPlatformSettingsGroup } from '../../../lib/platformSettings';
 import { verifyFirebaseIdToken } from '../../../lib/firebaseServerAuth';
 import { deriveStudentKey } from '../../../lib/analytics/pseudonym';
 import { getClientIp } from '../../../lib/securityUtils';
@@ -19,7 +20,7 @@ const ALLOWED_FEEDBACK_TYPES = [
 
 type FeedbackType = (typeof ALLOWED_FEEDBACK_TYPES)[number];
 
-const RECIPIENT_EMAIL = 'nebnotes1@gmail.com';
+const DEFAULT_RECIPIENT_EMAIL = 'nebnotes1@gmail.com';
 
 function escapeHtml(str: string): string {
   return str
@@ -319,6 +320,16 @@ export async function POST(req: NextRequest) {
       process.env.RESEND_API_KEY ||
       (typeof globalThis !== 'undefined' ? (globalThis as unknown as Record<string, string>).RESEND_API_KEY : undefined);
 
+    const platformSettings = await readPlatformSettingsGroup(getAnalyticsDb(), 'general', {
+      platformName: 'NEB Notes Nepal',
+      supportEmail: DEFAULT_RECIPIENT_EMAIL,
+      maintenanceMode: false,
+    });
+    const platformName = typeof platformSettings.platformName === 'string' && platformSettings.platformName.trim().length >= 3
+      ? platformSettings.platformName.trim().slice(0, 80) : 'NEB Notes Nepal';
+    const recipientEmail = typeof platformSettings.supportEmail === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(platformSettings.supportEmail.trim())
+      ? platformSettings.supportEmail.trim() : DEFAULT_RECIPIENT_EMAIL;
+
     const fromEmail =
       process.env.CONTACT_FROM_EMAIL ||
       (typeof globalThis !== 'undefined' ? (globalThis as unknown as Record<string, string>).CONTACT_FROM_EMAIL : undefined) ||
@@ -337,7 +348,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Construct plain-text email content
-    const emailText = `NEB NOTES NEPAL — NEW STUDENT FEEDBACK & SUGGESTION
+    const emailText = `${platformName.toUpperCase()} — NEW STUDENT FEEDBACK & SUGGESTION
 --------------------------------------------------
 Feedback Type : ${cleanFeedbackType}
 Subject       : ${cleanSubject}
@@ -350,7 +361,7 @@ MESSAGE / SUGGESTION:
 --------------------------------------------------
 ${cleanMessage}
 --------------------------------------------------
-Delivered by NEB Notes Nepal feedback system (https://nebnotes.pages.dev)`;
+Delivered by ${platformName} feedback system (https://nebnotes.pages.dev)`;
 
     // Construct HTML email content
     const emailHtml = `<!DOCTYPE html>
@@ -374,7 +385,7 @@ Delivered by NEB Notes Nepal feedback system (https://nebnotes.pages.dev)`;
 <body>
   <div class="card">
     <div class="header">
-      <h2>NEB Notes Nepal — Feedback Submission</h2>
+      <h2>${escapeHtml(platformName)} — Feedback Submission</h2>
       <p>Submitted from website contact form</p>
     </div>
     <div class="body">
@@ -405,7 +416,7 @@ Delivered by NEB Notes Nepal feedback system (https://nebnotes.pages.dev)`;
       </div>
     </div>
     <div class="footer">
-      Official recipient: ${RECIPIENT_EMAIL} | <a href="https://nebnotes.pages.dev" style="color: #0071E3;">NEB Notes Nepal</a>
+      Official recipient: ${escapeHtml(recipientEmail)} | <a href="https://nebnotes.pages.dev" style="color: #0071E3;">NEB Notes Nepal</a>
     </div>
   </div>
 </body>
@@ -417,7 +428,7 @@ Delivered by NEB Notes Nepal feedback system (https://nebnotes.pages.dev)`;
     if (resendApiKey) {
       const emailPayload: Record<string, unknown> = {
         from: fromEmail,
-        to: [RECIPIENT_EMAIL],
+        to: [recipientEmail],
         subject: `[NEB Notes - ${cleanFeedbackType}] ${cleanSubject}`,
         text: emailText + `\n\nSupport ticket: ${ticketId}`,
         html: emailHtml,

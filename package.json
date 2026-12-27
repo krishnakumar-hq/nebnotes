@@ -66,7 +66,8 @@
     "test:maintenance": "node scripts/run-tsx.cjs scripts/verify-maintenance-mode.ts",
     "test:admin-theme": "node scripts/run-tsx.cjs scripts/verify-admin-theme.ts",
     "test:content-provenance": "node scripts/run-tsx.cjs scripts/verify-content-provenance.ts",
-    "test:subject-academic-metadata": "node scripts/run-tsx.cjs scripts/verify-subject-academic-metadata.ts"
+    "test:subject-academic-metadata": "node scripts/run-tsx.cjs scripts/verify-subject-academic-metadata.ts",
+    "test:p1-admin-workflows": "node scripts/verify-p1-admin-workflows.cjs"
   },
   "keywords": [
     "neb",

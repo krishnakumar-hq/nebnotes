@@ -2,6 +2,7 @@ import { getAnalyticsDb } from './analytics/d1Client';
 import type { D1DatabaseLike } from './analytics/types';
 import { CHAPTERS, SUBJECTS } from '../../shared/data/curriculum';
 import { createSecureId } from './secureIds';
+import { notifyForAdminActivity } from './adminNotifications';
 
 export type ActivitySourceTool =
   | 'admin-portal'
@@ -198,7 +199,8 @@ export async function recordAdminActivity(params: {
         createdAt
       )
       .run();
+    await notifyForAdminActivity(db, { actionType: params.actionType, description: params.description, recordId: params.recordId, publicationStatus: params.publicationStatus });
   } catch {
-    // Migration 0013 may not be applied yet; fail safely without breaking primary mutation.
+    // Activity and notification feeds must never break the primary mutation.
   }
 }

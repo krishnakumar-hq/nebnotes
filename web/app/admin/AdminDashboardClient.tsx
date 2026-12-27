@@ -12,6 +12,7 @@ import { CoverageMatrix } from '../../components/CoverageMatrix';
 import { AdminAnalyticsTab } from '../../components/AdminAnalyticsTab';
 import { SchoolContentManager } from '../../components/admin/SchoolContentManager';
 import { AdminMaintenancePanel } from '../../components/admin/AdminMaintenancePanel';
+import { AdminPlatformSettingsPanel } from '../../components/admin/AdminPlatformSettingsPanel';
 import type { ReauthOperationBinding } from '../../lib/adminReauthClient';
 import { PythonStudioWorkspace } from '../../components/admin/PythonStudioWorkspace';
 import { ModelPaperManager } from '../../components/admin/ModelPaperManager';
@@ -846,6 +847,7 @@ function AdminDashboardContent() {
 
   return (
     <AdminShell
+      user={user}
       activeTab={activeTab}
       onSelectTab={setActiveTab}
       hasPerm={hasPerm}
@@ -990,6 +992,15 @@ function AdminDashboardContent() {
       {activeTab === 'settings' && hasPerm('settings.manage') && (
         <div className="space-y-6">
           <AdminMaintenancePanel
+            user={user}
+            onRequireReauth={(label, binding, retry) => {
+              setReauthActionLabel(label);
+              setPendingReauthBinding(binding);
+              setPendingReauthAction(() => retry);
+              setReauthOpen(true);
+            }}
+          />
+          <AdminPlatformSettingsPanel
             user={user}
             onRequireReauth={(label, binding, retry) => {
               setReauthActionLabel(label);

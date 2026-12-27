@@ -21,6 +21,11 @@ export async function GET(req: NextRequest) {
   if (!db) return NextResponse.json({ configured: false, notifications: [], unreadCount: 0 }, { headers: HEADERS });
 
   try {
+    const countRow = await db.prepare('SELECT COUNT(*) AS unread_count FROM admin_notifications WHERE is_read=0').first<{ unread_count: number }>();
+    const unreadCount = Math.max(0, Number(countRow?.unread_count || 0));
+    if (req.nextUrl.searchParams.get('summary') === '1') {
+      return NextResponse.json({ configured: true, unreadCount }, { headers: HEADERS });
+    }
     const res = await db
       .prepare('SELECT id, category, severity, title, message, target_section, target_id, is_read, read_at, created_at FROM admin_notifications ORDER BY created_at DESC LIMIT 50')
       .all<Record<string, unknown>>();
@@ -36,7 +41,6 @@ export async function GET(req: NextRequest) {
       readAt: n.read_at ? String(n.read_at) : null,
       createdAt: String(n.created_at),
     }));
-    const unreadCount = notifications.filter((n) => !n.isRead).length;
     return NextResponse.json({ configured: true, notifications, unreadCount }, { headers: HEADERS });
   } catch {
     return NextResponse.json({ configured: true, migrationRequired: true, notifications: [], unreadCount: 0 }, { headers: HEADERS });

@@ -19,7 +19,6 @@ import {
   Settings,
   FolderOpen,
   Trophy,
-  Search,
   Bell,
   HelpCircle,
   LogOut,
@@ -33,6 +32,8 @@ import {
   Sun,
 } from 'lucide-react';
 import type { Permission, StaffRole } from '../../lib/rbac';
+import type { User } from 'firebase/auth';
+import { AdminGlobalSearch } from './AdminGlobalSearch';
 import { useAdminPortalExit } from './AdminPortalNavigationGuard';
 
 export type AdminSectionId =
@@ -67,6 +68,7 @@ interface NavItemConfig {
 }
 
 interface AdminShellProps {
+  user: User;
   activeTab: AdminSectionId;
   onSelectTab: (tab: AdminSectionId) => void;
   hasPerm: (perm: Permission) => boolean;
@@ -205,6 +207,7 @@ const SECTION_META: Record<AdminSectionId, { breadcrumb: string; title: string; 
 };
 
 export function AdminShell({
+  user,
   activeTab,
   onSelectTab,
   hasPerm,
@@ -223,6 +226,7 @@ export function AdminShell({
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
 
   useEffect(() => {
     try {
@@ -235,6 +239,24 @@ export function AdminShell({
     try { window.localStorage.setItem('nebnotes-admin-theme', theme); }
     catch { /* The in-memory toggle remains available. */ }
   }, [theme]);
+
+  useEffect(() => {
+    if (!isPrimarySuperAdmin) { setUnreadNotifications(0); return; }
+    let active = true;
+    const loadCount = async () => {
+      try {
+        const token = await user.getIdToken();
+        const response = await fetch('/api/admin/notifications?summary=1', {
+          headers: { Authorization: 'Bearer ' + token }, cache: 'no-store',
+        });
+        const data = await response.json() as { unreadCount?: number };
+        if (active && response.ok) setUnreadNotifications(Math.max(0, Number(data.unreadCount || 0)));
+      } catch { /* The bell remains navigable when its count is unavailable. */ }
+    };
+    void loadCount();
+    const interval = window.setInterval(() => { void loadCount(); }, 60_000);
+    return () => { active = false; window.clearInterval(interval); };
+  }, [isPrimarySuperAdmin, user]);
 
   const navItems: NavItemConfig[] = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard, group: 'workspace' },
@@ -456,15 +478,7 @@ export function AdminShell({
 
             <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
               <div className="hidden md:flex items-center relative">
-                <Search className="w-4 h-4 text-[#6E6E73] absolute left-3 pointer-events-none" />
-                <input
-                  type="search"
-                  value={globalSearch}
-                  onChange={(e) => onGlobalSearchChange(e.target.value)}
-                  placeholder="Global admin search..."
-                  aria-label="Global admin search"
-                  className="pl-9 pr-3 py-1.5 w-52 lg:w-64 rounded-xl border border-[#E5E5EA] bg-[#F5F5F7] text-xs text-[#1D1D1F] placeholder-[#86868B] focus:outline-none focus:bg-white focus:border-[#2E7D32]"
-                />
+                <AdminGlobalSearch user={user} value={globalSearch} onChange={onGlobalSearchChange} onNavigate={handleSelect} availableSections={visibleItems.map((item) => item.id)} />
               </div>
 
               <button
@@ -486,6 +500,7 @@ export function AdminShell({
                 className="relative p-2 rounded-xl border border-[#E5E5EA] text-[#1D1D1F] hover:bg-[#F5F5F7]"
               >
                 <Bell className="w-4 h-4" />
+                {unreadNotifications > 0 && <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-[#B4232D] px-1 text-center text-[9px] font-bold leading-4 text-white">{unreadNotifications > 99 ? '99+' : unreadNotifications}</span>}
               </button>
 
               <button

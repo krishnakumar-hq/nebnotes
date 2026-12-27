@@ -98,16 +98,20 @@ export async function GET(req: NextRequest) {
     }
 
     let participants: Array<Record<string, unknown>> = [];
+    let submissionMigrationPending = false;
     if (contestId) {
-      const partRows = await db
-        .prepare(
-          `SELECT * FROM contest_participants
-           WHERE contest_id = ?
-           ORDER BY COALESCE(rank, 999999) ASC, COALESCE(score, -1) DESC, created_at ASC
-           LIMIT 300`
-        )
-        .bind(contestId)
-        .all<Record<string, unknown>>();
+      let partRows: { results?: Record<string, unknown>[] };
+      try {
+        partRows = await db.prepare(
+          `SELECT p.*,s.submission_type,s.content AS submission_content,s.version AS submission_version,s.updated_at AS submission_updated_at
+           FROM contest_participants p LEFT JOIN contest_submissions s ON s.contest_id=p.contest_id AND s.student_key=p.student_key
+           WHERE p.contest_id = ?
+           ORDER BY COALESCE(p.rank, 999999) ASC, COALESCE(p.score, -1) DESC, p.created_at ASC LIMIT 300`
+        ).bind(contestId).all<Record<string, unknown>>();
+      } catch {
+        submissionMigrationPending = true;
+        partRows = await db.prepare('SELECT * FROM contest_participants WHERE contest_id = ? ORDER BY COALESCE(rank, 999999) ASC, COALESCE(score, -1) DESC, created_at ASC LIMIT 300').bind(contestId).all<Record<string, unknown>>();
+      }
       participants = (partRows.results ?? []).map((p) => ({
         id: String(p.id),
         contestId: String(p.contest_id),
@@ -117,6 +121,10 @@ export async function GET(req: NextRequest) {
         stream: p.stream ? String(p.stream) : null,
         registrationStatus: String(p.registration_status || 'registered'),
         submissionSummary: String(p.submission_summary || ''),
+        submissionType: p.submission_type ? String(p.submission_type) : null,
+        submissionContent: p.submission_content ? String(p.submission_content) : '',
+        submissionVersion: p.submission_version === null || p.submission_version === undefined ? 0 : Number(p.submission_version),
+        submissionUpdatedAt: p.submission_updated_at ? String(p.submission_updated_at) : null,
         score: p.score !== null && p.score !== undefined ? Number(p.score) : null,
         rank: p.rank !== null && p.rank !== undefined ? Number(p.rank) : null,
         isWinner: Boolean(Number(p.is_winner ?? 0)),
@@ -125,7 +133,7 @@ export async function GET(req: NextRequest) {
       }));
     }
 
-    return NextResponse.json({ configured: true, contests, participants }, { status: 200, headers: NO_STORE_HEADERS });
+    return NextResponse.json({ configured: true, contests, participants, submissionMigrationPending }, { status: 200, headers: NO_STORE_HEADERS });
   } catch (err) {
     const diagnostic = adminStorageDiagnostic(err, 'Contest');
     return NextResponse.json(diagnostic, { status: 503, headers: NO_STORE_HEADERS });
