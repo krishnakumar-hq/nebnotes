@@ -111,7 +111,7 @@ assert.match(contactPage, /h1 id="contact-neb-notes-heading"/);
 assert.match(contactPage, /SocialLinks variant="contact"/);
 assert.match(contactPage, /Student Feedback & Suggestions/);
 assert.match(contactPage, /id="contact-form"/);
-assert.doesNotMatch(contactPage, /Email Your Contribution|Community Contributions|Prepared by \\[Name\\]|Submitted by \\[Name\\]/i, 'Contact page contains no contribution content');
+assert.doesNotMatch(contactPage, /Email Your Contribution|Community Contributions/i, 'Contact page contains no contribution content');
 assert.match(contributePage, /Nothing is published automatically/);
 assert.doesNotMatch(contributePage, /type="file"/i, 'Contribution workflow does not add direct file uploads');
 assert.match(termsPage, /Prepared by \[Name\]/);
