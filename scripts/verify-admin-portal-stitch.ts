@@ -101,7 +101,7 @@ async function run() {
   assert.doesNotMatch(studentRouteSource, /UPDATE analytics_users SET analytics_opt_out = [01]/, 'account suspension cannot fall back to analytics opt-out');
   assert.match(accountManagementSource, /X-Admin-Reauth-Proof/, 'Admin UI sends the one-time proof with the mutation');
   assert.match(accountManagementSource, /reauthBinding/, 'Admin UI binds confirmation to the selected student and action');
-  assert.match(analyticsServiceSource, /UPDATE analytics_users[\\s\\S]*current_streak = 0/, 'learning-data deletion preserves the account-control row');
+  assert.match(analyticsServiceSource, /UPDATE analytics_users[\s\S]*current_streak = 0/, 'learning-data deletion preserves the account-control row');
   assert.doesNotMatch(analyticsServiceSource, /DELETE FROM analytics_users WHERE student_key/, 'learning-data deletion must not erase account status');
   console.log('PASS: student suspension/retirement is proof-bound and cannot be bypassed by deleting analytics.');
 
