@@ -7,7 +7,7 @@ import { FlashcardDeck } from '../../components/FlashcardDeck';
 import { PublishedMcqPlayer } from '../../components/PublishedMcqPlayer';
 import { MathRenderer } from '../../components/MathRenderer';
 import { SUBJECTS, CHAPTERS } from '../../../shared/data/curriculum';
-import type { ChapterNote } from '../../../shared/types';
+import type { ChapterNote, Flashcard } from '../../../shared/types';
 import { EDITOR_SCHOOL_NOTE_IDS_BY_CHAPTER } from '../../../shared/data/editorSchoolNoteChapters.generated';
 import { CHAPTER_NOTES } from '../../../shared/data/notes';
 import { FLASHCARDS } from '../../../shared/data/flashcards';
@@ -26,6 +26,7 @@ export default function StudyToolsPage() {
   const [selectedSubject, setSelectedSubject] = useState<string>('g12-sci-physics');
   const [completedTasks, setCompletedTasks] = useState<Record<string, boolean>>({});
   const [checklistStorageError, setChecklistStorageError] = useState<string | null>(null);
+  const [managedFlashcards, setManagedFlashcards] = useState<Flashcard[] | null>(null);
 
   const [controlledNotes, setControlledNotes] = useState<{ subjectId: string; notes: ChapterNote[] } | null>(null);
 
@@ -40,8 +41,32 @@ export default function StudyToolsPage() {
     return () => controller.abort();
   }, [selectedSubject]);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    setManagedFlashcards(null);
+    fetch('/api/flashcards?subjectId=' + encodeURIComponent(selectedSubject), {
+      signal: controller.signal,
+      cache: 'no-store',
+    })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data: { items?: Flashcard[] } | null) => {
+        if (!controller.signal.aborted) {
+          setManagedFlashcards(Array.isArray(data?.items) ? data.items : null);
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setManagedFlashcards(null);
+      });
+    return () => controller.abort();
+  }, [selectedSubject]);
+
   const allSubjects = SUBJECTS;
-  const flashcards = FLASHCARDS.filter((card) => card.subjectId === selectedSubject);
+  const flashcardSource = managedFlashcards ?? FLASHCARDS;
+  const flashcardById = new Map<string, Flashcard>();
+  for (const card of flashcardSource) {
+    if (card.subjectId === selectedSubject && !flashcardById.has(card.id)) flashcardById.set(card.id, card);
+  }
+  const flashcards = [...flashcardById.values()];
   const subjectObj = SUBJECTS.find((subject) => subject.id === selectedSubject);
   const subjectNotes = [
     ...CHAPTER_NOTES.filter((note) => note.subjectId === selectedSubject),
