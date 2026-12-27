@@ -2,6 +2,21 @@ import { dataStore } from '../web/lib/dataStore';
 import * as fs from 'fs';
 import * as path from 'path';
 
+function sourceHasUrlPath(source: string, expectedUrl: string): boolean {
+  const expected = new URL(expectedUrl);
+  const candidates = source.match(/https?:\/\/[^\s"'\x60<>]+/g) ?? [];
+  return candidates.some((candidate) => {
+    try {
+      const actual = new URL(candidate);
+      return actual.protocol === expected.protocol &&
+        actual.hostname.toLowerCase() === expected.hostname.toLowerCase() &&
+        actual.pathname === expected.pathname;
+    } catch {
+      return false;
+    }
+  });
+}
+
 function runVerification() {
   console.log('====================================================');
   console.log('🧭 NEB NOTES NEPAL - NAVIGATION FLOW VERIFICATION');
@@ -130,23 +145,21 @@ function runVerification() {
   const engChapters = dataStore.getChaptersBySubject('g11-eng');
   assert(engChapters.length === 40, `Grade 11 English has 40 chapters (found: ${engChapters.length})`);
 
-  // 8. Footer keeps the resource directory and one contact route without extra social or contribution buttons.
+  // 8. Footer keeps the full resource directory, contact route, and official social channels visible.
   const footerCode = fs.readFileSync(path.join(__dirname, '../web/components/Footer.tsx'), 'utf8');
-  const contactPageCode = fs.readFileSync(path.join(__dirname, '../web/app/contact/page.tsx'), 'utf8');
+  const socialLinksCode = fs.readFileSync(path.join(__dirname, '../web/components/SocialLinks.tsx'), 'utf8');
   assert(footerCode.includes('Curriculum Levels'), 'Footer includes curriculum level links');
   assert(footerCode.includes('Streams & Subject Groups'), 'Footer includes Grade 11–12 stream links');
   assert(footerCode.includes('Study & Exam Resources'), 'Footer includes study and exam resource links');
-  assert(footerCode.includes('href="/contact#contribute-notes"'), 'Footer contact link opens the contribution box');
-  assert(footerCode.includes('Contact NEB Notes Nepal'), 'Footer uses a clear contact label');
-  assert(!footerCode.includes('Contribute Notes'), 'Footer does not duplicate the contribution email button');
-  assert(!footerCode.includes('Official Social Media') && !footerCode.includes('SocialLinks'), 'Footer does not list additional social accounts');
-  assert(!footerCode.includes('Contact & Feedback Form'), 'Footer does not advertise the removed feedback form');
+  assert(footerCode.includes('href="/contact"'), 'Footer retains the Contact Us destination');
+  assert(footerCode.includes('<SocialLinks variant="footer" showLabels />'), 'Footer visibly renders labelled social links');
   assert(footerCode.includes('worked examples') && footerCode.includes('solved numericals'), 'Footer explains the available study content');
   assert(footerCode.includes('/grades/12?stream=science') && footerCode.includes('/grades/12?stream=management'), 'Footer links to the verified school streams');
   assert(footerCode.includes('/important-questions') && footerCode.includes('/guides'), 'Footer links to important questions and student guides');
-  assert(contactPageCode.includes('mailto:nebnotes1@gmail.com?subject=NEB%20Notes%20Nepal%20-%20Notes%20Contribution'), 'Contact page offers email as the contribution action');
-  assert.match(contactPageCode, /href="https:\/\/www\.instagram\.com\/nebnotesnepal\/"/, 'Contact page uses the exact official Instagram URL');
-  assert(!contactPageCode.includes('Student Feedback & Suggestions') && !contactPageCode.includes('Official NEB Notes Channels'), 'Contact page omits the feedback form and social directory');
+  assert(sourceHasUrlPath(socialLinksCode, 'https://www.facebook.com/share/14oKZmyumpr/'), 'Official Facebook page is linked');
+  assert(sourceHasUrlPath(socialLinksCode, 'https://www.instagram.com/nebnotesnepal/'), 'Official Instagram account is linked');
+  assert(sourceHasUrlPath(socialLinksCode, 'https://www.tiktok.com/@nebnotesnepal'), 'Official TikTok account is linked');
+  assert(socialLinksCode.includes('nebnotes1@gmail.com'), 'Official contact email is linked');
 
   console.log('====================================================');
   console.log(`TOTAL SCENARIOS CHECKED: ${passed + failed} (${passed} PASSED, ${failed} FAILED)`);
