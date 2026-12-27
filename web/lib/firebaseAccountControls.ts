@@ -33,8 +33,10 @@ function bearerHeaders(idToken: string): HeadersInit {
 }
 
 function parseStatus(document: FirestoreDocument): FirebaseStudentAccountState {
-  const raw = document.fields?.accountStatus?.stringValue;
-  if (raw === undefined) return 'uninitialized';
+  if (!document.fields || !Object.prototype.hasOwnProperty.call(document.fields, 'accountStatus')) {
+    return 'uninitialized';
+  }
+  const raw = document.fields.accountStatus?.stringValue;
   if (raw === 'active' || raw === 'deactivated' || raw === 'suspended' || raw === 'deleted') {
     return raw;
   }
