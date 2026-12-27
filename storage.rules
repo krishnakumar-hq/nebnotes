@@ -14,11 +14,9 @@ service firebase.storage {
     function isStudentAccountActive() {
       let userPath = /databases/(default)/documents/users/$(request.auth.uid);
       return isSignedIn()
-        && (
-          !firestore.exists(userPath)
-          || !('accountStatus' in firestore.get(userPath).data)
-          || firestore.get(userPath).data.accountStatus == 'active'
-        );
+        && firestore.exists(userPath)
+        && ('accountStatus' in firestore.get(userPath).data)
+        && firestore.get(userPath).data.accountStatus == 'active';
     }
 
     function isAdmin() {
@@ -50,11 +48,12 @@ service firebase.storage {
 
     // Student profile pictures: strict owner-only upload, replace, delete, and SDK read
     match /profile-pictures/{userId}/{fileName} {
-      allow read: if isSignedIn() && request.auth.uid == userId;
+      allow read: if isSignedIn() && request.auth.uid == userId && isStudentAccountActive();
       allow create, update: if isSignedIn()
         && request.auth.uid == userId
+        && isStudentAccountActive()
         && isValidProfileImage();
-      allow delete: if isSignedIn() && request.auth.uid == userId;
+      allow delete: if isSignedIn() && request.auth.uid == userId && isStudentAccountActive();
     }
 
     // Default deny for all other storage paths
