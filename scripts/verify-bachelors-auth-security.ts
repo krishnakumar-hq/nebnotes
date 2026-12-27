@@ -99,7 +99,12 @@ async function runTests() {
   // Mock global fetch for Google JWKS during verifyVerifiedStudentRequest
   const originalFetch = globalThis.fetch;
   const previousFirebaseApiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
+  const previousAnalyticsPepper = process.env.ANALYTICS_PSEUDONYM_PEPPER;
   process.env.NEXT_PUBLIC_FIREBASE_API_KEY = 'test-firebase-api-key';
+  // The centralized account-status gate now derives the same stable key used
+  // by production. Supply a test-only secret so the active-account fixture
+  // exercises that gate in CI without relying on development-only fallbacks.
+  process.env.ANALYTICS_PSEUDONYM_PEPPER = 'isolated-bachelors-auth-test-pepper-2026';
   const mockGlobals = globalThis as unknown as Record<string, unknown>;
   const originalMockDb = mockGlobals.__MOCK_ANALYTICS_DB__;
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -294,6 +299,8 @@ async function runTests() {
     mockGlobals.__MOCK_ANALYTICS_DB__ = originalMockDb;
     if (previousFirebaseApiKey === undefined) delete process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
     else process.env.NEXT_PUBLIC_FIREBASE_API_KEY = previousFirebaseApiKey;
+    if (previousAnalyticsPepper === undefined) delete process.env.ANALYTICS_PSEUDONYM_PEPPER;
+    else process.env.ANALYTICS_PSEUDONYM_PEPPER = previousAnalyticsPepper;
   }
 
   // 3. Static bundle & public asset hygiene
