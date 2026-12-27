@@ -24,6 +24,12 @@ assert.match(possibleTextbook.description, /not a model question paper/i);
 const physicsBook = getPaperSourcePresentation('https://www.collegenp.com/uploads/pdf/2026/06/neb-class-11-physics-book.pdf');
 assert.equal(physicsBook.kind, 'possible_textbook');
 assert.equal(physicsBook.url, undefined);
+const gradeSevenTextbookReference = getPaperSourcePresentation(
+  'https://s3-np1.datahub.com.np/veda-app/assets/806203/downloads/2023-04-27/H7b5tAFrXUVqfro7-1682585903.pdf',
+  'Grade 7 Science textbook (p. 364) and specification grid (p. 368)',
+);
+assert.equal(gradeSevenTextbookReference.kind, 'possible_textbook');
+assert.equal(gradeSevenTextbookReference.url, undefined);
 assert.equal(getPaperSourcePresentation('javascript:alert(1)').kind, 'missing');
 assert.equal(getPaperSourcePresentation('javascript:alert(1)').url, undefined);
 assert.equal(getPaperSourcePresentation('https://www.collegenp.com/paper.pdf').url, 'https://www.collegenp.com/paper.pdf');
@@ -59,6 +65,7 @@ assert.doesNotMatch(modelPage, /Official Source/);
 assert.match(modelPage, /sourcePresentation\.url \? \(/);
 assert.match(modelPage, /href=\{sourcePresentation\.url\}/);
 assert.match(modelPage, /getPaperSourcePresentation/);
+assert.match(modelPage, /paper\.specificationGridNotes/);
 assert.match(modelPage, /sourcePresentation\.description/);
 assert.doesNotMatch(subjectPage, /Official textbook chapters/i);
 assert.match(subjectPage, /informed by relevant textbooks and curriculum documents/i);
