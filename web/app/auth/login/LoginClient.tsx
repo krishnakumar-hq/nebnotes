@@ -170,7 +170,7 @@ function LoginContent() {
       } else if (e.code === 'auth/network-request-failed') {
         setError('Network error during Google sign-in. Please verify your internet connection.');
       } else {
-        setError(e.message || 'Google sign-in could not be completed. Please try again.');
+        setError('Google sign-in could not be completed. Please try again.');
       }
     } finally {
       setGoogleLoading(false);
