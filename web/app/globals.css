@@ -965,12 +965,12 @@ html[data-theme="dark"] .social-link[data-social-account="tiktok"]:hover {
   }
 }
 
-.chemistry-reference-index > div,
-.chemistry-reference-index > section,
+.chemistry-reference-index > .neb-card,
+.chemistry-reference-index > .neb-empty-state,
 .chemistry-reference-index .bg-white,
 .chemistry-reference-pilot .bg-white {
-  border-color: #e2e8f0 !important;
-  box-shadow: 0 16px 42px -38px rgba(15, 23, 42, 0.55);
+  border-color: var(--color-border) !important;
+  box-shadow: var(--shadow-card);
 }
 
 .chemistry-reference-index h1,
@@ -979,12 +979,12 @@ html[data-theme="dark"] .social-link[data-social-account="tiktok"]:hover {
 .chemistry-reference-pilot h1,
 .chemistry-reference-pilot h2,
 .chemistry-reference-pilot h3 {
-  color: #0f172a !important;
+  color: var(--color-foreground) !important;
 }
 
 .chemistry-reference-index button,
 .chemistry-reference-index a {
-  --tw-ring-color: #047857;
+  --tw-ring-color: var(--color-ring);
 }
 
 .chemistry-reference-index .bg-\[\#0071E3\],
