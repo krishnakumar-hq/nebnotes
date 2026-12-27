@@ -161,13 +161,20 @@ async function main() {
   console.log(`Starting read-only NEB Notes P0 acceptance against ${target} (${baseUrl}).`);
   wrangler(['whoami']);
 
-  const analyticsMigrations = wrangler(migrationArgs('ANALYTICS_DB'));
-  const mediaMigrations = wrangler(migrationArgs('MEDIA_DB'));
-  console.log('ANALYTICS_DB remote migration history:\\n' + analyticsMigrations);
-  console.log('MEDIA_DB remote migration history:\\n' + mediaMigrations);
-  assertMigration(analyticsMigrations, '0013_admin_portal_contests_and_activity.sql', 'ANALYTICS_DB');
-  assertMigration(analyticsMigrations, '0017_admin_reauth_and_governance.sql', 'ANALYTICS_DB');
-  assertMigration(mediaMigrations, '0001_d1_media_storage.sql', 'MEDIA_DB');
+  const analyticsMigrationList = wrangler(migrationArgs('ANALYTICS_DB'));
+  const mediaMigrationList = wrangler(migrationArgs('MEDIA_DB'));
+  console.log('ANALYTICS_DB Wrangler migration status:\\n' + analyticsMigrationList);
+  console.log('MEDIA_DB Wrangler migration status:\\n' + mediaMigrationList);
+
+  // Wrangler's human-readable "No migrations to apply" output does not list
+  // already-applied filenames. Verify the authoritative D1 migration ledger.
+  const analyticsApplied = query('ANALYTICS_DB', 'SELECT name FROM d1_migrations ORDER BY name');
+  const mediaApplied = query('MEDIA_DB', 'SELECT name FROM d1_migrations ORDER BY name');
+  const analyticsNames = analyticsApplied.map((row) => String(row.name));
+  const mediaNames = mediaApplied.map((row) => String(row.name));
+  assertMigration(analyticsNames.join('\\n'), '0013_admin_portal_contests_and_activity.sql', 'ANALYTICS_DB');
+  assertMigration(analyticsNames.join('\\n'), '0017_admin_reauth_and_governance.sql', 'ANALYTICS_DB');
+  assertMigration(mediaNames.join('\\n'), '0001_d1_media_storage.sql', 'MEDIA_DB');
 
   const analyticsTables = query('ANALYTICS_DB', `
     SELECT name FROM sqlite_master
