@@ -246,7 +246,7 @@ test('Contact and Contribute Notes are isolated on separate pages', async ({ pag
   const contributeContent = page.locator('#main-content');
   await expect(contributeContent.getByRole('heading', { name: 'Contribute Notes' })).toBeVisible();
   await expect(contributeContent.getByRole('link', { name: 'Email Your Contribution' }))
-    .toHaveAttribute('href', /^mailto:nebnotes1@gmail\\.com\\?/);
+    .toHaveAttribute('href', /^mailto:nebnotes1@gmail\.com\?/);
   await expect(contributeContent.getByRole('heading', { name: 'Contact NEB Notes Nepal' })).toHaveCount(0);
   await expect(contributeContent.getByRole('heading', { name: 'Student Feedback & Suggestions' })).toHaveCount(0);
   await expect(contributeContent.locator('#contact-form')).toHaveCount(0);
