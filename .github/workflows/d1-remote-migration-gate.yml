@@ -90,7 +90,7 @@ jobs:
             migrations/0015_csit_static_source_links.sql \
             migrations/0016_managed_school_mcq_identity.sql \
             migrations/0017_admin_reauth_and_governance.sql \
-            migrations/0018_contest_submissions.sql \\
+            migrations/0018_contest_submissions.sql \
             migrations/0019_p2_academic_workflows.sql; do
             test -s "$file" || { echo "::error::Missing required migration: $file"; exit 1; }
           done
@@ -157,7 +157,7 @@ jobs:
             0015_csit_static_source_links.sql \
             0016_managed_school_mcq_identity.sql \
             0017_admin_reauth_and_governance.sql \
-            0018_contest_submissions.sql \\
+            0018_contest_submissions.sql \
             0019_p2_academic_workflows.sql; do
             if ! grep -Fq "$migration" <<<"$RESULT"; then
               echo "::error::Remote D1 migration history is missing $migration"
