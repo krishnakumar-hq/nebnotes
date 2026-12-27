@@ -104,6 +104,17 @@ assert.equal(SITE_ORIGIN, 'https://nebnotes.pages.dev', 'homepage identity uses 
 assert.equal(HOME_METADATA.openGraph?.url, SITE_URL, 'homepage Open Graph URL matches the canonical site URL');
 assert.ok(contact.includes("action: 'contact'") && contact.includes('TURNSTILE_SECRET_KEY'));
 assert.ok(contactPage.includes('action="contact"') && contactPage.includes('turnstileToken'));
+const contributionStart = contactPage.indexOf('id="contribute-notes"');
+const contributionEnd = contactPage.indexOf('</section>', contributionStart);
+const contactStart = contactPage.indexOf('id="contact-neb-notes"');
+assert.ok(contributionStart >= 0 && contributionEnd > contributionStart && contactStart > contributionEnd, 'contribution and contact are separate sections in the requested order');
+assert.ok(!contactPage.slice(contributionStart, contributionEnd).includes('Student Feedback & Suggestions'), 'feedback form is kept outside the contribution section');
+assert.ok(!contactPage.slice(contributionStart, contributionEnd).includes('SocialLinks'), 'social accounts are kept outside the contribution section');
+assert.ok(contactPage.slice(contactStart).includes('Student Feedback & Suggestions'), 'feedback form remains under Contact NEB Notes Nepal');
+assert.ok(contactPage.slice(contactStart).includes('<SocialLinks variant="contact" />'), 'official accounts remain under Contact NEB Notes Nepal');
+assert.ok(home.includes('href="/contact#contact-neb-notes"'), 'homepage Contact Us points to the Contact section');
+assert.ok(footer.includes('href="/contact#contact-neb-notes"') && footer.includes('href="/contact#contribute-notes"'), 'footer Contact and Contribute links point to their separate sections');
+assert.ok(nav.includes('href="/contact#contact-neb-notes"'), 'navigation Contact link points to the Contact section');
 assert.ok(!solver.includes('Access-Control-Allow-Origin') && !pdfProxy.includes('Access-Control-Allow-Origin'));
 assert.ok(!sitemap.includes("'/dashboard'"), 'private dashboard is not submitted to search engines');
 assert.ok(read('web/app/robots.ts').includes("'/dashboard'"), 'private dashboard is disallowed in robots metadata');
