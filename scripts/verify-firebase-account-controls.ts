@@ -1,0 +1,106 @@
+import assert from 'node:assert/strict';
+import {
+  getFirebaseStudentAccountStatus,
+  listFirebaseStudentAccounts,
+  setFirebaseStudentAccountStatus,
+} from '../web/lib/firebaseAccountControls';
+import { deriveStudentKey } from '../web/lib/analytics/pseudonym';
+
+async function main() {
+  const previousProject = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+  const previousPepper = process.env.ANALYTICS_PSEUDONYM_PEPPER;
+  process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID = 'nebnotes-nepal';
+  process.env.ANALYTICS_PSEUDONYM_PEPPER = 'isolated-firebase-account-controls-pepper';
+
+  try {
+    const uid = 'firebase-student-fixture-001';
+    const idToken = 'header.payload.signature';
+    const headers = new Headers();
+    const requestUrl = 'https://nebnotes-preview.thisiskrishnashah.workers.dev/api/admin/students';
+
+    const active = await getFirebaseStudentAccountStatus(uid, idToken, async () => Response.json({
+      name: `projects/nebnotes-nepal/databases/(default)/documents/users/${uid}`,
+      fields: { accountStatus: { stringValue: 'active' } },
+    }) as Response);
+    assert.equal(active, 'active');
+
+    const suspended = await getFirebaseStudentAccountStatus(uid, idToken, async () => Response.json({
+      name: `projects/nebnotes-nepal/databases/(default)/documents/users/${uid}`,
+      fields: { accountStatus: { stringValue: 'suspended' } },
+    }) as Response);
+    assert.equal(suspended, 'suspended');
+
+    const uninitialized = await getFirebaseStudentAccountStatus(uid, idToken, async () => new Response(null, { status: 404 }));
+    assert.equal(uninitialized, 'uninitialized', 'missing Firestore profile is not treated as active');
+
+    const missingField = await getFirebaseStudentAccountStatus(uid, idToken, async () => Response.json({
+      name: `projects/nebnotes-nepal/databases/(default)/documents/users/${uid}`,
+      fields: { displayName: { stringValue: 'Legacy student' } },
+    }) as Response);
+    assert.equal(missingField, 'uninitialized', 'legacy profiles without status require owner reconciliation');
+
+    await assert.rejects(
+      getFirebaseStudentAccountStatus(uid, idToken, async () => Response.json({
+        name: `projects/nebnotes-nepal/databases/(default)/documents/users/${uid}`,
+        fields: { accountStatus: { stringValue: 'unknown-status' } },
+      }) as Response),
+      /malformed/
+    );
+
+    let capturedUrl: URL | null = null;
+    let capturedBody: Record<string, unknown> | null = null;
+    const patchResponse = await setFirebaseStudentAccountStatus(uid, 'deactivated', idToken, '2026-12-27T00:00:00.000Z', async (input, init) => {
+      capturedUrl = new URL(String(input));
+      assert.equal(init?.method, 'PATCH');
+      assert.equal(new Headers(init?.headers).get('authorization'), `Bearer ${idToken}`);
+      capturedBody = JSON.parse(String(init?.body || '{}')) as Record<string, unknown>;
+      return Response.json({ name: `projects/nebnotes-nepal/databases/(default)/documents/users/${uid}` });
+    });
+    assert.equal(patchResponse, undefined);
+    assert.ok(capturedUrl);
+    assert.deepEqual(capturedUrl.searchParams.getAll('updateMask.fieldPaths'), ['accountStatus', 'accountStatusUpdatedAt']);
+    assert.deepEqual(capturedBody, {
+      fields: {
+        accountStatus: { stringValue: 'deactivated' },
+        accountStatusUpdatedAt: { stringValue: '2026-12-27T00:00:00.000Z' },
+      },
+    });
+
+    const otherUid = 'firebase-student-fixture-002';
+    const listed = await listFirebaseStudentAccounts(idToken, headers, requestUrl, async (input) => {
+      const url = new URL(String(input));
+      assert.equal(url.pathname.endsWith('/documents/users'), true);
+      assert.equal(url.searchParams.get('pageSize'), '100');
+      return Response.json({
+        documents: [
+          {
+            name: `projects/nebnotes-nepal/databases/(default)/documents/users/${uid}`,
+            fields: { accountStatus: { stringValue: 'active' } },
+          },
+          {
+            name: `projects/nebnotes-nepal/databases/(default)/documents/users/${otherUid}`,
+            fields: { accountStatus: { stringValue: 'deleted' } },
+          },
+        ],
+      });
+    });
+    const uidKey = await deriveStudentKey(uid, headers, requestUrl);
+    const otherKey = await deriveStudentKey(otherUid, headers, requestUrl);
+    assert.equal(listed.get(uidKey)?.uid, uid);
+    assert.equal(listed.get(uidKey)?.status, 'active');
+    assert.equal(listed.get(otherKey)?.uid, otherUid);
+    assert.equal(listed.get(otherKey)?.status, 'deleted');
+
+    console.log('PASS: Firebase student account status is fail-closed, owner-updatable, and consistently mapped to D1 student keys.');
+  } finally {
+    if (previousProject === undefined) delete process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+    else process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID = previousProject;
+    if (previousPepper === undefined) delete process.env.ANALYTICS_PSEUDONYM_PEPPER;
+    else process.env.ANALYTICS_PSEUDONYM_PEPPER = previousPepper;
+  }
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
