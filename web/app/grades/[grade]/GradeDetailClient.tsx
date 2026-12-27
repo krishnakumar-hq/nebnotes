@@ -110,7 +110,7 @@ function GradeDetailContent({ gradeId }: { gradeId: GradeId }) {
             className="flex w-full min-w-0 flex-wrap gap-2 rounded-2xl border border-[#E5E5EA] bg-[#F5F5F7] p-2 md:w-auto"
           >
             {[
-              { id: 'all', label: 'All subjects' },
+              { id: 'all', label: 'All Streams' },
               { id: 'science', label: 'Science' },
               { id: 'management', label: 'Management' },
               { id: 'humanities', label: 'Humanities' },
