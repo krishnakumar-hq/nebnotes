@@ -364,8 +364,6 @@ export function ModelPaperManager({ user }: { user: User }) {
           Drafts and review submissions remain private. This editor has no direct publish or delete action. Public visibility still requires the existing Editorial Review workflow, publish permission and recent reauthentication.
         </div>
         <p className="mt-2 text-xs leading-5 text-[#66736A]">Source-only papers are stored as links. Partial transcriptions require an HTTPS source and cannot be submitted for publication. Complete structured papers must have full worked answers and section totals that match the paper marks before review.</p>
-        <div className="hidden">
-        </div>
       </div>
 
       {error && <div role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{error}</div>}
