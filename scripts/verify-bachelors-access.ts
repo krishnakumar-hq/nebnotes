@@ -121,10 +121,26 @@ async function run() {
   const kid = 'bachelors-access-integration-test';
   const jwk = await crypto.subtle.exportKey('jwk', keyPair.publicKey);
   const originalFetch = globalThis.fetch;
+  const previousFirebaseApiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
+  process.env.NEXT_PUBLIC_FIREBASE_API_KEY = 'test-firebase-api-key';
   const globalState = globalThis as typeof globalThis & { __MOCK_ANALYTICS_DB__?: D1DatabaseLike };
   let localD1: LocalD1TestBinding | undefined;
-  globalThis.fetch = async (input: RequestInfo | URL) => {
+  globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const requestUrl = input instanceof Request ? new URL(input.url) : new URL(input.toString());
+    if (
+      requestUrl.protocol === 'https:' &&
+      requestUrl.hostname === 'identitytoolkit.googleapis.com' &&
+      requestUrl.pathname === '/v1/accounts:lookup'
+    ) {
+      const requestBody = JSON.parse(String(init?.body || '{}')) as { idToken?: string };
+      const payloadSegment = String(requestBody.idToken || '').split('.')[1] || '';
+      const payload = JSON.parse(Buffer.from(payloadSegment, 'base64url').toString('utf8')) as { sub?: string; auth_time?: number };
+      return Response.json({ users: [{
+        localId: payload.sub,
+        validSince: String(Number(payload.auth_time) - 1),
+        disabled: false,
+      }] });
+    }
     if (
       requestUrl.protocol === 'https:' &&
       requestUrl.hostname === 'www.googleapis.com' &&
@@ -193,6 +209,8 @@ async function run() {
   const courseWide = filterCourseWideResources([{ unitNumber: 1 }, { unitNumber: 2 }, { unitNumber: undefined }], false);
   assert.deepEqual(courseWide, [{ unitNumber: 1 }]);
   globalThis.fetch = originalFetch;
+  if (previousFirebaseApiKey === undefined) delete process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
+  else process.env.NEXT_PUBLIC_FIREBASE_API_KEY = previousFirebaseApiKey;
   delete globalState.__MOCK_ANALYTICS_DB__;
   localD1.close();
   console.log('CSIT public/protected API integration checks passed. Storage/Firestore rule regressions passed.');
