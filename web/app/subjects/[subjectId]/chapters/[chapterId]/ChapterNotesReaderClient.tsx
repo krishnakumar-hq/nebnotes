@@ -270,10 +270,27 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
   const [chapterHistoryUnavailable, setChapterHistoryUnavailable] = useState(false);
 
   // Font size toggle for prescribed lesson text
-  const [readingTextFontSize, setReadingTextFontSize] = useState<'base' | 'lg'>('base');
+  const [readingTextFontSize, setReadingTextFontSize] = useState<'base' | 'lg' | 'xl'>('base');
   const [isReadingTextCollapsed, setIsReadingTextCollapsed] = useState<boolean>(false);
   const [readingProgress, setReadingProgress] = useState(0);
   const [copiedLessonLink, setCopiedLessonLink] = useState(false);
+
+  useEffect(() => {
+    try {
+      const storedSize = window.localStorage.getItem('nebnotes:reading-font-size:v1');
+      if (storedSize === 'base' || storedSize === 'lg' || storedSize === 'xl') setReadingTextFontSize(storedSize);
+    } catch {
+      // Reading controls remain usable for this visit when browser storage is unavailable.
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('nebnotes:reading-font-size:v1', readingTextFontSize);
+    } catch {
+      // Do not block reading when browser storage is unavailable or full.
+    }
+  }, [readingTextFontSize]);
 
   const handleCopyLessonLink = async () => {
     if (typeof navigator === 'undefined' || typeof navigator.clipboard?.writeText !== 'function') {
@@ -1278,9 +1295,10 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
 
                     <div className="flex items-center space-x-2">
                       {/* Font Size Toggle */}
-                      <div className="flex items-center bg-[#F5F5F7] rounded-full p-0.5 border border-[#E5E5EA] text-xs">
+                      <div role="group" aria-label="Reading text size" className="flex items-center bg-[#F5F5F7] rounded-full p-0.5 border border-[#E5E5EA] text-xs">
                         <button
                           type="button"
+                          aria-label="Use standard reading text size"
                           aria-pressed={readingTextFontSize === 'base'}
                           onClick={() => setReadingTextFontSize('base')}
                           className={`px-3 py-1 rounded-full font-semibold transition-all ${
@@ -1291,6 +1309,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                         </button>
                         <button
                           type="button"
+                          aria-label="Use large reading text size"
                           aria-pressed={readingTextFontSize === 'lg'}
                           onClick={() => setReadingTextFontSize('lg')}
                           className={`px-3 py-1 rounded-full font-semibold transition-all ${
@@ -1298,6 +1317,15 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                           }`}
                         >
                           A+
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Use extra large reading text size"
+                          aria-pressed={readingTextFontSize === 'xl'}
+                          onClick={() => setReadingTextFontSize('xl')}
+                          className={`px-3 py-1 rounded-full font-semibold transition-all ${readingTextFontSize === 'xl' ? 'bg-white text-[#1D1D1F] shadow-apple-sm' : 'text-[#86868B]'}`}
+                        >
+                          A++
                         </button>
                       </div>
 
@@ -1317,7 +1345,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                       className={`bg-[#F5F5F7] rounded-2xl p-3 sm:p-5 lg:p-6 border border-[#E5E5EA] text-[#1D1D1F] leading-[1.85] space-y-5 ${
                         isNepaliSubject ? 'font-nepali font-normal nepali-reading-content' : ''
                       } ${
-                        readingTextFontSize === 'lg' ? 'text-lg sm:text-[19px]' : 'text-[17px] sm:text-[18px]'
+                        readingTextFontSize === 'xl' ? 'text-xl sm:text-[21px]' : readingTextFontSize === 'lg' ? 'text-lg sm:text-[19px]' : 'text-[17px] sm:text-[18px]'
                       }`}
                     >
                       {chemistryReferenceVariant && (

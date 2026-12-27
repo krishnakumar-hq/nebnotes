@@ -18,6 +18,7 @@ import {
   X,
   Maximize2,
   Share2,
+  Search,
 } from 'lucide-react';
 
 const CATEGORIES: ('All' | NoticeCategory)[] = [
@@ -43,12 +44,19 @@ const AUDIENCE_LABELS: Record<NoticeAudience, string> = {
 export function NoticesPageContent({ previewItem }: { previewItem?: ManagedSiteContent }) {
   const [selectedCategory, setSelectedCategory] = useState<'All' | NoticeCategory>('All');
   const [selectedAudience, setSelectedAudience] = useState<'all' | NoticeAudience>('all');
+  const [noticeQuery, setNoticeQuery] = useState('');
+  const [showHistoricalNotices, setShowHistoricalNotices] = useState(false);
   const [previewImage, setPreviewImage] = useState<{ src: string; title: string } | null>(null);
 
-  const filteredNotices = NOTICES.filter((n) => {
-    const categoryMatches = selectedCategory === 'All' || n.category === selectedCategory;
-    const audienceMatches = selectedAudience === 'all' || (n.audience || 'everyone') === selectedAudience;
-    return categoryMatches && audienceMatches;
+  const filteredNotices = NOTICES.filter((notice) => {
+    const categoryMatches = selectedCategory === 'All' || notice.category === selectedCategory;
+    const audienceMatches = selectedAudience === 'all' || (notice.audience || 'everyone') === selectedAudience;
+    const statusMatches = showHistoricalNotices || notice.status === 'active';
+    const query = noticeQuery.trim().toLocaleLowerCase();
+    const searchableText = [notice.title, notice.nepaliTitle, notice.summary, notice.details, notice.category, notice.source]
+      .filter(Boolean).join(' ').toLocaleLowerCase();
+    const queryMatches = !query || searchableText.includes(query);
+    return categoryMatches && audienceMatches && statusMatches && queryMatches;
   }).sort((a, b) => {
     if (a.pinned && !b.pinned) return -1;
     if (!a.pinned && b.pinned) return 1;
@@ -87,6 +95,18 @@ export function NoticesPageContent({ previewItem }: { previewItem?: ManagedSiteC
         </p>
         <p className="text-xs text-[#86868B]">Audience filters identify the intended readers. This is a public notice board; notices remain accessible to everyone.</p>
       </div>
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <label className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-[#D2D2D7] bg-white px-3 shadow-sm sm:max-w-md">
+          <Search className="h-4 w-4 shrink-0 text-[#86868B]" aria-hidden="true" />
+          <input type="search" aria-label="Search notices and examination announcements" value={noticeQuery} onChange={(event) => setNoticeQuery(event.target.value)} placeholder="Search notices, exams or scholarships" className="min-w-0 w-full bg-transparent text-sm text-[#1D1D1F] outline-none placeholder:text-[#86868B]" />
+        </label>
+        <label className="inline-flex min-h-10 items-center gap-2 text-xs font-medium text-[#53645A]">
+          <input type="checkbox" checked={showHistoricalNotices} onChange={(event) => setShowHistoricalNotices(event.target.checked)} className="h-4 w-4 rounded border-[#AAB7AC] accent-[#2E7D32]" />
+          Include archived and expired notices
+        </label>
+      </div>
+      <p className="text-xs text-[#6E6E73]" role="status" aria-live="polite">Showing {filteredNotices.length} {showHistoricalNotices ? 'current and historical' : 'current'} notices.</p>
 
       {/* Category Filter Pills */}
       <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
@@ -184,6 +204,7 @@ export function NoticesPageContent({ previewItem }: { previewItem?: ManagedSiteC
                     <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA]">
                       {notice.category}
                     </span>
+                    {notice.status !== 'active' && <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200">{notice.status === 'expired' ? 'Expired' : 'Archived'}</span>}
                     <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200">
                       For: {AUDIENCE_LABELS[notice.audience || 'everyone']}
                     </span>
@@ -254,8 +275,8 @@ export function NoticesPageContent({ previewItem }: { previewItem?: ManagedSiteC
         {filteredNotices.length === 0 && (
           <div className="p-12 text-center rounded-2xl border border-dashed border-[#E5E5EA] space-y-2">
             <Bell className="w-8 h-8 text-[#86868B] mx-auto" />
-            <h3 className="text-base font-bold text-[#1D1D1F]">No notices in this category</h3>
-            <p className="text-xs text-[#6E6E73]">Adjust the category or audience filters to see other notices.</p>
+            <h3 className="text-base font-bold text-[#1D1D1F]">No notices match these filters</h3>
+            <p className="text-xs text-[#6E6E73]">Try a different search, category or audience, or include archived and expired notices.</p>
           </div>
         )}
       </div>

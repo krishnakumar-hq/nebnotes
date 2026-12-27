@@ -18,6 +18,7 @@ function buildSearchParams(
   scopeFilter: SearchScope,
   gradeFilter: string,
   semesterFilter: string,
+  streamFilter: string,
   categoryFilter: string,
   offset: number
 ): URLSearchParams {
@@ -28,6 +29,7 @@ function buildSearchParams(
   params.set('offset', String(offset));
   if (scopeFilter !== 'bachelors' && gradeFilter !== 'all') params.set('grade', gradeFilter);
   if (scopeFilter !== 'school' && semesterFilter !== 'all') params.set('semester', semesterFilter);
+  if (scopeFilter !== 'bachelors' && (gradeFilter === '11' || gradeFilter === '12') && streamFilter !== 'all') params.set('stream', streamFilter);
   if (scopeFilter === 'bachelors') params.set('programmeId', 'csit');
   if (categoryFilter !== 'all') params.set('category', categoryFilter);
   return params;
@@ -50,6 +52,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const [scopeFilter, setScopeFilter] = useState<'all' | 'school' | 'bachelors'>(defaultScope);
   const [gradeFilter, setGradeFilter] = useState<string>('all');
   const [semesterFilter, setSemesterFilter] = useState<string>('all');
+  const [streamFilter, setStreamFilter] = useState<string>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [results, setResults] = useState<any[]>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -136,6 +139,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           scopeFilter,
           gradeFilter,
           semesterFilter,
+          streamFilter,
           categoryFilter,
           0
         );
@@ -171,7 +175,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       loadMoreControllerRef.current?.abort();
       loadMoreControllerRef.current = null;
     };
-  }, [query, scopeFilter, gradeFilter, semesterFilter, categoryFilter, retryNonce]);
+  }, [query, scopeFilter, gradeFilter, semesterFilter, streamFilter, categoryFilter, retryNonce]);
 
   const loadMore = useCallback(async () => {
     if (isSearching || isLoadingMore || results.length >= totalResults || !query.trim()) return;
@@ -188,6 +192,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         scopeFilter,
         gradeFilter,
         semesterFilter,
+        streamFilter,
         categoryFilter,
         results.length
       );
@@ -221,7 +226,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       if (!controller.signal.aborted) setIsLoadingMore(false);
     }
   }, [
-    query, scopeFilter, gradeFilter, semesterFilter, categoryFilter,
+    query, scopeFilter, gradeFilter, semesterFilter, streamFilter, categoryFilter,
     results, totalResults, isSearching, isLoadingMore,
   ]);
 
@@ -295,6 +300,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               setScopeFilter(val);
               if (val === 'bachelors') {
                 setGradeFilter('all');
+                setStreamFilter('all');
                 setCategoryFilter('all');
               } else if (val === 'school') {
                 setSemesterFilter('all');
@@ -312,7 +318,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             <select
               aria-label="Grade filter"
               value={gradeFilter}
-              onChange={(e) => setGradeFilter(e.target.value)}
+              onChange={(e) => {
+                const nextGrade = e.target.value;
+                setGradeFilter(nextGrade);
+                if (nextGrade !== '11' && nextGrade !== '12') setStreamFilter('all');
+              }}
               className="bg-white border border-[#D2D2D7] text-[#1D1D1F] rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:border-[#0071E3]"
             >
               <option value="all">All Grades</option>
@@ -323,6 +333,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               <option value="8">Grade 8</option>
               <option value="7">Grade 7</option>
               <option value="6">Grade 6</option>
+            </select>
+          )}
+
+          {scopeFilter !== 'bachelors' && (gradeFilter === '11' || gradeFilter === '12') && (
+            <select aria-label="Higher secondary stream filter" value={streamFilter} onChange={(event) => setStreamFilter(event.target.value)} className="bg-white border border-[#D2D2D7] text-[#1D1D1F] rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:border-[#0071E3]">
+              <option value="all">All Streams</option><option value="science">Science</option><option value="management">Management</option><option value="humanities">Humanities</option><option value="education">Education</option><option value="law">Law</option><option value="general">Compulsory only</option>
             </select>
           )}
 

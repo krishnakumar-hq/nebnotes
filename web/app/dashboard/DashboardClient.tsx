@@ -13,6 +13,8 @@ import { getActiveStreakCount } from '../../lib/studyStreak';
 import { dataStore } from '../../lib/dataStore';
 import { bachelorStore } from '../../lib/bachelorStore';
 import type { BachelorCourse } from '../../../shared/types/bachelors';
+import { ACADEMIC_CALENDAR_EVENTS } from '../../../shared/data/academicCalendar';
+import type { CalendarEvent } from '../../../shared/data/academicCalendar';
 import { NumberOdometer, DepthCarousel, SwipeActionRow } from '../../components/ui/motion/AnimatedPrimitives';
 import { useToast } from '../../components/ui/motion/ToastProvider';
 import { UserBookmark, UserStudyProgress, StudentBachelorState } from '../../../shared';
@@ -127,6 +129,18 @@ function DashboardContent() {
   const [savedCourseOrder, setSavedCourseOrder] = useState<string[]>([]);
   const [undoAction, setUndoAction] = useState<DashboardUndoAction | null>(null);
   const [undoingRemoval, setUndoingRemoval] = useState(false);
+  const [upcomingCalendarEvents, setUpcomingCalendarEvents] = useState<CalendarEvent[]>([]);
+
+  useEffect(() => {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kathmandu', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+    const part = (name: string) => parts.find((item) => item.type === name)?.value || '';
+    const todayIso = `${part('year')}-${part('month')}-${part('day')}`;
+    const upcoming = ACADEMIC_CALENDAR_EVENTS
+      .filter((event) => event.isoDate >= todayIso && event.status !== 'Completed' && event.status !== 'Postponed')
+      .sort((left, right) => left.isoDate.localeCompare(right.isoDate))
+      .slice(0, 4);
+    setUpcomingCalendarEvents(upcoming);
+  }, []);
 
   const realStreak = getActiveStreakCount(profile?.streak);
 
@@ -520,6 +534,35 @@ function DashboardContent() {
               </Link>
             </section>
           </div>
+
+          <section className="rounded-2xl border border-[#D5E0D7] bg-white p-5 shadow-soft" aria-labelledby="upcoming-academic-events-heading">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 id="upcoming-academic-events-heading" className="text-sm font-bold text-nepal-navy">Upcoming academic dates</h2>
+                <p className="text-xs text-nepal-slate">Verified and scheduled dates from the published academic calendar.</p>
+              </div>
+              <Link href="/calendar" className="text-xs font-semibold text-nepal-teal hover:underline">Open calendar <ArrowRight className="inline h-3.5 w-3.5" /></Link>
+            </div>
+            {upcomingCalendarEvents.length ? (
+              <ul className="divide-y divide-cream-200">
+                {upcomingCalendarEvents.map((event) => (
+                  <li key={event.id} className="py-3 first:pt-0 last:pb-0">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <p className="text-sm font-semibold text-nepal-navy">{event.title}</p>
+                      <span className="rounded-full bg-cream-50 px-2 py-0.5 text-[10px] font-semibold text-nepal-slate">{event.status}</span>
+                    </div>
+                    <p className="mt-1 text-xs text-nepal-slate">{event.dateBS} (B.S.) · {event.dateAD} · {event.applicableGrade}</p>
+                    {event.sourceUrl ? <a href={event.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-xs font-semibold text-nepal-teal hover:underline">Check source</a> : null}
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="rounded-xl bg-cream-50 p-4 text-xs text-nepal-slate">No upcoming dates are currently listed in the published calendar.</p>}
+            <div className="mt-4 flex flex-wrap gap-3 border-t border-cream-200 pt-3 text-xs font-semibold">
+              <Link href="/model-papers" className="text-nepal-teal hover:underline">Model papers</Link>
+              <Link href="/important-questions" className="text-nepal-teal hover:underline">Important questions</Link>
+              <Link href="/notices" className="text-nepal-teal hover:underline">Notices</Link>
+            </div>
+          </section>
 
           <section className="space-y-3" aria-labelledby="recommended-subjects-heading">
             <div className="flex flex-wrap items-end justify-between gap-2">

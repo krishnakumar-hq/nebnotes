@@ -53,6 +53,9 @@ import { CalendarDateConverter } from '../../components/calendar/CalendarDateCon
 import { CalendarSearch } from '../../components/calendar/CalendarSearch';
 import { SkeletonCalendarEvents } from '../../components/ui/states';
 
+const CALENDAR_PREFERENCES_STORAGE_KEY = 'nebnotes:calendar-preferences:v1';
+const VALID_CALENDAR_VIEWS = new Set(['month', 'week', 'agenda', 'year', 'converter']);
+
 export type ManagedPublicCalendarEvent = {
   id: string; title: string; nepaliTitle: string; description: string;
   category: 'Board Examinations' | 'Public Holidays' | 'Academic Deadlines' | 'Results' | 'School Events';
@@ -78,6 +81,34 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
   const [systemMode, setSystemMode] = useState<CalendarSystemMode>('BS');
   const [language, setLanguage] = useState<CalendarLanguage>('both');
   const [viewType, setViewType] = useState<CalendarViewType | 'converter'>('month');
+  const [calendarPreferencesReady, setCalendarPreferencesReady] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(CALENDAR_PREFERENCES_STORAGE_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw) as Record<string, unknown>;
+        if (saved.systemMode === 'BS' || saved.systemMode === 'AD') setSystemMode(saved.systemMode);
+        if (saved.language === 'en' || saved.language === 'ne' || saved.language === 'both') setLanguage(saved.language);
+        if (typeof saved.viewType === 'string' && VALID_CALENDAR_VIEWS.has(saved.viewType)) {
+          setViewType(saved.viewType as CalendarViewType | 'converter');
+        }
+      }
+    } catch {
+      // Invalid or unavailable preferences fall back to the default calendar view.
+    } finally {
+      setCalendarPreferencesReady(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!calendarPreferencesReady) return;
+    try {
+      window.localStorage.setItem(CALENDAR_PREFERENCES_STORAGE_KEY, JSON.stringify({ systemMode, language, viewType }));
+    } catch {
+      // Calendar remains fully usable without persistent browser storage.
+    }
+  }, [calendarPreferencesReady, systemMode, language, viewType]);
 
   // Active Year and Month for Calendar View
   const [activeBSYear, setActiveBSYear] = useState<number>(todayBS.year);
