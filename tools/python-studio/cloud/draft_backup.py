@@ -212,6 +212,7 @@ def _load_draft_files(draft_root: Path, output_path: Path):
         raise ValueError(f"Python Studio draft folder does not exist: {draft_root}")
     drafts = []
     seen_ids = set()
+    total_draft_bytes = 0
     output_resolved = output_path.resolve()
     for path in sorted(draft_root.rglob("*.json")):
         if path.name.lower() == "recovery.json":
@@ -226,6 +227,9 @@ def _load_draft_files(draft_root: Path, output_path: Path):
         size = path.stat().st_size
         if size <= 0 or size > MAX_DRAFT_JSON_BYTES:
             raise ValueError(f"Draft JSON has an invalid size: {path.name}")
+        total_draft_bytes += size
+        if total_draft_bytes > MAX_TOTAL_BYTES:
+            raise ValueError("The draft library JSON exceeds the 120 MB backup safety limit.")
         try:
             item = json.loads(path.read_text(encoding="utf-8-sig"))
         except (OSError, UnicodeError, json.JSONDecodeError) as exc:
@@ -319,7 +323,8 @@ def export_draft_library_backup(draft_root: Path, public_root: Path, output_path
             if key in url_to_asset_id:
                 continue
             local = _safe_public_file(public_root, url)
-            _validate_backup_media(kind, local)
+            asset_kind = "slides" if kind == "pptx" else kind
+            _validate_backup_media(asset_kind, local)
             size = local.stat().st_size
             if size <= 0 or size > MAX_ENTRY_BYTES:
                 raise ValueError(f"Referenced media has an invalid size: {url}")
@@ -329,7 +334,6 @@ def export_draft_library_backup(draft_root: Path, public_root: Path, output_path
             asset_id = f"asset-{len(assets) + 1:04d}"
             suffix = local.suffix.lower()
             entry = f"assets/{asset_id}{suffix}"
-            asset_kind = "slides" if kind == "pptx" else kind
             assets.append({
                 "id": asset_id,
                 "kind": asset_kind,
