@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { NumberOdometer } from '../../components/ui/motion/AnimatedPrimitives';
 import { dataStore } from '../../lib/dataStore';
+import { usePublishedCurriculumOverrides } from '../../lib/usePublishedCurriculumOverrides';
 import { GradeId, StreamId } from '../../../shared';
 import {
   getSubjectDisplayCode,
@@ -20,13 +21,19 @@ export default function SubjectsCatalogPage() {
   const [selectedStream, setSelectedStream] = useState<string>('all');
   const [selectedCategory, setSelectedCategory] = useState<SubjectCategoryFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const { getOverride } = usePublishedCurriculumOverrides('school');
 
   const scopedSubjects = useMemo(() => {
     return dataStore.getSubjects(
       selectedGrade !== 'all' ? (selectedGrade as GradeId) : undefined,
       selectedStream !== 'all' ? (selectedStream as StreamId) : undefined
-    );
-  }, [selectedGrade, selectedStream]);
+    ).map((subject) => {
+      const override = getOverride('subject', subject.id);
+      return override
+        ? { ...subject, name: override.title, description: override.description ?? subject.description }
+        : subject;
+    });
+  }, [selectedGrade, selectedStream, getOverride]);
 
   const filteredSubjects = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
