@@ -14,6 +14,7 @@ on:
       - "web/components/admin/PythonStudioWorkspace.tsx"
       - "web/app/admin/AdminDashboardClient.tsx"
       - "scripts/verify-model-papers.ts"
+      - "scripts/verify-site-content.ts"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/model-papers-verification.yml"
