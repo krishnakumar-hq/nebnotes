@@ -87,9 +87,14 @@ class LegacyConversionTests(unittest.TestCase):
             report = import_docx(source)
             self.assertTrue(report.ok, report.summary_text())
             self.assertTrue(report.text_extracted)
-            self.assertEqual(report.blocks[0]["type"], "heading")
-            self.assertEqual(report.blocks[0]["text"], "Legacy heading")
-            self.assertEqual(report.blocks[1]["text"], "Extracted paragraph")
+            self.assertEqual(report.blocks[0]["type"], "docx")
+            extracted = [
+                block for block in report.blocks
+                if block.get("type") in {"heading", "paragraph"}
+            ]
+            self.assertEqual(extracted[0]["type"], "heading")
+            self.assertEqual(extracted[0]["text"], "Legacy heading")
+            self.assertEqual(extracted[1]["text"], "Extracted paragraph")
 
 
 class DraftLibraryBackupTests(unittest.TestCase):
