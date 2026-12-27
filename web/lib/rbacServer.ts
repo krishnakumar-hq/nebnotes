@@ -4,6 +4,7 @@ import { getAnalyticsDb } from './analytics/d1Client';
 import type { D1DatabaseLike } from './analytics/types';
 import {
   verifyFirebaseIdToken,
+  FirebaseSessionStatusUnavailableError,
   type VerifiedFirebaseToken,
 } from './firebaseServerAuth';
 import {
@@ -27,10 +28,11 @@ export const PRIMARY_SUPER_ADMIN_EMAIL = 'thisiskrishnashah@gmail.com';
 
 export interface StaffAuthResult {
   authorized: boolean;
-  status: 200 | 401 | 403;
+  status: 200 | 401 | 403 | 503;
   code?:
     | 'UNAUTHENTICATED'
     | 'INVALID_TOKEN'
+    | 'AUTH_STATUS_UNAVAILABLE'
     | 'EMAIL_NOT_VERIFIED'
     | 'FORBIDDEN'
     | 'PRIMARY_OWNER_REQUIRED'
@@ -374,6 +376,14 @@ export async function requirePermission(
           nowSeconds: options?.nowSeconds,
         });
   } catch (err: unknown) {
+    if (err instanceof FirebaseSessionStatusUnavailableError) {
+      return {
+        authorized: false,
+        status: 503,
+        code: 'AUTH_STATUS_UNAVAILABLE',
+        error: 'Authentication validation is temporarily unavailable. Please retry.',
+      };
+    }
     return {
       authorized: false,
       status: 401,
