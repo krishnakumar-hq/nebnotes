@@ -71,7 +71,7 @@ export default function ModelPapersPage() {
       <div className="border-b border-[#E5E5EA] pb-5 space-y-2">
         <h1 className="text-3xl sm:text-4xl font-bold text-[#1D1D1F] tracking-tight">Model Papers & Past Papers</h1>
         <p className="text-[17px] text-[#6E6E73] leading-relaxed">
-          Choose a grade and a subject to see only the papers currently available for that destination. Each paper keeps its recorded year, marks and source; source-hosted papers open at the original page.
+          Choose a grade and a subject to see only the papers currently available for that destination. Each paper shows its recorded source status, year, marks, time limit and section breakdown; source-hosted papers open at their recorded source.
         </p>
       </div>
 
