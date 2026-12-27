@@ -91,10 +91,10 @@ assert.match(termsPage, /Sending a file does not transfer copyright ownership/i)
 assert.match(termsPage, /confirm publication permission and preferred public credit with the contributor in writing/i);
 assert.match(termsPage, /Copyright and source-correction requests/i);
 assert.doesNotMatch(footer, /Original code, notes, and design belong to NEB Notes Nepal/i);
-assert.match(footer, /href="\\/contact#contribute-notes"/);
+assert.ok(footer.includes('href="/contact#contribute-notes"'), 'Footer contribution CTA targets the Contact page');
 assert.match(footer, /Contribute Notes/);
 assert.match(contactPage, /id="contribute-notes"/);
-assert.match(contactPage, /mailto:nebnotes1@gmail.com\\?subject=NEB%20Notes%20Nepal%20-%20Notes%20Contribution/);
+assert.ok(contactPage.includes('mailto:nebnotes1@gmail.com?subject=NEB%20Notes%20Nepal%20-%20Notes%20Contribution'), 'Contribution email link uses the verified official inbox');
 assert.match(contactPage, /View official social channels/);
 assert.match(contactPage, /SocialLinks variant="contact"/);
 assert.match(contactPage, /Nothing is published automatically/);
