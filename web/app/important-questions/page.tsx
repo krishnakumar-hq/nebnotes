@@ -9,6 +9,7 @@ import { MathRenderer } from '../../components/MathRenderer';
 import { BookmarkButton } from '../../components/BookmarkButton';
 import { dataStore } from '../../lib/dataStore';
 import { GradeId, StreamId } from '../../../shared';
+import { getSubjectCategoryLabel, getSubjectDisplayCode } from '../../../shared/subjectAcademicMetadata';
 import {
   Flame,
   Filter,
@@ -116,10 +117,20 @@ function ImportantQuestionsContent() {
       const s = dataStore.getSubjectById(subjectId);
       if (s) {
         setSelectedGrade(s.grade);
-        if (s.stream) setSelectedStream(s.stream);
+        const selectedStreamStillApplies = selectedStream !== 'all' && (
+          s.category === 'compulsory'
+          || s.stream === selectedStream
+          || s.applicableStreams?.includes(selectedStream as StreamId)
+        );
+        const nextStream = selectedStreamStillApplies
+          ? selectedStream
+          : s.applicableStreams?.length === 1
+            ? s.applicableStreams[0]
+            : s.stream || selectedStream;
+        if (nextStream) setSelectedStream(nextStream);
         updateUrl({
           grade: s.grade,
-          stream: s.stream || selectedStream,
+          stream: nextStream,
           subjectId,
           chapterId: undefined,
           topic: undefined,
@@ -321,7 +332,7 @@ function ImportantQuestionsContent() {
               <option value="all">All Streams</option>
               {availableStreams.map((st) => (
                 <option key={st.id} value={st.id}>
-                  {st.name} ({st.nepaliName})
+                  {st.id === 'general' ? 'Compulsory / General' : st.name} ({st.nepaliName})
                 </option>
               ))}
             </select>
@@ -342,7 +353,7 @@ function ImportantQuestionsContent() {
               </option>
               {availableSubjects.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name} ({s.code})
+                  {s.name} · {getSubjectDisplayCode(s)} · {getSubjectCategoryLabel(s)}
                 </option>
               ))}
             </select>
