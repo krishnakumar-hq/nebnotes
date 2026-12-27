@@ -164,7 +164,7 @@ async function run() {
         return Response.json({ name: requestUrl.pathname });
       }
       if (!firestoreAccountStatus) return new Response(null, { status: 404 });
-      return Response.json({ fields: { accountStatus: { stringValue: firestoreAccountStatus } } });
+      return Response.json({ name: `projects/nebnotes-nepal/databases/(default)/documents/users/${requestUrl.pathname.split('/').pop()}`, fields: { accountStatus: { stringValue: firestoreAccountStatus } } });
     }
     if (
       requestUrl.protocol === 'https:' &&
