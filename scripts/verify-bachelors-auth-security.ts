@@ -108,6 +108,7 @@ async function runTests() {
   process.env.ANALYTICS_PSEUDONYM_PEPPER = 'isolated-bachelors-auth-test-pepper-2026';
   const mockGlobals = globalThis as unknown as Record<string, unknown>;
   const originalMockDb = mockGlobals.__MOCK_ANALYTICS_DB__;
+  let mockFirebaseAccountStatus: string | null = 'active';
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const requestUrl = input instanceof Request ? new URL(input.url) : new URL(input.toString());
     if (
@@ -143,7 +144,9 @@ async function runTests() {
       const uid = requestUrl.pathname.split('/').pop() || '';
       return Response.json({
         name: `projects/nebnotes-nepal/databases/(default)/documents/users/${uid}`,
-        fields: { accountStatus: { stringValue: 'active' } },
+        fields: mockFirebaseAccountStatus === null
+          ? {}
+          : { accountStatus: { stringValue: mockFirebaseAccountStatus } },
       });
     }
     if (
@@ -180,6 +183,76 @@ async function runTests() {
     assert.equal(verifiedCheck.authorized, true);
     assert.equal(verifiedCheck.status, 200);
     assert.equal(verifiedCheck.uid, 'verified-student-uid');
+
+    // Legacy Firestore profiles without accountStatus follow the documented
+    // active-by-default policy when no D1 account-control row exists.
+    mockFirebaseAccountStatus = null;
+    mockGlobals.__MOCK_ANALYTICS_DB__ = {
+      prepare: () => ({
+        bind() { return this; },
+        first: async () => null,
+        run: async () => ({ success: true, meta: { changes: 1 } }),
+        all: async () => ({ success: true, results: [] }),
+      }),
+      batch: async () => [],
+    };
+    const legacyProfileWithoutD1 = await verifyVerifiedStudentRequest(
+      new Headers({ Authorization: `Bearer ${verifiedToken}` })
+    );
+    assert.equal(legacyProfileWithoutD1.authorized, true);
+    assert.equal(legacyProfileWithoutD1.status, 200);
+
+    // An explicit active D1 row also permits a verified legacy profile.
+    mockGlobals.__MOCK_ANALYTICS_DB__ = {
+      prepare: () => ({
+        bind() { return this; },
+        first: async () => ({ account_status: 'active', deleted_at: null }),
+        run: async () => ({ success: true, meta: { changes: 1 } }),
+        all: async () => ({ success: true, results: [] }),
+      }),
+      batch: async () => [],
+    };
+    const legacyProfileActive = await verifyVerifiedStudentRequest(
+      new Headers({ Authorization: `Bearer ${verifiedToken}` })
+    );
+    assert.equal(legacyProfileActive.authorized, true);
+    assert.equal(legacyProfileActive.status, 200);
+
+    // D1 restrictions always win even when the Firestore profile is legacy/uninitialized.
+    mockGlobals.__MOCK_ANALYTICS_DB__ = {
+      prepare: () => ({
+        bind() { return this; },
+        first: async () => ({ account_status: 'suspended', deleted_at: null }),
+        run: async () => ({ success: true, meta: { changes: 1 } }),
+        all: async () => ({ success: true, results: [] }),
+      }),
+      batch: async () => [],
+    };
+    const legacyProfileSuspended = await verifyVerifiedStudentRequest(
+      new Headers({ Authorization: `Bearer ${verifiedToken}` })
+    );
+    assert.equal(legacyProfileSuspended.authorized, false);
+    assert.equal(legacyProfileSuspended.status, 403);
+    assert.equal(legacyProfileSuspended.code, 'STUDENT_ACCOUNT_SUSPENDED');
+
+    // An explicit Firebase suspension also remains effective when D1 is active.
+    mockFirebaseAccountStatus = 'suspended';
+    mockGlobals.__MOCK_ANALYTICS_DB__ = {
+      prepare: () => ({
+        bind() { return this; },
+        first: async () => ({ account_status: 'active', deleted_at: null }),
+        run: async () => ({ success: true, meta: { changes: 1 } }),
+        all: async () => ({ success: true, results: [] }),
+      }),
+      batch: async () => [],
+    };
+    const firebaseSuspended = await verifyVerifiedStudentRequest(
+      new Headers({ Authorization: `Bearer ${verifiedToken}` })
+    );
+    assert.equal(firebaseSuspended.authorized, false);
+    assert.equal(firebaseSuspended.status, 403);
+    assert.equal(firebaseSuspended.code, 'STUDENT_ACCOUNT_SUSPENDED');
+    mockFirebaseAccountStatus = 'active';
 
     const profileBootstrapUnauthenticated = await profileBootstrapGet(
       new NextRequest('https://nebnotes.pages.dev/api/auth/profile-bootstrap')
