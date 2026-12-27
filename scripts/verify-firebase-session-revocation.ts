@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict';
-import { verifyFirebaseIdToken } from '../web/lib/firebaseServerAuth';
+import {
+  FirebaseSessionStatusUnavailableError,
+  verifyFirebaseIdToken,
+  verifyVerifiedStudentRequest,
+} from '../web/lib/firebaseServerAuth';
 
 function toBase64Url(input: Buffer | Uint8Array | string): string {
   const bytes = typeof input === 'string' ? Buffer.from(input, 'utf8') : Buffer.from(input);
@@ -133,6 +137,33 @@ async function run() {
     }),
     /unavailable/i,
   );
+
+  const unavailableResponse = await verifyVerifiedStudentRequest(
+    new Headers({ Authorization: 'Bearer ' + token }),
+    {
+      projectId,
+      verifyTokenOverride: async () => { throw new FirebaseSessionStatusUnavailableError(); },
+    },
+  );
+  assert.equal(unavailableResponse.authorized, false);
+  assert.equal(unavailableResponse.status, 503);
+  assert.equal(unavailableResponse.code, 'AUTH_STATUS_UNAVAILABLE');
+
+  const previousApiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
+  delete process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
+  try {
+    await assert.rejects(
+      () => verifyFirebaseIdToken(token, {
+        projectId,
+        jwksOverride: [publicJwk],
+        fetchImpl: lookup({ users: [{ localId: uid, validSince: String(authTime - 1), disabled: false }] }),
+      }),
+      /unavailable/i,
+    );
+  } finally {
+    if (previousApiKey === undefined) delete process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
+    else process.env.NEXT_PUBLIC_FIREBASE_API_KEY = previousApiKey;
+  }
 
   console.log('Firebase session revocation tests passed: active, boundary, revoked, disabled, wrong UID, malformed account state, upstream failure, and missing API key.');
 }
