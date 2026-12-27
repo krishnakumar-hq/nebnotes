@@ -9,6 +9,7 @@ import {
   getSubjectDisplayCode,
   getSubjectStreamLabel,
   subjectBelongsToStream,
+  findSubjectForAcademicScope,
 } from '../shared/subjectAcademicMetadata';
 import { dataStore } from '../web/lib/dataStore';
 
@@ -95,6 +96,7 @@ for (const id of ['g11-soc', 'g12-comp-social']) {
 
 for (const id of ['g11-eng', 'g11-nep', 'g12-eng', 'g12-nep']) {
   const subject = subjectById.get(id);
+  check(Boolean(subject), `${id} exists in the catalogue`);
   if (subject) {
     check(subject.category === 'compulsory', `${id} is categorised as compulsory`);
     check(getSubjectStreamLabel(subject) === 'All streams', `${id} displays an all-streams badge`);
@@ -105,7 +107,7 @@ for (const grade of ['11', '12'] as const) {
   for (const stream of HIGHER_SECONDARY_STREAMS) {
     const questionResults = dataStore.getQuestions({ grade, stream: stream as StreamId });
     for (const question of questionResults) {
-      const subject = subjectById.get(question.subjectId);
+      const subject = findSubjectForAcademicScope(SUBJECTS, question.subjectId);
       check(
         Boolean(subject && subjectBelongsToStream(subject, stream)),
         `Question ${question.id} does not leak into the ${stream} pathway`,
