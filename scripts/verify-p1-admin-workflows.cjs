@@ -67,6 +67,7 @@ assert.match(contestUi, /Submit work/);
 assert.match(contestUi, /!previewContest/);
 
 assert.match(searchApi, /requirePermission/);
+assert.match(searchApi, /primaryOwnerOnly: true/);
 assert.match(searchApi, /hasPermission/);
 assert.match(searchApi, /can\('content\.read'\)/);
 assert.match(searchApi, /can\('students\.read'\)/);

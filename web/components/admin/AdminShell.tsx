@@ -478,7 +478,7 @@ export function AdminShell({
 
             <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
               <div className="hidden md:flex items-center relative">
-                <AdminGlobalSearch user={user} value={globalSearch} onChange={onGlobalSearchChange} onNavigate={handleSelect} availableSections={visibleItems.map((item) => item.id)} />
+                {isPrimarySuperAdmin && <AdminGlobalSearch user={user} value={globalSearch} onChange={onGlobalSearchChange} onNavigate={handleSelect} availableSections={visibleItems.map((item) => item.id)} />}
               </div>
 
               <button

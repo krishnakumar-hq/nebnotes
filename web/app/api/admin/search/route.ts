@@ -8,7 +8,11 @@ const HEADERS = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private
 type SearchItem = { id: string; type: string; title: string; description: string; section: 'schoolContent' | 'bachelors' | 'students' | 'contests' | 'audit'; updatedAt?: string };
 export async function GET(req: NextRequest) {
   if (!limiter.check(getClientIp(req.headers))) return NextResponse.json({ error: 'Too many search requests.' }, { status: 429, headers: HEADERS });
-  const auth = await requirePermission(req.headers, 'dashboard.view');
+  const auth = await requirePermission(req.headers, 'dashboard.view', {
+    primaryOwnerOnly: true,
+    auditAction: 'admin_global_search',
+    auditTarget: '/api/admin/search',
+  });
   if (!auth.authorized) return NextResponse.json({ error: auth.error || 'Forbidden', code: auth.code }, { status: auth.status, headers: HEADERS });
   const query = (req.nextUrl.searchParams.get('q') || '').trim().slice(0, 80);
   if (query.length < 2) return NextResponse.json({ results: [] }, { headers: HEADERS });
