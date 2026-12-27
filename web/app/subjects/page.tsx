@@ -51,7 +51,7 @@ export default function SubjectsCatalogPage() {
           Curriculum Subjects Directory
         </h1>
         <p className="text-[17px] text-[#6E6E73] leading-relaxed">
-          Official textbook chapters, lecture notes, solved numericals, and revision guides for every subject across Grades 6–12.
+          Chapter-wise learning resources, explanations, worked numericals, revision materials and practice questions informed by relevant textbooks and curriculum documents across Grades 6–12.
         </p>
       </div>
 
