@@ -27,6 +27,7 @@ SUPPORTED_CONTENT_TYPES = {
     "school-important",
     "school-assignment",
     "school-model-paper",
+    "school-mcq-draft",
     "bachelor-resource",
     "notice",
     "result",
