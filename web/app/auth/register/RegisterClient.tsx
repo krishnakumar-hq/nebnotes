@@ -333,7 +333,7 @@ function RegisterContent() {
       } else if (e.code === 'auth/network-request-failed') {
         setError('Network error during Google registration. Please verify your internet connection.');
       } else {
-        setError(e.message || 'Google registration failed. Please try again.');
+        setError('Google registration failed. Please try again.');
       }
     } finally {
       setGoogleLoading(false);
