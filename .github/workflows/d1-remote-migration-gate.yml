@@ -41,12 +41,16 @@ jobs:
         shell: bash
         env:
           TARGET: ${{ github.event_name == 'workflow_dispatch' && inputs.target || 'preview' }}
-          SOURCE_REF: 084138c2bffaaa550ed3e5c5c3168a203f5a407b
+          SOURCE_REF: ${{ github.sha }}
           CONFIRM_PRODUCTION: ${{ inputs.confirm_production }}
         run: |
           set -euo pipefail
-          if [[ "$SOURCE_REF" != "084138c2bffaaa550ed3e5c5c3168a203f5a407b" ]]; then
-            echo "::error::Migration source is pinned to the reviewed PR #156 commit."
+          if [[ "$SOURCE_REF" != "$GITHUB_SHA" ]]; then
+            echo "::error::Migration source must match the exact commit that triggered this reviewed workflow run."
+            exit 1
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && "$GITHUB_REF" != "refs/heads/master" ]]; then
+            echo "::error::Manual migration runs must be dispatched from master."
             exit 1
           fi
           if [[ "$TARGET" != "preview" && "$TARGET" != "production" ]]; then
@@ -65,7 +69,7 @@ jobs:
       - name: Checkout exact reviewed source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 084138c2bffaaa550ed3e5c5c3168a203f5a407b
+          ref: ${{ github.sha }}
           persist-credentials: false
 
       - name: Set up Node.js 24
@@ -85,7 +89,8 @@ jobs:
             migrations/0014_static_content_visibility_overrides.sql \
             migrations/0015_csit_static_source_links.sql \
             migrations/0016_managed_school_mcq_identity.sql \
-            migrations/0017_admin_reauth_and_governance.sql; do
+            migrations/0017_admin_reauth_and_governance.sql \
+            migrations/0018_contest_submissions.sql; do
             test -s "$file" || { echo "::error::Missing required migration: $file"; exit 1; }
           done
 
@@ -139,7 +144,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          SQL="SELECT name FROM d1_migrations WHERE name IN ('0014_static_content_visibility_overrides.sql','0015_csit_static_source_links.sql','0016_managed_school_mcq_identity.sql','0017_admin_reauth_and_governance.sql') ORDER BY name"
+          SQL="SELECT name FROM d1_migrations WHERE name IN ('0014_static_content_visibility_overrides.sql','0015_csit_static_source_links.sql','0016_managed_school_mcq_identity.sql','0017_admin_reauth_and_governance.sql','0018_contest_submissions.sql') ORDER BY name"
           if [[ "$TARGET" == "preview" ]]; then
             RESULT="$(npx wrangler d1 execute ANALYTICS_DB --remote --config wrangler.worker.toml --env preview --command "$SQL" --json)"
           else
@@ -150,10 +155,11 @@ jobs:
             0014_static_content_visibility_overrides.sql \
             0015_csit_static_source_links.sql \
             0016_managed_school_mcq_identity.sql \
-            0017_admin_reauth_and_governance.sql; do
+            0017_admin_reauth_and_governance.sql \
+            0018_contest_submissions.sql; do
             if ! grep -Fq "$migration" <<<"$RESULT"; then
               echo "::error::Remote D1 migration history is missing $migration"
               exit 1
             fi
           done
-          echo "All four reviewed remote D1 migrations are recorded for $TARGET."
+          echo "All five reviewed remote D1 migrations are recorded for $TARGET."
