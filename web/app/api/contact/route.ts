@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkSharedRateLimit } from '../../../lib/sharedRateLimit';
+import { getAnalyticsDb } from '../../../lib/analytics/d1Client';
+import { verifyFirebaseIdToken, verifyActiveStudentAccount } from '../../../lib/firebaseServerAuth';
 import { getClientIp } from '../../../lib/securityUtils';
 import { readEnvVar } from '../../../lib/edgeEnv';
 import { verifyTurnstileToken } from '../../../lib/turnstileServer';
@@ -29,6 +31,10 @@ function escapeHtml(str: string): string {
 
 export async function POST(req: NextRequest) {
   try {
+    const declaredLength = Number(req.headers.get('content-length') || '0');
+    if (declaredLength > 12_288) {
+      return NextResponse.json({ success: false, error: 'payload_too_large', message: 'The report is too large. Please shorten it and retry.' }, { status: 413 });
+    }
     const clientIp = getClientIp(req.headers);
 
     let rateLimit;
@@ -182,6 +188,88 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Central source of truth: every accepted report is written to D1 and
+    // appears in the existing Admin Student Support Centre and notification feed.
+    const db = getAnalyticsDb();
+    if (!db) {
+      return NextResponse.json(
+        { success: false, error: 'support_storage_unavailable', message: 'The report service is temporarily unavailable. Please retry shortly.' },
+        { status: 503 }
+      );
+    }
+
+    let studentKey = `guest_${crypto.randomUUID().replace(/-/g, '')}`;
+    let studentLabel = cleanName || 'Website visitor';
+    const authorization = req.headers.get('authorization') || '';
+    if (authorization.trim()) {
+      const match = authorization.match(/^Bearer\\s+([A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+)$/);
+      if (!match) {
+        return NextResponse.json({ success: false, error: 'invalid_session', message: 'Your sign-in session is invalid. Sign in again or submit the report without an account.' }, { status: 401 });
+      }
+      try {
+        const identity = await verifyFirebaseIdToken(match[1]);
+        const accountAccess = await verifyActiveStudentAccount(identity.uid, req.headers, req.url);
+        if (!accountAccess.authorized || !accountAccess.studentKey) {
+          return NextResponse.json(
+            { success: false, error: accountAccess.code || 'account_access_unavailable', message: accountAccess.error || 'Student account access could not be confirmed.' },
+            { status: accountAccess.status }
+          );
+        }
+        studentKey = accountAccess.studentKey;
+        studentLabel = cleanName || 'Signed-in student';
+      } catch {
+        return NextResponse.json({ success: false, error: 'invalid_session', message: 'Your sign-in session is invalid or expired. Sign in again.' }, { status: 401 });
+      }
+    }
+
+    const ticketId = `tkt_${crypto.randomUUID().replace(/-/g, '')}`;
+    const messageId = `msg_${crypto.randomUUID().replace(/-/g, '')}`;
+    const notificationId = `ntf_${crypto.randomUUID().replace(/-/g, '')}`;
+    const now = new Date().toISOString();
+    const category = ({
+      'Website suggestion': 'website_suggestion',
+      'Incorrect answer or study material': 'incorrect_answer',
+      'Missing notes or content': 'missing_content',
+      'Technical issue': 'technical_issue',
+      'General question': 'general_question',
+      Other: 'other',
+    } as const)[cleanFeedbackType as FeedbackType];
+    const severity = cleanFeedbackType === 'Technical issue' || cleanFeedbackType === 'Incorrect answer or study material'
+      ? 'warning'
+      : 'info';
+
+    try {
+      await db.batch([
+        db.prepare(
+          `INSERT INTO student_support_tickets(
+             id, student_key, student_label, subject, category, priority, status,
+             assigned_to_uid, assigned_to_email, created_at, updated_at
+           ) VALUES(?1, ?2, ?3, ?4, ?5, 'normal', 'open', NULL, NULL, ?6, ?6)`
+        ).bind(ticketId, studentKey, studentLabel.slice(0, 120), cleanSubject, category, now),
+        db.prepare(
+          `INSERT INTO student_support_messages(id, ticket_id, sender_type, sender_uid, sender_label, body, created_at)
+           VALUES(?1, ?2, 'student', NULL, ?3, ?4, ?5)`
+        ).bind(messageId, ticketId, studentLabel.slice(0, 120), cleanMessage, now),
+        db.prepare(
+          `INSERT INTO admin_notifications(
+             id, category, severity, title, message, target_section, target_id, is_read, created_at
+           ) VALUES(?1, 'support', ?2, ?3, ?4, 'students', ?5, 0, ?6)`
+        ).bind(
+          notificationId,
+          severity,
+          `New student report: ${cleanSubject.slice(0, 120)}`,
+          `Category: ${cleanFeedbackType}\\nTicket: ${ticketId}\\nFrom: ${studentLabel.slice(0, 120)}\\nOpen Students → Support to read the full report.`,
+          ticketId,
+          now
+        ),
+      ]);
+    } catch {
+      return NextResponse.json(
+        { success: false, error: 'support_persistence_failed', message: 'Your report could not be safely saved. Please retry.' },
+        { status: 503 }
+      );
+    }
+
     // Resolve API secret from process.env (nodejs_compat) or globalThis (worker binding)
     const resendApiKey =
       process.env.RESEND_API_KEY ||
@@ -279,71 +367,45 @@ Delivered by NEB Notes Nepal feedback system (https://nebnotes.pages.dev)`;
 </body>
 </html>`;
 
-    // 7. If Resend API Key is NOT configured, return explicit configuration status
-    if (!resendApiKey) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: 'config_missing',
-          message:
-            'Email delivery provider is not configured on this environment. Please try again later.',
-          recipient: RECIPIENT_EMAIL,
-          fallbackMailto: {
-            to: RECIPIENT_EMAIL,
-            subject: `[NEB Notes - ${cleanFeedbackType}] ${cleanSubject}`,
-            body: `Feedback Type: ${cleanFeedbackType}\nFrom: ${cleanName || 'Anonymous'}\n\n${cleanMessage}`,
+    // D1 is the source of truth. The optional email alert is secondary;
+    // its absence or failure never discards a saved support report.
+    let notificationEmailSent = false;
+    if (resendApiKey) {
+      const emailPayload: Record<string, unknown> = {
+        from: fromEmail,
+        to: [RECIPIENT_EMAIL],
+        subject: `[NEB Notes - ${cleanFeedbackType}] ${cleanSubject}`,
+        text: emailText + `\\n\\nSupport ticket: ${ticketId}`,
+        html: emailHtml,
+      };
+      if (cleanEmail) emailPayload.reply_to = cleanEmail;
+      try {
+        const resendRes = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${resendApiKey}`,
+            'Content-Type': 'application/json',
           },
-        },
-        { status: 200 }
-      );
-    }
-
-    // 8. Dispatch email via Resend REST API
-    const emailPayload: Record<string, unknown> = {
-      from: fromEmail,
-      to: [RECIPIENT_EMAIL],
-      subject: `[NEB Notes - ${cleanFeedbackType}] ${cleanSubject}`,
-      text: emailText,
-      html: emailHtml,
-    };
-
-    if (cleanEmail) {
-      emailPayload.reply_to = cleanEmail;
-    }
-
-    const resendRes = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${resendApiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(emailPayload),
-    });
-
-    if (!resendRes.ok) {
-      const errorData = await resendRes.json().catch(() => ({}));
-      const errorMsg = errorData?.message || `HTTP ${resendRes.status}`;
-      console.error('Resend delivery failed:', errorMsg);
-
-      return NextResponse.json(
-        {
-          success: false,
-          error: 'upstream_email_failed',
-          message: `Email delivery failed: ${errorMsg}. Please try sending directly to ${RECIPIENT_EMAIL}.`,
-          fallbackMailto: {
-            to: RECIPIENT_EMAIL,
-            subject: `[NEB Notes - ${cleanFeedbackType}] ${cleanSubject}`,
-            body: cleanMessage,
-          },
-        },
-        { status: 502 }
-      );
+          body: JSON.stringify(emailPayload),
+        });
+        notificationEmailSent = resendRes.ok;
+        if (!resendRes.ok) {
+          const errorData = await resendRes.json().catch(() => ({}));
+          console.error('Secondary support email alert failed:', errorData?.message || `HTTP ${resendRes.status}`);
+        }
+      } catch (error) {
+        console.error('Secondary support email alert failed:', error);
+      }
     }
 
     return NextResponse.json({
       success: true,
-      message: `Thank you! Your feedback has been delivered to ${RECIPIENT_EMAIL}.`,
-    });
+      ticketId,
+      notificationEmailSent,
+      message: notificationEmailSent
+        ? 'Your report has been saved and staff have also received an email alert.'
+        : 'Your report has been saved and is visible to staff in the Admin Student Support Centre.',
+    }, { status: 201 });
   } catch (error: unknown) {
     console.error('Contact route error:', error);
     return NextResponse.json(
