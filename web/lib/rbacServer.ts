@@ -363,7 +363,7 @@ export async function resolveEffectiveStaffPermissions(
       if (typeof item !== 'string' || !allowed.has(item as Permission) || unique.has(item)) return [];
       unique.add(item);
     }
-    return [...unique] as Permission[];
+    return Array.from(unique) as Permission[];
   } catch {
     return [];
   }
