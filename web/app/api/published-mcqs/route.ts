@@ -43,7 +43,7 @@ export async function GET(req: NextRequest) {
     // Keep the published MCQ API aligned with /api/bachelors/resources: Unit 1 is public;
     // Unit 2 onward requires a cryptographically verified Firebase token and verified email.
     if (unit.unitNumber >= 2) {
-      const auth = await verifyVerifiedStudentRequest(req.headers);
+      const auth = await verifyVerifiedStudentRequest(req.headers, { requestUrl: req.url });
       if (!auth.authorized) {
         return NextResponse.json(
           { ok: false, error: auth.error || 'A verified student account is required for Unit 2 and onward.', code: auth.code || 'UNAUTHENTICATED' },

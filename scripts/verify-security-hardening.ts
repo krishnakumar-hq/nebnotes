@@ -20,6 +20,41 @@ function file(relativePath: string): string {
 }
 
 async function run() {
+  const globalState = globalThis as unknown as Record<string, unknown>;
+  const previousMockDb = globalState.__MOCK_ANALYTICS_DB__;
+  const previousAnalyticsPepper = process.env.ANALYTICS_PSEUDONYM_PEPPER;
+  process.env.ANALYTICS_PSEUDONYM_PEPPER = 'isolated-profile-security-test-pepper-2026';
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const requestUrl = input instanceof Request ? new URL(input.url) : new URL(input.toString());
+    if (
+      requestUrl.hostname === 'firestore.googleapis.com'
+      && requestUrl.pathname.includes('/documents/users/')
+      && (init?.method || 'GET') === 'GET'
+    ) {
+      const uid = requestUrl.pathname.split('/').pop() || '';
+      return Response.json({
+        name: `projects/nebnotes-nepal/databases/(default)/documents/users/${uid}`,
+        fields: { accountStatus: { stringValue: 'active' } },
+      });
+    }
+    return originalFetch(input, init);
+  }) as typeof fetch;
+  let accountStatus: string | null = null;
+  globalState.__MOCK_ANALYTICS_DB__ = {
+    prepare() {
+      return {
+        bind() { return this; },
+        async first<T>() {
+          return (accountStatus ? { account_status: accountStatus } : null) as T | null;
+        },
+        async run() { return { success: true, meta: { changes: 1 } }; },
+        async all<T>() { return { success: true, results: [] as T[] }; },
+      };
+    },
+    async batch() { return []; },
+  };
+
   console.log('==========================================================');
   console.log('NEB NOTES NEPAL — SECURITY HARDENING REGRESSION TESTS');
   console.log('==========================================================');
@@ -45,14 +80,24 @@ async function run() {
   {
     const ownRequest = new NextRequest(
       'https://nebnotes.pages.dev/api/profile-picture/student-a/00000000-0000-4000-8000-000000000001-avatar.png',
-      { headers: { Cookie: PROFILE_SESSION_COOKIE + '=test-token' } }
+      { headers: { Cookie: PROFILE_SESSION_COOKIE + '=test.header.signature' } }
     );
     const ownAccess = await authorizeProfileImageOwner(
       ownRequest,
       'student-a',
       async () => ({ uid: 'student-a', emailVerified: true, adminClaim: false, claims: {} }) as VerifiedFirebaseToken
     );
-    assert.equal(ownAccess.ok, true, 'A user must be able to view their own private image.');
+    assert.equal(ownAccess.ok, true, 'An active user must be able to view their own private image.');
+
+    accountStatus = 'deactivated';
+    const suspendedImageAccess = await authorizeProfileImageOwner(
+      ownRequest,
+      'student-a',
+      async () => ({ uid: 'student-a', emailVerified: true, adminClaim: false, claims: {} }) as VerifiedFirebaseToken
+    );
+    assert.equal(suspendedImageAccess.ok, false, 'A suspended student cannot keep viewing private profile media.');
+    if (!suspendedImageAccess.ok) assert.equal(suspendedImageAccess.response.status, 403);
+    accountStatus = null;
 
     const changedIdAccess = await authorizeProfileImageOwner(
       ownRequest,
@@ -246,6 +291,11 @@ async function run() {
   console.log('==========================================================');
   console.log('ALL SECURITY HARDENING REGRESSION TESTS PASSED.');
   console.log('==========================================================');
+  if (previousMockDb === undefined) delete globalState.__MOCK_ANALYTICS_DB__;
+  else globalState.__MOCK_ANALYTICS_DB__ = previousMockDb;
+  if (previousAnalyticsPepper === undefined) delete process.env.ANALYTICS_PSEUDONYM_PEPPER;
+  else process.env.ANALYTICS_PSEUDONYM_PEPPER = previousAnalyticsPepper;
+  globalThis.fetch = originalFetch;
 }
 
 run().catch((error) => {

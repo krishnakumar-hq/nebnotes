@@ -521,11 +521,13 @@ export function StudentManagementPanel({
     actionLabel: string;
     impactWarning?: string;
     requireSecondConfirmation?: boolean;
-    run: (() => Promise<void>) | null;
+    reauthBinding?: ReauthOperationBinding;
+    run: ((proofToken?: string) => Promise<void>) | null;
   }>({ open: false, actionLabel: '', run: null });
 
   const loadStudents = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
       const token = await user.getIdToken();
       const params = new URLSearchParams();
@@ -537,15 +539,21 @@ export function StudentManagementPanel({
       });
       const data = (await res.json().catch(() => null)) as {
         students?: Array<Record<string, unknown>>;
+        error?: string;
       } | null;
-      if (res.ok && data?.students) {
-        setStudents(data.students);
-        setSelectedKey((prev) =>
-          prev && data.students?.some((s) => String(s.student_key) === prev)
-            ? prev
-            : String(data.students?.[0]?.student_key || '') || null
-        );
+      if (!res.ok || !Array.isArray(data?.students)) {
+        throw new Error(data?.error || 'The student directory could not be loaded. No account actions are available until the directory is verified.');
       }
+      setStudents(data.students);
+      setSelectedKey((prev) =>
+        prev && data.students?.some((s) => String(s.student_key) === prev)
+          ? prev
+          : String(data.students?.[0]?.student_key || '') || null
+      );
+    } catch (cause) {
+      setStudents([]);
+      setSelectedKey(null);
+      setError(cause instanceof Error ? cause.message : 'The student directory could not be loaded.');
     } finally {
       setLoading(false);
     }
@@ -568,37 +576,51 @@ export function StudentManagementPanel({
     action: 'reset_goals' | 'disable_leaderboard' | 'deactivate' | 'reactivate' | 'delete_analytics' | 'delete_account'
   ) => {
     const isDelete = action === 'delete_account' || action === 'delete_analytics';
+    const payload = {
+      studentKey,
+      action,
+      ...(isDelete ? { confirmDelete: true } : {}),
+    };
+    const reauthBinding: ReauthOperationBinding = {
+      action: 'student_support_action',
+      resourceType: 'student_account',
+      resourceId: studentKey,
+      payload,
+    };
     const labels: Record<typeof action, string> = {
       reset_goals: `Reset study goals for ${studentKey}`,
       disable_leaderboard: `Opt out ${studentKey} from leaderboard`,
-      deactivate: `Deactivate student account ${studentKey}`,
-      reactivate: `Reactivate student account ${studentKey}`,
+      deactivate: `Suspend site access for ${studentKey}`,
+      reactivate: `Restore site access for ${studentKey}`,
       delete_analytics: `Delete learning activity/analytics for ${studentKey}`,
-      delete_account: `Soft-delete student account ${studentKey}`,
+      delete_account: `Retire site access for ${studentKey}`,
     };
     setReauthState({
       open: true,
       actionLabel: labels[action],
+      reauthBinding,
       impactWarning:
-        action === 'delete_analytics'
-          ? 'Deletes only this student’s learning activity, quiz attempts, and derived analytics aggregates. Their login account, profile, and audit logs remain intact.'
-          : isDelete
-            ? 'Soft-deleting this student marks their analytics record as deleted and removes leaderboard participation while preserving security audit history.'
-            : undefined,
+        action === 'deactivate'
+          ? 'Suspension immediately blocks this student from protected course resources, protected media, MCQ submissions, and authenticated learning APIs. Firebase sign-in itself is not deleted.'
+          : action === 'reactivate'
+            ? 'Restores access to NEB Notes Nepal after the account status is confirmed as active.'
+            : action === 'delete_analytics'
+              ? 'Deletes only this student’s learning activity, quiz attempts, and derived analytics aggregates. Their login identity and security audit logs remain intact.'
+              : action === 'delete_account'
+                ? 'Soft-retires this student’s access in NEB Notes Nepal and blocks protected student APIs. It does not delete the underlying Firebase Authentication identity or erase audit history.'
+                : undefined,
       requireSecondConfirmation: isDelete,
-      run: async () => {
-        const token = await user.getIdToken(true);
+      run: async (proofToken) => {
+        if (!proofToken) throw new Error('Fresh password verification is required before this action.');
+        const token = await user.getIdToken();
         const res = await fetch('/api/admin/students', {
           method: 'POST',
           headers: {
             Authorization: `Bearer ${token}`,
             'Content-Type': 'application/json',
+            'X-Admin-Reauth-Proof': proofToken,
           },
-          body: JSON.stringify({
-            studentKey,
-            action,
-            confirmDelete: isDelete ? true : undefined,
-          }),
+          body: JSON.stringify(payload),
         });
         const data = (await res.json().catch(() => null)) as { error?: string } | null;
         if (!res.ok) {
@@ -656,14 +678,15 @@ export function StudentManagementPanel({
         actionLabel={reauthState.actionLabel}
         impactWarning={reauthState.impactWarning}
         requireSecondConfirmation={reauthState.requireSecondConfirmation}
+        reauthBinding={reauthState.reauthBinding}
         onClose={() => setReauthState({ open: false, actionLabel: '', run: null })}
-        onSuccess={async () => {
+        onSuccess={async (proofToken) => {
           const fn = reauthState.run;
           setReauthState({ open: false, actionLabel: '', run: null });
           if (fn) {
             try {
               setError(null);
-              await fn();
+              await fn(proofToken);
             } catch (e) {
               setError(e instanceof Error ? e.message : 'Student support action failed.');
             }
@@ -700,7 +723,9 @@ export function StudentManagementPanel({
           >
             <option value="all">All Statuses</option>
             <option value="active">Active</option>
-            <option value="deactivated">Deactivated</option>
+            <option value="deactivated">Deactivated (legacy)</option>
+            <option value="suspended">Suspended</option>
+            <option value="deleted">Retired</option>
           </select>
         </div>
 
@@ -851,13 +876,13 @@ export function StudentManagementPanel({
                   >
                     Opt-Out Leaderboard (Reauth)
                   </button>
-                  {String(selectedStudent.account_status || 'active') === 'deactivated' ? (
+                  {['deactivated', 'deleted', 'suspended'].includes(String(selectedStudent.account_status || 'active')) ? (
                     <button
                       type="button"
                       onClick={() => handleSupportAction(String(selectedStudent.student_key), 'reactivate')}
                       className="w-full py-2 px-3 rounded-xl bg-[#2E7D32] text-white text-xs font-semibold"
                     >
-                      Reactivate Account (Reauth)
+                      Restore Site Access (Reauth)
                     </button>
                   ) : (
                     <button
@@ -865,7 +890,7 @@ export function StudentManagementPanel({
                       onClick={() => handleSupportAction(String(selectedStudent.student_key), 'deactivate')}
                       className="w-full py-2 px-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-semibold"
                     >
-                      Deactivate Account (Reauth)
+                      Suspend Site Access (Reauth)
                     </button>
                   )}
                   <button
@@ -880,7 +905,7 @@ export function StudentManagementPanel({
                     onClick={() => handleSupportAction(String(selectedStudent.student_key), 'delete_account')}
                     className="w-full py-2 px-3 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-semibold"
                   >
-                    Delete Account (2-Step Confirmation)
+                    Retire Site Access (2-Step Confirmation)
                   </button>
                 </div>
               )}

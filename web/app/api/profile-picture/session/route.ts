@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyFirebaseIdToken } from '../../../../lib/firebaseServerAuth';
+import { verifyFirebaseIdToken, verifyActiveStudentAccount } from '../../../../lib/firebaseServerAuth';
 import { PROFILE_SESSION_COOKIE, PROFILE_SESSION_COOKIE_PATH } from '../../../../lib/profileImageSession';
 
 const NO_STORE = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private' };
@@ -56,6 +56,14 @@ export async function POST(req: NextRequest) {
 
   try {
     const identity = await verifyFirebaseIdToken(match[1]);
+    const accountAccess = await verifyActiveStudentAccount(identity.uid, req.headers, req.url);
+    if (!accountAccess.authorized) {
+      return error(
+        accountAccess.error || 'Student account access could not be confirmed.',
+        accountAccess.status,
+        accountAccess.code || 'ACCOUNT_STATUS_UNAVAILABLE'
+      );
+    }
     const expiresAt = typeof identity.claims.exp === 'number' ? identity.claims.exp : 0;
     const maxAge = Math.min(3600, expiresAt - Math.floor(Date.now() / 1000));
     if (maxAge < 1) {

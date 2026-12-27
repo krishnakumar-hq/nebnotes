@@ -2,6 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { deleteStudentAnalyticsData } from '../../../../lib/analytics/service';
 import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
+import { sha256Hex } from '../../../../lib/adminReauth';
+import {
+  findFirebaseUidForStudentKey,
+  listFirebaseStudentAccounts,
+  setFirebaseStudentAccountStatus,
+} from '../../../../lib/firebaseAccountControls';
 import { recordAdminActivity } from '../../../../lib/adminActivity';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 
@@ -32,7 +38,7 @@ export async function GET(req: NextRequest) {
 
   const db = getAnalyticsDb();
   if (!db) {
-    return NextResponse.json({ configured: false, students: [] }, { status: 200, headers: NO_STORE_HEADERS });
+    return NextResponse.json({ error: 'Student database is unavailable.' }, { status: 503, headers: NO_STORE_HEADERS });
   }
 
   const { searchParams } = new URL(req.url);
@@ -43,8 +49,11 @@ export async function GET(req: NextRequest) {
     let sql = `SELECT student_key, education_level, grade_or_programme, semester, stream,
                       current_streak, longest_streak, total_active_days, last_study_date,
                       weekly_goal_minutes, monthly_goal_minutes, leaderboard_opt_in,
-                      analytics_opt_out, created_at, updated_at
-               FROM analytics_users WHERE deleted_at IS NULL`;
+                      analytics_opt_out,
+                      CASE WHEN deleted_at IS NOT NULL AND account_status = 'active'
+                           THEN 'deleted' ELSE account_status END AS account_status,
+                      deleted_at, created_at, updated_at
+               FROM analytics_users WHERE 1=1`;
     const binds: unknown[] = [];
 
     if (query) {
@@ -60,6 +69,105 @@ export async function GET(req: NextRequest) {
 
     const stmt = db.prepare(sql);
     const res = await (binds.length > 0 ? stmt.bind(...binds) : stmt).all<Record<string, unknown>>();
+    const students = res.results ?? [];
+    // Reconcile legacy profiles once per deployment. New profile creation
+    // writes accountStatus='active'; every Admin account mutation updates both
+    // D1 and Firestore. The marker avoids a full Firestore scan on each search.
+    const reconciliationMarker = await db.prepare(
+      "SELECT setting_key FROM platform_settings WHERE setting_key = 'student_account_controls_initialized' LIMIT 1"
+    ).first<{ setting_key: string }>();
+
+    if (!reconciliationMarker) {
+      if (!auth.idToken) throw new Error('Primary-owner Firebase token is unavailable.');
+      const accountRows = await db.prepare(
+        `SELECT student_key, account_status, deleted_at
+         FROM analytics_users
+         ORDER BY updated_at DESC
+         LIMIT 10000`
+      ).all<Record<string, unknown>>();
+      if ((accountRows.results ?? []).length >= 10000) {
+        throw new Error('Student account reconciliation exceeded its safe bounded batch size.');
+      }
+
+      const d1ByStudentKey = new Map<string, { status: string; deletedAt: string | null }>();
+      for (const row of accountRows.results ?? []) {
+        const studentKey = String(row.student_key || '');
+        const status = String(row.account_status || '');
+        const deletedAt = typeof row.deleted_at === 'string' ? row.deleted_at : null;
+        if (!studentKey || !['active', 'deactivated', 'suspended', 'deleted'].includes(status)) {
+          throw new Error('Student directory contains an invalid account-control record.');
+        }
+        d1ByStudentKey.set(studentKey, { status: deletedAt ? 'deleted' : status, deletedAt });
+      }
+
+      const firebaseAccounts = await listFirebaseStudentAccounts(auth.idToken, req.headers, req.url);
+      const rank: Record<'active' | 'deactivated' | 'suspended' | 'deleted', number> = {
+        active: 0,
+        deactivated: 1,
+        suspended: 2,
+        deleted: 3,
+      };
+      let reconciledAccountControls = 0;
+      const firebaseEntries = Array.from(firebaseAccounts.entries());
+      for (let index = 0; index < firebaseEntries.length; index += 1) {
+        const [studentKey, firebaseAccount] = firebaseEntries[index];
+        const d1Account = d1ByStudentKey.get(studentKey);
+        const d1Status = (d1Account?.status || 'active') as keyof typeof rank;
+        const firebaseStatus = firebaseAccount.status;
+        const effectiveStatus = firebaseStatus !== 'uninitialized' && rank[firebaseStatus] > rank[d1Status]
+          ? firebaseStatus
+          : d1Status;
+        const now = new Date().toISOString();
+
+        if (firebaseStatus !== effectiveStatus) {
+          await setFirebaseStudentAccountStatus(firebaseAccount.uid, effectiveStatus, auth.idToken, now);
+          reconciledAccountControls += 1;
+        }
+
+        if (d1Account && d1Account.status !== effectiveStatus) {
+          const deletedAt = effectiveStatus === 'deleted'
+            ? d1Account.deletedAt || now
+            : null;
+          await db.prepare(
+            `UPDATE analytics_users
+             SET account_status = ?1, deleted_at = ?2, updated_at = ?3
+             WHERE student_key = ?4`
+          ).bind(effectiveStatus, deletedAt, now, studentKey).run();
+          reconciledAccountControls += 1;
+        }
+      }
+
+      // A D1 record without a Firestore profile remains blocked: strict
+      // Firebase rules deny reads if the account-control profile is absent.
+      const initializedAt = new Date().toISOString();
+      await db.prepare(
+        `INSERT INTO platform_settings(
+           setting_key, category, value_json, updated_by_uid, updated_by_email, updated_at
+         ) VALUES('student_account_controls_initialized', 'security', ?1, ?2, ?3, ?4)
+         ON CONFLICT(setting_key) DO UPDATE SET
+           value_json=excluded.value_json,
+           updated_by_uid=excluded.updated_by_uid,
+           updated_by_email=excluded.updated_by_email,
+           updated_at=excluded.updated_at`
+      ).bind(
+        JSON.stringify({ initializedAt, profilesScanned: firebaseAccounts.size, reconciledAccountControls }),
+        auth.uid,
+        auth.email || null,
+        initializedAt
+      ).run();
+
+      if (reconciledAccountControls > 0) {
+        await logSecurityAudit({
+          actorUid: auth.uid,
+          actorRole: auth.role,
+          action: 'students_account_controls_reconciled',
+          targetResource: 'firebase_student_profiles',
+          result: 'success',
+          context: { reconciledCount: reconciledAccountControls, profilesScanned: firebaseAccounts.size },
+          ip,
+        });
+      }
+    }
 
     await logSecurityAudit({
       actorUid: auth.uid,
@@ -72,11 +180,11 @@ export async function GET(req: NextRequest) {
     });
 
     return NextResponse.json(
-      { configured: true, students: res.results ?? [] },
+      { configured: true, students },
       { status: 200, headers: NO_STORE_HEADERS }
     );
   } catch {
-    return NextResponse.json({ configured: true, students: [] }, { status: 200, headers: NO_STORE_HEADERS });
+    return NextResponse.json({ error: 'Student directory is temporarily unavailable.' }, { status: 503, headers: NO_STORE_HEADERS });
   }
 }
 
@@ -86,9 +194,38 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Too many requests.' }, { status: 429, headers: NO_STORE_HEADERS });
   }
 
+  const body = await req.json().catch(() => null);
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return NextResponse.json({ error: 'Invalid request payload.' }, { status: 400, headers: NO_STORE_HEADERS });
+  }
+
+  const raw = body as Record<string, unknown>;
+  const studentKey = typeof raw.studentKey === 'string' ? raw.studentKey.trim() : '';
+  const action = typeof raw.action === 'string' ? raw.action.trim() : '';
+  const deleteAction = action === 'delete_analytics' || action === 'delete_account';
+
+  if (!/^stu_[a-f0-9]{28}$/.test(studentKey)) {
+    return NextResponse.json({ error: 'Invalid studentKey format.' }, { status: 400, headers: NO_STORE_HEADERS });
+  }
+  if (deleteAction && raw.confirmDelete !== true) {
+    return NextResponse.json({ error: 'Explicit deletion confirmation is required.' }, { status: 400, headers: NO_STORE_HEADERS });
+  }
+
+  const operationPayload = {
+    studentKey,
+    action,
+    ...(deleteAction ? { confirmDelete: true } : {}),
+  };
+  const payloadHash = await sha256Hex(JSON.stringify(operationPayload));
   const auth = await requirePermission(req.headers, 'students.support', {
     primaryOwnerOnly: true,
-    requireReauth: true,
+    requireReauthProof: true,
+    reauthBinding: {
+      action: 'student_support_action',
+      resourceType: 'student_account',
+      resourceId: studentKey,
+      payloadHash,
+    },
     auditAction: 'student_support_action',
     auditTarget: '/api/admin/students',
   });
@@ -99,84 +236,86 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const body = await req.json().catch(() => null);
-  if (!body || typeof body !== 'object') {
-    return NextResponse.json({ error: 'Invalid request payload.' }, { status: 400, headers: NO_STORE_HEADERS });
-  }
-
-  const raw = body as Record<string, unknown>;
-  const studentKey = typeof raw.studentKey === 'string' ? raw.studentKey.trim() : '';
-  const action = typeof raw.action === 'string' ? raw.action.trim() : '';
-
-  if (!/^stu_[a-f0-9]{28}$/.test(studentKey)) {
-    return NextResponse.json({ error: 'Invalid studentKey format.' }, { status: 400, headers: NO_STORE_HEADERS });
-  }
-
   const db = getAnalyticsDb();
   if (!db) {
     return NextResponse.json({ error: 'Database unavailable.' }, { status: 503, headers: NO_STORE_HEADERS });
   }
 
-  const nowIso = new Date().toISOString();
-  if (action === 'reset_goals') {
-    await db
-      .prepare(`UPDATE analytics_users SET weekly_goal_minutes = 150, monthly_goal_minutes = 600, updated_at = ?1 WHERE student_key = ?2`)
-      .bind(nowIso, studentKey)
-      .run();
-  } else if (action === 'disable_leaderboard') {
-    await db
-      .prepare(`UPDATE analytics_users SET leaderboard_opt_in = 0, updated_at = ?1 WHERE student_key = ?2`)
-      .bind(nowIso, studentKey)
-      .run();
-  } else if (action === 'deactivate') {
+  try {
+    const existing = await db
+      .prepare('SELECT account_status FROM analytics_users WHERE student_key = ?1 LIMIT 1')
+      .bind(studentKey)
+      .first<{ account_status: string }>();
+    if (!existing) {
+      return NextResponse.json({ error: 'Student record was not found.' }, { status: 404, headers: NO_STORE_HEADERS });
+    }
+  } catch {
+    return NextResponse.json({ error: 'Student account status could not be verified.' }, { status: 503, headers: NO_STORE_HEADERS });
+  }
+
+  const requiresFirebaseControl = action === 'deactivate' || action === 'reactivate' || action === 'delete_account';
+  let firebaseUid: string | null = null;
+  if (requiresFirebaseControl) {
+    if (!auth.idToken) {
+      return NextResponse.json({ error: 'Verified owner token is unavailable for Firebase account control.' }, { status: 503, headers: NO_STORE_HEADERS });
+    }
     try {
+      firebaseUid = await findFirebaseUidForStudentKey(studentKey, auth.idToken, req.headers, req.url);
+    } catch {
+      return NextResponse.json({ error: 'The Firebase student identity could not be verified. No account state was changed.' }, { status: 503, headers: NO_STORE_HEADERS });
+    }
+    if (!firebaseUid) {
+      return NextResponse.json({ error: 'The Firebase profile for this student could not be matched. No account state was changed.' }, { status: 409, headers: NO_STORE_HEADERS });
+    }
+  }
+
+  const nowIso = new Date().toISOString();
+  try {
+    if (action === 'reset_goals') {
+      await db
+        .prepare(`UPDATE analytics_users SET weekly_goal_minutes = 150, monthly_goal_minutes = 600, updated_at = ?1 WHERE student_key = ?2`)
+        .bind(nowIso, studentKey)
+        .run();
+    } else if (action === 'disable_leaderboard') {
+      await db
+        .prepare(`UPDATE analytics_users SET leaderboard_opt_in = 0, updated_at = ?1 WHERE student_key = ?2`)
+        .bind(nowIso, studentKey)
+        .run();
+    } else if (action === 'deactivate') {
+      if (!firebaseUid || !auth.idToken) throw new Error('Firebase identity could not be confirmed.');
+      // Apply the restrictive Firebase rule first. If the D1 write then fails,
+      // direct Firebase reads remain blocked and API reads also fail closed.
+      await setFirebaseStudentAccountStatus(firebaseUid, 'deactivated', auth.idToken, nowIso);
       await db
         .prepare(`UPDATE analytics_users SET account_status = 'deactivated', updated_at = ?1 WHERE student_key = ?2`)
         .bind(nowIso, studentKey)
         .run();
-    } catch {
-      await db
-        .prepare(`UPDATE analytics_users SET analytics_opt_out = 1, updated_at = ?1 WHERE student_key = ?2`)
-        .bind(nowIso, studentKey)
-        .run();
-    }
-  } else if (action === 'reactivate') {
-    try {
+    } else if (action === 'reactivate') {
+      if (!firebaseUid || !auth.idToken) throw new Error('Firebase identity could not be confirmed.');
+      // Keep Firestore restrictive until the D1 status is active. The central
+      // API gate checks both stores, so a partial update never grants access.
       await db
         .prepare(`UPDATE analytics_users SET account_status = 'active', deleted_at = NULL, updated_at = ?1 WHERE student_key = ?2`)
         .bind(nowIso, studentKey)
         .run();
-    } catch {
-      await db
-        .prepare(`UPDATE analytics_users SET analytics_opt_out = 0, deleted_at = NULL, updated_at = ?1 WHERE student_key = ?2`)
-        .bind(nowIso, studentKey)
-        .run();
-    }
-  } else if (action === 'delete_analytics') {
-    if (raw.confirmDelete !== true) {
-      return NextResponse.json({ error: 'Explicit deletion confirmation is required.' }, { status: 400, headers: NO_STORE_HEADERS });
-    }
-    const deleted = await deleteStudentAnalyticsData(studentKey, db);
-    if (!deleted) {
-      return NextResponse.json({ error: 'Could not delete student analytics records.' }, { status: 500, headers: NO_STORE_HEADERS });
-    }
-  } else if (action === 'delete_account') {
-    if (raw.confirmDelete !== true) {
-      return NextResponse.json({ error: 'Explicit deletion confirmation is required.' }, { status: 400, headers: NO_STORE_HEADERS });
-    }
-    try {
+      await setFirebaseStudentAccountStatus(firebaseUid, 'active', auth.idToken, nowIso);
+    } else if (action === 'delete_analytics') {
+      const deleted = await deleteStudentAnalyticsData(studentKey, db);
+      if (!deleted) {
+        return NextResponse.json({ error: 'Could not delete student analytics records.' }, { status: 500, headers: NO_STORE_HEADERS });
+      }
+    } else if (action === 'delete_account') {
+      if (!firebaseUid || !auth.idToken) throw new Error('Firebase identity could not be confirmed.');
+      await setFirebaseStudentAccountStatus(firebaseUid, 'deleted', auth.idToken, nowIso);
       await db
         .prepare(`UPDATE analytics_users SET account_status = 'deleted', deleted_at = ?1, leaderboard_opt_in = 0, updated_at = ?1 WHERE student_key = ?2`)
         .bind(nowIso, studentKey)
         .run();
-    } catch {
-      await db
-        .prepare(`UPDATE analytics_users SET deleted_at = ?1, leaderboard_opt_in = 0, updated_at = ?1 WHERE student_key = ?2`)
-        .bind(nowIso, studentKey)
-        .run();
+    } else {
+      return NextResponse.json({ error: 'Unsupported support action.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
-  } else {
-    return NextResponse.json({ error: 'Unsupported support action.' }, { status: 400, headers: NO_STORE_HEADERS });
+  } catch {
+    return NextResponse.json({ error: 'Student support action failed. The account state was not confirmed.' }, { status: 503, headers: NO_STORE_HEADERS });
   }
 
   await logSecurityAudit({

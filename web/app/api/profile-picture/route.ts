@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyFirebaseIdToken } from '../../../lib/firebaseServerAuth';
+import { verifyFirebaseIdToken, verifyActiveStudentAccount } from '../../../lib/firebaseServerAuth';
 import { getMediaStorage } from '../../../lib/mediaBucket';
 import { MediaStorageError } from '../../../lib/d1MediaStorage';
 import { BoundedRateLimiter, getClientIp } from '../../../lib/securityUtils';
@@ -71,6 +71,17 @@ async function authenticate(req: NextRequest) {
 
   try {
     const identity = await verifyFirebaseIdToken(match[1]);
+    const accountAccess = await verifyActiveStudentAccount(identity.uid, req.headers, req.url);
+    if (!accountAccess.authorized) {
+      return {
+        ok: false as const,
+        response: jsonError(
+          accountAccess.error || 'Student account access could not be confirmed.',
+          accountAccess.status,
+          accountAccess.code || 'ACCOUNT_STATUS_UNAVAILABLE'
+        ),
+      };
+    }
     return { ok: true as const, identity };
   } catch {
     return { ok: false as const, response: jsonError('Your sign-in session is invalid or expired. Sign in again.', 401, 'INVALID_TOKEN') };

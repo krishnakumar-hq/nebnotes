@@ -1,4 +1,8 @@
 import { readEnvVar } from './edgeEnv';
+import { getAnalyticsDb } from './analytics/d1Client';
+import { deriveStudentKey } from './analytics/pseudonym';
+import { PROFILE_SESSION_COOKIE } from './profileImageSession';
+import { getFirebaseStudentAccountStatus } from './firebaseAccountControls';
 import { requirePermission } from './rbacServer';
 import type { Permission, StaffRole } from './rbac';
 
@@ -192,7 +196,7 @@ export interface StudentAuthResult {
   uid?: string;
   email?: string;
   emailVerified: boolean;
-  code?: 'UNAUTHENTICATED' | 'EMAIL_NOT_VERIFIED' | 'INVALID_TOKEN' | 'AUTH_STATUS_UNAVAILABLE';
+  code?: 'UNAUTHENTICATED' | 'EMAIL_NOT_VERIFIED' | 'INVALID_TOKEN' | 'AUTH_STATUS_UNAVAILABLE' | 'STUDENT_ACCOUNT_SUSPENDED' | 'ACCOUNT_STATUS_UNAVAILABLE';
   error?: string;
   idToken?: string;
 }
@@ -404,6 +408,131 @@ export async function verifyAdminRequest(
   };
 }
 
+export interface StudentAccountAccessResult {
+  authorized: boolean;
+  status: 200 | 403 | 503;
+  studentKey?: string;
+  code?: 'STUDENT_ACCOUNT_SUSPENDED' | 'ACCOUNT_STATUS_UNAVAILABLE';
+  error?: string;
+}
+
+/**
+ * Applies the server-controlled student access state to every authenticated
+ * student API. A missing analytics row is a new/untouched account and remains
+ * active; an unavailable database or unknown status fails closed.
+ */
+export async function verifyActiveStudentAccount(
+  uid: string,
+  headers: Headers,
+  requestUrl?: string
+): Promise<StudentAccountAccessResult> {
+  try {
+    const studentKey = await deriveStudentKey(uid, headers, requestUrl);
+    const db = getAnalyticsDb();
+    if (!db) {
+      return {
+        authorized: false,
+        status: 503,
+        code: 'ACCOUNT_STATUS_UNAVAILABLE',
+        error: 'Student account status could not be confirmed. Please retry shortly.',
+      };
+    }
+
+    const row = await db
+      .prepare('SELECT account_status, deleted_at FROM analytics_users WHERE student_key = ?1 LIMIT 1')
+      .bind(studentKey)
+      .first<{ account_status?: string | null; deleted_at?: string | null }>();
+
+    // Missing analytics rows belong to new/untouched accounts. Existing rows
+    // must have a recognised active state; soft deletion always blocks access.
+    if (row) {
+      if (row.deleted_at !== null && row.deleted_at !== undefined) {
+        return {
+          authorized: false,
+          status: 403,
+          studentKey,
+          code: 'STUDENT_ACCOUNT_SUSPENDED',
+          error: 'Access to this retired student account has been suspended. Contact NEB Notes Nepal support for assistance.',
+        };
+      }
+      if (typeof row.account_status !== 'string' || !row.account_status.trim()) {
+        return {
+          authorized: false,
+          status: 503,
+          code: 'ACCOUNT_STATUS_UNAVAILABLE',
+          error: 'Student account status is invalid and access cannot be confirmed.',
+        };
+      }
+      if (row.account_status !== 'active') {
+        if (row.account_status === 'deactivated' || row.account_status === 'deleted' || row.account_status === 'suspended') {
+          return {
+            authorized: false,
+            status: 403,
+            studentKey,
+            code: 'STUDENT_ACCOUNT_SUSPENDED',
+            error: 'Access to this student account has been suspended. Contact NEB Notes Nepal support for assistance.',
+          };
+        }
+        return {
+          authorized: false,
+          status: 503,
+          code: 'ACCOUNT_STATUS_UNAVAILABLE',
+          error: 'Student account status is invalid and access cannot be confirmed. Please contact support.',
+        };
+      }
+    }
+
+    const authorization = headers.get('authorization') || headers.get('Authorization') || '';
+    const bearerMatch = authorization.match(/^Bearer\s+([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/);
+    const cookieHeader = headers.get('cookie') || '';
+    const profileCookie = cookieHeader.split(';')
+      .map((part) => part.trim())
+      .find((part) => part.startsWith(PROFILE_SESSION_COOKIE + '='));
+    const cookieToken = profileCookie ? profileCookie.slice(PROFILE_SESSION_COOKIE.length + 1) : '';
+    const idToken = bearerMatch?.[1] || (/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(cookieToken) ? cookieToken : '');
+    if (!idToken) {
+      return {
+        authorized: false,
+        status: 503,
+        code: 'ACCOUNT_STATUS_UNAVAILABLE',
+        error: 'Student account status could not be confirmed. Please sign in again.',
+      };
+    }
+
+    // API calls carry the Firebase ID token in Authorization. Private profile
+    // image GET/HEAD calls carry that same ID token in the HttpOnly profile
+    // session cookie; both paths must use the same Firestore account check.
+    const firebaseStatus = await getFirebaseStudentAccountStatus(uid, idToken);
+    if (firebaseStatus === 'uninitialized') {
+      return {
+        authorized: false,
+        status: 503,
+        studentKey,
+        code: 'ACCOUNT_STATUS_UNAVAILABLE',
+        error: 'Your account access is being verified. Please retry shortly or contact NEB Notes Nepal support.',
+      };
+    }
+    if (firebaseStatus !== 'active') {
+      return {
+        authorized: false,
+        status: 403,
+        studentKey,
+        code: 'STUDENT_ACCOUNT_SUSPENDED',
+        error: 'Access to this student account has been suspended. Contact NEB Notes Nepal support for assistance.',
+      };
+    }
+
+    return { authorized: true, status: 200, studentKey };
+  } catch {
+    return {
+      authorized: false,
+      status: 503,
+      code: 'ACCOUNT_STATUS_UNAVAILABLE',
+      error: 'Student account status could not be confirmed. Please retry shortly.',
+    };
+  }
+}
+
 /**
  * Extracts and cryptographically verifies a student's Firebase Auth ID token
  * and confirms email_verified === true before granting access to protected Bachelor's content.
@@ -416,6 +545,7 @@ export async function verifyVerifiedStudentRequest(
     apiKey?: string;
     checkRevoked?: boolean;
     verifyTokenOverride?: (token: string) => Promise<VerifiedFirebaseToken>;
+    requestUrl?: string;
   }
 ): Promise<StudentAuthResult> {
   const authHeader = headers.get('authorization') || headers.get('Authorization') || '';
@@ -475,6 +605,20 @@ export async function verifyVerifiedStudentRequest(
       emailVerified: false,
       code: 'EMAIL_NOT_VERIFIED',
       error: 'Email verification is required to unlock Unit 2 and subsequent units.',
+      idToken,
+    };
+  }
+
+  const accountAccess = await verifyActiveStudentAccount(verified.uid, headers, options?.requestUrl);
+  if (!accountAccess.authorized) {
+    return {
+      authorized: false,
+      status: accountAccess.status,
+      uid: verified.uid,
+      email: verified.email,
+      emailVerified: true,
+      code: accountAccess.code,
+      error: accountAccess.error,
       idToken,
     };
   }

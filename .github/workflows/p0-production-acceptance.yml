@@ -1,0 +1,113 @@
+name: P0 D1, Media & Student Visibility Acceptance
+
+on:
+  pull_request:
+    branches:
+      - master
+    paths:
+      - ".github/workflows/p0-production-acceptance.yml"
+      - "scripts/verify-p0-production-acceptance.mjs"
+      - "migrations/**"
+      - "media-migrations/**"
+      - "web/app/api/bachelors/**"
+      - "web/app/api/public-content/**"
+      - "web/lib/firebaseServerAuth.ts"
+      - "web/lib/d1MediaStorage.ts"
+      - "web/wrangler.worker.toml"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Read-only acceptance target"
+        required: true
+        type: choice
+        options:
+          - preview
+          - production
+      confirm_production:
+        description: "For production only, enter READONLY-PRODUCTION-ACCEPTANCE exactly"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nebnotes-p0-acceptance-${{ github.event_name == 'workflow_dispatch' && inputs.target || 'preview' }}
+  cancel-in-progress: false
+
+jobs:
+  accept:
+    name: Read-only P0 acceptance (${{ inputs.target }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'production' && 'production' || 'preview' }}
+    steps:
+      - name: Validate target and production confirmation
+        shell: bash
+        env:
+          TARGET: ${{ github.event_name == 'workflow_dispatch' && inputs.target || 'preview' }}
+          CONFIRM_PRODUCTION: ${{ inputs.confirm_production }}
+        run: |
+          set -euo pipefail
+          if [[ "$TARGET" != "preview" && "$TARGET" != "production" ]]; then
+            echo "::error::Unsupported P0 acceptance target."
+            exit 1
+          fi
+          if [[ "$TARGET" == "production" && "$CONFIRM_PRODUCTION" != "READONLY-PRODUCTION-ACCEPTANCE" ]]; then
+            echo "::error::Production acceptance requires the exact READONLY-PRODUCTION-ACCEPTANCE confirmation."
+            exit 1
+          fi
+
+      - name: Checkout selected ref
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Verify local student account and support-report integration
+        run: |
+          npm run test:p0-support-reporting
+          npm run test:firebase-account-controls
+          npm run test:bachelors-access
+          npm run test:analytics
+          npm run test:media
+
+      - name: Authenticate Cloudflare without exposing credentials
+        working-directory: web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::CLOUDFLARE_API_TOKEN is not configured in the selected GitHub environment."; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::CLOUDFLARE_ACCOUNT_ID is not configured in the selected GitHub environment."; exit 1; }
+          npx wrangler whoami
+
+      - name: Verify production or preview D1 and live student visibility
+        env:
+          P0_ACCEPTANCE_TARGET: ${{ github.event_name == 'workflow_dispatch' && inputs.target || 'preview' }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$P0_ACCEPTANCE_TARGET" == "production" ]]; then
+            export P0_ACCEPTANCE_BASE_URL="https://nebnotes.pages.dev"
+          else
+            # This exact preview worker hostname is also the only preview
+            # hostname allowed by ALLOWED_TURNSTILE_HOSTNAMES in wrangler.worker.toml.
+            export P0_ACCEPTANCE_BASE_URL="https://nebnotes-preview.thisiskrishnashah.workers.dev"
+          fi
+          node scripts/verify-p0-production-acceptance.mjs
+
+      - name: Acceptance summary
+        if: always()
+        run: echo "This workflow is read-only. It does not apply D1 migrations, upload media, change account status, or publish content."

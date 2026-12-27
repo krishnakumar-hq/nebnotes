@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { StudentAnalyticsSection } from '../../components/StudentAnalyticsSection';
+import { StudentIssueReport } from '../../components/StudentIssueReport';
 import { EmptyState, SkeletonDashboard, SkeletonGrid } from '../../components/ui/states';
 import { useAuth } from '../../lib/authContext';
 import { getActiveStreakCount } from '../../lib/studyStreak';
@@ -348,6 +349,11 @@ function DashboardContent() {
           </div>
         </div>
       ) : null}
+
+      <StudentIssueReport
+        user={user}
+        displayName={profile?.displayName || user.displayName || undefined}
+      />
 
       {/* Unverified Email Warning Banner */}
       {user && !user.emailVerified && (

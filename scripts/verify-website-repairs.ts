@@ -15,11 +15,12 @@ assert.deepEqual(filterCourseWideResources(resources, false).map((item) => item.
 assert.deepEqual(filterCourseWideResources(resources, true).map((item) => item.id), resources.map((item) => item.id));
 
 const api = read('web/app/api/bachelors/resources/route.ts');
-assert.match(api, /verifyVerifiedStudentRequest\(req\.headers\)/, 'protected unit API authentication');
+assert.match(api, /verifyVerifiedStudentRequest\(req\.headers, \{ requestUrl: req\.url \}\)/, 'protected unit API authentication passes request context to server-side account-status enforcement');
 assert.match(api, /filterCourseWideResources\(/, 'course-wide public resource filter');
 assert.doesNotMatch(api, /publicCsc115Practicals|publicPracticalIds/, 'no public practical exception');
 const storageRules = read('storage.rules');
-assert.match(storageRules, /match \/bachelors\/protected\/\{allPaths=\*\*\}[\s\S]*?allow read: if isEmailVerified\(\) \|\| isAdmin\(\);/);
+assert.match(storageRules, /match \/bachelors\/protected\/\{allPaths=\*\*\}[\s\S]*?allow read: if \(isEmailVerified\(\) && isStudentAccountActive\(\)\) \|\| isAdmin\(\);/, 'protected Storage reads require verified email and an active account');
+assert.match(storageRules, /firestore\.exists\(userPath\)[\s\S]*?firestore\.get\(userPath\)\.data\.accountStatus == 'active'/, 'missing or suspended profile status is denied by Storage rules');
 
 const subjectPage = read('web/app/subjects/[subjectId]/page.tsx');
 assert.doesNotMatch(subjectPage, /पाठ्यक्रम अवलोकन|g12-nepali-curriculum-table/);

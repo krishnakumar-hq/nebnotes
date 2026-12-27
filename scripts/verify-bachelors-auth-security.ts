@@ -99,7 +99,12 @@ async function runTests() {
   // Mock global fetch for Google JWKS during verifyVerifiedStudentRequest
   const originalFetch = globalThis.fetch;
   const previousFirebaseApiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
+  const previousAnalyticsPepper = process.env.ANALYTICS_PSEUDONYM_PEPPER;
   process.env.NEXT_PUBLIC_FIREBASE_API_KEY = 'test-firebase-api-key';
+  // The centralized account-status gate now derives the same stable key used
+  // by production. Supply a test-only secret so the active-account fixture
+  // exercises that gate in CI without relying on development-only fallbacks.
+  process.env.ANALYTICS_PSEUDONYM_PEPPER = 'isolated-bachelors-auth-test-pepper-2026';
   const mockGlobals = globalThis as unknown as Record<string, unknown>;
   const originalMockDb = mockGlobals.__MOCK_ANALYTICS_DB__;
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -131,9 +136,22 @@ async function runTests() {
     if (
       requestUrl.protocol === 'https:' &&
       requestUrl.hostname === 'firestore.googleapis.com' &&
-      requestUrl.pathname.startsWith('/v1/projects/')
+      requestUrl.pathname.startsWith('/v1/projects/') &&
+      requestUrl.pathname.includes('/documents/users/')
     ) {
-      return new Response(JSON.stringify([]), { status: 200 });
+      const uid = requestUrl.pathname.split('/').pop() || '';
+      return Response.json({
+        name: `projects/nebnotes-nepal/databases/(default)/documents/users/${uid}`,
+        fields: { accountStatus: { stringValue: 'active' } },
+      });
+    }
+    if (
+      requestUrl.protocol === 'https:' &&
+      requestUrl.hostname === 'firestore.googleapis.com' &&
+      requestUrl.pathname.startsWith('/v1/projects/') &&
+      requestUrl.pathname.endsWith('/documents/users')
+    ) {
+      return Response.json({ documents: [] });
     }
     return originalFetch(input, init);
   }) as typeof fetch;
@@ -146,6 +164,15 @@ async function runTests() {
     assert.equal(unverifiedCheck.status, 403);
     assert.equal(unverifiedCheck.code, 'EMAIL_NOT_VERIFIED');
 
+    mockGlobals.__MOCK_ANALYTICS_DB__ = {
+      prepare: () => ({
+        bind() { return this; },
+        first: async () => null,
+        run: async () => ({ success: true, meta: { changes: 1 } }),
+        all: async () => ({ success: true, results: [] }),
+      }),
+      batch: async () => [],
+    };
     const verifiedCheck = await verifyVerifiedStudentRequest(
       new Headers({ Authorization: `Bearer ${verifiedToken}` })
     );
@@ -285,6 +312,8 @@ async function runTests() {
     mockGlobals.__MOCK_ANALYTICS_DB__ = originalMockDb;
     if (previousFirebaseApiKey === undefined) delete process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
     else process.env.NEXT_PUBLIC_FIREBASE_API_KEY = previousFirebaseApiKey;
+    if (previousAnalyticsPepper === undefined) delete process.env.ANALYTICS_PSEUDONYM_PEPPER;
+    else process.env.ANALYTICS_PSEUDONYM_PEPPER = previousAnalyticsPepper;
   }
 
   // 3. Static bundle & public asset hygiene
@@ -315,8 +344,12 @@ async function runTests() {
   const firestoreRules = fs.readFileSync(path.join(rootDir, 'firestore.rules'), 'utf8');
   assert.ok(firestoreRules.includes('resource.data.unitNumber == 1'));
   assert.ok(
-    firestoreRules.includes('isEmailVerified() && resource.data.unitNumber is int && resource.data.unitNumber >= 2')
+    firestoreRules.includes('isEmailVerified() && isStudentAccountActive() && resource.data.unitNumber is int && resource.data.unitNumber >= 2')
   );
+  assert.ok(firestoreRules.includes('function isValidAccountStatusUpdate(userId)'), 'only primary-owner account-control updates are allowed');
+  assert.ok(!firestoreRules.includes('isValidStudentAccountInitialization'), 'students cannot self-initialize a legacy account status as active');
+  assert.ok(firestoreRules.includes("&& exists(userPath)"), 'missing profile documents are denied');
+  assert.ok(firestoreRules.includes("get(userPath).data.accountStatus == 'active'"), 'Firestore protected reads require explicit active status');
   assert.ok(firestoreRules.includes('selectedSemester'));
 
   const storageRules = fs.readFileSync(path.join(rootDir, 'storage.rules'), 'utf8');

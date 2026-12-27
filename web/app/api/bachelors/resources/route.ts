@@ -224,7 +224,7 @@ export async function GET(req: NextRequest) {
 
   // Unit 2 and onward strictly require verified Firebase Auth ID token + email_verified === true
   if (requestedUnit !== undefined && requestedUnit >= 2) {
-    const authResult = await verifyVerifiedStudentRequest(req.headers);
+    const authResult = await verifyVerifiedStudentRequest(req.headers, { requestUrl: req.url });
     if (!authResult.authorized) {
       return NextResponse.json(
         {
@@ -284,7 +284,7 @@ export async function GET(req: NextRequest) {
   // Course-wide fetch (no unitNumber specified):
   // Only include Unit 2+ if caller has a valid verified token; otherwise return ONLY Unit 1.
   const hasAuthHeader = Boolean(req.headers.get('authorization') || req.headers.get('Authorization'));
-  const authResult = hasAuthHeader ? await verifyVerifiedStudentRequest(req.headers) : null;
+  const authResult = hasAuthHeader ? await verifyVerifiedStudentRequest(req.headers, { requestUrl: req.url }) : null;
   const isVerifiedUser = Boolean(authResult?.authorized);
 
   let remoteItems: BachelorCourseResource[];
