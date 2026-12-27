@@ -4361,8 +4361,8 @@ class ContentStudio(tk.Tk):
                         raise ValueError(f"Package integrity check failed for {bad_member}.")
                     if "manifest.json" not in seen:
                         raise ValueError("ZIP package is missing manifest.json.")
-                    if archive.getinfo("manifest.json").file_size > 30 * 1024 * 1024:
-                        raise ValueError("Package manifest exceeds the 30 MB limit.")
+                    if archive.getinfo("manifest.json").file_size > 60 * 1024 * 1024:
+                        raise ValueError("Package manifest exceeds the 60 MB limit.")
                     payload = json.loads(archive.read("manifest.json").decode("utf-8-sig"))
                     if not isinstance(payload, dict):
                         raise ValueError("Package manifest must contain a JSON object.")
