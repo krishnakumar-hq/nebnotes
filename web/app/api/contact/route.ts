@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkSharedRateLimit } from '../../../lib/sharedRateLimit';
 import { getAnalyticsDb } from '../../../lib/analytics/d1Client';
-import { verifyFirebaseIdToken, verifyActiveStudentAccount } from '../../../lib/firebaseServerAuth';
+import { verifyFirebaseIdToken } from '../../../lib/firebaseServerAuth';
+import { deriveStudentKey } from '../../../lib/analytics/pseudonym';
 import { getClientIp } from '../../../lib/securityUtils';
 import { readEnvVar } from '../../../lib/edgeEnv';
 import { verifyTurnstileToken } from '../../../lib/turnstileServer';
@@ -246,20 +247,23 @@ export async function POST(req: NextRequest) {
       if (!match) {
         return NextResponse.json({ success: false, error: 'invalid_session', message: 'Your sign-in session is invalid. Sign in again or submit the report without an account.' }, { status: 401 });
       }
+      let identity;
       try {
-        const identity = await verifyFirebaseIdToken(match[1]);
-        const accountAccess = await verifyActiveStudentAccount(identity.uid, req.headers, req.url);
-        if (!accountAccess.authorized || !accountAccess.studentKey) {
-          return NextResponse.json(
-            { success: false, error: accountAccess.code || 'account_access_unavailable', message: accountAccess.error || 'Student account access could not be confirmed.' },
-            { status: accountAccess.status }
-          );
-        }
-        studentKey = accountAccess.studentKey;
-        studentLabel = cleanName || 'Signed-in student';
+        identity = await verifyFirebaseIdToken(match[1]);
       } catch {
         return NextResponse.json({ success: false, error: 'invalid_session', message: 'Your sign-in session is invalid or expired. Sign in again.' }, { status: 401 });
       }
+      if (!identity.emailVerified) {
+        return NextResponse.json({ success: false, error: 'email_not_verified', message: 'Verify your account email before sending an authenticated report.' }, { status: 403 });
+      }
+      // Support and appeal submissions remain available to suspended students.
+      // This endpoint records a report; it does not grant access to study APIs.
+      try {
+        studentKey = await deriveStudentKey(identity.uid, req.headers, req.url);
+      } catch {
+        return NextResponse.json({ success: false, error: 'account_reference_unavailable', message: 'Your report could not be linked to your account right now. Please retry or submit without signing in.' }, { status: 503 });
+      }
+      studentLabel = cleanName || 'Signed-in student';
     }
 
     const ticketId = `tkt_${crypto.randomUUID().replace(/-/g, '')}`;
