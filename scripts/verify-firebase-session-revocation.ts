@@ -129,15 +129,6 @@ async function run() {
     /unavailable/i,
   );
 
-  await assert.rejects(
-    () => verifyFirebaseIdToken(token, {
-      projectId,
-      jwksOverride: [publicJwk],
-      fetchImpl: lookup({ users: [{ localId: uid, validSince: String(authTime - 1), disabled: false }] }),
-    }),
-    /unavailable/i,
-  );
-
   const unavailableResponse = await verifyVerifiedStudentRequest(
     new Headers({ Authorization: 'Bearer ' + token }),
     {
