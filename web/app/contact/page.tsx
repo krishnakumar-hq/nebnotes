@@ -1,9 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { Breadcrumb } from '../../components/Breadcrumb';
-import { SocialLinks, OFFICIAL_SOCIAL_ACCOUNTS } from '../../components/SocialLinks';
+import { SocialLinks } from '../../components/SocialLinks';
 import { useAuth } from '../../lib/authContext';
 import { TurnstileWidget } from '../../components/TurnstileWidget';
 import { trackAnalyticsEvent } from '../../lib/consent';
