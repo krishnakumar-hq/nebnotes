@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { CSIT_COURSES_SEM_1_TO_4 } from '../../../shared/data/bachelors/csitCoursesSem1to4';
 import { CSIT_COURSES_SEM_5_TO_6 } from '../../../shared/data/bachelors/csitCoursesSem5to6';
@@ -84,7 +84,7 @@ export function AdminCurriculumRegistryManager({ user, canManage }: { user: User
   const selectedRecord = items.find((item) => item.id === registryId && item.programme === programme && item.entryType === entryType) || null;
   const version = selectedRecord?.version || 0;
 
-  const loadItems = async () => {
+  const loadItems = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
@@ -101,9 +101,9 @@ export function AdminCurriculumRegistryManager({ user, canManage }: { user: User
     } finally {
       setLoading(false);
     }
-  };
+  }, [user]);
 
-  useEffect(() => { void loadItems(); }, [user]);
+  useEffect(() => { void loadItems(); }, [loadItems]);
 
   useEffect(() => {
     setTitle(selectedRecord?.title || sourceTitle);
@@ -111,7 +111,7 @@ export function AdminCurriculumRegistryManager({ user, canManage }: { user: User
     setDisplayOrder(String(selectedRecord?.displayOrder ?? 0));
     setStatus(selectedRecord?.status || 'draft');
     setPassword('');
-  }, [programme, entryType, registryId, selectedRecord?.version, sourceTitle, sourceDescription]);
+  }, [programme, entryType, registryId, selectedRecord, sourceTitle, sourceDescription]);
 
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
