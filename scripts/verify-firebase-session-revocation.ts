@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {
   FirebaseSessionStatusUnavailableError,
+  resolveFirebaseApiKey,
   verifyFirebaseIdToken,
   verifyVerifiedStudentRequest,
 } from '../web/lib/firebaseServerAuth';
@@ -23,6 +25,26 @@ async function createSignedToken(
 }
 
 async function run() {
+  assert.equal(resolveFirebaseApiKey({
+    runtimeApiKey: '',
+    buildTimeApiKey: 'build-time-firebase-key',
+  }), 'build-time-firebase-key', 'server verification must fall back to the build-time public Firebase API key');
+  assert.equal(resolveFirebaseApiKey({
+    runtimeApiKey: '',
+    buildTimeApiKey: '',
+  }), undefined, 'revocation verification must still fail closed when no key is configured');
+  assert.equal(resolveFirebaseApiKey({
+    apiKey: 'explicit-key',
+    runtimeApiKey: 'runtime-key',
+    buildTimeApiKey: 'build-key',
+  }), 'explicit-key', 'explicitly injected test/runtime keys take precedence');
+
+  const wranglerConfig = fs.readFileSync('web/wrangler.worker.toml', 'utf8');
+  const configuredFirebaseKeys = [...wranglerConfig.matchAll(/NEXT_PUBLIC_FIREBASE_API_KEY\\s*=\\s*"([^"]+)"/g)]
+    .map((match) => match[1]);
+  assert.equal(configuredFirebaseKeys.length, 3, 'production, preview and named preview Firebase API key entries must exist');
+  assert.equal(new Set(configuredFirebaseKeys).size, 1, 'all Worker environments must use the same Firebase project API key');
+
   const projectId = 'nebnotes-nepal';
   const uid = 'revocation-test-user';
   const kid = 'revocation-test-key';

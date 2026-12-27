@@ -7,6 +7,26 @@ const FIREBASE_JWK_URL =
 const DEFAULT_PROJECT_ID = 'nebnotes-nepal';
 const FIREBASE_ACCOUNT_LOOKUP_URL = 'https://identitytoolkit.googleapis.com/v1/accounts:lookup';
 
+// NEXT_PUBLIC_FIREBASE_API_KEY is a public Firebase web configuration value.
+// Next.js inlines this direct reference from next.config.js at build time.
+// Keep it as a fallback because Worker request context may not be available
+// during every server-rendering path; revocation checks must still run.
+const BUILD_TIME_FIREBASE_API_KEY =
+  typeof process !== 'undefined' ? process.env.NEXT_PUBLIC_FIREBASE_API_KEY?.trim() || '' : '';
+
+export function resolveFirebaseApiKey(options?: {
+  apiKey?: string;
+  runtimeApiKey?: string;
+  buildTimeApiKey?: string;
+}): string | undefined {
+  const candidates = [
+    options?.apiKey,
+    options?.runtimeApiKey,
+    options?.buildTimeApiKey ?? BUILD_TIME_FIREBASE_API_KEY,
+  ];
+  return candidates.find((value): value is string => typeof value === 'string' && value.trim().length > 0)?.trim();
+}
+
 interface FirebaseAccountLookupUser {
   localId?: string;
   validSince?: string | number;
@@ -26,7 +46,10 @@ async function verifyFirebaseSessionNotRevoked(
   authTimeSeconds: number,
   options?: { apiKey?: string; fetchImpl?: typeof fetch }
 ): Promise<void> {
-  const apiKey = options?.apiKey || readEnvVar('NEXT_PUBLIC_FIREBASE_API_KEY');
+  const apiKey = resolveFirebaseApiKey({
+    apiKey: options?.apiKey,
+    runtimeApiKey: readEnvVar('NEXT_PUBLIC_FIREBASE_API_KEY'),
+  });
   if (!apiKey) throw new FirebaseSessionStatusUnavailableError();
 
   let response: Response;
