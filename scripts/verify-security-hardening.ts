@@ -32,7 +32,11 @@ async function run() {
       && requestUrl.pathname.includes('/documents/users/')
       && (init?.method || 'GET') === 'GET'
     ) {
-      return new Response(null, { status: 404 });
+      const uid = requestUrl.pathname.split('/').pop() || '';
+      return Response.json({
+        name: `projects/nebnotes-nepal/databases/(default)/documents/users/${uid}`,
+        fields: { accountStatus: { stringValue: 'active' } },
+      });
     }
     return originalFetch(input, init);
   }) as typeof fetch;
