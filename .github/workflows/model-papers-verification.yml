@@ -1,6 +1,22 @@
 name: Model Papers Verification
 
 on:
+  push:
+    branches:
+      - feature/model-papers-2083-and-secure-admin-20261227
+    paths:
+      - "shared/data/**"
+      - "shared/types.ts"
+      - "web/app/model-papers/**"
+      - "web/app/api/model-papers/**"
+      - "web/components/admin/ModelPaperManager.tsx"
+      - "web/components/admin/AdminShell.tsx"
+      - "web/components/admin/PythonStudioWorkspace.tsx"
+      - "web/app/admin/AdminDashboardClient.tsx"
+      - "scripts/verify-model-papers.ts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/model-papers-verification.yml"
   pull_request:
     branches:
       - master
