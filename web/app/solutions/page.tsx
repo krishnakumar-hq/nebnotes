@@ -125,14 +125,18 @@ function SolutionsContent() {
 
   // Cascading Change Handlers
   const handleGradeChange = (grade: string) => {
+    const nextStream = grade === '11' || grade === '12'
+      ? (selectedStream === 'general' ? 'all' : selectedStream)
+      : 'all';
     setSelectedGrade(grade);
+    setSelectedStream(nextStream);
     setSelectedSubject('all');
     setSelectedChapter('all');
     setSelectedExercise('all');
     setSelectedTopic('all');
     updateUrl({
       grade,
-      stream: selectedStream,
+      stream: nextStream,
       subjectId: undefined,
       chapterId: undefined,
       exercise: undefined,
