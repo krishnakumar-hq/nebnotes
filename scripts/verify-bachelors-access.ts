@@ -7,6 +7,8 @@ import { GET as getResources } from '../web/app/api/bachelors/resources/route';
 import { CSC115_PRACTICAL_RESOURCES } from '../shared/data/bachelors/csitCsc115Practicals';
 import { filterCourseWideResources } from '../shared/data/bachelors/resourceAccessPolicy';
 import { PRIMARY_SUPER_ADMIN_EMAIL, PRIMARY_SUPER_ADMIN_UID } from '../web/lib/rbacServer';
+import { verifyActiveStudentAccount } from '../web/lib/firebaseServerAuth';
+import { deriveStudentKey } from '../web/lib/analytics/pseudonym';
 import type { D1DatabaseLike, D1PreparedStatementLike } from '../web/lib/analytics/types';
 
 const enc = (value: Uint8Array | string) => Buffer.from(value).toString('base64url');
@@ -166,6 +168,38 @@ async function run() {
 
   localD1 = new LocalD1TestBinding();
   globalState.__MOCK_ANALYTICS_DB__ = localD1;
+
+  // Admin suspension is enforced by the same server-side pseudonymous key
+  // used by student requests. New accounts default to active; deactivated and
+  // deleted accounts fail closed on protected content.
+  const verifiedHeaders = new Headers({ Authorization: `Bearer ${verified}` });
+  const studentStatusUrl = `https://nebnotes.local/api/bachelors/resources?courseId=${courseId}&unitNumber=2`;
+  const studentKey = await deriveStudentKey(PRIMARY_SUPER_ADMIN_UID, verifiedHeaders, studentStatusUrl);
+  const nowIso = new Date().toISOString();
+  await localD1.prepare(
+    `INSERT INTO analytics_users(student_key, account_status, created_at, updated_at)
+     VALUES(?1, 'active', ?2, ?2)`
+  ).bind(studentKey, nowIso).run();
+
+  const activeAccess = await verifyActiveStudentAccount(PRIMARY_SUPER_ADMIN_UID, verifiedHeaders, studentStatusUrl);
+  assert.equal(activeAccess.authorized, true, 'active student can access protected APIs');
+  await localD1.prepare(
+    `UPDATE analytics_users SET account_status='deactivated', updated_at=?1 WHERE student_key=?2`
+  ).bind(nowIso, studentKey).run();
+  const suspendedAccess = await verifyActiveStudentAccount(PRIMARY_SUPER_ADMIN_UID, verifiedHeaders, studentStatusUrl);
+  assert.equal(suspendedAccess.authorized, false, 'deactivated student is blocked at the central account gate');
+  assert.equal(suspendedAccess.status, 403);
+  const suspendedUnit2 = await getResources(request(`courseId=${courseId}&unitNumber=2`, verified));
+  assert.equal(suspendedUnit2.status, 403, 'deactivated student cannot fetch protected Unit 2');
+  await localD1.prepare(
+    `UPDATE analytics_users SET account_status='deleted', updated_at=?1 WHERE student_key=?2`
+  ).bind(nowIso, studentKey).run();
+  const deletedAccess = await verifyActiveStudentAccount(PRIMARY_SUPER_ADMIN_UID, verifiedHeaders, studentStatusUrl);
+  assert.equal(deletedAccess.authorized, false, 'retired account is blocked at the central account gate');
+  await localD1.prepare(
+    `UPDATE analytics_users SET account_status='active', deleted_at=NULL, updated_at=?1 WHERE student_key=?2`
+  ).bind(nowIso, studentKey).run();
+
   const publicCourse = await getResources(request(`courseId=${courseId}`));
   assert.equal(publicCourse.status, 200);
   const publicItems = (await publicCourse.json() as any).resources;
