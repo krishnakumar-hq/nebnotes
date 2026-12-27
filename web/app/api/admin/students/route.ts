@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
 
   const db = getAnalyticsDb();
   if (!db) {
-    return NextResponse.json({ configured: false, students: [] }, { status: 200, headers: NO_STORE_HEADERS });
+    return NextResponse.json({ error: 'Student database is unavailable.' }, { status: 503, headers: NO_STORE_HEADERS });
   }
 
   const { searchParams } = new URL(req.url);
@@ -45,7 +45,7 @@ export async function GET(req: NextRequest) {
                       current_streak, longest_streak, total_active_days, last_study_date,
                       weekly_goal_minutes, monthly_goal_minutes, leaderboard_opt_in,
                       analytics_opt_out, account_status, deleted_at, created_at, updated_at
-               FROM analytics_users`;
+               FROM analytics_users WHERE 1=1`;
     const binds: unknown[] = [];
 
     if (query) {
