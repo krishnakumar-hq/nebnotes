@@ -81,7 +81,7 @@ assert.match(termsPage, /Not all published text, questions, explanations, images
 assert.match(termsPage, /A general NEB, CDC, TU or government homepage is a portal link/i);
 assert.match(termsPage, /Copyright and source-correction requests/i);
 assert.doesNotMatch(footer, /Original code, notes, and design belong to NEB Notes Nepal/i);
-assert.match(footer, /does not claim ownership of every educational resource published here/i);
+assert.match(footer, /does not claim ownership of\\s+every educational resource published here/i);
 assert.match(provenanceCard, /author = 'Contributor not recorded'/);
 assert.match(provenanceCard, /verifiedBy = 'Independent review not recorded'/);
 assert.match(provenanceCard, /lastUpdated = 'Not recorded'/);
