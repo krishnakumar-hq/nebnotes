@@ -87,4 +87,8 @@ exists('tools/python-studio/tests/test_p2_importers_and_backup.py');
 
 const migrationGate = read('.github/workflows/d1-remote-migration-gate.yml');
 includes(migrationGate, /0019_p2_academic_workflows\.sql/, 'Preview migration gate must include migration 0019.');
+const slash = String.fromCharCode(92);
+assert.ok(migrationGate.includes('migrations/0018_contest_submissions.sql ' + slash + '\n'), 'Migration file list must use one valid shell continuation before migration 0019.');
+assert.ok(migrationGate.includes('0018_contest_submissions.sql ' + slash + '\n'), 'Remote migration history list must use one valid shell continuation before migration 0019.');
+assert.equal(migrationGate.includes('0018_contest_submissions.sql ' + slash + slash + '\n'), false, 'Migration lists must not contain doubled shell continuations.');
 console.log('P2 academic authoring, portability, curriculum and RBAC contracts verified.');
