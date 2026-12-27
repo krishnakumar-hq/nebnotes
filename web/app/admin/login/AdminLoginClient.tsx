@@ -26,6 +26,9 @@ function AdminLoginContent() {
   const { user, loading: authLoading, signInWithEmail, signInWithGoogle, signOutUser } = useAuth();
   const signOutUserRef = useRef(signOutUser);
   signOutUserRef.current = signOutUser;
+  // A manual sign-in owns verification until it finishes. Without this guard,
+  // the auth-state effect races the submit handler and can sign out a valid login.
+  const isAdminSignInInProgressRef = useRef(false);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -89,6 +92,10 @@ function AdminLoginContent() {
 
   useEffect(() => {
     let active = true;
+    if (isAdminSignInInProgressRef.current) {
+      setCheckingSession(false);
+      return () => { active = false; };
+    }
     if (authLoading) {
       setCheckingSession(true);
       return () => { active = false; };
@@ -172,6 +179,7 @@ function AdminLoginContent() {
       return;
     }
 
+    isAdminSignInInProgressRef.current = true;
     setLoading(true);
     try {
       const verifyRes = await fetch('/api/admin/verify-turnstile', {
@@ -206,6 +214,7 @@ function AdminLoginContent() {
         setError(eObj.message || 'Unable to complete administrator sign-in.');
       }
     } finally {
+      isAdminSignInInProgressRef.current = false;
       setLoading(false);
     }
   };
@@ -214,6 +223,7 @@ function AdminLoginContent() {
     if (googleLoading) return;
     setError(null);
     setStatusNote(null);
+    isAdminSignInInProgressRef.current = true;
     setGoogleLoading(true);
     try {
       if (!turnstileToken) throw new Error('Please complete the security verification check.');
@@ -232,6 +242,7 @@ function AdminLoginContent() {
         setError(eObj.message || 'Google sign-in could not be completed.');
       }
     } finally {
+      isAdminSignInInProgressRef.current = false;
       setGoogleLoading(false);
     }
   };

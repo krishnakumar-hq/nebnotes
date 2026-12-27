@@ -65,6 +65,14 @@ function assertEveryAdminApiIsOwnerOnly() {
 
   const adminLogin = fs.readFileSync(path.resolve(__dirname, '../web/app/admin/login/AdminLoginClient.tsx'), 'utf8');
   assert.match(adminLogin, /loading: authLoading/);
+  assert.match(adminLogin, /isAdminSignInInProgressRef = useRef\(false\)/,
+    'manual Admin sign-in must serialize verification and avoid racing the auth-state effect');
+  assert.match(adminLogin, /if \(isAdminSignInInProgressRef\.current\) \{/,
+    'auth-state verification must yield while a manual Admin sign-in is in progress');
+  assert.equal((adminLogin.match(/isAdminSignInInProgressRef\.current = true/g) || []).length, 2,
+    'email and Google Admin sign-in must both hold the verification lock');
+  assert.equal((adminLogin.match(/isAdminSignInInProgressRef\.current = false/g) || []).length, 2,
+    'email and Google Admin sign-in must both release the verification lock');
   assert.match(adminLogin, /router\.replace\('\/admin\/forbidden'\)/);
   assert.ok(!adminLogin.includes('if (!currentUser.emailVerified)'), 'Every signed-in account must reach the owner-only server decision');
   const adminPage = fs.readFileSync(path.resolve(__dirname, '../web/app/admin/page.tsx'), 'utf8');
