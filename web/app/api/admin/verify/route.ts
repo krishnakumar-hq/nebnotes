@@ -26,7 +26,7 @@ async function handleVerify(req: NextRequest) {
   });
   if (!auth.authorized || !auth.uid || !auth.role) {
     return NextResponse.json(
-      { authorized: false, code: auth.code, error: auth.error || 'Unauthorized' },
+      { authorized: false, code: auth.code, diagnosticCode: auth.diagnosticCode, error: auth.error || 'Unauthorized' },
       { status: auth.status, headers: NO_STORE_HEADERS }
     );
   }

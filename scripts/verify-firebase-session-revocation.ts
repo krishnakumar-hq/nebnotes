@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
   FirebaseSessionStatusUnavailableError,
+  classifyFirebaseTokenFailure,
   resolveFirebaseApiKey,
   verifyFirebaseIdToken,
   verifyVerifiedStudentRequest,
@@ -38,6 +39,19 @@ async function run() {
     runtimeApiKey: 'runtime-key',
     buildTimeApiKey: 'build-key',
   }), 'explicit-key', 'explicitly injected test/runtime keys take precedence');
+
+  assert.equal(classifyFirebaseTokenFailure(new Error('Authentication token audience mismatch.')), 'PROJECT_CONFIGURATION_MISMATCH');
+  assert.equal(classifyFirebaseTokenFailure(new Error('Authentication session has expired.')), 'TOKEN_EXPIRED');
+  assert.equal(classifyFirebaseTokenFailure(new Error('Firebase session is invalid or has been revoked.')), 'TOKEN_REVOKED_OR_DISABLED');
+  assert.equal(classifyFirebaseTokenFailure(new Error('Authentication token signature verification failed.')), 'SIGNING_KEY_VALIDATION_FAILED');
+  assert.equal(classifyFirebaseTokenFailure(new Error('Authentication token timestamps are invalid.')), 'TOKEN_CLAIMS_INVALID');
+  assert.equal(classifyFirebaseTokenFailure(new Error('unexpected verification failure')), 'TOKEN_VALIDATION_FAILED');
+
+  const nextConfigSource = fs.readFileSync('web/next.config.js', 'utf8');
+  assert.match(nextConfigSource, /vars\[key\] = val;/,
+    'Next.js must inline Firebase client values from the selected Wrangler environment');
+  assert.doesNotMatch(nextConfigSource, /vars\[key\] = .*process\.env\[key\]/,
+    'stale build/dashboard variables must not override Worker Firebase project values');
 
   const wranglerConfig = fs.readFileSync('web/wrangler.worker.toml', 'utf8');
   const configuredFirebaseKeys = [...wranglerConfig.matchAll(/NEXT_PUBLIC_FIREBASE_API_KEY\s*=\s*"([^"]+)"/g)]

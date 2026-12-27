@@ -7,9 +7,11 @@ const path = require('path');
  */
 function loadWranglerPublicVars() {
   const vars = {};
-  // Next.js inlines these values; Worker Preview builds must not inherit production build secrets.
+  // These public Firebase/Turnstile values must be identical to the selected
+  // Wrangler environment. Do not allow stale dashboard/build variables to
+  // override NEXT_PUBLIC_FIREBASE_PROJECT_ID or the API key: doing so can make
+  // the browser mint tokens for a different Firebase project than the Worker.
   const isProductionBuild = process.env.WORKERS_CI_BRANCH === 'master';
-  const isWorkersPreviewBuild = process.env.WORKERS_CI_BRANCH !== undefined && !isProductionBuild;
   const activeVarsSection = isProductionBuild ? '[vars]' : '[previews.vars]';
   try {
     const raw = fs.readFileSync(path.join(__dirname, 'wrangler.worker.toml'), 'utf8');
@@ -25,7 +27,7 @@ function loadWranglerPublicVars() {
       const match = trimmed.match(/^(NEXT_PUBLIC_[A-Z0-9_]+)\s*=\s*"([^"]*)"/);
       if (match) {
         const [, key, val] = match;
-        vars[key] = isWorkersPreviewBuild ? val : process.env[key] || val;
+        vars[key] = val;
       }
     }
   } catch {
