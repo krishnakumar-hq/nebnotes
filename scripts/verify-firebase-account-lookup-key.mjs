@@ -3,7 +3,7 @@ import fs from 'node:fs';
 
 const config = fs.readFileSync('web/wrangler.worker.toml', 'utf8');
 let inProductionVars = false;
-let apiKey: string | undefined;
+let apiKey;
 
 for (const line of config.split(/\r?\n/)) {
   const trimmed = line.trim();
