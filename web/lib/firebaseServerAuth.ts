@@ -46,7 +46,10 @@ async function verifyFirebaseSessionNotRevoked(
   }
   const account = Array.isArray(users) && users.length === 1 ? users[0] : undefined;
   const validSinceRaw = account?.validSince;
-  const validSince = typeof validSinceRaw === 'string' && /^\\d+$/.test(validSinceRaw)
+  const validSinceIsNumericString = typeof validSinceRaw === 'string' &&
+    validSinceRaw.length > 0 &&
+    Array.from(validSinceRaw).every((character) => character >= '0' && character <= '9');
+  const validSince = validSinceIsNumericString
     ? Number(validSinceRaw)
     : typeof validSinceRaw === 'number' ? validSinceRaw : Number.NaN;
   if (
