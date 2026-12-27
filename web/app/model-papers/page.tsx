@@ -64,7 +64,10 @@ export default function ModelPapersPage() {
         {modelPapers.map((paper) => {
           const isExpanded = expandedPaperId === paper.id;
           const subject = dataStore.getSubjectById(paper.subjectId);
-          const sourcePresentation = getPaperSourcePresentation(paper.officialSourceUrl);
+          const sourcePresentation = getPaperSourcePresentation(
+            paper.officialSourceUrl,
+            `${paper.title} ${paper.specificationGridNotes}`,
+          );
 
           return (
             <div
