@@ -408,6 +408,8 @@ export interface ModelPaper {
   timeAllowedHours: number;
   specificationGridNotes: string;
   officialSourceUrl?: string;
+  /** Whether the structured question list is complete, partial, or source-only. */
+  coverageStatus?: 'complete' | 'partial' | 'source_only';
   /** Direct page/PDF URL when the full paper is hosted outside NEB Notes. */
   paperFileUrl?: string;
   /** Honest source label, e.g. CDC textbook reference or third-party question bank. */
