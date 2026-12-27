@@ -17,6 +17,7 @@ for (const url of [
 }
 
 assert.equal(getPaperSourcePresentation('https://neb.gov.np/').kind, 'institution_portal');
+assert.equal(getPaperSourcePresentation('javascript:alert(1)').kind, 'missing');
 assert.equal(getPaperSourcePresentation('https://moecdc.gov.np/').kind, 'institution_portal');
 assert.equal(
   getPaperSourcePresentation('http://lib.moecdc.gov.np/elibrary/pages/download.php?direct=1&ext=pdf').kind,
@@ -28,6 +29,11 @@ assert.match(getPaperSourcePresentation('https://www.collegenp.com/paper.pdf').d
 const thirdParty = getPaperSourcePresentation('https://www.collegenp.com/paper.pdf');
 assert.equal(
   getPaperDisplayTitle('NEB Official Sample Question Paper 2080', thirdParty),
+  'Sample Question Paper 2080',
+);
+const institutionalPdf = getPaperSourcePresentation('https://neb.gov.np/files/sample.pdf');
+assert.equal(
+  getPaperDisplayTitle('NEB Official Sample Question Paper 2080', institutionalPdf),
   'Sample Question Paper 2080',
 );
 assert.equal(getPaperTypeLabel('neb_official_sample'), 'Sample / model paper');
