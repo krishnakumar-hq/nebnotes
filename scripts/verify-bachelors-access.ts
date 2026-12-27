@@ -295,16 +295,18 @@ async function run() {
   const storageRules = readFileSync(resolve(__dirname, '../storage.rules'), 'utf8');
   assert.match(storageRules, /match \/bachelors\/protected\/\{allPaths=\*\*\}[\s\S]*?allow read: if \(isEmailVerified\(\) && isStudentAccountActive\(\)\) \|\| isAdmin\(\);/);
   assert.match(storageRules, /firestore\.exists\(userPath\)[\s\S]*?firestore\.get\(userPath\)\.data\.accountStatus == 'active'/);
+  assert.match(storageRules, /match \/profile-pictures\/{userId}\/{fileName}[\s\S]*?isStudentAccountActive\(\)/);
   assert.match(storageRules, /match \/\{allPaths=\*\*\}[\s\S]*?allow read, write: if false;/);
   const firestoreRules = readFileSync(resolve(__dirname, '../firestore.rules'), 'utf8');
+  assert.match(firestoreRules, /exists\(userPath\)[\s\S]*?get\(userPath\)\.data\.accountStatus == 'active'/);
   assert.match(firestoreRules, /isEmailVerified\(\) && isStudentAccountActive\(\) && resource\.data\.unitNumber is int && resource\.data\.unitNumber >= 2/);
-  assert.match(firestoreRules, /allow update: if isValidUserUpdate\(userId\)[\s\S]*isValidAccountStatusUpdate\(userId\)[\s\S]*isValidStudentAccountInitialization\(userId\);/);
-  assert.match(firestoreRules, /function isValidStudentAccountInitialization\(userId\)/);
-  assert.match(firestoreRules, /!\('accountStatus' in resource\.data\)/, 'legacy account initialization is allowed only when no status exists');
-  const authContext = readFileSync(resolve(__dirname, '../web/lib/authContext.tsx'), 'utf8');
-  assert.match(authContext, /data\.accountStatus === undefined/);
-  assert.match(authContext, /Legacy student account status could not be initialized/);
+  assert.match(firestoreRules, /allow update: if isValidUserUpdate\(userId\) \|\| isValidAccountStatusUpdate\(userId\);/);
+  assert.match(firestoreRules, /request\.resource\.data\.accountStatus == 'active'/, 'new profiles must receive an explicit active status at creation');
+  assert.doesNotMatch(firestoreRules, /isValidStudentAccountInitialization/, 'students cannot initialize a legacy account status to active');
   assert.match(firestoreRules, /allow delete: if false;/, 'students cannot delete the profile document that holds their account status');
+  const authContext = readFileSync(resolve(__dirname, '../web/lib/authContext.tsx'), 'utf8');
+  assert.match(authContext, /accountStatus: 'active'/, 'new student profile creation explicitly initializes access status');
+  assert.doesNotMatch(authContext, /Legacy student account status could not be initialized/, 'legacy status initialization is not client-controlled');
   const serverRegistry = readFileSync(resolve(__dirname, '../shared/data/bachelors/serverProtectedResources.ts'), 'utf8');
   assert.match(serverRegistry, /Server-only protected/);
 
