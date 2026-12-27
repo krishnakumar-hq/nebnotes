@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 import zipfile
+import xml.etree.ElementTree as ET
 from pathlib import Path, PurePosixPath
 from .draft_workspace import draft_has_authored_content
 
@@ -128,6 +129,84 @@ def _safe_public_file(public_root: Path, url: str) -> Path:
 
 
 
+def _validate_backup_media(kind: str, path: Path) -> None:
+    """Apply bounded file-type checks before media enters a portable archive."""
+    from .importers import validate_openxml_archive
+
+    data = path.read_bytes()
+    ext = path.suffix.lower()
+    limits = {"image": 5, "pdf": 20, "video": 50, "audio": 12, "slides": 40, "docx": 30}
+    limit = limits.get(kind)
+    if limit is None or not data or len(data) > limit * 1024 * 1024:
+        raise ValueError(f"Referenced {kind} media is empty, unsupported or exceeds its {limit or 0} MB limit.")
+
+    if kind == "image":
+        png_end = b"IEND" + bytes((0xAE, 0x42, 0x60, 0x82))
+        valid = {
+            ".png": data.startswith(bytes((0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)) and len(data) >= 24 and data[12:16] == b"IHDR" and data[-8:] == png_end,
+            ".jpg": data.startswith(bytes((0xFF, 0xD8, 0xFF))) and data.endswith(bytes((0xFF, 0xD9))),
+            ".jpeg": data.startswith(bytes((0xFF, 0xD8, 0xFF))) and data.endswith(bytes((0xFF, 0xD9))),
+            ".webp": data.startswith(b"RIFF") and data[8:12] == b"WEBP" and len(data) >= 20 and int.from_bytes(data[4:8], "little") + 8 <= len(data),
+            ".gif": data[:6] in {b"GIF87a", b"GIF89a"} and data.endswith(b";"),
+        }
+        if ext in valid and valid[ext]:
+            return
+        if ext != ".svg":
+            raise ValueError(f"Referenced image has an invalid or unsupported image signature: {path.name}")
+        upper = data.upper()
+        if b"<!DOCTYPE" in upper or b"<!ENTITY" in upper:
+            raise ValueError("SVG DTD/entity declarations are blocked in draft backups.")
+        root = ET.fromstring(data)
+        if root.tag.rsplit("}", 1)[-1].lower() != "svg":
+            raise ValueError("Referenced SVG has an invalid root element.")
+        for node in root.iter():
+            if node.tag.rsplit("}", 1)[-1].lower() in {"script", "foreignobject", "iframe", "object", "embed"}:
+                raise ValueError("Referenced SVG contains active content.")
+            for key, value in node.attrib.items():
+                name, value = key.rsplit("}", 1)[-1].lower(), str(value).lower()
+                if name.startswith("on") or any(token in value for token in ("javascript:", "data:", "http://", "https://", "@import")):
+                    raise ValueError("Referenced SVG contains an unsafe attribute or external resource.")
+        return
+
+    if kind == "pdf":
+        if not data.startswith(b"%PDF-") or b"%%EOF" not in data[-2048:]:
+            raise ValueError("Referenced PDF is invalid.")
+        upper = data.upper()
+        blocked = (b"JAVASCRIPT", b"LAUNCH", b"SUBMITFORM", b"IMPORTDATA", b"GOTOR")
+        if any(re.search(rb"/" + token + rb"(?=[\s/<>()\[\]{}])", upper) for token in blocked) or re.search(rb"/JS(?=[\s/<>()\[\]{}])", upper):
+            raise ValueError("Referenced PDF contains executable or remote-launch actions.")
+        return
+
+    if kind == "video":
+        if not ((ext == ".mp4" and len(data) >= 12 and data[4:8] == b"ftyp") or (ext == ".webm" and data.startswith(bytes((0x1A, 0x45, 0xDF, 0xA3))))):
+            raise ValueError("Only valid MP4 and WebM video files are supported.")
+        return
+
+    if kind == "audio":
+        valid_audio = (
+            (ext == ".mp3" and (data.startswith(b"ID3") or (len(data) > 1 and data[0] == 0xFF and (data[1] & 0xE0) == 0xE0)))
+            or (ext == ".wav" and len(data) >= 12 and data.startswith(b"RIFF") and data[8:12] == b"WAVE")
+            or (ext == ".ogg" and data.startswith(b"OggS"))
+            or (ext == ".m4a" and len(data) >= 12 and data[4:8] == b"ftyp")
+        )
+        if not valid_audio:
+            raise ValueError("Referenced audio has an invalid or unsupported signature.")
+        return
+
+    expected = {
+        "slides": (".pptx", {"[Content_Types].xml", "ppt/presentation.xml"}),
+        "docx": (".docx", {"[Content_Types].xml", "word/document.xml", "_rels/.rels"}),
+    }
+    expected_suffix, required_entries = expected[kind]
+    if ext != expected_suffix:
+        raise ValueError(f"Expected a macro-free {expected_suffix} media file.")
+    validate_openxml_archive(path)
+    with zipfile.ZipFile(path, "r") as archive:
+        names = {info.filename for info in archive.infolist()}
+        if not required_entries.issubset(names) or archive.testzip() is not None:
+            raise ValueError(f"Referenced {kind} document is not a valid Open XML package.")
+
+
 def _load_draft_files(draft_root: Path, output_path: Path):
     if not draft_root.is_dir():
         raise ValueError(f"Python Studio draft folder does not exist: {draft_root}")
@@ -240,6 +319,7 @@ def export_draft_library_backup(draft_root: Path, public_root: Path, output_path
             if key in url_to_asset_id:
                 continue
             local = _safe_public_file(public_root, url)
+            _validate_backup_media(kind, local)
             size = local.stat().st_size
             if size <= 0 or size > MAX_ENTRY_BYTES:
                 raise ValueError(f"Referenced media has an invalid size: {url}")
