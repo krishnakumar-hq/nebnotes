@@ -66,7 +66,7 @@ export default function StudyToolsPage() {
   for (const card of flashcardSource) {
     if (card.subjectId === selectedSubject && !flashcardById.has(card.id)) flashcardById.set(card.id, card);
   }
-  const flashcards = [...flashcardById.values()];
+  const flashcards = Array.from(flashcardById.values());
   const subjectObj = SUBJECTS.find((subject) => subject.id === selectedSubject);
   const subjectNotes = [
     ...CHAPTER_NOTES.filter((note) => note.subjectId === selectedSubject),
