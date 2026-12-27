@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { deleteStudentAnalyticsData } from '../../../../lib/analytics/service';
 import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
+import { sha256Hex } from '../../../../lib/adminReauth';
 import { recordAdminActivity } from '../../../../lib/adminActivity';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 
@@ -43,8 +44,8 @@ export async function GET(req: NextRequest) {
     let sql = `SELECT student_key, education_level, grade_or_programme, semester, stream,
                       current_streak, longest_streak, total_active_days, last_study_date,
                       weekly_goal_minutes, monthly_goal_minutes, leaderboard_opt_in,
-                      analytics_opt_out, created_at, updated_at
-               FROM analytics_users WHERE deleted_at IS NULL`;
+                      analytics_opt_out, account_status, deleted_at, created_at, updated_at
+               FROM analytics_users`;
     const binds: unknown[] = [];
 
     if (query) {
@@ -76,7 +77,7 @@ export async function GET(req: NextRequest) {
       { status: 200, headers: NO_STORE_HEADERS }
     );
   } catch {
-    return NextResponse.json({ configured: true, students: [] }, { status: 200, headers: NO_STORE_HEADERS });
+    return NextResponse.json({ error: 'Student directory is temporarily unavailable.' }, { status: 503, headers: NO_STORE_HEADERS });
   }
 }
 
@@ -86,9 +87,38 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Too many requests.' }, { status: 429, headers: NO_STORE_HEADERS });
   }
 
+  const body = await req.json().catch(() => null);
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return NextResponse.json({ error: 'Invalid request payload.' }, { status: 400, headers: NO_STORE_HEADERS });
+  }
+
+  const raw = body as Record<string, unknown>;
+  const studentKey = typeof raw.studentKey === 'string' ? raw.studentKey.trim() : '';
+  const action = typeof raw.action === 'string' ? raw.action.trim() : '';
+  const deleteAction = action === 'delete_analytics' || action === 'delete_account';
+
+  if (!/^stu_[a-f0-9]{28}$/.test(studentKey)) {
+    return NextResponse.json({ error: 'Invalid studentKey format.' }, { status: 400, headers: NO_STORE_HEADERS });
+  }
+  if (deleteAction && raw.confirmDelete !== true) {
+    return NextResponse.json({ error: 'Explicit deletion confirmation is required.' }, { status: 400, headers: NO_STORE_HEADERS });
+  }
+
+  const operationPayload = {
+    studentKey,
+    action,
+    ...(deleteAction ? { confirmDelete: true } : {}),
+  };
+  const payloadHash = await sha256Hex(JSON.stringify(operationPayload));
   const auth = await requirePermission(req.headers, 'students.support', {
     primaryOwnerOnly: true,
-    requireReauth: true,
+    requireReauthProof: true,
+    reauthBinding: {
+      action: 'student_support_action',
+      resourceType: 'student_account',
+      resourceId: studentKey,
+      payloadHash,
+    },
     auditAction: 'student_support_action',
     auditTarget: '/api/admin/students',
   });
@@ -99,84 +129,60 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const body = await req.json().catch(() => null);
-  if (!body || typeof body !== 'object') {
-    return NextResponse.json({ error: 'Invalid request payload.' }, { status: 400, headers: NO_STORE_HEADERS });
-  }
-
-  const raw = body as Record<string, unknown>;
-  const studentKey = typeof raw.studentKey === 'string' ? raw.studentKey.trim() : '';
-  const action = typeof raw.action === 'string' ? raw.action.trim() : '';
-
-  if (!/^stu_[a-f0-9]{28}$/.test(studentKey)) {
-    return NextResponse.json({ error: 'Invalid studentKey format.' }, { status: 400, headers: NO_STORE_HEADERS });
-  }
-
   const db = getAnalyticsDb();
   if (!db) {
     return NextResponse.json({ error: 'Database unavailable.' }, { status: 503, headers: NO_STORE_HEADERS });
   }
 
+  try {
+    const existing = await db
+      .prepare('SELECT account_status FROM analytics_users WHERE student_key = ?1 LIMIT 1')
+      .bind(studentKey)
+      .first<{ account_status: string }>();
+    if (!existing) {
+      return NextResponse.json({ error: 'Student record was not found.' }, { status: 404, headers: NO_STORE_HEADERS });
+    }
+  } catch {
+    return NextResponse.json({ error: 'Student account status could not be verified.' }, { status: 503, headers: NO_STORE_HEADERS });
+  }
+
   const nowIso = new Date().toISOString();
-  if (action === 'reset_goals') {
-    await db
-      .prepare(`UPDATE analytics_users SET weekly_goal_minutes = 150, monthly_goal_minutes = 600, updated_at = ?1 WHERE student_key = ?2`)
-      .bind(nowIso, studentKey)
-      .run();
-  } else if (action === 'disable_leaderboard') {
-    await db
-      .prepare(`UPDATE analytics_users SET leaderboard_opt_in = 0, updated_at = ?1 WHERE student_key = ?2`)
-      .bind(nowIso, studentKey)
-      .run();
-  } else if (action === 'deactivate') {
-    try {
+  try {
+    if (action === 'reset_goals') {
+      await db
+        .prepare(`UPDATE analytics_users SET weekly_goal_minutes = 150, monthly_goal_minutes = 600, updated_at = ?1 WHERE student_key = ?2`)
+        .bind(nowIso, studentKey)
+        .run();
+    } else if (action === 'disable_leaderboard') {
+      await db
+        .prepare(`UPDATE analytics_users SET leaderboard_opt_in = 0, updated_at = ?1 WHERE student_key = ?2`)
+        .bind(nowIso, studentKey)
+        .run();
+    } else if (action === 'deactivate') {
       await db
         .prepare(`UPDATE analytics_users SET account_status = 'deactivated', updated_at = ?1 WHERE student_key = ?2`)
         .bind(nowIso, studentKey)
         .run();
-    } catch {
-      await db
-        .prepare(`UPDATE analytics_users SET analytics_opt_out = 1, updated_at = ?1 WHERE student_key = ?2`)
-        .bind(nowIso, studentKey)
-        .run();
-    }
-  } else if (action === 'reactivate') {
-    try {
+    } else if (action === 'reactivate') {
       await db
         .prepare(`UPDATE analytics_users SET account_status = 'active', deleted_at = NULL, updated_at = ?1 WHERE student_key = ?2`)
         .bind(nowIso, studentKey)
         .run();
-    } catch {
-      await db
-        .prepare(`UPDATE analytics_users SET analytics_opt_out = 0, deleted_at = NULL, updated_at = ?1 WHERE student_key = ?2`)
-        .bind(nowIso, studentKey)
-        .run();
-    }
-  } else if (action === 'delete_analytics') {
-    if (raw.confirmDelete !== true) {
-      return NextResponse.json({ error: 'Explicit deletion confirmation is required.' }, { status: 400, headers: NO_STORE_HEADERS });
-    }
-    const deleted = await deleteStudentAnalyticsData(studentKey, db);
-    if (!deleted) {
-      return NextResponse.json({ error: 'Could not delete student analytics records.' }, { status: 500, headers: NO_STORE_HEADERS });
-    }
-  } else if (action === 'delete_account') {
-    if (raw.confirmDelete !== true) {
-      return NextResponse.json({ error: 'Explicit deletion confirmation is required.' }, { status: 400, headers: NO_STORE_HEADERS });
-    }
-    try {
+    } else if (action === 'delete_analytics') {
+      const deleted = await deleteStudentAnalyticsData(studentKey, db);
+      if (!deleted) {
+        return NextResponse.json({ error: 'Could not delete student analytics records.' }, { status: 500, headers: NO_STORE_HEADERS });
+      }
+    } else if (action === 'delete_account') {
       await db
         .prepare(`UPDATE analytics_users SET account_status = 'deleted', deleted_at = ?1, leaderboard_opt_in = 0, updated_at = ?1 WHERE student_key = ?2`)
         .bind(nowIso, studentKey)
         .run();
-    } catch {
-      await db
-        .prepare(`UPDATE analytics_users SET deleted_at = ?1, leaderboard_opt_in = 0, updated_at = ?1 WHERE student_key = ?2`)
-        .bind(nowIso, studentKey)
-        .run();
+    } else {
+      return NextResponse.json({ error: 'Unsupported support action.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
-  } else {
-    return NextResponse.json({ error: 'Unsupported support action.' }, { status: 400, headers: NO_STORE_HEADERS });
+  } catch {
+    return NextResponse.json({ error: 'Student support action failed. The account state was not confirmed.' }, { status: 503, headers: NO_STORE_HEADERS });
   }
 
   await logSecurityAudit({
