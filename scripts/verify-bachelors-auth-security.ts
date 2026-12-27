@@ -184,9 +184,25 @@ async function runTests() {
     assert.equal(verifiedCheck.status, 200);
     assert.equal(verifiedCheck.uid, 'verified-student-uid');
 
-    // Legacy Firestore profiles without accountStatus must not strand verified
-    // students when D1 confirms active status (or no account-control row exists).
+    // Legacy Firestore profiles without accountStatus follow the documented
+    // active-by-default policy when no D1 account-control row exists.
     mockFirebaseAccountStatus = null;
+    mockGlobals.__MOCK_ANALYTICS_DB__ = {
+      prepare: () => ({
+        bind() { return this; },
+        first: async () => null,
+        run: async () => ({ success: true, meta: { changes: 1 } }),
+        all: async () => ({ success: true, results: [] }),
+      }),
+      batch: async () => [],
+    };
+    const legacyProfileWithoutD1 = await verifyVerifiedStudentRequest(
+      new Headers({ Authorization: `Bearer ${verifiedToken}` })
+    );
+    assert.equal(legacyProfileWithoutD1.authorized, true);
+    assert.equal(legacyProfileWithoutD1.status, 200);
+
+    // An explicit active D1 row also permits a verified legacy profile.
     mockGlobals.__MOCK_ANALYTICS_DB__ = {
       prepare: () => ({
         bind() { return this; },
