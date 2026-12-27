@@ -304,8 +304,17 @@ def export_draft_library_backup(draft_root: Path, public_root: Path, output_path
     output_parent = requested_output.parent.resolve()
     output_parent.mkdir(parents=True, exist_ok=True)
     output_path = output_parent / requested_output.name
+    if output_path.suffix.lower() != ".zip":
+        raise ValueError("The full draft-library backup must use a .zip filename.")
     if output_path.is_symlink():
         raise ValueError("Refusing to replace a symbolic link at the ZIP destination.")
+    draft_root_resolved = Path(draft_root).expanduser().resolve()
+    try:
+        output_path.relative_to(draft_root_resolved)
+    except ValueError:
+        pass
+    else:
+        raise ValueError("Choose a backup destination outside the Python Studio draft library.")
     if output_path.exists() and output_path.is_dir():
         raise ValueError("Choose a ZIP file path, not a folder.")
 
