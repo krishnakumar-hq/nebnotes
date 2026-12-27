@@ -22,6 +22,8 @@ function file(relativePath: string): string {
 async function run() {
   const globalState = globalThis as unknown as Record<string, unknown>;
   const previousMockDb = globalState.__MOCK_ANALYTICS_DB__;
+  const previousAnalyticsPepper = process.env.ANALYTICS_PSEUDONYM_PEPPER;
+  process.env.ANALYTICS_PSEUDONYM_PEPPER = 'isolated-profile-security-test-pepper-2026';
   const originalFetch = globalThis.fetch;
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const requestUrl = input instanceof Request ? new URL(input.url) : new URL(input.toString());
@@ -287,6 +289,8 @@ async function run() {
   console.log('==========================================================');
   if (previousMockDb === undefined) delete globalState.__MOCK_ANALYTICS_DB__;
   else globalState.__MOCK_ANALYTICS_DB__ = previousMockDb;
+  if (previousAnalyticsPepper === undefined) delete process.env.ANALYTICS_PSEUDONYM_PEPPER;
+  else process.env.ANALYTICS_PSEUDONYM_PEPPER = previousAnalyticsPepper;
   globalThis.fetch = originalFetch;
 }
 
