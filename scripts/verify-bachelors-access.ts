@@ -200,6 +200,7 @@ async function run() {
      VALUES(?1, 'active', ?2, ?2)`
   ).bind(studentKey, nowIso).run();
 
+  firestoreAccountStatus = 'active';
   const activeAccess = await verifyActiveStudentAccount(PRIMARY_SUPER_ADMIN_UID, verifiedHeaders, studentStatusUrl);
   assert.equal(activeAccess.authorized, true, 'active student can access protected APIs');
 
@@ -213,7 +214,7 @@ async function run() {
   const malformedFirebaseAccess = await verifyActiveStudentAccount(PRIMARY_SUPER_ADMIN_UID, verifiedHeaders, studentStatusUrl);
   assert.equal(malformedFirebaseAccess.authorized, false, 'malformed Firestore account status fails closed');
   assert.equal(malformedFirebaseAccess.status, 503);
-  firestoreAccountStatus = null;
+  firestoreAccountStatus = 'active';
 
   await localD1.prepare(
     `UPDATE analytics_users SET account_status='deactivated', updated_at=?1 WHERE student_key=?2`
