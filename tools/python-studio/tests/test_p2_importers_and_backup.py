@@ -227,6 +227,23 @@ class DraftLibraryBackupTests(unittest.TestCase):
             self.assertEqual(record["dateSystem"], "BS")
             self.assertEqual(record["contentLabel"], "Model question paper")
 
+    def test_backup_destination_must_be_outside_draft_library(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            draft_root = base / "drafts"
+            public_root = base / "public"
+            public_root.mkdir()
+            self._write_draft(draft_root, "draft-safe", "Private lesson notes.")
+            original = (draft_root / "draft-safe.json").read_text(encoding="utf-8")
+            with self.assertRaises(ValueError):
+                export_draft_library_backup(draft_root, public_root, draft_root / "backup.zip")
+            self.assertEqual(
+                (draft_root / "draft-safe.json").read_text(encoding="utf-8"),
+                original,
+            )
+            with self.assertRaises(ValueError):
+                export_draft_library_backup(draft_root, public_root, base / "backup.json")
+
     def test_backup_rejects_traversal_in_referenced_media_path(self):
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp)
