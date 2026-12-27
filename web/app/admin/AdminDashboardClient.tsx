@@ -14,6 +14,7 @@ import { SchoolContentManager } from '../../components/admin/SchoolContentManage
 import { AdminMaintenancePanel } from '../../components/admin/AdminMaintenancePanel';
 import type { ReauthOperationBinding } from '../../lib/adminReauthClient';
 import { PythonStudioWorkspace } from '../../components/admin/PythonStudioWorkspace';
+import { ModelPaperManager } from '../../components/admin/ModelPaperManager';
 import { AdminCalendarManager } from '../../components/admin/AdminCalendarManager';
 import { AdminAuthEventsPanel } from '../../components/admin/AdminAuthEventsPanel';
 import {
@@ -73,7 +74,7 @@ import {
 } from 'lucide-react';
 
 const ADMIN_SECTION_IDS: readonly AdminSectionId[] = [
-  'overview', 'analytics', 'students', 'schoolContent', 'library', 'calendar',
+  'overview', 'analytics', 'students', 'schoolContent', 'modelPapers', 'library', 'calendar',
   'coverage', 'health', 'bachelors', 'academicStudio', 'reviews', 'reports', 'import', 'roles',
   'audit', 'notifications', 'settings', 'media', 'contests',
 ];
@@ -880,6 +881,10 @@ function AdminDashboardContent() {
             if (fn) fn(proofToken);
           }}
         />
+      )}
+
+      {activeTab === 'modelPapers' && isPrimarySuperAdmin && hasPerm('content.create') && (
+        <ModelPaperManager user={user} />
       )}
 
       {activeTab === 'academicStudio' && isPrimarySuperAdmin && hasPerm('content.create') && (

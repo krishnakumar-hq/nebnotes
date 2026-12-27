@@ -10,6 +10,7 @@ export const BASIC_SECONDARY_MODEL_PAPERS: ModelPaper[] = [
   // ==========================================
   {
     id: 'mp-g8-ble-sci-2081',
+    coverageStatus: 'partial',
     subjectId: 'g8-sci',
     grade: '8',
     title: 'Grade 8 Basic Level Examination (BLE) Science & Technology Model Paper 2081',
@@ -93,6 +94,7 @@ export const BASIC_SECONDARY_MODEL_PAPERS: ModelPaper[] = [
   // ==========================================
   {
     id: 'mp-g7-sci-2081',
+    coverageStatus: 'partial',
     subjectId: 'g7-sci',
     grade: '7',
     title: 'Grade 7 Science & Technology Annual Model Examination (Official CDC p. 364)',
@@ -162,6 +164,7 @@ export const BASIC_SECONDARY_MODEL_PAPERS: ModelPaper[] = [
   // ==========================================
   {
     id: 'mp-g9-cmath-2081',
+    coverageStatus: 'partial',
     subjectId: 'g9-cmath',
     grade: '9',
     title: 'Grade 9 Compulsory Mathematics Annual Model Examination Paper 2081',
@@ -251,6 +254,7 @@ export const BASIC_SECONDARY_MODEL_PAPERS: ModelPaper[] = [
   // ==========================================
   {
     id: 'mp-g9-cs-2081',
+    coverageStatus: 'partial',
     subjectId: 'g9-cs',
     grade: '9',
     title: 'Grade 9 Computer Science Annual Theory Model Paper 2081',

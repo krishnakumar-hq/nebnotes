@@ -134,7 +134,7 @@ export const GRADE12_SCIENCE_MODEL_PAPERS: ModelPaper[] = [
       },
       {
         sectionName: 'Group B — Short Answer Questions (8 x 5 = 40 Marks)',
-        instructions: 'Answer any eight questions.',
+        instructions: 'Answer all eight questions.',
         totalMarks: 40,
         questions: [
           {
@@ -213,8 +213,42 @@ export const GRADE12_SCIENCE_MODEL_PAPERS: ModelPaper[] = [
             marks: 8,
             question:
               '(a) Derive an expression for the velocity of transverse waves on a stretched string: v = √(T/μ). (4 Marks)\n(b) A steel wire of length 0.8 m and mass 4 g is stretched under a tension of 200 N. Calculate: (i) the fundamental frequency of transverse vibration, and (ii) the frequency of its second overtone. (4 Marks)',
-            fullSolution:
-              '(a) 1. Consider small pulse on stretched string under tension T, linear density μ. Derive v = √(T/μ) using dimensional analysis or circular centripetal force on an elemental arc ds.\n(b) 1. μ = m / L = (4 × 10⁻³ kg) / 0.8 m = 5.0 × 10⁻³ kg/m. 2. Wave speed v = √(T / μ) = √(200 / 0.005) = √40000 = 200 m/s. 3. Fundamental frequency f₁ = v / (2L) = 200 / (2 × 0.8) = 200 / 1.6 = 125 Hz. 4. Second overtone is 3rd harmonic: f₃ = 3 f₁ = 3 × 125 = 375 Hz.',
+            fullSolution: `**(a) Derivation of the wave speed**
+
+Let a small element of the stretched string extend from x to x + Δx. Its length is approximately Δx, so its mass is μΔx, where μ is the mass per unit length. The string is under uniform tension T.
+
+When the string is displaced transversely by y(x,t), the tension at the two ends has slightly different directions. For small transverse slopes, the vertical components of tension are approximately T(∂y/∂x) at each end. Therefore, the resultant vertical force on the element is
+
+Fᵧ ≈ T[(∂y/∂x)ₓ₊Δₓ − (∂y/∂x)ₓ]
+   ≈ T(∂²y/∂x²)Δx.
+
+By Newton’s second law, this force equals mass multiplied by transverse acceleration:
+
+T(∂²y/∂x²)Δx = μΔx(∂²y/∂t²).
+
+Cancel Δx:
+
+∂²y/∂t² = (T/μ)(∂²y/∂x²).
+
+The standard equation of a travelling transverse wave is
+
+∂²y/∂t² = v²(∂²y/∂x²).
+
+Comparing the two equations gives v² = T/μ. Hence,
+
+**v = √(T/μ).**
+
+This result assumes a uniform flexible string, constant tension and small transverse oscillations.
+
+**(b) Numerical calculation**
+
+1. Linear mass density: μ = m/L = (4 × 10⁻³ kg)/(0.8 m) = 5.0 × 10⁻³ kg m⁻¹.
+2. Wave speed: v = √(T/μ) = √(200/(5.0 × 10⁻³)) = √40,000 = 200 m s⁻¹.
+3. Fundamental frequency: f₁ = v/(2L) = 200/(2 × 0.8) = 125 Hz.
+4. The second overtone is the third harmonic, so f₃ = 3f₁ = 375 Hz.
+
+**Final answers:** Fundamental frequency = 125 Hz; second-overtone frequency = 375 Hz.`,
+
           },
           {
             qNumber: 21,
@@ -341,7 +375,7 @@ export const GRADE12_SCIENCE_MODEL_PAPERS: ModelPaper[] = [
       },
       {
         sectionName: 'Group B — Short Answer Questions (8 x 5 = 40 Marks)',
-        instructions: 'Answer any eight questions.',
+        instructions: 'Answer all eight questions.',
         totalMarks: 40,
         questions: [
           {

@@ -112,7 +112,7 @@ export const GRADE11_MANAGEMENT_MODEL_PAPERS: ModelPaper[] = [
       },
       {
         sectionName: 'Group B [Short Answer Questions — 8 × 5 = 40 Marks]',
-        instructions: 'Answer any eight questions. Show all ledger accounts and steps.',
+        instructions: 'Answer all eight questions. Show all ledger accounts and steps.',
         totalMarks: 40,
         questions: [
           {
@@ -303,7 +303,7 @@ export const GRADE11_MANAGEMENT_MODEL_PAPERS: ModelPaper[] = [
       },
       {
         sectionName: 'Group B [Short Answer Questions — 8 × 5 = 40 Marks]',
-        instructions: 'Answer any eight questions.',
+        instructions: 'Answer all eight questions.',
         totalMarks: 40,
         questions: [
           {

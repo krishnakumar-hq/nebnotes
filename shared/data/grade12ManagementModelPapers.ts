@@ -10,6 +10,7 @@ export const GRADE12_MANAGEMENT_MODEL_PAPERS: ModelPaper[] = [
   // ==========================================
   {
     id: 'mp-g12-bmath-2081',
+    coverageStatus: 'partial',
     subjectId: 'g12-mgmt-bmath',
     grade: '12',
     stream: 'management',
@@ -115,6 +116,7 @@ export const GRADE12_MANAGEMENT_MODEL_PAPERS: ModelPaper[] = [
   // ==========================================
   {
     id: 'mp-g12-acc-2081',
+    coverageStatus: 'partial',
     subjectId: 'g12-mgmt-acc',
     grade: '12',
     stream: 'management',
