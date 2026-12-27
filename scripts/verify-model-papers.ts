@@ -26,11 +26,13 @@ for (const paper of MODEL_PAPERS) {
   }
   for (const section of paper.sections) {
     if (/group\s*b/i.test(section.sectionName) && /any eight/i.test(section.instructions)) {
-      assert.notEqual(
-        section.questions.length,
-        8,
-        `${paper.id} says “answer any eight” but contains exactly eight Group B question items`
+      assert.ok(
+        section.questions.length > 8,
+        `${paper.id} says “answer any eight” but provides only ${section.questions.length} Group B question items`
       );
+    }
+    if (/group\s*b/i.test(section.sectionName) && /8\s*[×x]\s*5/i.test(section.sectionName) && paper.coverageStatus !== 'partial') {
+      assert.equal(section.questions.length, 8, `${paper.id} must contain all eight questions promised by its Group B label`);
     }
   }
 }
@@ -38,6 +40,7 @@ for (const paper of MODEL_PAPERS) {
 const grade6 = findPaper('mp-g6-sci-practice-2083');
 assert.equal(grade6.grade, '6');
 assert.equal(grade6.examinationType, 'practice_model_set');
+assert.equal(grade6.coverageStatus, 'complete');
 assert.ok(grade6.specificationGridNotes.includes('not an official NEB'));
 assert.equal(grade6.sections.reduce((sum, section) => sum + section.totalMarks, 0), grade6.fullMarks);
 
@@ -56,10 +59,13 @@ for (const subjectId of [
     item.academicYear === '2083/84'
   );
   assert.ok(paper, `Grade 12 subject ${subjectId} must have a current 2083/84 model paper listing`);
+  assert.equal(paper.coverageStatus, 'source_only');
   assert.ok(paper.paperFileUrl?.startsWith('https://'), `Current paper for ${subjectId} must use an HTTPS source link`);
   assert.equal(paper.sections.length, 0, 'Source-hosted links must not pretend to be fully transcribed structured papers');
 }
 
+assert.equal(findPaper('mp-g12-phy-2080').coverageStatus, 'partial');
+assert.equal(findPaper('mp-g12-bmath-2081').coverageStatus, 'partial');
 const grade12Physics = findPaper('mp-g12-phy-2081');
 const q20 = grade12Physics.sections.flatMap((section) => section.questions).find((question) => question.qNumber === 20);
 assert.ok(q20?.fullSolution);
@@ -112,6 +118,9 @@ assert.match(studio, /template\.id === 'school-model-paper'.*router\.push\('\/ad
 assert.match(paperPage, /availableSubjects/);
 assert.match(paperPage, /selectedSubject === 'all' \|\| paper\.subjectId === selectedSubject/);
 assert.match(paperPage, /No question paper is available for this selection yet/);
+assert.match(paperPage, /const canPractice = hasQuestions && coverageStatus === 'complete'/);
+assert.match(paperPage, /Partial transcription — not a complete paper/);
+assert.match(manager, /partial transcription cannot be submitted for publication review/);
 
 console.log(
   `Model-paper verification passed: ${MODEL_PAPERS.length} unique papers, Grade 6 practice, 7 current Grade 12 source listings, physics derivations, Group B instructions, subject filtering and owner-gated publishing.`
