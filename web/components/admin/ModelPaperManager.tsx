@@ -58,7 +58,7 @@ export function ModelPaperManager({ user }: { user: User }) {
   const [summary, setSummary] = useState('');
   const [academicYear, setAcademicYear] = useState('2083');
   const [examinationType, setExaminationType] = useState<ModelPaper['examinationType']>('practice_model_set');
-  const [coverageStatus, setCoverageStatus] = useState<'complete' | 'partial'>('complete');
+  const [coverageStatus, setCoverageStatus] = useState<'complete' | 'partial' | 'source_only'>('complete');
   const [fullMarks, setFullMarks] = useState('75');
   const [passMarks, setPassMarks] = useState('27');
   const [timeAllowedHours, setTimeAllowedHours] = useState('3');
@@ -153,7 +153,7 @@ export function ModelPaperManager({ user }: { user: User }) {
       setSummary(item.summary || '');
       setAcademicYear(paper.academicYear || '2083');
       setExaminationType(paper.examinationType);
-      setCoverageStatus(paper.coverageStatus === 'partial' ? 'partial' : 'complete');
+      setCoverageStatus(paper.coverageStatus === 'partial' ? 'partial' : paper.coverageStatus === 'source_only' ? 'source_only' : 'complete');
       setFullMarks(String(paper.fullMarks));
       setPassMarks(String(paper.passMarks));
       setTimeAllowedHours(String(paper.timeAllowedHours));
@@ -264,6 +264,12 @@ export function ModelPaperManager({ user }: { user: User }) {
       const questionCount = paperSections.reduce((sum, section) => sum + section.questions.length, 0);
       if (!questionCount && !safePaperUrl) throw new Error('Add at least one question or provide a secure source-paper URL.');
       if (questionCount > 250) throw new Error('A model paper may contain up to 250 question items.');
+      if (coverageStatus === 'source_only' && questionCount > 0) {
+        throw new Error('A source-only listing cannot contain transcribed questions. Choose Complete or Partial transcription instead.');
+      }
+      if (coverageStatus === 'partial' && questionCount === 0) {
+        throw new Error('A partial transcription needs at least one transcribed question. Choose Source-only for a link-only entry.');
+      }
       if (coverageStatus === 'partial' && !safePaperUrl) {
         throw new Error('A partial transcription must include an HTTPS link to the complete source paper.');
       }
@@ -377,7 +383,7 @@ export function ModelPaperManager({ user }: { user: User }) {
             <label className="sm:col-span-2"><span className={labelClass}>Paper title</span><input className={inputClass} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Grade 12 Chemistry Model Question Set A" maxLength={200} /></label>
             <label><span className={labelClass}>Academic year / session</span><input className={inputClass} value={academicYear} onChange={(event) => setAcademicYear(event.target.value)} placeholder="2083/84" maxLength={80} /></label>
             <label><span className={labelClass}>Paper classification</span><select className={inputClass} value={examinationType} onChange={(event) => setExaminationType(event.target.value as ModelPaper['examinationType'])}><option value="practice_model_set">Practice model set</option><option value="neb_official_sample">NEB official sample paper</option><option value="neb_past_paper">Past examination paper</option></select></label>
-            <label><span className={labelClass}>Transcription coverage</span><select className={inputClass} value={coverageStatus} onChange={(event) => setCoverageStatus(event.target.value as 'complete' | 'partial')}><option value="complete">Complete structured paper</option><option value="partial">Partial transcription (draft only)</option></select></label>
+            <label><span className={labelClass}>Transcription coverage</span><select className={inputClass} value={coverageStatus} onChange={(event) => setCoverageStatus(event.target.value as 'complete' | 'partial' | 'source_only')}><option value="complete">Complete structured paper</option><option value="partial">Partial transcription (draft only)</option><option value="source_only">Source-only listing (no transcribed questions)</option></select></label>
             <label><span className={labelClass}>Full marks</span><input className={inputClass} type="number" min="1" value={fullMarks} onChange={(event) => setFullMarks(event.target.value)} /></label>
             <label><span className={labelClass}>Pass marks</span><input className={inputClass} type="number" min="0" value={passMarks} onChange={(event) => setPassMarks(event.target.value)} /></label>
             <label><span className={labelClass}>Time allowed (hours)</span><input className={inputClass} type="number" min="0.25" max="12" step="0.25" value={timeAllowedHours} onChange={(event) => setTimeAllowedHours(event.target.value)} /></label>
