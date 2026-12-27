@@ -64,7 +64,7 @@ export async function GET(req: NextRequest) {
   const data = await getStudentDashboardData(auth.studentKey);
   if (!data.configured) {
     return NextResponse.json(
-      { error: 'Analytics database binding (ANALYTICS_DB) is not available.' },
+      { error: 'Learning progress storage is temporarily unavailable.' },
       { status: 503, headers: NO_STORE_HEADERS }
     );
   }
@@ -109,7 +109,7 @@ export async function PATCH(req: NextRequest) {
 
   if (!updated) {
     return NextResponse.json(
-      { ok: false, error: 'Analytics database binding (ANALYTICS_DB) is not available.' },
+      { ok: false, error: 'Learning progress storage is temporarily unavailable.' },
       { status: 503, headers: NO_STORE_HEADERS }
     );
   }
