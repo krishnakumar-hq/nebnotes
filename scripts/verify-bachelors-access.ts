@@ -214,6 +214,15 @@ async function run() {
   ).bind(nowIso, studentKey).run();
   const restoredAccess = await verifyActiveStudentAccount(PRIMARY_SUPER_ADMIN_UID, verifiedHeaders, studentStatusUrl);
   assert.equal(restoredAccess.authorized, true, 'explicitly restored student accounts may access protected resources');
+  await localD1.prepare(
+    `UPDATE analytics_users SET account_status='active', deleted_at=?1, updated_at=?2 WHERE student_key=?3`
+  ).bind(nowIso, nowIso, studentKey).run();
+  const legacyRetiredAccess = await verifyActiveStudentAccount(PRIMARY_SUPER_ADMIN_UID, verifiedHeaders, studentStatusUrl);
+  assert.equal(legacyRetiredAccess.authorized, false, 'legacy soft-deleted rows remain blocked even if account_status defaults to active');
+  assert.equal(legacyRetiredAccess.status, 403);
+  await localD1.prepare(
+    `UPDATE analytics_users SET deleted_at=NULL, updated_at=?1 WHERE student_key=?2`
+  ).bind(nowIso, studentKey).run();
 
   const publicCourse = await getResources(request(`courseId=${courseId}`));
   assert.equal(publicCourse.status, 200);
