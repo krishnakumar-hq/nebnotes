@@ -146,6 +146,15 @@ async function runTests() {
     assert.equal(unverifiedCheck.status, 403);
     assert.equal(unverifiedCheck.code, 'EMAIL_NOT_VERIFIED');
 
+    mockGlobals.__MOCK_ANALYTICS_DB__ = {
+      prepare: () => ({
+        bind() { return this; },
+        first: async () => null,
+        run: async () => ({ success: true, meta: { changes: 1 } }),
+        all: async () => ({ success: true, results: [] }),
+      }),
+      batch: async () => [],
+    };
     const verifiedCheck = await verifyVerifiedStudentRequest(
       new Headers({ Authorization: `Bearer ${verifiedToken}` })
     );
