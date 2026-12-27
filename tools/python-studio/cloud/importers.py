@@ -11,7 +11,10 @@ from __future__ import annotations
 import hashlib
 import re
 import shutil
+import stat
 import zipfile
+from html.parser import HTMLParser
+from pathlib import PurePosixPath
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -20,6 +23,242 @@ from xml.etree import ElementTree as ET
 from .block_model import new_block
 
 MAX_D1_ASSET_BYTES = 12 * 1024 * 1024
+
+MAX_OPENXML_ENTRIES = 512
+MAX_OPENXML_TOTAL_BYTES = 120 * 1024 * 1024
+MAX_OPENXML_ENTRY_BYTES = 60 * 1024 * 1024
+MAX_LEGACY_TEXT_BYTES = 5 * 1024 * 1024
+
+
+def validate_openxml_archive(path: Path) -> None:
+    """Reject unsafe or zip-bomb-like DOCX/PPTX containers before parsing XML."""
+    if path.stat().st_size > MAX_OPENXML_TOTAL_BYTES:
+        raise ValueError("Office document exceeds the 120 MB compressed file limit.")
+    with zipfile.ZipFile(path, "r") as archive:
+        infos = archive.infolist()
+        if not infos or len(infos) > MAX_OPENXML_ENTRIES:
+            raise ValueError("Office archive must contain between 1 and 512 entries.")
+        names = set()
+        total = 0
+        for info in infos:
+            name = info.filename
+            normalized = name.rstrip("/")
+            candidate = PurePosixPath(normalized)
+            mode = (info.external_attr >> 16) & 0xFFFF
+            if (
+                not normalized
+                or "\\\\" in name
+                or candidate.is_absolute()
+                or any(part in {"", ".", ".."} for part in candidate.parts)
+                or normalized in names
+                or stat.S_ISLNK(mode)
+                or (info.flag_bits & 0x1)
+            ):
+                raise ValueError("Office archive contains an unsafe, duplicate or encrypted entry.")
+            names.add(normalized)
+            if info.is_dir():
+                continue
+            if info.file_size > MAX_OPENXML_ENTRY_BYTES:
+                raise ValueError("An Office archive entry exceeds the 60 MB safety limit.")
+            total += info.file_size
+            if total > MAX_OPENXML_TOTAL_BYTES:
+                raise ValueError("Office archive exceeds the 120 MB uncompressed size limit.")
+            if info.file_size > 1024 * 1024 and info.compress_size > 0:
+                if info.file_size / info.compress_size > 1000:
+                    raise ValueError("Office archive contains a suspiciously compressed entry.")
+
+
+class _LegacyHtmlParser(HTMLParser):
+    """Convert a restricted subset of legacy HTML to inert text/Markdown blocks."""
+
+    DROP_TAGS = {"script", "style", "iframe", "object", "embed", "svg", "math", "form", "input", "button", "textarea", "select", "option", "template", "noscript"}
+    BLOCK_TAGS = {"p", "div", "section", "article", "blockquote", "pre"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.blocks: list[dict[str, Any]] = []
+        self.drop_depth = 0
+        self.mode: str | None = None
+        self.parts: list[str] = []
+        self.heading_level = 2
+        self.list_items: list[str] | None = None
+        self.list_ordered = False
+        self.table_rows: list[list[str]] | None = None
+        self.table_cells: list[str] = []
+        self.total_chars = 0
+
+    def _text(self) -> str:
+        return " ".join("".join(self.parts).split()).strip()
+
+    def _start_text(self, mode: str):
+        if self.mode == "paragraph":
+            value = self._text()
+            if value:
+                self.blocks.append(new_block("paragraph", text=value))
+        self.mode = mode
+        self.parts = []
+
+    def _flush_text(self):
+        value = self._text()
+        if value and self.mode == "heading":
+            self.blocks.append(new_block("heading", level=self.heading_level, text=value))
+        elif value and self.mode == "paragraph":
+            self.blocks.append(new_block("paragraph", text=value))
+        elif value and self.mode == "list-item" and self.list_items is not None:
+            self.list_items.append(value)
+        elif value and self.mode == "table-cell" and self.table_rows is not None:
+            self.table_cells.append(value)
+        self.parts = []
+        self.mode = None
+
+    def handle_starttag(self, tag, attrs):
+        tag = tag.lower()
+        if tag in self.DROP_TAGS:
+            self.drop_depth += 1
+            return
+        if self.drop_depth:
+            return
+        if tag in {"ul", "ol"}:
+            self._flush_text()
+            self.list_items = []
+            self.list_ordered = tag == "ol"
+        elif tag == "table":
+            self._flush_text()
+            self.table_rows = []
+        elif tag == "tr" and self.table_rows is not None:
+            self._flush_text()
+            self.table_cells = []
+        elif tag in {"td", "th"} and self.table_rows is not None:
+            self._start_text("table-cell")
+        elif tag == "li" and self.list_items is not None:
+            self._start_text("list-item")
+        elif re.fullmatch(r"h[1-6]", tag):
+            self._start_text("heading")
+            self.heading_level = int(tag[1])
+        elif tag in self.BLOCK_TAGS and self.list_items is None and self.table_rows is None:
+            self._start_text("paragraph")
+        elif tag == "br" and self.mode:
+            self.parts.append(" ")
+        if len(self.blocks) > 5000:
+            raise ValueError("Legacy document produces too many content blocks.")
+
+    def handle_endtag(self, tag):
+        tag = tag.lower()
+        if tag in self.DROP_TAGS:
+            if self.drop_depth:
+                self.drop_depth -= 1
+            return
+        if self.drop_depth:
+            return
+        if tag in {"h1", "h2", "h3", "h4", "h5", "h6", "p", "div", "section", "article", "blockquote", "pre", "li", "td", "th"}:
+            self._flush_text()
+        elif tag in {"ul", "ol"}:
+            self._flush_text()
+            if self.list_items:
+                self.blocks.append(new_block("list", ordered=self.list_ordered, items=self.list_items))
+            self.list_items = None
+        elif tag == "tr" and self.table_rows is not None:
+            self._flush_text()
+            if self.table_cells:
+                self.table_rows.append(self.table_cells)
+            self.table_cells = []
+        elif tag == "table":
+            self._flush_text()
+            if self.table_rows:
+                headers = self.table_rows[0]
+                rows = self.table_rows[1:]
+                if len(headers) == 1 and rows and len(rows[0]) == 1:
+                    self.blocks.extend(new_block("paragraph", text=" | ".join(row)) for row in self.table_rows)
+                else:
+                    width = len(headers)
+                    normalized = [row + [""] * max(0, width - len(row)) for row in rows]
+                    self.blocks.append(new_block("table", headers=headers, rows=[row[:width] for row in normalized]))
+            self.table_rows = None
+
+    def handle_data(self, data):
+        if self.drop_depth or not data:
+            return
+        self.total_chars += len(data)
+        if self.total_chars > MAX_LEGACY_TEXT_BYTES:
+            raise ValueError("Extracted legacy text exceeds the 5 MB safety limit.")
+        if self.mode:
+            self.parts.append(data)
+        elif data.strip() and self.list_items is None and self.table_rows is None:
+            self.mode = "paragraph"
+            self.parts = [data]
+
+
+def import_legacy_html(path: Path) -> ImportReport:
+    """Convert a legacy HTML page into inert, editable heading/text/list/table blocks."""
+    report = ImportReport(source_path=path, kind="legacy-html")
+    if not path.is_file() or path.suffix.lower() not in {".html", ".htm"}:
+        report.ok = False
+        report.warnings.append("Choose an existing .html or .htm file.")
+        return report
+    if path.stat().st_size > MAX_LEGACY_TEXT_BYTES:
+        report.ok = False
+        report.warnings.append("Legacy HTML exceeds the 5 MB import limit.")
+        return report
+    try:
+        source = path.read_text(encoding="utf-8-sig", errors="replace")
+        parser = _LegacyHtmlParser()
+        parser.feed(source)
+        parser.close()
+        parser._flush_text()
+        if parser.list_items:
+            report.blocks.append(new_block("list", ordered=parser.list_ordered, items=parser.list_items))
+        if parser.table_rows:
+            headers = parser.table_rows[0]
+            report.blocks.append(new_block("table", headers=headers, rows=parser.table_rows[1:]))
+        report.blocks = [block for block in parser.blocks if block.get("type") in {"heading", "paragraph", "list", "table"}]
+        report.text_extracted = any(
+            (block.get("text") or block.get("items") or block.get("headers"))
+            for block in report.blocks
+        )
+        report.total_units = 1
+        if not report.text_extracted:
+            report.manual_review_required = True
+            report.warnings.append("No readable text was found. The original HTML remains unchanged.")
+        if "\\ufffd" in source:
+            report.manual_review_required = True
+            report.warnings.append("Some characters required replacement during UTF-8 decoding; review the converted text.")
+    except Exception as exc:
+        report.ok = False
+        report.warnings.append(f"Could not convert legacy HTML: {type(exc).__name__}: {exc}")
+    return report
+
+
+def import_legacy_text(path: Path) -> ImportReport:
+    """Import a plain-text legacy file as editable paragraphs without interpreting markup."""
+    report = ImportReport(source_path=path, kind="legacy-text")
+    if not path.is_file() or path.suffix.lower() != ".txt":
+        report.ok = False
+        report.warnings.append("Choose an existing .txt file.")
+        return report
+    if path.stat().st_size > MAX_LEGACY_TEXT_BYTES:
+        report.ok = False
+        report.warnings.append("Legacy text exceeds the 5 MB import limit.")
+        return report
+    try:
+        source = path.read_text(encoding="utf-8-sig", errors="replace")
+        for paragraph in re.split(r"\\n\\s*\\n+", source):
+            text = paragraph.strip()
+            if text:
+                report.blocks.append(new_block("paragraph", text=text))
+        report.text_extracted = bool(report.blocks)
+        report.total_units = 1
+        if not report.blocks:
+            report.manual_review_required = True
+            report.warnings.append("The text file is empty.")
+        if "\\ufffd" in source:
+            report.manual_review_required = True
+            report.warnings.append("Some characters required replacement during UTF-8 decoding; review the converted text.")
+    except Exception as exc:
+        report.ok = False
+        report.warnings.append(f"Could not convert legacy text: {type(exc).__name__}: {exc}")
+    return report
+
+
 
 
 @dataclass
@@ -162,8 +401,7 @@ def import_pptx(path: Path, media_out_dir: Path | None = None, attach_only: bool
         report.warnings.append("File is not a valid .pptx archive.")
         return report
 
-    size = path.stat().st_size
-    report.blocks.append(new_block("pptx", src=str(path), title=path.stem, description=f"Original PowerPoint ({size // 1024} KB)"))
+    try:\n        validate_openxml_archive(path)\n    except (OSError, zipfile.BadZipFile, ValueError) as exc:\n        report.ok = False\n        report.warnings.append(f\"Unsafe or invalid PPTX archive: {exc}\")\n        return report\n\n    size = path.stat().st_size\n    report.blocks.append(new_block(\"pptx\", src=str(path), title=path.stem, description=f"Original PowerPoint ({size // 1024} KB)"))
     if attach_only:
         return report
 
@@ -235,8 +473,7 @@ def import_docx(path: Path, media_out_dir: Path | None = None, attach_only: bool
         report.warnings.append("File is not a valid .docx archive.")
         return report
 
-    size = path.stat().st_size
-    report.blocks.append(new_block("docx", src=str(path), title=path.stem, description=f"Original Word document ({size // 1024} KB)"))
+    try:\n        validate_openxml_archive(path)\n    except (OSError, zipfile.BadZipFile, ValueError) as exc:\n        report.ok = False\n        report.warnings.append(f\"Unsafe or invalid DOCX archive: {exc}\")\n        return report\n\n    size = path.stat().st_size\n    report.blocks.append(new_block(\"docx\", src=str(path), title=path.stem, description=f"Original Word document ({size // 1024} KB)"))
     if attach_only:
         return report
 
