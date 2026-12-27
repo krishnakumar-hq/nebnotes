@@ -59,13 +59,13 @@ export function getPaperSourcePresentation(sourceUrl?: string, sourceContext = '
     }
   })();
   if (
-    /(^|[-_\\s])(textbook|text-book|book)(?=$|[-_.\\s])/i.test(filename)
-    || /\\btextbook\\b/i.test(sourceContext)
+    /(^|[-_\s])(textbook|text-book|book)(?=$|[-_.\s])/i.test(filename)
+    || /\btextbook\b/i.test(sourceContext)
   ) {
     return {
       kind: 'possible_textbook',
       label: 'Possible textbook link — review required',
-      description: 'The linked filename appears to describe a book or textbook, not a model question paper. It is not evidence of this paper’s official origin, so the link is withheld from this listing until the source is reviewed.',
+      description: 'The file name or accompanying paper notes point to a textbook or book reference rather than a clearly identified model question paper. This does not establish the paper’s official origin, so the link is withheld from this listing until the source is reviewed.',
       host: url.hostname,
     };
   }
