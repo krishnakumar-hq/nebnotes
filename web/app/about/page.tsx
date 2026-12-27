@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Breadcrumb } from '../../components/Breadcrumb';
-import { ShieldCheck, GraduationCap, Heart, ExternalLink, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, GraduationCap, ExternalLink } from 'lucide-react';
 
 export default function AboutPage() {
   return (
@@ -37,31 +37,38 @@ export default function AboutPage() {
 
         <section id="sources" className="space-y-3 pt-4 border-t border-cream-200">
           <h2 className="text-lg font-bold text-nepal-navy">
-            Safe, Legal & Reliable Content Provenance Policy
+            Content Sources, Contributions & Review
           </h2>
           <p>
-            Our content architecture adheres strictly to copyright integrity and fair educational attribution:
+            NEB Notes Nepal is an independent learning platform with a mixed-origin resource collection. Depending on the item, the collection may include original explanations or solutions, adapted or compiled learning resources, reorganised or supplemented study material, and links to textbooks, examination papers and other educational references. We do not claim that every published item was written by the platform or is owned by its operator.
           </p>
           <ul className="space-y-2 list-disc pl-5">
             <li>
-              <strong>Original Pedagogy:</strong> We do not copy protected commercial guidebooks, pirated answer keys, or proprietary textbook chapters. All conceptual explanations, derivations, examples, and practice questions are independently written by our academic faculty.
+              <strong>Underlying rights:</strong> Textbooks, examination papers, school and university materials, official documents, images and third-party works remain subject to the rights of their respective authors, publishers, institutions or other rights holders. Editing, formatting, compiling or adding explanations does not automatically transfer ownership of the underlying work.
             </li>
             <li>
-              <strong>Official Curriculum Alignment:</strong> Learning objectives, mark distributions, and syllabus outlines are benchmarked against official public documents published by the <strong>Curriculum Development Centre (CDC)</strong> and the <strong>National Examinations Board (NEB)</strong> of Nepal.
+              <strong>Original contributions:</strong> NEB Notes Nepal claims rights only in original contributions for which it actually holds the applicable rights. A resource may contain both original contributions and material derived from another source.
             </li>
             <li>
-              <strong>Rigorous Provenance Tracking:</strong> Every published note, solution, and assignment is cataloged with its author, reviewing specialist, last updated timestamp, license status, and public references.
+              <strong>Source labels:</strong> A third-party website hosting a file is not automatically its publisher or issuing authority. We distinguish institutional source links from third-party-hosted copies and general portal links. A homepage link or a filename containing words such as “official” is not proof that a specific paper was issued by NEB, CDC or TU.
             </li>
             <li>
-              <strong>Direct Legitimate Linking:</strong> Where permission to republish a complete historical past examination paper is not established, we link students to the legitimate official source rather than re-hosting unauthorized files.
+              <strong>Curriculum alignment:</strong> Subject and chapter structures may be informed by published CDC, NEB and TU curriculum documents. Curriculum alignment does not mean that NEB Notes Nepal publishes official textbooks or represents the issuing institution.
+            </li>
+            <li>
+              <strong>Editorial and teacher review:</strong> The Editorial Committee is an editorial coordination label, not a claim that every resource has been independently reviewed by a teacher. Individual authors or teacher reviewers are named only where their contribution or review is substantiated and they may appropriately be identified. Where no reviewer is named, independent teacher review is not represented.
             </li>
           </ul>
+          <p>
+            For full content-origin, attribution and copyright-request information, read our <a href="/terms" className="font-semibold text-nepal-teal underline">Terms and Conditions</a>. To report an incorrect source or a rights concern, contact <a href="mailto:nebnotes1@gmail.com" className="font-semibold text-nepal-teal underline">nebnotes1@gmail.com</a>.
+          </p>
         </section>
 
         <section className="space-y-3 pt-4 border-t border-cream-200">
           <h2 className="text-lg font-bold text-nepal-navy">
-            Official Starting Points & Regulatory Portals
+            Institutional Portals (General Starting Points)
           </h2>
+          <p className="text-xs text-gray-500">These are general institutional portals. They are not direct verification links for every textbook, sample question or examination paper listed elsewhere on the site.</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <a
               href="https://moecdc.gov.np/"

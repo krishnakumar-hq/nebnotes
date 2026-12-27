@@ -133,9 +133,11 @@ export const Footer: React.FC = () => {
           <p className="max-w-3xl leading-relaxed">
             Copyright © {new Date().getFullYear()} NEB Notes Nepal. NEB Notes Nepal is an independent educational
             platform and is not affiliated with or endorsed by the Curriculum Development Centre (CDC), National
-            Examinations Board (NEB), Tribhuvan University (TU), or CDCSIT. Original code, notes, and design belong to
-            NEB Notes Nepal; official curricula, syllabi, and third-party materials remain with their respective
-            issuing authorities.
+            Examinations Board (NEB), Tribhuvan University (TU), or CDCSIT. The platform does not claim ownership of
+            every educational resource published here. Textbooks, examination papers, school and university materials,
+            official documents and third-party works remain subject to their respective rights holders. NEB Notes Nepal
+            claims rights only in original contributions for which it holds the applicable rights; editing or adding
+            explanations does not transfer rights in underlying material.
           </p>
           <div className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-2">
             <Link prefetch={false} href="/privacy" className={footerLinkClass}>Privacy Policy</Link>
