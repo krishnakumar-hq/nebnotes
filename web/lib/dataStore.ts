@@ -30,7 +30,7 @@ import {
   ALL_BACHELOR_COURSES,
 } from '../../shared';
 import { EDITOR_STUDIO_SCHOOL_NOTES } from '../../shared/data/editorGeneratedStudioSchoolNotes';
-import { filterSubjectsByAcademicScope } from '../../shared/subjectAcademicMetadata';
+import { filterSubjectsByAcademicScope, subjectBelongsToStream } from '../../shared/subjectAcademicMetadata';
 import { supabase, isSupabaseConfigured } from './supabase';
 
 const BOOKMARKS_STORAGE_KEY = 'neb_notes_user_bookmarks';
@@ -315,7 +315,11 @@ export const dataStore = {
   }) => {
     return SOLVED_QUESTIONS.filter((q) => {
       if (filter?.grade && q.grade !== filter.grade) return false;
-      if (filter?.stream && q.stream && q.stream !== filter.stream) return false;
+      if (filter?.stream) {
+        const subject = SUBJECTS.find((item) => item.id === q.subjectId);
+        if (subject && !subjectBelongsToStream(subject, filter.stream)) return false;
+        if (!subject && q.stream && q.stream !== filter.stream) return false;
+      }
       if (filter?.subjectId && q.subjectId !== filter.subjectId) return false;
       if (filter?.chapterId && filter.subjectId === 'g11-sci-math' && filter.chapterId.startsWith('g11-mat-text-c')) {
         if (getGrade11MathChapterForRecord(q) !== filter.chapterId) return false;
@@ -431,7 +435,11 @@ export const dataStore = {
   }) => {
     return IMPORTANT_QUESTIONS.filter((iq) => {
       if (filter?.grade && iq.grade !== filter.grade) return false;
-      if (filter?.stream && iq.stream && iq.stream !== filter.stream) return false;
+      if (filter?.stream) {
+        const subject = SUBJECTS.find((item) => item.id === iq.subjectId);
+        if (subject && !subjectBelongsToStream(subject, filter.stream)) return false;
+        if (!subject && iq.stream && iq.stream !== filter.stream) return false;
+      }
       if (filter?.subjectId && iq.subjectId !== filter.subjectId) return false;
       if (filter?.chapterId && filter.subjectId === 'g11-sci-math' && filter.chapterId.startsWith('g11-mat-text-c')) {
         if (getGrade11MathChapterForRecord(iq) !== filter.chapterId) return false;
