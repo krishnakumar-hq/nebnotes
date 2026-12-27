@@ -4275,68 +4275,111 @@ class ContentStudio(tk.Tk):
             return ROOT / "web/public/audio/editor-content", "/audio/editor-content"
         raise ValueError(f"Unsupported academic package asset kind: {kind!r}")
 
-    def _import_package(self):
-        path=filedialog.askopenfilename(
+    def _import_package(self, selected_path: str | None = None):
+        path = selected_path or filedialog.askopenfilename(
             title="Import NEB Notes academic package",
-            filetypes=[("Academic package (ZIP or JSON)","*.zip *.json"),("ZIP package","*.zip"),("JSON manifest","*.json"),("All files","*.*")]
+            filetypes=[("Academic package (ZIP or JSON)", "*.zip *.json"), ("ZIP package", "*.zip"), ("JSON manifest", "*.json"), ("All files", "*.*")]
         )
-        if not path:return
+        if not path:
+            return
+        created_media: list[Path] = []
+        created_drafts: list[Path] = []
         try:
             package_path = Path(path)
             if package_path.suffix.lower() == ".zip":
                 with zipfile.ZipFile(package_path, "r") as archive:
                     infos = archive.infolist()
-                    if not infos or len(infos) > 256:
-                        raise ValueError("Package must contain 1–256 files.")
+                    if not infos or len(infos) > 1024:
+                        raise ValueError("Package must contain 1–1,024 entries.")
                     total = sum(info.file_size for info in infos)
                     if total > 120 * 1024 * 1024:
                         raise ValueError("Academic package exceeds the 120 MB uncompressed size limit.")
                     seen = set()
                     for info in infos:
                         name = info.filename
-                        candidate = Path(name)
+                        normalized = name.rstrip("/")
+                        parts = normalized.split("/")
                         unix_mode = (info.external_attr >> 16) & 0xFFFF
-                        if (not name or name in seen or "\\" in name or candidate.is_absolute()
-                            or ".." in candidate.parts or info.is_dir()
-                            or stat.S_ISLNK(unix_mode)):
-                            if info.is_dir() and name.endswith("/"):
-                                continue
+                        unsafe = (
+                            not normalized
+                            or "\\" in name
+                            or ":" in name
+                            or name.startswith("/")
+                            or any(part in {"", ".", ".."} for part in parts)
+                            or normalized in seen
+                            or stat.S_ISLNK(unix_mode)
+                            or (info.flag_bits & 0x1)
+                        )
+                        if unsafe:
                             raise ValueError(f"Unsafe or duplicate path in package: {name!r}")
-                        seen.add(name)
+                        seen.add(normalized)
+                        if info.is_dir():
+                            continue
                         if info.file_size > 60 * 1024 * 1024:
                             raise ValueError(f"Package entry is too large: {name}")
+                    bad_member = archive.testzip()
+                    if bad_member:
+                        raise ValueError(f"Package integrity check failed for {bad_member}.")
                     if "manifest.json" not in seen:
                         raise ValueError("ZIP package is missing manifest.json.")
+                    if archive.getinfo("manifest.json").file_size > 30 * 1024 * 1024:
+                        raise ValueError("Package manifest exceeds the 30 MB limit.")
                     payload = json.loads(archive.read("manifest.json").decode("utf-8-sig"))
+                    if not isinstance(payload, dict):
+                        raise ValueError("Package manifest must contain a JSON object.")
+                    raw_assets = payload.get("assets", [])
+                    if not isinstance(raw_assets, list) or len(raw_assets) > 1022:
+                        raise ValueError("Package may contain up to 1,022 referenced media assets.")
                     asset_entries = {}
-                    for asset in payload.get("assets", []):
-                        if not isinstance(asset, dict): raise ValueError("Each assets entry must be an object.")
+                    used_asset_paths = set()
+                    for asset in raw_assets:
+                        if not isinstance(asset, dict):
+                            raise ValueError("Each assets entry must be an object.")
                         rel = asset.get("file")
-                        if not isinstance(rel, str) or rel not in seen or rel.startswith("/") or ".." in Path(rel).parts:
-                            raise ValueError(f"Asset file path is invalid: {rel!r}")
+                        if (
+                            not isinstance(rel, str)
+                            or rel not in seen
+                            or rel.startswith("/")
+                            or "\\" in rel
+                            or ":" in rel
+                            or any(part in {"", ".", ".."} for part in rel.split("/"))
+                            or rel in used_asset_paths
+                        ):
+                            raise ValueError(f"Asset file path is invalid or duplicated: {rel!r}")
+                        used_asset_paths.add(rel)
                         asset_id = str(asset.get("id") or "")
                         if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", asset_id) or asset_id in asset_entries:
                             raise ValueError("Asset IDs must be unique and use letters, numbers, underscore or hyphen.")
                         asset_entries[asset_id] = (asset, archive.read(rel))
             else:
-                payload=json.loads(package_path.read_text(encoding="utf-8-sig"))
+                payload = json.loads(package_path.read_text(encoding="utf-8-sig"))
                 asset_entries = {}
-            if not isinstance(payload,dict) or payload.get("schema")!="nebnotes-academic-package" or payload.get("schemaVersion") not in {1,2}:
+
+            if not isinstance(payload, dict) or payload.get("schema") != "nebnotes-academic-package" or payload.get("schemaVersion") not in {1, 2}:
                 raise ValueError("Unsupported package. Expected schema 'nebnotes-academic-package' version 1 or 2.")
-            records=payload.get("records")
-            if not isinstance(records,list) or not records or len(records)>250:
-                raise ValueError("The package must contain between 1 and 250 separate content records.")
-            base_context=payload.get("context") or self._context()
-            if not isinstance(base_context,dict):raise ValueError("Package context must be a JSON object.")
-            label_by_type={value:key for key,value in CONTENT_TYPES.items()}
-            created=[]
-            for index,item in enumerate(records,1):
-                if not isinstance(item,dict):raise ValueError(f"records[{index-1}] must be an object.")
-                kind=item.get("contentType")
-                if kind not in label_by_type:raise ValueError(f"records[{index-1}] has an unsupported contentType: {kind!r}")
-                context={**base_context,**(item.get("context") or {})}
-                if kind.startswith("school-") or kind=="bachelor-resource":
-                    if context.get("programme") not in {"school","csit"}:raise ValueError(f"records[{index-1}] needs a valid school or CSIT context.")
+            records = payload.get("records")
+            if not isinstance(records, list) or not records or len(records) > 1000:
+                raise ValueError("The package must contain between 1 and 1,000 separate content records.")
+            base_context = payload.get("context") or self._context()
+            if not isinstance(base_context, dict):
+                raise ValueError("Package context must be a JSON object.")
+            label_by_type = {value: key for key, value in CONTENT_TYPES.items()}
+            created = []
+            pending_media: dict[Path, bytes] = {}
+
+            for index, item in enumerate(records, 1):
+                if not isinstance(item, dict):
+                    raise ValueError(f"records[{index - 1}] must be an object.")
+                kind = item.get("contentType")
+                if kind not in label_by_type:
+                    raise ValueError(f"records[{index - 1}] has an unsupported contentType: {kind!r}")
+                item_context = item.get("context") or {}
+                if not isinstance(item_context, dict):
+                    raise ValueError(f"records[{index - 1}].context must be a JSON object.")
+                context = {**base_context, **item_context}
+                if kind.startswith("school-") or kind == "bachelor-resource":
+                    if context.get("programme") not in {"school", "csit"}:
+                        raise ValueError(f"records[{index - 1}] needs a valid school or CSIT context.")
                 record_payload = {
                     "title": str(item.get("title") or "").strip(),
                     "summary": str(item.get("summary") or "").strip(),
@@ -4344,56 +4387,122 @@ class ContentStudio(tk.Tk):
                     "body": str(item.get("body") or ""),
                     "fields": item.get("fields") or {},
                 }
+                if len(record_payload["title"]) > 200 or len(record_payload["summary"]) > 800:
+                    raise ValueError(f"records[{index - 1}] title or summary exceeds the allowed length.")
+                if len(record_payload["body"]) > 80000 or len(record_payload["question"]) > 80000:
+                    raise ValueError(f"records[{index - 1}] text exceeds the 80,000-character limit.")
                 if not isinstance(record_payload["fields"], dict):
-                    raise ValueError(f"records[{index-1}].fields must be an object.")
+                    raise ValueError(f"records[{index - 1}].fields must be an object.")
+
+                record_json = json.dumps(record_payload, ensure_ascii=False)
                 for asset_id, (asset, raw_bytes) in asset_entries.items():
                     marker = "{{asset:" + asset_id + "}}"
-                    if marker not in json.dumps(record_payload, ensure_ascii=False):
+                    if marker not in record_json:
                         continue
                     asset_kind = asset.get("kind")
+                    if asset_kind == "pptx":
+                        asset_kind = "slides"
                     suffix = Path(str(asset.get("file"))).suffix.lower()
                     with tempfile.TemporaryDirectory(prefix="nebnotes-package-asset-") as temp:
                         temp_path = Path(temp) / ("upload" + suffix)
                         temp_path.write_bytes(raw_bytes)
-                        if asset_kind == "image": validate_image(temp_path)
-                        elif asset_kind == "pdf": validate_pdf(temp_path)
-                        elif asset_kind == "video": validate_video(temp_path)
-                        elif asset_kind == "slides": validate_powerpoint(temp_path)
-                        elif asset_kind == "docx": validate_word_document(temp_path)
-                        else: raise ValueError(f"Unsupported asset type for {asset_id}: {asset_kind!r}")
+                        if asset_kind == "image":
+                            validate_image(temp_path)
+                        elif asset_kind == "pdf":
+                            validate_pdf(temp_path)
+                        elif asset_kind == "video":
+                            validate_video(temp_path)
+                        elif asset_kind == "audio":
+                            validate_audio(temp_path)
+                        elif asset_kind == "slides":
+                            validate_powerpoint(temp_path)
+                        elif asset_kind == "docx":
+                            validate_word_document(temp_path)
+                        else:
+                            raise ValueError(f"Unsupported asset type for {asset_id}: {asset_kind!r}")
                     dest_dir, public_prefix = self._package_media_destination(asset_kind, context, suffix)
-                    dest_dir.mkdir(parents=True, exist_ok=True)
                     digest = hashlib.sha256(raw_bytes).hexdigest()[:12]
                     stored_name = f"{slug(Path(str(asset.get('file'))).stem)[:32]}-{digest}{suffix}"
                     destination = dest_dir / stored_name
-                    if not destination.exists(): destination.write_bytes(raw_bytes)
+                    if not destination.exists():
+                        pending_media[destination] = raw_bytes
                     public_url = public_prefix + "/" + stored_name
                     caption = str(asset.get("caption") or Path(str(asset.get("file"))).stem).replace(")", "")
                     if asset_kind == "image":
                         alt = str(asset.get("alt") or caption).replace("]", "")
                         token = f"![{alt}]({public_url})"
-                    elif asset_kind == "pdf": token = f"@[pdf]({public_url}|{caption})"
-                    elif asset_kind == "slides": token = f"@[slides]({public_url}|{caption})"
-                    elif asset_kind == "docx": token = f"@[docx]({public_url}|{caption})"
-                    else: token = f"@[video]({public_url}|{caption})"
+                    elif asset_kind == "pdf":
+                        token = f"@[pdf]({public_url}|{caption})"
+                    elif asset_kind == "slides":
+                        token = f"@[slides]({public_url}|{caption})"
+                    elif asset_kind == "docx":
+                        token = f"@[docx]({public_url}|{caption})"
+                    elif asset_kind == "audio":
+                        token = f"@[audio]({public_url}|{caption})"
+                    else:
+                        token = f"@[video]({public_url}|{caption})"
                     record_payload = map_nested_strings(record_payload, lambda value: value.replace(marker, token))
+
                 unresolved = sorted(set(re.findall(r"\{\{asset:([^}]+)\}\}", json.dumps(record_payload, ensure_ascii=False))))
                 if unresolved:
                     raise ValueError(f"record {index} refers to missing package asset IDs: {', '.join(unresolved)}")
                 record_payload["body"] = normalize_math_markdown(record_payload["body"])
                 record_payload["question"] = normalize_math_markdown(record_payload["question"])
-                draft={"schemaVersion":2,"id":"draft-"+uuid.uuid4().hex[:12],"contentType":kind,
-                       "contentLabel":label_by_type[kind],**record_payload,"context":context,"status":"draft",
-                       "createdAt":now_iso(),"updatedAt":now_iso()}
-                if not draft["body"].strip() and not draft["question"]:raise ValueError(f"records[{index-1}] has no body or question.")
+                draft = {
+                    "schemaVersion": 2,
+                    "id": "draft-" + uuid.uuid4().hex[:12],
+                    "contentType": kind,
+                    "contentLabel": label_by_type[kind],
+                    **record_payload,
+                    "context": context,
+                    "status": "draft",
+                    "createdAt": now_iso(),
+                    "updatedAt": now_iso(),
+                }
+                if not draft["body"].strip() and not draft["question"]:
+                    raise ValueError(f"records[{index - 1}] has no body or question.")
                 created.append(draft)
-            DRAFT_ROOT.mkdir(parents=True,exist_ok=True)
-            for draft in created:atomic_json(DRAFT_ROOT/(draft["id"]+".json"),draft)
+
+            # Validate every record and asset before writing anything to the draft
+            # library or public-media tree. Newly created files are rolled back if
+            # any subsequent filesystem operation fails.
+            DRAFT_ROOT.mkdir(parents=True, exist_ok=True)
+            try:
+                for destination, raw_bytes in pending_media.items():
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    try:
+                        with destination.open("xb") as handle:
+                            handle.write(raw_bytes)
+                        created_media.append(destination)
+                    except FileExistsError:
+                        # A concurrent or previous import already created the
+                        # content-addressed asset. Never overwrite it.
+                        pass
+                for draft in created:
+                    draft_path = DRAFT_ROOT / (draft["id"] + ".json")
+                    if draft_path.exists():
+                        raise FileExistsError("A generated draft ID already exists; retry the import.")
+                    atomic_json(draft_path, draft)
+                    created_drafts.append(draft_path)
+            except Exception:
+                for created_path in reversed(created_drafts + created_media):
+                    try:
+                        created_path.unlink(missing_ok=True)
+                    except OSError:
+                        pass
+                raise
+
             self._load_draft(created[0])
-            media_note = f"\n\n{len(asset_entries)} attached media file(s) imported into the local repository." if asset_entries else ""
-            messagebox.showinfo("Academic package imported",f"Imported {len(created)} separate private drafts.{media_note}\n\nThe first draft is open. The remaining drafts are in Draft Library.\n\nNo content has been published.",parent=self)
+            media_note = f"\n\n{len(pending_media)} attached media file(s) imported into the local repository." if pending_media else ""
+            messagebox.showinfo(
+                "Academic package imported",
+                f"Imported {len(created)} separate private drafts.{media_note}\n\n"
+                "The first draft is open. The remaining drafts are in Draft Library.\n\n"
+                "No content has been published.",
+                parent=self,
+            )
         except Exception as exc:
-            messagebox.showerror("Package import failed",str(exc),parent=self)
+            messagebox.showerror("Package import failed", str(exc), parent=self)
 
     def _export_package(self):
         try:
