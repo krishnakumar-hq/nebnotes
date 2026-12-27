@@ -47,7 +47,10 @@ function AssignmentsContent() {
       <div className="bg-[#F5F5F7] rounded-2xl p-4 border border-[#E5E5EA] flex flex-wrap items-center gap-3 text-xs">
         <select
           value={selectedGrade}
-          onChange={(e) => setSelectedGrade(e.target.value)}
+          onChange={(e) => {
+            setSelectedGrade(e.target.value);
+            setSelectedSubject('all');
+          }}
           className="bg-white border border-[#D2D2D7] rounded-xl px-3 py-1.5 font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
         >
           <option value="all">All Grades</option>
