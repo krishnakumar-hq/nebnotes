@@ -160,7 +160,7 @@ def _validate_backup_media(kind: str, path: Path) -> None:
         if root.tag.rsplit("}", 1)[-1].lower() != "svg":
             raise ValueError("Referenced SVG has an invalid root element.")
         for node in root.iter():
-            if node.tag.rsplit("}", 1)[-1].lower() in {"script", "foreignobject", "iframe", "object", "embed"}:
+            if node.tag.rsplit("}", 1)[-1].lower() in {"script", "style", "foreignobject", "iframe", "object", "embed"}:
                 raise ValueError("Referenced SVG contains active content.")
             for key, value in node.attrib.items():
                 name, value = key.rsplit("}", 1)[-1].lower(), str(value).lower()
