@@ -11,6 +11,7 @@ export interface PaperSourcePresentation {
   label: string;
   description: string;
   host?: string;
+  url?: string;
 }
 
 const isInstitutionHost = (hostname: string) => {
@@ -55,6 +56,7 @@ export function getPaperSourcePresentation(sourceUrl?: string): PaperSourcePrese
       label: 'NEB Notes-hosted file',
       description: 'This file is hosted by NEB Notes Nepal. The hosting location alone does not establish who originally created or owns the material.',
       host: url.hostname,
+      url: url.toString(),
     };
   }
 
@@ -67,6 +69,7 @@ export function getPaperSourcePresentation(sourceUrl?: string): PaperSourcePrese
         label: 'Official portal only — not the exact paper',
         description: 'This opens a general government or university portal, not the specific paper. It cannot independently verify this paper.',
         host,
+        url: url.toString(),
       };
     }
 
@@ -78,6 +81,7 @@ export function getPaperSourcePresentation(sourceUrl?: string): PaperSourcePrese
         label: 'Government / university document link',
         description: 'This link is on a government or university domain. Check the document itself for its title, issuing body and date; the link does not grant permission to reproduce it.',
         host,
+        url: url.toString(),
       };
     }
 
@@ -86,6 +90,7 @@ export function getPaperSourcePresentation(sourceUrl?: string): PaperSourcePrese
       label: 'Government / university page',
       description: 'This is an institutional webpage, not necessarily the exact paper. Verify that the specific document is available on the linked page.',
       host,
+      url: url.toString(),
     };
   }
 
@@ -94,6 +99,7 @@ export function getPaperSourcePresentation(sourceUrl?: string): PaperSourcePrese
     label: `Third-party link — ${host}`,
     description: 'This link is hosted by a third-party website, not by the named examination authority. Its filename or page title does not establish official origin or permission to reproduce the material.',
     host,
+    url: url.toString(),
   };
 }
 
