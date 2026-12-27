@@ -41,6 +41,14 @@ export function getPaperSourcePresentation(sourceUrl?: string): PaperSourcePrese
     };
   }
 
+  if (!['http:', 'https:'].includes(url.protocol) || !url.hostname) {
+    return {
+      kind: 'missing',
+      label: 'Source link could not be checked',
+      description: 'Only ordinary HTTP or HTTPS source links can be opened from this resource record.',
+    };
+  }
+
   if (url.hostname === 'nebnotes.pages.dev') {
     return {
       kind: 'site_file',
@@ -102,11 +110,9 @@ export function getPaperTypeLabel(
   }
 }
 
-export function getPaperDisplayTitle(title: string, source: PaperSourcePresentation): string {
-  if (source.kind === 'institution_document') return title;
-
-  // Historical titles may contain unverified issuer or "official" wording.
-  // Keep the subject and grade while avoiding an unsupported provenance claim.
+export function getPaperDisplayTitle(title: string, _source: PaperSourcePresentation): string {
+  // The source URL alone does not prove the issuing institution printed on the document.
+  // Keep the subject and grade while avoiding unsupported issuer or "official" wording.
   return title
     .replace(/\b(?:NEB|CDC)\b/gi, ' ')
     .replace(/\bofficial\b/gi, ' ')
