@@ -1,4 +1,7 @@
 import controlledIndex from '../../../../shared/data/controlledSearchIndex.generated.json';
+import { SUBJECTS } from '../../../../shared/data/curriculum';
+import { findSubjectForAcademicScope, subjectBelongsToStream } from '../../../../shared/subjectAcademicMetadata';
+import type { StreamId } from '../../../../shared/types';
 import { BACHELOR_RESOURCES } from '../../../../shared/data/bachelors/csitResources';
 import { getHiddenCsitSourceIds } from '../../../lib/csitContentVisibility';
 import { NextRequest, NextResponse } from 'next/server';
@@ -68,7 +71,15 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid search pagination parameters.' }, { status: 400 });
   }
   const grade = searchParams.get('grade') || undefined;
-  const stream = searchParams.get('stream') || undefined;
+  const rawStream = searchParams.get('stream');
+  const validStreams = new Set<StreamId>(['science', 'management', 'humanities', 'education', 'law', 'general']);
+  if (rawStream && !validStreams.has(rawStream as StreamId)) {
+    return NextResponse.json({ error: 'Invalid academic stream parameter.' }, { status: 400 });
+  }
+  const stream = rawStream ? rawStream as StreamId : undefined;
+  if (stream && grade !== '11' && grade !== '12') {
+    return NextResponse.json({ error: 'Stream filtering requires Grade 11 or Grade 12.' }, { status: 400 });
+  }
   const category = searchParams.get('category') || undefined;
   const subjectId = searchParams.get('subjectId') || undefined;
   const chapterId = searchParams.get('chapterId') || undefined;
@@ -131,6 +142,10 @@ export async function GET(req: NextRequest) {
       if ((item.c === 'notes' || item.c === 'solutions') && hiddenIds.has(item.id)) continue;
       if (!includeSchool) continue;
       if (grade && item.g !== grade) continue;
+      if (stream) {
+        const scopedSubject = item.sid ? findSubjectForAcademicScope(SUBJECTS, item.sid) : undefined;
+        if (!scopedSubject || scopedSubject.grade !== grade || !subjectBelongsToStream(scopedSubject, stream)) continue;
+      }
       if (subjectId && item.sid !== subjectId) continue;
       if (chapterId && item.cid !== chapterId && item.mcid !== chapterId) continue;
       if (category && item.c !== category) continue;
