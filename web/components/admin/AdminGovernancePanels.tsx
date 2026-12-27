@@ -527,6 +527,7 @@ export function StudentManagementPanel({
 
   const loadStudents = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
       const token = await user.getIdToken();
       const params = new URLSearchParams();
@@ -538,15 +539,21 @@ export function StudentManagementPanel({
       });
       const data = (await res.json().catch(() => null)) as {
         students?: Array<Record<string, unknown>>;
+        error?: string;
       } | null;
-      if (res.ok && data?.students) {
-        setStudents(data.students);
-        setSelectedKey((prev) =>
-          prev && data.students?.some((s) => String(s.student_key) === prev)
-            ? prev
-            : String(data.students?.[0]?.student_key || '') || null
-        );
+      if (!res.ok || !Array.isArray(data?.students)) {
+        throw new Error(data?.error || 'The student directory could not be loaded. No account actions are available until the directory is verified.');
       }
+      setStudents(data.students);
+      setSelectedKey((prev) =>
+        prev && data.students?.some((s) => String(s.student_key) === prev)
+          ? prev
+          : String(data.students?.[0]?.student_key || '') || null
+      );
+    } catch (cause) {
+      setStudents([]);
+      setSelectedKey(null);
+      setError(cause instanceof Error ? cause.message : 'The student directory could not be loaded.');
     } finally {
       setLoading(false);
     }
@@ -716,7 +723,8 @@ export function StudentManagementPanel({
           >
             <option value="all">All Statuses</option>
             <option value="active">Active</option>
-            <option value="deactivated">Suspended</option>
+            <option value="deactivated">Deactivated (legacy)</option>
+            <option value="suspended">Suspended</option>
             <option value="deleted">Retired</option>
           </select>
         </div>
