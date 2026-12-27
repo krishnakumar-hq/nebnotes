@@ -55,6 +55,7 @@ function AdminLoginContent() {
       authorized?: boolean;
       role?: string;
       error?: string;
+      diagnosticCode?: string;
     } | null;
 
     if (res.ok && data?.authorized) {
@@ -86,7 +87,9 @@ function AdminLoginContent() {
     if (res.status === 401) {
       await signOutUser();
     }
-    setError(data?.error || 'Administrator authorization could not be confirmed.');
+    setError(data?.error
+      ? data.diagnosticCode ? data.error + ' (Diagnostic: ' + data.diagnosticCode + ')' : data.error
+      : 'Administrator authorization could not be confirmed.');
     return false;
   };
 
