@@ -215,7 +215,7 @@ export default function ContactPage() {
             <p className="mt-4 text-xs leading-relaxed text-[#555]">
               Contributor credit reflects the actual role: a verified creator may be named as <strong>Prepared by [Name]</strong>; someone who only forwards or submits material may be named as <strong>Submitted by [Name]</strong>. We show a name only with the contributor’s consent and can use a preferred name or anonymous community credit.
             </p>
-Remove contact/social prompt from contribution section          </div>
+          </div>
         </section>
 
         <section
