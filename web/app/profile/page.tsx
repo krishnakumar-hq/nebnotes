@@ -10,6 +10,7 @@ import { PhoneInput } from '../../components/PhoneInput';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { ProfilePhotoUploader } from '../../components/ProfilePhotoUploader';
 import { dataStore } from '../../lib/dataStore';
+import { HIGHER_SECONDARY_STREAMS, getSubjectCategoryLabel, getSubjectDisplayCode } from '../../../shared/subjectAcademicMetadata';
 import {
   NEPAL_BACHELOR_COLLEGES,
   PREVIOUS_EDUCATION_SUGGESTIONS,
@@ -178,7 +179,7 @@ function ProfileContent() {
     setIsDirty(true);
     setSelectedGrade(newGrade);
     if (newGrade === '11' || newGrade === '12') {
-      if (selectedStream !== 'science' && selectedStream !== 'management') {
+      if (!HIGHER_SECONDARY_STREAMS.includes(selectedStream as (typeof HIGHER_SECONDARY_STREAMS)[number])) {
         setSelectedStream('science');
       }
     } else {
@@ -416,7 +417,9 @@ function ProfileContent() {
     setSaving(true);
     try {
       const normalizedStream = (selectedGrade === '11' || selectedGrade === '12')
-        ? (selectedStream === 'management' ? 'management' : 'science')
+        ? (HIGHER_SECONDARY_STREAMS.includes(selectedStream as (typeof HIGHER_SECONDARY_STREAMS)[number])
+          ? selectedStream
+          : 'science')
         : 'general';
 
       // Keep only selected subjects that are valid for the currently chosen grade & stream
@@ -505,8 +508,14 @@ function ProfileContent() {
 
   const formatStreamName = (grade?: string, stream?: string) => {
     if (grade === '11' || grade === '12') {
-      if (stream === 'management') return 'Management Stream';
-      return 'Science Stream';
+      const labels: Record<string, string> = {
+        science: 'Science Stream',
+        management: 'Management Stream',
+        humanities: 'Humanities & Social Sciences',
+        education: 'Education Stream',
+        law: 'Law Stream',
+      };
+      return labels[stream || 'science'] || 'Science Stream';
     }
     return 'General Curriculum (Single Track)';
   };
@@ -944,6 +953,9 @@ function ProfileContent() {
                 >
                   <option value="science">Science Stream</option>
                   <option value="management">Management Stream</option>
+                  <option value="humanities">Humanities &amp; Social Sciences</option>
+                  <option value="education">Education Stream</option>
+                  <option value="law">Law Stream</option>
                 </select>
               ) : (
                 <div className="p-2.5 rounded-xl bg-[#F5F5F7] border border-[#E5E5EA] text-xs text-[#6E6E73]">
@@ -1214,7 +1226,10 @@ function ProfileContent() {
                         }`}
                       >
                         {isSelected && <Check className="w-3 h-3 shrink-0" />}
-                        <span>{s.name}</span>
+                        <span className="text-left">{s.name}</span>
+                        <span className={`text-[10px] font-semibold ${isSelected ? 'text-blue-100' : 'text-[#6E6E73]'}`}>
+                          {getSubjectCategoryLabel(s)} · {getSubjectDisplayCode(s)}
+                        </span>
                         {s.nepaliName && (
                           <span className={`text-[10px] ${isSelected ? 'text-blue-100' : 'text-[#86868B]'}`}>
                             ({s.nepaliName})
