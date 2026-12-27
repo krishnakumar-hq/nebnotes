@@ -358,6 +358,9 @@ export function PythonStudioWorkspace({ onOpenBachelor, onLockComplete }: { onOp
           } else if (template.id === 'bachelor-mcq' || template.group === 'CSIT') {
             setView('csit');
             setWorkspaceMessage('CSIT template selected: ' + template.title + '. Use the existing CSIT manager so the official course/unit identity and version history are preserved.');
+          } else if (template.id === 'school-model-paper' || template.id === 'school-past-paper') {
+            setWorkspaceMessage('Opening the structured Question Paper & Model Paper Manager. Select the destination grade and subject there.');
+            router.push('/admin?tab=modelPapers');
           } else if (template.id === 'calendar-event') {
             setView('calendar');
             setWorkspaceMessage('Calendar event template selected. Complete and verify the event in the Academic Calendar manager.');
