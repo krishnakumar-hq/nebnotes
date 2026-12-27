@@ -31,7 +31,7 @@ export async function GET(req: NextRequest) {
   const bearer = authorization.match(/^Bearer\s+([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/);
   if (!bearer) return error('Authentication required.', 401);
 
-  let identity;
+  let identity: Awaited<ReturnType<typeof verifyFirebaseIdToken>>;
   try {
     identity = await verifyFirebaseIdToken(bearer[1]);
   } catch (err) {
