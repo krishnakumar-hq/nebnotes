@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { obtainOperationReauthProof, type ReauthOperationBinding } from '../../lib/adminReauthClient';
 import { ROLE_METADATA, ROLE_PERMISSIONS, type Permission, type StaffRole } from '../../lib/rbac';
@@ -71,17 +71,14 @@ export function AdminCustomPermissionProfileManager({
       : [...(ROLE_PERMISSIONS[selectedStaff.role] || [])]);
   }, [selectedUid, selectedStaff?.role, selectedProfile?.updatedAt]);
 
-  const permissionGroups = useMemo(() => {
-    const groups: Array<{ title: string; items: Permission[] }> = [
-      { title: 'Content authoring', items: ['content.read', 'content.create', 'content.edit', 'content.review', 'content.publish', 'content.delete'] },
-      { title: 'Students & analytics', items: ['students.read', 'students.support', 'analytics.read'] },
-      { title: 'Administration & security', items: ['dashboard.view', 'admins.read', 'admins.manage', 'developers.read', 'system.monitor', 'security.audit.read', 'security.audit.summary', 'settings.manage'] },
-    ];
-    return groups.map((group) => ({
-      ...group,
-      items: group.items.filter((item) => baseline.includes(item)),
-    })).filter((group) => group.items.length > 0);
-  }, [selectedStaff?.role]);
+  const permissionGroups: Array<{ title: string; items: Permission[] }> = [
+    { title: 'Content authoring', items: ['content.read', 'content.create', 'content.edit', 'content.review', 'content.publish', 'content.delete'] },
+    { title: 'Students & analytics', items: ['students.read', 'students.support', 'analytics.read'] },
+    { title: 'Administration & security', items: ['dashboard.view', 'admins.read', 'admins.manage', 'developers.read', 'system.monitor', 'security.audit.read', 'security.audit.summary', 'settings.manage'] },
+  ].map((group) => ({
+    ...group,
+    items: group.items.filter((item) => baseline.includes(item)),
+  })).filter((group) => group.items.length > 0);
 
   const togglePermission = (permission: Permission, checked: boolean) => {
     setPermissions((current) => checked
