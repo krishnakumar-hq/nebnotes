@@ -212,7 +212,7 @@ export default function ContactPage() {
               </a>
             </div>
 
-            <div className="mt-6 grid grid-cols-1 gap-5 border-t border-[#DCE8DD] pt-5 sm:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-5 border-t border-[#DCE5DC] pt-5 sm:grid-cols-2">
               <div>
                 <h3 className="text-sm font-semibold text-[#1D1D1F]">What to include</h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-[#555]">
@@ -230,9 +230,9 @@ export default function ContactPage() {
             <p className="mt-4 text-xs leading-relaxed text-[#555]">
               Contributor credit reflects the actual role: a verified creator may be named as <strong>Prepared by [Name]</strong>; someone who only forwards or submits material may be named as <strong>Submitted by [Name]</strong>. We show a name only with the contributor’s consent and can use a preferred name or anonymous community credit.
             </p>
-            <div className="mt-5 flex flex-col gap-2 border-t border-[#DCE8DD] pt-4 text-xs sm:flex-row sm:items-center sm:justify-between">
-              <p className="leading-relaxed text-[#626A62]">Prefer social media? Contact us through an official account and arrange to send the material privately. Do not post personal contact details publicly.</p>
-              <Link href="#official-social-accounts" className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#246B2C] underline underline-offset-2">
+            <div className="mt-5 flex flex-col gap-2 border-t border-[#DCE5DC] pt-4 text-xs sm:flex-row sm:items-center sm:justify-between">
+              <p className="leading-relaxed text-[#62626A]">Prefer social media? Contact us through an official account and arrange to send the material privately. Do not post personal contact details publicly.</p>
+              <Link href="#official-social-accounts" className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#2E7D32] underline underline-offset-2">
                 View official social channels <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
