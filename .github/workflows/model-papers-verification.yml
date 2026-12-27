@@ -1,0 +1,66 @@
+name: Model Papers Verification
+
+on:
+  pull_request:
+    branches:
+      - master
+    paths:
+      - "shared/data/**"
+      - "shared/types.ts"
+      - "web/app/model-papers/**"
+      - "web/app/api/model-papers/**"
+      - "web/components/admin/ModelPaperManager.tsx"
+      - "web/components/admin/AdminShell.tsx"
+      - "web/components/admin/PythonStudioWorkspace.tsx"
+      - "web/app/admin/AdminDashboardClient.tsx"
+      - "scripts/verify-model-papers.ts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/model-papers-verification.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-model-papers:
+    name: Model papers / TypeScript / protected publishing
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install repository dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Verify model-paper data, filters, source records and security boundaries
+        run: npm run test:model-papers
+
+      - name: Verify protected managed-content API
+        run: npm run test:site-content
+
+      - name: Verify managed content studio contracts
+        run: npm run test:content-studio
+
+      - name: Verify authentication and RBAC protections
+        run: npm run test:security
+
+      - name: Lint changed web surfaces
+        run: >
+          npm --prefix web exec -- eslint
+          app/model-papers/page.tsx
+          app/api/model-papers/route.ts
+          components/admin/ModelPaperManager.tsx
+          components/admin/AdminShell.tsx
+          components/admin/PythonStudioWorkspace.tsx
+          app/admin/AdminDashboardClient.tsx
+
+      - name: Build website
+        run: npm run build
