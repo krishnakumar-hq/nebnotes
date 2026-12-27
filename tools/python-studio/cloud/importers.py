@@ -414,7 +414,15 @@ def import_pptx(path: Path, media_out_dir: Path | None = None, attach_only: bool
         report.warnings.append("File is not a valid .pptx archive.")
         return report
 
-    try:\n        validate_openxml_archive(path)\n    except (OSError, zipfile.BadZipFile, ValueError) as exc:\n        report.ok = False\n        report.warnings.append(f\"Unsafe or invalid PPTX archive: {exc}\")\n        return report\n\n    size = path.stat().st_size\n    report.blocks.append(new_block(\"pptx\", src=str(path), title=path.stem, description=f"Original PowerPoint ({size // 1024} KB)"))
+    try:
+        validate_openxml_archive(path)
+    except (OSError, zipfile.BadZipFile, ValueError) as exc:
+        report.ok = False
+        report.warnings.append(f"Unsafe or invalid PPTX archive: {exc}")
+        return report
+
+    size = path.stat().st_size
+    report.blocks.append(new_block("pptx", src=str(path), title=path.stem, description=f"Original PowerPoint ({size // 1024} KB)"))
     if attach_only:
         return report
 
@@ -486,7 +494,15 @@ def import_docx(path: Path, media_out_dir: Path | None = None, attach_only: bool
         report.warnings.append("File is not a valid .docx archive.")
         return report
 
-    try:\n        validate_openxml_archive(path)\n    except (OSError, zipfile.BadZipFile, ValueError) as exc:\n        report.ok = False\n        report.warnings.append(f\"Unsafe or invalid DOCX archive: {exc}\")\n        return report\n\n    size = path.stat().st_size\n    report.blocks.append(new_block(\"docx\", src=str(path), title=path.stem, description=f"Original Word document ({size // 1024} KB)"))
+    try:
+        validate_openxml_archive(path)
+    except (OSError, zipfile.BadZipFile, ValueError) as exc:
+        report.ok = False
+        report.warnings.append(f"Unsafe or invalid DOCX archive: {exc}")
+        return report
+
+    size = path.stat().st_size
+    report.blocks.append(new_block("docx", src=str(path), title=path.stem, description=f"Original Word document ({size // 1024} KB)"))
     if attach_only:
         return report
 
