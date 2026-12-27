@@ -102,7 +102,7 @@ assert.doesNotMatch(globalStyles, /fonts\.googleapis\.com\/css2/, 'Google Fonts 
 assert.match(designTokensStyles, /NotoSansDevanagariUI-Regular\.ttf/, 'local Devanagari font is configured');
 assert.match(designTokensStyles, /Mukta-Regular\.ttf/, 'local Mukta font is configured');
 assert.match(designTokensStyles, /font-display:\s*swap/, 'local font faces use swap display');
-assert.doesNotMatch(fontLoader, /fonts\\.googleapis\\.com/, 'deprecated font loader does not make a network request');
+assert.doesNotMatch(fontLoader, /fonts\.googleapis\.com/, 'deprecated font loader does not make a network request');
 const firebase = read('web/lib/firebase.ts');
 const authContext = read('web/lib/authContext.tsx');
 assert.ok(firebase.includes('initializeAuth(app,'), 'Firebase auth uses explicit lightweight initialization');
