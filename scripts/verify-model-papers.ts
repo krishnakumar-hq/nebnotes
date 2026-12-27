@@ -107,7 +107,7 @@ assert.match(publicRoute, /subjectId !== expectedSubjectId/);
 assert.match(manager, /setGrade\(/);
 assert.match(manager, /setSubjectId\(/);
 assert.match(manager, /fetch\('\/api\/admin\/site-content'/);
-assert.match(manager, /status: 'needs_review'/);
+assert.match(manager, /status: 'draft' \| 'needs_review'/);
 assert.match(manager, /Save private draft/);
 assert.match(manager, /Submit for review/);
 assert.match(manager, /Complete every answer \/ worked solution/);
