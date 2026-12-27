@@ -2427,6 +2427,11 @@ class ContentStudio(tk.Tk):
         ttk.Button(row2,text="This lesson’s drafts…",command=self._drafts_for_current_lesson).pack(side="right",padx=4)
         ttk.Button(row2,text="Authoring guide…",command=self._show_authoring_guide).pack(side="right",padx=4)
         ttk.Button(row2,text="Load existing published…",command=self._load_published).pack(side="right",padx=4)
+        portability_row=ttk.Frame(root); portability_row.pack(fill="x",pady=(0,7))
+        ttk.Label(portability_row,text="Portability and recovery",foreground="#475569").pack(side="left")
+        ttk.Button(portability_row,text="Backup entire draft library…",command=self._backup_draft_library).pack(side="right",padx=3)
+        ttk.Button(portability_row,text="Restore private draft backup…",command=self._restore_draft_library).pack(side="right",padx=3)
+        ttk.Button(portability_row,text="Convert legacy document…",command=self._import_legacy_document).pack(side="right",padx=3)
         common=ttk.LabelFrame(root,text="2 · Content information",padding=8); common.pack(fill="x",pady=(0,7))
         rr=ttk.Frame(common); rr.pack(fill="x")
         ttk.Label(rr,text="Title").pack(side="left"); ttk.Entry(rr,textvariable=self.title_var,font=("Segoe UI",10)).pack(side="left",fill="x",expand=True,padx=6)
@@ -4547,6 +4552,120 @@ class ContentStudio(tk.Tk):
                     for name,data in media_files.items(): archive.writestr(name,data)
             self.status.set("Academic package exported · text and referenced media bundled · not published")
         except Exception as exc:messagebox.showerror("Package export failed",str(exc),parent=self)
+
+    def _backup_draft_library(self):
+        """Export all private lesson drafts and their referenced local media to one ZIP."""
+        path = filedialog.asksaveasfilename(
+            title="Back up the entire Python Studio draft library",
+            defaultextension=".zip",
+            initialfile="nebnotes-python-studio-draft-backup.zip",
+            filetypes=[("NEB Notes draft library backup", "*.zip")],
+        )
+        if not path:
+            return
+        try:
+            result = export_draft_library_backup(
+                DRAFT_ROOT,
+                ROOT / "web" / "public",
+                Path(path),
+            )
+            self.status.set(
+                f"Full draft backup verified · {result['drafts']} drafts · "
+                f"{result['assets']} media files · private ZIP"
+            )
+            messagebox.showinfo(
+                "Draft library backup created",
+                f"Saved and verified the complete draft backup.\n\n"
+                f"Draft records: {result['drafts']}\n"
+                f"Referenced media files: {result['assets']}\n"
+                f"ZIP size: {result['bytes']:,} bytes\n\n"
+                "The archive contains private draft copies. It does not publish content.",
+                parent=self,
+            )
+        except Exception as exc:
+            messagebox.showerror("Draft library backup failed", str(exc), parent=self)
+
+    def _restore_draft_library(self):
+        """Restore a backup as independent private drafts; never replace current files."""
+        path = filedialog.askopenfilename(
+            title="Select a NEB Notes Python Studio draft backup",
+            filetypes=[("NEB Notes ZIP backup", "*.zip"), ("ZIP packages", "*.zip")],
+        )
+        if not path:
+            return
+        confirmed = messagebox.askyesno(
+            "Restore private draft copies?",
+            "The archive will be validated, then imported as NEW private draft copies. "
+            "Existing drafts and published content will not be overwritten or deleted. "
+            "Nothing will be submitted for review or published. Continue?",
+            parent=self,
+        )
+        if not confirmed:
+            return
+        self._import_package(path)
+
+    def _import_legacy_document(self):
+        """Extract safe text from legacy documents and insert it at the editor cursor."""
+        path = filedialog.askopenfilename(
+            title="Convert legacy document to editable content",
+            filetypes=[
+                ("Supported legacy documents", "*.html *.htm *.txt *.pdf *.docx *.pptx"),
+                ("HTML pages", "*.html *.htm"),
+                ("Text files", "*.txt"),
+                ("PDF files", "*.pdf"),
+                ("Word documents", "*.docx"),
+                ("PowerPoint presentations", "*.pptx"),
+                ("All files", "*.*"),
+            ],
+        )
+        if not path:
+            return
+        source = Path(path)
+        suffix = source.suffix.lower()
+        try:
+            if suffix in {".html", ".htm"}:
+                report = import_legacy_html(source)
+            elif suffix == ".txt":
+                report = import_legacy_text(source)
+            elif suffix == ".pdf":
+                report = import_pdf(source)
+            elif suffix == ".docx":
+                report = import_docx(source)
+            elif suffix == ".pptx":
+                report = import_pptx(source)
+            else:
+                raise ValueError("Unsupported file type. Choose HTML, TXT, PDF, DOCX or PPTX.")
+            if not report.ok:
+                messagebox.showerror("Legacy conversion failed", report.summary_text(), parent=self)
+                return
+            safe_blocks = [
+                block for block in report.blocks
+                if block.get("type") in {"heading", "paragraph", "list", "table"}
+            ]
+            markdown = blocks_to_markdown(safe_blocks).strip()
+            if not markdown:
+                messagebox.showwarning(
+                    "No editable text extracted",
+                    report.summary_text() + "\n\nThe source file was not changed. Attach the original file separately if needed.",
+                    parent=self,
+                )
+                return
+            existing = self.body.get("1.0", "end-1c").strip()
+            insertion = ("\n\n" if existing else "") + markdown + "\n\n"
+            self.body.insert("insert", insertion)
+            self.body.edit_modified(True)
+            self.status.set(f"Legacy conversion inserted · {report.kind} · {len(safe_blocks)} editable blocks")
+            message = (
+                report.summary_text()
+                + "\n\nExtracted text was inserted at the current editor cursor. "
+                "Review it before saving. The original source file remains unchanged and is not automatically uploaded."
+            )
+            if report.manual_review_required or report.warnings:
+                messagebox.showwarning("Conversion needs manual review", message, parent=self)
+            else:
+                messagebox.showinfo("Legacy content converted", message, parent=self)
+        except Exception as exc:
+            messagebox.showerror("Legacy conversion failed", str(exc), parent=self)
 
     def _draft_library(self):
         DraftLibrary(self, self._load_draft)
