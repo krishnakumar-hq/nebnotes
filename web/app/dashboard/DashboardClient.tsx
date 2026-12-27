@@ -763,6 +763,11 @@ function DashboardContent() {
 
       {/* Universal Cloud Learning Analytics, Study Streaks & MCQ History */}
       <StudentAnalyticsSection />
+
+      <StudentIssueReport
+        user={user}
+        displayName={profile?.displayName || profile?.fullName || user.displayName || undefined}
+      />
     </div>
   );
 }
