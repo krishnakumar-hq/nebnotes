@@ -75,6 +75,7 @@ jobs:
       - name: Verify local student account and support-report integration
         run: |
           npm run test:p0-support-reporting
+          npm run test:firebase-account-controls
           npm run test:bachelors-access
           npm run test:analytics
           npm run test:media
