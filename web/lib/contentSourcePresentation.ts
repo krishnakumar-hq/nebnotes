@@ -116,8 +116,8 @@ export function getPaperSourcePresentation(sourceUrl?: string, sourceContext = '
 
   return {
     kind: 'third_party',
-    label: `Third-party link — ${host}`,
-    description: 'This link is hosted by a third-party website, not by the named examination authority. Its filename or page title does not establish official origin or permission to reproduce the material.',
+    label: 'Third-party source',
+    description: 'This is an external source, not by itself evidence that an examination authority issued the material. Its filename or page title does not establish official origin or permission to reproduce the material.',
     host,
     url: url.toString(),
   };
