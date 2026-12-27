@@ -34,24 +34,6 @@ service cloud.firestore {
         && request.resource.data.accountStatusUpdatedAt.size() <= 40;
     }
 
-    // A legacy profile without accountStatus may initialize itself exactly
-    // once as active. After the field exists, only the immutable primary owner
-    // can change it through the reviewed Admin account-control operation.
-    function isValidStudentAccountInitialization(userId) {
-      return isSignedIn()
-        && request.auth.uid == userId
-        && resource.data.uid == userId
-        && !('accountStatus' in resource.data)
-        && request.resource.data.uid == userId
-        && request.resource.data.accountStatus == 'active'
-        && request.resource.data.accountStatusUpdatedAt is string
-        && request.resource.data.accountStatusUpdatedAt.size() <= 40
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'accountStatus',
-          'accountStatusUpdatedAt'
-        ]);
-    }
-
     function isEmailVerified() {
       return isSignedIn() && request.auth.token.email_verified == true;
     }
@@ -257,9 +239,7 @@ service cloud.firestore {
       allow get: if (isSignedIn() && request.auth.uid == userId) || isPrimarySuperAdmin();
       allow list: if isPrimarySuperAdmin();
       allow create: if isValidUserCreate(userId);
-      allow update: if isValidUserUpdate(userId)
-        || isValidAccountStatusUpdate(userId)
-        || isValidStudentAccountInitialization(userId);
+      allow update: if isValidUserUpdate(userId) || isValidAccountStatusUpdate(userId);
       // Profile documents now carry the student access-control state. A
       // student must not be able to delete that control record to restore
       // protected Firebase/Storage access. Account retirement is soft-state.
