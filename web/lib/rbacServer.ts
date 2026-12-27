@@ -11,7 +11,6 @@ import {
 } from './firebaseServerAuth';
 import {
   getPermissionsForRole,
-  hasPermission,
   isValidStaffRole,
   type Permission,
   type StaffRole,
@@ -319,6 +318,58 @@ export async function resolveStaffRole(
 }
 
 /**
+ * Resolve an optional per-staff permission profile. Profiles can only narrow the
+ * immutable permissions of the assigned role; they can never add capabilities.
+ * Missing migration 0019 means no custom profiles exist yet, so the role baseline
+ * remains authoritative during the additive rollout. Any other storage error fails
+ * closed at the permission boundary.
+ */
+export async function resolveEffectiveStaffPermissions(
+  uid: string,
+  role: StaffRole | null,
+  dbOverride?: D1DatabaseLike | null
+): Promise<Permission[]> {
+  if (!role) return [];
+  const baseline = getPermissionsForRole(role);
+  if (uid === PRIMARY_SUPER_ADMIN_UID || role === 'SUPER_ADMIN' || !baseline.length) return baseline;
+  const db = dbOverride !== undefined ? dbOverride : getAnalyticsDb();
+  if (!db) throw new Error('The custom staff permission policy is unavailable.');
+
+  let profile: { role: string; permissions_json: string } | null;
+  try {
+    profile = await db.prepare(
+      'SELECT role, permissions_json FROM staff_permission_profiles WHERE uid = ?1'
+    ).bind(uid).first<{ role: string; permissions_json: string }>();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (/no such table:\s*staff_permission_profiles/i.test(message)) return baseline;
+    throw new Error('The custom staff permission policy could not be verified.');
+  }
+  if (!profile) return baseline;
+  // A role change invalidates the old overlay. Fall back to the new role's
+  // immutable baseline rather than applying stale permissions or locking out
+  // an account before the primary owner can review the new assignment.
+  if (profile.role !== role) return baseline;
+  if (typeof profile.permissions_json !== 'string' || profile.permissions_json.length > 8_000) {
+    return [];
+  }
+
+  try {
+    const selected: unknown = JSON.parse(profile.permissions_json);
+    if (!Array.isArray(selected) || selected.length > baseline.length) return [];
+    const allowed = new Set(baseline);
+    const unique = new Set<string>();
+    for (const item of selected) {
+      if (typeof item !== 'string' || !allowed.has(item as Permission) || unique.has(item)) return [];
+      unique.add(item);
+    }
+    return Array.from(unique) as Permission[];
+  } catch {
+    return [];
+  }
+}
+
+/**
  * Central server-side RBAC authorization guard.
  * Independently validates the Firebase RS256 ID token, email verification,
  * authoritative role, exact required permission, and optional reauthentication freshness.
@@ -449,7 +500,27 @@ export async function requirePermission(
     };
   }
 
-  if (!resolved.role || !hasPermission(resolved.role, permission)) {
+  let effectivePermissions: Permission[] = [];
+  try {
+    effectivePermissions = await resolveEffectiveStaffPermissions(
+      verified.uid,
+      resolved.role,
+      options?.dbOverride
+    );
+  } catch {
+    return {
+      authorized: false,
+      status: 503,
+      code: 'AUTH_STATUS_UNAVAILABLE',
+      diagnosticCode: 'AUTH_STATUS_UNAVAILABLE',
+      uid: verified.uid,
+      email: verified.email,
+      role: resolved.role ?? undefined,
+      error: 'Permission policy verification is temporarily unavailable. Please retry.',
+    };
+  }
+
+  if (!resolved.role || !effectivePermissions.includes(permission)) {
     await logSecurityAudit({
       actorUid: verified.uid,
       actorRole: resolved.role || 'STUDENT',
@@ -486,7 +557,7 @@ export async function requirePermission(
           uid: verified.uid,
           email: verified.email,
           role: resolved.role,
-          permissions: getPermissionsForRole(resolved.role),
+          permissions: effectivePermissions,
           isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
           authTime,
           idToken,
@@ -521,7 +592,7 @@ export async function requirePermission(
           uid: verified.uid,
           email: verified.email,
           role: resolved.role,
-          permissions: getPermissionsForRole(resolved.role),
+          permissions: effectivePermissions,
           isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
           authTime,
           idToken,
@@ -536,7 +607,7 @@ export async function requirePermission(
         uid: verified.uid,
         email: verified.email,
         role: resolved.role,
-        permissions: getPermissionsForRole(resolved.role),
+        permissions: effectivePermissions,
         isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
         authTime,
         idToken,
@@ -550,7 +621,7 @@ export async function requirePermission(
         uid: verified.uid,
         email: verified.email,
         role: resolved.role,
-        permissions: getPermissionsForRole(resolved.role),
+        permissions: effectivePermissions,
         isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
         authTime,
         idToken,
@@ -564,7 +635,7 @@ export async function requirePermission(
         uid: verified.uid,
         email: verified.email,
         role: resolved.role,
-        permissions: getPermissionsForRole(resolved.role),
+        permissions: effectivePermissions,
         isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
         authTime,
         idToken,
@@ -580,7 +651,7 @@ export async function requirePermission(
     email: verified.email,
     emailVerified: verified.emailVerified,
     role: resolved.role,
-    permissions: getPermissionsForRole(resolved.role),
+    permissions: effectivePermissions,
     isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
     authTime,
     idToken,
