@@ -42,6 +42,7 @@ import { AdminNotificationsPanel } from '../../components/admin/AdminNotificatio
 import { AdminCustomPermissionProfileManager } from '../../components/admin/AdminCustomPermissionProfileManager';
 import { AdminMcqAndImportPanel } from '../../components/admin/AdminMcqAndImportPanel';
 import { StitchCurriculumManager } from '../../components/admin/StitchCurriculumManager';
+import { AdminCurriculumRegistryManager } from '../../components/admin/AdminCurriculumRegistryManager';
 import { ALL_STAFF_ROLES, hasPermission, ROLE_METADATA, ROLE_PERMISSIONS, type Permission, type StaffRole } from '../../lib/rbac';
 import { dataStore } from '../../lib/dataStore';
 import { bachelorStore, BACHELOR_RESOURCE_TYPE_META } from '../../lib/bachelorStore';
@@ -1080,7 +1081,12 @@ function AdminDashboardContent() {
       {activeTab === 'analytics' && hasPerm('analytics.read') && <StitchLearningAnalyticsPanel user={user} />}
 
       {activeTab === 'coverage' && hasPerm('content.read') && (
-        <StitchCurriculumManager onNavigate={setActiveTab} />
+        <div className="space-y-6">
+          <StitchCurriculumManager onNavigate={setActiveTab} />
+          {isPrimarySuperAdmin && user && hasPerm('content.edit') && (
+            <AdminCurriculumRegistryManager user={user} canManage />
+          )}
+        </div>
       )}
 
       {activeTab === 'schoolContent' && hasPerm('content.read') && (
