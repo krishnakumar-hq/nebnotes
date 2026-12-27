@@ -47,7 +47,17 @@ export async function GET(req: NextRequest) {
       let permissions: Permission[] = [];
       try {
         const parsed: unknown = JSON.parse(row.permissions_json);
-        if (Array.isArray(parsed)) permissions = parsed.filter((item): item is Permission => typeof item === 'string');
+        const allowed = isValidStaffRole(row.role) && row.role !== 'SUPER_ADMIN'
+          ? new Set(getPermissionsForRole(row.role))
+          : new Set<Permission>();
+        if (Array.isArray(parsed)) {
+          const seen = new Set<string>();
+          permissions = parsed.filter((item): item is Permission =>
+            typeof item === 'string' && allowed.has(item as Permission) && !seen.has(item)
+              ? (seen.add(item), true)
+              : false
+          );
+        }
       } catch {
         permissions = [];
       }
