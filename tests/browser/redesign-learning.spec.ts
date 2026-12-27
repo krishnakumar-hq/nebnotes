@@ -233,7 +233,7 @@ test('question detail preserves an MCQ prompt when its source has no gradeable k
   await expect(page.getByRole('button', { name: /Option / })).toHaveCount(0);
 });
 
-test('Pair of Straight Lines has one current Python lesson, readable dark-mode navigation and a minimal footer', async ({ page }) => {
+test('Pair of Straight Lines has one current Python lesson and readable dark-mode navigation/social links', async ({ page }) => {
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/subjects/g11-sci-math/chapters/g11-mat-text-c10');
@@ -310,14 +310,15 @@ test('Pair of Straight Lines has one current Python lesson, readable dark-mode n
   await expect(homepageDateCard).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await expect(homepageDateCard).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
   await expect(homepageDateCard).toHaveCSS('box-shadow', 'none');
-  const siteFooter = page.locator('footer');
-  await expect(siteFooter.locator('[data-social-account]')).toHaveCount(0);
-  await expect(siteFooter.getByText('Official Social Media & Direct Support')).toHaveCount(0);
-  await expect(siteFooter.getByRole('link', { name: 'Contact NEB Notes Nepal' }))
-    .toHaveAttribute('href', '/contact#contribute-notes');
-  await expect(siteFooter.getByRole('link', { name: /Contribute Notes/ })).toHaveCount(0);
+  const facebookLink = page.locator('footer [data-social-account="facebook"]');
+  await expect(facebookLink).toBeVisible();
+  await expect(facebookLink).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(facebookLink).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+  const facebookIconTile = facebookLink.locator('div').first();
+  await expect(facebookIconTile).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(facebookIconTile).toHaveCSS('color', 'rgb(24, 119, 242)');
   await page.screenshot({
-    path: path.join(screenshotDir, 'minimal-footer-dark-desktop-1440x900.png'),
+    path: path.join(screenshotDir, 'social-footer-dark-desktop-1440x900.png'),
     fullPage: true,
   });
 

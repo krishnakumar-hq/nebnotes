@@ -154,7 +154,7 @@ export default function HomePage({ initialToday, gradeExplorer }: { initialToday
                     </span>
                     <ArrowRight className="h-4 w-4 shrink-0 text-[#2E7D32] transition-transform group-hover:translate-x-1" aria-hidden="true" />
                   </Link>
-                  <Link prefetch={false} href="/contact#contribute-notes" className="group flex min-h-11 items-center justify-between gap-3 py-2.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]">
+                  <Link prefetch={false} href="/contact#contact-form" className="group flex min-h-11 items-center justify-between gap-3 py-2.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]">
                     <span className="flex items-center gap-3">
                       <Mail className="h-4 w-4 shrink-0 text-[#2E7D32]" aria-hidden="true" />
                       <span className="text-sm font-semibold text-[#172A20]">Contact Us</span>
