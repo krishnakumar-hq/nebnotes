@@ -1,4 +1,4 @@
-"""Safe, lossless ZIP backup of private Python Studio drafts and local media."""
+"""Safe, full ZIP backup of private Python Studio drafts and referenced local media."""
 
 from __future__ import annotations
 
@@ -369,6 +369,8 @@ def export_draft_library_backup(draft_root: Path, public_root: Path, output_path
         "restoreMode": "new-private-drafts",
     }
     manifest_bytes = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    if len(manifest_bytes) > MAX_ENTRY_BYTES:
+        raise ValueError("The ZIP manifest exceeds the 60 MB per-entry safety limit.")
     total_uncompressed += len(manifest_bytes) + len(README.encode("utf-8"))
     if total_uncompressed > MAX_TOTAL_BYTES:
         raise ValueError("The ZIP backup exceeds the 120 MB total uncompressed size limit.")
