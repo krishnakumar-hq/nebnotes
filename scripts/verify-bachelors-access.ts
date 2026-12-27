@@ -216,8 +216,28 @@ async function run() {
   assert.equal(malformedFirebaseAccess.status, 503);
   firestoreAccountStatus = null;
   const uninitializedFirebaseAccess = await verifyActiveStudentAccount(PRIMARY_SUPER_ADMIN_UID, verifiedHeaders, studentStatusUrl);
-  assert.equal(uninitializedFirebaseAccess.authorized, false, 'profiles without an initialized status fail closed');
-  assert.equal(uninitializedFirebaseAccess.status, 503);
+  assert.equal(
+    uninitializedFirebaseAccess.authorized,
+    true,
+    'legacy Firestore profiles without accountStatus remain accessible when D1 confirms active status'
+  );
+  assert.equal(uninitializedFirebaseAccess.status, 200);
+
+  // A restrictive D1 state must still deny a legacy Firestore profile with no
+  // accountStatus field. The missing Firestore mirror never overrides D1.
+  await localD1.prepare(
+    `UPDATE analytics_users SET account_status='deactivated', updated_at=?1 WHERE student_key=?2`
+  ).bind(nowIso, studentKey).run();
+  const suspendedLegacyProfileAccess = await verifyActiveStudentAccount(
+    PRIMARY_SUPER_ADMIN_UID,
+    verifiedHeaders,
+    studentStatusUrl
+  );
+  assert.equal(suspendedLegacyProfileAccess.authorized, false);
+  assert.equal(suspendedLegacyProfileAccess.status, 403);
+  await localD1.prepare(
+    `UPDATE analytics_users SET account_status='active', updated_at=?1 WHERE student_key=?2`
+  ).bind(nowIso, studentKey).run();
   firestoreAccountStatus = 'active';
 
   await localD1.prepare(
