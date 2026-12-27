@@ -23,7 +23,7 @@ const isInstitutionHost = (hostname: string) => {
     || host.endsWith('.tu.edu.np');
 };
 
-export function getPaperSourcePresentation(sourceUrl?: string): PaperSourcePresentation {
+export function getPaperSourcePresentation(sourceUrl?: string, sourceContext = ''): PaperSourcePresentation {
   if (!sourceUrl?.trim()) {
     return {
       kind: 'missing',
@@ -58,7 +58,10 @@ export function getPaperSourcePresentation(sourceUrl?: string): PaperSourcePrese
       return url.pathname.split('/').pop() || '';
     }
   })();
-  if (/(^|[-_\\s])(textbook|text-book|book)(?=$|[-_.\\s])/i.test(filename)) {
+  if (
+    /(^|[-_\\s])(textbook|text-book|book)(?=$|[-_.\\s])/i.test(filename)
+    || /\\btextbook\\b/i.test(sourceContext)
+  ) {
     return {
       kind: 'possible_textbook',
       label: 'Possible textbook link — review required',
