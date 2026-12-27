@@ -5,6 +5,57 @@ import type { Permission, StaffRole } from './rbac';
 const FIREBASE_JWK_URL =
   'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 const DEFAULT_PROJECT_ID = 'nebnotes-nepal';
+const FIREBASE_ACCOUNT_LOOKUP_URL = 'https://identitytoolkit.googleapis.com/v1/accounts:lookup';
+
+interface FirebaseAccountLookupUser {
+  localId?: string;
+  validSince?: string | number;
+  disabled?: boolean;
+}
+
+async function verifyFirebaseSessionNotRevoked(
+  idToken: string,
+  uid: string,
+  authTimeSeconds: number,
+  options?: { apiKey?: string; fetchImpl?: typeof fetch }
+): Promise<void> {
+  const apiKey = options?.apiKey || readEnvVar('NEXT_PUBLIC_FIREBASE_API_KEY');
+  if (!apiKey) throw new Error('Firebase session status is unavailable.');
+
+  let response: Response;
+  try {
+    response = await (options?.fetchImpl ?? fetch)(
+      FIREBASE_ACCOUNT_LOOKUP_URL + '?key=' + encodeURIComponent(apiKey),
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken }),
+      }
+    );
+  } catch {
+    throw new Error('Firebase session status is unavailable.');
+  }
+  if (!response.ok) throw new Error('Firebase session status is unavailable.');
+
+  let users: FirebaseAccountLookupUser[] | undefined;
+  try {
+    const data = await response.json() as { users?: FirebaseAccountLookupUser[] };
+    users = data.users;
+  } catch {
+    throw new Error('Firebase session status is unavailable.');
+  }
+  const account = Array.isArray(users) ? users.find((user) => user.localId === uid) : undefined;
+  const validSince = account?.validSince === undefined ? Number.NaN : Number(account.validSince);
+  if (
+    !account ||
+    account.disabled === true ||
+    !Number.isFinite(validSince) ||
+    validSince < 0 ||
+    authTimeSeconds <= validSince
+  ) {
+    throw new Error('Firebase session is invalid or has been revoked.');
+  }
+}
 
 interface CachedJwks {
   keys: JsonWebKeyWithKid[];
@@ -108,6 +159,9 @@ export async function verifyFirebaseIdToken(
     nowSeconds?: number;
     fetchImpl?: typeof fetch;
     jwksOverride?: JsonWebKeyWithKid[];
+    apiKey?: string;
+    /** Set false only for isolated cryptographic unit tests with synthetic Firebase users. */
+    checkRevoked?: boolean;
   }
 ): Promise<VerifiedFirebaseToken> {
   if (!idToken || typeof idToken !== 'string') {
@@ -147,6 +201,9 @@ export async function verifyFirebaseIdToken(
   const iss = typeof payload.iss === 'string' ? payload.iss : '';
   const sub = typeof payload.sub === 'string' ? payload.sub : '';
 
+  if (!Number.isSafeInteger(exp) || !Number.isSafeInteger(iat) || !Number.isSafeInteger(authTime) || iat <= 0 || authTime <= 0) {
+    throw new Error('Authentication token timestamps are invalid.');
+  }
   if (exp <= nowSec) {
     throw new Error('Authentication session has expired. Please sign in again.');
   }
@@ -195,6 +252,13 @@ export async function verifyFirebaseIdToken(
 
   if (!validSig) {
     throw new Error('Authentication token signature verification failed.');
+  }
+
+  if (options?.checkRevoked !== false) {
+    await verifyFirebaseSessionNotRevoked(idToken, sub, authTime, {
+      apiKey: options?.apiKey,
+      fetchImpl,
+    });
   }
 
   return {
@@ -251,6 +315,8 @@ export async function verifyVerifiedStudentRequest(
   options?: {
     projectId?: string;
     fetchImpl?: typeof fetch;
+    apiKey?: string;
+    checkRevoked?: boolean;
     verifyTokenOverride?: (token: string) => Promise<VerifiedFirebaseToken>;
   }
 ): Promise<StudentAuthResult> {
@@ -277,15 +343,19 @@ export async function verifyVerifiedStudentRequest(
   try {
     verified = options?.verifyTokenOverride
       ? await options.verifyTokenOverride(idToken)
-      : await verifyFirebaseIdToken(idToken, { projectId, fetchImpl });
+      : await verifyFirebaseIdToken(idToken, {
+          projectId,
+          fetchImpl,
+          apiKey: options?.apiKey,
+          checkRevoked: options?.checkRevoked,
+        });
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : 'Invalid authentication session.';
     return {
       authorized: false,
       status: 401,
       emailVerified: false,
       code: 'INVALID_TOKEN',
-      error: msg,
+      error: 'Your authentication session is invalid, expired, or revoked. Please sign in again.',
     };
   }
 
