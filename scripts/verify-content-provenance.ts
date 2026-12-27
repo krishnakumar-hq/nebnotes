@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  getPaperDisplayTitle,
+  getPaperSourcePresentation,
+  getPaperTypeLabel,
+} from '../web/lib/contentSourcePresentation';
+
+const read = (path: string) => readFileSync(path, 'utf8');
+
+for (const url of [
+  'https://www.collegenp.com/uploads/paper.pdf',
+  'https://hupen.com.np/files/Class-9-Book-Compulsory-Math.pdf',
+  'https://www.readersnepal.com/neb-class-11-account-solved-model-questions-and-numericals',
+]) {
+  assert.equal(getPaperSourcePresentation(url).kind, 'third_party', `${url} must be shown as third-party hosted`);
+}
+
+assert.equal(getPaperSourcePresentation('https://neb.gov.np/').kind, 'institution_portal');
+assert.equal(getPaperSourcePresentation('https://moecdc.gov.np/').kind, 'institution_portal');
+assert.equal(
+  getPaperSourcePresentation('http://lib.moecdc.gov.np/elibrary/pages/download.php?direct=1&ext=pdf').kind,
+  'institution_document',
+);
+assert.match(getPaperSourcePresentation('https://neb.gov.np/').description, /not the specific paper/i);
+assert.match(getPaperSourcePresentation('https://www.collegenp.com/paper.pdf').description, /third-party website/i);
+
+const thirdParty = getPaperSourcePresentation('https://www.collegenp.com/paper.pdf');
+assert.equal(
+  getPaperDisplayTitle('NEB Official Sample Question Paper 2080', thirdParty),
+  'Sample Question Paper 2080',
+);
+assert.equal(getPaperTypeLabel('neb_official_sample'), 'Sample / model paper');
+assert.doesNotMatch(getPaperTypeLabel('neb_official_sample'), /official/i);
+
+const modelPage = read('web/app/model-papers/page.tsx');
+const subjectPage = read('web/app/subjects/page.tsx');
+const aboutPage = read('web/app/about/page.tsx');
+const termsPage = read('web/app/terms/page.tsx');
+const footer = read('web/components/Footer.tsx');
+
+assert.doesNotMatch(modelPage, /Official Source/);
+assert.match(modelPage, /getPaperSourcePresentation/);
+assert.match(modelPage, /sourcePresentation\.description/);
+assert.doesNotMatch(subjectPage, /Official textbook chapters/i);
+assert.match(subjectPage, /informed by relevant textbooks and curriculum documents/i);
+assert.doesNotMatch(aboutPage, /independently written by our academic faculty/i);
+assert.doesNotMatch(aboutPage, /Every published note, solution, and assignment is cataloged with its author/i);
+assert.match(aboutPage, /mixed-origin resource collection/i);
+assert.match(aboutPage, /not a claim that every resource has been independently reviewed by a teacher/i);
+assert.match(termsPage, /Not all published text, questions, explanations, images or documents are original/i);
+assert.match(termsPage, /A general NEB, CDC, TU or government homepage is a portal link/i);
+assert.match(termsPage, /Copyright and source-correction requests/i);
+assert.doesNotMatch(footer, /Original code, notes, and design belong to NEB Notes Nepal/i);
+assert.match(footer, /does not claim ownership of every educational resource published here/i);
+
+console.log('Content provenance, source-label and copyright-disclosure checks passed.');
