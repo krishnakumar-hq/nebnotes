@@ -340,7 +340,7 @@ async function runTests() {
   const firestoreRules = fs.readFileSync(path.join(rootDir, 'firestore.rules'), 'utf8');
   assert.ok(firestoreRules.includes('resource.data.unitNumber == 1'));
   assert.ok(
-    firestoreRules.includes('isEmailVerified() && resource.data.unitNumber is int && resource.data.unitNumber >= 2')
+    firestoreRules.includes('isEmailVerified() && isStudentAccountActive() && resource.data.unitNumber is int && resource.data.unitNumber >= 2')
   );
   assert.ok(firestoreRules.includes('selectedSemester'));
 
