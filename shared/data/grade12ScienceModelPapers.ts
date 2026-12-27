@@ -375,7 +375,7 @@ This result assumes a uniform flexible string, constant tension and small transv
       },
       {
         sectionName: 'Group B — Short Answer Questions (8 x 5 = 40 Marks)',
-        instructions: 'Answer any eight questions.',
+        instructions: 'Answer all eight questions.',
         totalMarks: 40,
         questions: [
           {
