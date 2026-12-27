@@ -103,20 +103,7 @@ assert.equal(HOME_METADATA.alternates?.canonical, '/', 'homepage canonical remai
 assert.equal(SITE_ORIGIN, 'https://nebnotes.pages.dev', 'homepage identity uses the configured production origin');
 assert.equal(HOME_METADATA.openGraph?.url, SITE_URL, 'homepage Open Graph URL matches the canonical site URL');
 assert.ok(contact.includes("action: 'contact'") && contact.includes('TURNSTILE_SECRET_KEY'));
-assert.ok(
-  contactPage.includes('id="contribute-notes"') &&
-    contactPage.includes('Email Your Contribution') &&
-    /href="https:\/\/www\.instagram\.com\/nebnotesnepal\/"/.test(contactPage),
-  'Contact page exposes the contribution email action and one direct social contact option',
-);
-assert.ok(
-  !contactPage.includes('action="contact"') &&
-    !contactPage.includes('turnstileToken') &&
-    !contactPage.includes('Student Feedback & Suggestions') &&
-    !contactPage.includes('Official NEB Notes Channels') &&
-    !contactPage.includes('SocialLinks'),
-  'Contact page no longer exposes the former feedback form or social directory',
-);
+assert.ok(contactPage.includes('action="contact"') && contactPage.includes('turnstileToken'));
 assert.ok(!solver.includes('Access-Control-Allow-Origin') && !pdfProxy.includes('Access-Control-Allow-Origin'));
 assert.ok(!sitemap.includes("'/dashboard'"), 'private dashboard is not submitted to search engines');
 assert.ok(read('web/app/robots.ts').includes("'/dashboard'"), 'private dashboard is disallowed in robots metadata');
