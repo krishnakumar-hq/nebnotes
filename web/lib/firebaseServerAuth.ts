@@ -64,7 +64,7 @@ export function classifyFirebaseTokenFailure(error: unknown): FirebaseTokenDiagn
   if (message.includes('exactly one firebase account')) return 'FIREBASE_ACCOUNT_NOT_FOUND';
   if (message.includes('account uid does not match')) return 'FIREBASE_ACCOUNT_UID_MISMATCH';
   if (message.includes('account is disabled')) return 'FIREBASE_ACCOUNT_DISABLED';
-  if (message.includes('disabled status is missing')) return 'FIREBASE_ACCOUNT_STATUS_UNKNOWN';
+  if (message.includes('disabled status is malformed')) return 'FIREBASE_ACCOUNT_STATUS_UNKNOWN';
   if (message.includes('revocation boundary is missing')) return 'FIREBASE_REVOCATION_TIMESTAMP_MISSING';
   if (message.includes('revocation boundary is invalid')) return 'FIREBASE_REVOCATION_TIMESTAMP_INVALID';
   if (message.includes('predates the firebase revocation boundary')) return 'TOKEN_REVOKED_BEFORE_LAST_SIGN_IN';
@@ -129,12 +129,17 @@ async function verifyFirebaseSessionNotRevoked(
   if (account.disabled === true) {
     throw new Error('Firebase account is disabled; its session is revoked.');
   }
-  if (account.disabled !== false) {
-    throw new Error('Firebase account disabled status is missing; session cannot be confirmed as unrevoked.');
+  // Match Firebase Admin SDK UserRecord semantics: an omitted disabled field
+  // means the account is enabled. Reject malformed explicit values, not absence.
+  if (account.disabled !== undefined && account.disabled !== false) {
+    throw new Error('Firebase account disabled status is malformed; session cannot be confirmed as unrevoked.');
   }
 
   const validSinceRaw = account.validSince;
-  if (validSinceRaw === undefined || validSinceRaw === null || validSinceRaw === '') {
+  // Firebase Admin SDK treats a missing tokensValidAfterTime as no recorded
+  // revocation boundary. Only compare auth_time when Firebase supplies one.
+  if (validSinceRaw === undefined) return;
+  if (validSinceRaw === null || validSinceRaw === '') {
     throw new Error('Firebase account revocation boundary is missing; session cannot be confirmed as unrevoked.');
   }
   const validSinceIsNumericString = typeof validSinceRaw === 'string' &&
