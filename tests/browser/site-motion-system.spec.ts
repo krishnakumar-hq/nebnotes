@@ -218,7 +218,7 @@ test('sign-in password visibility is a semantic toggle and does not submit crede
 });
 
 
-test('Contribute Notes and Contact NEB Notes Nepal remain separate sections with distinct destinations', async ({ page }) => {
+test('Contact and Contribute Notes are isolated on separate pages', async ({ page }) => {
   await page.goto('/');
 
   const quickLinks = page.getByRole('navigation', { name: 'Quick learning links' });
@@ -229,32 +229,27 @@ test('Contribute Notes and Contact NEB Notes Nepal remain separate sections with
   await expect(footer.getByRole('link', { name: 'Contact Us' }))
     .toHaveAttribute('href', '/contact#contact-neb-notes');
   await expect(footer.getByRole('link', { name: 'Contribute Notes' }))
-    .toHaveAttribute('href', '/contact#contribute-notes');
+    .toHaveAttribute('href', '/contribute-notes');
 
   await page.goto('/contact');
+  const contactContent = page.locator('#main-content');
+  await expect(contactContent.getByRole('heading', { name: 'Contact NEB Notes Nepal' })).toBeVisible();
+  await expect(contactContent.getByText('Have a question or found an issue?', { exact: false })).toBeVisible();
+  await expect(contactContent.getByRole('heading', { name: 'Student Feedback & Suggestions' })).toBeVisible();
+  await expect(contactContent.locator('#contact-form')).toBeVisible();
+  await expect(contactContent.locator('[data-social-account]').first()).toBeVisible();
+  await expect(contactContent.getByRole('heading', { name: 'Contribute Notes' })).toHaveCount(0);
+  await expect(contactContent.getByRole('link', { name: 'Email Your Contribution' })).toHaveCount(0);
+  await expect(contactContent).not.toContainText(/contribut/i);
 
-  const contribution = page.locator('#contribute-notes');
-  const contact = page.locator('#contact-neb-notes');
-
-  await expect(contribution).toBeVisible();
-  await expect(contribution.getByRole('heading', { name: 'Contribute Notes' })).toBeVisible();
-  await expect(contribution.getByRole('link', { name: 'Email Your Contribution' }))
-    .toHaveAttribute('href', /^mailto:nebnotes1@gmail\.com\?/);
-  await expect(contribution.getByRole('heading', { name: 'Student Feedback & Suggestions' })).toHaveCount(0);
-  await expect(contribution.locator('[data-social-account]')).toHaveCount(0);
-  await expect(contribution.locator('#contact-form')).toHaveCount(0);
-
-  await expect(contact).toBeVisible();
-  await expect(contact.getByRole('heading', { name: 'Contact NEB Notes Nepal' })).toBeVisible();
-  await expect(contact.getByText('Have a question, found an issue, or would like to contribute?'))
-    .toBeVisible();
-  await expect(contact.getByRole('heading', { name: 'Student Feedback & Suggestions' })).toBeVisible();
-  await expect(contact.locator('#contact-form')).toBeVisible();
-  await expect(contact.locator('[data-social-account]').first()).toBeVisible();
-
-  const sectionsAreOrdered = await contribution.evaluate((element) => {
-    const nextSection = document.getElementById('contact-neb-notes');
-    return Boolean(nextSection && (element.compareDocumentPosition(nextSection) & Node.DOCUMENT_POSITION_FOLLOWING));
-  });
-  expect(sectionsAreOrdered).toBe(true);
+  await page.goto('/contribute-notes');
+  const contributeContent = page.locator('#main-content');
+  await expect(contributeContent.getByRole('heading', { name: 'Contribute Notes' })).toBeVisible();
+  await expect(contributeContent.getByRole('link', { name: 'Email Your Contribution' }))
+    .toHaveAttribute('href', /^mailto:nebnotes1@gmail\\.com\\?/);
+  await expect(contributeContent.getByRole('heading', { name: 'Contact NEB Notes Nepal' })).toHaveCount(0);
+  await expect(contributeContent.getByRole('heading', { name: 'Student Feedback & Suggestions' })).toHaveCount(0);
+  await expect(contributeContent.locator('#contact-form')).toHaveCount(0);
+  await expect(contributeContent.locator('[data-social-account]')).toHaveCount(0);
+  await expect(contributeContent).not.toContainText(/Contact Us|official social accounts/i);
 });
