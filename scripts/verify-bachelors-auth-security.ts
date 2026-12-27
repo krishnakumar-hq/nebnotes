@@ -5,6 +5,7 @@ import path from 'node:path';
 import { NextRequest } from 'next/server';
 import { verifyVerifiedStudentRequest } from '../web/lib/firebaseServerAuth';
 import { GET as bachelorResourcesGet } from '../web/app/api/bachelors/resources/route';
+import { GET as profileBootstrapGet } from '../web/app/api/auth/profile-bootstrap/route';
 import { GET as publishedMcqsGet } from '../web/app/api/published-mcqs/route';
 import {
   validateFullName,
@@ -179,6 +180,63 @@ async function runTests() {
     assert.equal(verifiedCheck.authorized, true);
     assert.equal(verifiedCheck.status, 200);
     assert.equal(verifiedCheck.uid, 'verified-student-uid');
+
+    const profileBootstrapUnauthenticated = await profileBootstrapGet(
+      new NextRequest('https://nebnotes.pages.dev/api/auth/profile-bootstrap')
+    );
+    assert.equal(profileBootstrapUnauthenticated.status, 401);
+
+    // A missing D1 row follows the existing new/untouched-account policy.
+    const profileBootstrapNewAccount = await profileBootstrapGet(
+      new NextRequest('https://nebnotes.pages.dev/api/auth/profile-bootstrap', {
+        headers: { Authorization: `Bearer ${verifiedToken}` },
+      })
+    );
+    assert.equal(profileBootstrapNewAccount.status, 200);
+
+    // Existing restrictive D1 account states must block baseline creation.
+    mockGlobals.__MOCK_ANALYTICS_DB__ = {
+      prepare: () => ({
+        bind() { return this; },
+        first: async () => ({ account_status: 'suspended', deleted_at: null }),
+        run: async () => ({ success: true, meta: { changes: 1 } }),
+        all: async () => ({ success: true, results: [] }),
+      }),
+      batch: async () => [],
+    };
+    const suspendedProfileBootstrap = await profileBootstrapGet(
+      new NextRequest('https://nebnotes.pages.dev/api/auth/profile-bootstrap', {
+        headers: { Authorization: `Bearer ${verifiedToken}` },
+      })
+    );
+    assert.equal(suspendedProfileBootstrap.status, 403);
+
+    mockGlobals.__MOCK_ANALYTICS_DB__ = {
+      prepare: () => ({
+        bind() { return this; },
+        first: async () => ({ account_status: 'active', deleted_at: '2026-12-27T00:00:00.000Z' }),
+        run: async () => ({ success: true, meta: { changes: 1 } }),
+        all: async () => ({ success: true, results: [] }),
+      }),
+      batch: async () => [],
+    };
+    const deletedProfileBootstrap = await profileBootstrapGet(
+      new NextRequest('https://nebnotes.pages.dev/api/auth/profile-bootstrap', {
+        headers: { Authorization: `Bearer ${verifiedToken}` },
+      })
+    );
+    assert.equal(deletedProfileBootstrap.status, 403);
+
+    mockGlobals.__MOCK_ANALYTICS_DB__ = {
+      prepare: () => ({
+        bind() { return this; },
+        first: async () => null,
+        run: async () => ({ success: true, meta: { changes: 1 } }),
+        all: async () => ({ success: true, results: [] }),
+      }),
+      batch: async () => [],
+    };
+    console.log('PASS [1b]: Missing-profile bootstrap permits active/new accounts but blocks suspended/deleted D1 accounts');
     console.log('PASS [1]: Verified student token enforcement rejects unauthenticated (401) & unverified (403)');
 
     // 2. /api/bachelors/resources access policy tests

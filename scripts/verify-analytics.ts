@@ -563,6 +563,7 @@ async function runTests() {
     '/api/profile-picture/session',
     '/api/contact',
     '/api/admin/students',
+    '/api/auth/profile-bootstrap',
     '/api/admin/auth-events',
   ];
   for (const route of identityDependentRoutes) {

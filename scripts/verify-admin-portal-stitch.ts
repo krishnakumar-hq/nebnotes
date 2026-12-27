@@ -103,6 +103,18 @@ async function run() {
     path.join(__dirname, '../web/lib/authContext.tsx'),
     'utf8'
   );
+  const profileBootstrapSource = fs.readFileSync(
+    path.join(__dirname, '../web/app/api/auth/profile-bootstrap/route.ts'),
+    'utf8'
+  );
+  const pagesGatewaySource = fs.readFileSync(
+    path.join(__dirname, '../web/pages-gateway/_worker.js'),
+    'utf8'
+  );
+  const gatewayVerificationSource = fs.readFileSync(
+    path.join(__dirname, '../scripts/verify-analytics.ts'),
+    'utf8'
+  );
   assert.match(studentRouteSource, /requireReauthProof:\s*true/, 'student mutations require a single-use reauthentication proof');
   assert.match(studentRouteSource, /payloadHash\s*,/, 'the proof is bound to the exact student action payload');
   assert.match(studentRouteSource, /resourceType:\s*'student_account'/, 'the proof is scoped to a student account');
@@ -111,11 +123,23 @@ async function run() {
   assert.match(accountManagementSource, /reauthBinding/, 'Admin UI binds confirmation to the selected student and action');
   assert.match(analyticsServiceSource, /UPDATE analytics_users[\s\S]*current_streak = 0/, 'learning-data deletion preserves the account-control row');
   assert.doesNotMatch(analyticsServiceSource, /DELETE FROM analytics_users WHERE student_key/, 'learning-data deletion must not erase account status');
-  assert.match(studentRouteSource, /student_account_controls_initialized/, 'legacy profile reconciliation is persisted and does not rescan on every directory query');
+  assert.match(studentRouteSource, /student_account_controls_initialized_v2/, 'versioned legacy profile reconciliation reruns once for the new account-control rollout');
   assert.match(studentRouteSource, /listFirebaseStudentAccounts/, 'primary-owner reconciliation includes existing Firestore profiles');
   assert.match(firebaseAccountControlsSource, /'uninitialized'/, 'missing Firestore status is a distinct fail-closed state');
+  assert.match(authContextSource, /assertStudentProfileBootstrapAllowed\(firebaseUser\)/, 'missing profiles pass the server-side bootstrap guard before Firestore creation');
+  assert.match(authContextSource, /assertStudentProfileBootstrapAllowed\(googleUser\)/, 'Google bootstrap uses the same D1 account-status guard');
+  assert.match(profileBootstrapSource, /verifyFirebaseIdToken/, 'profile bootstrap requires a verified Firebase token');
+  assert.match(profileBootstrapSource, /deriveStudentKey/, 'profile bootstrap checks the D1 record for the authenticated identity');
+  assert.match(profileBootstrapSource, /row\.account_status !== 'active'/, 'profile bootstrap blocks every non-active D1 account');
+  assert.match(pagesGatewaySource, /\/api\/auth\/profile-bootstrap/, 'Pages gateway forwards the trusted pepper to the bootstrap route');
+  assert.match(gatewayVerificationSource, /\/api\/auth\/profile-bootstrap/, 'gateway secret-forwarding test covers profile bootstrap');
+    assert.match(authContextSource, /await setDoc\(userDocRef, removeUndefined\(fallbackProfile\)/, 'missing Auth-only profiles are persisted to Firestore on sign-in');
+  assert.match(authContextSource, /firebaseUser\.uid === PRIMARY_SUPER_ADMIN_UID/, 'only the immutable primary owner can trigger legacy status reconciliation');
+  assert.match(authContextSource, /ensurePrimaryOwnerAccountControlsReconciled/, 'owner login initiates the versioned one-time account-control migration');
+  assert.match(authContextSource, /ownerAccountControlsReconciled && data\.accountStatus === undefined/, 'the owner profile is refreshed after server reconciliation');
   assert.match(authContextSource, /accountStatus: 'active'/, 'new student profiles explicitly initialize active status');
-  assert.doesNotMatch(authContextSource, /data\.accountStatus === undefined/, 'the student client cannot self-promote legacy status to active');
+  assert.doesNotMatch(authContextSource, /data\.accountStatus === undefined[\s\S]{0,500}accountStatus:\s*'active'/, 'legacy accounts are not client-promoted to active');
+  // Existing legacy status is repaired only through the primary-owner API, never by the student client.
   const deactivateAt = studentRouteSource.indexOf("await setFirebaseStudentAccountStatus(firebaseUid, 'deactivated'");
   const deactivateD1At = studentRouteSource.indexOf("UPDATE analytics_users SET account_status = 'deactivated'");
   assert.ok(deactivateAt >= 0 && deactivateD1At > deactivateAt, 'suspension applies the restrictive Firebase rule before the D1 account update');

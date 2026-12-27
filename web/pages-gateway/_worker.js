@@ -15,6 +15,7 @@ const ANALYTICS_PEPPER_PATH_PREFIXES = [
   "/api/analytics",
   "/api/admin/auth-events",
   "/api/admin/students",
+  "/api/auth/profile-bootstrap",
   "/api/bachelors",
   "/api/contact",
   "/api/profile-picture",

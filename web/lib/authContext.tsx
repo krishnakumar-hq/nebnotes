@@ -229,6 +229,45 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const PRIMARY_SUPER_ADMIN_UID = 'EOEsG9lRroa5NjqAnGLSOU8VWi93';
+let primaryOwnerAccountControlsReconciled = false;
+let primaryOwnerAccountControlsReconciliation: Promise<boolean> | null = null;
+
+async function ensurePrimaryOwnerAccountControlsReconciled(firebaseUser: User): Promise<boolean> {
+  if (primaryOwnerAccountControlsReconciled) return true;
+
+  if (!primaryOwnerAccountControlsReconciliation) {
+    primaryOwnerAccountControlsReconciliation = (async () => {
+      try {
+        const idToken = await firebaseUser.getIdToken();
+        const response = await fetch('/api/admin/students', {
+          method: 'GET',
+          headers: { Authorization: `Bearer ${idToken}` },
+          credentials: 'same-origin',
+          cache: 'no-store',
+          signal: AbortSignal.timeout(12000),
+        });
+        if (!response.ok) {
+          console.warn('Primary-owner student account reconciliation was not confirmed.');
+          return false;
+        }
+        return true;
+      } catch (error) {
+        console.warn('Primary-owner student account reconciliation failed:', error);
+        return false;
+      }
+    })();
+  }
+
+  const pending = primaryOwnerAccountControlsReconciliation;
+  const completed = await pending;
+  if (completed) primaryOwnerAccountControlsReconciled = true;
+  if (primaryOwnerAccountControlsReconciliation === pending) {
+    primaryOwnerAccountControlsReconciliation = null;
+  }
+  return completed;
+}
+
 const ACTIVE_UID_KEY = 'neb_notes_active_uid';
 const USER_SCOPED_STORAGE_KEYS = [
   'neb_notes_user_bookmarks',
@@ -285,26 +324,62 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     },
   });
 
-  // Load and enrich user profile from Firestore asynchronously in the background
+  // A missing profile may be created only after the server confirms that an
+  // existing D1 account-control row is still active. This prevents profile
+  // bootstrap from bypassing a suspended/deleted D1 record.
+  const assertStudentProfileBootstrapAllowed = async (firebaseUser: User): Promise<void> => {
+    const idToken = await firebaseUser.getIdToken();
+    const response = await fetch('/api/auth/profile-bootstrap', {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${idToken}` },
+      credentials: 'same-origin',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) {
+      const payload = await response.json().catch(() => null) as { error?: string } | null;
+      throw new Error(payload?.error || 'Student account status could not be confirmed. Please retry shortly.');
+    }
+  };
+
+  // Load and enrich user profile from Firestore. The account-status field is
+  // server-controlled: only the immutable primary owner may run the legacy
+  // account-control reconciliation; ordinary students can never self-promote.
   const loadProfile = async (firebaseUser: User) => {
     setProfileLoading(true);
     try {
+      // The owner-only scan repairs legacy profiles across the whole student
+      // population once per browser session; the server marker prevents repeat scans.
+      const ownerAccountControlsReconciled = firebaseUser.uid === PRIMARY_SUPER_ADMIN_UID
+        ? await ensurePrimaryOwnerAccountControlsReconciled(firebaseUser)
+        : false;
       const userDocRef = doc(db, 'users', firebaseUser.uid);
       const docSnap = await getDoc(userDocRef);
 
       if (docSnap.exists()) {
-        const data = docSnap.data() as UserProfile;
+        let data = docSnap.data() as UserProfile;
+
+        // Re-read this profile after the owner-only migration. D1's existing
+        // restrictive status wins, so suspended/deleted accounts stay blocked.
+        if (ownerAccountControlsReconciled && data.accountStatus === undefined) {
+          const refreshedDoc = await getDoc(userDocRef);
+          if (refreshedDoc.exists()) data = refreshedDoc.data() as UserProfile;
+        }
 
         setProfile(data);
         setNeedsProfileCompletion(false);
       } else {
-        // Document does not exist yet (e.g. first-time Google sign-in)
+        // Older Firebase Auth users may predate the Firestore profile flow.
+        // Persist the same validated baseline used by new registrations;
+        // local React state alone is insufficient for server-side access checks.
         const fallbackProfile = createBaselineProfile(firebaseUser);
+        await assertStudentProfileBootstrapAllowed(firebaseUser);
+        await setDoc(userDocRef, removeUndefined(fallbackProfile), { merge: true });
         setProfile(fallbackProfile);
         setNeedsProfileCompletion(false);
       }
     } catch (err) {
-      console.warn('Could not load profile from Firestore:', err);
+      console.warn('Could not load or initialise the Firestore student profile:', err);
     } finally {
       setProfileLoading(false);
     }
@@ -758,10 +833,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       setProfile(newProfile);
       setNeedsProfileCompletion(false);
 
-      // Persist profile in Firestore in background without blocking login
-      setDoc(userDocRef, removeUndefined(newProfile), { merge: true }).catch((err) => {
-        console.warn('Could not persist Google user profile in Firestore:', err);
-      });
+      // Persist through the same D1 account-status guard used by email sign-in.
+      assertStudentProfileBootstrapAllowed(googleUser)
+        .then(() => setDoc(userDocRef, removeUndefined(newProfile), { merge: true }))
+        .catch((err) => {
+          console.warn('Could not safely bootstrap Google user profile in Firestore:', err);
+        });
 
       return { isNewUser: true, needsPhone: false };
     }
