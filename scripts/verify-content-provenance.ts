@@ -100,7 +100,7 @@ assert.match(contactPage, /Contribute Notes/);
 assert.match(contactPage, /Email Your Contribution/);
 assert.ok(contactPage.includes('mailto:nebnotes1@gmail.com?subject=NEB%20Notes%20Nepal%20-%20Notes%20Contribution'), 'Contribution email uses the official inbox');
 assert.match(contactPage, /Prefer social media\?/);
-assert.ok(contactPage.includes('https://www.instagram.com/nebnotesnepal/'), 'The single social contact option opens the official Instagram account');
+assert.match(contactPage, /href="https:\/\/www\.instagram\.com\/nebnotesnepal\//, 'The single social contact option uses the exact official Instagram URL');
 assert.doesNotMatch(contactPage, /Student Feedback & Suggestions|Official NEB Notes Channels|SocialLinks|type="file"|contact-form/i, 'Contact page contains no feedback form or social channel directory');
 assert.match(termsPage, /Prepared by \[Name\]/);
 assert.match(termsPage, /Submitted by \[Name\]/);
