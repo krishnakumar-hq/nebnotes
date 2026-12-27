@@ -81,6 +81,30 @@ async function run() {
   );
   assert.equal(unauthStudentsPost.status, 401);
 
+  // Student access-control changes must consume an operation-bound, one-time
+  // password proof. Analytics opt-out is never a substitute for account status.
+  const studentRouteSource = fs.readFileSync(
+    path.join(__dirname, '../web/app/api/admin/students/route.ts'),
+    'utf8'
+  );
+  const accountManagementSource = fs.readFileSync(
+    path.join(__dirname, '../web/components/admin/AdminGovernancePanels.tsx'),
+    'utf8'
+  );
+  const analyticsServiceSource = fs.readFileSync(
+    path.join(__dirname, '../web/lib/analytics/service.ts'),
+    'utf8'
+  );
+  assert.match(studentRouteSource, /requireReauthProof:\s*true/, 'student mutations require a single-use reauthentication proof');
+  assert.match(studentRouteSource, /payloadHash\s*,/, 'the proof is bound to the exact student action payload');
+  assert.match(studentRouteSource, /resourceType:\s*'student_account'/, 'the proof is scoped to a student account');
+  assert.doesNotMatch(studentRouteSource, /UPDATE analytics_users SET analytics_opt_out = [01]/, 'account suspension cannot fall back to analytics opt-out');
+  assert.match(accountManagementSource, /X-Admin-Reauth-Proof/, 'Admin UI sends the one-time proof with the mutation');
+  assert.match(accountManagementSource, /reauthBinding/, 'Admin UI binds confirmation to the selected student and action');
+  assert.match(analyticsServiceSource, /UPDATE analytics_users[\\s\\S]*current_streak = 0/, 'learning-data deletion preserves the account-control row');
+  assert.doesNotMatch(analyticsServiceSource, /DELETE FROM analytics_users WHERE student_key/, 'learning-data deletion must not erase account status');
+  console.log('PASS: student suspension/retirement is proof-bound and cannot be bypassed by deleting analytics.');
+
   const unauthReviewsPost = await postReviews(
     new NextRequest('http://localhost/api/admin/content-reviews', {
       method: 'POST',
