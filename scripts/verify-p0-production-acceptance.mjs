@@ -255,8 +255,29 @@ async function main() {
   `);
   assert.equal(Number(orphanRows[0]?.orphan_chunks || 0), 0, 'MEDIA_DB must not contain orphan chunks');
 
+  const mediaInventory = query('MEDIA_DB', `
+    SELECT upload_status, publication_status, COUNT(*) AS object_count,
+           COALESCE(SUM(total_size), 0) AS total_bytes
+    FROM media_objects
+    WHERE deleted_at IS NULL
+    GROUP BY upload_status, publication_status
+    ORDER BY upload_status, publication_status
+  `);
+  const mediaIntegrity = query('MEDIA_DB', `
+    SELECT COUNT(*) AS invalid_completed_objects
+    FROM media_objects AS objects
+    WHERE objects.upload_status='completed' AND objects.deleted_at IS NULL
+      AND (
+        objects.chunk_count != (SELECT COUNT(*) FROM media_chunks AS chunks WHERE chunks.media_id=objects.id)
+        OR objects.total_size != (SELECT COALESCE(SUM(byte_length), 0) FROM media_chunks AS chunks WHERE chunks.media_id=objects.id)
+      )
+  `);
+  assert.equal(Number(mediaIntegrity[0]?.invalid_completed_objects || 0), 0, 'every completed MEDIA_DB object must have the expected chunks and byte total');
+
   const visibility = await checkStudentVisibility();
   const media = await checkPublishedMedia('ANALYTICS_DB', 'MEDIA_DB');
+  console.log('MEDIA_DB inventory:', JSON.stringify(mediaInventory));
+  console.log('MEDIA_DB completed-object integrity: PASS');
 
   console.log(JSON.stringify({
     target,
