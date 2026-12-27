@@ -68,7 +68,8 @@
     "test:content-provenance": "node scripts/run-tsx.cjs scripts/verify-content-provenance.ts",
     "test:subject-academic-metadata": "node scripts/run-tsx.cjs scripts/verify-subject-academic-metadata.ts",
     "test:p1-admin-workflows": "node scripts/verify-p1-admin-workflows.cjs",
-    "test:design-system": "node scripts/verify-design-system.mjs"
+    "test:design-system": "node scripts/verify-design-system.mjs",
+    "test:p2-academic-workflows": "node scripts/verify-p2-academic-workflows.cjs"
   },
   "keywords": [
     "neb",
