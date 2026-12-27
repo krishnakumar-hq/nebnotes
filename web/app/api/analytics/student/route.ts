@@ -35,12 +35,14 @@ async function authenticateStudent(req: NextRequest): Promise<
     const studentKey = await deriveStudentKey(verified.uid, req.headers, req.url);
     return { ok: true, studentKey };
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : 'Invalid authentication session.';
-    const isSecretMissing = msg.includes('ANALYTICS_PSEUDONYM_PEPPER');
+    const reason = err instanceof Error ? err.message : '';
+    const isSecretMissing = reason.includes('ANALYTICS_PSEUDONYM_PEPPER');
     return {
       ok: false,
       response: NextResponse.json(
-        { error: isSecretMissing ? 'Authenticated analytics is not configured.' : msg },
+        { error: isSecretMissing
+          ? 'Authenticated analytics is not configured.'
+          : 'Your sign-in session is invalid, expired, or revoked. Please sign in again.' },
         { status: isSecretMissing ? 503 : 401, headers: NO_STORE_HEADERS }
       ),
     };
