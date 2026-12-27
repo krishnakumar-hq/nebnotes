@@ -26,6 +26,7 @@ export const MODEL_PAPERS: ModelPaper[] = [
   ...CURRENT_MODEL_PAPER_LINKS,
   {
     id: 'mp-g12-phy-2080',
+    coverageStatus: 'partial',
     subjectId: 'g12-sci-physics',
     grade: '12',
     stream: 'science',
@@ -35,7 +36,7 @@ export const MODEL_PAPERS: ModelPaper[] = [
     fullMarks: 75,
     passMarks: 27,
     timeAllowedHours: 3,
-    specificationGridNotes: 'Group A: 11 MCQs x 1 mark = 11 marks. Group B: 8 Short Questions x 5 marks = 40 marks. Group C: 3 Long Questions x 8 marks = 24 marks.',
+    specificationGridNotes: 'PARTIAL TRANSCRIPTION — this legacy record contains only a subset of the original questions. It is not a complete 75-mark paper and should not be attempted as a full timed examination. Existing transcribed question and answer content is retained.',
     officialSourceUrl: 'https://neb.gov.np/',
     sections: [
       {
@@ -61,7 +62,7 @@ export const MODEL_PAPERS: ModelPaper[] = [
       },
       {
         sectionName: 'Group B — Short Answer Questions (8 x 5 = 40 Marks)',
-        instructions: 'Answer any eight questions showing complete working and reasoning.',
+        instructions: 'Partial transcription: only the question shown here is available in this record; the full eight-question Group B is not transcribed.',
         totalMarks: 40,
         questions: [
           {
@@ -112,6 +113,7 @@ $$P + \\frac{1}{2}\\rho v^2 + \\rho g h = \\text{constant}$$
   },
   {
     id: 'mp-g12-acc-2080',
+    coverageStatus: 'partial',
     subjectId: 'g12-mgmt-acc',
     grade: '12',
     stream: 'management',
@@ -141,6 +143,7 @@ $$P + \\frac{1}{2}\\rho v^2 + \\rho g h = \\text{constant}$$
   },
   {
     id: 'mp-g10-sci-2080',
+    coverageStatus: 'partial',
     subjectId: 'g10-sci',
     grade: '10',
     stream: 'general',
@@ -213,6 +216,7 @@ $$g' = \\frac{40.02 \\times 10^{13}}{10^{14}} = 4.002 \\text{ m/s}^2 \\approx 4.
   },
   {
     id: 'mp-g8-sci-2080',
+    coverageStatus: 'partial',
     subjectId: 'g8-sci',
     grade: '8',
     stream: 'general',
