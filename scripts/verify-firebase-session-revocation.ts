@@ -43,6 +43,13 @@ async function run() {
   assert.equal(classifyFirebaseTokenFailure(new Error('Authentication token audience mismatch.')), 'PROJECT_CONFIGURATION_MISMATCH');
   assert.equal(classifyFirebaseTokenFailure(new Error('Authentication session has expired.')), 'TOKEN_EXPIRED');
   assert.equal(classifyFirebaseTokenFailure(new Error('Firebase session is invalid or has been revoked.')), 'TOKEN_REVOKED_OR_DISABLED');
+  assert.equal(classifyFirebaseTokenFailure(new Error('Firebase lookup did not return exactly one Firebase account; session is invalid or revoked.')), 'FIREBASE_ACCOUNT_NOT_FOUND');
+  assert.equal(classifyFirebaseTokenFailure(new Error('Firebase account UID does not match the token subject; session is invalid or revoked.')), 'FIREBASE_ACCOUNT_UID_MISMATCH');
+  assert.equal(classifyFirebaseTokenFailure(new Error('Firebase account is disabled; its session is revoked.')), 'FIREBASE_ACCOUNT_DISABLED');
+  assert.equal(classifyFirebaseTokenFailure(new Error('Firebase account disabled status is malformed; session cannot be confirmed as unrevoked.')), 'FIREBASE_ACCOUNT_STATUS_UNKNOWN');
+  assert.equal(classifyFirebaseTokenFailure(new Error('Firebase account revocation boundary is missing; session cannot be confirmed as unrevoked.')), 'FIREBASE_REVOCATION_TIMESTAMP_MISSING');
+  assert.equal(classifyFirebaseTokenFailure(new Error('Firebase account revocation boundary is invalid; session cannot be confirmed as unrevoked.')), 'FIREBASE_REVOCATION_TIMESTAMP_INVALID');
+  assert.equal(classifyFirebaseTokenFailure(new Error('Firebase token predates the Firebase revocation boundary; session has been revoked.')), 'TOKEN_REVOKED_BEFORE_LAST_SIGN_IN');
   assert.equal(classifyFirebaseTokenFailure(new Error('Authentication token signature verification failed.')), 'SIGNING_KEY_VALIDATION_FAILED');
   assert.equal(classifyFirebaseTokenFailure(new Error('Authentication token timestamps are invalid.')), 'TOKEN_CLAIMS_INVALID');
   assert.equal(classifyFirebaseTokenFailure(new Error('unexpected verification failure')), 'TOKEN_VALIDATION_FAILED');
@@ -104,6 +111,34 @@ async function run() {
   });
   assert.equal(healthy.uid, uid);
 
+  // Match Firebase Admin SDK defaults: omitted disabled means enabled, and an
+  // omitted validSince means Firebase has no recorded revocation boundary.
+  const enabledWithoutDisabledField = await verifyFirebaseIdToken(token, {
+    ...options,
+    fetchImpl: lookup({ users: [{ localId: uid, validSince: String(authTime - 1) }] }),
+  });
+  assert.equal(enabledWithoutDisabledField.uid, uid);
+
+  const accountWithoutRevocationBoundary = await verifyFirebaseIdToken(token, {
+    ...options,
+    fetchImpl: lookup({ users: [{ localId: uid, disabled: false }] }),
+  });
+  assert.equal(accountWithoutRevocationBoundary.uid, uid);
+
+  const accountWithBothOptionalFieldsOmitted = await verifyFirebaseIdToken(token, {
+    ...options,
+    fetchImpl: lookup({ users: [{ localId: uid }] }),
+  });
+  assert.equal(accountWithBothOptionalFieldsOmitted.uid, uid);
+
+  await assert.rejects(
+    () => verifyFirebaseIdToken(token, {
+      ...options,
+      fetchImpl: lookup({ users: [{ localId: uid, validSince: String(authTime - 1), disabled: null }] }),
+    }),
+    /disabled status is malformed/i,
+  );
+
   // Firebase's validSince timestamp is the boundary before which tokens are revoked.
   const boundary = await verifyFirebaseIdToken(token, {
     ...options,
@@ -143,10 +178,8 @@ async function run() {
 
   for (const malformed of [
     { users: [] },
-    { users: [{ localId: uid, disabled: false }] },
     { users: [{ localId: uid, validSince: '', disabled: false }] },
     { users: [{ localId: uid, validSince: 'not-a-timestamp', disabled: false }] },
-    { users: [{ localId: uid, validSince: String(authTime - 1) }] },
     { users: [
       { localId: uid, validSince: String(authTime - 1), disabled: false },
       { localId: uid, validSince: String(authTime - 1), disabled: false },

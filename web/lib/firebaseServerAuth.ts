@@ -43,6 +43,13 @@ export class FirebaseSessionStatusUnavailableError extends Error {
 export type FirebaseTokenDiagnosticCode =
   | 'PROJECT_CONFIGURATION_MISMATCH'
   | 'TOKEN_EXPIRED'
+  | 'FIREBASE_ACCOUNT_NOT_FOUND'
+  | 'FIREBASE_ACCOUNT_UID_MISMATCH'
+  | 'FIREBASE_ACCOUNT_DISABLED'
+  | 'FIREBASE_ACCOUNT_STATUS_UNKNOWN'
+  | 'FIREBASE_REVOCATION_TIMESTAMP_MISSING'
+  | 'FIREBASE_REVOCATION_TIMESTAMP_INVALID'
+  | 'TOKEN_REVOKED_BEFORE_LAST_SIGN_IN'
   | 'TOKEN_REVOKED_OR_DISABLED'
   | 'SIGNING_KEY_VALIDATION_FAILED'
   | 'TOKEN_CLAIMS_INVALID'
@@ -54,6 +61,13 @@ export function classifyFirebaseTokenFailure(error: unknown): FirebaseTokenDiagn
     return 'PROJECT_CONFIGURATION_MISMATCH';
   }
   if (message.includes('expired')) return 'TOKEN_EXPIRED';
+  if (message.includes('exactly one firebase account')) return 'FIREBASE_ACCOUNT_NOT_FOUND';
+  if (message.includes('account uid does not match')) return 'FIREBASE_ACCOUNT_UID_MISMATCH';
+  if (message.includes('account is disabled')) return 'FIREBASE_ACCOUNT_DISABLED';
+  if (message.includes('disabled status is malformed')) return 'FIREBASE_ACCOUNT_STATUS_UNKNOWN';
+  if (message.includes('revocation boundary is missing')) return 'FIREBASE_REVOCATION_TIMESTAMP_MISSING';
+  if (message.includes('revocation boundary is invalid')) return 'FIREBASE_REVOCATION_TIMESTAMP_INVALID';
+  if (message.includes('predates the firebase revocation boundary')) return 'TOKEN_REVOKED_BEFORE_LAST_SIGN_IN';
   if (message.includes('revoked') || message.includes('disabled')) {
     return 'TOKEN_REVOKED_OR_DISABLED';
   }
@@ -106,22 +120,38 @@ async function verifyFirebaseSessionNotRevoked(
     throw new FirebaseSessionStatusUnavailableError();
   }
   const account = Array.isArray(users) && users.length === 1 ? users[0] : undefined;
-  const validSinceRaw = account?.validSince;
+  if (!account) {
+    throw new Error('Firebase lookup did not return exactly one Firebase account; session is invalid or revoked.');
+  }
+  if (account.localId !== uid) {
+    throw new Error('Firebase account UID does not match the token subject; session is invalid or revoked.');
+  }
+  if (account.disabled === true) {
+    throw new Error('Firebase account is disabled; its session is revoked.');
+  }
+  // Match Firebase Admin SDK UserRecord semantics: an omitted disabled field
+  // means the account is enabled. Reject malformed explicit values, not absence.
+  if (account.disabled !== undefined && account.disabled !== false) {
+    throw new Error('Firebase account disabled status is malformed; session cannot be confirmed as unrevoked.');
+  }
+
+  const validSinceRaw = account.validSince;
+  // Firebase Admin SDK treats a missing tokensValidAfterTime as no recorded
+  // revocation boundary. Only compare auth_time when Firebase supplies one.
+  if (validSinceRaw === undefined) return;
+  if (validSinceRaw === null || validSinceRaw === '') {
+    throw new Error('Firebase account revocation boundary is missing; session cannot be confirmed as unrevoked.');
+  }
   const validSinceIsNumericString = typeof validSinceRaw === 'string' &&
-    validSinceRaw.length > 0 &&
     Array.from(validSinceRaw).every((character) => character >= '0' && character <= '9');
   const validSince = validSinceIsNumericString
     ? Number(validSinceRaw)
     : typeof validSinceRaw === 'number' ? validSinceRaw : Number.NaN;
-  if (
-    !account ||
-    account.localId !== uid ||
-    account.disabled !== false ||
-    !Number.isSafeInteger(validSince) ||
-    validSince < 0 ||
-    authTimeSeconds < validSince
-  ) {
-    throw new Error('Firebase session is invalid or has been revoked.');
+  if (!Number.isSafeInteger(validSince) || validSince < 0) {
+    throw new Error('Firebase account revocation boundary is invalid; session cannot be confirmed as unrevoked.');
+  }
+  if (authTimeSeconds < validSince) {
+    throw new Error('Firebase token predates the Firebase revocation boundary; session has been revoked.');
   }
 }
 
