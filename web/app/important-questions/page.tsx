@@ -79,13 +79,17 @@ function ImportantQuestionsContent() {
 
   // Cascading change handlers
   const handleGradeChange = (grade: string) => {
+    const nextStream = grade === '11' || grade === '12'
+      ? (selectedStream === 'general' ? 'all' : selectedStream)
+      : 'all';
     setSelectedGrade(grade);
+    setSelectedStream(nextStream);
     setSelectedSubject('all');
     setSelectedChapter('all');
     setSelectedTopic('all');
     updateUrl({
       grade,
-      stream: selectedStream,
+      stream: nextStream,
       subjectId: undefined,
       chapterId: undefined,
       topic: undefined,
