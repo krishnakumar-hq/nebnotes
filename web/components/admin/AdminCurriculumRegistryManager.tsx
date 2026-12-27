@@ -78,9 +78,9 @@ export function AdminCurriculumRegistryManager({ user, canManage }: { user: User
   const sourceTitle = programme === 'school'
     ? entryType === 'subject' ? sourceSubject?.name || '' : sourceChapter?.title || ''
     : entryType === 'course' ? sourceCourse?.title || '' : sourceUnit?.title || '';
-  const sourceDescription = programme === 'school'
+  const sourceDescription = (programme === 'school'
     ? entryType === 'subject' && typeof sourceSubject?.description === 'string' ? sourceSubject.description : ''
-    : entryType === 'course' ? sourceCourse?.description || '' : '';
+    : entryType === 'course' ? sourceCourse?.description || '' : '').slice(0, 2000);
   const selectedRecord = items.find((item) => item.id === registryId && item.programme === programme && item.entryType === entryType) || null;
   const version = selectedRecord?.version || 0;
 
