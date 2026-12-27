@@ -118,16 +118,6 @@ export function SubjectDetailContent({ previewSubjectId, previewItem }: { previe
   const renderSpecializedSubject = (hub: React.ReactNode) => (
     <>
       <div className="mx-auto max-w-7xl min-w-0 px-4 pt-5 sm:px-6 lg:px-8">
-        <div className="mb-4">
-          <Link
-            prefetch={false}
-            href={`/grades/${subject.grade}`}
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#0071E3] hover:underline"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to Grade {subject.grade} Subjects
-          </Link>
-        </div>
         <Breadcrumb
           items={[
             { label: `Grade ${subject.grade} Subjects`, href: `/grades/${subject.grade}` },
