@@ -81,6 +81,8 @@ assert.match(solutions, /useState\(initialType === 'mcq'\)/, 'MCQ filter opens t
 assert.match(solutions, /setMcqPracticeOpen\(nextType === 'mcq'\)/, 'MCQ filter keeps the attempt panel open');
 assert.match(solutions, /id="question-bank-mcq-practice"/, 'MCQ practice anchor exists');
 assert.match(contactPage, /id="contact-form"/, 'contact form has a direct scroll target');
+assert.doesNotMatch(contactPage, /contribut/i, 'Contact page contains no contribution wording or action');
+assert.ok(footer.includes('href="/contribute-notes"'), 'Contribute Notes footer action opens its dedicated route');
 const miniCalendar = read('web/components/calendar/MiniNepalCalendar.tsx');
 assert.match(miniCalendar, /getCurrentNepalDate/);
 assert.match(miniCalendar, /generateBSMonthGrid/);
