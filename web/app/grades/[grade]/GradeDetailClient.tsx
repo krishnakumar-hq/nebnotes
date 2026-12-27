@@ -149,9 +149,9 @@ function GradeDetailContent({ gradeId }: { gradeId: GradeId }) {
           {selectedStream !== 'all' ? ` (${selectedStream.charAt(0).toUpperCase() + selectedStream.slice(1)} Stream)` : ''}
         </span>
 
-        <label className="flex min-h-10 w-full items-center gap-2 rounded-xl border border-[#D2D2D7] bg-white px-3 text-sm shadow-sm sm:w-64">
-          <Search className="h-4 w-4 shrink-0 text-[#86868B]" aria-hidden="true" />
-          <input type="search" aria-label="Search subjects by name or curriculum code" value={subjectQuery} onChange={(event) => setSubjectQuery(event.target.value)} placeholder="Search subjects or codes" className="min-w-0 w-full bg-transparent text-sm text-[#1D1D1F] outline-none placeholder:text-[#86868B]" />
+        <label className="flex min-h-10 w-full items-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] px-3 text-sm text-[var(--color-foreground)] shadow-sm sm:w-64">
+          <Search className="h-4 w-4 shrink-0 text-[var(--color-muted-foreground)]" aria-hidden="true" />
+          <input type="search" aria-label="Search subjects by name or curriculum code" value={subjectQuery} onChange={(event) => setSubjectQuery(event.target.value)} placeholder="Search subjects or codes" className="min-w-0 w-full bg-transparent text-sm text-[var(--color-foreground)] outline-none placeholder:text-[var(--color-muted-foreground)]" />
         </label>
 
         {isHigherSec && (
