@@ -100,6 +100,8 @@ async function checkStudentVisibility() {
   const noticesResponse = await fetch(noticesUrl, { cache: 'no-store' });
   assert.equal(noticesResponse.status, 200, 'public notice content endpoint must be available');
   const noticesBody = await noticesResponse.json();
+  assert.equal(noticesBody.source, 'cloudflare-d1', 'public notices must be served from the active D1 binding, not static fallback');
+  assert.notEqual(noticesBody.unavailable, true, 'public content D1 must be available');
   assert.ok(Array.isArray(noticesBody.items), 'public content endpoint must return a published-content list');
   assert.ok(noticesBody.items.every((item) => item.status === 'published'), 'draft content must never be returned by the public content endpoint');
 
