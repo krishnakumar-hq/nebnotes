@@ -224,7 +224,7 @@ test('contact page presents one contribution email and one direct social contact
   await expect(page.getByRole('heading', { name: 'Contribute Notes' })).toBeVisible();
 
   const emailLink = page.getByRole('link', { name: 'Email Your Contribution' });
-  await expect(emailLink).toHaveAttribute('href', /^mailto:nebnotes1@gmail.com\\?/);
+  await expect(emailLink).toHaveAttribute('href', /^mailto:nebnotes1@gmail\.com\?/);
 
   const instagramLink = page.getByRole('link', { name: 'Instagram account' });
   await expect(instagramLink).toHaveAttribute('href', 'https://www.instagram.com/nebnotesnepal/');
