@@ -11,6 +11,8 @@ import { EDITOR_SCHOOL_NOTE_IDS_BY_CHAPTER } from '../../../../shared/data/edito
 import { useStaticContentVisibility } from '../../../lib/useStaticContentVisibility';
 import type { ManagedSiteContent } from '../../../../shared/data/managedSiteContent';
 import { PublishedContentFeed } from '../../../components/PublishedContentFeed';
+import { SubjectAcademicBadges, SubjectAcademicSummary } from '../../../components/SubjectAcademicMetadata';
+import { getSubjectDisplayCode } from '../../../../shared/subjectAcademicMetadata';
 
 const SubjectHeader3D = dynamic(() => import('../../../components/3d/SubjectHeader3D').then((m) => m.SubjectHeader3D), { ssr: false });
 const ChemistrySubjectIndex = dynamic(() => import('../../../components/ChemistrySubjectIndex').then((m) => m.ChemistrySubjectIndex), { ssr: false });
@@ -112,24 +114,34 @@ export function SubjectDetailContent({ previewSubjectId, previewItem }: { previe
     );
   }
 
+
+  const renderSpecializedSubject = (hub: React.ReactNode) => (
+    <>
+      <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 lg:px-8">
+        <SubjectAcademicSummary subject={subject} />
+      </div>
+      {hub}
+      <PublishedContentFeed destinationType="subject" destinationId={subjectId} previewItem={previewItem} />
+    </>
+  );
   if (subjectId === 'g11-sci-chem') {
-    return <><ChemistrySubjectIndex /><PublishedContentFeed destinationType="subject" destinationId={subjectId} previewItem={previewItem} /></>;
+    return renderSpecializedSubject(<ChemistrySubjectIndex />);
   }
 
   if (subjectId === 'g11-sci-physics') {
-    return <><PhysicsSubjectIndex /><PublishedContentFeed destinationType="subject" destinationId={subjectId} previewItem={previewItem} /></>;
+    return renderSpecializedSubject(<PhysicsSubjectIndex />);
   }
 
   if (subjectId === 'g11-sci-cs' || subjectId === 'g11-mgmt-cs' || subjectId === 'g11-cs') {
-    return <><ComputerSubjectIndex /><PublishedContentFeed destinationType="subject" destinationId={subjectId} previewItem={previewItem} /></>;
+    return renderSpecializedSubject(<ComputerSubjectIndex />);
   }
 
   if (subjectId === 'g11-eng') {
-    return <><Grade11EnglishSubjectIndex /><PublishedContentFeed destinationType="subject" destinationId={subjectId} previewItem={previewItem} /></>;
+    return renderSpecializedSubject(<Grade11EnglishSubjectIndex />);
   }
 
   if (subjectId === 'g12-eng') {
-    return <><EnglishSubjectIndex /><PublishedContentFeed destinationType="subject" destinationId={subjectId} previewItem={previewItem} /></>;
+    return renderSpecializedSubject(<EnglishSubjectIndex />);
   }
 
   return (
@@ -139,6 +151,7 @@ export function SubjectDetailContent({ previewSubjectId, previewItem }: { previe
       {/* Prominent Back Link to Grade Subjects */}
       <div className="flex items-center justify-between">
         <Link
+          prefetch={false}
           href={`/grades/${subject.grade}`}
           className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#0071E3] hover:underline transition-colors"
         >
@@ -160,14 +173,10 @@ export function SubjectDetailContent({ previewSubjectId, previewItem }: { previe
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
           <div className="space-y-4 max-w-3xl flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#0071E3]/10 text-[#0071E3] border border-[#0071E3]/20 uppercase tracking-wider">
-                {subject.code} • Class {subject.grade}
+              <span className="max-w-full break-words rounded-full border border-[#0071E3]/20 bg-[#0071E3]/10 px-3 py-1 text-xs font-bold text-[#0071E3]">
+                {getSubjectDisplayCode(subject)} • Grade {subject.grade}
               </span>
-              {subject.stream && (
-                <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#F5F5F7] text-[#1D1D1F] capitalize border border-[#E5E5EA]">
-                  {subject.stream} Stream
-                </span>
-              )}
+              <SubjectAcademicBadges subject={subject} />
               <span className="text-xs font-medium px-3 py-1 rounded-full bg-[#F5F5F7] text-[#6E6E73]">
                 {chapters.length} {chapters.length === 1 ? 'Chapter' : 'Chapters'}
               </span>
@@ -196,6 +205,8 @@ export function SubjectDetailContent({ previewSubjectId, previewItem }: { previe
           <div className="hidden lg:flex items-center justify-center shrink-0">
             <SubjectHeader3D subjectName={subject.name} grade={String(subject.grade)} />
           </div>
+        <SubjectAcademicSummary subject={subject} />
+
         </div>
 
         {/* Quick Resource Links (Only shown if resources exist) */}
