@@ -171,6 +171,7 @@ def _load_draft_files(draft_root: Path, output_path: Path):
         drafts.append({
             "source": path,
             "contentType": kind,
+            "contentLabel": str(item.get("contentLabel") or ""),
             "title": str(item.get("title") or ""),
             "summary": str(item.get("summary") or ""),
             "question": question,
@@ -207,6 +208,7 @@ def export_draft_library_backup(draft_root: Path, public_root: Path, output_path
     for draft in drafts:
         record_payload = {
             "contentType": draft["contentType"],
+            "contentLabel": draft["contentLabel"],
             "title": draft["title"],
             "summary": draft["summary"],
             "question": draft["question"],
@@ -245,6 +247,7 @@ def export_draft_library_backup(draft_root: Path, public_root: Path, output_path
     for draft in drafts:
         record_payload = {
             "contentType": draft["contentType"],
+            "contentLabel": draft["contentLabel"],
             "title": draft["title"],
             "summary": draft["summary"],
             "question": draft["question"],
