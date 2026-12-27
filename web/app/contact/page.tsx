@@ -11,9 +11,7 @@ import {
   Send,
   CheckCircle2,
   AlertCircle,
-  HelpCircle,
   MessageSquare,
-  Sparkles,
   ShieldCheck,
   RefreshCw,
 } from 'lucide-react';
