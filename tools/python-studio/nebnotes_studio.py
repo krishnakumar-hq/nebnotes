@@ -4477,7 +4477,8 @@ class ContentStudio(tk.Tk):
                     dest_dir, public_prefix = self._package_media_destination(asset_kind, context, suffix)
                     dest_dir = self._safe_package_media_directory(dest_dir)
                     full_digest = hashlib.sha256(raw_bytes).hexdigest()
-                    stored_name = f"{slug(Path(str(asset.get('file')).stem)[:32])}-{full_digest[:12]}{suffix}"
+                    stored_stem = slug(Path(str(asset.get("file"))).stem)[:32]
+                    stored_name = f"{stored_stem}-{full_digest[:12]}{suffix}"
                     destination = dest_dir / stored_name
                     if destination.is_symlink():
                         raise ValueError(f"Refusing to reuse a symbolic link at the media destination: {destination.name}")
