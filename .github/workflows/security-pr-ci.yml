@@ -6,7 +6,9 @@ permissions:
 
 concurrency:
   group: nebnotes-security-ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  # A long security/browser run must not be terminated by another event
+  # sharing this PR group. Queue the next run instead of cancelling the active one.
+  cancel-in-progress: false
 
 on:
   pull_request:
