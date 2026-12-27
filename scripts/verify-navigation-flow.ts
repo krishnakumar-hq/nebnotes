@@ -162,7 +162,6 @@ function runVerification() {
   assert(contactPageCode.includes('Student Feedback & Suggestions') && contactPageCode.includes('id="contact-form"'), 'Contact page retains the feedback form');
   assert(contactPageCode.includes('<SocialLinks variant="contact" />'), 'Contact page retains official social accounts');
   assert(!/contribut/i.test(contactPageCode), 'Contact page contains no contribution wording or action');
-  assert(!/contribut/i.test(contactPageCode), 'Contact page has no contribution copy or CTA');
   assert(contributePageCode.includes('Contribute Notes') && contributePageCode.includes('Email Your Contribution'), 'Contribution page contains its own submission actions');
   assert(!/Contact NEB Notes Nepal|Student Feedback & Suggestions|SocialLinks|contact-form|Contact Us/i.test(contributePageCode), 'Contribution page contains no Contact section or feedback form');
   assert(homeClientCode.includes('href="/contact#contact-neb-notes"'), 'Homepage Contact Us opens only the Contact page');
