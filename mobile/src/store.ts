@@ -12,7 +12,7 @@ import {
   GradeId,
   StreamId,
 } from '../../shared';
-import { filterSubjectsByAcademicScope, subjectBelongsToStream } from '../../shared/subjectAcademicMetadata';
+import { filterSubjectsByAcademicScope, findSubjectForAcademicScope, subjectBelongsToStream } from '../../shared/subjectAcademicMetadata';
 
 export interface MobileBookmark {
   id: string;
@@ -82,9 +82,8 @@ class MobileDataStore {
     return SOLVED_QUESTIONS.filter((q) => {
       if (filter?.grade && q.grade !== filter.grade) return false;
       if (filter?.stream) {
-        const subject = SUBJECTS.find((item) => item.id === q.subjectId);
-        if (subject && !subjectBelongsToStream(subject, filter.stream)) return false;
-        if (!subject && q.stream && q.stream !== filter.stream) return false;
+        const subject = findSubjectForAcademicScope(SUBJECTS, q.subjectId);
+        if (!subject || !subjectBelongsToStream(subject, filter.stream)) return false;
       }
       if (filter?.subjectId && q.subjectId !== filter.subjectId) return false;
       if (filter?.chapterId && q.chapterId !== filter.chapterId) return false;
@@ -123,9 +122,8 @@ class MobileDataStore {
     return IMPORTANT_QUESTIONS.filter((iq) => {
       if (filter?.grade && iq.grade !== filter.grade) return false;
       if (filter?.stream) {
-        const subject = SUBJECTS.find((item) => item.id === iq.subjectId);
-        if (subject && !subjectBelongsToStream(subject, filter.stream)) return false;
-        if (!subject && iq.stream && iq.stream !== filter.stream) return false;
+        const subject = findSubjectForAcademicScope(SUBJECTS, iq.subjectId);
+        if (!subject || !subjectBelongsToStream(subject, filter.stream)) return false;
       }
       if (filter?.subjectId && iq.subjectId !== filter.subjectId) return false;
       if (filter?.chapterId && iq.chapterId !== filter.chapterId) return false;
