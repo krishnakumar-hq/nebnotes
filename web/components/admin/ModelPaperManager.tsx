@@ -58,6 +58,7 @@ export function ModelPaperManager({ user }: { user: User }) {
   const [summary, setSummary] = useState('');
   const [academicYear, setAcademicYear] = useState('2083');
   const [examinationType, setExaminationType] = useState<ModelPaper['examinationType']>('practice_model_set');
+  const [coverageStatus, setCoverageStatus] = useState<'complete' | 'partial'>('complete');
   const [fullMarks, setFullMarks] = useState('75');
   const [passMarks, setPassMarks] = useState('27');
   const [timeAllowedHours, setTimeAllowedHours] = useState('3');
@@ -125,6 +126,7 @@ export function ModelPaperManager({ user }: { user: User }) {
     setSummary('');
     setAcademicYear('2083');
     setExaminationType('practice_model_set');
+    setCoverageStatus('complete');
     setFullMarks('75');
     setPassMarks('27');
     setTimeAllowedHours('3');
@@ -151,6 +153,7 @@ export function ModelPaperManager({ user }: { user: User }) {
       setSummary(item.summary || '');
       setAcademicYear(paper.academicYear || '2083');
       setExaminationType(paper.examinationType);
+      setCoverageStatus(paper.coverageStatus === 'partial' ? 'partial' : 'complete');
       setFullMarks(String(paper.fullMarks));
       setPassMarks(String(paper.passMarks));
       setTimeAllowedHours(String(paper.timeAllowedHours));
@@ -261,6 +264,12 @@ export function ModelPaperManager({ user }: { user: User }) {
       const questionCount = paperSections.reduce((sum, section) => sum + section.questions.length, 0);
       if (!questionCount && !safePaperUrl) throw new Error('Add at least one question or provide a secure source-paper URL.');
       if (questionCount > 250) throw new Error('A model paper may contain up to 250 question items.');
+      if (coverageStatus === 'partial' && !safePaperUrl) {
+        throw new Error('A partial transcription must include an HTTPS link to the complete source paper.');
+      }
+      if (status === 'needs_review' && coverageStatus === 'partial') {
+        throw new Error('A partial transcription cannot be submitted for publication review. Complete the paper first, or keep this partial record as a private draft.');
+      }
       if (status === 'needs_review' && questionCount > 0) {
         const missingSolutions = paperSections.flatMap((section) => section.questions)
           .filter((question) => !question.fullSolution?.trim());
@@ -288,6 +297,7 @@ export function ModelPaperManager({ user }: { user: User }) {
         passMarks: pass,
         timeAllowedHours: duration,
         specificationGridNotes: specificationGridNotes.trim(),
+        coverageStatus: questionCount === 0 ? 'source_only' : coverageStatus,
         ...(safePaperUrl ? { paperFileUrl: safePaperUrl } : {}),
         ...(sourceLabel.trim() ? { sourceLabel: sourceLabel.trim() } : {}),
         sections: paperSections,
@@ -353,6 +363,9 @@ export function ModelPaperManager({ user }: { user: User }) {
         <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-950">
           Drafts and review submissions remain private. This editor has no direct publish or delete action. Public visibility still requires the existing Editorial Review workflow, publish permission and recent reauthentication.
         </div>
+        <p className="mt-2 text-xs leading-5 text-[#66736A]">Source-only papers are stored as links. Partial transcriptions require an HTTPS source and cannot be submitted for publication. Complete structured papers must have full worked answers and section totals that match the paper marks before review.</p>
+        <div className="hidden">
+        </div>
       </div>
 
       {error && <div role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{error}</div>}
@@ -366,6 +379,7 @@ export function ModelPaperManager({ user }: { user: User }) {
             <label className="sm:col-span-2"><span className={labelClass}>Paper title</span><input className={inputClass} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Grade 12 Chemistry Model Question Set A" maxLength={200} /></label>
             <label><span className={labelClass}>Academic year / session</span><input className={inputClass} value={academicYear} onChange={(event) => setAcademicYear(event.target.value)} placeholder="2083/84" maxLength={80} /></label>
             <label><span className={labelClass}>Paper classification</span><select className={inputClass} value={examinationType} onChange={(event) => setExaminationType(event.target.value as ModelPaper['examinationType'])}><option value="practice_model_set">Practice model set</option><option value="neb_official_sample">NEB official sample paper</option><option value="neb_past_paper">Past examination paper</option></select></label>
+            <label><span className={labelClass}>Transcription coverage</span><select className={inputClass} value={coverageStatus} onChange={(event) => setCoverageStatus(event.target.value as 'complete' | 'partial')}><option value="complete">Complete structured paper</option><option value="partial">Partial transcription (draft only)</option></select></label>
             <label><span className={labelClass}>Full marks</span><input className={inputClass} type="number" min="1" value={fullMarks} onChange={(event) => setFullMarks(event.target.value)} /></label>
             <label><span className={labelClass}>Pass marks</span><input className={inputClass} type="number" min="0" value={passMarks} onChange={(event) => setPassMarks(event.target.value)} /></label>
             <label><span className={labelClass}>Time allowed (hours)</span><input className={inputClass} type="number" min="0.25" max="12" step="0.25" value={timeAllowedHours} onChange={(event) => setTimeAllowedHours(event.target.value)} /></label>
