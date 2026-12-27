@@ -183,7 +183,7 @@ export const GRADE11_MANAGEMENT_SUBJECTS: Subject[] = [
     nepaliName: 'सामाजिक अध्ययन तथा जीवनोपयोगी शिक्षा (कक्षा ११)',
     grade: '11',
     applicableStreams: ['science', 'management', 'humanities', 'education', 'law'],
-        category: 'compulsory',
+    category: 'compulsory',
     description:
       'Contemporary Nepali Society, Constitution & Democratic Governance, Federal Structure of Nepal, Cultural Heritage, Sustainable Economic Development, Environment and Disaster Management, and Critical Life Skills (Communication, Empathy, Problem Solving).',
     creditHours: 4,
