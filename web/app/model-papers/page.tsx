@@ -77,7 +77,7 @@ export default function ModelPapersPage() {
 
       <div className="bg-[#F5F5F7] rounded-2xl p-4 border border-[#E5E5EA] grid gap-3 sm:grid-cols-2 items-end">
         <label className="block">
-          <span className="mb-1.5 block text-xs font-semibold text-[#526256]">Choose grade / class</span>
+          <span className="mb-1.5 block text-xs font-semibold text-[#51645A]">Choose grade / class</span>
           <select
             value={selectedGrade}
             onChange={(event) => changeGrade(event.target.value)}
@@ -91,7 +91,7 @@ export default function ModelPapersPage() {
           </select>
         </label>
         <label className="block">
-          <span className="mb-1.5 block text-xs font-semibold text-[#526256]">Choose subject with an available paper</span>
+          <span className="mb-1.5 block text-xs font-semibold text-[#51645A]">Choose subject with an available paper</span>
           <select
             value={selectedSubject}
             onChange={(event) => changeSubject(event.target.value)}
@@ -171,7 +171,7 @@ export default function ModelPapersPage() {
                 <div className="rounded-xl border border-[#E5E5EA] bg-[#F8F9FA] p-4 text-sm text-[#5E6670]">
                   <div className="flex items-center gap-2 font-semibold text-[#29323B]"><FileText className="h-4 w-4" />Full paper hosted at the source</div>
                   <p className="mt-1 text-xs leading-5">This is a source-only listing. The question text and worked answers have not been transcribed into the NEB Notes structured reader.</p>
-                  {sourceUrl && <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#0071E3] hover:underline">Open the source paper <ExternalLink className="h-3 w-3" /></a>}
+                  {sourceUrl && <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#004B7D] hover:underline">Open the source paper <ExternalLink className="h-3 w-3" /></a>}
                 </div>
               )}
               {coverageStatus === 'partial' && (
