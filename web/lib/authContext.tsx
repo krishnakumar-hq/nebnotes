@@ -295,27 +295,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       if (docSnap.exists()) {
         const data = docSnap.data() as UserProfile;
 
-        // Legacy profiles created before server-enforced account status may
-        // initialize the field once as active. Firestore rules permit only
-        // this one-time missing -> active transition; existing non-active or
-        // malformed states can only be changed by the primary owner.
-        if (data.accountStatus === undefined) {
-          const initializedAt = new Date().toISOString();
-          try {
-            await updateDoc(userDocRef, {
-              accountStatus: 'active',
-              accountStatusUpdatedAt: initializedAt,
-            });
-            data.accountStatus = 'active';
-            data.accountStatusUpdatedAt = initializedAt;
-          } catch (initializationError) {
-            console.warn(
-              'Legacy student account status could not be initialized; protected access remains unavailable until verified.',
-              initializationError
-            );
-          }
-        }
-
         setProfile(data);
         setNeedsProfileCompletion(false);
       } else {
