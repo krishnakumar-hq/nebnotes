@@ -257,10 +257,13 @@ async function run() {
   assert.ok(((await anotherProtectedCourse.json() as any).resources).every((item: any) => item.unitNumber === 1), 'other protected course stays protected');
 
   const storageRules = readFileSync(resolve(__dirname, '../storage.rules'), 'utf8');
-  assert.match(storageRules, /match \/bachelors\/protected\/\{allPaths=\*\*\}[\s\S]*?allow read: if isEmailVerified\(\) \|\| isAdmin\(\);/);
+  assert.match(storageRules, /match \/bachelors\/protected\/\{allPaths=\*\*\}[\s\S]*?allow read: if \(isEmailVerified\(\) && isStudentAccountActive\(\)\) \|\| isAdmin\(\);/);
+  assert.match(storageRules, /firestore\.exists\(userPath\)[\s\S]*?firestore\.get\(userPath\)\.data\.accountStatus == 'active'/);
   assert.match(storageRules, /match \/\{allPaths=\*\*\}[\s\S]*?allow read, write: if false;/);
   const firestoreRules = readFileSync(resolve(__dirname, '../firestore.rules'), 'utf8');
-  assert.match(firestoreRules, /resource\.data\.unitNumber == 1[\s\S]*?isEmailVerified\(\) && resource\.data\.unitNumber is int && resource\.data\.unitNumber >= 2/);
+  assert.match(firestoreRules, /isEmailVerified\(\) && isStudentAccountActive\(\) && resource\.data\.unitNumber is int && resource\.data\.unitNumber >= 2/);
+  assert.match(firestoreRules, /allow update: if isValidUserUpdate\(userId\) \|\| isValidAccountStatusUpdate\(userId\);/);
+  assert.match(firestoreRules, /allow delete: if false;/, 'students cannot delete the profile document that holds their account status');
   const serverRegistry = readFileSync(resolve(__dirname, '../shared/data/bachelors/serverProtectedResources.ts'), 'utf8');
   assert.match(serverRegistry, /Server-only protected/);
 
