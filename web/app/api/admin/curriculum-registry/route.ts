@@ -9,11 +9,11 @@ import {
   CSIT_COURSES_SEM_7_TO_8,
 } from '../../../../../shared/data/bachelors/csitCoursesSem7to8';
 import { CHAPTERS, SUBJECTS } from '../../../../../shared/data/curriculum';
-import { getAnalyticsDb } from '../../../../../lib/analytics/d1Client';
-import { createSecureId } from '../../../../../lib/secureIds';
-import { logSecurityAudit, requirePermission } from '../../../../../lib/rbacServer';
-import { recordAdminActivity } from '../../../../../lib/adminActivity';
-import { BoundedRateLimiter, getClientIp } from '../../../../../lib/securityUtils';
+import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
+import { createSecureId } from '../../../../lib/secureIds';
+import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
+import { recordAdminActivity } from '../../../../lib/adminActivity';
+import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 
 const limiter = new BoundedRateLimiter(60_000, 30);
 const HEADERS = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private' };
