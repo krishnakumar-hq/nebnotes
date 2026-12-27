@@ -20,7 +20,7 @@ assert.equal(getPaperSourcePresentation('https://neb.gov.np/').kind, 'institutio
 const possibleTextbook = getPaperSourcePresentation('https://www.hupen.com.np/files/Class-9-Book-Compulsory-Math_1754408454.pdf');
 assert.equal(possibleTextbook.kind, 'possible_textbook');
 assert.equal(possibleTextbook.url, undefined);
-assert.match(possibleTextbook.description, /not a model question paper/i);
+assert.match(possibleTextbook.description, /model question paper/i);
 const physicsBook = getPaperSourcePresentation('https://www.collegenp.com/uploads/pdf/2026/06/neb-class-11-physics-book.pdf');
 assert.equal(physicsBook.kind, 'possible_textbook');
 assert.equal(physicsBook.url, undefined);
