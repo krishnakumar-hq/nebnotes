@@ -71,18 +71,18 @@ export function AdminCustomPermissionProfileManager({
       : [...(ROLE_PERMISSIONS[selectedStaff.role] || [])]);
   }, [selectedUid, selectedStaff?.role, selectedProfile]);
 
-  const permissionGroups: Array<{ title: string; items: Permission[] }> = [
-    { title: 'Content authoring', items: ['content.read', 'content.create', 'content.edit', 'content.review', 'content.publish', 'content.delete'] },
-    { title: 'Students & analytics', items: ['students.read', 'students.support', 'analytics.read'] },
-    { title: 'Administration & security', items: ['dashboard.view', 'admins.read', 'admins.manage', 'developers.read', 'system.monitor', 'security.audit.read', 'security.audit.summary', 'settings.manage'] },
+  const permissionGroups = [
+    { title: 'Content authoring', items: ['content.read', 'content.create', 'content.edit', 'content.review', 'content.publish', 'content.delete'] as Permission[] },
+    { title: 'Students & analytics', items: ['students.read', 'students.support', 'analytics.read'] as Permission[] },
+    { title: 'Administration & security', items: ['dashboard.view', 'admins.read', 'admins.manage', 'developers.read', 'system.monitor', 'security.audit.read', 'security.audit.summary', 'settings.manage'] as Permission[] },
   ].map((group) => ({
     ...group,
-    items: group.items.filter((item) => baseline.includes(item)),
+    items: group.items.filter((item: Permission) => baseline.includes(item)),
   })).filter((group) => group.items.length > 0);
 
   const togglePermission = (permission: Permission, checked: boolean) => {
     setPermissions((current) => checked
-      ? [...new Set([...current, permission])]
+      ? Array.from(new Set<Permission>(current.concat(permission)))
       : current.filter((item) => item !== permission));
   };
 
@@ -93,7 +93,7 @@ export function AdminCustomPermissionProfileManager({
     setError('');
     setNotice('');
     try {
-      const normalizedPermissions = [...new Set(permissions)].filter((item) => baseline.includes(item)).sort();
+      const normalizedPermissions = Array.from(new Set<Permission>(permissions)).filter((item) => baseline.includes(item)).sort();
       const bindingPayload = {
         uid: selectedStaff.uid,
         role: selectedStaff.role,
