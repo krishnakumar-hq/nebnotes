@@ -106,6 +106,9 @@ jobs:
       - name: Run combined security test suites
         run: npm run test:security
 
+      - name: Verify P0 student account enforcement and centralized support reporting
+        run: npm run test:p0-support-reporting
+
       - name: Run Bachelor auth security tests
         run: npm run test:bachelors-auth
 
