@@ -548,7 +548,7 @@ export function AdminShell({
           {helpOpen && (
             <div className="px-4 sm:px-6 lg:px-8 py-3 bg-[#F0F7F2] border-t border-[#C8E6C9] text-xs text-[#1B4332] flex flex-wrap items-center justify-between gap-2">
               <span>
-                <strong>NEB Notes Admin Portal:</strong> All persistent mutations require fresh identity confirmation. School and Bachelor's resources use the same protected academic content and version-history workflows.
+                <strong>NEB Notes Admin Portal:</strong> All persistent mutations require fresh identity confirmation. School and Bachelor&apos;s resources use the same protected academic content and version-history workflows.
               </span>
               <button
                 type="button"
