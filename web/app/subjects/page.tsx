@@ -30,7 +30,7 @@ export default function SubjectsCatalogPage() {
     ).map((subject) => {
       const override = getOverride('subject', subject.id);
       return override
-        ? { ...subject, name: override.title, description: override.description || subject.description }
+        ? { ...subject, name: override.title, description: override.description ?? subject.description }
         : subject;
     });
   }, [selectedGrade, selectedStream, getOverride]);
