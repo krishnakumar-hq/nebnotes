@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: 'Submission is too large.' }, { status: 413, headers: NO_STORE });
   }
 
-  const auth = await verifyVerifiedStudentRequest(req.headers);
+  const auth = await verifyVerifiedStudentRequest(req.headers, { requestUrl: req.url });
   if (!auth.authorized || !auth.uid) {
     return NextResponse.json(
       { ok: false, error: auth.error || 'Sign in with a verified student account to submit answers.' },
