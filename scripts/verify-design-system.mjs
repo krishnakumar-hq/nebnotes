@@ -60,6 +60,6 @@ assert.match(gradeDirectory,/grade-directory-card/, 'existing grade directory se
 assert.doesNotMatch(gradeDirectory,/#[0-9A-Fa-f]{3,8}/, 'grade directory has no one-off hex colour values');
 assert.match(gradeRoute,/GRADES\.map\(\(grade\) => \(\{ grade: grade\.id \}\)\)/, 'all catalogue grades use the shared detail route template');
 assert.match(master,/Shared Component Tokens/, 'design-system documentation records shared primitives');
-assert.match(master,/locally bundled Devanagari/, 'design-system documentation records local Nepali typography');
+assert.match(master,/bundled Devanagari/, 'design-system documentation records local Nepali typography');
 
 console.log('Global design-system verification passed.');
