@@ -144,6 +144,12 @@ const streamFilter = gradeDetail.slice(streamFilterStart, scopeFilterStart);
 check(streamFilter.includes('flex-wrap'), 'Grade stream filters wrap on narrow screens');
 check(!streamFilter.includes('overflow-x-auto'), 'Grade stream filters do not force horizontal scrolling');
 check(gradeDetail.includes('SubjectAcademicBadges'), 'Grade subject cards show standard academic badges');
+check(gradeDetail.includes("label: 'All Streams'"), 'Grade pathway filter exposes the All Streams option');
+check(
+  read('web/app/globals.css').includes('.subject-academic-category-badge--optional-2')
+    && read('web/components/SubjectAcademicMetadata.tsx').includes('subject-academic-category-badge--'),
+  'Optional-subject category badges have a dedicated dark-mode contrast treatment',
+);
 check(gradeDetail.includes('getSubjectDisplayCode'), 'Grade cards prefer canonical CDC codes');
 
 check(subjectsDirectory.includes('subject-directory-filters'), 'Subject directory uses the responsive filter layout');
@@ -155,6 +161,10 @@ check(!subjectsDirectory.includes('min-w-[240px]'), 'Subject directory has no fo
 check(subjectRouteLayout.includes('SUBJECTS.map((subject) => ({ subjectId: subject.id }))'), 'Every catalogue subject receives a generated subject route');
 check(subjectDetail.includes('SubjectAcademicSummary'), 'Subject course details expose curriculum and assessment metadata');
 check(subjectDetail.includes('renderSpecializedSubject'), 'Specialized course hubs use the common subject shell');
+check(
+  !subjectDetail.slice(subjectDetail.indexOf('const renderSpecializedSubject'), subjectDetail.indexOf("if (subjectId === 'g11-sci-chem')")).includes('Back to Grade {subject.grade} Subjects'),
+  'Specialized subject shells do not duplicate the hub Back link',
+);
 check(subjectDetail.includes('Back to Grade {subject.grade} Subjects'), 'Specialized subject hubs provide grade navigation');
 check(subjectDetail.includes('SubjectAcademicBadges'), 'Generic course headers use the shared category badges');
 
