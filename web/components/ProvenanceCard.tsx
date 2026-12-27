@@ -32,9 +32,9 @@ export const ProvenanceCard: React.FC<ProvenanceCardProps> = ({
   title,
   status,
   version = 1,
-  author = 'NEB Notes Preparation Team',
-  verifiedBy = 'Editorial Review',
-  lastUpdated = '2026-10-24',
+  author = 'Contributor not recorded',
+  verifiedBy = 'Independent review not recorded',
+  lastUpdated = 'Not recorded',
   sourceReferences,
 }) => {
   const [reportModalOpen, setReportModalOpen] = useState(false);
@@ -116,8 +116,8 @@ export const ProvenanceCard: React.FC<ProvenanceCardProps> = ({
           <span className="text-nepal-navy font-semibold">{verifiedBy}</span>
         </div>
         <div>
-          <span className="text-gray-400 block mb-0.5 font-medium">Curriculum Alignment</span>
-          <span className="text-nepal-navy font-semibold">CDC Syllabus Aligned</span>
+          <span className="text-gray-400 block mb-0.5 font-medium">Curriculum Context</span>
+          <span className="text-nepal-navy font-semibold">See listed source references</span>
         </div>
         <div>
           <span className="text-gray-400 block mb-0.5 font-medium">Last Updated</span>
@@ -184,7 +184,7 @@ export const ProvenanceCard: React.FC<ProvenanceCardProps> = ({
             </p>
             {reportSubmitted ? (
               <div className="p-4 bg-emerald-50 text-emerald-800 rounded-xl text-xs font-medium text-center">
-                Thank you! Your feedback has been queued for our academic review committee.
+                Thank you. Your correction report has been recorded for editorial review.
               </div>
             ) : (
               <form onSubmit={handleReportSubmit} className="space-y-3">
