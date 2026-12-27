@@ -40,7 +40,11 @@ function createD1(sqlite: DatabaseSync): D1DatabaseLike {
 async function main() {
   const dashboardSource = readFileSync('web/app/dashboard/DashboardClient.tsx', 'utf8');
   const reportSource = readFileSync('web/components/StudentIssueReport.tsx', 'utf8');
+  const contactSource = readFileSync('web/app/api/contact/route.ts', 'utf8');
   assert.match(dashboardSource, /<StudentIssueReport/, 'the authenticated student dashboard exposes the report workflow');
+  assert.match(contactSource, /verifyFirebaseIdToken/, 'authenticated reports still verify the Firebase identity');
+  assert.match(contactSource, /deriveStudentKey/, 'authenticated reports are linked to the pseudonymous student reference');
+  assert.doesNotMatch(contactSource, /verifyActiveStudentAccount/, 'suspended students retain access to the support/appeal channel');
   assert.match(reportSource, /fetch\('\/api\/contact'/, 'student reports submit to the central support endpoint');
   assert.match(reportSource, /Authorization: `Bearer \$\{idToken\}`/, 'student reports include the Firebase identity token');
   assert.match(reportSource, /TurnstileWidget action="contact"/, 'student reports require the contact security challenge');
