@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const read = (file) => readFileSync(resolve(process.cwd(), file), 'utf8');
+const tokens = JSON.parse(read('design-system/neb-notes-nepal/tokens.json'));
+const tokenCss = read('design-system/neb-notes-nepal/tokens.css');
+const globals = read('web/app/globals.css');
+const tailwind = read('web/tailwind.config.ts');
+const layout = read('web/app/layout.tsx');
+const fontLoader = read('web/components/GoogleFontsLoader.tsx');
+const gradeDetail = read('web/app/grades/[grade]/GradeDetailClient.tsx');
+const gradeDirectory = read('web/app/grades/page.tsx');
+const gradeRoute = read('web/app/grades/[grade]/page.tsx');
+const master = read('design-system/neb-notes-nepal/MASTER.md');
+const hasToken = (group, name) => Boolean(tokens[group]?.[name]?.$value);
+
+for (const name of ['primary','secondary','background','foreground','card','border','primary-hover','secondary-hover']) assert.ok(hasToken('color',name), 'colour token: '+name);
+for (const name of ['heading','body','nepali','nepali-serif']) assert.ok(hasToken('font',name), 'font token: '+name);
+for (const name of ['xs','sm','md','lg','xl','2xl','3xl']) assert.ok(hasToken('space',name), 'spacing token: '+name);
+for (const name of ['sm','md','lg','xl','2xl','pill']) assert.ok(hasToken('radius',name), 'radius token: '+name);
+for (const name of ['sm','card','hover','elevated']) assert.ok(hasToken('shadow',name), 'shadow token: '+name);
+for (const name of ['button-height','button-radius','card-radius','card-padding','filter-min-height','filter-gap','page-max-width']) assert.ok(hasToken('component',name), 'component token: '+name);
+assert.equal(typeof tokens.shadow.card.$value, 'object', 'shadow follows the structured design-token format');
+assert.equal(typeof tokens.typography.lineHeight.tight.$value, 'number', 'line-height values use the design-token number type');
+
+for (const name of ['--color-primary:','--color-secondary:','--color-background:','--color-foreground:','--space-md:','--radius-lg:','--radius-pill:','--shadow-card:','--shadow-hover:','--font-nepali:','--button-height:','--card-padding:','--filter-min-height:']) assert.ok(tokenCss.includes(name), 'CSS token export includes '+name);
+for (const font of ['NotoSansDevanagariUI-Regular.ttf','NotoSansDevanagariUI-Bold.ttf','Mukta-Regular.ttf','Mukta-Bold.ttf']) {
+  assert.ok(tokenCss.includes(font), 'local font face configured: '+font);
+  assert.ok(existsSync(resolve(process.cwd(),'web/public/fonts/'+font)), 'local font asset exists: '+font);
+}
+assert.match(tokenCss,/font-display:swap/, 'font faces use swap display');
+
+assert.match(tailwind,/var\(--font-body\)/, 'Tailwind body font uses design token');
+assert.match(tailwind,/var\(--font-nepali\)/, 'Tailwind Nepali font uses design token');
+assert.match(tailwind,/var\(--radius-lg\)/, 'Tailwind radius aliases use design token');
+assert.match(tailwind,/var\(--shadow-card\)/, 'Tailwind shadow aliases use design token');
+for (const selector of ['.neb-button--primary{','.neb-card{','.neb-filter-group{','.neb-filter[aria-pressed="true"]','.neb-grade-page{','.neb-grade-page__grid{']) assert.ok(globals.includes(selector),'shared style is declared: '+selector);
+assert.match(globals,/prefers-reduced-motion:\s*reduce/, 'reduced motion support remains');
+assert.match(globals,/html\[data-theme="dark"\]/, 'existing dark theme has semantic token overrides');
+
+assert.doesNotMatch(layout,/GoogleFontsLoader/, 'root layout does not mount a remote font loader');
+assert.doesNotMatch(fontLoader,/fonts\.googleapis\.com/, 'deprecated font loader makes no external font request');
+assert.match(globals,/design-system\/neb-notes-nepal\/tokens\.css/, 'global stylesheet imports canonical tokens');
+
+assert.match(gradeDetail,/neb-grade-page/, 'all grade detail routes use the shared page shell');
+assert.match(gradeDetail,/neb-card--interactive/, 'subject cards use the shared card primitive');
+assert.match(gradeDetail,/neb-filter-group/, 'pathway and category controls use the shared filter group');
+assert.match(gradeDetail,/neb-filter/, 'pathway and category controls use the shared filter primitive');
+assert.match(gradeDetail,/aria-pressed=\{selectedStream === stream\.id\}/, 'pathway filter pressed state is retained');
+assert.match(gradeDetail,/HIGHER_SECONDARY_STREAMS/, 'Priority 1 academic pathway catalogue is retained');
+assert.match(gradeDetail,/subjectMatchesCategoryFilter/, 'Priority 1 category filtering is retained');
+assert.match(gradeDetail,/SubjectAcademicBadges/, 'Priority 1 subject badges are retained');
+assert.match(gradeDetail,/grade-subject-card/, 'existing grade subject card selector is retained');
+assert.doesNotMatch(gradeDetail,/#[0-9A-Fa-f]{3,8}/, 'grade detail template has no one-off hex colour values');
+
+assert.match(gradeDirectory,/neb-grade-page/, 'grade directory uses the shared page shell');
+assert.match(gradeDirectory,/neb-card--interactive/, 'grade directory uses the shared card primitive');
+assert.match(gradeDirectory,/neb-grade-page__grid/, 'grade directory uses the shared responsive grid');
+assert.match(gradeDirectory,/grade-directory-card/, 'existing grade directory selector is retained');
+assert.doesNotMatch(gradeDirectory,/#[0-9A-Fa-f]{3,8}/, 'grade directory has no one-off hex colour values');
+assert.match(gradeRoute,/GRADES\.map\(\(grade\) => \(\{ grade: grade\.id \}\)\)/, 'all catalogue grades use the shared detail route template');
+assert.match(master,/Shared Component Tokens/, 'design-system documentation records shared primitives');
+assert.match(master,/bundled Devanagari/, 'design-system documentation records local Nepali typography');
+
+console.log('Global design-system verification passed.');
