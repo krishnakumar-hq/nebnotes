@@ -5,6 +5,8 @@ import type { D1DatabaseLike } from './analytics/types';
 import {
   verifyFirebaseIdToken,
   FirebaseSessionStatusUnavailableError,
+  classifyFirebaseTokenFailure,
+  type FirebaseTokenDiagnosticCode,
   type VerifiedFirebaseToken,
 } from './firebaseServerAuth';
 import {
@@ -29,6 +31,7 @@ export const PRIMARY_SUPER_ADMIN_EMAIL = 'thisiskrishnashah@gmail.com';
 export interface StaffAuthResult {
   authorized: boolean;
   status: 200 | 401 | 403 | 503;
+  diagnosticCode?: FirebaseTokenDiagnosticCode | 'AUTH_STATUS_UNAVAILABLE';
   code?:
     | 'UNAUTHENTICATED'
     | 'INVALID_TOKEN'
@@ -381,6 +384,7 @@ export async function requirePermission(
         authorized: false,
         status: 503,
         code: 'AUTH_STATUS_UNAVAILABLE',
+        diagnosticCode: 'AUTH_STATUS_UNAVAILABLE',
         error: 'Authentication validation is temporarily unavailable. Please retry.',
       };
     }
@@ -388,6 +392,7 @@ export async function requirePermission(
       authorized: false,
       status: 401,
       code: 'INVALID_TOKEN',
+      diagnosticCode: classifyFirebaseTokenFailure(err),
       error: 'Your authentication session is invalid, expired, or revoked. Please sign in again.',
     };
   }
