@@ -163,6 +163,8 @@ async function main() {
 
   const analyticsMigrations = wrangler(migrationArgs('ANALYTICS_DB'));
   const mediaMigrations = wrangler(migrationArgs('MEDIA_DB'));
+  console.log('ANALYTICS_DB remote migration history:\\n' + analyticsMigrations);
+  console.log('MEDIA_DB remote migration history:\\n' + mediaMigrations);
   assertMigration(analyticsMigrations, '0013_admin_portal_contests_and_activity.sql', 'ANALYTICS_DB');
   assertMigration(analyticsMigrations, '0017_admin_reauth_and_governance.sql', 'ANALYTICS_DB');
   assertMigration(mediaMigrations, '0001_d1_media_storage.sql', 'MEDIA_DB');
