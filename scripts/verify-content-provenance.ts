@@ -104,8 +104,8 @@ assert.ok(contactPage.includes('https://www.instagram.com/nebnotesnepal/'), 'The
 assert.doesNotMatch(contactPage, /Student Feedback & Suggestions|Official NEB Notes Channels|SocialLinks|type="file"|contact-form/i, 'Contact page contains no feedback form or social channel directory');
 assert.match(termsPage, /Prepared by \[Name\]/);
 assert.match(termsPage, /Submitted by \[Name\]/);
-assert.match(termsPage, /Nothing is published automatically/);
-assert.match(termsPage, /confirm publication permission and the agreed contributor credit/);
+assert.match(termsPage, /does not automatically publish submissions/);
+assert.match(termsPage, /confirm publication permission and preferred public credit with the contributor in writing/);
 assert.match(footer, /does not claim ownership of\s+every educational resource published here/i);
 assert.match(provenanceCard, /author = 'Contributor not recorded'/);
 assert.match(provenanceCard, /verifiedBy = 'Independent review not recorded'/);
