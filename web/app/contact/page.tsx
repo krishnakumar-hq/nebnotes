@@ -184,9 +184,57 @@ export default function ContactPage() {
             Contact NEB Notes Nepal
           </h1>
           <p className="text-base sm:text-lg text-[#6E6E73] mt-3 leading-relaxed">
-            Have a question, found an issue, or have an idea to improve NEB Notes Nepal? We’d love to hear from you.
+            Have a question, found an issue, or would like to contribute learning material? Contact the NEB Notes Nepal team through the official channels below.
           </p>
         </div>
+
+        <section
+          id="contribute-notes"
+          aria-labelledby="contribute-notes-heading"
+          className="mb-10 scroll-mt-24"
+        >
+          <div className="rounded-3xl border border-[#DCE8DD] bg-[#F7FAF7] p-6 sm:p-7">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+              <div className="max-w-3xl">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#2E7D32]">Community Contributions</p>
+                <h2 id="contribute-notes-heading" className="mt-2 text-2xl font-bold tracking-tight text-[#1D1D1F]">Contribute Notes</h2>
+                <p className="mt-2 text-sm leading-relaxed text-[#555]">
+                  Have original or properly authorised notes, worked examples, solved numericals, questions or other useful learning resources? Send them to our team by email, or contact us through our official social accounts to arrange a submission.
+                </p>
+              </div>
+              <a
+                href="mailto:nebnotes1@gmail.com?subject=NEB%20Notes%20Nepal%20-%20Notes%20Contribution"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#2E7D32] px-5 py-3 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#256A2A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
+              >
+                <Mail className="h-4 w-4" aria-hidden="true" />
+                <span>Email Your Contribution</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+
+            <div className="mt-6 grid grid-cols-1 gap-5 border-t border-[#DCE8DD] pt-5 sm:grid-cols-2">
+              <div>
+                <h3 className="text-sm font-semibold text-[#1D1D1F]">What to include</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#555]">
+                  Include the grade or university level, stream, subject, chapter or topic, the creator’s name, and links or references for any material used. Tell us whether the work is yours or whether you have the rights holder’s permission. Also tell us how you would like your public credit to appear: your name, a preferred display name, or anonymous.
+                </p>
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-[#1D1D1F]">Review before publication</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#555]">
+                  Our team checks accuracy, originality, sources and permission before deciding whether to publish. We may improve formatting and presentation while preserving meaning. Nothing is published automatically, and sending material does not guarantee publication or transfer copyright ownership. We confirm publication permission and the agreed contributor credit before publishing.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 flex flex-col gap-2 border-t border-[#DCE8DD] pt-4 text-xs sm:flex-row sm:items-center sm:justify-between">
+              <p className="leading-relaxed text-[#626A62]">Prefer social media? Contact us through an official account and arrange to send the material privately. Do not post personal contact details publicly.</p>
+              <Link href="#official-social-accounts" className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#246B2C] underline underline-offset-2">
+                View official social channels <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </section>
 
         {/* Two-Column Grid: Left (Official Channels) | Right (Feedback Form) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
@@ -216,7 +264,7 @@ export default function ContactPage() {
             </div>
 
             {/* Official Accounts List */}
-            <div>
+            <div id="official-social-accounts" className="scroll-mt-24">
               <div className="flex items-center justify-between mb-3 px-1">
                 <h2 className="text-xs font-semibold text-[#86868B] uppercase tracking-wider">
                   Official Social Accounts

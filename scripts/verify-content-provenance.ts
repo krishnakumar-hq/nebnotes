@@ -12,7 +12,12 @@ for (const url of [
   'https://www.collegenp.com/uploads/paper.pdf',
   'https://www.readersnepal.com/neb-class-11-account-solved-model-questions-and-numericals',
 ]) {
-  assert.equal(getPaperSourcePresentation(url).kind, 'third_party', `${url} must be shown as third-party hosted`);
+  const presentation = getPaperSourcePresentation(url);
+  assert.equal(presentation.kind, 'third_party', `${url} must be identified as a third-party source`);
+  assert.equal(presentation.label, 'Third-party source', 'Public third-party labels do not expose hosting-company names');
+  assert.equal(presentation.host, new URL(url).hostname, 'Exact external host remains available in source metadata');
+  assert.equal(presentation.url, new URL(url).toString(), 'Exact source URL remains available for source records and review');
+  assert.doesNotMatch(presentation.label, /collegenp|readersnepal|hupen/i, 'Public label does not contain hosting brands');
 }
 
 assert.equal(getPaperSourcePresentation('https://neb.gov.np/').kind, 'institution_portal');
@@ -61,6 +66,7 @@ const subjectPage = read('web/app/subjects/page.tsx');
 const aboutPage = read('web/app/about/page.tsx');
 const termsPage = read('web/app/terms/page.tsx');
 const footer = read('web/components/Footer.tsx');
+const contactPage = read('web/app/contact/page.tsx');
 const provenanceCard = read('web/components/ProvenanceCard.tsx');
 
 assert.doesNotMatch(modelPage, /Official Source/);
@@ -78,9 +84,22 @@ assert.doesNotMatch(aboutPage, /Every published note, solution, and assignment i
 assert.match(aboutPage, /mixed-origin resource collection/i);
 assert.match(aboutPage, /not a claim that every resource has been independently reviewed by a teacher/i);
 assert.match(termsPage, /Not all published text, questions, explanations, images or documents are original/i);
-assert.match(termsPage, /A general NEB, CDC, TU or government homepage is a portal link/i);
+assert.match(termsPage, /A general NEB, CDC, TU, CDCSIT or government homepage is a portal link/i);
+assert.match(termsPage, /NEB, CDC, TU and CDCSIT attribution is retained/i);
+assert.doesNotMatch(termsPage, /CollegeNP|Hupen|ReadersNepal/i, 'Public terms do not name individual third-party educational hosts');
+assert.match(termsPage, /Sending a file does not transfer copyright ownership/i);
+assert.match(termsPage, /confirm publication permission and preferred public credit with the contributor in writing/i);
 assert.match(termsPage, /Copyright and source-correction requests/i);
 assert.doesNotMatch(footer, /Original code, notes, and design belong to NEB Notes Nepal/i);
+assert.match(footer, /href="\\/contact#contribute-notes"/);
+assert.match(footer, /Contribute Notes/);
+assert.match(contactPage, /id="contribute-notes"/);
+assert.match(contactPage, /mailto:nebnotes1@gmail.com\\?subject=NEB%20Notes%20Nepal%20-%20Notes%20Contribution/);
+assert.match(contactPage, /View official social channels/);
+assert.match(contactPage, /SocialLinks variant="contact"/);
+assert.match(contactPage, /Nothing is published automatically/);
+assert.match(contactPage, /confirm publication permission and the agreed contributor credit/);
+assert.doesNotMatch(contactPage, /type="file"/i, 'Contribution workflow does not add direct file uploads');
 assert.match(footer, /does not claim ownership of\s+every educational resource published here/i);
 assert.match(provenanceCard, /author = 'Contributor not recorded'/);
 assert.match(provenanceCard, /verifiedBy = 'Independent review not recorded'/);

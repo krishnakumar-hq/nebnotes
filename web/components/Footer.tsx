@@ -78,6 +78,17 @@ export const Footer: React.FC = () => {
                 </li>
               ))}
             </ul>
+            <div className="pt-1">
+              <Link
+                prefetch={false}
+                href="/contact#contribute-notes"
+                className="inline-flex min-h-10 w-full items-center justify-between gap-3 rounded-xl border border-[#CDE2CE] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#246B2C] transition-colors hover:bg-[#F3F8F3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
+              >
+                <span>Contribute Notes</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+              <p className="mt-1.5 text-[10px] leading-relaxed text-[#86868B]">Reviewed before publication</p>
+            </div>
           </nav>
 
           <section aria-labelledby="footer-brand-heading" className="space-y-3.5">

@@ -50,10 +50,10 @@ export default function AboutPage() {
               <strong>Original contributions:</strong> NEB Notes Nepal claims rights only in original contributions for which it actually holds the applicable rights. A resource may contain both original contributions and material derived from another source.
             </li>
             <li>
-              <strong>Source labels:</strong> A third-party website hosting a file is not automatically its publisher or issuing authority. We distinguish institutional source links from third-party-hosted copies and general portal links. A homepage link or a filename containing words such as “official” is not proof that a specific paper was issued by NEB, CDC or TU.
+              <strong>Source labels:</strong> Public source labels use neutral wording for third-party-hosted material; the external host’s brand is not treated as the author, publisher or issuing authority. We retain NEB, CDC, TU and CDCSIT names when the relevant document or source supports that attribution. A homepage link or a filename containing words such as “official” is not proof that a specific paper was issued by NEB, CDC, TU or CDCSIT.
             </li>
             <li>
-              <strong>Curriculum alignment:</strong> Subject and chapter structures may be informed by published CDC, NEB and TU curriculum documents. Curriculum alignment does not mean that NEB Notes Nepal publishes official textbooks or represents the issuing institution.
+              <strong>Curriculum alignment:</strong> Subject and chapter structures may be informed by published CDC, NEB, TU and CDCSIT curriculum documents. Curriculum alignment does not mean that NEB Notes Nepal publishes official textbooks or represents the issuing institution.
             </li>
             <li>
               <strong>Editorial and teacher review:</strong> The Editorial Committee is an editorial coordination label, not a claim that every resource has been independently reviewed by a teacher. Individual authors or teacher reviewers are named only where their contribution or review is substantiated and they may appropriately be identified. Where no reviewer is named, independent teacher review is not represented.
