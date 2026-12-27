@@ -1,6 +1,7 @@
 import { readEnvVar } from './edgeEnv';
 import { getAnalyticsDb } from './analytics/d1Client';
 import { deriveStudentKey } from './analytics/pseudonym';
+import { getFirebaseStudentAccountStatus } from './firebaseAccountControls';
 import { requirePermission } from './rbacServer';
 import type { Permission, StaffRole } from './rbac';
 
@@ -441,31 +442,60 @@ export async function verifyActiveStudentAccount(
       .bind(studentKey)
       .first<{ account_status?: string | null; deleted_at?: string | null }>();
 
-    // Only a missing row represents a not-yet-tracked account. A present
-    // but malformed status must never be interpreted as an active account.
-    if (!row) return { authorized: true, status: 200, studentKey };
-    if (row.deleted_at !== null && row.deleted_at !== undefined) {
-      return {
-        authorized: false,
-        status: 403,
-        studentKey,
-        code: 'STUDENT_ACCOUNT_SUSPENDED',
-        error: 'Access to this retired student account has been suspended. Contact NEB Notes Nepal support for assistance.',
-      };
+    // Missing analytics rows belong to new/untouched accounts. Existing rows
+    // must have a recognised active state; soft deletion always blocks access.
+    if (row) {
+      if (row.deleted_at !== null && row.deleted_at !== undefined) {
+        return {
+          authorized: false,
+          status: 403,
+          studentKey,
+          code: 'STUDENT_ACCOUNT_SUSPENDED',
+          error: 'Access to this retired student account has been suspended. Contact NEB Notes Nepal support for assistance.',
+        };
+      }
+      if (typeof row.account_status !== 'string' || !row.account_status.trim()) {
+        return {
+          authorized: false,
+          status: 503,
+          code: 'ACCOUNT_STATUS_UNAVAILABLE',
+          error: 'Student account status is invalid and access cannot be confirmed.',
+        };
+      }
+      if (row.account_status !== 'active') {
+        if (row.account_status === 'deactivated' || row.account_status === 'deleted' || row.account_status === 'suspended') {
+          return {
+            authorized: false,
+            status: 403,
+            studentKey,
+            code: 'STUDENT_ACCOUNT_SUSPENDED',
+            error: 'Access to this student account has been suspended. Contact NEB Notes Nepal support for assistance.',
+          };
+        }
+        return {
+          authorized: false,
+          status: 503,
+          code: 'ACCOUNT_STATUS_UNAVAILABLE',
+          error: 'Student account status is invalid and access cannot be confirmed. Please contact support.',
+        };
+      }
     }
-    if (typeof row.account_status !== 'string' || !row.account_status.trim()) {
+
+    const authorization = headers.get('authorization') || headers.get('Authorization') || '';
+    const tokenMatch = authorization.match(/^Bearer\\s+([A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+)$/);
+    if (!tokenMatch) {
       return {
         authorized: false,
         status: 503,
         code: 'ACCOUNT_STATUS_UNAVAILABLE',
-        error: 'Student account status is invalid and access cannot be confirmed.',
+        error: 'Student account status could not be confirmed. Please sign in again.',
       };
     }
 
-    const accountStatus = row.account_status;
-    if (accountStatus === 'active') return { authorized: true, status: 200, studentKey };
-
-    if (accountStatus === 'deactivated' || accountStatus === 'deleted' || accountStatus === 'suspended') {
+    // Mirror the same account status into the student's Firestore profile so
+    // Firestore and Cloud Storage rules reject direct SDK/REST access as well.
+    const firebaseStatus = await getFirebaseStudentAccountStatus(uid, tokenMatch[1]);
+    if (firebaseStatus !== 'active') {
       return {
         authorized: false,
         status: 403,
@@ -475,12 +505,7 @@ export async function verifyActiveStudentAccount(
       };
     }
 
-    return {
-      authorized: false,
-      status: 503,
-      code: 'ACCOUNT_STATUS_UNAVAILABLE',
-      error: 'Student account status is invalid and access cannot be confirmed. Please contact support.',
-    };
+    return { authorized: true, status: 200, studentKey };
   } catch {
     return {
       authorized: false,
