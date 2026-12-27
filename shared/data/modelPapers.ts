@@ -6,6 +6,7 @@ import { GRADE11_SCIENCE_MODEL_PAPERS } from './grade11ScienceModelPapers';
 import { GRADE11_MANAGEMENT_MODEL_PAPERS } from './grade11ManagementModelPapers';
 import { BASIC_SECONDARY_MODEL_PAPERS } from './basicSecondaryModelPapers';
 import { EDITOR_STUDIO_SCHOOL_MODEL_PAPERS } from './editorGeneratedStudioSchoolModelPapers';
+import { CURRENT_MODEL_PAPER_LINKS } from './currentModelPaperLinks';
 
 export { GRADE12_SCIENCE_MODEL_PAPERS } from './grade12ScienceModelPapers';
 export { GRADE12_MANAGEMENT_MODEL_PAPERS } from './grade12ManagementModelPapers';
@@ -22,6 +23,7 @@ export const MODEL_PAPERS: ModelPaper[] = [
   ...GRADE11_MANAGEMENT_MODEL_PAPERS,
   ...BASIC_SECONDARY_MODEL_PAPERS,
   ...EDITOR_STUDIO_SCHOOL_MODEL_PAPERS,
+  ...CURRENT_MODEL_PAPER_LINKS,
   {
     id: 'mp-g12-phy-2080',
     subjectId: 'g12-sci-physics',
