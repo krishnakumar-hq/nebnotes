@@ -108,7 +108,9 @@ export async function GET(req: NextRequest) {
         deleted: 3,
       };
       let reconciledAccountControls = 0;
-      for (const [studentKey, firebaseAccount] of firebaseAccounts) {
+      const firebaseEntries = Array.from(firebaseAccounts.entries());
+      for (let index = 0; index < firebaseEntries.length; index += 1) {
+        const [studentKey, firebaseAccount] = firebaseEntries[index];
         const d1Account = d1ByStudentKey.get(studentKey);
         const d1Status = (d1Account?.status || 'active') as keyof typeof rank;
         const firebaseStatus = firebaseAccount.status;
