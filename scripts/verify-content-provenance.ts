@@ -104,7 +104,7 @@ assert.match(contributePage, /What to include/);
 assert.match(contributePage, /Review before publication/);
 assert.doesNotMatch(contributePage, /Contact NEB Notes Nepal|Student Feedback & Suggestions|SocialLinks|official social accounts|contact-form|Contact Us/i, 'Contribution page contains no contact or feedback UI');
 assert.match(contributePage, /Prepared by \[Name\]/);
-assert.match(contributePage, /Submitted by \\[Name\\]/);
+assert.match(contributePage, /Submitted by \[Name\]/);
 assert.doesNotMatch(contactPage, /contribut/i, 'Contact page contains no contribution wording or actions');
 assert.match(contactPage, /id="contact-neb-notes"/);
 assert.match(contactPage, /h1 id="contact-neb-notes-heading"/);
