@@ -33,7 +33,7 @@ export default function ModelPapersPage() {
           Model Papers & Past Papers
         </h1>
         <p className="text-[17px] text-[#6E6E73] leading-relaxed">
-          Browse curriculum practice papers and source-backed question sets by grade. Each paper keeps its recorded marks, time limit, and section breakdown; solutions are shown only when provided.
+          Browse curriculum practice papers and question sets by grade. Each paper shows its recorded source status, marks, time limit and section breakdown; solutions appear only when provided.
         </p>
       </div>
 
