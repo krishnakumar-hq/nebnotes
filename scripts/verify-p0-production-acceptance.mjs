@@ -109,22 +109,39 @@ async function checkStudentVisibility() {
 }
 
 async function checkPublishedMedia(analyticsDb, mediaDb) {
+  // Prefer public school media, then public CSIT Unit 1 media. Protected CSIT
+  // media needs a live verified-student credential and is tested locally by
+  // the isolated account-access suite.
   const references = query(analyticsDb, `
-    SELECT json_extract(attachment.value, '$.storageKey') AS storage_key
-    FROM managed_site_content AS content,
-         json_each(CASE WHEN json_valid(COALESCE(content.attachments_json, '[]'))=1
-                        THEN COALESCE(content.attachments_json, '[]') ELSE '[]' END) AS attachment
-    WHERE content.status='published'
-      AND json_valid(COALESCE(content.metadata_json, '{}'))=1
-      AND json_extract(attachment.value, '$.storageKey') IS NOT NULL
-    ORDER BY COALESCE(content.published_at, content.updated_at) DESC
+    SELECT storage_key, media_route FROM (
+      SELECT json_extract(attachment.value, '$.storageKey') AS storage_key,
+             'school' AS media_route,
+             COALESCE(content.published_at, content.updated_at) AS sort_at
+      FROM managed_site_content AS content,
+           json_each(CASE WHEN json_valid(COALESCE(content.attachments_json, '[]'))=1
+                          THEN COALESCE(content.attachments_json, '[]') ELSE '[]' END) AS attachment
+      WHERE content.status='published'
+        AND json_valid(COALESCE(content.metadata_json, '{}'))=1
+      UNION ALL
+      SELECT json_extract(attachment.value, '$.storageKey') AS storage_key,
+             'csit' AS media_route,
+             content.updated_at AS sort_at
+      FROM managed_bachelor_content AS content,
+           json_each(CASE WHEN json_valid(COALESCE(content.attachments_json, '[]'))=1
+                          THEN COALESCE(content.attachments_json, '[]') ELSE '[]' END) AS attachment
+      WHERE content.status IN ('published','verified')
+        AND content.unit_number=1
+    )
+    WHERE storage_key IS NOT NULL
+    ORDER BY sort_at DESC
     LIMIT 1
   `);
   const storageKey = typeof references[0]?.storage_key === 'string'
     ? references[0].storage_key
     : undefined;
+  const mediaRoute = references[0]?.media_route === 'csit' ? 'csit' : 'school';
 
-  assert.ok(storageKey, 'At least one published school media attachment is required to prove real media delivery; this read-only gate will not create production test content.');
+  assert.ok(storageKey, 'At least one published school or public CSIT Unit 1 media attachment is required to prove real delivery; this read-only gate will not create production test content.');
 
   const mediaRows = query(mediaDb, `
     SELECT objects.id, objects.storage_key, objects.content_type, objects.total_size,
@@ -143,17 +160,22 @@ async function checkPublishedMedia(analyticsDb, mediaDb) {
   assert.equal(Number(media.total_size), Number(media.actual_bytes), 'published media chunk bytes must match object size');
 
   const path = storageKey.split('/').map(encodeURIComponent).join('/');
-  const mediaUrl = new URL(`/api/media/${path}`, baseUrl);
+  const mediaPath = mediaRoute === 'csit' ? '/api/bachelors/media/' : '/api/media/';
+  const mediaUrl = new URL(mediaPath + path, baseUrl);
   const head = await fetch(mediaUrl, { method: 'HEAD', cache: 'no-store' });
-  assert.equal(head.status, 200, 'published managed media must be deliverable from production');
+  assert.equal(head.status, 200, 'published managed media must be deliverable from preview');
   assert.ok(head.headers.get('content-type'), 'published media response must include a content type');
   const range = await fetch(mediaUrl, { headers: { Range: 'bytes=0-0' }, cache: 'no-store' });
   assert.equal(range.status, 206, 'published managed media must support one-byte range reads');
   assert.ok((range.headers.get('content-range') || '').startsWith('bytes 0-0/'), 'range response must include the correct Content-Range');
 
-  return { deliveryChecked: true, contentType: String(media.content_type), totalBytes: Number(media.total_size) };
+  return {
+    deliveryChecked: true,
+    mediaRoute,
+    contentType: String(media.content_type),
+    totalBytes: Number(media.total_size),
+  };
 }
-
 async function main() {
   assert.ok(process.env.CLOUDFLARE_API_TOKEN, 'CLOUDFLARE_API_TOKEN is required in the selected GitHub environment');
   assert.ok(process.env.CLOUDFLARE_ACCOUNT_ID, 'CLOUDFLARE_ACCOUNT_ID is required in the selected GitHub environment');
