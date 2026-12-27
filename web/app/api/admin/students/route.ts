@@ -74,7 +74,7 @@ export async function GET(req: NextRequest) {
     // writes accountStatus='active'; every Admin account mutation updates both
     // D1 and Firestore. The marker avoids a full Firestore scan on each search.
     const reconciliationMarker = await db.prepare(
-      "SELECT setting_key FROM platform_settings WHERE setting_key = 'student_account_controls_initialized' LIMIT 1"
+      "SELECT setting_key FROM platform_settings WHERE setting_key = 'student_account_controls_initialized_v2' LIMIT 1"
     ).first<{ setting_key: string }>();
 
     if (!reconciliationMarker) {
@@ -143,7 +143,7 @@ export async function GET(req: NextRequest) {
       await db.prepare(
         `INSERT INTO platform_settings(
            setting_key, category, value_json, updated_by_uid, updated_by_email, updated_at
-         ) VALUES('student_account_controls_initialized', 'security', ?1, ?2, ?3, ?4)
+         ) VALUES('student_account_controls_initialized_v2', 'security', ?1, ?2, ?3, ?4)
          ON CONFLICT(setting_key) DO UPDATE SET
            value_json=excluded.value_json,
            updated_by_uid=excluded.updated_by_uid,
