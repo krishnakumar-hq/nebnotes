@@ -83,10 +83,10 @@ Shared primitives are `.neb-card`, `.neb-button`, `.neb-filter-group`, and `.neb
 
 | Level | Value | Usage |
 |-------|-------|-------|
-| `--shadow-sm` | `0 1px 2px rgba(0,0,0,0.05)` | Subtle lift |
-| `--shadow-md` | `0 4px 12px rgba(29,29,31,0.06)` | Cards, buttons |
-| `--shadow-lg` | `0 10px 25px rgba(29,29,31,0.08)` | Modals, dropdowns |
-| `--shadow-xl` | `0 20px 35px rgba(29,29,31,0.1)` | Hero showcase, featured cards |
+| `--shadow-sm` | `0 1px 3px rgba(23,42,32,0.06)` | Subtle lift |
+| `--shadow-card` | `0 4px 20px rgba(23,42,32,0.06)` | Standard cards |
+| `--shadow-hover` | `0 12px 32px rgba(23,42,32,0.10)` | Interactive hover |
+| `--shadow-elevated` | `0 20px 40px rgba(0,0,0,0.12)` | Overlays and elevated surfaces |
 
 ---
 
