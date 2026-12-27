@@ -18,6 +18,8 @@ for (const url of [
 
 assert.equal(getPaperSourcePresentation('https://neb.gov.np/').kind, 'institution_portal');
 assert.equal(getPaperSourcePresentation('javascript:alert(1)').kind, 'missing');
+assert.equal(getPaperSourcePresentation('javascript:alert(1)').url, undefined);
+assert.equal(getPaperSourcePresentation('https://www.collegenp.com/paper.pdf').url, 'https://www.collegenp.com/paper.pdf');
 assert.equal(getPaperSourcePresentation('https://moecdc.gov.np/').kind, 'institution_portal');
 assert.equal(
   getPaperSourcePresentation('http://lib.moecdc.gov.np/elibrary/pages/download.php?direct=1&ext=pdf').kind,
@@ -46,6 +48,8 @@ const termsPage = read('web/app/terms/page.tsx');
 const footer = read('web/components/Footer.tsx');
 
 assert.doesNotMatch(modelPage, /Official Source/);
+assert.match(modelPage, /sourcePresentation\.url \? \(/);
+assert.match(modelPage, /href=\{sourcePresentation\.url\}/);
 assert.match(modelPage, /getPaperSourcePresentation/);
 assert.match(modelPage, /sourcePresentation\.description/);
 assert.doesNotMatch(subjectPage, /Official textbook chapters/i);
