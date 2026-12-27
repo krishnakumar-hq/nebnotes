@@ -202,7 +202,7 @@ class DraftLibraryBackupTests(unittest.TestCase):
             self._write_draft(
                 draft_root,
                 "draft-traversal",
-                "![Outside](/images/../outside.gif)",
+                "![Outside](/images/notes/../outside.gif)",
             )
             with self.assertRaises(ValueError):
                 export_draft_library_backup(draft_root, public_root, base / "backup.zip")
