@@ -28,7 +28,7 @@
 
 /* NEB Notes Nepal's shared light, editorial interface system. */
 html { scroll-padding-top: 5.5rem; }
-body { font-family: var(--font-body), "Noto Sans Devanagari", system-ui, sans-serif; }
+body { font-family: var(--font-body); }
 button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 button, [role="button"] { cursor: pointer; }
 a { text-underline-offset: .18em; }
@@ -690,11 +690,11 @@ html[data-theme="dark"] .social-link[data-social-account="tiktok"]:hover {
 
 .g12-nepali .font-nepali,
 .g12-nepali .nepali-reading-content {
-  font-family: 'Noto Sans Devanagari', 'Mukta', 'Kalimati', sans-serif;
+  font-family: var(--font-nepali);
 }
 
 .g12-nepali .nepali-reading-content {
-  font-family: 'Noto Serif Devanagari', 'Noto Sans Devanagari', 'Mukta', serif;
+  font-family: var(--font-nepali-serif);
   line-height: 1.9;
 }
 
@@ -712,7 +712,7 @@ html[data-theme="dark"] .social-link[data-social-account="tiktok"]:hover {
 .g12-nepali-sapana-visual-copy h2 {
   margin: 0.25rem 0 0.5rem;
   color: var(--g12-nep-deep-slate);
-  font-family: 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif;
+  font-family: var(--font-nepali-serif);
   font-size: clamp(1.35rem, 3vw, 2rem);
 }
 
