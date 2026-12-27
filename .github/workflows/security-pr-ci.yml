@@ -114,6 +114,9 @@ jobs:
       - name: Verify proof-bound Admin student account actions and audit controls
         run: npm run test:p0-admin-account
 
+      - name: Verify Firebase-backed student account status and identity mapping
+        run: npm run test:firebase-account-controls
+
       - name: Syntax-check read-only production D1/media acceptance gate
         run: node --check scripts/verify-p0-production-acceptance.mjs
 
