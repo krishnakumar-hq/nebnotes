@@ -90,10 +90,12 @@ export async function POST(req: NextRequest) {
       const studentKey = await deriveStudentKey(verified.uid, req.headers, req.url);
       authStudent = { studentKey };
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Invalid or expired authentication token.';
-      const isSecretMissing = msg.includes('ANALYTICS_PSEUDONYM_PEPPER');
+      const reason = err instanceof Error ? err.message : '';
+      const isSecretMissing = reason.includes('ANALYTICS_PSEUDONYM_PEPPER');
       return NextResponse.json(
-        { ok: false, error: isSecretMissing ? 'Authenticated analytics is not configured.' : msg },
+        { ok: false, error: isSecretMissing
+          ? 'Authenticated analytics is not configured.'
+          : 'Your sign-in session is invalid, expired, or revoked. Please sign in again.' },
         { status: isSecretMissing ? 503 : 401, headers: NO_STORE_HEADERS }
       );
     }
@@ -104,9 +106,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(result, { status: 200, headers: NO_STORE_HEADERS });
   } catch (err: unknown) {
     const isDbMissing = err instanceof Error && err.name === 'AnalyticsDatabaseUnavailableError';
-    const msg = err instanceof Error ? err.message : 'Analytics ingestion failed.';
     return NextResponse.json(
-      { ok: false, error: msg },
+      { ok: false, error: isDbMissing
+        ? 'Learning analytics storage is temporarily unavailable.'
+        : 'The learning event could not be recorded. Please try again.' },
       { status: isDbMissing ? 503 : 400, headers: NO_STORE_HEADERS }
     );
   }

@@ -166,11 +166,11 @@ function LoginContent() {
       } else if (e.code === 'auth/unauthorized-domain') {
         setError('Domain not authorized: Please ensure nebnotes.pages.dev is listed under Authorized Domains in the Firebase Console (Authentication > Settings).');
       } else if (e.code === 'auth/account-exists-with-different-credential') {
-        setError('An account already exists with this email using a different sign-in method. Please sign in with email and password.');
+        setError('Google sign-in could not be completed. Please try again.');
       } else if (e.code === 'auth/network-request-failed') {
         setError('Network error during Google sign-in. Please verify your internet connection.');
       } else {
-        setError(e.message || 'Google sign-in could not be completed. Please try again.');
+        setError('Google sign-in could not be completed. Please try again.');
       }
     } finally {
       setGoogleLoading(false);

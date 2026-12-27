@@ -237,7 +237,12 @@ export async function POST(req: NextRequest) {
     }, { headers: NO_STORE });
   } catch (err: unknown) {
     const dbMissing = err instanceof Error && err.name === 'AnalyticsDatabaseUnavailableError';
-    const message = err instanceof Error ? err.message : 'Could not grade or save this answer.';
-    return NextResponse.json({ ok: false, stored: false, error: message }, { status: dbMissing ? 503 : 500, headers: NO_STORE });
+    return NextResponse.json({
+      ok: false,
+      stored: false,
+      error: dbMissing
+        ? 'Learning progress storage is temporarily unavailable.'
+        : 'Could not grade or save this answer. Please try again.',
+    }, { status: dbMissing ? 503 : 500, headers: NO_STORE });
   }
 }

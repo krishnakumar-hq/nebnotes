@@ -98,10 +98,26 @@ async function runTests() {
 
   // Mock global fetch for Google JWKS during verifyVerifiedStudentRequest
   const originalFetch = globalThis.fetch;
+  const previousFirebaseApiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
+  process.env.NEXT_PUBLIC_FIREBASE_API_KEY = 'test-firebase-api-key';
   const mockGlobals = globalThis as unknown as Record<string, unknown>;
   const originalMockDb = mockGlobals.__MOCK_ANALYTICS_DB__;
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const requestUrl = input instanceof Request ? new URL(input.url) : new URL(input.toString());
+    if (
+      requestUrl.protocol === 'https:' &&
+      requestUrl.hostname === 'identitytoolkit.googleapis.com' &&
+      requestUrl.pathname === '/v1/accounts:lookup'
+    ) {
+      const requestBody = JSON.parse(String(init?.body || '{}')) as { idToken?: string };
+      const payloadSegment = String(requestBody.idToken || '').split('.')[1] || '';
+      const payload = JSON.parse(Buffer.from(payloadSegment, 'base64url').toString('utf8')) as { sub?: string; auth_time?: number };
+      return new Response(JSON.stringify({ users: [{
+        localId: payload.sub,
+        validSince: String(Number(payload.auth_time) - 1),
+        disabled: false,
+      }] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
     if (
       requestUrl.protocol === 'https:' &&
       requestUrl.hostname === 'www.googleapis.com' &&
@@ -267,6 +283,8 @@ async function runTests() {
   } finally {
     globalThis.fetch = originalFetch;
     mockGlobals.__MOCK_ANALYTICS_DB__ = originalMockDb;
+    if (previousFirebaseApiKey === undefined) delete process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
+    else process.env.NEXT_PUBLIC_FIREBASE_API_KEY = previousFirebaseApiKey;
   }
 
   // 3. Static bundle & public asset hygiene

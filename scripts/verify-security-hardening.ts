@@ -24,6 +24,23 @@ async function run() {
   console.log('NEB NOTES NEPAL — SECURITY HARDENING REGRESSION TESTS');
   console.log('==========================================================');
 
+  // 0. Registration and Google sign-in errors must not disclose whether an email is registered.
+  {
+    const registration = file('web/app/auth/register/RegisterClient.tsx');
+    const login = file('web/app/auth/login/LoginClient.tsx');
+    for (const source of [registration, login]) {
+      assert.doesNotMatch(source, /An account (?:with this email address|already exists with this email)/i);
+    }
+    assert.ok(registration.includes('auth/email-already-in-use'));
+    assert.ok(registration.includes('Could not complete registration. Please check your details and try again.'));
+    assert.ok(login.includes('auth/account-exists-with-different-credential'));
+    assert.ok(login.includes('Google sign-in could not be completed. Please try again.'));
+    const forgotPassword = file('web/app/auth/forgot-password/page.tsx');
+    assert.ok(forgotPassword.includes('auth/user-not-found'));
+    assert.ok(forgotPassword.includes('Neutral display message to prevent user enumeration'));
+    console.log('PASS [0]: account registration, Google sign-in and password-reset errors do not disclose account existence.');
+  }
+
   // 1. Direct object reference changes must not expose another student's image.
   {
     const ownRequest = new NextRequest(
@@ -194,6 +211,19 @@ async function run() {
     assert.doesNotMatch(solver, /Student Request:\s*"/);
     assert.doesNotMatch(file('web/wrangler.worker.toml'), /GEMINI_API_KEY/);
     console.log('PASS [4]: solver input is size-limited and isolated from trusted model instructions; Gemini key is not in Worker vars.');
+  }
+
+  // 4a. Public API errors must not disclose D1 or internal exception details.
+  {
+    const analyticsEvents = file('web/app/api/analytics/events/route.ts');
+    const mcqAttempts = file('web/app/api/published-mcqs/attempts/route.ts');
+    const studentAnalytics = file('web/app/api/analytics/student/route.ts');
+    assert.doesNotMatch(analyticsEvents, /const msg = err instanceof Error \? err\.message/);
+    assert.ok(analyticsEvents.includes('The learning event could not be recorded. Please try again.'));
+    assert.doesNotMatch(mcqAttempts, /const message = err instanceof Error \? err\.message/);
+    assert.ok(mcqAttempts.includes('Could not grade or save this answer. Please try again.'));
+    assert.doesNotMatch(studentAnalytics, /Analytics database binding \(ANALYTICS_DB\) is not available/);
+    console.log('PASS [4a]: public learning APIs return stable errors without leaking D1 exception details.');
   }
 
   // 5. The underlying account and repository controls remain default-deny.
