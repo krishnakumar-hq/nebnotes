@@ -350,6 +350,11 @@ function DashboardContent() {
         </div>
       ) : null}
 
+      <StudentIssueReport
+        user={user}
+        displayName={profile?.displayName || user.displayName || undefined}
+      />
+
       {/* Unverified Email Warning Banner */}
       {user && !user.emailVerified && (
         <div className="bg-amber-50 border border-amber-200 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-900 shadow-soft">
