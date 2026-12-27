@@ -106,9 +106,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(result, { status: 200, headers: NO_STORE_HEADERS });
   } catch (err: unknown) {
     const isDbMissing = err instanceof Error && err.name === 'AnalyticsDatabaseUnavailableError';
-    const msg = err instanceof Error ? err.message : 'Analytics ingestion failed.';
     return NextResponse.json(
-      { ok: false, error: msg },
+      { ok: false, error: isDbMissing
+        ? 'Learning analytics storage is temporarily unavailable.'
+        : 'The learning event could not be recorded. Please try again.' },
       { status: isDbMissing ? 503 : 400, headers: NO_STORE_HEADERS }
     );
   }
