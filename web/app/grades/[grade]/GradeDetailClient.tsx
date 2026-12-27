@@ -44,12 +44,12 @@ function GradeDetailContent({ gradeId }: { gradeId: GradeId }) {
 
   if (!grade) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-20 text-center space-y-4">
-        <h2 className="text-2xl font-bold text-[#1D1D1F]">Grade Level Not Found</h2>
-        <p className="text-[#6E6E73] text-base">The requested grade could not be found.</p>
+      <div className="neb-empty-state">
+        <h2 className="neb-grade-page__title">Grade Level Not Found</h2>
+        <p className="neb-grade-page__description">The requested grade could not be found.</p>
         <Link
           href="/grades"
-          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#0071E3] text-white font-medium text-sm shadow-apple-sm hover:bg-[#0077ED] transition-all"
+          className="neb-button neb-button--primary"
         >
           <BookOpen className="w-4 h-4" />
           <span>Return to All Grades</span>
@@ -167,7 +167,7 @@ function GradeDetailContent({ gradeId }: { gradeId: GradeId }) {
       {/* Grid of Subjects */}
       {subjects.length === 0 ? (
         <div className="neb-empty-state">
-          <p className="text-sm font-semibold text-[#1D1D1F]">
+          <p className="text-sm font-semibold">
             No subjects match the selected filters for {grade.name}.
           </p>
           <button
