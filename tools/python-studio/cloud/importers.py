@@ -47,7 +47,7 @@ def validate_openxml_archive(path: Path) -> None:
             mode = (info.external_attr >> 16) & 0xFFFF
             if (
                 not normalized
-                or "\\\\" in name
+                or "\\" in name
                 or candidate.is_absolute()
                 or any(part in {"", ".", ".."} for part in candidate.parts)
                 or normalized in names
@@ -206,11 +206,12 @@ def import_legacy_html(path: Path) -> ImportReport:
         parser.close()
         parser._flush_text()
         if parser.list_items:
-            report.blocks.append(new_block("list", ordered=parser.list_ordered, items=parser.list_items))
+            parser.blocks.append(new_block("list", ordered=parser.list_ordered, items=parser.list_items))
         if parser.table_rows:
             headers = parser.table_rows[0]
-            report.blocks.append(new_block("table", headers=headers, rows=parser.table_rows[1:]))
-        report.blocks = [block for block in parser.blocks if block.get("type") in {"heading", "paragraph", "list", "table"}]
+            report.blocks = parser.blocks + [new_block("table", headers=headers, rows=parser.table_rows[1:])]
+        else:
+            report.blocks = list(parser.blocks)
         report.text_extracted = any(
             (block.get("text") or block.get("items") or block.get("headers"))
             for block in report.blocks
@@ -219,7 +220,7 @@ def import_legacy_html(path: Path) -> ImportReport:
         if not report.text_extracted:
             report.manual_review_required = True
             report.warnings.append("No readable text was found. The original HTML remains unchanged.")
-        if "\\ufffd" in source:
+        if "\ufffd" in source:
             report.manual_review_required = True
             report.warnings.append("Some characters required replacement during UTF-8 decoding; review the converted text.")
     except Exception as exc:
@@ -241,7 +242,7 @@ def import_legacy_text(path: Path) -> ImportReport:
         return report
     try:
         source = path.read_text(encoding="utf-8-sig", errors="replace")
-        for paragraph in re.split(r"\\n\\s*\\n+", source):
+        for paragraph in re.split(r"\n\s*\n+", source):
             text = paragraph.strip()
             if text:
                 report.blocks.append(new_block("paragraph", text=text))
