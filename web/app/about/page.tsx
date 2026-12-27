@@ -40,7 +40,7 @@ export default function AboutPage() {
             Content Sources, Contributions & Review
           </h2>
           <p>
-            NEB Notes Nepal is an independent learning platform with a mixed-origin resource collection. Depending on the item, materials may include original explanations or solutions, content collected or transcribed from existing textbooks and examination papers, and material that has been re-edited, adapted, reorganised, translated or supplemented. Some original wording or questions may remain in adapted resources. We do not claim that every published item was written by the platform or is owned by its operator.
+            NEB Notes Nepal is an independent learning platform with a mixed-origin resource collection. Depending on the item, the collection may include original explanations or solutions, adapted or compiled learning resources, reorganised or supplemented study material, and links to textbooks, examination papers and other educational references. We do not claim that every published item was written by the platform or is owned by its operator.
           </p>
           <ul className="space-y-2 list-disc pl-5">
             <li>
