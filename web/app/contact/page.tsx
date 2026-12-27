@@ -17,15 +17,15 @@ export default function ContactPage() {
           className="scroll-mt-24"
         >
           <div className="rounded-3xl border border-[#DCE5DC] bg-[#F7FAF6] p-6 sm:p-8">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#2E7D32]">
+            <h1 className="text-2xl font-bold tracking-tight text-[#1D1D1F] sm:text-3xl">
               Contact NEB Notes Nepal
-            </p>
-            <h1
+            </h1>
+            <h2
               id="contribute-notes-heading"
-              className="mt-2 text-2xl font-bold tracking-tight text-[#1D1D1F] sm:text-3xl"
+              className="mt-2 text-lg font-semibold tracking-tight text-[#1D1D1F]"
             >
               Contribute Notes
-            </h1>
+            </h2>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#555]">
               Have notes, worked examples or other study materials to share? Email your contribution to NEB Notes Nepal for review.
             </p>
