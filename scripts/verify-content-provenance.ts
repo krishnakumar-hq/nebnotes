@@ -46,6 +46,7 @@ const subjectPage = read('web/app/subjects/page.tsx');
 const aboutPage = read('web/app/about/page.tsx');
 const termsPage = read('web/app/terms/page.tsx');
 const footer = read('web/components/Footer.tsx');
+const provenanceCard = read('web/components/ProvenanceCard.tsx');
 
 assert.doesNotMatch(modelPage, /Official Source/);
 assert.match(modelPage, /sourcePresentation\.url \? \(/);
@@ -63,5 +64,11 @@ assert.match(termsPage, /A general NEB, CDC, TU or government homepage is a port
 assert.match(termsPage, /Copyright and source-correction requests/i);
 assert.doesNotMatch(footer, /Original code, notes, and design belong to NEB Notes Nepal/i);
 assert.match(footer, /does not claim ownership of every educational resource published here/i);
+assert.match(provenanceCard, /author = 'Contributor not recorded'/);
+assert.match(provenanceCard, /verifiedBy = 'Independent review not recorded'/);
+assert.match(provenanceCard, /lastUpdated = 'Not recorded'/);
+assert.doesNotMatch(provenanceCard, /CDC Syllabus Aligned/);
+assert.match(provenanceCard, /See listed source references/);
+assert.doesNotMatch(provenanceCard, /queued for our academic review committee/i);
 
 console.log('Content provenance, source-label and copyright-disclosure checks passed.');
