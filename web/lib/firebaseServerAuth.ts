@@ -40,6 +40,37 @@ export class FirebaseSessionStatusUnavailableError extends Error {
   }
 }
 
+export type FirebaseTokenDiagnosticCode =
+  | 'PROJECT_CONFIGURATION_MISMATCH'
+  | 'TOKEN_EXPIRED'
+  | 'TOKEN_REVOKED_OR_DISABLED'
+  | 'SIGNING_KEY_VALIDATION_FAILED'
+  | 'TOKEN_CLAIMS_INVALID'
+  | 'TOKEN_VALIDATION_FAILED';
+
+export function classifyFirebaseTokenFailure(error: unknown): FirebaseTokenDiagnosticCode {
+  const message = error instanceof Error ? error.message.toLowerCase() : '';
+  if (message.includes('audience mismatch') || message.includes('issuer mismatch')) {
+    return 'PROJECT_CONFIGURATION_MISMATCH';
+  }
+  if (message.includes('expired')) return 'TOKEN_EXPIRED';
+  if (message.includes('revoked') || message.includes('disabled')) {
+    return 'TOKEN_REVOKED_OR_DISABLED';
+  }
+  if (
+    message.includes('signing key') ||
+    message.includes('signature') ||
+    message.includes('public keys') ||
+    message.includes('jwk')
+  ) {
+    return 'SIGNING_KEY_VALIDATION_FAILED';
+  }
+  if (message.includes('timestamp') || message.includes('subject is missing')) {
+    return 'TOKEN_CLAIMS_INVALID';
+  }
+  return 'TOKEN_VALIDATION_FAILED';
+}
+
 async function verifyFirebaseSessionNotRevoked(
   idToken: string,
   uid: string,
