@@ -61,7 +61,7 @@ for (const entry of entries) {
 const expectedPaths = [
   '/', '/grades', '/subjects', '/notices', '/results', '/calendar', '/solutions',
   '/important-questions', '/model-papers', '/assignments', '/study-tools', '/ai-solver',
-  '/about', '/contact', '/guides', '/glossary', '/privacy', '/terms', '/cookies', '/bachelors', '/bachelors/csit',
+  '/about', '/contact', '/contribute-notes', '/guides', '/glossary', '/privacy', '/terms', '/cookies', '/bachelors', '/bachelors/csit',
   ...EDUCATIONAL_GUIDES.map((guide) => `/guides/${guide.slug}`),
   ...NOTICES.map((notice) => `/notices/${notice.slug}`),
   ...GRADES.map((grade) => `/grades/${grade.id}`),

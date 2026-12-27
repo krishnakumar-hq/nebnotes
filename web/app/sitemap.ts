@@ -25,6 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/ai-solver',
     '/about',
     '/contact',
+    '/contribute-notes',
     '/guides',
     '/glossary',
     '/privacy',
