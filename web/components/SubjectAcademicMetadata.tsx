@@ -17,7 +17,7 @@ export function SubjectAcademicBadges({ subject }: { subject: Subject }) {
 
   return (
     <span className="inline-flex min-w-0 flex-wrap items-center gap-1.5" aria-label="Subject classification">
-      <span className={`inline-flex max-w-full items-center rounded-full border px-2.5 py-1 text-[10px] font-bold leading-tight ${CATEGORY_BADGE_STYLES[subject.category]}`}>
+      <span className={`subject-academic-category-badge subject-academic-category-badge--${subject.category.replace('_', '-')} inline-flex max-w-full items-center rounded-full border px-2.5 py-1 text-[10px] font-bold leading-tight ${CATEGORY_BADGE_STYLES[subject.category]}`}>
         {getSubjectCategoryLabel(subject)}
       </span>
       {streamLabel && (
