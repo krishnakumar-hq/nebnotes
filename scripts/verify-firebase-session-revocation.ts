@@ -3,7 +3,7 @@ import { verifyFirebaseIdToken } from '../web/lib/firebaseServerAuth';
 
 function toBase64Url(input: Buffer | Uint8Array | string): string {
   const bytes = typeof input === 'string' ? Buffer.from(input, 'utf8') : Buffer.from(input);
-  return bytes.toString('base64').replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
+  return bytes.toString('base64url');
 }
 
 async function createSignedToken(
