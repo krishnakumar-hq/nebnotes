@@ -24,6 +24,23 @@ async function run() {
   console.log('NEB NOTES NEPAL — SECURITY HARDENING REGRESSION TESTS');
   console.log('==========================================================');
 
+  // 0. Registration and Google sign-in errors must not disclose whether an email is registered.
+  {
+    const registration = file('web/app/auth/register/RegisterClient.tsx');
+    const login = file('web/app/auth/login/LoginClient.tsx');
+    for (const source of [registration, login]) {
+      assert.doesNotMatch(source, /An account (?:with this email address|already exists with this email)/i);
+    }
+    assert.match(registration, /auth\\/email-already-in-use/);
+    assert.match(registration, /Could not complete registration\\. Please check your details and try again\\./);
+    assert.match(login, /auth\\/account-exists-with-different-credential/);
+    assert.match(login, /Google sign-in could not be completed\\. Please try again\\./);
+    const forgotPassword = file('web/app/auth/forgot-password/page.tsx');
+    assert.match(forgotPassword, /auth\\/user-not-found/);
+    assert.match(forgotPassword, /Neutral display message to prevent user enumeration/);
+    console.log('PASS [0]: account registration, Google sign-in and password-reset errors do not disclose account existence.');
+  }
+
   // 1. Direct object reference changes must not expose another student's image.
   {
     const ownRequest = new NextRequest(
