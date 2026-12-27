@@ -4533,15 +4533,23 @@ class ContentStudio(tk.Tk):
             DRAFT_ROOT.mkdir(parents=True, exist_ok=True)
             try:
                 for destination, raw_bytes in pending_media.items():
-                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    safe_parent = self._safe_package_media_directory(destination.parent)
+                    safe_parent.mkdir(parents=True, exist_ok=True)
+                    destination = safe_parent / destination.name
+                    digest = hashlib.sha256(raw_bytes).hexdigest()
+                    if destination.is_symlink():
+                        raise ValueError(f"Refusing a symbolic link at media destination {destination.name}.")
                     try:
                         with destination.open("xb") as handle:
                             handle.write(raw_bytes)
                         created_media.append(destination)
                     except FileExistsError:
-                        # A concurrent or previous import already created the
-                        # content-addressed asset. Never overwrite it.
-                        pass
+                        # Another process may have created the content-addressed
+                        # asset after preflight. Reuse it only when bytes match.
+                        if destination.is_symlink() or not destination.is_file():
+                            raise ValueError(f"Unsafe concurrent media destination: {destination.name}")
+                        if hashlib.sha256(destination.read_bytes()).hexdigest() != digest:
+                            raise ValueError(f"Concurrent media destination failed integrity verification: {destination.name}")
                 for draft in created:
                     draft_path = DRAFT_ROOT / (draft["id"] + ".json")
                     if draft_path.exists():
