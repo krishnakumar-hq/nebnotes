@@ -4260,11 +4260,23 @@ class ContentStudio(tk.Tk):
             pass
         self.suppress_autosave=False;self.status.set("Draft reopened for editing · still private")
     def _package_media_destination(self, kind: str, context: dict, suffix: str) -> tuple[Path, str]:
+        """Resolve a media directory using validated catalogue identifiers only."""
         if kind == "image":
-            if context.get("programme") == "school":
-                prefix = f"/images/notes/{context['grade']}/{slug(context['subjectId'])}/{slug(context['chapterId'])}"
-            elif context.get("programme") == "csit":
-                prefix = f"/images/csit/{str(context['courseCode']).lower()}"
+            programme = context.get("programme")
+            if programme == "school":
+                grade = str(context.get("grade") or "")
+                subject_id = str(context.get("subjectId") or "")
+                chapter_id = str(context.get("chapterId") or "")
+                if grade not in {"6", "7", "8", "9", "10", "11", "12"}:
+                    raise ValueError("School image imports require a valid Grade 6–12 identifier.")
+                if not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", subject_id) or not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", chapter_id):
+                    raise ValueError("School image imports require safe registered subject and chapter identifiers.")
+                prefix = f"/images/notes/{grade}/{slug(subject_id)}/{slug(chapter_id)}"
+            elif programme == "csit":
+                course_code = str(context.get("courseCode") or "")
+                if not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", course_code):
+                    raise ValueError("CSIT image imports require a safe registered course code.")
+                prefix = f"/images/csit/{slug(course_code.lower())}"
             else:
                 prefix = "/images/editor-content"
             return ROOT / "web/public" / prefix.lstrip("/"), prefix
