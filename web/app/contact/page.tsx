@@ -1,4 +1,4 @@
-import { ArrowUpRight, Instagram, Mail } from 'lucide-react';
+import { ArrowUpRight, Mail } from 'lucide-react';
 import { Breadcrumb } from '../../components/Breadcrumb';
 
 export default function ContactPage() {
