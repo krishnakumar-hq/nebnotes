@@ -8,6 +8,7 @@ import type { ModelPaper } from '../types';
 export const CURRENT_MODEL_PAPER_LINKS: ModelPaper[] = [
   {
     id: 'mp-g6-sci-practice-2083',
+    coverageStatus: 'complete',
     subjectId: 'g6-sci',
     grade: '6',
     title: 'Grade 6 Science & Technology Practice Model Paper 2083',
@@ -67,6 +68,7 @@ export const CURRENT_MODEL_PAPER_LINKS: ModelPaper[] = [
   },
   {
     id: 'mp-g12-mat-source-2083',
+    coverageStatus: 'source_only',
     subjectId: 'g12-sci-math',
     grade: '12',
     stream: 'science',
@@ -83,6 +85,7 @@ export const CURRENT_MODEL_PAPER_LINKS: ModelPaper[] = [
   },
   {
     id: 'mp-g12-cs-source-2083',
+    coverageStatus: 'source_only',
     subjectId: 'g12-sci-cs',
     grade: '12',
     stream: 'science',
@@ -99,6 +102,7 @@ export const CURRENT_MODEL_PAPER_LINKS: ModelPaper[] = [
   },
   {
     id: 'mp-g12-phy-source-2083',
+    coverageStatus: 'source_only',
     subjectId: 'g12-sci-physics',
     grade: '12',
     stream: 'science',
@@ -115,6 +119,7 @@ export const CURRENT_MODEL_PAPER_LINKS: ModelPaper[] = [
   },
   {
     id: 'mp-g12-chem-source-2083',
+    coverageStatus: 'source_only',
     subjectId: 'g12-sci-chem',
     grade: '12',
     stream: 'science',
@@ -131,6 +136,7 @@ export const CURRENT_MODEL_PAPER_LINKS: ModelPaper[] = [
   },
   {
     id: 'mp-g12-bio-source-2083',
+    coverageStatus: 'source_only',
     subjectId: 'g12-sci-bio',
     grade: '12',
     stream: 'science',
@@ -147,6 +153,7 @@ export const CURRENT_MODEL_PAPER_LINKS: ModelPaper[] = [
   },
   {
     id: 'mp-g12-eng-source-2083',
+    coverageStatus: 'source_only',
     subjectId: 'g12-eng',
     grade: '12',
     title: 'Class 12 Compulsory English Model Question (2083/84)',
@@ -162,6 +169,7 @@ export const CURRENT_MODEL_PAPER_LINKS: ModelPaper[] = [
   },
   {
     id: 'mp-g12-nep-source-current',
+    coverageStatus: 'source_only',
     subjectId: 'g12-nep',
     grade: '12',
     title: 'Class 12 Compulsory Nepali Model Question (2083/84)',
