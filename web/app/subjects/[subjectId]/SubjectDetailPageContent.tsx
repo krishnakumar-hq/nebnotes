@@ -43,11 +43,11 @@ export function SubjectDetailContent({ previewSubjectId, previewItem }: { previe
   const sourceSubject = dataStore.getSubjectById(subjectId);
   const subjectOverride = getOverride('subject', subjectId);
   const subject = sourceSubject && subjectOverride
-    ? { ...sourceSubject, name: subjectOverride.title, description: subjectOverride.description || sourceSubject.description }
+    ? { ...sourceSubject, name: subjectOverride.title, description: subjectOverride.description ?? sourceSubject.description }
     : sourceSubject;
   const chapters = useMemo(() => dataStore.getChaptersBySubject(subjectId).map((chapter) => {
     const override = getOverride('chapter', chapter.id);
-    return override ? { ...chapter, title: override.title, lessonTitle: override.title, description: override.description || chapter.description } : chapter;
+    return override ? { ...chapter, title: override.title, lessonTitle: override.title, description: override.description ?? chapter.description } : chapter;
   }), [subjectId, getOverride]);
   const sourceSections = useMemo(() => dataStore.getCurriculumStructureBySubject(subjectId), [subjectId]);
   const curriculumSections = useMemo(() => sourceSections.map((section) => ({
@@ -56,7 +56,7 @@ export function SubjectDetailContent({ previewSubjectId, previewItem }: { previe
       ...group,
       chapters: group.chapters.map((chapter) => {
         const override = getOverride('chapter', chapter.id);
-        return override ? { ...chapter, title: override.title, lessonTitle: override.title, description: override.description || chapter.description } : chapter;
+        return override ? { ...chapter, title: override.title, lessonTitle: override.title, description: override.description ?? chapter.description } : chapter;
       }),
     })),
   })), [sourceSections, getOverride]);
