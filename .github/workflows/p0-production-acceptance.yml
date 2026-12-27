@@ -77,6 +77,7 @@ jobs:
           npm run test:p0-support-reporting
           npm run test:bachelors-access
           npm run test:analytics
+          npm run test:media
 
       - name: Authenticate Cloudflare without exposing credentials
         working-directory: web
