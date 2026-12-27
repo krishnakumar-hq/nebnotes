@@ -6,6 +6,7 @@ import json
 import re
 import zipfile
 from pathlib import Path, PurePosixPath
+from .draft_workspace import draft_has_authored_content
 
 SCHEMA = "nebnotes-academic-package"
 SCHEMA_VERSION = 2
@@ -172,8 +173,15 @@ def _load_draft_files(draft_root: Path, output_path: Path):
         question = item.get("question", "")
         if not isinstance(body, str) or not isinstance(question, str):
             raise ValueError(f"Draft body and question must be text in {path.name}")
-        if not body.strip() and not question.strip():
+        if not draft_has_authored_content(item):
             raise ValueError(f"Draft has no authored content: {path.name}")
+        fields_text = item.get("fieldsText")
+        if fields_text is not None and not isinstance(fields_text, str):
+            raise ValueError(f"Draft fieldsText must be text in {path.name}")
+        date_input = item.get("dateInput", item.get("dateInputAD", ""))
+        date_system = item.get("dateSystem", "AD")
+        if not isinstance(date_input, str) or not isinstance(date_system, str):
+            raise ValueError(f"Draft date metadata must be text in {path.name}")
         drafts.append({
             "source": path,
             "contentType": kind,
@@ -183,6 +191,9 @@ def _load_draft_files(draft_root: Path, output_path: Path):
             "question": question,
             "body": body,
             "fields": fields,
+            "fieldsText": fields_text,
+            "dateInput": date_input,
+            "dateSystem": date_system,
             "context": context,
         })
         if len(drafts) > MAX_DRAFTS:
@@ -220,6 +231,9 @@ def export_draft_library_backup(draft_root: Path, public_root: Path, output_path
             "question": draft["question"],
             "body": draft["body"],
             "fields": draft["fields"],
+            **({"fieldsText": draft["fieldsText"]} if draft["fieldsText"] is not None else {}),
+            "dateInput": draft["dateInput"],
+            "dateSystem": draft["dateSystem"],
         }
         for kind, url, alt, caption in _media_references(record_payload):
             key = (kind, url)
