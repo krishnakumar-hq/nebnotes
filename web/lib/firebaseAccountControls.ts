@@ -63,7 +63,13 @@ export async function getFirebaseStudentAccountStatus(
   if (!response.ok) throw new Error('Firebase student account status could not be confirmed.');
 
   const document = await response.json().catch(() => null) as FirestoreDocument | null;
-  if (!document || typeof document !== 'object') {
+  if (
+    !document
+    || typeof document !== 'object'
+    || Array.isArray(document)
+    || typeof document.name !== 'string'
+    || !document.name.endsWith(`/users/${uid}`)
+  ) {
     throw new Error('Firebase student account-control document is invalid.');
   }
   return parseStatus(document);
