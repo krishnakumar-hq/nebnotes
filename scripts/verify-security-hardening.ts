@@ -213,6 +213,19 @@ async function run() {
     console.log('PASS [4]: solver input is size-limited and isolated from trusted model instructions; Gemini key is not in Worker vars.');
   }
 
+  // 4a. Public API errors must not disclose D1 or internal exception details.
+  {
+    const analyticsEvents = file('web/app/api/analytics/events/route.ts');
+    const mcqAttempts = file('web/app/api/published-mcqs/attempts/route.ts');
+    const studentAnalytics = file('web/app/api/analytics/student/route.ts');
+    assert.doesNotMatch(analyticsEvents, /const msg = err instanceof Error \? err\.message/);
+    assert.ok(analyticsEvents.includes('The learning event could not be recorded. Please try again.'));
+    assert.doesNotMatch(mcqAttempts, /const message = err instanceof Error \? err\.message/);
+    assert.ok(mcqAttempts.includes('Could not grade or save this answer. Please try again.'));
+    assert.doesNotMatch(studentAnalytics, /Analytics database binding \(ANALYTICS_DB\) is not available/);
+    console.log('PASS [4a]: public learning APIs return stable errors without leaking D1 exception details.');
+  }
+
   // 5. The underlying account and repository controls remain default-deny.
   {
     const firestore = file('firestore.rules');
