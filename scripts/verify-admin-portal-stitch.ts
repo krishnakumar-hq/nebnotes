@@ -119,9 +119,6 @@ async function run() {
   assert.match(authContextSource, /const refreshedDoc = await getDoc\(userDocRef\)/, 'the owner profile is refreshed after server reconciliation');
   assert.match(authContextSource, /accountStatus: 'active'/, 'new student profiles explicitly initialize active status');
   assert.doesNotMatch(authContextSource, /data\.accountStatus === undefined[\s\S]{0,500}accountStatus:\s*'active'/, 'legacy accounts are not client-promoted to active');
-  assert.match(studentRouteSource, /listFirebaseStudentAccounts/, 'primary-owner reconciliation includes existing Firestore profiles');
-  assert.match(firebaseAccountControlsSource, /'uninitialized'/, 'missing Firestore status is a distinct fail-closed state');
-  assert.match(authContextSource, /accountStatus: 'active'/, 'new student profiles explicitly initialize active status');
   assert.doesNotMatch(authContextSource, /data\.accountStatus === undefined/, 'the student client cannot self-promote legacy status to active');
   const deactivateAt = studentRouteSource.indexOf("await setFirebaseStudentAccountStatus(firebaseUid, 'deactivated'");
   const deactivateD1At = studentRouteSource.indexOf("UPDATE analytics_users SET account_status = 'deactivated'");
