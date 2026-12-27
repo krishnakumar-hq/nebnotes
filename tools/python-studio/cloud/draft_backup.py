@@ -357,6 +357,9 @@ def export_draft_library_backup(draft_root: Path, public_root: Path, output_path
             "question": draft["question"],
             "body": draft["body"],
             "fields": draft["fields"],
+            **({"fieldsText": draft["fieldsText"]} if draft["fieldsText"] is not None else {}),
+            "dateInput": draft["dateInput"],
+            "dateSystem": draft["dateSystem"],
         }
         transformed = _replace_media_with_tokens(record_payload, url_to_asset_id)
         transformed["context"] = draft["context"]
