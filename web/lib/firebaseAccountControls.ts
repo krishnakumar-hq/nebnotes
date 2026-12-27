@@ -2,11 +2,17 @@ import { readEnvVar } from './edgeEnv';
 import { deriveStudentKey } from './analytics/pseudonym';
 
 export type FirebaseStudentAccountStatus = 'active' | 'deactivated' | 'suspended' | 'deleted';
+export type FirebaseStudentAccountState = FirebaseStudentAccountStatus | 'uninitialized';
 
 type FirestoreDocument = {
   name?: string;
   fields?: Record<string, { stringValue?: string; booleanValue?: boolean; integerValue?: string }>;
 };
+
+export interface FirebaseStudentAccount {
+  uid: string;
+  status: FirebaseStudentAccountState;
+}
 
 const DEFAULT_FIREBASE_PROJECT_ID = 'nebnotes-nepal';
 const MAX_USER_DOCUMENT_PAGES = 100;
@@ -26,27 +32,35 @@ function bearerHeaders(idToken: string): HeadersInit {
   };
 }
 
-function parseStatus(document: FirestoreDocument): FirebaseStudentAccountStatus {
+function parseStatus(document: FirestoreDocument): FirebaseStudentAccountState {
   const raw = document.fields?.accountStatus?.stringValue;
-  // Existing profiles predate the account-control field and remain active until
-  // an owner explicitly changes their status through the Admin portal.
-  if (raw === undefined) return 'active';
+  if (raw === undefined) return 'uninitialized';
   if (raw === 'active' || raw === 'deactivated' || raw === 'suspended' || raw === 'deleted') {
     return raw;
   }
   throw new Error('Firebase student account-control status is malformed.');
 }
 
+function documentUid(document: FirestoreDocument): string | null {
+  const fullName = typeof document.name === 'string' ? document.name : '';
+  const marker = '/documents/users/';
+  const index = fullName.lastIndexOf(marker);
+  if (index < 0) return null;
+  const pathSuffix = fullName.slice(index + marker.length);
+  if (!pathSuffix || pathSuffix.includes('/')) return null;
+  if (pathSuffix.length > 128) return null;
+  return pathSuffix;
+}
+
 /**
- * Reads the status field stored on the student's existing Firestore profile.
- * The ID token is already cryptographically verified by the caller; Firestore
- * rules independently restrict this read to that same student's own document.
+ * Reads the account status on the authenticated user's own Firestore profile.
+ * Missing documents/fields are uninitialized, never implicitly active.
  */
 export async function getFirebaseStudentAccountStatus(
   uid: string,
   idToken: string,
   fetchImpl: typeof fetch = fetch
-): Promise<FirebaseStudentAccountStatus> {
+): Promise<FirebaseStudentAccountState> {
   const documentUrl = `${getFirestoreDocumentsUrl()}/users/${encodeURIComponent(uid)}`;
   let response: Response;
   try {
@@ -59,25 +73,19 @@ export async function getFirebaseStudentAccountStatus(
     throw new Error('Firebase student account status could not be reached.');
   }
 
-  if (response.status === 404) return 'active';
+  if (response.status === 404) return 'uninitialized';
   if (!response.ok) throw new Error('Firebase student account status could not be confirmed.');
 
   const document = await response.json().catch(() => null) as FirestoreDocument | null;
-  if (
-    !document
-    || typeof document !== 'object'
-    || Array.isArray(document)
-    || typeof document.name !== 'string'
-    || !document.name.endsWith(`/users/${uid}`)
-  ) {
+  if (!document || typeof document !== 'object' || Array.isArray(document) || documentUid(document) !== uid) {
     throw new Error('Firebase student account-control document is invalid.');
   }
   return parseStatus(document);
 }
 
 /**
- * Updates only the account-control fields on an existing profile document.
- * Firestore rules allow this operation only for the immutable primary owner.
+ * Updates only account-control fields on an existing profile document.
+ * Firestore rules permit this mutation only to the immutable primary owner.
  */
 export async function setFirebaseStudentAccountStatus(
   uid: string,
@@ -111,19 +119,19 @@ export async function setFirebaseStudentAccountStatus(
 }
 
 /**
- * Resolves the immutable Firebase UID for a pseudonymous analytics student key.
- * This is used only by the primary-owner Admin API; users collection listing is
- * separately restricted to the primary administrator by Firestore rules.
+ * Lists profile documents through the primary-owner Firestore rule and derives
+ * the same pseudonymous key used by the D1 student directory. The bounded scan
+ * prevents unbounded memory/network work during account-state reconciliation.
  */
-export async function listFirebaseStudentUidMap(
+export async function listFirebaseStudentAccounts(
   idToken: string,
   headers: Headers,
   requestUrl: string,
   fetchImpl: typeof fetch = fetch
-): Promise<Map<string, string>> {
+): Promise<Map<string, FirebaseStudentAccount>> {
   const collectionUrl = `${getFirestoreDocumentsUrl()}/users`;
   let pageToken: string | undefined;
-  const matches = new Map<string, string>();
+  const matches = new Map<string, FirebaseStudentAccount>();
 
   for (let page = 0; page < MAX_USER_DOCUMENT_PAGES; page += 1) {
     const url = new URL(collectionUrl);
@@ -151,15 +159,13 @@ export async function listFirebaseStudentUidMap(
     }
 
     for (const document of pageData.documents) {
-      const fullName = typeof document.name === 'string' ? document.name : '';
-      const uid = fullName.split('/').pop() || '';
-      if (!uid || uid.length > 128) continue;
-      const derivedKey = await deriveStudentKey(uid, headers, requestUrl);
-      const existingUid = matches.get(derivedKey);
-      if (existingUid && existingUid !== uid) {
+      const uid = documentUid(document);
+      if (!uid) continue;
+      const studentKey = await deriveStudentKey(uid, headers, requestUrl);
+      if (matches.has(studentKey)) {
         throw new Error('Multiple Firebase identities match one student analytics record.');
       }
-      matches.set(derivedKey, uid);
+      matches.set(studentKey, { uid, status: parseStatus(document) });
     }
 
     pageToken = typeof pageData.nextPageToken === 'string' && pageData.nextPageToken
@@ -169,9 +175,19 @@ export async function listFirebaseStudentUidMap(
   }
 
   if (pageToken) {
-    throw new Error('Firebase student directory exceeds the safe account-resolution limit.');
+    throw new Error('Firebase student directory exceeds the safe reconciliation limit.');
   }
   return matches;
+}
+
+export async function listFirebaseStudentUidMap(
+  idToken: string,
+  headers: Headers,
+  requestUrl: string,
+  fetchImpl: typeof fetch = fetch
+): Promise<Map<string, string>> {
+  const accounts = await listFirebaseStudentAccounts(idToken, headers, requestUrl, fetchImpl);
+  return new Map(Array.from(accounts, ([studentKey, account]) => [studentKey, account.uid]));
 }
 
 export async function findFirebaseUidForStudentKey(
@@ -181,6 +197,6 @@ export async function findFirebaseUidForStudentKey(
   requestUrl: string,
   fetchImpl: typeof fetch = fetch
 ): Promise<string | null> {
-  const matches = await listFirebaseStudentUidMap(idToken, headers, requestUrl, fetchImpl);
-  return matches.get(studentKey) || null;
+  const accounts = await listFirebaseStudentAccounts(idToken, headers, requestUrl, fetchImpl);
+  return accounts.get(studentKey)?.uid || null;
 }
