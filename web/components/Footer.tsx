@@ -82,7 +82,7 @@ export const Footer: React.FC = () => {
               <Link
                 prefetch={false}
                 href="/contact#contribute-notes"
-                className="inline-flex min-h-10 w-full items-center justify-between gap-3 rounded-xl border border-[#CDE2CE] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#246B2C] transition-colors hover:bg-[#F3F8F3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
+                className="inline-flex min-h-10 w-full items-center justify-between gap-3 rounded-xl border border-[#CDE2CE] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#2E7D32] transition-colors hover:bg-[#F3F8F3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
               >
                 <span>Contribute Notes</span>
                 <span aria-hidden="true">→</span>
