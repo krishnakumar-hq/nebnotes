@@ -143,7 +143,7 @@ def _validate_backup_media(kind: str, path: Path) -> None:
     if kind == "image":
         png_end = b"IEND" + bytes((0xAE, 0x42, 0x60, 0x82))
         valid = {
-            ".png": data.startswith(bytes((0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)) and len(data) >= 24 and data[12:16] == b"IHDR" and data[-8:] == png_end,
+            ".png": data.startswith(bytes((0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A))) and len(data) >= 24 and data[12:16] == b"IHDR" and data[-8:] == png_end,
             ".jpg": data.startswith(bytes((0xFF, 0xD8, 0xFF))) and data.endswith(bytes((0xFF, 0xD9))),
             ".jpeg": data.startswith(bytes((0xFF, 0xD8, 0xFF))) and data.endswith(bytes((0xFF, 0xD9))),
             ".webp": data.startswith(b"RIFF") and data[8:12] == b"WEBP" and len(data) >= 20 and int.from_bytes(data[4:8], "little") + 8 <= len(data),
