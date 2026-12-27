@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { User } from 'firebase/auth';
-import { AlertCircle, BookOpen, FilePlus2, Loader2, Plus, RefreshCw, Save, Send, Trash2 } from 'lucide-react';
+import { AlertCircle, BookOpen, FilePlus2, Plus, RefreshCw, Save, Send, Trash2 } from 'lucide-react';
 import { GRADES, SUBJECTS } from '../../../shared/data/curriculum';
 import type { ModelPaper } from '../../../shared/types';
 import type { ManagedSiteContent } from '../../../shared/data/managedSiteContent';
@@ -327,8 +327,6 @@ export function ModelPaperManager({ user }: { user: User }) {
   };
 
   const questionsWithoutSolutions = sections.flatMap((section) => section.questions).filter((question) => !question.fullSolution.trim()).length;
-  const selectedSubject = SUBJECTS.find((subject) => subject.id === subjectId);
-
   return (
     <section className="space-y-5 text-[#1D2B22]">
       <div className="rounded-2xl border border-[#DCE5DC] bg-white p-5 sm:p-6">
