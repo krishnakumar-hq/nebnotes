@@ -346,8 +346,10 @@ async function runTests() {
   assert.ok(
     firestoreRules.includes('isEmailVerified() && isStudentAccountActive() && resource.data.unitNumber is int && resource.data.unitNumber >= 2')
   );
-  assert.ok(firestoreRules.includes('function isValidStudentAccountInitialization(userId)'));
-  assert.ok(firestoreRules.includes("!('accountStatus' in resource.data)"));
+  assert.ok(firestoreRules.includes('function isValidAccountStatusUpdate(userId)'), 'only primary-owner account-control updates are allowed');
+  assert.ok(!firestoreRules.includes('isValidStudentAccountInitialization'), 'students cannot self-initialize a legacy account status as active');
+  assert.ok(firestoreRules.includes("&& exists(userPath)"), 'missing profile documents are denied');
+  assert.ok(firestoreRules.includes("get(userPath).data.accountStatus == 'active'"), 'Firestore protected reads require explicit active status');
   assert.ok(firestoreRules.includes('selectedSemester'));
 
   const storageRules = fs.readFileSync(path.join(rootDir, 'storage.rules'), 'utf8');
