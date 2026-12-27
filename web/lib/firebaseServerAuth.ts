@@ -44,14 +44,18 @@ async function verifyFirebaseSessionNotRevoked(
   } catch {
     throw new Error('Firebase session status is unavailable.');
   }
-  const account = Array.isArray(users) ? users.find((user) => user.localId === uid) : undefined;
-  const validSince = account?.validSince === undefined ? Number.NaN : Number(account.validSince);
+  const account = Array.isArray(users) && users.length === 1 ? users[0] : undefined;
+  const validSinceRaw = account?.validSince;
+  const validSince = typeof validSinceRaw === 'string' && /^\\d+$/.test(validSinceRaw)
+    ? Number(validSinceRaw)
+    : typeof validSinceRaw === 'number' ? validSinceRaw : Number.NaN;
   if (
     !account ||
-    account.disabled === true ||
-    !Number.isFinite(validSince) ||
-    validSince < 0 ||
-    authTimeSeconds <= validSince
+    account.localId !== uid ||
+    account.disabled !== false ||
+    !Number.isSafeInteger(validSince) ||
+    validSince <= 0 ||
+    authTimeSeconds < validSince
   ) {
     throw new Error('Firebase session is invalid or has been revoked.');
   }
