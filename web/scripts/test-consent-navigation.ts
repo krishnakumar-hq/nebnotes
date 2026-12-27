@@ -106,7 +106,7 @@ assert.ok(contact.includes("action: 'contact'") && contact.includes('TURNSTILE_S
 assert.ok(
   contactPage.includes('id="contribute-notes"') &&
     contactPage.includes('Email Your Contribution') &&
-    /href="https:\/\/www\.instagram\.com\/nebnotesnepal\//.test(contactPage),
+    /href="https:\/\/www\.instagram\.com\/nebnotesnepal\/"/.test(contactPage),
   'Contact page exposes the contribution email action and one direct social contact option',
 );
 assert.ok(
