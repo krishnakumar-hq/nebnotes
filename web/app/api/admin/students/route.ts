@@ -44,7 +44,10 @@ export async function GET(req: NextRequest) {
     let sql = `SELECT student_key, education_level, grade_or_programme, semester, stream,
                       current_streak, longest_streak, total_active_days, last_study_date,
                       weekly_goal_minutes, monthly_goal_minutes, leaderboard_opt_in,
-                      analytics_opt_out, account_status, deleted_at, created_at, updated_at
+                      analytics_opt_out,
+                      CASE WHEN deleted_at IS NOT NULL AND account_status = 'active'
+                           THEN 'deleted' ELSE account_status END AS account_status,
+                      deleted_at, created_at, updated_at
                FROM analytics_users WHERE 1=1`;
     const binds: unknown[] = [];
 
