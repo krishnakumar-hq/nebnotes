@@ -135,7 +135,7 @@ export const GRADE11_SCIENCE_MODEL_PAPERS: ModelPaper[] = [
       },
       {
         sectionName: 'Group B [Short Answer Questions — 8 × 5 = 40 Marks]',
-        instructions: 'Answer any eight questions. Show all derivations and steps.',
+        instructions: 'Answer all eight questions. Show all derivations and steps.',
         totalMarks: 40,
         questions: [
           {
@@ -175,8 +175,31 @@ export const GRADE11_SCIENCE_MODEL_PAPERS: ModelPaper[] = [
             marks: 5,
             question:
               'Derive the formula for the pressure exerted by an ideal gas $P = \\frac{1}{3}\\rho \\overline{c^2}$ based on the kinetic molecular theory.',
-            fullSolution:
-              'Refer to detailed derivation in `iq-g11-phy-gas-01` proving $P = \\frac{1}{3}\\frac{mN}{V}\\overline{c^2} = \\frac{1}{3}\\rho\\overline{c^2}$.',
+            fullSolution: `**Derivation from kinetic theory**
+
+Consider N molecules, each of mass m, in a cubical container of side l and volume V = l³. For one molecule with x-component of velocity cₓ, the momentum change when it strikes a wall perpendicular to the x-axis and rebounds elastically is 2mcₓ.
+
+The time between successive collisions with the same wall is 2l/cₓ. Therefore, the average force exerted by this molecule on that wall is
+
+F₁ = (2mcₓ)/(2l/cₓ) = mcₓ²/l.
+
+For all molecules, the total force on the wall is F = (m/l)Σcₓ². Since the wall area is l², pressure is
+
+P = F/l² = (m/l³)Σcₓ² = (Nm/V) overline(cₓ²).
+
+Molecular motion is random, so the mean-square velocity is equally distributed among the three perpendicular directions:
+
+overline(cₓ²) = overline(c²)/3.
+
+Hence,
+
+P = (Nm/3V) overline(c²).
+
+The gas density is ρ = Nm/V and the mean-square speed is overline(c²) = c_rms². Therefore,
+
+**P = (1/3)ρ overline(c²) = (1/3)ρ c_rms².**
+
+This is the required kinetic-theory expression.`,
           },
           {
             qNumber: 17,
@@ -191,8 +214,27 @@ export const GRADE11_SCIENCE_MODEL_PAPERS: ModelPaper[] = [
             marks: 5,
             question:
               'Derive the Lens Maker’s Formula for a thin convex lens: $\\frac{1}{f} = (\\mu - 1)\\left(\\frac{1}{R_1} - \\frac{1}{R_2}\\right)$.',
-            fullSolution:
-              'Refer to detailed derivation in `iq-g11-phy-lens-01`.',
+            fullSolution: `**Derivation of the lens maker’s formula**
+
+Consider a thin lens of refractive index μ in air. Let R₁ and R₂ be the signed radii of curvature of the first and second spherical surfaces. Let u be the object distance and v₁ be the image distance produced by refraction at the first surface. The image from the first surface acts as the object for the second surface; let the final image distance be v.
+
+For refraction at the first spherical surface (air to glass),
+
+μ/v₁ − 1/u = (μ − 1)/R₁.  ...(1)
+
+For refraction at the second spherical surface (glass to air),
+
+1/v − μ/u₂ = (1 − μ)/R₂.  ...(2)
+
+For a thin lens, the separation of the two surfaces is negligible, so the intermediate image distance and the object distance for the second surface have equal magnitude in the Cartesian sign convention (u₂ ≈ v₁). Adding (1) and (2) eliminates the intermediate image term:
+
+1/v − 1/u = (μ − 1)(1/R₁ − 1/R₂).
+
+For an object at infinity, 1/u = 0 and the image is formed at the focal point, so 1/v = 1/f. Therefore,
+
+**1/f = (μ − 1)(1/R₁ − 1/R₂).**
+
+This is the lens maker’s formula for a thin lens in air. The radii must be assigned signs consistently with the Cartesian sign convention.`,
           },
           {
             qNumber: 19,

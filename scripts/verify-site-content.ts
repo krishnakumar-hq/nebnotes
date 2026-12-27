@@ -89,11 +89,19 @@ async function run() {
     ) return Response.json({ keys: [{ ...jwk, kid: keyId, alg: 'RS256', use: 'sig' }] }, { headers: { 'cache-control': 'max-age=3600' } });
     if (
       requestUrl.protocol === 'https:' &&
+      requestUrl.hostname === 'identitytoolkit.googleapis.com' &&
+      requestUrl.pathname === '/v1/accounts:lookup'
+    ) return Response.json({
+      users: [{ localId: PRIMARY_SUPER_ADMIN_UID, disabled: false }],
+    });
+    if (
+      requestUrl.protocol === 'https:' &&
       requestUrl.hostname === 'firestore.googleapis.com' &&
       requestUrl.pathname.startsWith('/v1/projects/')
     ) return Response.json([]);
     throw new Error(`Unexpected network request: ${requestUrl.toString()}`);
   };
+  process.env.NEXT_PUBLIC_FIREBASE_API_KEY ||= 'site-content-integration-test-api-key';
   const db = new MockDatabase();
   (globalThis as any).__MOCK_ANALYTICS_DB__ = db;
   const adminToken = await createToken(keyPair.privateKey, keyId, true);
