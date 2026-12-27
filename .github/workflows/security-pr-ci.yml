@@ -106,6 +106,15 @@ jobs:
       - name: Run combined security test suites
         run: npm run test:security
 
+      - name: Verify P0 student account enforcement and centralized support reporting
+        run: npm run test:p0-support-reporting
+
+      - name: Verify proof-bound Admin student account actions and audit controls
+        run: npm run test:p0-admin-account
+
+      - name: Syntax-check read-only production D1/media acceptance gate
+        run: node --check scripts/verify-p0-production-acceptance.mjs
+
       - name: Run Bachelor auth security tests
         run: npm run test:bachelors-auth
 

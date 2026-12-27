@@ -90,8 +90,13 @@ async function runTests() {
     path.resolve('migrations/0002_quiz_verification_and_optout.sql'),
     'utf8'
   );
+  const migration13Sql = fs.readFileSync(
+    path.resolve('migrations/0013_admin_portal_contests_and_activity.sql'),
+    'utf8'
+  );
   sqlite.exec(migrationSql);
   sqlite.exec(migration2Sql);
+  sqlite.exec(migration13Sql);
   const d1 = createSqliteD1Adapter(sqlite);
   (globalThis as unknown as Record<string, unknown>).__MOCK_ANALYTICS_DB__ = d1;
 
@@ -160,6 +165,7 @@ async function runTests() {
   const studioSqlite = new DatabaseSync(':memory:');
   studioSqlite.exec(migrationSql);
   studioSqlite.exec(migration2Sql);
+  studioSqlite.exec(migration13Sql);
   const studioD1 = createSqliteD1Adapter(studioSqlite);
   const studioTestId = 'published-test-server-grade-001';
   (MCQ_ANSWER_KEY_MAP as Record<string, readonly string[]>)[studioTestId] = ['B'];
@@ -454,6 +460,11 @@ async function runTests() {
   assert.equal(cleanup.deletedEvents, 0); // Recent events preserved
   const deleted = await deleteStudentAnalyticsData(stuA, d1);
   assert.equal(deleted, true);
+  const retainedAccount = await d1.prepare(
+    'SELECT account_status, deleted_at FROM analytics_users WHERE student_key = ?1'
+  ).bind(stuA).first<{ account_status: string; deleted_at: string | null }>();
+  assert.ok(retainedAccount, 'learning activity deletion must preserve the student account-control row');
+  assert.equal(retainedAccount.account_status, 'active', 'learning activity deletion must preserve account status');
   const dashAAfterDelete = await getStudentDashboardData(stuA, d1);
   assert.equal(dashAAfterDelete.overview.totalMcqAttempted, 0);
   console.log('PASS [8]: Retention policy & student analytics deletion verified');

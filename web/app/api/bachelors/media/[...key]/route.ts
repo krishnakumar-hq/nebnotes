@@ -63,7 +63,7 @@ async function handle(req: NextRequest, headOnly = false) {
   // Unit 1 is the only public CSIT unit. Course-wide attachments and Unit 2+
   // media require the same verified Firebase identity as the resource API.
   if (reference.unit_number !== 1) {
-    const auth = await verifyVerifiedStudentRequest(req.headers);
+    const auth = await verifyVerifiedStudentRequest(req.headers, { requestUrl: req.url });
     if (!auth.authorized) return error(auth.error || 'A verified student account is required.', auth.status || 401);
   }
 

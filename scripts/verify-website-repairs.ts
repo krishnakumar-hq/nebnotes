@@ -15,7 +15,7 @@ assert.deepEqual(filterCourseWideResources(resources, false).map((item) => item.
 assert.deepEqual(filterCourseWideResources(resources, true).map((item) => item.id), resources.map((item) => item.id));
 
 const api = read('web/app/api/bachelors/resources/route.ts');
-assert.match(api, /verifyVerifiedStudentRequest\(req\.headers\)/, 'protected unit API authentication');
+assert.match(api, /verifyVerifiedStudentRequest\(req\.headers, \{ requestUrl: req\.url \}\)/, 'protected unit API authentication passes request context to server-side account-status enforcement');
 assert.match(api, /filterCourseWideResources\(/, 'course-wide public resource filter');
 assert.doesNotMatch(api, /publicCsc115Practicals|publicPracticalIds/, 'no public practical exception');
 const storageRules = read('storage.rules');

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyFirebaseIdToken, type VerifiedFirebaseToken } from '../../../../lib/firebaseServerAuth';
+import { verifyFirebaseIdToken, verifyActiveStudentAccount, type VerifiedFirebaseToken } from '../../../../lib/firebaseServerAuth';
 import { getMediaStorage } from '../../../../lib/mediaBucket';
 import { PROFILE_SESSION_COOKIE } from '../../../../lib/profileImageSession';
 
@@ -56,6 +56,17 @@ export async function authorizeProfileImageOwner(
       return {
         ok: false,
         response: jsonError('You are not allowed to view another account’s profile picture.', 403, 'PROFILE_IMAGE_OWNER_MISMATCH'),
+      };
+    }
+    const accountAccess = await verifyActiveStudentAccount(identity.uid, req.headers, req.url);
+    if (!accountAccess.authorized) {
+      return {
+        ok: false,
+        response: jsonError(
+          accountAccess.error || 'Student account access could not be confirmed.',
+          accountAccess.status,
+          accountAccess.code || 'ACCOUNT_STATUS_UNAVAILABLE'
+        ),
       };
     }
     return { ok: true };

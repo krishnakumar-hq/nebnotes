@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyFirebaseIdToken } from '../../../../lib/firebaseServerAuth';
+import { verifyFirebaseIdToken, verifyActiveStudentAccount } from '../../../../lib/firebaseServerAuth';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
-import { deriveStudentKey } from '../../../../lib/analytics/pseudonym';
 import { getAnalyticsPepper } from '../../../../lib/analytics/d1Client';
 import { ingestAnalyticsBatch } from '../../../../lib/analytics/service';
 import type { AnalyticsBatchPayload } from '../../../../lib/analytics/types';
@@ -87,8 +86,14 @@ export async function POST(req: NextRequest) {
     }
     try {
       const verified = await verifyFirebaseIdToken(match[1]);
-      const studentKey = await deriveStudentKey(verified.uid, req.headers, req.url);
-      authStudent = { studentKey };
+      const accountAccess = await verifyActiveStudentAccount(verified.uid, req.headers, req.url);
+      if (!accountAccess.authorized || !accountAccess.studentKey) {
+        return NextResponse.json(
+          { ok: false, error: accountAccess.error || 'Student account access is unavailable.', code: accountAccess.code },
+          { status: accountAccess.status, headers: NO_STORE_HEADERS }
+        );
+      }
+      authStudent = { studentKey: accountAccess.studentKey };
     } catch (err: unknown) {
       const reason = err instanceof Error ? err.message : '';
       const isSecretMissing = reason.includes('ANALYTICS_PSEUDONYM_PEPPER');

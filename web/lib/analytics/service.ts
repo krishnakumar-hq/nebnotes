@@ -1449,7 +1449,14 @@ export async function deleteStudentAnalyticsData(
     db.prepare(`DELETE FROM lesson_progress WHERE student_key = ?1`).bind(studentKey),
     db.prepare(`DELETE FROM daily_activity WHERE student_key = ?1`).bind(studentKey),
     db.prepare(`UPDATE learning_sessions SET student_key = NULL, actor_type = 'anonymous' WHERE student_key = ?1`).bind(studentKey),
-    db.prepare(`DELETE FROM analytics_users WHERE student_key = ?1`).bind(studentKey),
+    // Keep the account-control row. Deleting it would make a suspended
+    // student appear to be a new/active account to the centralized access gate.
+    db.prepare(
+      `UPDATE analytics_users
+       SET current_streak = 0, longest_streak = 0, total_active_days = 0,
+           last_study_date = NULL, leaderboard_opt_in = 0, updated_at = ?1
+       WHERE student_key = ?2`
+    ).bind(new Date().toISOString(), studentKey),
   ]);
   return true;
 }
