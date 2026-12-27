@@ -49,6 +49,12 @@ includes(curriculumApi, /managed_curriculum_registry_history/, 'Curriculum updat
 includes(curriculumApi, /requireReauthProof:\s*publishOrArchive/, 'Publishing/archiving registry overrides must require fresh reauthentication.');
 const publicRegistry = read('web/app/api/curriculum/registry/route.ts');
 includes(publicRegistry, /WHERE status = 'published'/, 'Only published curriculum overrides may be public.');
+const registryReader = read('web/lib/usePublishedCurriculumOverrides.ts');
+includes(registryReader, /\/api\/curriculum\/registry/, 'Student pages must consume the published curriculum registry.');
+includes(registryReader, /AbortController/, 'Published registry fetch must be abortable.');
+for (const file of ['web/app/subjects/page.tsx', 'web/app/subjects/[subjectId]/SubjectDetailPageContent.tsx', 'web/app/subjects/[subjectId]/chapters/[chapterId]/ChapterNotesReaderClient.tsx', 'web/components/bachelors/CsitCourseDetailView.tsx', 'web/components/bachelors/CsitSemesterDashboard.tsx']) {
+  includes(read(file), /usePublishedCurriculumOverrides/, `Student curriculum view must consume published overrides: ${file}`);
+}
 const curriculumManager = read('web/components/admin/AdminCurriculumRegistryManager.tsx');
 includes(curriculumManager, /AdminCurriculumRegistryManager/, 'Admin curriculum registry manager must be present.');
 includes(curriculumManager, /obtainOperationReauthProof/, 'Publishing curriculum overrides must use the existing reauthentication client.');
@@ -62,7 +68,7 @@ includes(backup, /restoreMode.*new-private-drafts/, 'Backup manifest must restor
 const studio = read('tools/python-studio/nebnotes_studio.py');
 includes(studio, /def _backup_draft_library\(/, 'Python Studio must expose full draft backup.');
 includes(studio, /def _restore_draft_library\(/, 'Python Studio must expose private backup restore.');
-includes(studio, /len\\(records\\)\\s*>\\s*1000/, 'Academic package restore must enforce the 1,000-record ceiling.');
+includes(studio, /len\(records\)\s*>\s*1000/, 'Academic package restore must enforce the 1,000-record ceiling.');
 includes(studio, /created_media\.append\(destination\)/, 'Restore must track newly created media for rollback.');
 includes(studio, /created_drafts\.append\(draft_path\)/, 'Restore must track new draft files for rollback.');
 includes(studio, /def _import_legacy_document\(/, 'Python Studio must expose legacy document conversion.');
