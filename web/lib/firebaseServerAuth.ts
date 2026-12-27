@@ -482,7 +482,7 @@ export async function verifyActiveStudentAccount(
     }
 
     const authorization = headers.get('authorization') || headers.get('Authorization') || '';
-    const tokenMatch = authorization.match(/^Bearer\\s+([A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+)$/);
+    const tokenMatch = authorization.match(/^Bearer\s+([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/);
     if (!tokenMatch) {
       return {
         authorized: false,
