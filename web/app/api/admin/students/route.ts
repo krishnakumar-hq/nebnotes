@@ -3,6 +3,7 @@ import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { deleteStudentAnalyticsData } from '../../../../lib/analytics/service';
 import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
 import { sha256Hex } from '../../../../lib/adminReauth';
+import { findFirebaseUidForStudentKey, setFirebaseStudentAccountStatus } from '../../../../lib/firebaseAccountControls';
 import { recordAdminActivity } from '../../../../lib/adminActivity';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 
@@ -149,6 +150,22 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Student account status could not be verified.' }, { status: 503, headers: NO_STORE_HEADERS });
   }
 
+  const requiresFirebaseControl = action === 'deactivate' || action === 'reactivate' || action === 'delete_account';
+  let firebaseUid: string | null = null;
+  if (requiresFirebaseControl) {
+    if (!auth.idToken) {
+      return NextResponse.json({ error: 'Verified owner token is unavailable for Firebase account control.' }, { status: 503, headers: NO_STORE_HEADERS });
+    }
+    try {
+      firebaseUid = await findFirebaseUidForStudentKey(studentKey, auth.idToken, req.headers, req.url);
+    } catch {
+      return NextResponse.json({ error: 'The Firebase student identity could not be verified. No account state was changed.' }, { status: 503, headers: NO_STORE_HEADERS });
+    }
+    if (!firebaseUid) {
+      return NextResponse.json({ error: 'The Firebase profile for this student could not be matched. No account state was changed.' }, { status: 409, headers: NO_STORE_HEADERS });
+    }
+  }
+
   const nowIso = new Date().toISOString();
   try {
     if (action === 'reset_goals') {
@@ -162,21 +179,31 @@ export async function POST(req: NextRequest) {
         .bind(nowIso, studentKey)
         .run();
     } else if (action === 'deactivate') {
+      if (!firebaseUid || !auth.idToken) throw new Error('Firebase identity could not be confirmed.');
+      // Apply the restrictive Firebase rule first. If the D1 write then fails,
+      // direct Firebase reads remain blocked and API reads also fail closed.
+      await setFirebaseStudentAccountStatus(firebaseUid, 'deactivated', auth.idToken, nowIso);
       await db
         .prepare(`UPDATE analytics_users SET account_status = 'deactivated', updated_at = ?1 WHERE student_key = ?2`)
         .bind(nowIso, studentKey)
         .run();
     } else if (action === 'reactivate') {
+      if (!firebaseUid || !auth.idToken) throw new Error('Firebase identity could not be confirmed.');
+      // Keep Firestore restrictive until the D1 status is active. The central
+      // API gate checks both stores, so a partial update never grants access.
       await db
         .prepare(`UPDATE analytics_users SET account_status = 'active', deleted_at = NULL, updated_at = ?1 WHERE student_key = ?2`)
         .bind(nowIso, studentKey)
         .run();
+      await setFirebaseStudentAccountStatus(firebaseUid, 'active', auth.idToken, nowIso);
     } else if (action === 'delete_analytics') {
       const deleted = await deleteStudentAnalyticsData(studentKey, db);
       if (!deleted) {
         return NextResponse.json({ error: 'Could not delete student analytics records.' }, { status: 500, headers: NO_STORE_HEADERS });
       }
     } else if (action === 'delete_account') {
+      if (!firebaseUid || !auth.idToken) throw new Error('Firebase identity could not be confirmed.');
+      await setFirebaseStudentAccountStatus(firebaseUid, 'deleted', auth.idToken, nowIso);
       await db
         .prepare(`UPDATE analytics_users SET account_status = 'deleted', deleted_at = ?1, leaderboard_opt_in = 0, updated_at = ?1 WHERE student_key = ?2`)
         .bind(nowIso, studentKey)
