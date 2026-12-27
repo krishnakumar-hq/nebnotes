@@ -27,7 +27,14 @@ test('homepage motion keeps primary learning destinations and ink theme preferen
   await primary.click();
   await expect(page).toHaveURL(/\/grades$/);
   await expect(page.locator('#main-content')).toHaveClass(/public-route-enter/);
-  await expect(page.locator('link[data-neb-google-fonts]')).toHaveCount(1);
+  await expect(page.locator('link[data-neb-google-fonts]')).toHaveCount(0);
+  await expect.poll(async () => page.evaluate(async () => {
+    const loadedFaces = await document.fonts.load('400 16px "NEB Noto Sans Devanagari"', 'नेपाली');
+    const hasLocalFontRequest = performance.getEntriesByType('resource').some((entry) =>
+      new URL(entry.name).pathname === '/fonts/NotoSansDevanagariUI-Regular.ttf',
+    );
+    return loadedFaces.some((face) => face.status === 'loaded') && hasLocalFontRequest;
+  })).toBe(true);
   await page.goto('/');
 
   await page.getByRole('button', { name: 'Switch to dark theme' }).click();
