@@ -205,9 +205,9 @@ export function SubjectDetailContent({ previewSubjectId, previewItem }: { previe
           <div className="hidden lg:flex items-center justify-center shrink-0">
             <SubjectHeader3D subjectName={subject.name} grade={String(subject.grade)} />
           </div>
-        <SubjectAcademicSummary subject={subject} />
-
         </div>
+
+        <SubjectAcademicSummary subject={subject} />
 
         {/* Quick Resource Links (Only shown if resources exist) */}
         <div className="pt-2 flex flex-wrap gap-2.5 text-sm">
