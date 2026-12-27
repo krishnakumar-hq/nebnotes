@@ -15,6 +15,7 @@ const EXAM_TYPES = new Set<ModelPaper['examinationType']>([
 
 type ManagedPaperRow = {
   body: string;
+  destination_id: string;
   updated_at?: string;
 };
 
@@ -34,7 +35,7 @@ function safeHttpsUrl(value: unknown): string | undefined {
   }
 }
 
-function normalizeManagedPaper(value: unknown): ModelPaper | null {
+function normalizeManagedPaper(value: unknown, expectedSubjectId: string): ModelPaper | null {
   const input = record(value);
   if (!input) return null;
   const id = typeof input.id === 'string' ? input.id.trim() : '';
@@ -53,6 +54,7 @@ function normalizeManagedPaper(value: unknown): ModelPaper | null {
   if (
     !/^mp-[a-zA-Z0-9_-]{3,100}$/.test(id) ||
     !subject ||
+    subjectId !== expectedSubjectId ||
     String(subject.grade) !== grade ||
     !EXAM_TYPES.has(examinationType as ModelPaper['examinationType']) ||
     !academicYear ||
@@ -150,9 +152,10 @@ export async function GET(req: NextRequest) {
 
   try {
     const result = await db.prepare(
-      `SELECT body, updated_at
+      `SELECT body, destination_id, updated_at
        FROM managed_site_content
        WHERE content_type='resource'
+         AND destination_type='subject'
          AND status='published'
          AND json_extract(
            CASE WHEN json_valid(metadata_json) THEN metadata_json ELSE '{}'
@@ -166,7 +169,7 @@ export async function GET(req: NextRequest) {
     const managedItems: ModelPaper[] = [];
     for (const row of result.results ?? []) {
       try {
-        const paper = normalizeManagedPaper(JSON.parse(row.body));
+        const paper = normalizeManagedPaper(JSON.parse(row.body), row.destination_id);
         if (paper && !knownIds.has(paper.id)) {
           knownIds.add(paper.id);
           managedItems.push(paper);
