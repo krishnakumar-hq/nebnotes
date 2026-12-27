@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { CHAPTERS, SUBJECTS } from '../../../shared/data/curriculum';
 import type { Flashcard, GradeId } from '../../../shared/types';
@@ -56,7 +56,7 @@ export function FlashcardManager({ user }: { user: User }) {
     .filter((item): item is { record: ManagedSiteContent; card: Flashcard } => Boolean(item.card))
     .filter((item) => item.card.subjectId === subjectId && item.card.chapterId === chapterId), [records, subjectId, chapterId]);
 
-  const refresh = async () => {
+  const refresh = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
@@ -73,9 +73,9 @@ export function FlashcardManager({ user }: { user: User }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [user]);
 
-  useEffect(() => { void refresh(); }, [user]);
+  useEffect(() => { void refresh(); }, [refresh]);
 
   useEffect(() => {
     if (!subjects.some((item) => item.id === subjectId)) {
