@@ -989,15 +989,15 @@ html[data-theme="dark"] .social-link[data-social-account="tiktok"]:hover {
 
 .chemistry-reference-index .bg-\[\#0071E3\],
 .chemistry-reference-index .bg-\[\#1D1D1F\] {
-  background-color: #047857 !important;
+  background-color: var(--color-primary) !important;
 }
 
 .chemistry-reference-index .text-\[\#0071E3\] {
-  color: #047857 !important;
+  color: var(--color-primary) !important;
 }
 
 .chemistry-reference-index .border-\[\#0071E3\] {
-  border-color: #a7f3d0 !important;
+  border-color: var(--color-border-strong) !important;
 }
 
 .chemistry-reference-pilot .chemistry-grid-table,
