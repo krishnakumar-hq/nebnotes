@@ -149,7 +149,7 @@ async function checkPublishedMedia(analyticsDb, mediaDb) {
   assert.ok(head.headers.get('content-type'), 'published media response must include a content type');
   const range = await fetch(mediaUrl, { headers: { Range: 'bytes=0-0' }, cache: 'no-store' });
   assert.equal(range.status, 206, 'published managed media must support one-byte range reads');
-  assert.match(range.headers.get('content-range') || '', /^bytes 0-0\\//);
+  assert.ok((range.headers.get('content-range') || '').startsWith('bytes 0-0/'), 'range response must include the correct Content-Range');
 
   return { deliveryChecked: true, contentType: String(media.content_type), totalBytes: Number(media.total_size) };
 }
