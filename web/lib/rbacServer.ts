@@ -11,7 +11,6 @@ import {
 } from './firebaseServerAuth';
 import {
   getPermissionsForRole,
-  hasPermission,
   isValidStaffRole,
   type Permission,
   type StaffRole,
