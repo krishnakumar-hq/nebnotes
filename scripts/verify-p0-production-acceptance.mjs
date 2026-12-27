@@ -141,7 +141,17 @@ async function checkPublishedMedia(analyticsDb, mediaDb) {
     : undefined;
   const mediaRoute = references[0]?.media_route === 'csit' ? 'csit' : 'school';
 
-  assert.ok(storageKey, 'At least one published school or public CSIT Unit 1 media attachment is required to prove real delivery; this read-only gate will not create production test content.');
+  if (!storageKey) {
+    assert.equal(
+      target,
+      'preview',
+      'Production must have a real published school or public CSIT Unit 1 media attachment so live media delivery can be verified; this read-only gate will not create production test content.'
+    );
+    return {
+      deliveryChecked: false,
+      reason: 'Preview has no published school or public CSIT Unit 1 media attachment; live delivery is covered by the isolated managed-media integration suite.',
+    };
+  }
 
   const mediaRows = query(mediaDb, `
     SELECT objects.id, objects.storage_key, objects.content_type, objects.total_size,
@@ -289,7 +299,7 @@ async function main() {
       mediaSchemaAndQuota: 'PASS',
       mediaChunksIntegrity: 'PASS',
       studentVisibilityHttp: 'PASS',
-      publishedMediaDelivery: 'PASS',
+      publishedMediaDelivery: media.deliveryChecked ? 'PASS' : 'NOT_EXERCISED_NO_PUBLISHED_PREVIEW_SAMPLE',
     },
     contentCounts: {
       publishedSchool: Number(visibilityCounts[0].published_school),
