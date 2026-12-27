@@ -104,7 +104,7 @@ export interface AdminAuthResult {
 
 export interface StudentAuthResult {
   authorized: boolean;
-  status: 200 | 401 | 403;
+  status: 200 | 401 | 403 | 503;
   uid?: string;
   email?: string;
   emailVerified: boolean;
