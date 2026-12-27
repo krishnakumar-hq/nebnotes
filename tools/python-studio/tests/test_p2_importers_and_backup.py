@@ -147,6 +147,28 @@ class DraftLibraryBackupTests(unittest.TestCase):
                     b"GIF89a" + bytes((1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 59)),
                 )
 
+    def test_backup_includes_powerpoint_slide_assets(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            draft_root = base / "drafts"
+            public_root = base / "public"
+            document_dir = public_root / "documents" / "editor-content"
+            document_dir.mkdir(parents=True)
+            source = document_dir / "lecture.pptx"
+            with zipfile.ZipFile(source, "w") as archive:
+                archive.writestr("[Content_Types].xml", "<Types />")
+                archive.writestr("ppt/presentation.xml", "<presentation />")
+            self._write_draft(
+                draft_root,
+                "draft-with-slides",
+                "@[slides](/documents/editor-content/lecture.pptx|Lecture slides)",
+            )
+            result = export_draft_library_backup(draft_root, public_root, base / "slides.zip")
+            self.assertEqual(result["assets"], 1)
+            with zipfile.ZipFile(base / "slides.zip", "r") as archive:
+                manifest = json.loads(archive.read("manifest.json").decode("utf-8"))
+            self.assertEqual(manifest["assets"][0]["kind"], "slides")
+
     def test_structured_only_model_paper_and_metadata_are_preserved(self):
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp)
