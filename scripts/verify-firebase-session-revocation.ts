@@ -75,6 +75,12 @@ async function run() {
   });
   assert.equal(boundary.uid, uid);
 
+  const neverRevoked = await verifyFirebaseIdToken(token, {
+    ...options,
+    fetchImpl: lookup({ users: [{ localId: uid, validSince: '0', disabled: false }] }),
+  });
+  assert.equal(neverRevoked.uid, uid, 'a zero validSince boundary still permits tokens issued after the Unix epoch');
+
   await assert.rejects(
     () => verifyFirebaseIdToken(token, {
       ...options,
