@@ -105,7 +105,7 @@ function GradeDetailContent({ gradeId }: { gradeId: GradeId }) {
           <div
             role="group"
             aria-label="Filter subjects by academic pathway"
-            className="neb-filter-group"
+            className="neb-filter-group flex-wrap"
           >
             {[
               { id: 'all', label: 'All Streams' },
@@ -143,7 +143,7 @@ function GradeDetailContent({ gradeId }: { gradeId: GradeId }) {
         </span>
 
         {isHigherSec && (
-          <div role="group" aria-label="Filter subjects by category" className="neb-filter-group neb-filter-group--inline">
+          <div role="group" aria-label="Filter subjects by category" className="neb-filter-group neb-filter-group--inline flex-wrap">
             {[
               { id: 'all', label: 'All types' },
               { id: 'compulsory', label: 'Compulsory' },
