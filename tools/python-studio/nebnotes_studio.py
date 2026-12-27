@@ -4378,6 +4378,12 @@ class ContentStudio(tk.Tk):
                 kind = item.get("contentType")
                 if kind not in label_by_type:
                     raise ValueError(f"records[{index - 1}] has an unsupported contentType: {kind!r}")
+                requested_label = item.get("contentLabel")
+                content_label = (
+                    requested_label
+                    if isinstance(requested_label, str) and CONTENT_TYPES.get(requested_label) == kind
+                    else label_by_type[kind]
+                )
                 item_context = item.get("context") or {}
                 if not isinstance(item_context, dict):
                     raise ValueError(f"records[{index - 1}].context must be a JSON object.")
@@ -4457,7 +4463,7 @@ class ContentStudio(tk.Tk):
                     "schemaVersion": 2,
                     "id": "draft-" + uuid.uuid4().hex[:12],
                     "contentType": kind,
-                    "contentLabel": label_by_type[kind],
+                    "contentLabel": content_label,
                     **record_payload,
                     "context": context,
                     "status": "draft",
