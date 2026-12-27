@@ -82,6 +82,7 @@ class _LegacyHtmlParser(HTMLParser):
     """Convert a restricted subset of legacy HTML to inert text/Markdown blocks."""
 
     DROP_TAGS = {"script", "style", "iframe", "object", "embed", "svg", "math", "form", "input", "button", "textarea", "select", "option", "template", "noscript"}
+    VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
     BLOCK_TAGS = {"p", "div", "section", "article", "blockquote", "pre"}
 
     def __init__(self):
@@ -124,7 +125,8 @@ class _LegacyHtmlParser(HTMLParser):
     def handle_starttag(self, tag, attrs):
         tag = tag.lower()
         if tag in self.DROP_TAGS:
-            self.drop_depth += 1
+            if tag not in self.VOID_TAGS:
+                self.drop_depth += 1
             return
         if self.drop_depth:
             return
