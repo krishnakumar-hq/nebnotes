@@ -333,7 +333,7 @@ export async function resolveEffectiveStaffPermissions(
   const baseline = getPermissionsForRole(role);
   if (uid === PRIMARY_SUPER_ADMIN_UID || role === 'SUPER_ADMIN' || !baseline.length) return baseline;
   const db = dbOverride !== undefined ? dbOverride : getAnalyticsDb();
-  if (!db) return baseline;
+  if (!db) throw new Error('The custom staff permission policy is unavailable.');
 
   let profile: { role: string; permissions_json: string } | null;
   try {
