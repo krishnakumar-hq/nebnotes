@@ -6,6 +6,7 @@ import React, { useState, useMemo, useEffect, Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import { useStaticContentVisibility } from '../../../../../lib/useStaticContentVisibility';
+import { usePublishedCurriculumOverrides } from '../../../../../lib/usePublishedCurriculumOverrides';
 import Link from 'next/link';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Breadcrumb } from '../../../../../components/Breadcrumb';
@@ -118,8 +119,17 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
   const subjectId = previewSubjectId || params?.subjectId as string;
   const chapterId = previewChapterId || params?.chapterId as string;
 
-  const subject = dataStore.getSubjectById(subjectId);
-  const chapter = dataStore.getChapterById(chapterId, subjectId);
+  const { getOverride } = usePublishedCurriculumOverrides('school');
+  const sourceSubject = dataStore.getSubjectById(subjectId);
+  const subjectOverride = getOverride('subject', subjectId);
+  const subject = sourceSubject && subjectOverride
+    ? { ...sourceSubject, name: subjectOverride.title, description: subjectOverride.description || sourceSubject.description }
+    : sourceSubject;
+  const sourceChapter = dataStore.getChapterById(chapterId, subjectId);
+  const chapterOverride = getOverride('chapter', chapterId);
+  const chapter = sourceChapter && chapterOverride
+    ? { ...sourceChapter, title: chapterOverride.title, lessonTitle: chapterOverride.title, description: chapterOverride.description || sourceChapter.description }
+    : sourceChapter;
   const baseNote = dataStore.getChapterNote(chapterId, subjectId);
   const controlledChapter = EDITOR_SCHOOL_NOTE_CHAPTERS.includes(chapterId);
   const [loadedNote, setLoadedNote] = useState<{ chapterId: string; note: ChapterNote | null } | null>(null);
@@ -382,15 +392,29 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
   }, [allChapterQuestions.length, chapterImportantQuestions.length, note?.lessonText]);
 
   // Chapters of current subject grouped by structure for sidebar navigation
-  const curriculumSections = useMemo(() => {
+  const sourceCurriculumSections = useMemo(() => {
     if (!subject) return [];
     return dataStore.getCurriculumStructureBySubject(subject.id);
-  }, [subject]);
+  }, [subject?.id]);
+
+  const curriculumSections = useMemo(() => sourceCurriculumSections.map((section) => ({
+    ...section,
+    groups: section.groups.map((group) => ({
+      ...group,
+      chapters: group.chapters.map((entry) => {
+        const override = getOverride('chapter', entry.id);
+        return override ? { ...entry, title: override.title, lessonTitle: override.title, description: override.description || entry.description } : entry;
+      }),
+    })),
+  })), [sourceCurriculumSections, getOverride]);
 
   const subjectChapters = useMemo(() => {
     if (!subject) return [];
-    return dataStore.getChaptersBySubject(subject.id);
-  }, [subject]);
+    return dataStore.getChaptersBySubject(subject.id).map((entry) => {
+      const override = getOverride('chapter', entry.id);
+      return override ? { ...entry, title: override.title, lessonTitle: override.title, description: override.description || entry.description } : entry;
+    });
+  }, [subject?.id, getOverride]);
 
   // Previous and next chapter navigation
   const currentChapterIndex = subjectChapters.findIndex((c) => c.id === chapterId);
