@@ -216,8 +216,6 @@ def export_draft_library_backup(draft_root: Path, public_root: Path, output_path
             key = (kind, url)
             if key in url_to_asset_id:
                 continue
-            if kind == "audio":
-                raise ValueError(f"Audio media cannot yet be restored by academic package import: {url}")
             local = _safe_public_file(public_root, url)
             size = local.stat().st_size
             if size <= 0 or size > MAX_ENTRY_BYTES:
