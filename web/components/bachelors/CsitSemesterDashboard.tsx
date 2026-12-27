@@ -26,6 +26,7 @@ import {
   StudentBachelorState,
 } from '../../../shared/types/bachelors';
 import { bachelorStore } from '../../lib/bachelorStore';
+import { usePublishedCurriculumOverrides } from '../../lib/usePublishedCurriculumOverrides';
 import { useAuth } from '../../lib/authContext';
 import { BachelorSubnav } from './BachelorSubnav';
 import { AnimatedCheckmark } from '../ui/motion/AnimatedPrimitives';
@@ -49,6 +50,7 @@ export const CsitSemesterDashboard: React.FC<CsitSemesterDashboardProps> = ({
   const router = useRouter();
   const { user, profile, updateBachelorPreferences } = useAuth();
   const toast = useToast();
+  const { getOverride } = usePublishedCurriculumOverrides('csit');
 
   const [studentState, setStudentState] = useState<StudentBachelorState>(() =>
     bachelorStore.getDefaultStudentState()
@@ -193,6 +195,9 @@ export const CsitSemesterDashboard: React.FC<CsitSemesterDashboardProps> = ({
   );
 
   const renderCourseRow = (course: BachelorCourse) => {
+    const courseOverride = getOverride('course', course.id);
+    const displayCourseTitle = courseOverride?.title || course.title;
+    const displayCourseDescription = courseOverride?.description || course.description;
     const isSaved = studentState.savedCourseIds.includes(course.id);
     const isSavingCourse = savingCourseIds.has(course.id);
     const completedUnitsCount = course.units.filter((u) =>
@@ -235,11 +240,11 @@ export const CsitSemesterDashboard: React.FC<CsitSemesterDashboardProps> = ({
             </div>
 
             <h3 className="text-[15px] sm:text-base font-bold text-[#1D1D1F] group-hover:text-[#2E7D32] transition-colors leading-snug">
-              {course.title}
+              {displayCourseTitle}
             </h3>
 
             <p className="text-xs text-[#6E6E73] line-clamp-2 leading-relaxed">
-              {course.description}
+              {displayCourseDescription}
             </p>
           </div>
 
@@ -266,7 +271,7 @@ export const CsitSemesterDashboard: React.FC<CsitSemesterDashboardProps> = ({
               <button
                 type="button"
                 onClick={(e) => handleToggleBookmark(course.id, e)}
-                aria-label={isSavingCourse ? `Saving ${course.title}` : isSaved ? `Remove ${course.title} bookmark` : `Bookmark ${course.title}`}
+                aria-label={isSavingCourse ? `Saving ${displayCourseTitle}` : isSaved ? `Remove ${displayCourseTitle} bookmark` : `Bookmark ${displayCourseTitle}`}
                 aria-busy={isSavingCourse}
                 disabled={isSavingCourse}
                 className={`p-1.5 rounded-lg border transition-colors disabled:cursor-wait disabled:opacity-60 ${
