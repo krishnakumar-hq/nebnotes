@@ -95,6 +95,14 @@ async function run() {
     path.join(__dirname, '../web/lib/analytics/service.ts'),
     'utf8'
   );
+  const firebaseAccountControlsSource = fs.readFileSync(
+    path.join(__dirname, '../web/lib/firebaseAccountControls.ts'),
+    'utf8'
+  );
+  const authContextSource = fs.readFileSync(
+    path.join(__dirname, '../web/lib/authContext.tsx'),
+    'utf8'
+  );
   assert.match(studentRouteSource, /requireReauthProof:\s*true/, 'student mutations require a single-use reauthentication proof');
   assert.match(studentRouteSource, /payloadHash\s*,/, 'the proof is bound to the exact student action payload');
   assert.match(studentRouteSource, /resourceType:\s*'student_account'/, 'the proof is scoped to a student account');
@@ -103,7 +111,24 @@ async function run() {
   assert.match(accountManagementSource, /reauthBinding/, 'Admin UI binds confirmation to the selected student and action');
   assert.match(analyticsServiceSource, /UPDATE analytics_users[\s\S]*current_streak = 0/, 'learning-data deletion preserves the account-control row');
   assert.doesNotMatch(analyticsServiceSource, /DELETE FROM analytics_users WHERE student_key/, 'learning-data deletion must not erase account status');
-  console.log('PASS: student suspension/retirement is proof-bound and cannot be bypassed by deleting analytics.');
+  assert.match(studentRouteSource, /student_account_controls_initialized/, 'legacy profile reconciliation is persisted and does not rescan on every directory query');
+  assert.match(studentRouteSource, /listFirebaseStudentAccounts/, 'primary-owner reconciliation includes existing Firestore profiles');
+  assert.match(firebaseAccountControlsSource, /'uninitialized'/, 'missing Firestore status is a distinct fail-closed state');
+  assert.match(authContextSource, /accountStatus: 'active'/, 'new student profiles explicitly initialize active status');
+  assert.doesNotMatch(authContextSource, /data\.accountStatus === undefined/, 'the student client cannot self-promote legacy status to active');
+  const deactivateAt = studentRouteSource.indexOf("await setFirebaseStudentAccountStatus(firebaseUid, 'deactivated'");
+  const deactivateD1At = studentRouteSource.indexOf("UPDATE analytics_users SET account_status = 'deactivated'");
+  assert.ok(deactivateAt >= 0 && deactivateD1At > deactivateAt, 'suspension applies the restrictive Firebase rule before the D1 account update');
+  const reactivateBlock = studentRouteSource.slice(
+    studentRouteSource.indexOf("else if (action === 'reactivate')"),
+    studentRouteSource.indexOf("else if (action === 'delete_analytics')")
+  );
+  assert.ok(
+    reactivateBlock.indexOf("UPDATE analytics_users SET account_status = 'active'") >= 0
+      && reactivateBlock.indexOf("setFirebaseStudentAccountStatus(firebaseUid, 'active'") > reactivateBlock.indexOf("UPDATE analytics_users SET account_status = 'active'"),
+    'reactivation updates D1 before clearing the restrictive Firebase rule'
+  );
+  console.log('PASS: proof-bound account actions reconcile D1 and Firebase without client-side reactivation.');
 
   const unauthReviewsPost = await postReviews(
     new NextRequest('http://localhost/api/admin/content-reviews', {
