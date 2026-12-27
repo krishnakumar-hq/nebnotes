@@ -128,6 +128,7 @@ async function run() {
   process.env.NEXT_PUBLIC_FIREBASE_API_KEY = 'test-firebase-api-key';
   const globalState = globalThis as typeof globalThis & { __MOCK_ANALYTICS_DB__?: D1DatabaseLike };
   let localD1: LocalD1TestBinding | undefined;
+  let firestoreAccountStatus: string | null = null;
   globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const requestUrl = input instanceof Request ? new URL(input.url) : new URL(input.toString());
     if (
@@ -152,8 +153,25 @@ async function run() {
     if (
       requestUrl.protocol === 'https:' &&
       requestUrl.hostname === 'firestore.googleapis.com' &&
-      requestUrl.pathname.startsWith('/v1/projects/')
-    ) return Response.json([]);
+      requestUrl.pathname.startsWith('/v1/projects/') &&
+      requestUrl.pathname.includes('/documents/users/')
+    ) {
+      if (init?.method === 'PATCH') {
+        const body = JSON.parse(String(init.body || '{}')) as {
+          fields?: { accountStatus?: { stringValue?: string } };
+        };
+        firestoreAccountStatus = body.fields?.accountStatus?.stringValue || null;
+        return Response.json({ name: requestUrl.pathname });
+      }
+      if (!firestoreAccountStatus) return new Response(null, { status: 404 });
+      return Response.json({ fields: { accountStatus: { stringValue: firestoreAccountStatus } } });
+    }
+    if (
+      requestUrl.protocol === 'https:' &&
+      requestUrl.hostname === 'firestore.googleapis.com' &&
+      requestUrl.pathname.startsWith('/v1/projects/') &&
+      requestUrl.pathname.endsWith('/documents/users')
+    ) return Response.json({ documents: [] });
     throw new Error(`Unexpected request: ${requestUrl.toString()}`);
   };
   const verified = await token(keyPair.privateKey, kid, true);
@@ -184,6 +202,19 @@ async function run() {
 
   const activeAccess = await verifyActiveStudentAccount(PRIMARY_SUPER_ADMIN_UID, verifiedHeaders, studentStatusUrl);
   assert.equal(activeAccess.authorized, true, 'active student can access protected APIs');
+
+  // The Firebase mirror blocks direct Firestore/Storage access even when the
+  // D1 API row remains active. Malformed mirror values fail closed.
+  firestoreAccountStatus = 'deactivated';
+  const firebaseSuspendedAccess = await verifyActiveStudentAccount(PRIMARY_SUPER_ADMIN_UID, verifiedHeaders, studentStatusUrl);
+  assert.equal(firebaseSuspendedAccess.authorized, false, 'Firestore suspension also blocks authenticated API requests');
+  assert.equal(firebaseSuspendedAccess.status, 403);
+  firestoreAccountStatus = 'invalid_status';
+  const malformedFirebaseAccess = await verifyActiveStudentAccount(PRIMARY_SUPER_ADMIN_UID, verifiedHeaders, studentStatusUrl);
+  assert.equal(malformedFirebaseAccess.authorized, false, 'malformed Firestore account status fails closed');
+  assert.equal(malformedFirebaseAccess.status, 503);
+  firestoreAccountStatus = null;
+
   await localD1.prepare(
     `UPDATE analytics_users SET account_status='deactivated', updated_at=?1 WHERE student_key=?2`
   ).bind(nowIso, studentKey).run();
