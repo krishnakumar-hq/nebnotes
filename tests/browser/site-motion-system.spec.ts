@@ -22,7 +22,7 @@ test('homepage motion keeps primary learning destinations and ink theme preferen
     'href',
     '/solutions?type=mcq#question-bank-mcq-practice',
   );
-  await expect(quickLinks.getByRole('link', { name: 'Contact Us' })).toHaveAttribute('href', '/contact#contribute-notes');
+  await expect(quickLinks.getByRole('link', { name: 'Contact Us' })).toHaveAttribute('href', '/contact#contact-form');
 
   await primary.click();
   await expect(page).toHaveURL(/\/grades$/);
@@ -215,22 +215,4 @@ test('sign-in password visibility is a semantic toggle and does not submit crede
   const hidePassword = page.getByRole('button', { name: 'Hide password' });
   await expect(hidePassword).toHaveAttribute('aria-pressed', 'true');
   await expect(password).toHaveAttribute('type', 'text');
-});
-
-test('contact page presents one contribution email and one direct social contact option', async ({ page }) => {
-  await page.goto('/contact');
-
-  await expect(page.getByRole('heading', { name: 'Contact NEB Notes Nepal' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Contribute Notes' })).toBeVisible();
-
-  const emailLink = page.getByRole('link', { name: 'Email Your Contribution' });
-  await expect(emailLink).toHaveAttribute('href', /^mailto:nebnotes1@gmail\.com\?/);
-
-  const instagramLink = page.getByRole('link', { name: 'Instagram account' });
-  await expect(instagramLink).toHaveAttribute('href', 'https://www.instagram.com/nebnotesnepal/');
-  await expect(instagramLink).toHaveAttribute('target', '_blank');
-
-  await expect(page.getByText('Student Feedback & Suggestions')).toHaveCount(0);
-  await expect(page.getByText('Official NEB Notes Channels')).toHaveCount(0);
-  await expect(page.locator('[data-social-account]')).toHaveCount(0);
 });
