@@ -108,11 +108,11 @@ async function checkStudentVisibility() {
 
 async function checkPublishedMedia(analyticsDb, mediaDb) {
   const references = query(analyticsDb, `
-    SELECT attachment.value ->> '$.storageKey' AS storage_key
+    SELECT json_extract(attachment.value, '$.storageKey') AS storage_key
     FROM managed_site_content AS content,
-         json_each(COALESCE(content.attachments_json, '[]')) AS attachment
+         json_each(CASE WHEN json_valid(COALESCE(content.attachments_json, '[]'))=1
+                        THEN COALESCE(content.attachments_json, '[]') ELSE '[]' END) AS attachment
     WHERE content.status='published'
-      AND json_valid(COALESCE(content.attachments_json, '[]'))=1
       AND json_valid(COALESCE(content.metadata_json, '{}'))=1
       AND json_extract(attachment.value, '$.storageKey') IS NOT NULL
     ORDER BY COALESCE(content.published_at, content.updated_at) DESC
@@ -122,9 +122,7 @@ async function checkPublishedMedia(analyticsDb, mediaDb) {
     ? references[0].storage_key
     : undefined;
 
-  if (!storageKey) {
-    return { deliveryChecked: false, reason: 'No published school media attachment exists in the production content records.' };
-  }
+  assert.ok(storageKey, 'At least one published school media attachment is required to prove real media delivery; this read-only gate will not create production test content.');
 
   const mediaRows = query(mediaDb, `
     SELECT objects.id, objects.storage_key, objects.content_type, objects.total_size,
@@ -237,7 +235,7 @@ async function main() {
       mediaSchemaAndQuota: 'PASS',
       mediaChunksIntegrity: 'PASS',
       studentVisibilityHttp: 'PASS',
-      publishedMediaDelivery: media.deliveryChecked ? 'PASS' : 'NO_PUBLIC_MEDIA_SAMPLE',
+      publishedMediaDelivery: 'PASS',
     },
     contentCounts: {
       publishedSchool: Number(visibilityCounts[0].published_school),
