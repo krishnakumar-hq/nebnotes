@@ -79,15 +79,16 @@ jobs:
       - name: Verify production or preview D1 and live student visibility
         env:
           P0_ACCEPTANCE_TARGET: ${{ inputs.target }}
+          P0_ACCEPTANCE_BASE_URL: ${{ secrets.P0_ACCEPTANCE_BASE_URL }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "$P0_ACCEPTANCE_TARGET" == "preview" ]]; then
-            export P0_ACCEPTANCE_BASE_URL="https://nebnotes-preview.thisiskrishnashah.workers.dev"
-          else
+          if [[ "$P0_ACCEPTANCE_TARGET" == "production" ]]; then
             export P0_ACCEPTANCE_BASE_URL="https://nebnotes.pages.dev"
+          else
+            test -n "$P0_ACCEPTANCE_BASE_URL" || { echo "::error::P0_ACCEPTANCE_BASE_URL must be set in the preview GitHub environment."; exit 1; }
           fi
           node scripts/verify-p0-production-acceptance.mjs
 
