@@ -59,6 +59,7 @@ export default function ContactPage() {
   // Submission Status
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [submittedTicketId, setSubmittedTicketId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [configMissingNotice, setConfigMissingNotice] = useState<string | null>(null);
   const [fallbackMailto, setFallbackMailto] = useState<{ to: string; subject: string; body: string } | null>(null);
@@ -102,9 +103,13 @@ export default function ContactPage() {
     setIsSubmitting(true);
 
     try {
+      const requestHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (user) {
+        requestHeaders.Authorization = `Bearer ${await user.getIdToken()}`;
+      }
       const response = await fetch('/api/contact', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: requestHeaders,
         body: JSON.stringify({
           name: name.trim(),
           email: cleanEmail,
@@ -121,6 +126,7 @@ export default function ContactPage() {
 
       if (response.ok && data.success) {
         setSubmitSuccess(true);
+        setSubmittedTicketId(typeof data.ticketId === 'string' ? data.ticketId : null);
         trackAnalyticsEvent('contact_form_submit', { feedback_category: feedbackType });
         // Reset inputs
         setSubject('');
@@ -157,6 +163,7 @@ export default function ContactPage() {
 
   const handleResetForm = () => {
     setSubmitSuccess(false);
+    setSubmittedTicketId(null);
     setErrorMessage(null);
     setConfigMissingNotice(null);
     setFallbackMailto(null);
@@ -325,8 +332,13 @@ export default function ContactPage() {
                       Thank you for your submission!
                     </h3>
                     <p className="text-xs sm:text-[13px] text-[#6E6E73] leading-relaxed">
-                      Your suggestion has been logged and sent to <strong className="text-[#1D1D1F]">nebnotes1@gmail.com</strong>. Our editorial team reviews every correction to ensure Nepali students get the highest-quality study notes.
+                      Your report has been saved to the NEB Notes Nepal Support Centre and is visible to staff in Admin → Students → Support. Staff can review the report even when email alerts are unavailable.
                     </p>
+                    {submittedTicketId && (
+                      <p className="mt-3 text-xs font-semibold text-[#2E7D32]">
+                        Ticket reference: <span className="font-mono">{submittedTicketId}</span>
+                      </p>
+                    )}
                   </div>
                   <div className="pt-3">
                     <button
