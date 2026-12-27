@@ -139,6 +139,79 @@ function toUint8Array(raw: unknown): Uint8Array {
   throw new MediaStorageError('Corrupted binary chunk payload in D1.', 500, 'MEDIA_CHUNK_CORRUPT');
 }
 
+/** Validates the on-disk file signature, not just the filename or browser-supplied MIME type. */
+export function hasValidManagedMediaSignature(contentType: string, bytes: Uint8Array): boolean {
+  if (!(bytes instanceof Uint8Array) || bytes.byteLength === 0) return false;
+
+  const ascii = (offset: number, expected: string): boolean => {
+    if (bytes.byteLength < offset + expected.length) return false;
+    for (let i = 0; i < expected.length; i++) {
+      if (bytes[offset + i] !== expected.charCodeAt(i)) return false;
+    }
+    return true;
+  };
+  const startsWith = (...values: number[]) =>
+    bytes.byteLength >= values.length && values.every((value, index) => bytes[index] === value);
+  const hasFtypBox = () => bytes.byteLength >= 12 && ascii(4, 'ftyp');
+
+  switch (contentType.trim().toLowerCase()) {
+    case 'image/jpeg':
+      return startsWith(0xff, 0xd8, 0xff);
+    case 'image/png':
+      return startsWith(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
+    case 'image/webp':
+      return bytes.byteLength >= 12 && ascii(0, 'RIFF') && ascii(8, 'WEBP');
+    case 'image/gif':
+      return ascii(0, 'GIF87a') || ascii(0, 'GIF89a');
+    case 'video/mp4':
+    case 'audio/mp4':
+      return hasFtypBox();
+    case 'video/quicktime':
+      return hasFtypBox() && ascii(8, 'qt  ');
+    case 'video/webm':
+    case 'audio/webm':
+      return startsWith(0x1a, 0x45, 0xdf, 0xa3);
+    case 'audio/mpeg':
+      return ascii(0, 'ID3') || (
+        bytes.byteLength >= 2 &&
+        bytes[0] === 0xff &&
+        (bytes[1] & 0xe0) === 0xe0
+      );
+    case 'audio/ogg':
+      return ascii(0, 'OggS');
+    case 'audio/wav':
+      return bytes.byteLength >= 12 && ascii(0, 'RIFF') && ascii(8, 'WAVE');
+    case 'application/pdf':
+      return ascii(0, '%PDF-');
+    case 'application/msword':
+    case 'application/vnd.ms-excel':
+    case 'application/vnd.ms-powerpoint':
+      return startsWith(0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1);
+    case 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
+    case 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':
+    case 'application/vnd.openxmlformats-officedocument.presentationml.presentation':
+      return startsWith(0x50, 0x4b, 0x03, 0x04);
+    case 'text/plain':
+    case 'text/csv': {
+      const sample = bytes.subarray(0, Math.min(bytes.byteLength, 4096));
+      if (sample.includes(0)) return false;
+      for (const value of sample) {
+        if (value === 0x7f || (value < 0x20 && value !== 0x09 && value !== 0x0a && value !== 0x0d)) {
+          return false;
+        }
+      }
+      try {
+        new TextDecoder('utf-8', { fatal: true }).decode(sample, { stream: true });
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    default:
+      return false;
+  }
+}
+
 async function readStreamToBytes(stream: ReadableStream<Uint8Array>, maxBytes: number): Promise<Uint8Array> {
   const reader = stream.getReader();
   const chunks: Uint8Array[] = [];
@@ -468,6 +541,35 @@ export class D1MediaStorageAdapter implements MediaStorageAdapter {
       if (rows[i]?.chunk_index !== i) {
         throw new MediaStorageError('Upload chunks are out of sequence or missing.', 409, 'UPLOAD_INCOMPLETE');
       }
+    }
+
+    const signatureRow = await this.db
+      .prepare(
+        `SELECT o.content_type, c.data
+         FROM media_objects o
+         INNER JOIN media_chunks c ON c.media_id = o.id AND c.chunk_index = 0
+         WHERE o.id = ?1 AND o.creator_uid = ?2 AND o.upload_status = 'pending'
+         LIMIT 1`
+      )
+      .bind(input.sessionId, input.creatorUid)
+      .first<{ content_type: string; data: unknown }>();
+
+    let signatureValid = false;
+    try {
+      signatureValid = Boolean(
+        signatureRow &&
+        hasValidManagedMediaSignature(signatureRow.content_type, toUint8Array(signatureRow.data))
+      );
+    } catch {
+      signatureValid = false;
+    }
+    if (!signatureValid) {
+      await this.abortUpload(input.sessionId, input.creatorUid);
+      throw new MediaStorageError(
+        'Uploaded file contents do not match the declared media type.',
+        415,
+        'MEDIA_SIGNATURE_MISMATCH'
+      );
     }
 
     const manifest = rows.map((r) => `${r.chunk_index}:${r.sha256}`).join('|');
