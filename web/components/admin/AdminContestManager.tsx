@@ -35,6 +35,10 @@ interface ParticipantRecord {
   stream: string | null;
   registrationStatus: 'registered' | 'submitted' | 'evaluated' | 'disqualified';
   submissionSummary: string;
+  submissionType?: string | null;
+  submissionContent?: string;
+  submissionVersion?: number;
+  submissionUpdatedAt?: string | null;
   score: number | null;
   rank: number | null;
   isWinner: boolean;
@@ -52,6 +56,7 @@ export function AdminContestManager({ user }: { user: User }) {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [migrationPending, setMigrationPending] = useState(false);
+  const [submissionMigrationPending, setSubmissionMigrationPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -105,6 +110,7 @@ export function AdminContestManager({ user }: { user: User }) {
         migrationPending?: boolean;
         contests?: ContestRecord[];
         participants?: ParticipantRecord[];
+        submissionMigrationPending?: boolean;
         error?: string;
       } | null;
 
@@ -112,6 +118,7 @@ export function AdminContestManager({ user }: { user: User }) {
         setError(json?.error || 'Unable to load school contests.');
       } else {
         setMigrationPending(Boolean(json?.migrationPending));
+        setSubmissionMigrationPending(Boolean(json?.submissionMigrationPending));
         setContests(json?.contests ?? []);
         setParticipants(json?.participants ?? []);
       }
@@ -458,6 +465,7 @@ export function AdminContestManager({ user }: { user: User }) {
                 </button>
               </form>
 
+              {submissionMigrationPending && <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">Contest registrations remain available. Versioned submission details will appear after migration 0018 is applied to the active D1 database.</p>}
               {participants.length > 0 && (
                 <div className="space-y-1.5">
                   {participants.map((p) => (
@@ -475,6 +483,13 @@ export function AdminContestManager({ user }: { user: User }) {
                         {p.score !== null && <span>Score: {p.score}</span>}
                         {p.rank !== null && <span className="font-bold">Rank #{p.rank}</span>}
                       </div>
+                      {p.submissionVersion && p.submissionVersion > 0 && (
+                        <details className="basis-full rounded-lg border border-[#E5E5EA] bg-[#F7F7F5] p-2">
+                          <summary className="cursor-pointer font-semibold text-[#1D1D1F]">Student submission · v{p.submissionVersion} ({p.submissionType || 'text'})</summary>
+                          <p className="mt-2 whitespace-pre-wrap break-words leading-5 text-[#424245]">{p.submissionContent || p.submissionSummary}</p>
+                          {p.submissionUpdatedAt && <time className="mt-1 block text-[10px] text-[#6E6E73]">Updated {new Date(p.submissionUpdatedAt).toLocaleString()}</time>}
+                        </details>
+                      )}
                     </div>
                   ))}
                 </div>

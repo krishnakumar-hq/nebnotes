@@ -111,6 +111,9 @@ jobs:
       - name: Verify P0 student account enforcement and centralized support reporting
         run: npm run test:p0-support-reporting
 
+      - name: Verify P1 Admin operational workflows
+        run: npm run test:p1-admin-workflows
+
       - name: Verify proof-bound Admin student account actions and audit controls
         run: npm run test:p0-admin-account
 

@@ -35,7 +35,7 @@ interface AdminMaintenancePanelProps {
 
 const DEFAULT_GENERAL_SETTINGS: GeneralSettings = {
   platformName: 'NEB Notes Nepal',
-  supportEmail: 'support@nebnotes.np',
+  supportEmail: 'nebnotes1@gmail.com',
   maintenanceMode: false,
 };
 
@@ -69,7 +69,11 @@ export function AdminMaintenancePanel({ user, onRequireReauth }: AdminMaintenanc
       if (!value || typeof value !== 'object' || Array.isArray(value)) {
         throw new Error('The general platform settings are not available. No maintenance state was changed.');
       }
-      setGeneral({ ...DEFAULT_GENERAL_SETTINGS, ...value });
+      setGeneral({
+        platformName: typeof value.platformName === 'string' ? value.platformName : DEFAULT_GENERAL_SETTINGS.platformName,
+        supportEmail: typeof value.supportEmail === 'string' ? value.supportEmail : DEFAULT_GENERAL_SETTINGS.supportEmail,
+        maintenanceMode: value.maintenanceMode === true,
+      });
       setStorageReady(true);
     } catch (cause) {
       setStorageReady(false);
