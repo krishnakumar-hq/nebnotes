@@ -23,7 +23,7 @@ export const CURRENT_MODEL_PAPER_LINKS: ModelPaper[] = [
     sections: [
       {
         sectionName: 'Group A — Very Short Answer Questions (10 × 1 = 10 Marks)',
-        instructions: 'Answer each question in one sentence.'
+        instructions: 'Answer each question in one sentence.',
         totalMarks: 10,
         questions: [
           { qNumber: 1, marks: 1, question: 'Which instrument is most suitable for measuring the length of a classroom desk?', fullSolution: 'A metre scale or measuring tape is suitable because it can measure lengths of this size directly.' },
