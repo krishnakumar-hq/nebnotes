@@ -69,7 +69,7 @@ export function AdminCustomPermissionProfileManager({
     setPermissions(selectedProfile
       ? selectedProfile.permissions.filter((item) => allowed.has(item))
       : [...(ROLE_PERMISSIONS[selectedStaff.role] || [])]);
-  }, [selectedUid, selectedStaff?.role, selectedProfile?.updatedAt]);
+  }, [selectedUid, selectedStaff?.role, selectedProfile]);
 
   const permissionGroups: Array<{ title: string; items: Permission[] }> = [
     { title: 'Content authoring', items: ['content.read', 'content.create', 'content.edit', 'content.review', 'content.publish', 'content.delete'] },
