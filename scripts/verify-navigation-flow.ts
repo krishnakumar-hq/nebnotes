@@ -145,7 +145,7 @@ function runVerification() {
   assert(footerCode.includes('/grades/12?stream=science') && footerCode.includes('/grades/12?stream=management'), 'Footer links to the verified school streams');
   assert(footerCode.includes('/important-questions') && footerCode.includes('/guides'), 'Footer links to important questions and student guides');
   assert(contactPageCode.includes('mailto:nebnotes1@gmail.com?subject=NEB%20Notes%20Nepal%20-%20Notes%20Contribution'), 'Contact page offers email as the contribution action');
-  assert(contactPageCode.includes('https://www.instagram.com/nebnotesnepal/'), 'Contact page has one direct social contact option');
+  assert.match(contactPageCode, /href="https:\/\/www\.instagram\.com\/nebnotesnepal\//, 'Contact page uses the exact official Instagram URL');
   assert(!contactPageCode.includes('Student Feedback & Suggestions') && !contactPageCode.includes('Official NEB Notes Channels'), 'Contact page omits the feedback form and social directory');
 
   console.log('====================================================');
