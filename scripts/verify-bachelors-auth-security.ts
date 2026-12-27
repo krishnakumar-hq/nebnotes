@@ -139,7 +139,11 @@ async function runTests() {
       requestUrl.pathname.startsWith('/v1/projects/') &&
       requestUrl.pathname.includes('/documents/users/')
     ) {
-      return new Response(null, { status: 404 });
+      const uid = requestUrl.pathname.split('/').pop() || '';
+      return Response.json({
+        name: `projects/nebnotes-nepal/databases/(default)/documents/users/${uid}`,
+        fields: { accountStatus: { stringValue: 'active' } },
+      });
     }
     if (
       requestUrl.protocol === 'https:' &&
