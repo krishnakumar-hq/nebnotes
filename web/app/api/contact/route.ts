@@ -202,7 +202,7 @@ export async function POST(req: NextRequest) {
     let studentLabel = cleanName || 'Website visitor';
     const authorization = req.headers.get('authorization') || '';
     if (authorization.trim()) {
-      const match = authorization.match(/^Bearer\\s+([A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+)$/);
+      const match = authorization.match(/^Bearer\s+([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/);
       if (!match) {
         return NextResponse.json({ success: false, error: 'invalid_session', message: 'Your sign-in session is invalid. Sign in again or submit the report without an account.' }, { status: 401 });
       }
@@ -258,7 +258,7 @@ export async function POST(req: NextRequest) {
           notificationId,
           severity,
           `New student report: ${cleanSubject.slice(0, 120)}`,
-          `Category: ${cleanFeedbackType}\\nTicket: ${ticketId}\\nFrom: ${studentLabel.slice(0, 120)}\\nOpen Students → Support to read the full report.`,
+          `Category: ${cleanFeedbackType}\nTicket: ${ticketId}\nFrom: ${studentLabel.slice(0, 120)}\nOpen Students → Support to read the full report.`,
           ticketId,
           now
         ),
@@ -375,7 +375,7 @@ Delivered by NEB Notes Nepal feedback system (https://nebnotes.pages.dev)`;
         from: fromEmail,
         to: [RECIPIENT_EMAIL],
         subject: `[NEB Notes - ${cleanFeedbackType}] ${cleanSubject}`,
-        text: emailText + `\\n\\nSupport ticket: ${ticketId}`,
+        text: emailText + `\n\nSupport ticket: ${ticketId}`,
         html: emailHtml,
       };
       if (cleanEmail) emailPayload.reply_to = cleanEmail;
