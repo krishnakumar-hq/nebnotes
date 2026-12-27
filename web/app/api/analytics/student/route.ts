@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyFirebaseIdToken } from '../../../../lib/firebaseServerAuth';
+import { verifyFirebaseIdToken, verifyActiveStudentAccount } from '../../../../lib/firebaseServerAuth';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
-import { deriveStudentKey } from '../../../../lib/analytics/pseudonym';
 import {
   getStudentDashboardData,
   updateStudentPreferences,
@@ -32,8 +31,17 @@ async function authenticateStudent(req: NextRequest): Promise<
 
   try {
     const verified = await verifyFirebaseIdToken(match[1]);
-    const studentKey = await deriveStudentKey(verified.uid, req.headers, req.url);
-    return { ok: true, studentKey };
+    const accountAccess = await verifyActiveStudentAccount(verified.uid, req.headers, req.url);
+    if (!accountAccess.authorized || !accountAccess.studentKey) {
+      return {
+        ok: false,
+        response: NextResponse.json(
+          { error: accountAccess.error || 'Student account access is unavailable.', code: accountAccess.code },
+          { status: accountAccess.status, headers: NO_STORE_HEADERS }
+        ),
+      };
+    }
+    return { ok: true, studentKey: accountAccess.studentKey };
   } catch (err: unknown) {
     const reason = err instanceof Error ? err.message : '';
     const isSecretMissing = reason.includes('ANALYTICS_PSEUDONYM_PEPPER');
