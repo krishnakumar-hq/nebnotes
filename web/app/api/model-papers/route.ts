@@ -115,6 +115,9 @@ function normalizeManagedPaper(value: unknown, expectedSubjectId: string): Model
     sections.push({ sectionName, instructions, totalMarks, questions });
   }
 
+  const coverageStatus = input.coverageStatus === 'partial' || input.coverageStatus === 'source_only'
+    ? input.coverageStatus
+    : sections.length === 0 ? 'source_only' : 'complete';
   const paperFileUrl = safeHttpsUrl(input.paperFileUrl);
   const officialSourceUrl = safeHttpsUrl(input.officialSourceUrl);
   const stream = subject.stream;
@@ -130,6 +133,7 @@ function normalizeManagedPaper(value: unknown, expectedSubjectId: string): Model
     passMarks,
     timeAllowedHours,
     specificationGridNotes,
+    coverageStatus,
     ...(officialSourceUrl ? { officialSourceUrl } : {}),
     ...(paperFileUrl ? { paperFileUrl } : {}),
     ...(typeof input.sourceLabel === 'string' && input.sourceLabel.length <= 120
