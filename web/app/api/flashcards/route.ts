@@ -76,9 +76,10 @@ export async function GET(req: NextRequest) {
          AND status = 'published'
          AND subtype = 'flashcard'
          AND json_extract(CASE WHEN json_valid(metadata_json) THEN metadata_json ELSE '{}' END, '$.contentKind') = 'flashcard'
+         AND (?1 IS NULL OR json_extract(CASE WHEN json_valid(body) THEN body ELSE '{}' END, '$.subjectId') = ?1)
        ORDER BY updated_at DESC
        LIMIT 500`
-    ).all<ManagedCardRow>();
+    ).bind(subjectId).all<ManagedCardRow>();
 
     const knownIds = new Set(staticItems.map((card) => card.id));
     const managed: Flashcard[] = [];
