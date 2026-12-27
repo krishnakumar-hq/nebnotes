@@ -46,7 +46,7 @@ assert.equal(
   'institution_document',
 );
 assert.match(getPaperSourcePresentation('https://neb.gov.np/').description, /not the specific paper/i);
-assert.match(getPaperSourcePresentation('https://www.collegenp.com/paper.pdf').description, /third-party website/i);
+assert.match(getPaperSourcePresentation('https://www.collegenp.com/paper.pdf').description, /external source/i);
 
 const thirdParty = getPaperSourcePresentation('https://www.collegenp.com/paper.pdf');
 assert.equal(
