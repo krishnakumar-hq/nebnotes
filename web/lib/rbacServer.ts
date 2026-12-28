@@ -621,6 +621,7 @@ export async function requirePermission(
           authorized: false,
           status: 403,
           code: 'REAUTH_REQUIRED',
+          diagnosticCode: proofFailure.code,
           uid: verified.uid,
           email: verified.email,
           role: resolved.role,
