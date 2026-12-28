@@ -94,6 +94,7 @@ assert.equal(migrationGate.includes('0018_contest_submissions.sql ' + slash + sl
 const studentsApi = read('web/app/api/admin/students/route.ts');
 assert.ok(studentsApi.includes('STUDENT_DIRECTORY_MIGRATION_REQUIRED'), 'Student directory must identify missing migration 0017.');
 assert.ok(studentsApi.includes('platform_settings'), 'Student reconciliation must retain its migration-0017 marker check.');
+assert.ok(studentsApi.includes('STUDENT_ANALYTICS_SCHEMA_UNAVAILABLE'), 'Student account read/write actions must identify a missing analytics schema.');
 const supportApi = read('web/app/api/admin/support-tickets/route.ts');
 assert.ok(supportApi.includes('SUPPORT_TICKETS_MIGRATION_REQUIRED'), 'Support API must identify missing migration 0017.');
 assert.ok(supportApi.includes('{ status: 503, headers: HEADERS }'), 'Support storage failures must return HTTP 503.');

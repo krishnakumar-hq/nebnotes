@@ -268,7 +268,10 @@ export async function POST(req: NextRequest) {
 
   const db = getAnalyticsDb();
   if (!db) {
-    return NextResponse.json({ error: 'Database unavailable.' }, { status: 503, headers: NO_STORE_HEADERS });
+    return NextResponse.json({
+      error: 'Student database is unavailable. Verify the ANALYTICS_DB binding for this deployment.',
+      code: 'ANALYTICS_DB_UNAVAILABLE',
+    }, { status: 503, headers: NO_STORE_HEADERS });
   }
 
   try {
@@ -279,8 +282,17 @@ export async function POST(req: NextRequest) {
     if (!existing) {
       return NextResponse.json({ error: 'Student record was not found.' }, { status: 404, headers: NO_STORE_HEADERS });
     }
-  } catch {
-    return NextResponse.json({ error: 'Student account status could not be verified.' }, { status: 503, headers: NO_STORE_HEADERS });
+  } catch (error) {
+    if (isMissingD1Table(error, 'analytics_users')) {
+      return NextResponse.json({
+        error: 'Student account records are not available in ANALYTICS_DB. Verify the existing analytics schema migrations.',
+        code: 'STUDENT_ANALYTICS_SCHEMA_UNAVAILABLE',
+      }, { status: 503, headers: NO_STORE_HEADERS });
+    }
+    return NextResponse.json({
+      error: 'Student account status could not be verified. No account state was changed.',
+      code: 'STUDENT_ACCOUNT_STATUS_UNVERIFIED',
+    }, { status: 503, headers: NO_STORE_HEADERS });
   }
 
   const requiresFirebaseControl = action === 'deactivate' || action === 'reactivate' || action === 'delete_account';
@@ -344,8 +356,21 @@ export async function POST(req: NextRequest) {
     } else {
       return NextResponse.json({ error: 'Unsupported support action.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
-  } catch {
-    return NextResponse.json({ error: 'Student support action failed. The account state was not confirmed.' }, { status: 503, headers: NO_STORE_HEADERS });
+  } catch (error) {
+    if (isMissingD1Table(error, 'analytics_users')) {
+      return NextResponse.json({
+        error: 'Student account records are not available in ANALYTICS_DB. Verify the existing analytics schema migrations.',
+        code: 'STUDENT_ANALYTICS_SCHEMA_UNAVAILABLE',
+      }, { status: 503, headers: NO_STORE_HEADERS });
+    }
+    console.error('[admin/students] Account action failed before confirmation.', {
+      action,
+      message: error instanceof Error ? error.message.slice(0, 300) : 'Unknown error',
+    });
+    return NextResponse.json({
+      error: 'Student support action failed. The account state was not confirmed.',
+      code: 'STUDENT_SUPPORT_ACTION_FAILED',
+    }, { status: 503, headers: NO_STORE_HEADERS });
   }
 
   await logSecurityAudit({
