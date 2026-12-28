@@ -3449,7 +3449,7 @@ html[data-theme="dark"] .site-home a:focus-visible .homepage-grade-card .homepag
   border-radius: var(--radius-xl);
   background: var(--color-card);
   color: var(--color-foreground);
-  box-shadow: var(--shadow-elevated);
+  box-shadow: var(--shadow-card);
 }
 .neb-search-dialog-header {
   border-color: var(--color-border);
