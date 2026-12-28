@@ -208,13 +208,6 @@ export const Navbar: React.FC = () => {
             </button>
           </div>
         </div>
-        <nav className="mx-auto hidden max-w-7xl items-center gap-2 overflow-x-auto px-4 pb-2.5 md:flex xl:hidden" aria-label="Tablet primary navigation">
-          <Link prefetch={false} href="/grades" {...navLinkState('/grades')} className="inline-flex h-10 shrink-0 items-center rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7]">Grades</Link>
-          <Link prefetch={false} href="/model-papers" {...navLinkState('/model-papers')} className="inline-flex h-10 shrink-0 items-center rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7]">Exam Preparation</Link>
-          <Link prefetch={false} href="/notices" {...navLinkState('/notices')} className="inline-flex h-10 shrink-0 items-center rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7]">Notices &amp; Announcements</Link>
-          <Link prefetch={false} href="/calendar" {...navLinkState('/calendar')} className="inline-flex h-10 shrink-0 items-center rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7]">Calendar</Link>
-          <Link prefetch={false} href={user ? '/dashboard' : '/auth/login?returnUrl=%2Fdashboard'} {...navLinkState(user ? '/dashboard' : '/auth/login')} className="inline-flex h-10 shrink-0 items-center rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7]">Student Dashboard</Link>
-        </nav>
       </header>
       {themePreferenceNotice && <span role="status" className="sr-only">{themePreferenceNotice}</span>}
 
