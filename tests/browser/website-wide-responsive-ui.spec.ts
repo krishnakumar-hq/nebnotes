@@ -101,6 +101,14 @@ async function expectNoPageOverflow(page: Page, route: string, width: number) {
 async function visitPage(page: Page, route: string) {
   const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
   expect(response?.status(), `${route} should return HTTP 200`).toBe(200);
+
+  // Developer portal routes intentionally own their isolated layout instead
+  // of inheriting the public #main-content wrapper.
+  if (route.startsWith('/developer/')) {
+    await expect(page.getByRole('heading', { name: 'Developer Console' })).toBeVisible();
+    return;
+  }
+
   await expect(page.locator('#main-content')).toBeVisible();
 }
 
