@@ -222,6 +222,9 @@ test('shared public page families remain usable at responsive breakpoint boundar
 
 test('the compact site header uses the accessible drawer below desktop width', async ({ page }) => {
   test.setTimeout(120_000);
+  // The menu button is xl:hidden and the default Playwright viewport is
+  // desktop-sized. Start in the intended mobile layout before querying it.
+  await page.setViewportSize({ width: 320, height: 900 });
   await visitPage(page, '/');
 
   const drawerButton = page.getByRole('button', { name: 'Open navigation menu' });
