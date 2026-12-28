@@ -412,6 +412,13 @@ function runVerification() {
   assert(mth117Unit6Primary?.questions?.length === 3, 'MTH117 Unit 6 retains all 3 primary questions');
   assert(mth117Unit6Primary?.title === 'Unit 6 — Primary Questions & Solutions', 'MTH117 Unit 6 primary resource has the correct student-facing title');
   assert(
+    (mth117Unit6Primary?.questions ?? []).every((question) =>
+      typeof question.answer === 'string' &&
+      !/\*\*Step\s+\d+:/i.test(question.answer)
+    ),
+    'MTH117 Unit 6 primary solutions also omit numbered Step headings'
+  );
+  assert(
     mth117Unit6Additional?.questions?.length === 26 &&
       mth117Unit6Additional.title === 'Unit 6 — Additional Questions & Complete Solutions',
     'MTH117 Unit 6 combines all 10 existing and 16 newly supplied solutions into 26 additional questions'
