@@ -28,7 +28,17 @@ test('fresh English entry starts at the first lesson while Back restores the pre
   expect(firstStoryLesson).not.toBe(firstDefaultLesson);
 
   const secondStory = lessonLinks.nth(1);
+  // Create a real, non-zero history position before navigating. The second
+  // card can already be fully visible at desktop height, in which case
+  // scrollIntoViewIfNeeded() correctly does nothing and cannot test restoration.
+  await page.evaluate(() => {
+    const scrollingElement = document.scrollingElement;
+    if (!scrollingElement) return;
+    const maxTop = Math.max(0, scrollingElement.scrollHeight - window.innerHeight);
+    scrollingElement.scrollTop = Math.min(320, maxTop);
+  });
   await secondStory.scrollIntoViewIfNeeded();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   const listScrollY = await page.evaluate(() => window.scrollY);
   expect(listScrollY).toBeGreaterThan(0);
 
