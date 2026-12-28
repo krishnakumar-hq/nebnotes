@@ -24,6 +24,15 @@ assert.match(shell, /--admin-info-bg: #1E3040/);
 assert.match(shell, /\.admin-portal-root\[data-admin-theme="dark"\]/);
 assert.doesNotMatch(shell, /html\[data-admin-theme/);
 assert.doesNotMatch(shell, /:root\[data-admin-theme/);
+assert.match(shell, /role="dialog"/);
+assert.match(shell, /aria-modal="true"/);
+assert.match(shell, /aria-label="Administration navigation"/);
+assert.match(shell, /aria-controls="admin-mobile-navigation"/);
+assert.match(shell, /aria-expanded=\{mobileMenuOpen\}/);
+assert.match(shell, /event\.key === 'Escape'/);
+assert.match(shell, /event\.key !== 'Tab'/);
+assert.match(shell, /event\.shiftKey/);
+assert.match(shell, /previouslyFocused\.focus\(\)/);
 
 for (const token of [
   'bg-[#FAFAFC]', 'bg-[#F7F7F5]', 'bg-[#F1F8F1]', 'bg-[#F0F6FE]',

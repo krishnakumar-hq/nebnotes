@@ -48,19 +48,35 @@ test('public navigation is responsive and the theme preference survives reload',
     await page.setViewportSize({ width: viewport.width, height: 900 });
     if (viewport.mode === 'desktop') {
       await expect(primaryNavigation, `${viewport.name} navigation`).toBeVisible();
+      await expect(tabletNavigation, `${viewport.name} legacy tablet row`).toHaveCount(0);
       await expect(mobileMenuButton, `${viewport.name} drawer trigger`).toBeHidden();
     } else if (viewport.mode === 'tablet') {
-      await expect(tabletNavigation, `${viewport.name} link row`).toBeVisible();
+      await expect(primaryNavigation, `${viewport.name} desktop navigation`).toBeHidden();
+      await expect(tabletNavigation, `${viewport.name} legacy link row`).toHaveCount(0);
       await expect(mobileMenuButton, `${viewport.name} drawer trigger`).toBeVisible();
-      await expect(tabletNavigation.locator(':scope > *')).toHaveText([
-        'Grades',
-        'Exam Preparation',
+
+      await mobileMenuButton.click();
+      const tabletDrawer = page.getByRole('dialog', { name: 'Explore NEB Notes Nepal' });
+      const tabletDrawerNavigation = tabletDrawer.getByRole('navigation', { name: 'Secondary navigation' });
+      await expect(tabletDrawer).toBeVisible();
+      for (const destination of [
+        'All Grades',
+        'Model Question Papers',
         'Notices & Announcements',
-        'Calendar',
+        'Academic Calendar',
         'Student Dashboard',
-      ]);
+        'TU B.Sc. CSIT',
+      ]) {
+        await expect(
+          tabletDrawerNavigation.getByRole('link', { name: destination }),
+          `${viewport.name} drawer destination: ${destination}`,
+        ).toBeVisible();
+      }
+      await page.keyboard.press('Escape');
+      await expect(tabletDrawer).toHaveCount(0);
+      await expect(mobileMenuButton).toHaveAttribute('aria-expanded', 'false');
     } else {
-      await expect(tabletNavigation, `${viewport.name} tablet link row`).toBeHidden();
+      await expect(tabletNavigation, `${viewport.name} legacy tablet row`).toHaveCount(0);
       await expect(mobileMenuButton, `${viewport.name} drawer trigger`).toBeVisible();
     }
   }

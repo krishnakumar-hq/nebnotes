@@ -78,6 +78,24 @@ export interface CurriculumSection {
   groups: CurriculumGroup[];
 }
 
+// Curriculum groups are derived from authored records, so normalize only the
+// presentation label. Keep the stored curriculum title untouched.
+export const formatCurriculumUnitTitle = (unitNumber: number | undefined, title: string): string => {
+  const sourceTitle = title.trim();
+  if (unitNumber === undefined) return sourceTitle;
+  // Require a real delimiter after the number (so Unit 2 never strips Unit 20).
+  const unitPrefix = new RegExp(`^unit\\s+0*${unitNumber}(?=\\s|:|$)\\s*:?\\s*`, 'i');
+  let subjectTitle = sourceTitle;
+  while (unitPrefix.test(subjectTitle)) {
+    subjectTitle = subjectTitle.replace(unitPrefix, '').trim();
+  }
+  return subjectTitle ? `Unit ${unitNumber}: ${subjectTitle}` : `Unit ${unitNumber}`;
+};
+
+const compareCurriculumChapters = (left: Chapter, right: Chapter): number =>
+  (left.lessonNumber ?? left.number) - (right.lessonNumber ?? right.number)
+  || left.number - right.number;
+
 // Legacy ID remap to guarantee backward compatibility for bookmarked/cached URLs
 const LEGACY_CHAPTER_ID_MAP: Record<string, string> = {
   // Legacy Grade 12 placeholder chapters
@@ -143,7 +161,12 @@ export const dataStore = {
       }
       unitMap.get(uKey)!.chapters.push(c);
     });
-    return Array.from(unitMap.values());
+    return Array.from(unitMap.values())
+      .map((unit) => ({
+        ...unit,
+        chapters: [...unit.chapters].sort(compareCurriculumChapters),
+      }))
+      .sort((left, right) => left.unitNumber - right.unitNumber);
   },
   getCurriculumStructureBySubject: (subjectId: string): CurriculumSection[] => {
     const chaps = CHAPTERS.filter((c) => c.subjectId === subjectId);
@@ -157,7 +180,7 @@ export const dataStore = {
           sectionTitle: 'Curriculum Units & Lessons',
           groups: units.map((u) => ({
             groupKey: `unit-${u.unitNumber}`,
-            groupTitle: `Unit ${u.unitNumber}: ${u.unitTitle}`,
+            groupTitle: formatCurriculumUnitTitle(u.unitNumber, u.unitTitle),
             badgeLabel: `Unit ${u.unitNumber}`,
             isLiterature: false,
             unitNumber: u.unitNumber,
@@ -190,11 +213,11 @@ export const dataStore = {
           sectionTitle: secName,
           groups: sortedUnits.map((u) => ({
             groupKey: `unit-${u.unitNumber}`,
-            groupTitle: `Unit ${u.unitNumber}: ${u.unitTitle}`,
+            groupTitle: formatCurriculumUnitTitle(u.unitNumber, u.unitTitle),
             badgeLabel: `Unit ${u.unitNumber}`,
             isLiterature: false,
             unitNumber: u.unitNumber,
-            chapters: u.chapters,
+            chapters: [...u.chapters].sort(compareCurriculumChapters),
           })),
         };
       }

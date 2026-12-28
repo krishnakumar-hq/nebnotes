@@ -11,7 +11,7 @@ import {
   subjectBelongsToStream,
   findSubjectForAcademicScope,
 } from '../shared/subjectAcademicMetadata';
-import { dataStore } from '../web/lib/dataStore';
+import { dataStore, formatCurriculumUnitTitle } from '../web/lib/dataStore';
 
 const subjectById = new Map(SUBJECTS.map((subject) => [subject.id, subject]));
 const read = (path: string) => readFileSync(path, 'utf8');
@@ -27,6 +27,48 @@ check(
   'The public stream catalogue exposes all five higher-secondary pathways',
 );
 check(STREAMS.some((stream) => stream.id === 'general'), 'The compulsory/general pathway is present');
+check(formatCurriculumUnitTitle(1, 'Unit 1') === 'Unit 1', 'Unit-only source titles do not duplicate their unit number');
+check(formatCurriculumUnitTitle(2, 'Unit 2: Unit 2') === 'Unit 2', 'Repeated unit prefixes are removed from presentation headings');
+check(formatCurriculumUnitTitle(3, 'Unit 3: Atomic Structure') === 'Unit 3: Atomic Structure', 'Descriptive unit titles remain intact');
+check(formatCurriculumUnitTitle(2, 'Unit 20') === 'Unit 2: Unit 20', 'Unit-prefix normalization does not confuse multi-digit unit numbers');
+check(formatCurriculumUnitTitle(undefined, 'Unit title without a unit number') === 'Unit title without a unit number', 'Missing unit numbers do not invent curriculum labels');
+
+  // Unit/lesson sequencing comes from numeric curriculum metadata, not source
+  // insertion order. This check intentionally covers every stored subject.
+  for (const subject of SUBJECTS) {
+    const sections = dataStore.getCurriculumStructureBySubject(subject.id);
+    for (const section of sections) {
+      const unitGroups = section.groups.filter(
+        (group) => !group.isLiterature && typeof group.unitNumber === 'number',
+      );
+      const unitNumbers = unitGroups.map((group) => group.unitNumber as number);
+      const sortedUnitNumbers = [...unitNumbers].sort((left, right) => left - right);
+      check(
+        unitNumbers.every((unitNumber, index) => unitNumber === sortedUnitNumbers[index]),
+        subject.id + ' units are numerically ordered in ' + section.sectionTitle,
+      );
+
+      for (const group of unitGroups) {
+        const number = group.unitNumber as number;
+        const repeatedHeading = 'Unit ' + number + ': Unit ' + number;
+        check(
+          !group.groupTitle.toLowerCase().startsWith(repeatedHeading.toLowerCase()),
+          subject.id + ' Unit ' + number + ' heading does not repeat its unit label',
+        );
+        const actualChapterIds = group.chapters.map((chapter) => chapter.id);
+        const sortedChapterIds = [...group.chapters]
+          .sort((left, right) => (
+            (left.lessonNumber ?? left.number) - (right.lessonNumber ?? right.number)
+            || left.number - right.number
+          ))
+          .map((chapter) => chapter.id);
+        check(
+          actualChapterIds.every((id, index) => id === sortedChapterIds[index]),
+          subject.id + ' Unit ' + number + ' lessons follow numeric curriculum order',
+        );
+      }
+    }
+  }
 
 for (const subject of SUBJECTS) {
   if (subject.grade === '11' || subject.grade === '12') {

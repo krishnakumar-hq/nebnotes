@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   LayoutDashboard,
@@ -230,10 +230,59 @@ export function AdminShell({
 }: AdminShellProps) {
   const { requestAdminPortalExit } = useAdminPortalExit();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mobileMenuPanelRef = useRef<HTMLElement | null>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [unreadNotifications, setUnreadNotifications] = useState(0);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const panel = mobileMenuPanelRef.current;
+    const previouslyFocused = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+    const getFocusableItems = () => panel
+      ? Array.from(panel.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ))
+      : [];
+
+    getFocusableItems()[0]?.focus();
+
+    const handleDrawerKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setMobileMenuOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+
+      const focusableItems = getFocusableItems();
+      const firstItem = focusableItems[0];
+      const lastItem = focusableItems[focusableItems.length - 1];
+
+      if (!firstItem || !lastItem) {
+        event.preventDefault();
+        panel?.focus();
+        return;
+      }
+      if (event.shiftKey && (document.activeElement === firstItem || document.activeElement === panel)) {
+        event.preventDefault();
+        lastItem.focus();
+      } else if (!event.shiftKey && document.activeElement === lastItem) {
+        event.preventDefault();
+        firstItem.focus();
+      }
+    };
+
+    window.addEventListener('keydown', handleDrawerKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleDrawerKeyDown);
+      if (previouslyFocused?.isConnected) previouslyFocused.focus();
+    };
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     try {
@@ -437,7 +486,15 @@ export function AdminShell({
             onClick={() => setMobileMenuOpen(false)}
             aria-label="Close admin navigation"
           />
-          <aside className="relative w-72 max-w-[85vw] flex flex-col bg-[#12261C] text-white h-full shadow-2xl">
+          <aside
+            ref={mobileMenuPanelRef}
+            id="admin-mobile-navigation"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Administration navigation"
+            tabIndex={-1}
+            className="relative w-72 max-w-[85vw] flex flex-col bg-[#12261C] text-white h-full shadow-2xl"
+          >
             <div className="px-4 py-4 border-b border-white/10 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center overflow-hidden">
@@ -472,6 +529,9 @@ export function AdminShell({
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Open admin navigation"
+                aria-controls="admin-mobile-navigation"
+                aria-expanded={mobileMenuOpen}
+                aria-haspopup="dialog"
                 className="lg:hidden p-2 rounded-xl border border-[#E5E5EA] text-[#1D1D1F] hover:bg-[#F5F5F7]"
               >
                 <Menu className="w-5 h-5" />
