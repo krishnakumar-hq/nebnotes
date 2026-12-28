@@ -478,6 +478,9 @@ async function runTests() {
     firestoreRules.includes('isEmailVerified() && isStudentAccountActive() && resource.data.unitNumber is int && resource.data.unitNumber >= 2')
   );
   assert.ok(firestoreRules.includes('function isValidAccountStatusUpdate(userId)'), 'only primary-owner account-control updates are allowed');
+  assert.ok(firestoreRules.includes("(!('uid' in resource.data) || resource.data.uid == userId)"), 'the primary owner may repair a legacy profile with no stored uid, but not overwrite a mismatched uid');
+  assert.ok(firestoreRules.includes("changedKeys.hasOnly([\n          'uid',\n          'accountStatus',\n          'accountStatusUpdatedAt'"), 'account-control updates may touch only the stored UID and account status fields');
+  assert.ok(firestoreRules.includes("(!changedKeys.hasAny(['uid']) || !('uid' in resource.data))"), 'existing UID values cannot be changed by reconciliation');
   assert.ok(!firestoreRules.includes('isValidStudentAccountInitialization'), 'students cannot self-initialize a legacy account status as active');
   assert.ok(firestoreRules.includes("&& exists(userPath)"), 'missing profile documents are denied');
   assert.ok(firestoreRules.includes("get(userPath).data.accountStatus == 'active'"), 'Firestore protected reads require explicit active status');
