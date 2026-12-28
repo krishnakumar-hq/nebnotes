@@ -137,7 +137,7 @@ includes(managedSiteApi, /status === 'published' && \(subtype === 'flashcard' \|
 const editorialWorkspace = read('web/components/admin/StitchEditorialWorkspace.tsx');
 includes(editorialWorkspace, /approved_pending_publish/, 'Approved school and CSIT items must remain visible in the queue until publication.');
 includes(editorialWorkspace, /const isApprovedForPublication/, 'The Publish action must require a verified approval state.');
-includes(editorialWorkspace, /disabled=!isApprovedForPublication/, 'Publish must be unavailable before approval.');
+assert.ok(editorialWorkspace.includes('disabled={!isApprovedForPublication}'), 'Publish must be unavailable before approval.');
 includes(editorialWorkspace, /source: 'school'.*status: mapStatus/s, 'School editorial actions must persist through the managed content review API.');
 includes(editorialWorkspace, /source: 'school',\s*id: selected\.id,\s*version: selected\.version/s, 'School review must use the loaded content version.');
 includes(editorialWorkspace, /historyFor=/, 'Editorial revision history must call the supported managed-content history parameter.');
