@@ -1460,12 +1460,12 @@ def integrate_notes_registry(repo: Path, school_root: str) -> None:
     replace_once(
         notes_path,
         import_line,
-        import_line + "\\n" + f"import {{ {studio_alias} }} from './{studio_module}';",
+        import_line + "\n" + f"import {{ {studio_alias} }} from './{studio_module}';",
     )
     replace_once(
         notes_path,
         spread_line,
-        spread_line + "\\n" + f"  ...{studio_alias},",
+        spread_line + "\n" + f"  ...{studio_alias},",
     )
 
 
