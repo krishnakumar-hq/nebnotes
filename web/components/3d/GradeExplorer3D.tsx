@@ -31,7 +31,7 @@ export const GradeExplorer3D: React.FC = () => {
             key={grade.id}
             href={`/grades/${grade.id}`}
             className="group block h-full rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
-            aria-label={`View Grade ${grade.id} Subjects`}
+            aria-label={`Class ${grade.id}, View Subjects`}
           >
             <div className="homepage-grade-card h-full overflow-hidden rounded-2xl border border-[#D5E0D7] bg-white shadow-apple-sm transition-[border-color,box-shadow,background-color] duration-200 hover:border-[#6D9F7A] hover:bg-[#FDFEFD] hover:shadow-apple-card">
               <div className="flex h-full select-none flex-col justify-between p-4 sm:p-5">

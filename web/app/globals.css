@@ -257,6 +257,8 @@ html[data-theme="dark"] {
   --color-border: #32463a;
   --color-ring: #73bb79;
 }
+/* Keep muted helper text readable in the light theme (WCAG AA for normal text). */
+html:not([data-theme="dark"]) [class~="text-[#86868B]"] { color: #62626A !important; }
 html[data-theme="dark"] body { background-color: var(--color-background) !important; color: var(--color-foreground) !important; }
 html[data-theme="dark"] .public-site-main { background-color: var(--color-background); }
 html[data-theme="dark"] .site-header,
