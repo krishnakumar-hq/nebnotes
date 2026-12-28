@@ -85,10 +85,13 @@ export function StudentSupportCentre({ user }: { user: User }) {
         migrationRequired?: boolean;
         requiredMigration?: string;
         code?: string;
+        diagnosticCode?: string;
         error?: string;
       } | null;
       if (!res.ok || data?.configured !== true || data?.migrationRequired || !Array.isArray(data?.tickets)) {
-        throw new Error(data?.error || 'Support ticket storage is not available. Check the ANALYTICS_DB configuration and migrations.');
+        const reason = data?.error || 'Support ticket storage is not available. Check the ANALYTICS_DB configuration and migrations.';
+        const diagnostic = data?.diagnosticCode || data?.code;
+        throw new Error(diagnostic ? `${reason} [${diagnostic}]` : reason);
       }
       setTickets(data.tickets);
       setServiceReady(true);
@@ -118,10 +121,14 @@ export function StudentSupportCentre({ user }: { user: User }) {
         });
         const data = (await res.json().catch(() => null)) as {
           messages?: SupportMessage[];
+          code?: string;
+          diagnosticCode?: string;
           error?: string;
         } | null;
         if (!res.ok || !Array.isArray(data?.messages)) {
-          throw new Error(data?.error || 'The selected ticket conversation could not be loaded.');
+          const reason = data?.error || 'The selected ticket conversation could not be loaded.';
+          const diagnostic = data?.diagnosticCode || data?.code;
+          throw new Error(diagnostic ? `${reason} [${diagnostic}]` : reason);
         }
         setMessages(data.messages);
       } catch (cause) {
@@ -149,8 +156,12 @@ export function StudentSupportCentre({ user }: { user: User }) {
       },
       body: JSON.stringify(payload),
     });
-    const data = (await res.json().catch(() => null)) as { error?: string } | null;
-    if (!res.ok) throw new Error(data?.error || 'Support action failed.');
+    const data = (await res.json().catch(() => null)) as { error?: string; code?: string; diagnosticCode?: string } | null;
+    if (!res.ok) {
+      const reason = data?.error || 'Support action failed.';
+      const diagnostic = data?.diagnosticCode || data?.code;
+      throw new Error(diagnostic ? `${reason} [${diagnostic}]` : reason);
+    }
   };
 
   return (

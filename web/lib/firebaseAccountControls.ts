@@ -12,6 +12,15 @@ type FirestoreDocument = {
 export interface FirebaseStudentAccount {
   uid: string;
   status: FirebaseStudentAccountState;
+  /** True when the document path is authoritative but the legacy profile lacks its stored uid field. */
+  uidBackfillRequired: boolean;
+}
+
+export function needsFirebaseStudentAccountControlWrite(
+  account: FirebaseStudentAccount,
+  effectiveStatus: FirebaseStudentAccountStatus
+): boolean {
+  return account.status !== effectiveStatus || account.uidBackfillRequired;
 }
 
 const DEFAULT_FIREBASE_PROJECT_ID = 'nebnotes-nepal';
@@ -97,6 +106,7 @@ export async function setFirebaseStudentAccountStatus(
   fetchImpl: typeof fetch = fetch
 ): Promise<void> {
   const url = new URL(`${getFirestoreDocumentsUrl()}/users/${encodeURIComponent(uid)}`);
+  url.searchParams.append('updateMask.fieldPaths', 'uid');
   url.searchParams.append('updateMask.fieldPaths', 'accountStatus');
   url.searchParams.append('updateMask.fieldPaths', 'accountStatusUpdatedAt');
 
@@ -107,6 +117,9 @@ export async function setFirebaseStudentAccountStatus(
       headers: bearerHeaders(idToken),
       body: JSON.stringify({
         fields: {
+          // Firestore rules allow the immutable owner to backfill uid only when
+          // a legacy profile document does not already contain that field.
+          uid: { stringValue: uid },
           accountStatus: { stringValue: status },
           accountStatusUpdatedAt: { stringValue: updatedAt },
         },
@@ -163,11 +176,28 @@ export async function listFirebaseStudentAccounts(
     for (const document of pageData.documents) {
       const uid = documentUid(document);
       if (!uid) continue;
+      const hasStoredUid = Object.prototype.hasOwnProperty.call(document.fields ?? {}, 'uid');
+      const storedUidField = document.fields?.uid;
+      if (hasStoredUid && (
+        !storedUidField ||
+        typeof storedUidField.stringValue !== 'string' ||
+        storedUidField.stringValue.trim().length === 0
+      )) {
+        throw new Error('Firebase student profile UID field is malformed; account reconciliation was stopped before writing changes.');
+      }
+      const storedUid = storedUidField?.stringValue;
+      if (storedUid !== undefined && storedUid !== uid) {
+        throw new Error('Firebase student profile UID does not match its document path; account reconciliation was stopped before writing changes.');
+      }
       const studentKey = await deriveStudentKey(uid, headers, requestUrl);
       if (matches.has(studentKey)) {
         throw new Error('Multiple Firebase identities match one student analytics record.');
       }
-      matches.set(studentKey, { uid, status: parseStatus(document) });
+      matches.set(studentKey, {
+        uid,
+        status: parseStatus(document),
+        uidBackfillRequired: !hasStoredUid,
+      });
     }
 
     pageToken = typeof pageData.nextPageToken === 'string' && pageData.nextPageToken

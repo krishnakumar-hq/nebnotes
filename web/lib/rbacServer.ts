@@ -15,7 +15,11 @@ import {
   type Permission,
   type StaffRole,
 } from './rbac';
-import { consumeReauthProof, hasEmailPasswordIdentity } from './adminReauth';
+import {
+  consumeReauthProof,
+  hasEmailPasswordIdentity,
+  type ReauthProofDiagnosticCode,
+} from './adminReauth';
 
 const DEFAULT_PROJECT_ID = 'nebnotes-nepal';
 export const REAUTH_MAX_AGE_SECONDS = 900; // 15 minutes
@@ -30,7 +34,7 @@ export const PRIMARY_SUPER_ADMIN_EMAIL = 'thisiskrishnashah@gmail.com';
 export interface StaffAuthResult {
   authorized: boolean;
   status: 200 | 401 | 403 | 503;
-  diagnosticCode?: FirebaseTokenDiagnosticCode | 'AUTH_STATUS_UNAVAILABLE';
+  diagnosticCode?: FirebaseTokenDiagnosticCode | 'AUTH_STATUS_UNAVAILABLE' | 'REAUTH_STORAGE_UNAVAILABLE' | ReauthProofDiagnosticCode;
   code?:
     | 'UNAUTHENTICATED'
     | 'INVALID_TOKEN'
@@ -395,6 +399,17 @@ export async function requirePermission(
       resourceId?: string;
       payloadHash?: string;
     };
+    /**
+     * Explicit, route-scoped compatibility bindings for clients that were
+     * already open during a deployment. Each fallback still requires a fresh,
+     * UID-bound, single-use password proof. Keep this list narrow and temporary.
+     */
+    reauthBindingFallbacks?: Array<{
+      action: string;
+      resourceType?: string;
+      resourceId?: string;
+      payloadHash?: string;
+    }>;
     /** Restrict Admin Portal endpoints to the immutable primary owner UID. */
     primaryOwnerOnly?: boolean;
     nowSeconds?: number;
@@ -552,8 +567,9 @@ export async function requirePermission(
       if (!proofDb) {
         return {
           authorized: false,
-          status: 403,
-          code: 'REAUTH_REQUIRED',
+          status: 503,
+          code: 'AUTH_STATUS_UNAVAILABLE',
+          diagnosticCode: 'REAUTH_STORAGE_UNAVAILABLE',
           uid: verified.uid,
           email: verified.email,
           role: resolved.role,
@@ -561,34 +577,75 @@ export async function requirePermission(
           isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
           authTime,
           idToken,
-          error: 'Security verification database is unavailable.',
+          error: 'Security verification storage is unavailable. Check the ANALYTICS_DB binding and confirm migration 0017_admin_reauth_and_governance.sql is applied before retrying.',
         };
       }
-      const action = options?.reauthBinding?.action || options?.auditAction || permission;
-      const proofCheck = await consumeReauthProof({
-        db: proofDb,
-        uid: verified.uid,
-        proofToken: reauthProof,
-        action,
+      const primaryBinding = {
+        action: options?.reauthBinding?.action || options?.auditAction || permission,
         resourceType: options?.reauthBinding?.resourceType,
         resourceId: options?.reauthBinding?.resourceId,
         payloadHash: options?.reauthBinding?.payloadHash,
-        nowSeconds: nowSec,
-      });
-      if (!proofCheck.ok) {
+      };
+      const acceptedBindings = [
+        primaryBinding,
+        ...(options?.reauthBindingFallbacks ?? []).slice(0, 8),
+      ];
+      let proofAccepted = false;
+      let proofFailure: { code: ReauthProofDiagnosticCode; error: string } = {
+        code: 'REAUTH_PROOF_INVALID',
+        error: 'Invalid verification proof.',
+      };
+      try {
+        for (const binding of acceptedBindings) {
+          const proofCheck = await consumeReauthProof({
+            db: proofDb,
+            uid: verified.uid,
+            proofToken: reauthProof,
+            action: binding.action,
+            resourceType: binding.resourceType,
+            resourceId: binding.resourceId,
+            payloadHash: binding.payloadHash,
+            nowSeconds: nowSec,
+          });
+          if (proofCheck.ok) {
+            proofAccepted = true;
+            break;
+          }
+          proofFailure = proofCheck;
+        }
+      } catch {
+        // Never allow a mutation when the one-use proof store is unavailable.
+        // Surface the missing 0017 schema/binding instead of returning a 500.
+        return {
+          authorized: false,
+          status: 503,
+          code: 'AUTH_STATUS_UNAVAILABLE',
+          diagnosticCode: 'REAUTH_STORAGE_UNAVAILABLE',
+          uid: verified.uid,
+          email: verified.email,
+          role: resolved.role,
+          permissions: effectivePermissions,
+          isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
+          authTime,
+          idToken,
+          error: 'Security verification storage is unavailable. Check the ANALYTICS_DB binding and confirm migration 0017_admin_reauth_and_governance.sql is applied before retrying.',
+        };
+      }
+      if (!proofAccepted) {
         await logSecurityAudit({
           actorUid: verified.uid,
           actorRole: resolved.role,
           action: options?.auditAction || `reauth_proof_rejected:${permission}`,
           targetResource: options?.auditTarget || permission,
           result: 'denied',
-          context: { code: proofCheck.code },
+          context: { code: proofFailure.code },
           dbOverride: options?.dbOverride,
         });
         return {
           authorized: false,
           status: 403,
           code: 'REAUTH_REQUIRED',
+          diagnosticCode: proofFailure.code,
           uid: verified.uid,
           email: verified.email,
           role: resolved.role,
@@ -596,7 +653,7 @@ export async function requirePermission(
           isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
           authTime,
           idToken,
-          error: proofCheck.error,
+          error: proofFailure.error,
         };
       }
     } else if (options?.requireReauthProof) {
