@@ -76,13 +76,20 @@ export function StitchEditorialWorkspace({
         fetch('/api/admin/content-reviews', { headers, cache: 'no-store' }),
       ]);
 
-      const failedSources = [
-        !schoolRes.ok ? `school content (HTTP ${schoolRes.status})` : null,
-        !csitRes.ok ? `CSIT content (HTTP ${csitRes.status})` : null,
-        !subRes.ok ? `review submissions (HTTP ${subRes.status})` : null,
-      ].filter((source): source is string => Boolean(source));
+      const describeFailure = async (label: string, response: Response): Promise<string | null> => {
+        if (response.ok) return null;
+        const payload = await response.clone().json().catch(() => null) as { error?: string; code?: string } | null;
+        const detail = typeof payload?.error === 'string' ? `: ${payload.error}` : '';
+        const code = typeof payload?.code === 'string' ? ` [${payload.code}]` : '';
+        return `${label} (HTTP ${response.status})${code}${detail}`;
+      };
+      const failedSources = (await Promise.all([
+        describeFailure('school content', schoolRes),
+        describeFailure('CSIT content', csitRes),
+        describeFailure('review submissions', subRes),
+      ])).filter((source): source is string => Boolean(source));
       if (failedSources.length > 0) {
-        throw new Error(`Editorial queue unavailable: ${failedSources.join(', ')}.`);
+        throw new Error(`Editorial queue unavailable: ${failedSources.join('; ')}.`);
       }
 
       const next: QueueItem[] = [];
