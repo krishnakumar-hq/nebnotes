@@ -208,12 +208,39 @@ export async function GET(req: NextRequest) {
         code: 'STUDENT_ANALYTICS_SCHEMA_UNAVAILABLE',
       }, { status: 503, headers: NO_STORE_HEADERS });
     }
+    const diagnostic = error instanceof Error ? error.message : String(error);
+    const normalized = diagnostic.toLowerCase();
     console.error('[admin/students] Directory read or account reconciliation failed.', {
-      message: error instanceof Error ? error.message.slice(0, 300) : 'Unknown error',
+      message: diagnostic.slice(0, 300),
     });
+
+    if (normalized.includes('analytics_pseudonym_pepper')) {
+      return NextResponse.json({
+        error: 'The student privacy-key secret is not configured for this Pages deployment. Configure ANALYTICS_PSEUDONYM_PEPPER (at least 16 characters) for the Pages gateway and application Worker, then retry. Existing student identifiers are not changed.',
+        code: 'STUDENT_DIRECTORY_SECRET_UNAVAILABLE',
+      }, { status: 503, headers: NO_STORE_HEADERS });
+    }
+
+    const firebaseHttpMatch = diagnostic.match(/Firebase student directory request failed with HTTP (\\d{3})/i);
+    if (firebaseHttpMatch) {
+      const status = Number(firebaseHttpMatch[1]);
+      return NextResponse.json({
+        error: status === 401 || status === 403
+          ? 'Firebase rejected the primary-owner directory scan. Confirm you are signed in with the verified primary Super Admin account and that Firestore rules allow that owner UID to list /users.'
+          : status === 404
+            ? 'The configured Firebase project or Firestore database could not be found. Verify NEXT_PUBLIC_FIREBASE_PROJECT_ID and the default Firestore database.'
+            : `Firebase directory reconciliation failed (HTTP ${status}). Check Firestore availability and retry; no account status was changed.`,
+        code: 'FIREBASE_RECONCILIATION_UNAVAILABLE',
+      }, { status: 503, headers: NO_STORE_HEADERS });
+    }
+
     return NextResponse.json({
-      error: 'Student directory is temporarily unavailable. Check the ANALYTICS_DB schema and Firebase account reconciliation service, then retry.',
-      code: 'STUDENT_DIRECTORY_UNAVAILABLE',
+      error: normalized.includes('firebase student directory could not be reached')
+        ? 'The Firebase student directory service could not be reached from the application Worker. Check Firestore connectivity and retry; no account status was changed.'
+        : 'Student directory reconciliation failed. Check ANALYTICS_DB tables (analytics_users and platform_settings), the Pages/Worker ANALYTICS_PSEUDONYM_PEPPER secret, and primary-owner Firestore access. No student account status was changed.',
+      code: normalized.includes('firebase student directory')
+        ? 'FIREBASE_RECONCILIATION_UNAVAILABLE'
+        : 'STUDENT_DIRECTORY_UNAVAILABLE',
     }, { status: 503, headers: NO_STORE_HEADERS });
   }
 }
