@@ -49,8 +49,8 @@ const catalogStaticRoutes = [
 ];
 
 const representativeQuestionIds = Array.from(new Set([
-  ...new Map(SOLVED_QUESTIONS.map((question) => [question.subjectId, question.id])).values(),
-  ...new Map(IMPORTANT_QUESTIONS.map((question) => [question.subjectId, question.id])).values(),
+  ...new Map(SOLVED_QUESTIONS.map((question) => [question.subjectId, question.id] as const)).values(),
+  ...new Map(IMPORTANT_QUESTIONS.map((question) => [question.subjectId, question.id] as const)).values(),
 ]));
 
 const catalogRoutes = Array.from(new Set([
