@@ -3,6 +3,7 @@ import {
   getFirebaseStudentAccountStatus,
   listFirebaseStudentAccounts,
   setFirebaseStudentAccountStatus,
+  needsFirebaseStudentAccountControlWrite,
 } from '../web/lib/firebaseAccountControls';
 import { deriveStudentKey } from '../web/lib/analytics/pseudonym';
 
@@ -78,9 +79,10 @@ async function main() {
     });
     assert.equal(patchResponse, undefined);
     assert.ok(captured.url);
-    assert.deepEqual(captured.url?.searchParams.getAll('updateMask.fieldPaths'), ['accountStatus', 'accountStatusUpdatedAt']);
+    assert.deepEqual(captured.url?.searchParams.getAll('updateMask.fieldPaths'), ['uid', 'accountStatus', 'accountStatusUpdatedAt']);
     assert.deepEqual(captured.body, {
       fields: {
+        uid: { stringValue: uid },
         accountStatus: { stringValue: 'deactivated' },
         accountStatusUpdatedAt: { stringValue: '2026-12-27T00:00:00.000Z' },
       },
@@ -95,7 +97,10 @@ async function main() {
         documents: [
           {
             name: `projects/nebnotes-nepal/databases/(default)/documents/users/${uid}`,
-            fields: { accountStatus: { stringValue: 'active' } },
+            fields: {
+              uid: { stringValue: uid },
+              accountStatus: { stringValue: 'active' },
+            },
           },
           {
             name: `projects/nebnotes-nepal/databases/(default)/documents/users/${otherUid}`,
@@ -108,10 +113,55 @@ async function main() {
     const otherKey = await deriveStudentKey(otherUid, headers, requestUrl);
     assert.equal(listed.get(uidKey)?.uid, uid);
     assert.equal(listed.get(uidKey)?.status, 'active');
+    assert.equal(listed.get(uidKey)?.uidBackfillRequired, false);
+    assert.equal(
+      needsFirebaseStudentAccountControlWrite(listed.get(uidKey)!, 'active'),
+      false,
+      'A matching status and an existing UID do not need a Firestore write'
+    );
     assert.equal(listed.get(otherKey)?.uid, otherUid);
     assert.equal(listed.get(otherKey)?.status, 'deleted');
+    assert.equal(listed.get(otherKey)?.uidBackfillRequired, true);
+    assert.equal(
+      needsFirebaseStudentAccountControlWrite(listed.get(otherKey)!, 'deleted'),
+      true,
+      'A legacy profile without a UID must be repaired even when its account status already matches D1'
+    );
+    assert.equal(
+      needsFirebaseStudentAccountControlWrite(listed.get(uidKey)!, 'suspended'),
+      true,
+      'A real account-status change still requires an owner write'
+    );
 
-    console.log('PASS: Firebase student account status is fail-closed, owner-updatable, and consistently mapped to D1 student keys.');
+    await assert.rejects(
+      listFirebaseStudentAccounts(idToken, headers, requestUrl, async () => Response.json({
+        documents: [{
+          name: `projects/nebnotes-nepal/databases/(default)/documents/users/${uid}`,
+          fields: {
+            uid: { stringValue: otherUid },
+            accountStatus: { stringValue: 'active' },
+          },
+        }],
+      })),
+      /does not match its document path/,
+      'An existing mismatched UID must stop reconciliation before any account-control writes'
+    );
+
+    await assert.rejects(
+      listFirebaseStudentAccounts(idToken, headers, requestUrl, async () => Response.json({
+        documents: [{
+          name: `projects/nebnotes-nepal/databases/(default)/documents/users/${uid}`,
+          fields: {
+            uid: { stringValue: '' },
+            accountStatus: { stringValue: 'active' },
+          },
+        }],
+      })),
+      /UID field is malformed/,
+      'An empty but present stored UID must not be mistaken for a legacy missing UID'
+    );
+
+    console.log('PASS: Firebase account controls backfill only genuinely missing legacy UIDs, reject malformed or mismatched identities, and map D1 student keys consistently.');
   } finally {
     if (previousProject === undefined) delete process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
     else process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID = previousProject;

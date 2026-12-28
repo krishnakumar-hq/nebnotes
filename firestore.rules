@@ -22,13 +22,19 @@ service cloud.firestore {
     }
 
     function isValidAccountStatusUpdate(userId) {
+      let changedKeys = request.resource.data.diff(resource.data).affectedKeys();
       return isPrimarySuperAdmin()
-        && resource.data.uid == userId
+        // Permit repair of legacy profiles that predate the stored uid field,
+        // but never overwrite an existing mismatched identity.
+        && (!('uid' in resource.data) || resource.data.uid == userId)
         && request.resource.data.uid == userId
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+        && changedKeys.hasOnly([
+          'uid',
           'accountStatus',
           'accountStatusUpdatedAt'
         ])
+        // The uid may change only when it was absent before this owner update.
+        && (!changedKeys.hasAny(['uid']) || !('uid' in resource.data))
         && request.resource.data.accountStatus in ['active', 'deactivated', 'suspended', 'deleted']
         && request.resource.data.accountStatusUpdatedAt is string
         && request.resource.data.accountStatusUpdatedAt.size() <= 40;
