@@ -38,7 +38,7 @@ function AssignmentsContent() {
         <h1 className="neb-page-title">
           Curriculum Assignment Solutions
         </h1>
-        <p className="text-[17px] text-[#6E6E73] leading-relaxed">
+        <p className="neb-page-description">
           Comprehensive problem sets featuring multi-part subquestions, intermediate working steps, and accounting tables for on-site study.
         </p>
       </div>

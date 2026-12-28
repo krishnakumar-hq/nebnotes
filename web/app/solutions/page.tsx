@@ -394,7 +394,7 @@ function SolutionsContent() {
         <h1 className="neb-page-title">
           Question Bank &amp; Solutions
         </h1>
-        <p className="text-[17px] text-[#6E6E73] leading-relaxed">
+        <p className="neb-page-description">
           Explore curriculum questions by grade, subject, chapter, exercise, marks, and topic. MCQ answer keys stay hidden until you attempt them.
         </p>
 

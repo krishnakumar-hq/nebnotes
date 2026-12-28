@@ -71,7 +71,7 @@ export default function ModelPapersPage() {
 
       <div className="neb-page-header space-y-2">
         <h1 className="neb-page-title">Model Papers & Past Papers</h1>
-        <p className="text-[17px] text-[#6E6E73] leading-relaxed">
+        <p className="neb-page-description">
           Choose a grade and a subject to see only the papers currently available for that destination. Each paper shows its recorded source status, year, marks, time limit and section breakdown; source-hosted papers open at their recorded source.
         </p>
       </div>

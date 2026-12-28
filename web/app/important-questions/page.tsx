@@ -248,7 +248,7 @@ function ImportantQuestionsContent() {
         <h1 className="neb-page-title">
           High-Yield & Frequently Examined Questions
         </h1>
-        <p className="text-[17px] text-[#6E6E73] leading-relaxed">
+        <p className="neb-page-description">
           Questions curated and analyzed from official NEB/CDC past papers, recurring blueprint patterns, and full-mark rubrics.
         </p>
 
