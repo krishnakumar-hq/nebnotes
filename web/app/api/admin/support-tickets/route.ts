@@ -60,7 +60,7 @@ export async function GET(req: NextRequest) {
     auditAction: 'support_tickets_read',
     auditTarget: '/api/admin/support-tickets',
   });
-  if (!auth.authorized) return NextResponse.json({ error: auth.error || 'Forbidden', code: auth.code }, { status: auth.status, headers: HEADERS });
+  if (!auth.authorized) return NextResponse.json({ error: auth.error || 'Forbidden', code: auth.code, diagnosticCode: auth.diagnosticCode }, { status: auth.status, headers: HEADERS });
 
   const db = getAnalyticsDb();
   if (!db) return supportStorageUnavailable(false);
@@ -111,7 +111,7 @@ export async function POST(req: NextRequest) {
     auditTarget: '/api/admin/support-tickets',
   });
   if (!auth.authorized || !auth.uid || !auth.role) {
-    return NextResponse.json({ error: auth.error || 'Forbidden', code: auth.code }, { status: auth.status, headers: HEADERS });
+    return NextResponse.json({ error: auth.error || 'Forbidden', code: auth.code, diagnosticCode: auth.diagnosticCode }, { status: auth.status, headers: HEADERS });
   }
 
   const db = getAnalyticsDb();
