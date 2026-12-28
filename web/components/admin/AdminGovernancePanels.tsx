@@ -514,6 +514,7 @@ export function StudentManagementPanel({
   const [students, setStudents] = useState<Array<Record<string, unknown>>>([]);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [directoryReady, setDirectoryReady] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reauthState, setReauthState] = useState<{
@@ -538,12 +539,17 @@ export function StudentManagementPanel({
         cache: 'no-store',
       });
       const data = (await res.json().catch(() => null)) as {
+        configured?: boolean;
         students?: Array<Record<string, unknown>>;
+        migrationRequired?: boolean;
+        requiredMigration?: string;
+        code?: string;
         error?: string;
       } | null;
-      if (!res.ok || !Array.isArray(data?.students)) {
+      if (!res.ok || data?.configured === false || !Array.isArray(data?.students)) {
         throw new Error(data?.error || 'The student directory could not be loaded. No account actions are available until the directory is verified.');
       }
+      setDirectoryReady(true);
       setStudents(data.students);
       setSelectedKey((prev) =>
         prev && data.students?.some((s) => String(s.student_key) === prev)
@@ -551,6 +557,7 @@ export function StudentManagementPanel({
           : String(data.students?.[0]?.student_key || '') || null
       );
     } catch (cause) {
+      setDirectoryReady(false);
       setStudents([]);
       setSelectedKey(null);
       setError(cause instanceof Error ? cause.message : 'The student directory could not be loaded.');
@@ -658,15 +665,17 @@ export function StudentManagementPanel({
         >
           Student Directory
         </button>
-        <button
-          type="button"
-          onClick={() => setStudentView('support')}
-          className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold ${
-            studentView === 'support' ? 'bg-[#2E7D32] text-white' : 'bg-white border border-[#E5E5EA] text-[#1D1D1F]'
-          }`}
-        >
-          Student Support Centre
-        </button>
+        {canSupport && (
+          <button
+            type="button"
+            onClick={() => setStudentView('support')}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold ${
+              studentView === 'support' ? 'bg-[#2E7D32] text-white' : 'bg-white border border-[#E5E5EA] text-[#1D1D1F]'
+            }`}
+          >
+            Student Support Centre
+          </button>
+        )}
       </div>
       {studentView === 'support' ? (
         <StudentSupportCentre user={user} />
@@ -729,13 +738,25 @@ export function StudentManagementPanel({
           </select>
         </div>
 
-        <button
-          type="button"
-          onClick={exportCsv}
-          className="px-3.5 py-1.5 rounded-xl border border-[#E5E5EA] bg-[#F5F5F7] hover:bg-[#E5E5EA] text-xs font-semibold text-[#1D1D1F]"
-        >
-          Export CSV
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void loadStudents()}
+            disabled={loading}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-[#E5E5EA] bg-white text-xs font-semibold text-[#1D1D1F] disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            Refresh Directory
+          </button>
+          <button
+            type="button"
+            onClick={exportCsv}
+            disabled={!directoryReady || filteredStudents.length === 0}
+            className="px-3.5 py-1.5 rounded-xl border border-[#E5E5EA] bg-[#F5F5F7] hover:bg-[#E5E5EA] text-xs font-semibold text-[#1D1D1F] disabled:opacity-50"
+          >
+            Export CSV
+          </button>
+        </div>
       </div>
 
       {notice && (
@@ -767,6 +788,12 @@ export function StudentManagementPanel({
                   <tr>
                     <td colSpan={4} className="px-4 py-8 text-center text-[#6E6E73]">
                       Loading student records...
+                    </td>
+                  </tr>
+                ) : !directoryReady || error ? (
+                  <tr>
+                    <td colSpan={4} className="px-4 py-8 text-center text-amber-800">
+                      Student directory is unavailable. Resolve the error above and refresh before taking account actions.
                     </td>
                   </tr>
                 ) : filteredStudents.length === 0 ? (
@@ -882,7 +909,7 @@ export function StudentManagementPanel({
                       onClick={() => handleSupportAction(String(selectedStudent.student_key), 'reactivate')}
                       className="w-full py-2 px-3 rounded-xl bg-[#2E7D32] text-white text-xs font-semibold"
                     >
-                      Restore Site Access (Reauth)
+                      Activate / Restore Site Access (Reauth)
                     </button>
                   ) : (
                     <button

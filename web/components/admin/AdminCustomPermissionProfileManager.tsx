@@ -47,6 +47,9 @@ export function AdminCustomPermissionProfileManager({
       setProfiles(Array.isArray(data?.profiles) ? data.profiles : []);
       setSelectedUid((current) => nextStaff.some((item) => item.uid === current) ? current : nextStaff[0]?.uid || '');
     } catch (cause) {
+      setStaff([]);
+      setProfiles([]);
+      setSelectedUid('');
       setError(cause instanceof Error ? cause.message : 'Custom permission profiles could not be loaded.');
     } finally {
       setLoading(false);
@@ -134,11 +137,21 @@ export function AdminCustomPermissionProfileManager({
 
   return (
     <section className="rounded-2xl border border-[#E5E5EA] bg-white p-5 sm:p-6 space-y-4">
-      <div>
-        <h3 className="text-base font-bold text-[#1D1D1F]">Custom staff permission profiles</h3>
-        <p className="mt-1 text-xs leading-5 text-[#6E6E73]">
-          Restrict an active staff member to a subset of their assigned role. This editor cannot grant permissions outside the built-in role policy or customise Super Administrators.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="text-base font-bold text-[#1D1D1F]">Custom staff permission profiles</h3>
+          <p className="mt-1 text-xs leading-5 text-[#6E6E73]">
+            Restrict an active staff member to a subset of their assigned role. This editor cannot grant permissions outside the built-in role policy or customise Super Administrators.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => void loadProfiles()}
+          disabled={loading}
+          className="rounded-lg border border-[#D6E1D7] px-3 py-2 text-xs font-semibold text-[#334155] disabled:opacity-50"
+        >
+          {loading ? 'Refreshing…' : 'Refresh Registry'}
+        </button>
       </div>
 
       {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800">{error}</p>}
@@ -146,6 +159,10 @@ export function AdminCustomPermissionProfileManager({
 
       {loading ? (
         <p className="text-xs text-[#6E6E73]">Loading active staff and permission profiles…</p>
+      ) : error ? (
+        <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+          The staff registry could not be verified. Retry after checking the ANALYTICS_DB binding and the migration named in the error above.
+        </p>
       ) : !canManage ? (
         <p className="text-xs text-[#6E6E73]">Only the primary administrator can change staff permission profiles.</p>
       ) : staff.length === 0 ? (

@@ -290,6 +290,7 @@ export function AdminShell({
   ];
 
   const visibleItems = navItems.filter((item) => {
+    if (item.id === 'students' && !isPrimarySuperAdmin) return false;
     if (item.id === 'calendar' && !isPrimarySuperAdmin) return false;
     if (item.id === 'modelPapers' && !isPrimarySuperAdmin) return false;
     if (item.id === 'flashcards' && !isPrimarySuperAdmin) return false;

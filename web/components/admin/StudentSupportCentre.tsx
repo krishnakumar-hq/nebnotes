@@ -51,7 +51,10 @@ export function StudentSupportCentre({ user }: { user: User }) {
   const [selectedTicket, setSelectedTicket] = useState<SupportTicket | null>(null);
   const [messages, setMessages] = useState<SupportMessage[]>([]);
   const [loading, setLoading] = useState(true);
+  const [serviceReady, setServiceReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [messagesLoading, setMessagesLoading] = useState(false);
+  const [messageError, setMessageError] = useState<string | null>(null);
   const [replyBody, setReplyBody] = useState('');
   const [isInternalNote, setIsInternalNote] = useState(false);
 
@@ -77,17 +80,27 @@ export function StudentSupportCentre({ user }: { user: User }) {
         cache: 'no-store',
       });
       const data = (await res.json().catch(() => null)) as {
+        configured?: boolean;
         tickets?: SupportTicket[];
         migrationRequired?: boolean;
+        requiredMigration?: string;
+        code?: string;
         error?: string;
       } | null;
-      if (!res.ok) {
-        setError(data?.error || 'Could not load support tickets.');
-      } else {
-        setTickets(data?.tickets ?? []);
+      if (!res.ok || data?.configured !== true || data?.migrationRequired || !Array.isArray(data?.tickets)) {
+        throw new Error(data?.error || 'Support ticket storage is not available. Check the ANALYTICS_DB configuration and migrations.');
       }
-    } catch {
-      setError('Unable to reach support ticket service.');
+      setTickets(data.tickets);
+      setServiceReady(true);
+      setSelectedTicket((current) => current
+        ? data.tickets?.find((ticket) => ticket.id === current.id) ?? null
+        : null);
+    } catch (cause) {
+      setServiceReady(false);
+      setTickets([]);
+      setSelectedTicket(null);
+      setMessages([]);
+      setError(cause instanceof Error ? cause.message : 'Unable to reach support ticket service.');
     } finally {
       setLoading(false);
     }
@@ -95,16 +108,27 @@ export function StudentSupportCentre({ user }: { user: User }) {
 
   const loadMessages = useCallback(
     async (ticketId: string) => {
+      setMessagesLoading(true);
+      setMessageError(null);
       try {
         const token = await user.getIdToken();
         const res = await fetch(`/api/admin/support-tickets?ticketId=${encodeURIComponent(ticketId)}`, {
           headers: { Authorization: `Bearer ${token}` },
           cache: 'no-store',
         });
-        const data = (await res.json().catch(() => null)) as { messages?: SupportMessage[] } | null;
-        if (res.ok && data?.messages) setMessages(data.messages);
-      } catch {
-        // Ignore transient message fetch failure
+        const data = (await res.json().catch(() => null)) as {
+          messages?: SupportMessage[];
+          error?: string;
+        } | null;
+        if (!res.ok || !Array.isArray(data?.messages)) {
+          throw new Error(data?.error || 'The selected ticket conversation could not be loaded.');
+        }
+        setMessages(data.messages);
+      } catch (cause) {
+        setMessages([]);
+        setMessageError(cause instanceof Error ? cause.message : 'The selected ticket conversation could not be loaded.');
+      } finally {
+        setMessagesLoading(false);
       }
     },
     [user]
@@ -149,6 +173,7 @@ export function StudentSupportCentre({ user }: { user: User }) {
             <option value="in_progress">In Progress</option>
             <option value="escalated">Escalated</option>
             <option value="resolved">Resolved</option>
+            <option value="closed">Closed</option>
           </select>
           <button
             type="button"
@@ -250,6 +275,10 @@ export function StudentSupportCentre({ user }: { user: User }) {
         <div className="space-y-2">
           {loading ? (
             <p className="text-xs text-[#6E6E73] py-4">Loading tickets...</p>
+          ) : !serviceReady || error ? (
+            <div role="status" className="rounded-xl border border-dashed border-amber-200 bg-amber-50 p-6 text-center text-xs text-amber-900">
+              Support tickets are unavailable. Resolve the service error above and refresh this view.
+            </div>
           ) : tickets.length === 0 ? (
             <div className="rounded-xl border border-dashed border-[#D2D2D7] p-6 text-center text-xs text-[#6E6E73]">
               No support tickets in this view.
@@ -261,6 +290,8 @@ export function StudentSupportCentre({ user }: { user: User }) {
                 type="button"
                 onClick={() => {
                   setSelectedTicket(t);
+                  setMessages([]);
+                  setMessageError(null);
                   void loadMessages(t.id);
                 }}
                 className={`w-full text-left rounded-xl border p-3.5 transition-colors ${
@@ -297,64 +328,81 @@ export function StudentSupportCentre({ user }: { user: User }) {
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
-                  {selectedTicket.status !== 'resolved' ? (
+                  {selectedTicket.status === 'resolved' ? (
                     <>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setPendingAction({
-                            label: 'Mark support ticket resolved',
-                            run: async (proofToken) => {
-                              await postSupportMutation({ action: 'update_status', ticketId: selectedTicket.id, status: 'resolved' }, proofToken);
-                              await loadTickets();
-                            },
-                          })
-                        }
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold"
-                      >
-                        <CheckCircle2 className="w-3 h-3" />
-                        Resolve
+                      <button type="button" onClick={() => setPendingAction({
+                        label: 'Close resolved support ticket',
+                        run: async (proofToken) => {
+                          await postSupportMutation({ action: 'update_status', ticketId: selectedTicket.id, status: 'closed' }, proofToken);
+                          await loadTickets();
+                        },
+                      })} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold">
+                        Close
                       </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setPendingAction({
-                            label: 'Escalate support ticket',
-                            run: async (proofToken) => {
-                              await postSupportMutation({ action: 'update_status', ticketId: selectedTicket.id, status: 'escalated' }, proofToken);
-                              await loadTickets();
-                            },
-                          })
-                        }
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-semibold"
-                      >
-                        <ShieldAlert className="w-3 h-3" />
-                        Escalate
+                      <button type="button" onClick={() => setPendingAction({
+                        label: 'Reopen support ticket',
+                        run: async (proofToken) => {
+                          await postSupportMutation({ action: 'update_status', ticketId: selectedTicket.id, status: 'open' }, proofToken);
+                          await loadTickets();
+                        },
+                      })} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">
+                        <Clock className="w-3 h-3" /> Reopen
                       </button>
                     </>
+                  ) : selectedTicket.status === 'closed' ? (
+                    <button type="button" onClick={() => setPendingAction({
+                      label: 'Reopen support ticket',
+                      run: async (proofToken) => {
+                        await postSupportMutation({ action: 'update_status', ticketId: selectedTicket.id, status: 'open' }, proofToken);
+                        await loadTickets();
+                      },
+                    })} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">
+                      <Clock className="w-3 h-3" /> Reopen
+                    </button>
                   ) : (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setPendingAction({
-                          label: 'Reopen support ticket',
+                    <>
+                      {selectedTicket.status !== 'in_progress' && (
+                        <button type="button" onClick={() => setPendingAction({
+                          label: 'Move support ticket to in progress',
                           run: async (proofToken) => {
-                            await postSupportMutation({ action: 'update_status', ticketId: selectedTicket.id, status: 'open' }, proofToken);
+                            await postSupportMutation({ action: 'update_status', ticketId: selectedTicket.id, status: 'in_progress' }, proofToken);
                             await loadTickets();
                           },
-                        })
-                      }
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold"
-                    >
-                      <Clock className="w-3 h-3" />
-                      Reopen
-                    </button>
+                        })} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">
+                          <Clock className="w-3 h-3" /> In Progress
+                        </button>
+                      )}
+                      <button type="button" onClick={() => setPendingAction({
+                        label: 'Mark support ticket resolved',
+                        run: async (proofToken) => {
+                          await postSupportMutation({ action: 'update_status', ticketId: selectedTicket.id, status: 'resolved' }, proofToken);
+                          await loadTickets();
+                        },
+                      })} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
+                        <CheckCircle2 className="w-3 h-3" /> Resolve
+                      </button>
+                      <button type="button" onClick={() => setPendingAction({
+                        label: 'Escalate support ticket',
+                        run: async (proofToken) => {
+                          await postSupportMutation({ action: 'update_status', ticketId: selectedTicket.id, status: 'escalated' }, proofToken);
+                          await loadTickets();
+                        },
+                      })} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-semibold">
+                        <ShieldAlert className="w-3 h-3" /> Escalate
+                      </button>
+                    </>
                   )}
                 </div>
               </div>
 
               <div className="max-h-56 overflow-y-auto space-y-2">
-                {messages.map((m) => (
+                {messagesLoading ? (
+                  <p role="status" className="py-4 text-center text-xs text-[#6E6E73]">Loading conversation…</p>
+                ) : messageError ? (
+                  <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">{messageError}</p>
+                ) : messages.length === 0 ? (
+                  <p className="py-4 text-center text-xs text-[#6E6E73]">No conversation messages have been recorded for this ticket.</p>
+                ) : messages.map((m) => (
                   <div
                     key={m.id}
                     className={`rounded-xl p-2.5 text-xs ${
