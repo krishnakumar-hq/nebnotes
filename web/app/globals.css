@@ -257,6 +257,11 @@ html[data-theme="dark"] {
   --color-border: #32463a;
   --color-ring: #73bb79;
 }
+/* Keep muted helper text readable in the light theme (WCAG AA for normal text). */
+html:not([data-theme="dark"]) [class~="text-[#86868B]"] { color: #62626A !important; }
+/* Footer email link keeps WCAG AA contrast in both themes. */
+html:not([data-theme="dark"]) .footer-email-link { color: #005BB5 !important; }
+html[data-theme="dark"] .footer-email-link { color: #FFFFFF !important; }
 html[data-theme="dark"] body { background-color: var(--color-background) !important; color: var(--color-foreground) !important; }
 html[data-theme="dark"] .public-site-main { background-color: var(--color-background); }
 html[data-theme="dark"] .site-header,
@@ -3166,3 +3171,82 @@ html[data-theme="dark"]{--color-primary:#73BB79;--color-primary-rgb:115 187 121;
 @media(min-width:1024px){.neb-grade-page__grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:639px){.neb-grade-page__filter-row{align-items:flex-start}.neb-grade-page__filter-row>*{max-width:100%}.neb-grade-page__stream-filters{max-width:none}.neb-grade-page__subject-card,.neb-grade-page__directory-card{padding:var(--space-md)}}
 :where(input:not([type="checkbox"]):not([type="radio"]),select,textarea){border-radius:var(--radius-sm);font-family:var(--font-body)}
+
+
+/* Priority 4: maintain readable homepage controls and grade-card copy in dark mode. */
+html[data-theme="dark"] .site-header button[aria-label="Search learning resources"] {
+  border-color: #465D4C !important;
+  background-color: #22342A !important;
+  color: #E6EEE8 !important;
+}
+html[data-theme="dark"] .site-header button[aria-label="Search learning resources"] span {
+  color: #E6EEE8 !important;
+}
+html[data-theme="dark"] .site-home .homepage-grade-card-nepali,
+html[data-theme="dark"] .site-home .homepage-grade-card-secondary,
+html[data-theme="dark"] .site-home .homepage-grade-card-secondary * {
+  color: #E6EEE8 !important;
+}
+
+/* Priority 4: keep homepage grade-card secondary text and its surface high-contrast in dark mode. */
+html[data-theme="dark"] .site-home .homepage-grade-card,
+html[data-theme="dark"] .site-home .homepage-grade-card:hover {
+  background-color: #101A14 !important;
+}
+html[data-theme="dark"] .site-home .homepage-grade-card .homepage-grade-card-secondary,
+html[data-theme="dark"] .site-home .homepage-grade-card .homepage-grade-card-secondary * {
+  color: #FFFFFF !important;
+}
+
+/* Keep error, expired-token, and validation accents readable on dark status surfaces. */
+html[data-theme="dark"] :is(
+  [class~="text-rose-800"], [class~="text-rose-700"], [class~="text-rose-600"],
+  [class~="text-red-800"], [class~="text-red-700"], [class~="text-red-600"]
+) {
+  color: #FFC2CA !important;
+}
+
+/* Priority 4 dark-theme hover contrast for the homepage search, grade entry link, and grade cards. */
+html[data-theme="dark"] .site-home .homepage-search-trigger,
+html[data-theme="dark"] .site-home .homepage-search-trigger:hover,
+html[data-theme="dark"] .site-home .homepage-search-trigger:focus-visible {
+  background-color: #18251C !important;
+  border-color: #55745E !important;
+  color: #F1F6F2 !important;
+}
+html[data-theme="dark"] .site-home .homepage-search-trigger span,
+html[data-theme="dark"] .site-home .homepage-search-trigger:hover span,
+html[data-theme="dark"] .site-home .homepage-search-trigger:focus-visible span {
+  color: #F1F6F2 !important;
+}
+html[data-theme="dark"] .site-home .homepage-search-trigger svg {
+  color: #91D392 !important;
+}
+html[data-theme="dark"] .site-home .homepage-explore-grades-link,
+html[data-theme="dark"] .site-home .homepage-explore-grades-link:hover,
+html[data-theme="dark"] .site-home .homepage-explore-grades-link:focus-visible {
+  background-color: #22342A !important;
+  border-color: #55745E !important;
+  color: #F1F6F2 !important;
+}
+html[data-theme="dark"] .site-home .homepage-explore-grades-link > span,
+html[data-theme="dark"] .site-home .homepage-explore-grades-link:hover > span,
+html[data-theme="dark"] .site-home .homepage-explore-grades-link:focus-visible > span {
+  color: #F1F6F2 !important;
+}
+html[data-theme="dark"] .site-home a:hover .homepage-grade-card,
+html[data-theme="dark"] .site-home a:focus-visible .homepage-grade-card {
+  background-color: #101A14 !important;
+}
+html[data-theme="dark"] .site-home a:hover .homepage-grade-card .homepage-grade-card-title,
+html[data-theme="dark"] .site-home a:focus-visible .homepage-grade-card .homepage-grade-card-title {
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"] .site-home a:hover .homepage-grade-card .homepage-grade-card-nepali,
+html[data-theme="dark"] .site-home a:focus-visible .homepage-grade-card .homepage-grade-card-nepali,
+html[data-theme="dark"] .site-home a:hover .homepage-grade-card .homepage-grade-card-secondary,
+html[data-theme="dark"] .site-home a:focus-visible .homepage-grade-card .homepage-grade-card-secondary,
+html[data-theme="dark"] .site-home a:hover .homepage-grade-card .homepage-grade-card-secondary *,
+html[data-theme="dark"] .site-home a:focus-visible .homepage-grade-card .homepage-grade-card-secondary * {
+  color: #FFFFFF !important;
+}

@@ -31,7 +31,6 @@ export const GradeExplorer3D: React.FC = () => {
             key={grade.id}
             href={`/grades/${grade.id}`}
             className="group block h-full rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
-            aria-label={`View Grade ${grade.id} Subjects`}
           >
             <div className="homepage-grade-card h-full overflow-hidden rounded-2xl border border-[#D5E0D7] bg-white shadow-apple-sm transition-[border-color,box-shadow,background-color] duration-200 hover:border-[#6D9F7A] hover:bg-[#FDFEFD] hover:shadow-apple-card">
               <div className="flex h-full select-none flex-col justify-between p-4 sm:p-5">
@@ -45,12 +44,12 @@ export const GradeExplorer3D: React.FC = () => {
                   <p className="homepage-grade-card-nepali mt-0.5 truncate font-nepali text-[12px] text-[#48564D]">
                     {grade.nepaliName}
                   </p>
-                  <p className="homepage-grade-card-secondary mt-2 text-[11px] font-medium text-[#4F5B52]">
+                  <p className="homepage-grade-card-secondary mt-2 text-[11px] font-medium text-[var(--color-muted-foreground)]">
                     {subjectsCount} Subjects
                   </p>
                 </div>
 
-                <div className="homepage-grade-card-secondary mt-4 flex items-center justify-between border-t border-[#E5E5EA] pt-3 text-[11px] font-semibold text-[#4F5B52] transition-colors group-hover:text-[#005A96]">
+                <div className="homepage-grade-card-secondary mt-4 flex items-center justify-between border-t border-[#E5E5EA] pt-3 text-[11px] font-semibold text-[var(--color-muted-foreground)] transition-colors">
                   <span>View Subjects</span>
                   <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
                 </div>
