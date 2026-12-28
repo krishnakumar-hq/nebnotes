@@ -420,7 +420,7 @@ function runVerification() {
     (mth117Unit6Additional?.questions ?? []).every((question) =>
       typeof question.answer === 'string' &&
       question.answer.trim().length > 0 &&
-      !/\\*\\*Step\\s+\\d+:/i.test(question.answer)
+      !/\*\*Step\s+\d+:/i.test(question.answer)
     ),
     'MTH117 Unit 6 additional questions all have solutions without numbered Step headings'
   );
@@ -428,14 +428,13 @@ function runVerification() {
   assert(
     mth117Unit6Formula?.title === 'Unit 6 — Formula Sheet' &&
       mth117Unit6Formula.resourceType === 'resources' &&
-      (mth117Unit6.at(-1)?.id === mth117Unit6Formula.id),
+      (mth117Unit6[mth117Unit6.length - 1]?.id === mth117Unit6Formula.id),
     'MTH117 Unit 6 keeps the formula sheet as the final resource and outside the Past Questions category'
   );
   assert(
-    Boolean(mth117Unit6[0]?.content.includes('F\\\\\\\'') === false),
-    'MTH117 Unit 6 note content remains present'
-  );
-  assert(
+    Boolean(mth117Unit6[0]?.content.includes('An **antiderivative** of a function')),
+    'MTH117 Unit 6 notes include the antiderivative definition'
+  );  assert(
     !mth117Unit6.some((resource) =>
       /Assignment 5|James Stewart|Thomas’ Calculus|Common Mistakes to Avoid|## References/.test(
         resource.title + '\\n' + resource.summary + '\\n' + resource.content
