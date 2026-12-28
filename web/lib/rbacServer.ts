@@ -590,7 +590,7 @@ export async function requirePermission(
         ...(options?.reauthBindingFallbacks ?? []).slice(0, 8),
       ];
       let proofAccepted = false;
-      let proofFailure: { code: string; error: string } = {
+      let proofFailure: { code: ReauthProofDiagnosticCode; error: string } = {
         code: 'REAUTH_PROOF_INVALID',
         error: 'Invalid verification proof.',
       };
