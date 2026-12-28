@@ -472,6 +472,10 @@ async function runTests() {
   console.log('PASS [3]: Client bundle & public asset hygiene verified (zero Unit 2+ leaks)');
 
   // 4. Firestore & Storage rules verification
+  const firebaseConfig = JSON.parse(fs.readFileSync(path.join(rootDir, 'firebase.json'), 'utf8')) as {
+    firestore?: { rules?: string };
+  };
+  assert.equal(firebaseConfig.firestore?.rules, 'firestore.rules', 'Firebase CLI must deploy the reviewed repository Firestore rules file.');
   const firestoreRules = fs.readFileSync(path.join(rootDir, 'firestore.rules'), 'utf8');
   assert.ok(firestoreRules.includes('resource.data.unitNumber == 1'));
   assert.ok(
