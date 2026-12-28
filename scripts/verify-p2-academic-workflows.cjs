@@ -119,4 +119,62 @@ const productionAcceptance = read('scripts/verify-p0-production-acceptance.mjs')
 assert.ok(productionAcceptance.includes('0019_p2_academic_workflows.sql'), 'Read-only production acceptance must verify the migration-0019 ledger entry.');
 assert.ok(productionAcceptance.includes('platform_settings'), 'Read-only production acceptance must verify the student-directory settings table.');
 assert.ok(productionAcceptance.includes('staff_permission_profiles') && productionAcceptance.includes('staff_permission_profile_history'), 'Read-only production acceptance must verify both custom permission registry tables.');
+
+const contentReviewsApi = read('web/app/api/admin/content-reviews/route.ts');
+includes(contentReviewsApi, /CONTENT_REVIEW_MIGRATION_REQUIRED/, 'Missing editorial storage must return a specific migration diagnostic.');
+includes(contentReviewsApi, /status: 503/, 'Missing or unavailable editorial storage must not masquerade as an empty queue.');
+includes(contentReviewsApi, /source === 'school'/, 'Managed school content must use the real editorial review transition.');
+includes(contentReviewsApi, /String\(current\.status\) !== 'needs_review'/, 'Only a school record in needs_review may be approved.');
+includes(contentReviewsApi, /_editorialReviewStatus === 'approved'/, 'Publishing requires a server-owned approval marker.');
+includes(contentReviewsApi, /targetStatus === 'published' && !alreadyApproved/, 'A managed record cannot be published before approval.');
+includes(contentReviewsApi, /targetStatus === 'approved' \? 'needs_review'/, 'Approval must leave managed school content private in needs_review.');
+includes(contentReviewsApi, /SUBMISSION_HAS_NO_PUBLISHABLE_CONTENT/, 'Metadata-only submission records must not claim to publish student content.');
+
+const managedSiteApi = read('web/app/api/admin/site-content/route.ts');
+includes(managedSiteApi, /_editorialReviewStatus.*_editorialReviewerUid/, 'Client writes must not forge editorial approval metadata.');
+includes(managedSiteApi, /status === 'published' && \(subtype === 'flashcard' \|\| subtype === 'model-paper'\)/, 'Flashcards and model papers must not bypass Editorial Review.');
+
+const editorialWorkspace = read('web/components/admin/StitchEditorialWorkspace.tsx');
+includes(editorialWorkspace, /approved_pending_publish/, 'Approved school and CSIT items must remain visible in the queue until publication.');
+includes(editorialWorkspace, /const isApprovedForPublication/, 'The Publish action must require a verified approval state.');
+assert.ok(editorialWorkspace.includes('disabled={!isApprovedForPublication}'), 'Publish must be unavailable before approval.');
+includes(editorialWorkspace, /source: 'school'.*status: mapStatus/s, 'School editorial actions must persist through the managed content review API.');
+includes(editorialWorkspace, /source: 'school',\s*id: selected\.id,\s*version: selected\.version/s, 'School review must use the loaded content version.');
+includes(editorialWorkspace, /historyFor=/, 'Editorial revision history must call the supported managed-content history parameter.');
+includes(editorialWorkspace, /approved_pending_content/, 'Approved metadata-only submissions must remain distinct from publishable resources.');
+includes(editorialWorkspace, /Approved · awaiting publication/, 'Editorial queue must show a clear approval-versus-publication label.');
+includes(editorialWorkspace, /describeFailure\('review submissions', subRes\)/, 'The editorial queue must display backend migration and storage diagnostics instead of only an HTTP status.');
+
+const bachelorApi = read('web/app/api/admin/bachelor-resources/route.ts');
+includes(bachelorApi, /requestedStatus === 'verified'[\s\S]*?'content\.review'/, 'CSIT approval must use the review permission, not the publish permission.');
+includes(bachelorApi, /status === 'verified' && existing\?\.status !== 'needs_review'/, 'CSIT approval must require a submitted needs_review record.');
+includes(bachelorApi, /status === 'published' && existing\?\.status !== 'verified'/, 'CSIT publication must require prior approval.');
+
+const studentAccountApi = read('web/app/api/admin/students/route.ts');
+includes(studentAccountApi, /STUDENT_DIRECTORY_SECRET_UNAVAILABLE/, 'Student Directory must identify a missing pseudonym pepper secret.');
+includes(studentAccountApi, /FIREBASE_RECONCILIATION_UNAVAILABLE/, 'Student Directory must distinguish Firebase reconciliation failures.');
+assert.ok(studentAccountApi.includes('HTTP (\\d{3})'), 'Student Directory must preserve and parse the Firestore HTTP status.');
+const firebaseAccountApi = read('web/lib/firebaseAccountControls.ts');
+includes(firebaseAccountApi, /Firebase student directory request failed with HTTP/, 'Firebase student reconciliation errors must retain the HTTP status.');
+
+const githubActivityApi = read('web/app/api/admin/activity/route.ts');
+includes(githubActivityApi, /GITHUB_TOKEN/, 'GitHub activity must explain its runtime token dependency.');
+includes(githubActivityApi, /x-ratelimit-reset/, 'GitHub activity must diagnose rate-limit exhaustion.');
+includes(githubActivityApi, /read-only Contents and Pull requests access/, 'GitHub activity must require only read-only repository access.');
+const activityUi = read('web/components/admin/AdminActivityTimeline.tsx');
+includes(activityUi, /GitHub read-only sync is unavailable/, 'GitHub sync diagnostics must be visible, not only hidden in a tooltip.');
+
+const authEventsApi = read('web/app/api/admin/auth-events/route.ts');
+const authEventsGet = authEventsApi.slice(authEventsApi.indexOf('export async function GET'));
+assert.ok(!authEventsGet.includes('requireReauth: true'), 'Read-only sign-in history must not force a sensitive-action reauthentication.');
+const authEventsUi = read('web/components/admin/AdminAuthEventsPanel.tsx');
+includes(authEventsUi, /you do not authenticate again from Sign-in History/, 'Sign-in History must explain where fresh authentication is performed.');
+
+const staffRolesApi = read('web/app/api/admin/roles/route.ts');
+assert.ok(staffRolesApi.includes('email: row.uid === PRIMARY_SUPER_ADMIN_UID ? (auth.email || row.email) : row.email'), 'The primary Super Admin display must use the verified current Firebase email only for the immutable owner UID.');
+includes(staffRolesApi, /newRole === 'SUPER_ADMIN' && auth\.uid !== PRIMARY_SUPER_ADMIN_UID/, 'Only the immutable primary owner may grant the Super Admin role.');
+includes(read('web/lib/rbacServer.ts'), /PRIMARY_SUPER_ADMIN_UID = 'EOEsG9lRroa5NjqAnGLSOU8VWi93'/, 'The established primary-owner UID must remain unchanged.');
+includes(read('web/components/admin/AdminGovernancePanels.tsx'), /verified Firebase UID/, 'Staff role assignment must explain the verified UID requirement.');
+includes(read('web/components/admin/AdminCustomPermissionProfileManager.tsx'), /use the Staff Roles panel above/, 'Custom permissions must clearly distinguish staff-role assignment from permission restriction.');
+
 console.log('P2 academic authoring, portability, curriculum, RBAC and admin student-service contracts verified.');

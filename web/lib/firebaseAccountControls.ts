@@ -150,7 +150,7 @@ export async function listFirebaseStudentAccounts(
     } catch {
       throw new Error('Firebase student directory could not be reached.');
     }
-    if (!response.ok) throw new Error('Firebase student directory could not be verified.');
+    if (!response.ok) throw new Error(`Firebase student directory request failed with HTTP ${response.status}.`);
 
     const pageData = await response.json().catch(() => null) as {
       documents?: FirestoreDocument[];

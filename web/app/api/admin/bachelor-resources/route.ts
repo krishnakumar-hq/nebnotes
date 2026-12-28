@@ -126,9 +126,11 @@ export async function POST(req: NextRequest) {
   const requestedStatus = typeof raw.status === 'string' ? raw.status : '';
   const requestedId = typeof raw.id === 'string' ? raw.id.trim() : '';
   const requiredPerm =
-    requestedStatus === 'published' || requestedStatus === 'verified' || requestedStatus === 'unpublished' || requestedStatus === 'archived'
+    requestedStatus === 'published' || requestedStatus === 'unpublished' || requestedStatus === 'archived'
       ? 'content.publish'
-      : requestedId ? 'content.edit' : 'content.create';
+      : requestedStatus === 'verified'
+        ? 'content.review'
+        : requestedId ? 'content.edit' : 'content.create';
 
   const auth = await requirePermission(req.headers, requiredPerm, {
     primaryOwnerOnly: true,
@@ -265,10 +267,16 @@ export async function POST(req: NextRequest) {
   const db = getAnalyticsDb();
   if (!db) return NextResponse.json({ error: 'Cloudflare D1 is unavailable. Confirm migration 0006.' }, { status: 503, headers: NO_STORE_HEADERS });
   const now = new Date().toISOString();
-  const makePrimary = raw.makePrimary === true && (status === 'published' || status === 'verified');
+  const makePrimary = raw.makePrimary === true && status === 'published';
   const existing = rawId ? await db.prepare('SELECT version,status,created_at,created_by_uid,created_by_email FROM managed_bachelor_content WHERE id=?1').bind(resourceId).first<{version:number;status:string;created_at:string;created_by_uid:string;created_by_email:string|null}>().catch(() => null) : null;
   const version = Number.isInteger(raw.version) ? Number(raw.version) : undefined;
   if (existing && version !== existing.version) return NextResponse.json({error:'This CSIT item changed. Reload before saving.',code:'STALE_VERSION'}, {status:409,headers:NO_STORE_HEADERS});
+  if (status === 'verified' && existing?.status !== 'needs_review') {
+    return NextResponse.json({ error: 'Only a submitted CSIT item awaiting review can be approved. Submit the latest draft for review first.', code: 'EDITORIAL_REVIEW_REQUIRED' }, { status: 409, headers: NO_STORE_HEADERS });
+  }
+  if (status === 'published' && existing?.status !== 'verified') {
+    return NextResponse.json({ error: 'This CSIT item must be approved in Editorial Review before it can be published.', code: 'EDITORIAL_APPROVAL_REQUIRED' }, { status: 409, headers: NO_STORE_HEADERS });
+  }
   if (existing && (existing.status === 'published' || existing.status === 'verified') && status !== 'published' && status !== 'verified') {
     const transitionAuth = await requirePermission(req.headers, 'content.publish', {
       primaryOwnerOnly: true, requireReauth: true,
