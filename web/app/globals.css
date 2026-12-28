@@ -3187,3 +3187,13 @@ html[data-theme="dark"] .site-home .homepage-grade-card-secondary,
 html[data-theme="dark"] .site-home .homepage-grade-card-secondary * {
   color: #E6EEE8 !important;
 }
+
+/* Priority 4: keep homepage grade-card secondary text and its surface high-contrast in dark mode. */
+html[data-theme="dark"] .site-home .homepage-grade-card,
+html[data-theme="dark"] .site-home .homepage-grade-card:hover {
+  background-color: #101A14 !important;
+}
+html[data-theme="dark"] .site-home .homepage-grade-card .homepage-grade-card-secondary,
+html[data-theme="dark"] .site-home .homepage-grade-card .homepage-grade-card-secondary * {
+  color: #FFFFFF !important;
+}

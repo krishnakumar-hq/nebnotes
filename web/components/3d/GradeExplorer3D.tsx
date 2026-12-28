@@ -44,12 +44,12 @@ export const GradeExplorer3D: React.FC = () => {
                   <p className="homepage-grade-card-nepali mt-0.5 truncate font-nepali text-[12px] text-[#48564D]">
                     {grade.nepaliName}
                   </p>
-                  <p className="homepage-grade-card-secondary mt-2 text-[11px] font-medium text-[#4F5B52]">
+                  <p className="homepage-grade-card-secondary mt-2 text-[11px] font-medium text-[var(--color-muted-foreground)]">
                     {subjectsCount} Subjects
                   </p>
                 </div>
 
-                <div className="homepage-grade-card-secondary mt-4 flex items-center justify-between border-t border-[#E5E5EA] pt-3 text-[11px] font-semibold text-[#4F5B52] transition-colors group-hover:text-[#005A96]">
+                <div className="homepage-grade-card-secondary mt-4 flex items-center justify-between border-t border-[#E5E5EA] pt-3 text-[11px] font-semibold text-[var(--color-muted-foreground)] transition-colors">
                   <span>View Subjects</span>
                   <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
                 </div>
