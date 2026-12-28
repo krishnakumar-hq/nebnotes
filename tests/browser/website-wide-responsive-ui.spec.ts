@@ -1,0 +1,200 @@
+import { expect, test, type Page } from '@playwright/test';
+import { CHAPTERS, GRADES, SUBJECTS } from '../../shared/data/curriculum';
+
+const catalogStaticRoutes = [
+  '/',
+  '/grades',
+  '/subjects',
+  '/notices',
+  '/results',
+  '/calendar',
+  '/solutions',
+  '/important-questions',
+  '/model-papers',
+  '/assignments',
+  '/study-tools',
+  '/ai-solver',
+  '/about',
+  '/contact',
+  '/contribute-notes',
+  '/guides',
+  '/glossary',
+  '/privacy',
+  '/terms',
+  '/cookies',
+  '/bachelors',
+  '/bachelors/csit',
+  '/auth/login',
+  '/auth/register',
+];
+
+const catalogRoutes = Array.from(new Set([
+  ...catalogStaticRoutes,
+  ...GRADES.map((grade) => `/grades/${grade.id}`),
+  ...SUBJECTS.map((subject) => `/subjects/${subject.id}`),
+  ...CHAPTERS.map((chapter) => `/subjects/${chapter.subjectId}/chapters/${chapter.id}`),
+]));
+
+const sampleChapter = CHAPTERS.find((chapter) => chapter.subjectId === 'g12-sci-chem') ?? CHAPTERS[0];
+const representativeResponsiveRoutes = [
+  '/',
+  '/grades/8',
+  '/grades/12',
+  '/subjects/g12-sci-chem',
+  ...(sampleChapter
+    ? [`/subjects/${sampleChapter.subjectId}/chapters/${sampleChapter.id}`]
+    : []),
+  '/calendar',
+  '/notices',
+  '/auth/login',
+];
+
+const responsiveWidths = [
+  { name: 'small-mobile', width: 320 },
+  { name: 'mobile-boundary', width: 481 },
+  { name: 'tablet', width: 768 },
+  { name: 'small-laptop', width: 1024 },
+  { name: 'laptop-boundary', width: 1279 },
+  { name: 'desktop', width: 1280 },
+  { name: 'wide-desktop', width: 1440 },
+];
+
+async function expectNoPageOverflow(page: Page, route: string, width: number) {
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth,
+  }));
+
+  expect(
+    dimensions.document,
+    `${route} document overflowed at ${width}px: ${JSON.stringify(dimensions)}`,
+  ).toBeLessThanOrEqual(dimensions.viewport + 1);
+  expect(
+    dimensions.body,
+    `${route} body overflowed at ${width}px: ${JSON.stringify(dimensions)}`,
+  ).toBeLessThanOrEqual(dimensions.viewport + 1);
+}
+
+async function visitPage(page: Page, route: string) {
+  const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
+  expect(response?.status(), `${route} should return HTTP 200`).toBe(200);
+  await expect(page.locator('#main-content')).toBeVisible();
+}
+
+test('every catalogue grade, subject and lesson route resolves', async ({ request }) => {
+  test.setTimeout(300_000);
+  const failures: string[] = [];
+  const batchSize = 8;
+
+  for (let offset = 0; offset < catalogRoutes.length; offset += batchSize) {
+    const batch = catalogRoutes.slice(offset, offset + batchSize);
+    const results = await Promise.all(batch.map(async (route) => {
+      try {
+        const response = await request.get(route, { timeout: 20_000 });
+        return response.status() === 200 ? null : `${route}: HTTP ${response.status()}`;
+      } catch (error) {
+        return `${route}: ${error instanceof Error ? error.message : String(error)}`;
+      }
+    }));
+    failures.push(...results.filter((failure): failure is string => Boolean(failure)));
+  }
+
+  expect(
+    failures,
+    `Catalogue routes failed: ${failures.slice(0, 30).join('; ')}${failures.length > 30 ? '…' : ''}`,
+  ).toEqual([]);
+});
+
+test('shared public page families remain usable at responsive breakpoint boundaries', async ({ page }) => {
+  test.setTimeout(300_000);
+  const pageErrors: string[] = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+
+  for (const route of representativeResponsiveRoutes) {
+    for (const viewport of responsiveWidths) {
+      await page.setViewportSize({ width: viewport.width, height: 900 });
+      await visitPage(page, route);
+      await expectNoPageOverflow(page, route, viewport.width);
+    }
+  }
+
+  expect(pageErrors, 'Public page families must not raise uncaught browser exceptions').toEqual([]);
+});
+
+test('the compact site header uses the accessible drawer below desktop width', async ({ page }) => {
+  test.setTimeout(120_000);
+  await visitPage(page, '/');
+
+  const drawerButton = page.getByRole('button', { name: 'Open navigation menu' });
+  const primaryNavigation = page.getByRole('navigation', { name: 'Primary navigation' });
+  const tabletNavigation = page.getByRole('navigation', { name: 'Tablet primary navigation' });
+
+  for (const width of [320, 360, 375, 430, 480, 481, 767, 768, 1023, 1024, 1279]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(drawerButton, `Drawer trigger should be available at ${width}px`).toBeVisible();
+    await expect(primaryNavigation).toBeHidden();
+    await expect(tabletNavigation).toHaveCount(0);
+    await drawerButton.click();
+
+    const drawer = page.getByRole('dialog', { name: 'Explore NEB Notes Nepal' });
+    await expect(drawer).toBeVisible();
+    for (const href of [
+      '/grades',
+      '/solutions',
+      '/important-questions',
+      '/model-papers',
+      '/bachelors/csit',
+      '/guides',
+      '/glossary',
+      '/results',
+      '/calendar',
+      '/notices',
+      '/community',
+      '/about',
+      '/contact#contact-neb-notes',
+      '/auth/login',
+      '/auth/register',
+    ]) {
+      await expect(drawer.locator(`a[href="${href}"]`), `Drawer should expose ${href}`).toHaveCount(1);
+    }
+
+    await page.keyboard.press('Escape');
+    await expect(drawer).toHaveCount(0);
+    await expectNoPageOverflow(page, '/', width);
+  }
+
+  for (const width of [1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(primaryNavigation, `Desktop navigation should be visible at ${width}px`).toBeVisible();
+    await expect(drawerButton).toBeHidden();
+    await expect(tabletNavigation).toHaveCount(0);
+    await expectNoPageOverflow(page, '/', width);
+  }
+});
+
+test('student profile text controls preserve a mobile-safe 16px computed font size', async ({ page }) => {
+  await visitPage(page, '/profile');
+
+  const sizes = await page.evaluate(() => {
+    const root = document.createElement('div');
+    root.className = 'student-profile-page';
+    const form = document.createElement('form');
+    const input = document.createElement('input');
+    input.type = 'text';
+    const select = document.createElement('select');
+    const option = document.createElement('option');
+    option.textContent = 'Example';
+    select.append(option);
+    const textarea = document.createElement('textarea');
+    form.append(input, select, textarea);
+    root.append(form);
+    document.body.append(root);
+
+    const result = [input, select, textarea].map((control) => getComputedStyle(control).fontSize);
+    root.remove();
+    return result;
+  });
+
+  expect(sizes).toEqual(['16px', '16px', '16px']);
+});
