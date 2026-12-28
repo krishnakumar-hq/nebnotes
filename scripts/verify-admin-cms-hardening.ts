@@ -387,6 +387,60 @@ async function run() {
   );
   assert.equal(legacySupportAuth.authorized, true, 'A fresh proof from the exact legacy Support Centre reply action should be accepted.');
 
+  // A missing migration/table for the one-use proof store must fail closed with
+  // a clear 503 diagnostic instead of bubbling into a generic server error.
+  const unavailableStorageChallenge = await createReauthChallenge({
+    db,
+    uid: PRIMARY_SUPER_ADMIN_UID,
+    action: 'support_ticket_mutate',
+    resourceType: 'student_support_ticket',
+    resourceId: '*',
+    baselineAuthTime: nowSec - 10,
+    nowSeconds: nowSec + 4,
+  });
+  const unavailableStorageProof = await exchangeReauthChallengeForProof({
+    db,
+    verified: makeVerifiedToken({ authTime: nowSec + 5 }),
+    challengeId: unavailableStorageChallenge.challengeId,
+    action: 'support_ticket_mutate',
+    resourceType: 'student_support_ticket',
+    resourceId: '*',
+    nowSeconds: nowSec + 6,
+  });
+  assert.equal(unavailableStorageProof.ok, true);
+  if (!unavailableStorageProof.ok) throw new Error('Proof fixture for unavailable storage was not issued.');
+  const unavailableProofDb: D1DatabaseLike = {
+    prepare(sql) {
+      if (sql.includes('SELECT * FROM admin_reauth_challenges')) {
+        throw new Error('no such table: admin_reauth_challenges');
+      }
+      return db.prepare(sql);
+    },
+    batch: (statements) => db.batch(statements),
+  };
+  const unavailableStorageAuth = await requirePermission(
+    new Headers({
+      Authorization: 'Bearer a.b.c',
+      'X-Admin-Reauth-Proof': unavailableStorageProof.proofToken,
+    }),
+    'students.support',
+    {
+      primaryOwnerOnly: true,
+      requireReauthProof: true,
+      reauthBinding: {
+        action: 'support_ticket_mutate',
+        resourceType: 'student_support_ticket',
+        resourceId: '*',
+      },
+      dbOverride: unavailableProofDb,
+      verifyTokenOverride: async () => makeVerifiedToken({ authTime: nowSec + 5 }),
+      nowSeconds: nowSec + 7,
+    }
+  );
+  assert.equal(unavailableStorageAuth.authorized, false, 'Mutations must fail closed when the one-use proof store is unavailable.');
+  assert.equal(unavailableStorageAuth.status, 503);
+  assert.equal(unavailableStorageAuth.diagnosticCode, 'REAUTH_STORAGE_UNAVAILABLE');
+
   const unrelatedSupportChallenge = await createReauthChallenge({
     db,
     uid: PRIMARY_SUPER_ADMIN_UID,
