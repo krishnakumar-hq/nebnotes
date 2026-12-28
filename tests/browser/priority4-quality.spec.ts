@@ -41,7 +41,7 @@ async function visitPublicRoute(page: Page, route: string) {
 async function expectHomepageGradeCardsAccessible(page: Page, label: string) {
   const contrastResults = await page.locator('.homepage-grade-card').evaluateAll((cards) => {
     const parseRgb = (value: string) => {
-      const parts = value.match(/[\\d.]+/g)?.map(Number) || [];
+      const parts = value.match(/[0-9.]+/g)?.map(Number) || [];
       return parts.length >= 3 ? parts.slice(0, 3) : [0, 0, 0];
     };
     const luminance = (value: string) => {
