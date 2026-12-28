@@ -82,6 +82,34 @@ async function dismissOptionalCookies(page: import('@playwright/test').Page) {
   if (visible) await rejectOptional.click();
 }
 
+async function expectRouteNavigation(
+  page: import('@playwright/test').Page,
+  route: string,
+  response: import('@playwright/test').Response | null,
+  viewportName: string,
+) {
+  if (response) {
+    expect(response.status(), `${route} at ${viewportName}`).toBeLessThan(400);
+    return;
+  }
+
+  // Playwright returns null for same-document/fragment navigation. In that
+  // case, require the requested path and query to be active; the route-specific
+  // assertions below still prove that the expected content actually rendered.
+  const expectedUrl = new URL(route, page.url());
+  const currentUrl = new URL(page.url());
+  expect(
+    `${currentUrl.pathname}${currentUrl.search}`,
+    `same-document navigation should resolve ${route} at ${viewportName}`,
+  ).toBe(`${expectedUrl.pathname}${expectedUrl.search}`);
+}
+
+function screenshotPath(filename: string) {
+  const projectDirectory = path.join(screenshotDir, test.info().project.name);
+  fs.mkdirSync(projectDirectory, { recursive: true });
+  return path.join(projectDirectory, filename);
+}
+
 async function verifyLessonContentLayout(
   page: import('@playwright/test').Page,
   viewportName: string,
@@ -340,7 +368,7 @@ for (const route of pages) {
     for (const viewport of viewports) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       const response = await page.goto(route.path, { waitUntil: 'domcontentloaded' });
-      expect(response?.status(), `${route.path} at ${viewport.name}`).toBeLessThan(400);
+      await expectRouteNavigation(page, route.path, response, viewport.name);
       if (route.name === 'dashboard-auth-gate') {
         await page.waitForURL('**/auth/login**', { timeout: 20_000 });
         await expect(page.getByRole('heading', { name: 'Welcome Back' })).toBeVisible({ timeout: 30_000 });
@@ -419,8 +447,11 @@ for (const route of pages) {
         await expect(page.locator('#sec-lang-dev h2').first()).toBeVisible();
       }
       if (route.name === 'nepali-subject') {
-        await expect(page.getByRole('heading', { name: /कक्षा ११ अनिवार्य नेपाली/ })).toBeVisible({ timeout: 30_000 });
-        await expect(page.locator('.font-nepali h1')).toBeVisible();
+        // The curriculum's English subject title is the page heading; the
+        // authored Nepali title is displayed as a subtitle beneath it.
+        await expect(page.getByRole('heading', { name: 'Compulsory Nepali (Grade 11)', exact: true }))
+          .toBeVisible({ timeout: 30_000 });
+        await expect(page.getByText('अनिवार्य नेपाली (कक्षा ११)', { exact: true })).toBeVisible();
       }
       if (route.name === 'academic-calendar') {
         // The calendar client is loaded dynamically and its event query is
@@ -495,7 +526,7 @@ for (const route of pages) {
         await expect(page.locator('.question-bank-card')).toHaveCount(20);
       }
       await page.screenshot({
-        path: path.join(screenshotDir, `${route.name}-${viewport.name}.png`),
+        path: screenshotPath(`${route.name}-${viewport.name}.png`),
         fullPage: false,
         animations: 'disabled',
       });
@@ -573,7 +604,7 @@ test('representative Grade 11–12 lesson routes finish rendering on desktop and
     ]) {
       await page.setViewportSize(viewport);
       const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
-      expect(response?.status() ?? 500, route).toBeLessThan(400);
+      await expectRouteNavigation(page, route, response, `${route} at ${viewport.width}px`);
       // English, Nepali, science and mathematics routes can render through
       // dedicated subject hubs rather than the shared .lesson-reader-page
       // wrapper. Assert the user-visible lesson heading instead of coupling
@@ -619,7 +650,7 @@ test('every B.Sc. CSIT course uses the full-width lesson reader on desktop, with
     for (const viewport of viewports) {
       await page.setViewportSize(viewport);
       const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
-      expect(response?.status() ?? 500, route).toBeLessThan(400);
+      await expectRouteNavigation(page, route, response, `${route} at ${viewport.width}px`);
       await expect(page.getByText('Preparing course materials…')).toHaveCount(0, { timeout: 20_000 });
       await expect(page.locator('.academic-reading')).toBeVisible();
       await expect(page.locator('h1').first()).toBeVisible();
@@ -702,11 +733,11 @@ test('account recovery and verification routes render the real email states at m
         .map((element) => ({ tag: element.tagName, text: element.innerText?.slice(0, 60), className: String(element.className).slice(0, 100), right: Math.round(element.getBoundingClientRect().right) })),
     }));
     expect(mobileOverflow.width, `${route} mobile overflow: ${JSON.stringify(mobileOverflow.elements)}`).toBeLessThanOrEqual(1);
-    await page.screenshot({ path: path.join(screenshotDir, `${route.startsWith('/auth/verify') ? 'email-verification' : route.includes('register') ? 'student-registration' : 'password-reset'}-mobile-375x812.png`) });
+    await page.screenshot({ path: screenshotPath(`${route.startsWith('/auth/verify') ? 'email-verification' : route.includes('register') ? 'student-registration' : 'password-reset'}-mobile-375x812.png`) });
     await page.setViewportSize({ width: 1440, height: 900 });
     const desktopSize = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(desktopSize).toBeLessThanOrEqual(1);
-    await page.screenshot({ path: path.join(screenshotDir, `${route.startsWith('/auth/verify') ? 'email-verification' : route.includes('register') ? 'student-registration' : 'password-reset'}-desktop-1440x900.png`) });
+    await page.screenshot({ path: screenshotPath(`${route.startsWith('/auth/verify') ? 'email-verification' : route.includes('register') ? 'student-registration' : 'password-reset'}-desktop-1440x900.png`) });
     await page.setViewportSize({ width: 375, height: 812 });
   }
 });
@@ -744,7 +775,7 @@ test('global search dialog stays usable and is captured at mobile, tablet and de
     await expect(dialog.getByRole('combobox', { name: 'Grade filter' })).toBeVisible();
 
     await page.screenshot({
-      path: path.join(screenshotDir, `search-dialog-${viewport.name}.png`),
+      path: screenshotPath(`search-dialog-${viewport.name}.png`),
       fullPage: false,
       animations: 'disabled',
     });
@@ -783,7 +814,7 @@ test('P1 public page templates render in dark mode without horizontal overflow',
       await expect(page.locator('#main-content h1').first()).toBeVisible();
       await expectNoPageOverflow(page, route.path, viewport.width);
       await page.screenshot({
-        path: path.join(screenshotDir, `dark-${route.name}-${viewport.name}.png`),
+        path: screenshotPath(`dark-${route.name}-${viewport.name}.png`),
         fullPage: false,
         animations: 'disabled',
       });

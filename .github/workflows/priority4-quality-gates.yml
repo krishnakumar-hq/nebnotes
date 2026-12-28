@@ -145,6 +145,7 @@ jobs:
           path: |
             playwright-report/
             test-results/
+            artifacts/browser-screenshots/
             artifacts/lighthouse-mobile/
             artifacts/lighthouse-desktop/
           if-no-files-found: warn

@@ -157,7 +157,18 @@ async function expectNoPageOverflow(page: Page, route: string, width: number) {
 
 async function visitPage(page: Page, route: string) {
   const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
-  expect(response?.status(), `${route} should return HTTP 200`).toBe(200);
+  if (response) {
+    expect(response.status(), `${route} should return HTTP 200`).toBe(200);
+  } else {
+    // A same-document navigation has no HTTP response. Verify its actual
+    // destination rather than treating a valid anchor transition as failure.
+    const expectedUrl = new URL(route, page.url());
+    const currentUrl = new URL(page.url());
+    expect(
+      `${currentUrl.pathname}${currentUrl.search}`,
+      `${route} should resolve to the requested path and query`,
+    ).toBe(`${expectedUrl.pathname}${expectedUrl.search}`);
+  }
 
   // Developer portal routes intentionally own their isolated layout instead
   // of inheriting the public #main-content wrapper.
