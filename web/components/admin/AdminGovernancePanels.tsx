@@ -1084,6 +1084,9 @@ export function AdminRoleManagementPanel({
             <UserPlus className="w-4 h-4 text-emerald-600" />
             <span>Assign or Update Staff Role</span>
           </div>
+          <p className="text-xs leading-5 text-slate-600">
+            Staff roles are attached to a verified Firebase UID, not an email-only allowlist. The person must sign in to NEB Notes once; copy their UID from Firebase Console → Authentication → Users and enter the same verified email here. Your primary Super Admin access remains bound to your existing immutable owner UID and cannot be downgraded or revoked.
+          </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <input
               type="text"
