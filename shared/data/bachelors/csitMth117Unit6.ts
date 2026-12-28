@@ -165,7 +165,6 @@ Rotating a thin arc element $ds$ around an axis generates a narrow frustum band 
 `,
   },
   {
-{
     "id": "csit-2079-mth117-u6-assignments",
     "programmeId": "csit",
     "curriculumProfileId": "csit-2079-grading",
@@ -226,7 +225,6 @@ Rotating a thin arc element $ds$ around an axis generates a narrow frustum band 
         "answer": "$$\nA=\\int_0^1(x-x^2)\\,dx\n=\\left[\\frac{x^2}{2}-\\frac{x^3}{3}\\right]_0^1\n=\\frac12-\\frac13\n$$\n$$\n\\boxed{A=\\frac16\\text{ square units}}\n$$"
       }
     ]
-  }
   },
   {
     id: 'csit-2079-mth117-u6-solved',
