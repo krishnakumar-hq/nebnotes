@@ -110,13 +110,14 @@ assert.ok(firebase.includes('indexedDBLocalPersistence') && firebase.includes('b
 assert.ok(!firebase.includes('getAuth(app)'), 'Firebase popup resolver is not eagerly initialized site-wide');
 assert.ok(authContext.includes('signInWithPopup(auth, provider, browserPopupRedirectResolver)'), 'Google sign-in still gets the popup resolver on demand');
 assert.doesNotMatch(gradeExplorer, /Card3D|Card3DLayer/, 'homepage grade cards avoid the 3D animation runtime');
-assert.match(gradeExplorer, /text-\[#4F5B52\]/, 'grade-card secondary labels use accessible contrast');
+assert.match(gradeExplorer, /text-\[var\(--color-muted-foreground\)\]/, 'grade-card secondary labels use the semantic theme-aware foreground token');
 assert.match(gradeExplorer, /text-\[#004B80\]/, 'NEB badge text uses accessible contrast');
 assert.match(gradeExplorer, /homepage-grade-card-title/, 'grade card title has an explicit dark-theme contrast hook');
 assert.match(gradeExplorer, /homepage-grade-card-nepali/, 'Nepali grade label has an explicit dark-theme contrast hook');
 assert.match(gradeExplorer, /homepage-grade-card-secondary/, 'grade counts and CTA have explicit dark-theme contrast hooks');
 assert.ok(globalStylesForA11y.includes('.homepage-grade-card-title {') && globalStylesForA11y.includes('color: #F1F6F2 !important'), 'dark homepage grade-card titles use a high-contrast color');
-assert.ok(globalStylesForA11y.includes('.homepage-grade-card-secondary {') && globalStylesForA11y.includes('color: #C4D8C9 !important'), 'dark homepage grade-card secondary labels use a high-contrast color');
+assert.match(globalStylesForA11y, /\.site-home \.homepage-grade-card \.homepage-grade-card-secondary[\s\S]*?color: #FFFFFF !important/, 'dark homepage grade-card secondary labels use a high-contrast foreground');
+assert.match(globalStylesForA11y, /\.site-home \.homepage-grade-card:hover[\s\S]*?background-color: #101A14 !important/, 'dark homepage grade cards keep a dark surface when hovered');
 assert.match(toastProvider, /role="region" aria-label="Notifications"/, 'notification stack uses a permitted labelled landmark');
 assert.doesNotMatch(toastProvider, /framer-motion|AnimatedCheckmark/, 'root toast provider does not pull the animation runtime into initial JavaScript');
 

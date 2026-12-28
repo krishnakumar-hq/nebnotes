@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 import path from 'node:path';
 
 const serverMode = process.env.NEB_E2E_SERVER || 'worker';
+const priority4Matrix = process.env.NEB_E2E_PRIORITY4_MATRIX === '1';
 const rawPort = process.env.NEB_E2E_PORT || '3000';
 const e2ePort = Number(rawPort);
 const rawPersistPath = process.env.NEB_E2E_PERSIST_TO || '.wrangler/e2e-state';
@@ -34,7 +35,18 @@ const localServerCommand =
 
 export default defineConfig({
   testDir: './tests/browser',
-  testIgnore: serverMode === 'dev' ? [] : ['**/editor-preview.spec.ts'],
+  ...(priority4Matrix
+    ? {
+        testMatch: '**/priority4-quality.spec.ts',
+        projects: [
+          { name: 'chromium', use: { ...devices['Desktop Chrome'], browserName: 'chromium' } },
+          { name: 'firefox', use: { ...devices['Desktop Firefox'], browserName: 'firefox' } },
+          { name: 'webkit', use: { ...devices['Desktop Safari'], browserName: 'webkit' } },
+        ],
+      }
+    : {
+        testIgnore: serverMode === 'dev' ? [] : ['**/editor-preview.spec.ts'],
+      }),
   fullyParallel: false,
   workers: 1,
   reporter: [
@@ -45,7 +57,7 @@ export default defineConfig({
     baseURL: e2eBaseUrl,
     trace: 'retain-on-failure',
     ...devices['Desktop Chrome'],
-    launchOptions: process.env.CI
+    launchOptions: process.env.CI || priority4Matrix
       ? {}
       : {
           executablePath:

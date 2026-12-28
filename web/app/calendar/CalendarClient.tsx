@@ -505,7 +505,7 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
             <button
               onClick={handlePrevMonth}
               className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#F5F5F7] border border-[#D2D2D7] text-xs font-bold text-[#1D1D1F] flex items-center gap-1.5 transition-all shadow-apple-sm"
-              aria-label="Previous month"
+              aria-label={isEn ? 'Prev month' : 'अघिल्लो'}
             >
               <ChevronLeft className="w-4 h-4" />
               <span>{isEn ? 'Prev' : 'अघिल्लो'}</span>
@@ -521,7 +521,7 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
             <button
               onClick={handleNextMonth}
               className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#F5F5F7] border border-[#D2D2D7] text-xs font-bold text-[#1D1D1F] flex items-center gap-1.5 transition-all shadow-apple-sm"
-              aria-label="Next month"
+              aria-label={isEn ? 'Next month' : 'पछिल्लो'}
             >
               <span>{isEn ? 'Next' : 'पछिल्लो'}</span>
               <ChevronRight className="w-4 h-4" />
@@ -555,6 +555,7 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
             {systemMode === 'BS' ? (
               <>
                 <select
+                  aria-label="Select Nepali month"
                   value={activeBSMonth}
                   onChange={(e) => setActiveBSMonth(parseInt(e.target.value, 10))}
                   className="px-3 py-1.5 bg-white border border-[#D2D2D7] rounded-xl text-xs font-bold text-[#1D1D1F] focus:border-[#0071E3] outline-none shadow-apple-sm"
@@ -567,6 +568,7 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
                 </select>
 
                 <select
+                  aria-label="Select Nepali year"
                   value={activeBSYear}
                   onChange={(e) => setActiveBSYear(parseInt(e.target.value, 10))}
                   className="px-3 py-1.5 bg-white border border-[#D2D2D7] rounded-xl text-xs font-bold text-[#1D1D1F] focus:border-[#0071E3] outline-none shadow-apple-sm"
@@ -581,6 +583,7 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
             ) : (
               <>
                 <select
+                  aria-label="Select Gregorian month"
                   value={activeADMonth}
                   onChange={(e) => setActiveADMonth(parseInt(e.target.value, 10))}
                   className="px-3 py-1.5 bg-white border border-[#D2D2D7] rounded-xl text-xs font-bold text-[#1D1D1F] focus:border-[#0071E3] outline-none shadow-apple-sm"
@@ -593,6 +596,7 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
                 </select>
 
                 <select
+                  aria-label="Select Gregorian year"
                   value={activeADYear}
                   onChange={(e) => setActiveADYear(parseInt(e.target.value, 10))}
                   className="px-3 py-1.5 bg-white border border-[#D2D2D7] rounded-xl text-xs font-bold text-[#1D1D1F] focus:border-[#0071E3] outline-none shadow-apple-sm"

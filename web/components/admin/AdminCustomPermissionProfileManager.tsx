@@ -145,7 +145,7 @@ export function AdminCustomPermissionProfileManager({
         <div>
           <h3 className="text-base font-bold text-[#1D1D1F]">Custom staff permission profiles</h3>
           <p className="mt-1 text-xs leading-5 text-[#6E6E73]">
-            Restrict an active staff member to a subset of their assigned role. This editor cannot grant permissions outside the built-in role policy or customise Super Administrators.
+            This page only restricts permissions for an existing staff role. To grant someone the Admin role, use the Staff Roles panel above and assign their verified Firebase UID and email first. This editor cannot promote users, grant permissions outside their role, or customise Super Administrators.
           </p>
         </div>
         <button

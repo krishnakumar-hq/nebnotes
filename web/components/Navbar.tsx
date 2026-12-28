@@ -192,7 +192,7 @@ export const Navbar: React.FC = () => {
               {theme === 'light' ? <Moon aria-hidden="true" className="h-4 w-4" /> : <Sun aria-hidden="true" className="h-4 w-4" />}
             </button>
 
-            {loading ? <span aria-label="Loading account" className="h-10 w-10 animate-pulse rounded-full bg-[#F5F5F7]" /> : user ? <div className="relative flex items-center">
+            {loading ? <span role="status" aria-live="polite" className="h-10 w-10 animate-pulse rounded-full bg-[#F5F5F7]"><span className="sr-only">Loading account</span></span> : user ? <div className="relative flex items-center">
               <button type="button" aria-expanded={accountOpen} aria-controls="account-menu" onClick={() => setAccountOpen((open) => !open)} className="inline-flex h-10 max-w-36 items-center gap-1.5 rounded-full border border-[#E5E5EA] bg-white px-2.5 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32]">
                 {user.photoURL ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={user.photoURL} alt="" referrerPolicy="no-referrer" className="h-7 w-7 shrink-0 rounded-full object-cover" /> : <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-100 text-xs text-green-900">{(user.displayName || user.email || 'S').charAt(0).toUpperCase()}</span>}
                 <span className="hidden truncate sm:inline">{user.displayName?.split(' ')[0] || 'Account'}</span><ChevronDown aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />

@@ -50,7 +50,7 @@ export async function GET(req: NextRequest) {
     const limitDecision = await checkSharedRateLimit({ scope: 'admin-auth-events-read', identity: ip, limit: 30, windowMs: 60_000 });
     if (!limitDecision.allowed) return NextResponse.json({ error: 'Too many audit requests.' }, { status: 429, headers: { ...HEADERS, 'Retry-After': String(limitDecision.retryAfterSeconds) } });
   } catch { return NextResponse.json({ error: 'Shared rate-limit service is unavailable.' }, { status: 503, headers: HEADERS }); }
-  const auth = await requirePermission(req.headers, 'security.audit.read', { primaryOwnerOnly: true, requireReauth: true, auditAction: 'admin_auth_events_read', auditTarget: '/api/admin/auth-events' });
+  const auth = await requirePermission(req.headers, 'security.audit.read', { primaryOwnerOnly: true, auditAction: 'admin_auth_events_read', auditTarget: '/api/admin/auth-events' });
   if (!auth.authorized) return NextResponse.json({ error: auth.error || 'Forbidden' }, { status: auth.status, headers: HEADERS });
   const db = getAnalyticsDb();
   if (!db) return NextResponse.json({ error: 'Authentication audit storage is unavailable.' }, { status: 503, headers: HEADERS });

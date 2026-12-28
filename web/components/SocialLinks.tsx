@@ -121,7 +121,7 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({
               href={account.url}
               target={account.isExternal ? '_blank' : undefined}
               rel={account.isExternal ? 'noopener noreferrer' : undefined}
-              aria-label={account.ariaLabel}
+
               data-social-account={account.id}
               className={`social-link social-link--contact group flex items-start space-x-3.5 p-4 rounded-2xl bg-white border border-[#E5E5EA] transition-all shadow-apple-sm hover:shadow-apple-elevated ${account.brandHover}`}
             >
@@ -135,7 +135,7 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({
                   <span className="text-xs font-semibold text-[#86868B] uppercase tracking-wider">
                     {account.name}
                   </span>
-                  <span className="text-[11px] font-medium text-[#0071E3] opacity-0 group-hover:opacity-100 transition-opacity">
+                  <span aria-hidden="true" className="text-[11px] font-medium text-[#0071E3] opacity-0 group-hover:opacity-100 transition-opacity">
                     Open ↗
                   </span>
                 </div>
@@ -165,7 +165,7 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({
               href={account.url}
               target={account.isExternal ? '_blank' : undefined}
               rel={account.isExternal ? 'noopener noreferrer' : undefined}
-              aria-label={account.ariaLabel}
+
               title={account.fullLabel}
               data-social-account={account.id}
               className={`social-link social-link--footer flex items-center space-x-2.5 px-3 py-2 rounded-xl bg-transparent hover:bg-transparent border border-transparent text-[#1D1D1F] transition-all group ${account.brandHover}`}

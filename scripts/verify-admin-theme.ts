@@ -77,8 +77,8 @@ const queueCounts = getEditorialQueueCounts([
   { status: 'draft' },
   { status: 'published' },
 ]);
-assert.deepEqual(queueCounts, { awaitingReview: 3, drafts: 1, total: 5 });
-assert.deepEqual(getEditorialQueueCounts([]), { awaitingReview: 0, drafts: 0, total: 0 });
+assert.deepEqual(queueCounts, { awaitingReview: 3, awaitingPublish: 0, drafts: 1, total: 5 });
+assert.deepEqual(getEditorialQueueCounts([]), { awaitingReview: 0, awaitingPublish: 0, drafts: 0, total: 0 });
 assert.match(queue, /getEditorialQueueCounts\(items\)/);
 assert.match(queue, /All caught up/);
 assert.match(queue, /failedSources/);

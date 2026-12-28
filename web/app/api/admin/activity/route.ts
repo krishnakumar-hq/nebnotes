@@ -76,13 +76,22 @@ async function fetchGitHubActivity(): Promise<{
     ]);
 
     if (!commitsRes.ok && !prsRes.ok) {
-      return {
-        available: false,
-        reason: token
-          ? `GitHub API returned ${commitsRes.status}.`
-          : 'GitHub repository is private or rate-limited; configure server GITHUB_TOKEN for live sync.',
-        events: [],
-      };
+      const commitRemaining = commitsRes.headers.get('x-ratelimit-remaining');
+      const pullRemaining = prsRes.headers.get('x-ratelimit-remaining');
+      const exhausted = commitRemaining === '0' || pullRemaining === '0';
+      const statusSummary = `commits HTTP ${commitsRes.status}; pull requests HTTP ${prsRes.status}`;
+      const resetRaw = commitsRes.headers.get('x-ratelimit-reset') || prsRes.headers.get('x-ratelimit-reset');
+      const resetAt = resetRaw && /^\d+$/.test(resetRaw)
+        ? new Date(Number(resetRaw) * 1000).toISOString()
+        : null;
+      const reason = !token
+        ? exhausted
+          ? `GitHub's unauthenticated API rate limit is exhausted (${statusSummary}). Configure a read-only GITHUB_TOKEN secret on the application Worker/Pages deployment. Rate limit reset: ${resetAt || 'not supplied'}.`
+          : `GitHub activity is unreachable without a configured GITHUB_TOKEN (${statusSummary}). If this repository is private, configure a fine-grained token with read-only Contents and Pull requests access for krishnakumar-hq/nebnotes.`
+        : commitsRes.status === 401 || prsRes.status === 401
+          ? `GitHub rejected the configured token (HTTP 401; ${statusSummary}). Replace the expired or revoked GITHUB_TOKEN/GH_TOKEN secret.`
+          : `GitHub denied activity access (${statusSummary}). Check token repository access and read-only Contents/Pull requests permissions. Rate limit remaining: ${commitRemaining ?? 'unknown'}; reset: ${resetAt || 'not supplied'}.`;
+      return { available: false, reason, events: [] };
     }
 
     const events: AdminActivityEventRecord[] = [];
@@ -201,7 +210,7 @@ async function fetchGitHubActivity(): Promise<{
 
     const reason = commitsRes.ok && prsRes.ok
       ? undefined
-      : `Partial GitHub activity access: commits API ${commitsRes.ok ? 'available' : `returned ${commitsRes.status}`}; pull requests API ${prsRes.ok ? 'available' : `returned ${prsRes.status}`}.`;
+      : `Partial GitHub activity access: commits API ${commitsRes.ok ? 'available' : `returned HTTP ${commitsRes.status}`}; pull requests API ${prsRes.ok ? 'available' : `returned HTTP ${prsRes.status}`}. Check the configured token's read-only access to krishnakumar-hq/nebnotes.`;
     return { available: commitsRes.ok || prsRes.ok, reason, events };
   } catch {
     return {
