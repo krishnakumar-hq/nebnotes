@@ -107,7 +107,7 @@ export default function HomePage({ initialToday, gradeExplorer }: { initialToday
               <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3">
                 <Link prefetch={false}
                   href="/grades"
-                  className="inline-flex items-center space-x-2 border border-[#B8DCC6] bg-white hover:bg-[#F1F7F3] hover:border-[#8FBFA0] text-[#246B45] px-6 py-3 rounded-full text-[14px] font-semibold transition-all shadow-apple-sm hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
+                  className="homepage-explore-grades-link inline-flex items-center space-x-2 border border-[#B8DCC6] bg-white hover:bg-[#F1F7F3] hover:border-[#8FBFA0] text-[#246B45] px-6 py-3 rounded-full text-[14px] font-semibold transition-all shadow-apple-sm hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
                 >
                   <span>Explore All Grades (6–12)</span>
                   <ArrowRight className="w-4 h-4" />

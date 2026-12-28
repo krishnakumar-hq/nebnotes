@@ -3205,3 +3205,48 @@ html[data-theme="dark"] :is(
 ) {
   color: #FFC2CA !important;
 }
+
+/* Priority 4 dark-theme hover contrast for the homepage search, grade entry link, and grade cards. */
+html[data-theme="dark"] .site-home .homepage-search-trigger,
+html[data-theme="dark"] .site-home .homepage-search-trigger:hover,
+html[data-theme="dark"] .site-home .homepage-search-trigger:focus-visible {
+  background-color: #18251C !important;
+  border-color: #55745E !important;
+  color: #F1F6F2 !important;
+}
+html[data-theme="dark"] .site-home .homepage-search-trigger span,
+html[data-theme="dark"] .site-home .homepage-search-trigger:hover span,
+html[data-theme="dark"] .site-home .homepage-search-trigger:focus-visible span {
+  color: #F1F6F2 !important;
+}
+html[data-theme="dark"] .site-home .homepage-search-trigger svg {
+  color: #91D392 !important;
+}
+html[data-theme="dark"] .site-home .homepage-explore-grades-link,
+html[data-theme="dark"] .site-home .homepage-explore-grades-link:hover,
+html[data-theme="dark"] .site-home .homepage-explore-grades-link:focus-visible {
+  background-color: #22342A !important;
+  border-color: #55745E !important;
+  color: #F1F6F2 !important;
+}
+html[data-theme="dark"] .site-home .homepage-explore-grades-link > span,
+html[data-theme="dark"] .site-home .homepage-explore-grades-link:hover > span,
+html[data-theme="dark"] .site-home .homepage-explore-grades-link:focus-visible > span {
+  color: #F1F6F2 !important;
+}
+html[data-theme="dark"] .site-home a:hover .homepage-grade-card,
+html[data-theme="dark"] .site-home a:focus-visible .homepage-grade-card {
+  background-color: #101A14 !important;
+}
+html[data-theme="dark"] .site-home a:hover .homepage-grade-card .homepage-grade-card-title,
+html[data-theme="dark"] .site-home a:focus-visible .homepage-grade-card .homepage-grade-card-title {
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"] .site-home a:hover .homepage-grade-card .homepage-grade-card-nepali,
+html[data-theme="dark"] .site-home a:focus-visible .homepage-grade-card .homepage-grade-card-nepali,
+html[data-theme="dark"] .site-home a:hover .homepage-grade-card .homepage-grade-card-secondary,
+html[data-theme="dark"] .site-home a:focus-visible .homepage-grade-card .homepage-grade-card-secondary,
+html[data-theme="dark"] .site-home a:hover .homepage-grade-card .homepage-grade-card-secondary *,
+html[data-theme="dark"] .site-home a:focus-visible .homepage-grade-card .homepage-grade-card-secondary * {
+  color: #FFFFFF !important;
+}
