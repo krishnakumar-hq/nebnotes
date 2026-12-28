@@ -27,6 +27,7 @@ import {
   Compass,
 } from 'lucide-react';
 import { MathRenderer } from './MathRenderer';
+import { formatCurriculumUnitTitle } from '../lib/dataStore';
 import { ChapterNoteContent } from './ChapterNoteContent';
 import { EnglishLessonVisual } from './EnglishVisuals';
 import { GRADE12_ENGLISH_CHAPTERS } from '../../shared/data/grade12EnglishCurriculum';
@@ -544,7 +545,7 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
         <header className="rounded-2xl border border-[#DCE5E4] bg-white p-4 sm:p-7 space-y-4 shadow-xs">
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="px-3 py-1 rounded-full font-bold bg-[#EAF2F1] text-[#244A50] border border-[#A8C7C7]">
-              {isLiterature ? (chapter.categoryTitle || 'Literature') : `Unit ${chapter.unitNumber}: ${chapter.unitTitle}`}
+              {isLiterature ? (chapter.categoryTitle || 'Literature') : formatCurriculumUnitTitle(chapter.unitNumber ?? chapter.number, chapter.unitTitle ?? '')}
             </span>
             <span className="text-[#78858A]">•</span>
             <span className="text-[#59666B] font-medium">
