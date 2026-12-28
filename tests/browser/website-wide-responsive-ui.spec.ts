@@ -210,9 +210,14 @@ test('shared public page families remain usable at responsive breakpoint boundar
   page.on('pageerror', (error) => pageErrors.push(error.message));
 
   for (const route of representativeResponsiveRoutes) {
+    // Load the route once, then test every CSS/layout breakpoint by resizing
+    // the same live page. This preserves the complete route × width matrix
+    // without paying for hundreds of redundant navigations in Firefox/WebKit.
+    await page.setViewportSize({ width: responsiveWidths[0].width, height: 900 });
+    await visitPage(page, route);
+
     for (const viewport of responsiveWidths) {
       await page.setViewportSize({ width: viewport.width, height: 900 });
-      await visitPage(page, route);
       await expectNoPageOverflow(page, route, viewport.width);
     }
   }
