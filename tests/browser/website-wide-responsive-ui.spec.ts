@@ -214,6 +214,7 @@ test('the compact site header uses the accessible drawer below desktop width', a
   await visitPage(page, '/');
 
   const drawerButton = page.getByRole('button', { name: 'Open navigation menu' });
+  await expect(drawerButton, 'Navigation handlers must be hydrated before interaction').toHaveAttribute('data-client-ready', 'true');
   const primaryNavigation = page.getByRole('navigation', { name: 'Primary navigation' });
   const tabletNavigation = page.getByRole('navigation', { name: 'Tablet primary navigation' });
 
