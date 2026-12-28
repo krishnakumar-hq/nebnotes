@@ -80,10 +80,12 @@ export interface CurriculumSection {
 
 // Curriculum groups are derived from authored records, so normalize only the
 // presentation label. Keep the stored curriculum title untouched.
-export const formatCurriculumUnitTitle = (unitNumber: number, title: string): string => {
+export const formatCurriculumUnitTitle = (unitNumber: number | undefined, title: string): string => {
+  const sourceTitle = title.trim();
+  if (unitNumber === undefined) return sourceTitle;
   // Require a real delimiter after the number (so Unit 2 never strips Unit 20).
   const unitPrefix = new RegExp(`^unit\\s+0*${unitNumber}(?=\\s|:|$)\\s*:?\\s*`, 'i');
-  let subjectTitle = title.trim();
+  let subjectTitle = sourceTitle;
   while (unitPrefix.test(subjectTitle)) {
     subjectTitle = subjectTitle.replace(unitPrefix, '').trim();
   }
