@@ -205,6 +205,15 @@ export async function exchangeReauthChallengeForProof(params: {
   return { ok: true, proofToken, expiresAt: proofExpiresAt };
 }
 
+export type ReauthProofDiagnosticCode =
+  | 'REAUTH_PROOF_INVALID'
+  | 'REAUTH_PROOF_UID_MISMATCH'
+  | 'REAUTH_PROOF_REPLAYED'
+  | 'REAUTH_PROOF_EXPIRED'
+  | 'REAUTH_PROOF_ACTION_MISMATCH'
+  | 'REAUTH_PROOF_RESOURCE_MISMATCH'
+  | 'REAUTH_PROOF_INTENT_MISMATCH';
+
 export async function consumeReauthProof(params: {
   db: D1DatabaseLike;
   uid: string;
@@ -214,7 +223,7 @@ export async function consumeReauthProof(params: {
   resourceId?: string;
   payloadHash?: string;
   nowSeconds?: number;
-}): Promise<{ ok: true; challengeId: string } | { ok: false; code: string; error: string }> {
+}): Promise<{ ok: true; challengeId: string } | { ok: false; code: ReauthProofDiagnosticCode; error: string }> {
   const token = params.proofToken.trim();
   if (!token || !token.startsWith('rpf_') || token.length < 20 || token.length > 128) {
     return { ok: false, code: 'REAUTH_PROOF_INVALID', error: 'Invalid verification proof format.' };
