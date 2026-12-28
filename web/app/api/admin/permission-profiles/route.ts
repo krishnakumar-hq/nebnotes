@@ -92,6 +92,13 @@ export async function GET(req: NextRequest) {
     if (isMissingD1Table(error, 'staff_permission_profiles')) {
       return permissionRegistryUnavailable(true);
     }
+    if (isMissingD1Table(error, 'staff_roles')) {
+      return jsonError(
+        'The base staff role registry is missing from ANALYTICS_DB. Apply existing migration 0004_rbac_and_audit_logs.sql to the database bound to this deployment.',
+        503,
+        'STAFF_ROLE_REGISTRY_MIGRATION_REQUIRED'
+      );
+    }
     return permissionRegistryUnavailable(false);
   }
 }

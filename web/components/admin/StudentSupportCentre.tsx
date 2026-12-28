@@ -477,6 +477,7 @@ export function StudentSupportCentre({ user }: { user: User }) {
         open={Boolean(pendingAction)}
         user={user}
         actionLabel={pendingAction?.label}
+        reauthBinding={{ action: 'support_ticket_mutate', resourceType: 'student_support_ticket', resourceId: '*' }}
         onClose={() => setPendingAction(null)}
         onSuccess={async (proofToken) => {
           const fn = pendingAction?.run;

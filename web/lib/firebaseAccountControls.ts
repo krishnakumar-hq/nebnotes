@@ -72,11 +72,11 @@ export async function getFirebaseStudentAccountStatus(
       cache: 'no-store',
     });
   } catch {
-    throw new Error('Firebase student account status could not be reached.');
+    throw new Error('Firebase student account status request could not reach Firestore.');
   }
 
   if (response.status === 404) return 'uninitialized';
-  if (!response.ok) throw new Error('Firebase student account status could not be confirmed.');
+  if (!response.ok) throw new Error(`Firebase student account status request failed with HTTP ${response.status}.`);
 
   const document = await response.json().catch(() => null) as FirestoreDocument | null;
   if (!document || typeof document !== 'object' || Array.isArray(document) || documentUid(document) !== uid) {
@@ -113,10 +113,10 @@ export async function setFirebaseStudentAccountStatus(
       }),
     });
   } catch {
-    throw new Error('Firebase student access control could not be updated.');
+    throw new Error('Firebase student access control update could not reach Firestore.');
   }
   if (!response.ok) {
-    throw new Error('Firebase student access control could not be updated. The operation was not confirmed.');
+    throw new Error(`Firebase student access control update failed with HTTP ${response.status}. The operation was not confirmed.`);
   }
 }
 

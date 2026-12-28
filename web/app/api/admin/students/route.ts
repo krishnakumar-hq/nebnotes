@@ -55,7 +55,12 @@ export async function GET(req: NextRequest) {
   const query = (searchParams.get('q') || '').trim();
   const level = (searchParams.get('level') || '').trim();
 
+  let reconciliationStage = 'analytics_users_read';
+  let confirmedFirebaseStatusWrites = 0;
+  let confirmedAnalyticsStatusWrites = 0;
+
   try {
+    reconciliationStage = 'analytics_users_read';
     let sql = `SELECT student_key, education_level, grade_or_programme, semester, stream,
                       current_streak, longest_streak, total_active_days, last_study_date,
                       weekly_goal_minutes, monthly_goal_minutes, leaderboard_opt_in,
@@ -83,12 +88,14 @@ export async function GET(req: NextRequest) {
     // Reconcile legacy profiles once per deployment. New profile creation
     // writes accountStatus='active'; every Admin account mutation updates both
     // D1 and Firestore. The marker avoids a full Firestore scan on each search.
+    reconciliationStage = 'platform_settings_read';
     const reconciliationMarker = await db.prepare(
       "SELECT setting_key FROM platform_settings WHERE setting_key = 'student_account_controls_initialized_v2' LIMIT 1"
     ).first<{ setting_key: string }>();
 
     if (!reconciliationMarker) {
       if (!auth.idToken) throw new Error('Primary-owner Firebase token is unavailable.');
+      reconciliationStage = 'analytics_account_controls_read';
       const accountRows = await db.prepare(
         `SELECT student_key, account_status, deleted_at
          FROM analytics_users
@@ -110,6 +117,7 @@ export async function GET(req: NextRequest) {
         d1ByStudentKey.set(studentKey, { status: deletedAt ? 'deleted' : status, deletedAt });
       }
 
+      reconciliationStage = 'firestore_directory_read';
       const firebaseAccounts = await listFirebaseStudentAccounts(auth.idToken, req.headers, req.url);
       const rank: Record<'active' | 'deactivated' | 'suspended' | 'deleted', number> = {
         active: 0,
@@ -130,11 +138,14 @@ export async function GET(req: NextRequest) {
         const now = new Date().toISOString();
 
         if (firebaseStatus !== effectiveStatus) {
+          reconciliationStage = 'firestore_account_status_write';
           await setFirebaseStudentAccountStatus(firebaseAccount.uid, effectiveStatus, auth.idToken, now);
+          confirmedFirebaseStatusWrites += 1;
           reconciledAccountControls += 1;
         }
 
         if (d1Account && d1Account.status !== effectiveStatus) {
+          reconciliationStage = 'analytics_account_status_write';
           const deletedAt = effectiveStatus === 'deleted'
             ? d1Account.deletedAt || now
             : null;
@@ -143,12 +154,14 @@ export async function GET(req: NextRequest) {
              SET account_status = ?1, deleted_at = ?2, updated_at = ?3
              WHERE student_key = ?4`
           ).bind(effectiveStatus, deletedAt, now, studentKey).run();
+          confirmedAnalyticsStatusWrites += 1;
           reconciledAccountControls += 1;
         }
       }
 
       // A D1 record without a Firestore profile remains blocked: strict
       // Firebase rules deny reads if the account-control profile is absent.
+      reconciliationStage = 'platform_settings_marker_write';
       const initializedAt = new Date().toISOString();
       await db.prepare(
         `INSERT INTO platform_settings(
@@ -179,6 +192,7 @@ export async function GET(req: NextRequest) {
       }
     }
 
+    reconciliationStage = 'directory_audit_write';
     await logSecurityAudit({
       actorUid: auth.uid,
       actorRole: auth.role,
@@ -194,6 +208,7 @@ export async function GET(req: NextRequest) {
       { status: 200, headers: NO_STORE_HEADERS }
     );
   } catch (error) {
+    const reconciliationSummary = 'Stopped at ' + reconciliationStage + '. Confirmed account-status writes before failure: Firestore ' + confirmedFirebaseStatusWrites + ', ANALYTICS_DB ' + confirmedAnalyticsStatusWrites + '. Firestore and D1 updates are not transactional; verify both stores before retrying. No automatic reactivation was performed.';
     if (isMissingD1Table(error, 'platform_settings')) {
       return NextResponse.json({
         error: 'Student directory setup is incomplete. Apply D1 migration ' + STUDENT_DIRECTORY_MIGRATION + ' to the ANALYTICS_DB database.',
@@ -210,37 +225,60 @@ export async function GET(req: NextRequest) {
     }
     const diagnostic = error instanceof Error ? error.message : String(error);
     const normalized = diagnostic.toLowerCase();
+    if (normalized.includes('no such column: account_status')) {
+      return NextResponse.json({
+        error: 'ANALYTICS_DB contains analytics_users but is missing the account_status column. Verify the applied account-control migrations for the database bound to this Worker. ' + reconciliationSummary,
+        code: 'STUDENT_ACCOUNT_CONTROL_SCHEMA_UNAVAILABLE',
+        reconciliationStage,
+        confirmedFirebaseStatusWrites,
+        confirmedAnalyticsStatusWrites,
+      }, { status: 503, headers: NO_STORE_HEADERS });
+    }
     console.error('[admin/students] Directory read or account reconciliation failed.', {
       message: diagnostic.slice(0, 300),
     });
 
     if (normalized.includes('analytics_pseudonym_pepper')) {
       return NextResponse.json({
-        error: 'The student privacy-key secret is not configured for this Pages deployment. Configure ANALYTICS_PSEUDONYM_PEPPER (at least 16 characters) for the Pages gateway and application Worker, then retry. Existing student identifiers are not changed.',
+        error: 'The student privacy-key secret is not configured for this Pages request. Configure ANALYTICS_PSEUDONYM_PEPPER (at least 16 characters) on the Pages gateway and application Worker, then retry. ' + reconciliationSummary,
         code: 'STUDENT_DIRECTORY_SECRET_UNAVAILABLE',
+        reconciliationStage,
+        confirmedFirebaseStatusWrites,
+        confirmedAnalyticsStatusWrites,
       }, { status: 503, headers: NO_STORE_HEADERS });
     }
 
-    const firebaseHttpMatch = diagnostic.match(/Firebase student directory request failed with HTTP (\d{3})/i);
+    const firebaseHttpMatch = diagnostic.match(/Firebase student (directory request|account status request|access control update) failed with HTTP (\d{3})/i);
     if (firebaseHttpMatch) {
-      const status = Number(firebaseHttpMatch[1]);
-      return NextResponse.json({
-        error: status === 401 || status === 403
-          ? 'Firebase rejected the primary-owner directory scan. Confirm you are signed in with the verified primary Super Admin account and that Firestore rules allow that owner UID to list /users.'
+      const operation = firebaseHttpMatch[1].toLowerCase();
+      const status = Number(firebaseHttpMatch[2]);
+      const reason = status === 401 || status === 403
+        ? 'Firestore denied the primary-owner request. Confirm the signed-in UID is the immutable primary Super Admin and that Firestore rules allow that owner to list and update /users.'
+        : status === 404 && operation === 'directory request'
+          ? 'The Firestore project or default database could not be found. Verify NEXT_PUBLIC_FIREBASE_PROJECT_ID and the default Firestore database.'
           : status === 404
-            ? 'The configured Firebase project or Firestore database could not be found. Verify NEXT_PUBLIC_FIREBASE_PROJECT_ID and the default Firestore database.'
-            : `Firebase directory reconciliation failed (HTTP ${status}). Check Firestore availability and retry; no account status was changed.`,
+            ? 'Firestore could not find the student profile being updated. Check whether the profile still exists before retrying.'
+            : status === 429
+              ? 'Firestore rate-limited the account reconciliation request. Wait for the limit window to reset before retrying.'
+              : 'Firestore returned HTTP ' + status + ' during ' + operation + '. Check Firestore availability and permissions before retrying.';
+      return NextResponse.json({
+        error: reason + ' ' + reconciliationSummary,
         code: 'FIREBASE_RECONCILIATION_UNAVAILABLE',
+        reconciliationStage,
+        confirmedFirebaseStatusWrites,
+        confirmedAnalyticsStatusWrites,
       }, { status: 503, headers: NO_STORE_HEADERS });
     }
 
+    const firebaseNetworkFailure = /Firebase student (?:directory|account status request|access control update)(?: request)? (?:could not be reached|could not reach Firestore)/i.test(diagnostic);
     return NextResponse.json({
-      error: normalized.includes('firebase student directory could not be reached')
-        ? 'The Firebase student directory service could not be reached from the application Worker. Check Firestore connectivity and retry; no account status was changed.'
-        : 'Student directory reconciliation failed. Check ANALYTICS_DB tables (analytics_users and platform_settings), the Pages/Worker ANALYTICS_PSEUDONYM_PEPPER secret, and primary-owner Firestore access. No student account status was changed.',
-      code: normalized.includes('firebase student directory')
-        ? 'FIREBASE_RECONCILIATION_UNAVAILABLE'
-        : 'STUDENT_DIRECTORY_UNAVAILABLE',
+      error: firebaseNetworkFailure
+        ? 'The application Worker could not reach Firestore during student account reconciliation. Check Firestore connectivity and retry only after reviewing the confirmed writes. ' + reconciliationSummary
+        : 'Student directory reconciliation failed. Check the ANALYTICS_DB binding and schema (analytics_users and platform_settings), the Pages/Worker ANALYTICS_PSEUDONYM_PEPPER secret, and primary-owner Firestore access. ' + reconciliationSummary,
+      code: firebaseNetworkFailure ? 'FIREBASE_RECONCILIATION_UNAVAILABLE' : 'STUDENT_DIRECTORY_UNAVAILABLE',
+      reconciliationStage,
+      confirmedFirebaseStatusWrites,
+      confirmedAnalyticsStatusWrites,
     }, { status: 503, headers: NO_STORE_HEADERS });
   }
 }
