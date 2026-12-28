@@ -4,6 +4,8 @@ import { GRADE11_MATH_TEXTBOOK_EXERCISES } from '../../shared/data/grade11MathTe
 import { NOTICES } from '../../shared/data/notices';
 import { BACHELOR_SEMESTERS, ALL_BACHELOR_COURSES } from '../../shared/data/bachelors';
 import { EDUCATIONAL_GUIDES } from '../../shared/data/guides';
+import { SOLVED_QUESTIONS } from '../../shared/data/questions';
+import { IMPORTANT_QUESTIONS } from '../../shared/data/importantQuestions';
 
 const catalogStaticRoutes = [
   '/',
@@ -30,18 +32,33 @@ const catalogStaticRoutes = [
   '/bachelors/csit',
   '/auth/login',
   '/auth/register',
+  '/auth/complete-profile',
+  '/auth/forgot-password',
+  '/auth/verify-email',
+  '/community',
+  '/contests',
   '/profile',
   '/dashboard',
   '/admin',
   '/admin/login',
+  '/admin/forbidden',
+  '/admin/profile',
+  '/admin/python-studio',
+  '/developer',
   '/developer/login',
 ];
+
+const representativeQuestionIds = Array.from(new Set([
+  ...new Map(SOLVED_QUESTIONS.map((question) => [question.subjectId, question.id])).values(),
+  ...new Map(IMPORTANT_QUESTIONS.map((question) => [question.subjectId, question.id])).values(),
+]));
 
 const catalogRoutes = Array.from(new Set([
   ...catalogStaticRoutes,
   ...GRADES.map((grade) => `/grades/${grade.id}`),
   ...SUBJECTS.map((subject) => `/subjects/${subject.id}`),
   ...CHAPTERS.map((chapter) => `/subjects/${chapter.subjectId}/chapters/${chapter.id}`),
+  ...representativeQuestionIds.map((questionId) => `/questions/${questionId}`),
   ...NOTICES.map((notice) => `/notices/${notice.slug}`),
   ...EDUCATIONAL_GUIDES.map((guide) => `/guides/${guide.slug}`),
   ...GRADE11_MATH_TEXTBOOK_EXERCISES
@@ -65,8 +82,13 @@ const representativeResponsiveRoutes = [
     : []),
   '/calendar',
   '/notices',
+  '/community',
+  '/contests',
   '/profile',
   '/auth/login',
+  '/auth/forgot-password',
+  '/auth/verify-email',
+  '/admin/profile',
   '/admin/login',
   '/developer/login',
 ];
