@@ -3197,3 +3197,11 @@ html[data-theme="dark"] .site-home .homepage-grade-card .homepage-grade-card-sec
 html[data-theme="dark"] .site-home .homepage-grade-card .homepage-grade-card-secondary * {
   color: #FFFFFF !important;
 }
+
+/* Keep error, expired-token, and validation accents readable on dark status surfaces. */
+html[data-theme="dark"] :is(
+  [class~="text-rose-800"], [class~="text-rose-700"], [class~="text-rose-600"],
+  [class~="text-red-800"], [class~="text-red-700"], [class~="text-red-600"]
+) {
+  color: #FFC2CA !important;
+}
