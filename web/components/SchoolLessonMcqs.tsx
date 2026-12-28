@@ -80,7 +80,7 @@ export function SchoolLessonMcqs({ chapterId, previewItem }: SchoolLessonHubProp
     } finally { setPending(''); }
   }
 
-  return <div className="space-y-5 rounded-3xl border border-[#E5E5EA] bg-white p-6 sm:p-8">
+  return <div className="neb-card neb-mcq-player space-y-5 rounded-[var(--radius-xl)] p-6 sm:p-8">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div><h2 className="text-2xl font-bold text-[#1D1D1F]">Interactive MCQs</h2>
         <p className="text-sm text-[#6E6E73]">Select an answer, check your work, or retry.</p></div>
@@ -96,7 +96,7 @@ export function SchoolLessonMcqs({ chapterId, previewItem }: SchoolLessonHubProp
     {displayed.map((item, index) => {
       if (category && item.subtopicTitle !== category) return null;
       const result = feedback[item.id];
-      return <fieldset key={item.id} className="space-y-3 rounded-2xl border border-[#E5E5EA] p-5">
+      return <fieldset key={item.id} className="question-card space-y-3 rounded-2xl border p-5">
         <legend className="px-2 text-xs font-bold text-[#0071E3]">Question {index + 1}</legend>
         <div className="font-semibold"><MathRenderer content={item.questionText} /></div>
         {item.options.map((option) => <label key={option.key} className="flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm">

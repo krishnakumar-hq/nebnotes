@@ -272,7 +272,7 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
   }
 
   return (
-    <section className="space-y-5 rounded-2xl border border-[#E5E5EA] bg-white p-3 sm:p-7">
+    <section className="neb-card neb-mcq-player space-y-5 rounded-[var(--card-radius)] p-3 sm:p-7">
       <div className="flex w-full min-w-0 flex-col gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-[#0071E3]">Published chapter MCQs</p>
@@ -299,7 +299,7 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
       )}
 
       {!loadError && items.length === 0 && (
-        <div className="rounded-xl bg-[#F5F5F7] p-5 text-sm text-[#6E6E73]">
+        <div className="neb-state-surface rounded-xl p-5 text-sm">
           {programme === 'csit'
             ? 'No interactive MCQs have been published for this unit yet. The written questions and solutions in Notes & Practice remain available above; they are not automatically converted into multiple-choice options.'
             : 'No published Studio MCQs are available for this chapter yet. Private drafts do not appear here.'}
@@ -307,7 +307,7 @@ export const PublishedMcqPlayer: React.FC<PublishedMcqPlayerProps> = ({
       )}
 
       {completed && (
-        <div className="space-y-4 rounded-xl bg-[#F5F5F7] p-6 text-center">
+        <div className="neb-state-surface space-y-4 rounded-xl p-6 text-center">
           <Award className="mx-auto h-10 w-10 text-[#0071E3]" />
           <h4 className="text-xl font-semibold text-[#1D1D1F]">Chapter quiz completed</h4>
           <p className="text-sm text-[#6E6E73]">
