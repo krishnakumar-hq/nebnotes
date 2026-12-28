@@ -846,21 +846,21 @@ class RegistryIntegrationTests(unittest.TestCase):
             (data / "bachelors" / filename).write_text("export const COURSES = [];", encoding="utf-8")
         rows = COURSES
         (data / "bachelors/csitCoursesSem1to4.ts").write_text("export const COURSES = " + json.dumps(rows) + ";", encoding="utf-8")
-        existing_registry = f"// existing generated registry must be preserved\\nexport const {notes_alias} = [];\\n"
+        existing_registry = f"// existing generated registry must be preserved\nexport const {notes_alias} = [];\n"
         (data / f"{notes_module}.ts").write_text(existing_registry, encoding="utf-8")
-        (data / "editorGeneratedSchoolQuestions.ts").write_text("export const EDITOR_SCHOOL_QUESTIONS = [];\\n", encoding="utf-8")
+        (data / "editorGeneratedSchoolQuestions.ts").write_text("export const EDITOR_SCHOOL_QUESTIONS = [];\n", encoding="utf-8")
         (data / "notes.ts").write_text(
-            f"import {{ {notes_alias} }} from './{notes_module}';\\n"
-            f"export const CHAPTER_NOTES = [\\n  ...{notes_alias},\\n];\\n",
+            f"import {{ {notes_alias} }} from './{notes_module}';\n"
+            f"export const CHAPTER_NOTES = [\n  ...{notes_alias},\n];\n",
             encoding="utf-8",
         )
-        (data / "questions.ts").write_text("import { EDITOR_SCHOOL_QUESTIONS } from './editorGeneratedSchoolQuestions';\\nimport { CORE_SOLVED_QUESTIONS } from './core';\\nexport const SOLVED_QUESTIONS = [\\n  ...CORE_SOLVED_QUESTIONS,\\n];\\n", encoding="utf-8")
-        (data / "assignments.ts").write_text("import { BASIC_SECONDARY_ASSIGNMENTS } from './basicSecondaryAssignments';\\nexport const ASSIGNMENTS = [\\n  ...BASIC_SECONDARY_ASSIGNMENTS,\\n];\\n", encoding="utf-8")
-        (data / "importantQuestions.ts").write_text("import { GRADE12_NEPALI_IMPORTANT_QUESTIONS } from './grade12NepaliImportantQuestions';\\nexport const IMPORTANT_QUESTIONS: ImportantQuestion[] = [\\n  ...GRADE12_NEPALI_IMPORTANT_QUESTIONS,\\n];\\n", encoding="utf-8")
-        (data / "modelPapers.ts").write_text("import { BASIC_SECONDARY_MODEL_PAPERS } from './basicSecondaryModelPapers';\\nexport const MODEL_PAPERS: ModelPaper[] = [\\n  ...BASIC_SECONDARY_MODEL_PAPERS,\\n];\\n", encoding="utf-8")
-        (data / "notices.ts").write_text("export interface NoticeItem { id: string }\\nexport const NOTICES: NoticeItem[] = [\\n];\\n", encoding="utf-8")
-        (data / "results.ts").write_text("export interface ResultItem { id: string }\\nexport const OFFICIAL_RESULTS: ResultItem[] = [\\n];\\n", encoding="utf-8")
-        (data / "academicCalendar.ts").write_text("export interface CalendarEvent { id: string }\\nexport const ACADEMIC_CALENDAR_EVENTS: CalendarEvent[] = [\\n];\\n", encoding="utf-8")
+        (data / "questions.ts").write_text("import { EDITOR_SCHOOL_QUESTIONS } from './editorGeneratedSchoolQuestions';\nimport { CORE_SOLVED_QUESTIONS } from './core';\nexport const SOLVED_QUESTIONS = [\n  ...CORE_SOLVED_QUESTIONS,\n];\n", encoding="utf-8")
+        (data / "assignments.ts").write_text("import { BASIC_SECONDARY_ASSIGNMENTS } from './basicSecondaryAssignments';\nexport const ASSIGNMENTS = [\n  ...BASIC_SECONDARY_ASSIGNMENTS,\n];\n", encoding="utf-8")
+        (data / "importantQuestions.ts").write_text("import { GRADE12_NEPALI_IMPORTANT_QUESTIONS } from './grade12NepaliImportantQuestions';\nexport const IMPORTANT_QUESTIONS: ImportantQuestion[] = [\n  ...GRADE12_NEPALI_IMPORTANT_QUESTIONS,\n];\n", encoding="utf-8")
+        (data / "modelPapers.ts").write_text("import { BASIC_SECONDARY_MODEL_PAPERS } from './basicSecondaryModelPapers';\nexport const MODEL_PAPERS: ModelPaper[] = [\n  ...BASIC_SECONDARY_MODEL_PAPERS,\n];\n", encoding="utf-8")
+        (data / "notices.ts").write_text("export interface NoticeItem { id: string }\nexport const NOTICES: NoticeItem[] = [\n];\n", encoding="utf-8")
+        (data / "results.ts").write_text("export interface ResultItem { id: string }\nexport const OFFICIAL_RESULTS: ResultItem[] = [\n];\n", encoding="utf-8")
+        (data / "academicCalendar.ts").write_text("export interface CalendarEvent { id: string }\nexport const ACADEMIC_CALENDAR_EVENTS: CalendarEvent[] = [\n];\n", encoding="utf-8")
         # Existing + new public/protected Bachelor resources must be partitioned correctly.
         old_content = data / "bachelors/editor-content/existing"
         old_content.mkdir(parents=True, exist_ok=True)
