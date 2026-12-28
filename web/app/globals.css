@@ -3171,3 +3171,19 @@ html[data-theme="dark"]{--color-primary:#73BB79;--color-primary-rgb:115 187 121;
 @media(min-width:1024px){.neb-grade-page__grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:639px){.neb-grade-page__filter-row{align-items:flex-start}.neb-grade-page__filter-row>*{max-width:100%}.neb-grade-page__stream-filters{max-width:none}.neb-grade-page__subject-card,.neb-grade-page__directory-card{padding:var(--space-md)}}
 :where(input:not([type="checkbox"]):not([type="radio"]),select,textarea){border-radius:var(--radius-sm);font-family:var(--font-body)}
+
+
+/* Priority 4: maintain readable homepage controls and grade-card copy in dark mode. */
+html[data-theme="dark"] .site-header button[aria-label="Search learning resources"] {
+  border-color: #465D4C !important;
+  background-color: #22342A !important;
+  color: #E6EEE8 !important;
+}
+html[data-theme="dark"] .site-header button[aria-label="Search learning resources"] span {
+  color: #E6EEE8 !important;
+}
+html[data-theme="dark"] .site-home .homepage-grade-card-nepali,
+html[data-theme="dark"] .site-home .homepage-grade-card-secondary,
+html[data-theme="dark"] .site-home .homepage-grade-card-secondary * {
+  color: #E6EEE8 !important;
+}
