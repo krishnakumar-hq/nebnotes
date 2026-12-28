@@ -19,7 +19,7 @@ permissions:
 
 concurrency:
   group: nebnotes-priority4-quality-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   quality:
