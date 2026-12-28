@@ -78,9 +78,10 @@ async function main() {
     });
     assert.equal(patchResponse, undefined);
     assert.ok(captured.url);
-    assert.deepEqual(captured.url?.searchParams.getAll('updateMask.fieldPaths'), ['accountStatus', 'accountStatusUpdatedAt']);
+    assert.deepEqual(captured.url?.searchParams.getAll('updateMask.fieldPaths'), ['uid', 'accountStatus', 'accountStatusUpdatedAt']);
     assert.deepEqual(captured.body, {
       fields: {
+        uid: { stringValue: uid },
         accountStatus: { stringValue: 'deactivated' },
         accountStatusUpdatedAt: { stringValue: '2026-12-27T00:00:00.000Z' },
       },
@@ -95,7 +96,10 @@ async function main() {
         documents: [
           {
             name: `projects/nebnotes-nepal/databases/(default)/documents/users/${uid}`,
-            fields: { accountStatus: { stringValue: 'active' } },
+            fields: {
+              uid: { stringValue: uid },
+              accountStatus: { stringValue: 'active' },
+            },
           },
           {
             name: `projects/nebnotes-nepal/databases/(default)/documents/users/${otherUid}`,
@@ -111,7 +115,21 @@ async function main() {
     assert.equal(listed.get(otherKey)?.uid, otherUid);
     assert.equal(listed.get(otherKey)?.status, 'deleted');
 
-    console.log('PASS: Firebase student account status is fail-closed, owner-updatable, and consistently mapped to D1 student keys.');
+    await assert.rejects(
+      listFirebaseStudentAccounts(idToken, headers, requestUrl, async () => Response.json({
+        documents: [{
+          name: `projects/nebnotes-nepal/databases/(default)/documents/users/${uid}`,
+          fields: {
+            uid: { stringValue: otherUid },
+            accountStatus: { stringValue: 'active' },
+          },
+        }],
+      })),
+      /does not match its document path/,
+      'An existing mismatched UID must stop reconciliation before any account-control writes'
+    );
+
+    console.log('PASS: Firebase account controls backfill only missing legacy UIDs, reject mismatched identities, and map D1 student keys consistently.');
   } finally {
     if (previousProject === undefined) delete process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
     else process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID = previousProject;
