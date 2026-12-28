@@ -12,6 +12,15 @@ type FirestoreDocument = {
 export interface FirebaseStudentAccount {
   uid: string;
   status: FirebaseStudentAccountState;
+  /** True when the document path is authoritative but the legacy profile lacks its stored uid field. */
+  uidBackfillRequired: boolean;
+}
+
+export function needsFirebaseStudentAccountControlWrite(
+  account: FirebaseStudentAccount,
+  effectiveStatus: FirebaseStudentAccountStatus
+): boolean {
+  return account.status !== effectiveStatus || account.uidBackfillRequired;
 }
 
 const DEFAULT_FIREBASE_PROJECT_ID = 'nebnotes-nepal';
@@ -184,7 +193,11 @@ export async function listFirebaseStudentAccounts(
       if (matches.has(studentKey)) {
         throw new Error('Multiple Firebase identities match one student analytics record.');
       }
-      matches.set(studentKey, { uid, status: parseStatus(document) });
+      matches.set(studentKey, {
+        uid,
+        status: parseStatus(document),
+        uidBackfillRequired: !hasStoredUid,
+      });
     }
 
     pageToken = typeof pageData.nextPageToken === 'string' && pageData.nextPageToken
