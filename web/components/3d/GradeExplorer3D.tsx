@@ -38,7 +38,7 @@ export const GradeExplorer3D: React.FC = () => {
                   <span className={`mb-2.5 inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${badge.color}`}>
                     {badge.label}
                   </span>
-                  <div className="homepage-grade-card-title text-xl font-extrabold tracking-tight text-[#1D1D1F] transition-colors group-hover:text-[#005A96] sm:text-2xl">
+                  <div className="homepage-grade-card-title text-xl font-extrabold tracking-tight text-[#1D1D1F] transition-colors sm:text-2xl">
                     Class {grade.id}
                   </div>
                   <p className="homepage-grade-card-nepali mt-0.5 truncate font-nepali text-[12px] text-[#48564D]">
