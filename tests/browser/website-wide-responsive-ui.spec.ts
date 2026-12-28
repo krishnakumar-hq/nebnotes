@@ -115,6 +115,8 @@ const representativeResponsiveRoutes = Array.from(new Set([
 
 const responsiveWidths = [
   { name: 'small-mobile', width: 320 },
+  { name: 'mobile-375', width: 375 },
+  { name: 'mobile-390', width: 390 },
   { name: 'mobile-boundary', width: 481 },
   { name: 'tablet', width: 768 },
   { name: 'small-laptop', width: 1024 },
