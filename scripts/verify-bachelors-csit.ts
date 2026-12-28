@@ -396,6 +396,63 @@ function runVerification() {
   assert(adminDashboard.includes('nebnotes:csit-template-handoff') && adminDashboard.includes('setBachelorBlocks([{ id: \'csit-template-'), 'CSIT templates can populate the existing protected course editor as a draft');
 
 
+  // 11A. MTH117 Unit 6 resource order, question counts, and presentation contract
+  const mth117Unit6 = SERVER_PROTECTED_BACHELOR_RESOURCES.filter(
+    (resource) => resource.courseId === 'csit-2079-mth117' && resource.unitNumber === 6
+  );
+  assert(
+    mth117Unit6.map((resource) => resource.resourceType).join(',') ===
+      'notes,assignments,solved_questions,mcqs,resources',
+    'MTH117 Unit 6 resources render in notes → primary questions → additional questions → written MCQs → formula sheet order'
+  );
+  const mth117Unit6Primary = mth117Unit6.find((resource) => resource.resourceType === 'assignments');
+  const mth117Unit6Additional = mth117Unit6.find((resource) => resource.resourceType === 'solved_questions');
+  const mth117Unit6Mcqs = mth117Unit6.find((resource) => resource.resourceType === 'mcqs');
+  const mth117Unit6Formula = mth117Unit6.find((resource) => resource.resourceType === 'resources');
+  assert(mth117Unit6Primary?.questions?.length === 3, 'MTH117 Unit 6 retains all 3 primary questions');
+  assert(mth117Unit6Primary?.title === 'Unit 6 — Primary Questions & Solutions', 'MTH117 Unit 6 primary resource has the correct student-facing title');
+  assert(
+    mth117Unit6Additional?.questions?.length === 26 &&
+      mth117Unit6Additional.title === 'Unit 6 — Additional Questions & Complete Solutions',
+    'MTH117 Unit 6 combines all 10 existing and 16 newly supplied solutions into 26 additional questions'
+  );
+  assert(
+    (mth117Unit6Additional?.questions ?? []).every((question) =>
+      typeof question.answer === 'string' &&
+      question.answer.trim().length > 0 &&
+      !/\\*\\*Step\\s+\\d+:/i.test(question.answer)
+    ),
+    'MTH117 Unit 6 additional questions all have solutions without numbered Step headings'
+  );
+  assert(mth117Unit6Mcqs?.questions?.length === 12, 'MTH117 Unit 6 preserves all 12 written MCQs');
+  assert(
+    mth117Unit6Formula?.title === 'Unit 6 — Formula Sheet' &&
+      mth117Unit6Formula.resourceType === 'resources' &&
+      (mth117Unit6.at(-1)?.id === mth117Unit6Formula.id),
+    'MTH117 Unit 6 keeps the formula sheet as the final resource and outside the Past Questions category'
+  );
+  assert(
+    Boolean(mth117Unit6[0]?.content.includes('F\\\\\\\'') === false),
+    'MTH117 Unit 6 note content remains present'
+  );
+  assert(
+    !mth117Unit6.some((resource) =>
+      /Assignment 5|James Stewart|Thomas’ Calculus|Common Mistakes to Avoid|## References/.test(
+        resource.title + '\\n' + resource.summary + '\\n' + resource.content
+      )
+    ),
+    'MTH117 Unit 6 removes the Assignment 5 label, textbook references, and Common Mistakes section'
+  );
+  const mth117CourseDetail = fs.readFileSync(
+    path.join(__dirname, '../web/components/bachelors/CsitCourseDetailView.tsx'),
+    'utf8'
+  );
+  assert(
+    mth117CourseDetail.includes("!(course.courseCode === 'MTH117' && focusedUnit.unitNumber === 6)") &&
+      mth117CourseDetail.includes("resources.some((r) =>"),
+    'MTH117 Unit 6 hides the separate published-MCQ panel and does not render an empty Past Questions card'
+  );
+
   // 12. Security & Admin permission checks
   const rules = fs.readFileSync(path.join(__dirname, '../firestore.rules'), 'utf8');
   assert(rules.includes('bachelor_state') && rules.includes('isAdmin()'), 'Firestore rules protect Bachelor\'s user state and admin content');
