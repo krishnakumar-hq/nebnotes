@@ -27,10 +27,19 @@ export const REAUTH_MAX_AGE_SECONDS = 900; // 15 minutes
 export const PRIMARY_SUPER_ADMIN_UID = 'EOEsG9lRroa5NjqAnGLSOU8VWi93';
 export const PRIMARY_SUPER_ADMIN_EMAIL = 'thisiskrishnashah@gmail.com';
 
+type ReauthProofDiagnosticCode =
+  | 'REAUTH_PROOF_INVALID'
+  | 'REAUTH_PROOF_UID_MISMATCH'
+  | 'REAUTH_PROOF_REPLAYED'
+  | 'REAUTH_PROOF_EXPIRED'
+  | 'REAUTH_PROOF_ACTION_MISMATCH'
+  | 'REAUTH_PROOF_RESOURCE_MISMATCH'
+  | 'REAUTH_PROOF_INTENT_MISMATCH';
+
 export interface StaffAuthResult {
   authorized: boolean;
   status: 200 | 401 | 403 | 503;
-  diagnosticCode?: FirebaseTokenDiagnosticCode | 'AUTH_STATUS_UNAVAILABLE';
+  diagnosticCode?: FirebaseTokenDiagnosticCode | 'AUTH_STATUS_UNAVAILABLE' | ReauthProofDiagnosticCode;
   code?:
     | 'UNAUTHENTICATED'
     | 'INVALID_TOKEN'
