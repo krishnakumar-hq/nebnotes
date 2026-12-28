@@ -129,7 +129,21 @@ async function main() {
       'An existing mismatched UID must stop reconciliation before any account-control writes'
     );
 
-    console.log('PASS: Firebase account controls backfill only missing legacy UIDs, reject mismatched identities, and map D1 student keys consistently.');
+    await assert.rejects(
+      listFirebaseStudentAccounts(idToken, headers, requestUrl, async () => Response.json({
+        documents: [{
+          name: `projects/nebnotes-nepal/databases/(default)/documents/users/${uid}`,
+          fields: {
+            uid: { stringValue: '' },
+            accountStatus: { stringValue: 'active' },
+          },
+        }],
+      })),
+      /UID field is malformed/,
+      'An empty but present stored UID must not be mistaken for a legacy missing UID'
+    );
+
+    console.log('PASS: Firebase account controls backfill only genuinely missing legacy UIDs, reject malformed or mismatched identities, and map D1 student keys consistently.');
   } finally {
     if (previousProject === undefined) delete process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
     else process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID = previousProject;
