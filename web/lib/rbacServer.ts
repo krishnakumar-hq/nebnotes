@@ -567,8 +567,9 @@ export async function requirePermission(
       if (!proofDb) {
         return {
           authorized: false,
-          status: 403,
-          code: 'REAUTH_REQUIRED',
+          status: 503,
+          code: 'AUTH_STATUS_UNAVAILABLE',
+          diagnosticCode: 'REAUTH_STORAGE_UNAVAILABLE',
           uid: verified.uid,
           email: verified.email,
           role: resolved.role,
@@ -576,7 +577,7 @@ export async function requirePermission(
           isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
           authTime,
           idToken,
-          error: 'Security verification database is unavailable.',
+          error: 'Security verification storage is unavailable. Check the ANALYTICS_DB binding and confirm migration 0017_admin_reauth_and_governance.sql is applied before retrying.',
         };
       }
       const primaryBinding = {
