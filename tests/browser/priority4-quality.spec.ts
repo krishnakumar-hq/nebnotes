@@ -156,11 +156,25 @@ test('keyboard skip navigation works and key public screens pass axe WCAG 2.1 AA
   await page.getByRole('button', { name: 'Switch to dark theme' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
-  // Grade cards animate their text and surface colors during a theme change.
-  // Wait for the intended dark palette itself (not a fixed delay) before the
-  // WCAG audit, and guard the final color contract as well.
+  // The production theme switch uses a 560ms View Transition reveal in
+  // browsers that support it. Wait for that actual pseudo-element animation
+  // to finish before axe inspects contrast; do not audit the old-theme snapshot
+  // while it is still visually covering the newly themed DOM.
+  const supportsThemeViewTransition = await page.evaluate(() =>
+    typeof (document as Document & { startViewTransition?: unknown }).startViewTransition === 'function'
+    && !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+  if (supportsThemeViewTransition) {
+    const viewTransitionAnimationName = () => page.evaluate(() =>
+      getComputedStyle(document.documentElement, '::view-transition-new(root)').animationName,
+    );
+    await expect.poll(viewTransitionAnimationName, { timeout: 5_000 }).toBe('theme-ink-reveal');
+    await expect.poll(viewTransitionAnimationName, { timeout: 5_000 }).toBe('none');
+  }
+
+  // Assert the settled, normal (not hovered) dark-card palette before WCAG.
   const firstGradeCard = page.locator('.homepage-grade-card').first();
-  await expect(firstGradeCard).toHaveCSS('background-color', 'rgb(16, 26, 20)');
+  await expect(firstGradeCard).toHaveCSS('background-color', 'rgb(24, 37, 28)');
   await expect(firstGradeCard.locator('.homepage-grade-card-title')).toHaveCSS('color', 'rgb(241, 246, 242)');
   await expect(firstGradeCard.locator('.homepage-grade-card-secondary').first()).toHaveCSS('color', 'rgb(255, 255, 255)');
   await expect(firstGradeCard.locator('.homepage-grade-card-secondary').last()).toHaveCSS('color', 'rgb(255, 255, 255)');
