@@ -887,7 +887,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                   : chapter.unitTitle
                   ? [
                       {
-                        label: formatCurriculumUnitTitle(chapter.unitNumber ?? chapter.number, chapter.unitTitle),
+                        label: formatCurriculumUnitTitle(chapter.unitNumber, chapter.unitTitle),
                         href: `/subjects/${subject.id}?unit=${chapter.unitNumber}`,
                       },
                       {
