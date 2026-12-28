@@ -14,22 +14,42 @@ const viewports = [
 
 const pages = [
   { name: 'homepage', path: '/' },
+  { name: 'grade-directory', path: '/grades' },
+  { name: 'grade-6', path: '/grades/6' },
+  { name: 'grade-10', path: '/grades/10' },
+  { name: 'grade-11', path: '/grades/11' },
   { name: 'grade-12', path: '/grades/12' },
+  { name: 'subject-directory', path: '/subjects' },
   { name: 'subject-index', path: '/subjects/g12-sci-chem' },
+  { name: 'physics-subject', path: '/subjects/g12-sci-phy' },
   { name: 'chapter-reading', path: '/subjects/g12-sci-chem/chapters/g12-chem-c01' },
+  { name: 'pdf-reader', path: '/subjects/g11-sci-math/chapters/g11-mat-text-c10' },
   { name: 'english-subject', path: '/subjects/g12-eng' },
-  { name: 'nepali-subject', path: '/subjects/g12-nep' },
+  { name: 'nepali-subject', path: '/subjects/g11-nep' },
   { name: 'academic-reading', path: '/bachelors/csit/semester-1/csc114-introduction-to-information-technology/unit-1' },
   { name: 'protected-csit-unit-gate', path: '/bachelors/csit/semester-1/csc114-introduction-to-information-technology/unit-2' },
-  { name: 'dashboard-auth-gate', path: '/dashboard' },
   { name: 'student-profile', path: '/profile' },
-  { name: 'question-bank', path: '/solutions' },
+  { name: 'dashboard-auth-gate', path: '/dashboard' },
+  { name: 'solutions-question-bank', path: '/solutions' },
+  { name: 'mcq-practice', path: '/solutions?type=mcq#question-bank-mcq-practice' },
+  { name: 'important-questions', path: '/important-questions' },
   { name: 'model-papers', path: '/model-papers' },
+  { name: 'assignments', path: '/assignments' },
   { name: 'study-tools', path: '/study-tools' },
   { name: 'ai-solver', path: '/ai-solver' },
+  { name: 'notices', path: '/notices' },
+  { name: 'notice-detail', path: '/notices/neb-annual-exam-schedule-2083-2084' },
   { name: 'academic-calendar', path: '/calendar' },
+  { name: 'about', path: '/about' },
+  { name: 'community', path: '/community' },
+  { name: 'guides', path: '/guides' },
+  { name: 'glossary', path: '/glossary' },
   { name: 'student-sign-in', path: '/auth/login' },
+  { name: 'student-registration', path: '/auth/register' },
+  { name: 'password-reset', path: '/auth/forgot-password' },
+  { name: 'email-verification', path: '/auth/verify-email?email=student%40example.test' },
   { name: 'admin-sign-in', path: '/admin/login' },
+  { name: 'admin-auth-gate', path: '/admin' },
   { name: 'developer-sign-in', path: '/developer/login' },
   { name: 'developer-auth-gate', path: '/developer' },
 ];
@@ -282,6 +302,7 @@ async function verifyLessonContentLayout(
 
 for (const route of pages) {
   test(`${route.name} fits every required viewport and captures the rendered page`, async ({ page }) => {
+    test.setTimeout(180_000);
     const pageErrors: string[] = [];
     const appConsoleErrors: string[] = [];
     const externalConsoleErrors: string[] = [];
@@ -323,6 +344,27 @@ for (const route of pages) {
       if (route.name === 'dashboard-auth-gate') {
         await page.waitForURL('**/auth/login**', { timeout: 10_000 });
       }
+      if (route.name === 'student-sign-in') {
+        await expect(page.getByRole('heading', { name: 'Welcome Back' })).toBeVisible({ timeout: 30_000 });
+        await expect(page.locator('#student-email')).toBeVisible();
+        await expect(page.locator('#student-password')).toBeVisible();
+      }
+      if (route.name === 'admin-sign-in') {
+        await expect(page.getByRole('heading', { name: 'Administrator Portal' })).toBeVisible({ timeout: 30_000 });
+        await expect(page.locator('#admin-email')).toBeVisible();
+        await expect(page.locator('#admin-password')).toBeVisible();
+      }
+      if (route.name === 'student-registration') {
+        await expect(page.getByRole('heading', { name: 'Create Student Account' })).toBeVisible({ timeout: 30_000 });
+        await expect(page.locator('#student-name')).toBeVisible();
+      }
+      if (route.name === 'password-reset') {
+        await expect(page.getByRole('heading', { name: 'Forgot Password?' })).toBeVisible({ timeout: 30_000 });
+        await expect(page.locator('#reset-email')).toBeVisible();
+      }
+      if (route.name === 'email-verification') {
+        await expect(page.getByRole('heading', { name: 'Check Your Email' })).toBeVisible({ timeout: 30_000 });
+      }
       if (route.name === 'grade-directory') {
         await expect(page.getByRole('heading', { name: 'Curriculum Standards: Grades 6 to 12' })).toBeVisible({ timeout: 30_000 });
         await expect(page.locator('.neb-grade-page__directory-card').first()).toBeVisible();
@@ -342,6 +384,28 @@ for (const route of pages) {
         await expect(page.getByRole('heading', { name: 'Chemistry', exact: true })).toBeVisible({ timeout: 30_000 });
         await expect(page.getByRole('heading', { name: 'Curriculum Structure & Lessons' })).toBeVisible();
       }
+      if (route.name === 'subject-directory') {
+        await expect(page.getByRole('heading', { name: 'Explore Subjects' })).toBeVisible({ timeout: 30_000 });
+      }
+      if (route.name === 'physics-subject') {
+        await expect(page.getByRole('heading', { name: 'Physics', exact: true })).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByRole('heading', { name: 'Curriculum Structure & Lessons' })).toBeVisible();
+      }
+      if (route.name === 'pdf-reader') {
+        // Wait for the PDF.js viewer to render the authored Grade 11 textbook PDF.
+        await expect(page.getByRole('button', { name: 'Zoom in' })).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByRole('img', { name: 'PDF page 1' })).toBeVisible({ timeout: 30_000 });
+        await expect(page.locator('figure[aria-label*="Pair of Straight Lines"]')).toBeVisible();
+      }
+      if (route.name === 'mcq-practice') {
+        const practice = page.locator('#question-bank-mcq-practice');
+        await expect(practice).toBeVisible({ timeout: 30_000 });
+        await expect(practice.getByRole('heading', { name: 'MCQ practice' })).toBeVisible();
+        await expect(page.locator('#question-bank-mcq-practice-quiz')).toBeVisible();
+      }
+      if (route.name === 'solutions-question-bank') {
+        await expect(page.getByRole('heading', { name: 'Question Bank' })).toBeVisible({ timeout: 30_000 });
+      }
       if (route.name === 'english-subject') {
         await expect(page.getByRole('heading', { name: 'Grade 12 Compulsory English' })).toBeVisible({ timeout: 30_000 });
         await expect(page.locator('#sec-lang-dev')).toBeVisible();
@@ -357,6 +421,35 @@ for (const route of pages) {
         await expect(page.getByRole('heading', { name: /Nepali–English Calendar/ })).toBeVisible({ timeout: 30_000 });
         await expect(page.getByRole('status', { name: 'Loading published academic events' })).toHaveCount(0, { timeout: 30_000 });
         await expect(page.locator('.calendar-content-transition')).toBeVisible();
+      }
+      if (route.name === 'important-questions') {
+        await expect(page.getByRole('heading', { name: 'Important Questions' })).toBeVisible({ timeout: 30_000 });
+      }
+      if (route.name === 'model-papers') {
+        await expect(page.getByRole('heading', { name: /Model Papers/i })).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByText('Loading model papers', { exact: true })).toHaveCount(0);
+      }
+      if (route.name === 'assignments') {
+        await expect(page.getByRole('heading', { name: 'Curriculum Assignment Solutions' })).toBeVisible({ timeout: 30_000 });
+      }
+      if (route.name === 'notices') {
+        await expect(page.getByRole('heading', { name: /Notice Board/i })).toBeVisible({ timeout: 30_000 });
+      }
+      if (route.name === 'notice-detail') {
+        await expect(page.getByRole('heading', { name: /Annual Examination Schedule/i })).toBeVisible({ timeout: 30_000 });
+      }
+      if (route.name === 'about') {
+        await expect(page.getByRole('heading', { name: 'About NEB Notes Nepal' })).toBeVisible();
+      }
+      if (route.name === 'community') {
+        await expect(page.getByRole('heading', { name: /Community/i })).toBeVisible({ timeout: 30_000 });
+      }
+      if (route.name === 'guides') {
+        await expect(page.getByRole('heading', { name: /Student Guides/i })).toBeVisible({ timeout: 30_000 });
+      }
+      if (route.name === 'glossary') {
+        await expect(page.getByRole('heading', { name: 'Glossary and Abbreviations' })).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByRole('region', { name: 'Search and filter glossary' })).toBeVisible();
       }
       if (route.name === 'protected-csit-unit-gate') {
         await expect(page.getByRole('heading', { name: 'Sign In to Access Unit 2' })).toBeVisible();
