@@ -21,7 +21,7 @@ const pages = [
   { name: 'grade-12', path: '/grades/12' },
   { name: 'subject-directory', path: '/subjects' },
   { name: 'subject-index', path: '/subjects/g12-sci-chem' },
-  { name: 'physics-subject', path: '/subjects/g12-sci-phy' },
+  { name: 'physics-subject', path: '/subjects/g12-sci-physics' },
   { name: 'chapter-reading', path: '/subjects/g12-sci-chem/chapters/g12-chem-c01' },
   { name: 'pdf-reader', path: '/subjects/g11-sci-math/chapters/g11-mat-text-c10' },
   { name: 'english-subject', path: '/subjects/g12-eng' },
@@ -342,7 +342,12 @@ for (const route of pages) {
       const response = await page.goto(route.path, { waitUntil: 'domcontentloaded' });
       expect(response?.status(), `${route.path} at ${viewport.name}`).toBeLessThan(400);
       if (route.name === 'dashboard-auth-gate') {
-        await page.waitForURL('**/auth/login**', { timeout: 10_000 });
+        await page.waitForURL('**/auth/login**', { timeout: 20_000 });
+        await expect(page.getByRole('heading', { name: 'Welcome Back' })).toBeVisible({ timeout: 30_000 });
+      }
+      if (route.name === 'admin-auth-gate') {
+        await page.waitForURL('**/admin/login**', { timeout: 20_000 });
+        await expect(page.getByRole('heading', { name: 'Administrator Portal' })).toBeVisible({ timeout: 30_000 });
       }
       if (route.name === 'student-sign-in') {
         await expect(page.getByRole('heading', { name: 'Welcome Back' })).toBeVisible({ timeout: 30_000 });
@@ -385,7 +390,7 @@ for (const route of pages) {
         await expect(page.getByRole('heading', { name: 'Curriculum Structure & Lessons' })).toBeVisible();
       }
       if (route.name === 'subject-directory') {
-        await expect(page.getByRole('heading', { name: 'Explore Subjects' })).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByRole('heading', { name: 'Curriculum Subjects Directory' })).toBeVisible({ timeout: 30_000 });
       }
       if (route.name === 'physics-subject') {
         await expect(page.getByRole('heading', { name: 'Physics', exact: true })).toBeVisible({ timeout: 30_000 });
@@ -423,26 +428,26 @@ for (const route of pages) {
         await expect(page.locator('.calendar-content-transition')).toBeVisible();
       }
       if (route.name === 'important-questions') {
-        await expect(page.getByRole('heading', { name: 'Important Questions' })).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByRole('heading', { name: 'High-Yield & Frequently Examined Questions' })).toBeVisible({ timeout: 30_000 });
       }
       if (route.name === 'model-papers') {
-        await expect(page.getByRole('heading', { name: /Model Papers/i })).toBeVisible({ timeout: 30_000 });
-        await expect(page.getByText('Loading model papers', { exact: true })).toHaveCount(0);
+        await expect(page.getByRole('heading', { name: 'Model Papers & Past Papers' })).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByText('Checking published Admin papers…', { exact: true })).toHaveCount(0, { timeout: 30_000 });
       }
       if (route.name === 'assignments') {
         await expect(page.getByRole('heading', { name: 'Curriculum Assignment Solutions' })).toBeVisible({ timeout: 30_000 });
       }
       if (route.name === 'notices') {
-        await expect(page.getByRole('heading', { name: /Notice Board/i })).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByRole('heading', { name: 'Notices & Official Announcements' })).toBeVisible({ timeout: 30_000 });
       }
       if (route.name === 'notice-detail') {
-        await expect(page.getByRole('heading', { name: /Annual Examination Schedule/i })).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByRole('heading', { name: /NEB Annual Academic & Examination Schedule Published/ })).toBeVisible({ timeout: 30_000 });
       }
       if (route.name === 'about') {
         await expect(page.getByRole('heading', { name: 'About NEB Notes Nepal' })).toBeVisible();
       }
       if (route.name === 'community') {
-        await expect(page.getByRole('heading', { name: /Community/i })).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByRole('heading', { name: 'Ask & Resolve Academic Doubts' })).toBeVisible({ timeout: 30_000 });
       }
       if (route.name === 'guides') {
         await expect(page.getByRole('heading', { name: /Student Guides/i })).toBeVisible({ timeout: 30_000 });
@@ -483,7 +488,7 @@ for (const route of pages) {
         await verifyLessonContentLayout(page, viewport.name, viewport.width, route.name === 'academic-reading');
       }
       await expect(page.locator('body')).toBeVisible();
-      if (route.name === 'question-bank') {
+      if (route.name === 'solutions-question-bank') {
         await expect(page.getByRole('navigation', { name: 'Question bank pagination' })).toBeVisible();
         await expect(page.locator('.question-bank-card')).toHaveCount(20);
       }
