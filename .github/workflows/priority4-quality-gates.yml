@@ -43,7 +43,7 @@ jobs:
         run: npm ci
 
       - name: Install pinned audit tools without changing the lockfile
-        run: npm install --no-save --package-lock=false --ignore-scripts axe-core@4.14.1 @lhci/cli@0.15.1
+        run: npm install --no-save --package-lock=false --ignore-scripts axe-core@4.14.1 @lhci/cli@0.18.0
 
       - name: Install Chromium, Firefox and WebKit
         run: npx playwright install --with-deps chromium firefox webkit
@@ -78,7 +78,7 @@ jobs:
         run: |
           set -euo pipefail
           preview_log="$RUNNER_TEMP/nebnotes-lighthouse-preview.log"
-          npm --prefix web run cloudflare:preview -- --env preview --port 3000 --persist-to "web/.wrangler/e2e-state" > "$preview_log" 2>&1 &
+          npm --prefix web run cloudflare:preview -- --env preview --port 3000 --persist-to ".wrangler/e2e-state" > "$preview_log" 2>&1 &
           preview_pid=$!
           trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
 

@@ -162,11 +162,15 @@ test('keyboard skip navigation works and key public screens pass axe WCAG 2.1 AA
 test('calendar loading, error announcement and retry recovery all work', async ({ page }) => {
   test.setTimeout(60_000);
   let requestCount = 0;
+  let releaseFirstRequest!: () => void;
+  const firstRequestGate = new Promise<void>((resolve) => {
+    releaseFirstRequest = resolve;
+  });
 
   await page.route('**/api/public-calendar-events**', async (route) => {
     requestCount += 1;
     if (requestCount === 1) {
-      await new Promise((resolve) => setTimeout(resolve, 450));
+      await firstRequestGate;
       await route.fulfill({
         status: 503,
         contentType: 'application/json',
@@ -181,11 +185,16 @@ test('calendar loading, error announcement and retry recovery all work', async (
     });
   });
 
-  await page.goto('/calendar');
-  await expect(page.getByRole('status', { name: 'Loading published academic events' })).toBeVisible();
-  await expect(page.getByRole('alert')).toContainText('Published academic events could not be loaded.');
-  await page.getByRole('button', { name: 'Retry event updates' }).click();
-  await expect(page.getByRole('alert')).toHaveCount(0);
-  await expect(page.getByRole('status', { name: 'Loading published academic events' })).toHaveCount(0);
-  expect(requestCount, 'Retry should make a second request to the event feed').toBeGreaterThanOrEqual(2);
+  try {
+    await page.goto('/calendar');
+    await expect(page.getByRole('status', { name: 'Loading published academic events' })).toBeVisible();
+    releaseFirstRequest();
+    await expect(page.getByRole('alert')).toContainText('Published academic events could not be loaded.');
+    await page.getByRole('button', { name: 'Retry event updates' }).click();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(page.getByRole('status', { name: 'Loading published academic events' })).toHaveCount(0);
+    expect(requestCount, 'Retry should make a second request to the event feed').toBeGreaterThanOrEqual(2);
+  } finally {
+    releaseFirstRequest();
+  }
 });
