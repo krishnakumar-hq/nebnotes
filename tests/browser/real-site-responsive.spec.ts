@@ -469,12 +469,12 @@ for (const route of pages) {
         // The /solutions?type=mcq deep link intentionally opens the practice
         // quiz. Verify that initial state, then exercise the close/start control.
         await expect(quiz).toBeVisible();
-        await expect(quiz.getByRole('heading', { name: 'Question Bank MCQ Practice' })).toBeVisible();
+        await expect(quiz.getByText('Practice Quiz • Question Bank MCQ Practice', { exact: true })).toBeVisible();
         await practice.getByRole('button', { name: 'Close practice' }).click();
         await expect(quiz).toHaveCount(0);
         await practice.getByRole('button', { name: 'Start MCQ practice' }).click();
         await expect(quiz).toBeVisible();
-        await expect(quiz.getByRole('heading', { name: 'Question Bank MCQ Practice' })).toBeVisible();
+        await expect(quiz.getByText('Practice Quiz • Question Bank MCQ Practice', { exact: true })).toBeVisible();
       }
       if (route.name === 'solutions-question-bank') {
         await expect(page.getByRole('heading', { name: 'Question Bank' })).toBeVisible({ timeout: 30_000 });
