@@ -142,6 +142,7 @@ includes(editorialWorkspace, /source: 'school'.*status: mapStatus/s, 'School edi
 includes(editorialWorkspace, /source: 'school',\s*id: selected\.id,\s*version: selected\.version/s, 'School review must use the loaded content version.');
 includes(editorialWorkspace, /historyFor=/, 'Editorial revision history must call the supported managed-content history parameter.');
 includes(editorialWorkspace, /approved_pending_content/, 'Approved metadata-only submissions must remain distinct from publishable resources.');
+includes(editorialWorkspace, /Approved · awaiting publication/, 'Editorial queue must show a clear approval-versus-publication label.');
 includes(editorialWorkspace, /describeFailure\('review submissions', subRes\)/, 'The editorial queue must display backend migration and storage diagnostics instead of only an HTTP status.');
 
 const bachelorApi = read('web/app/api/admin/bachelor-resources/route.ts');
@@ -174,5 +175,6 @@ includes(staffRolesApi, /email: auth\.email \|\| row\.email/, 'The primary Super
 includes(staffRolesApi, /newRole === 'SUPER_ADMIN' && auth\.uid !== PRIMARY_SUPER_ADMIN_UID/, 'Only the immutable primary owner may grant the Super Admin role.');
 includes(read('web/lib/rbacServer.ts'), /PRIMARY_SUPER_ADMIN_UID = 'EOEsG9lRroa5NjqAnGLSOU8VWi93'/, 'The established primary-owner UID must remain unchanged.');
 includes(read('web/components/admin/AdminGovernancePanels.tsx'), /verified Firebase UID/, 'Staff role assignment must explain the verified UID requirement.');
+includes(read('web/components/admin/AdminCustomPermissionProfileManager.tsx'), /use the Staff Roles panel above/, 'Custom permissions must clearly distinguish staff-role assignment from permission restriction.');
 
 console.log('P2 academic authoring, portability, curriculum, RBAC and admin student-service contracts verified.');
