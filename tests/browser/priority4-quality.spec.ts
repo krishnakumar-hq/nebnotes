@@ -38,6 +38,60 @@ async function visitPublicRoute(page: Page, route: string) {
   expect(metadata.viewport, `${route} needs a responsive viewport meta tag`).toContain('width=device-width');
 }
 
+async function waitForDarkHomepageGradeCardSurface(page: Page, label: string) {
+  // The Navbar uses a 560ms View Transition when switching themes. Wait for the
+  // underlying card style to settle before sampling computed contrast values.
+  await expect.poll(
+    () => page.locator('.homepage-grade-card').first().evaluate((card) => getComputedStyle(card).backgroundColor),
+    { message: label + ': dark grade-card surface should be applied after the theme transition', timeout: 4_000 }
+  ).toBe('rgb(16, 26, 20)');
+}
+
+async function expectHomepageGradeCardsAccessible(page: Page, label: string) {
+  const contrastResults = await page.locator('.homepage-grade-card').evaluateAll((cards) => {
+    const parseRgb = (value: string) => {
+      const parts = value.match(/[0-9.]+/g)?.map(Number) || [];
+      return parts.length >= 3 ? parts.slice(0, 3) : [0, 0, 0];
+    };
+    const luminance = (value: string) => {
+      const [red, green, blue] = parseRgb(value).map((channel) => {
+        const normalized = channel / 255;
+        return normalized <= 0.04045
+          ? normalized / 12.92
+          : ((normalized + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+    };
+    const ratio = (foreground: string, background: string) => {
+      const first = luminance(foreground);
+      const second = luminance(background);
+      return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+    };
+
+    return cards.flatMap((card) => {
+      const background = getComputedStyle(card).backgroundColor;
+      const elements = Array.from(card.querySelectorAll<HTMLElement>(
+        '.homepage-grade-card-title, .homepage-grade-card-nepali, .homepage-grade-card-secondary, .homepage-grade-card-secondary > span'
+      ));
+      return elements.filter((element) => (element.textContent || '').trim().length > 0).map((element) => {
+        const foreground = getComputedStyle(element).color;
+        return {
+          text: (element.textContent || '').trim(),
+          foreground,
+          background,
+          contrast: ratio(foreground, background),
+        };
+      });
+    });
+  });
+
+  expect(contrastResults.length, `${label}: homepage grade-card text is present`).toBeGreaterThan(0);
+  expect(
+    contrastResults.filter((result) => result.contrast < 4.5),
+    `${label}: grade-card text must meet WCAG AA normal-text contrast: ${JSON.stringify(contrastResults)}`
+  ).toEqual([]);
+}
+
 async function runAxeAudit(page: Page, label: string) {
   await page.addScriptTag({ content: axe.source });
   const violations = await page.evaluate(async (tags: string[]) => {
@@ -155,7 +209,12 @@ test('keyboard skip navigation works and key public screens pass axe WCAG 2.1 AA
 
   await page.getByRole('button', { name: 'Switch to dark theme' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await runAxeAudit(page, 'Homepage (dark theme)');
+  await waitForDarkHomepageGradeCardSurface(page, 'Homepage dark theme (default)');
+  await expectHomepageGradeCardsAccessible(page, 'Homepage dark theme (default)');
+  await page.locator('.homepage-grade-card').first().hover();
+  await waitForDarkHomepageGradeCardSurface(page, 'Homepage dark theme (hover)');
+  await expectHomepageGradeCardsAccessible(page, 'Homepage dark theme (hover)');
+  await runAxeAudit(page, 'Homepage (dark theme, first grade card hovered)');
 
   for (const route of ['/auth/login', '/calendar']) {
     await visitPublicRoute(page, route);

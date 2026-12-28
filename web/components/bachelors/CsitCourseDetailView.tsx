@@ -1244,7 +1244,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
           </div>
         )}
 
-        {focusedUnit && activeTab === 'materials' && (
+        {focusedUnit && activeTab === 'materials' && !(course.courseCode === 'MTH117' && focusedUnit.unitNumber === 6) && (
           <PublishedMcqPlayer
             previewOnly={Boolean(previewResource)}
             key={course.id + ':' + focusedUnit.id}
@@ -1260,7 +1260,10 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
           />
         )}
 
-        {focusedUnit && (
+        {focusedUnit && resources.some((r) =>
+          (r.unitId === focusedUnit.id || r.unitNumber === focusedUnit.unitNumber) &&
+          (r.resourceType === 'past_questions' || r.resourceType === 'important_questions')
+        ) && (
           <section
             aria-label="Past Questions"
             className="rounded-2xl border border-[#E5E5EA] bg-white p-5 sm:p-6 space-y-3"

@@ -3251,3 +3251,28 @@ html[data-theme="dark"] .site-home a:hover .homepage-grade-card .homepage-grade-
 html[data-theme="dark"] .site-home a:focus-visible .homepage-grade-card .homepage-grade-card-secondary * {
   color: #FFFFFF !important;
 }
+
+
+/* Dark-mode contrast guard for homepage grade cards.
+   Keep this selector independent of the homepage wrapper so the server-rendered
+   GradeExplorer slot retains contrast in normal, hover, and keyboard-focus states. */
+html[data-theme="dark"] .homepage-grade-card,
+html[data-theme="dark"] .homepage-grade-card:hover,
+html[data-theme="dark"] .homepage-grade-card:focus-within {
+  background-color: #101A14 !important;
+  border-color: #405B48 !important;
+}
+html[data-theme="dark"] .homepage-grade-card-title,
+html[data-theme="dark"] .homepage-grade-card-nepali,
+html[data-theme="dark"] .homepage-grade-card-secondary,
+html[data-theme="dark"] .homepage-grade-card-secondary *,
+html[data-theme="dark"] .homepage-grade-card:hover .homepage-grade-card-title,
+html[data-theme="dark"] .homepage-grade-card:hover .homepage-grade-card-nepali,
+html[data-theme="dark"] .homepage-grade-card:hover .homepage-grade-card-secondary,
+html[data-theme="dark"] .homepage-grade-card:hover .homepage-grade-card-secondary *,
+html[data-theme="dark"] .homepage-grade-card:focus-within .homepage-grade-card-title,
+html[data-theme="dark"] .homepage-grade-card:focus-within .homepage-grade-card-nepali,
+html[data-theme="dark"] .homepage-grade-card:focus-within .homepage-grade-card-secondary,
+html[data-theme="dark"] .homepage-grade-card:focus-within .homepage-grade-card-secondary * {
+  color: #F1F6F2 !important;
+}
