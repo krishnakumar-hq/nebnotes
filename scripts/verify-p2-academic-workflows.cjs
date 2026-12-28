@@ -151,7 +151,7 @@ includes(bachelorApi, /status === 'published' && existing\?\.status !== 'verifie
 const studentAccountApi = read('web/app/api/admin/students/route.ts');
 includes(studentAccountApi, /STUDENT_DIRECTORY_SECRET_UNAVAILABLE/, 'Student Directory must identify a missing pseudonym pepper secret.');
 includes(studentAccountApi, /FIREBASE_RECONCILIATION_UNAVAILABLE/, 'Student Directory must distinguish Firebase reconciliation failures.');
-includes(studentAccountApi, /HTTP \\(\\d\{3\}\\)/, 'Student Directory must preserve and parse the Firestore HTTP status.');
+includes(studentAccountApi, /HTTP \(\\d{3}\)/, 'Student Directory must preserve and parse the Firestore HTTP status.');
 const firebaseAccountApi = read('web/lib/firebaseAccountControls.ts');
 includes(firebaseAccountApi, /Firebase student directory request failed with HTTP/, 'Firebase student reconciliation errors must retain the HTTP status.');
 
