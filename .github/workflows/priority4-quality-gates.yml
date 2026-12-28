@@ -98,7 +98,7 @@ jobs:
       - name: Apply media migrations to the disposable local browser-test database
         run: npx wrangler d1 migrations apply nebnotes-media-preview --local --config web/wrangler.worker.toml --env preview --persist-to web/.wrangler/e2e-state
 
-      - name: Test Priority 4 and website-wide responsive suites on Chromium, Firefox and WebKit
+      - name: Test the full Worker-compatible browser suite on Chromium, Firefox and WebKit
         env:
           CI: 'true'
           NEB_E2E_PRIORITY4_MATRIX: '1'
