@@ -82,6 +82,11 @@ export async function POST(req: NextRequest) {
     primaryOwnerOnly: true,
     requireReauth: true,
     requireReauthProof: true,
+    reauthBinding: {
+      action: 'support_ticket_mutate',
+      resourceType: 'student_support_ticket',
+      resourceId: '*',
+    },
     auditAction: 'support_ticket_mutate',
     auditTarget: '/api/admin/support-tickets',
   });

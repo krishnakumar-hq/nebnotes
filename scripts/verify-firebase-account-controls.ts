@@ -47,6 +47,27 @@ async function main() {
       /malformed/
     );
 
+    for (const status of [401, 403, 429, 500]) {
+      await assert.rejects(
+        getFirebaseStudentAccountStatus(uid, idToken, async () => new Response(null, { status })),
+        new RegExp(`HTTP ${status}`),
+        `Firestore GET failures must preserve HTTP ${status}`
+      );
+      await assert.rejects(
+        setFirebaseStudentAccountStatus(uid, 'deactivated', idToken, '2026-12-27T00:00:00.000Z', async () => new Response(null, { status })),
+        new RegExp(`HTTP ${status}`),
+        `Firestore PATCH failures must preserve HTTP ${status}`
+      );
+    }
+    await assert.rejects(
+      getFirebaseStudentAccountStatus(uid, idToken, async () => { throw new Error('offline'); }),
+      /could not reach Firestore/
+    );
+    await assert.rejects(
+      setFirebaseStudentAccountStatus(uid, 'deactivated', idToken, '2026-12-27T00:00:00.000Z', async () => { throw new Error('offline'); }),
+      /could not reach Firestore/
+    );
+
     const captured: { url?: URL; body?: Record<string, unknown> } = {};
     const patchResponse = await setFirebaseStudentAccountStatus(uid, 'deactivated', idToken, '2026-12-27T00:00:00.000Z', async (input, init) => {
       captured.url = new URL(String(input));
