@@ -71,15 +71,28 @@ const catalogRoutes = Array.from(new Set([
   ]),
 ]));
 
-const sampleChapter = CHAPTERS.find((chapter) => chapter.subjectId === 'g12-sci-chem') ?? CHAPTERS[0];
-const representativeResponsiveRoutes = [
+const representativeSubjectIds = Array.from(new Set([
+  ...GRADES.map((grade) => SUBJECTS.find((subject) => subject.grade === grade.id)?.id),
+  SUBJECTS.find((subject) => subject.id.includes('mgmt'))?.id,
+  SUBJECTS.find((subject) => /english/i.test(subject.name) && subject.grade === '11')?.id,
+].filter((subjectId): subjectId is string => Boolean(subjectId))));
+
+const representativeLessonChapters = [
+  CHAPTERS.find((chapter) => chapter.subjectId === 'g12-sci-chem'),
+  CHAPTERS.find((chapter) => chapter.subjectId === 'g11-sci-math'),
+  CHAPTERS.find((chapter) => chapter.subjectId.includes('mgmt')),
+  CHAPTERS.find((chapter) => chapter.subjectId.includes('eng')),
+].filter((chapter): chapter is (typeof CHAPTERS)[number] => Boolean(chapter));
+
+const sampleBachelorSemester = BACHELOR_SEMESTERS.find((semester) => semester.semesterNumber === 1);
+const sampleBachelorCourse = ALL_BACHELOR_COURSES.find((course) => course.units.some((unit) => unit.unitNumber === 1));
+const sampleBachelorUnit = sampleBachelorCourse?.units.find((unit) => unit.unitNumber === 1);
+const representativeResponsiveRoutes = Array.from(new Set([
   '/',
-  '/grades/8',
-  '/grades/12',
-  '/subjects/g12-sci-chem',
-  ...(sampleChapter
-    ? [`/subjects/${sampleChapter.subjectId}/chapters/${sampleChapter.id}`]
-    : []),
+  '/grades',
+  ...GRADES.map((grade) => `/grades/${grade.id}`),
+  ...representativeSubjectIds.map((subjectId) => `/subjects/${subjectId}`),
+  ...representativeLessonChapters.map((chapter) => `/subjects/${chapter.subjectId}/chapters/${chapter.id}`),
   '/calendar',
   '/notices',
   '/community',
@@ -90,8 +103,15 @@ const representativeResponsiveRoutes = [
   '/auth/verify-email',
   '/admin/profile',
   '/admin/login',
+  '/developer',
   '/developer/login',
-];
+  '/bachelors/csit',
+  ...(sampleBachelorSemester ? [`/bachelors/csit/${sampleBachelorSemester.slug}`] : []),
+  ...(sampleBachelorCourse && sampleBachelorUnit
+    ? [`/bachelors/csit/semester-${sampleBachelorCourse.semesterNumber}/${sampleBachelorCourse.slug}/${sampleBachelorUnit.slug}`]
+    : []),
+  ...(representativeQuestionIds[0] ? [`/questions/${representativeQuestionIds[0]}`] : []),
+]));
 
 const responsiveWidths = [
   { name: 'small-mobile', width: 320 },
