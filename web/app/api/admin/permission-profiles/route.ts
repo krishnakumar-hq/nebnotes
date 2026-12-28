@@ -11,6 +11,27 @@ const HEADERS = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private
 const UID_PATTERN = /^[A-Za-z0-9_-]{6,128}$/;
 const ACTION = 'staff_permission_profile_update';
 const RESOURCE_TYPE = 'staff_permission_profile';
+const PERMISSION_PROFILE_MIGRATION = '0019_p2_academic_workflows.sql';
+
+function isMissingD1Table(error: unknown, table: string): boolean {
+  const message = (error instanceof Error ? error.message : String(error)).toLowerCase();
+  return message.includes('no such table: ' + table.toLowerCase()) ||
+    message.includes('no such table: main.' + table.toLowerCase());
+}
+
+function permissionRegistryUnavailable(migrationRequired = false) {
+  return migrationRequired
+    ? jsonError(
+        'The custom permission registry is not present in ANALYTICS_DB. Apply D1 migration ' + PERMISSION_PROFILE_MIGRATION + ' to the database used by this deployment.',
+        503,
+        'PERMISSION_PROFILE_MIGRATION_REQUIRED'
+      )
+    : jsonError(
+        'The staff permission registry could not be read. Verify the ANALYTICS_DB binding and staff role registry.',
+        503,
+        'PERMISSION_PROFILE_STORAGE_UNAVAILABLE'
+      );
+}
 
 function jsonError(error: string, status: number, code?: string) {
   return NextResponse.json({ error, ...(code ? { code } : {}) }, { status, headers: HEADERS });
@@ -67,8 +88,11 @@ export async function GET(req: NextRequest) {
       staff: (staffResult.results ?? []).filter((row) => isValidStaffRole(row.role) && row.role !== 'SUPER_ADMIN'),
       profiles,
     }, { headers: HEADERS });
-  } catch {
-    return jsonError('The custom permission registry is unavailable. Confirm migration 0019 is applied.', 503, 'PERMISSION_PROFILE_STORAGE_UNAVAILABLE');
+  } catch (error) {
+    if (isMissingD1Table(error, 'staff_permission_profiles')) {
+      return permissionRegistryUnavailable(true);
+    }
+    return permissionRegistryUnavailable(false);
   }
 }
 
@@ -173,7 +197,10 @@ export async function POST(req: NextRequest) {
       customized: !baselineMatches,
       updatedAt: now,
     }, { headers: HEADERS });
-  } catch {
-    return jsonError('The permission profile was not saved. Check D1 migration 0019 and retry.', 503, 'PERMISSION_PROFILE_SAVE_FAILED');
+  } catch (error) {
+    if (isMissingD1Table(error, 'staff_permission_profiles') || isMissingD1Table(error, 'staff_permission_profile_history')) {
+      return permissionRegistryUnavailable(true);
+    }
+    return jsonError('The permission profile was not saved. Verify the ANALYTICS_DB schema and retry.', 503, 'PERMISSION_PROFILE_SAVE_FAILED');
   }
 }

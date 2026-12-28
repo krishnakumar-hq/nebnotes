@@ -13,6 +13,13 @@ import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 
 
 const studentsLimiter = new BoundedRateLimiter(60_000, 40);
+const STUDENT_DIRECTORY_MIGRATION = '0017_admin_reauth_and_governance.sql';
+
+function isMissingD1Table(error: unknown, table: string): boolean {
+  const message = (error instanceof Error ? error.message : String(error)).toLowerCase();
+  return message.includes('no such table: ' + table.toLowerCase()) ||
+    message.includes('no such table: main.' + table.toLowerCase());
+}
 
 const NO_STORE_HEADERS = {
   'Cache-Control': 'no-store, no-cache, must-revalidate, private',
@@ -38,7 +45,10 @@ export async function GET(req: NextRequest) {
 
   const db = getAnalyticsDb();
   if (!db) {
-    return NextResponse.json({ error: 'Student database is unavailable.' }, { status: 503, headers: NO_STORE_HEADERS });
+    return NextResponse.json({
+      error: 'Student database is unavailable. Verify the ANALYTICS_DB binding for this deployment.',
+      code: 'ANALYTICS_DB_UNAVAILABLE',
+    }, { status: 503, headers: NO_STORE_HEADERS });
   }
 
   const { searchParams } = new URL(req.url);
@@ -183,8 +193,28 @@ export async function GET(req: NextRequest) {
       { configured: true, students },
       { status: 200, headers: NO_STORE_HEADERS }
     );
-  } catch {
-    return NextResponse.json({ error: 'Student directory is temporarily unavailable.' }, { status: 503, headers: NO_STORE_HEADERS });
+  } catch (error) {
+    if (isMissingD1Table(error, 'platform_settings')) {
+      return NextResponse.json({
+        error: 'Student directory setup is incomplete. Apply D1 migration ' + STUDENT_DIRECTORY_MIGRATION + ' to the ANALYTICS_DB database.',
+        code: 'STUDENT_DIRECTORY_MIGRATION_REQUIRED',
+        migrationRequired: true,
+        requiredMigration: STUDENT_DIRECTORY_MIGRATION,
+      }, { status: 503, headers: NO_STORE_HEADERS });
+    }
+    if (isMissingD1Table(error, 'analytics_users')) {
+      return NextResponse.json({
+        error: 'The student analytics table is missing from ANALYTICS_DB. Verify the existing analytics schema migrations.',
+        code: 'STUDENT_ANALYTICS_SCHEMA_UNAVAILABLE',
+      }, { status: 503, headers: NO_STORE_HEADERS });
+    }
+    console.error('[admin/students] Directory read or account reconciliation failed.', {
+      message: error instanceof Error ? error.message.slice(0, 300) : 'Unknown error',
+    });
+    return NextResponse.json({
+      error: 'Student directory is temporarily unavailable. Check the ANALYTICS_DB schema and Firebase account reconciliation service, then retry.',
+      code: 'STUDENT_DIRECTORY_UNAVAILABLE',
+    }, { status: 503, headers: NO_STORE_HEADERS });
   }
 }
 
@@ -238,7 +268,10 @@ export async function POST(req: NextRequest) {
 
   const db = getAnalyticsDb();
   if (!db) {
-    return NextResponse.json({ error: 'Database unavailable.' }, { status: 503, headers: NO_STORE_HEADERS });
+    return NextResponse.json({
+      error: 'Student database is unavailable. Verify the ANALYTICS_DB binding for this deployment.',
+      code: 'ANALYTICS_DB_UNAVAILABLE',
+    }, { status: 503, headers: NO_STORE_HEADERS });
   }
 
   try {
@@ -249,8 +282,17 @@ export async function POST(req: NextRequest) {
     if (!existing) {
       return NextResponse.json({ error: 'Student record was not found.' }, { status: 404, headers: NO_STORE_HEADERS });
     }
-  } catch {
-    return NextResponse.json({ error: 'Student account status could not be verified.' }, { status: 503, headers: NO_STORE_HEADERS });
+  } catch (error) {
+    if (isMissingD1Table(error, 'analytics_users')) {
+      return NextResponse.json({
+        error: 'Student account records are not available in ANALYTICS_DB. Verify the existing analytics schema migrations.',
+        code: 'STUDENT_ANALYTICS_SCHEMA_UNAVAILABLE',
+      }, { status: 503, headers: NO_STORE_HEADERS });
+    }
+    return NextResponse.json({
+      error: 'Student account status could not be verified. No account state was changed.',
+      code: 'STUDENT_ACCOUNT_STATUS_UNVERIFIED',
+    }, { status: 503, headers: NO_STORE_HEADERS });
   }
 
   const requiresFirebaseControl = action === 'deactivate' || action === 'reactivate' || action === 'delete_account';
@@ -314,8 +356,21 @@ export async function POST(req: NextRequest) {
     } else {
       return NextResponse.json({ error: 'Unsupported support action.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
-  } catch {
-    return NextResponse.json({ error: 'Student support action failed. The account state was not confirmed.' }, { status: 503, headers: NO_STORE_HEADERS });
+  } catch (error) {
+    if (isMissingD1Table(error, 'analytics_users')) {
+      return NextResponse.json({
+        error: 'Student account records are not available in ANALYTICS_DB. Verify the existing analytics schema migrations.',
+        code: 'STUDENT_ANALYTICS_SCHEMA_UNAVAILABLE',
+      }, { status: 503, headers: NO_STORE_HEADERS });
+    }
+    console.error('[admin/students] Account action failed before confirmation.', {
+      action,
+      message: error instanceof Error ? error.message.slice(0, 300) : 'Unknown error',
+    });
+    return NextResponse.json({
+      error: 'Student support action failed. The account state was not confirmed.',
+      code: 'STUDENT_SUPPORT_ACTION_FAILED',
+    }, { status: 503, headers: NO_STORE_HEADERS });
   }
 
   await logSecurityAudit({

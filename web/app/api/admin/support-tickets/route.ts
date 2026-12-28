@@ -7,6 +7,30 @@ const limiter = new BoundedRateLimiter(60_000, 40);
 const HEADERS = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private' };
 const VALID_STATUSES = ['open', 'in_progress', 'escalated', 'resolved', 'closed'] as const;
 const VALID_PRIORITIES = ['low', 'normal', 'high', 'urgent'] as const;
+const SUPPORT_MIGRATION = '0017_admin_reauth_and_governance.sql';
+
+function isMissingD1Table(error: unknown, table: string): boolean {
+  const message = (error instanceof Error ? error.message : String(error)).toLowerCase();
+  return message.includes('no such table: ' + table.toLowerCase()) ||
+    message.includes('no such table: main.' + table.toLowerCase());
+}
+
+function supportStorageUnavailable(migrationRequired = false) {
+  return NextResponse.json({
+    configured: false,
+    tickets: [],
+    messages: [],
+    ...(migrationRequired ? {
+      migrationRequired: true,
+      requiredMigration: SUPPORT_MIGRATION,
+      code: 'SUPPORT_TICKETS_MIGRATION_REQUIRED',
+      error: 'Student support storage is not ready. Apply D1 migration ' + SUPPORT_MIGRATION + ' to the database bound as ANALYTICS_DB.',
+    } : {
+      code: 'SUPPORT_TICKETS_STORAGE_UNAVAILABLE',
+      error: 'Student support storage is temporarily unavailable. Check the ANALYTICS_DB binding and retry.',
+    }),
+  }, { status: 503, headers: HEADERS });
+}
 
 export async function GET(req: NextRequest) {
   const ip = getClientIp(req.headers);
@@ -20,7 +44,7 @@ export async function GET(req: NextRequest) {
   if (!auth.authorized) return NextResponse.json({ error: auth.error || 'Forbidden', code: auth.code }, { status: auth.status, headers: HEADERS });
 
   const db = getAnalyticsDb();
-  if (!db) return NextResponse.json({ configured: false, tickets: [], messages: [] }, { status: 200, headers: HEADERS });
+  if (!db) return supportStorageUnavailable(false);
 
   const { searchParams } = new URL(req.url);
   const ticketId = (searchParams.get('ticketId') || '').trim();
@@ -42,8 +66,11 @@ export async function GET(req: NextRequest) {
     const res = await (VALID_STATUSES.includes(statusFilter as typeof VALID_STATUSES[number]) ? stmt.bind(statusFilter) : stmt).all<Record<string, unknown>>();
 
     return NextResponse.json({ configured: true, tickets: res.results ?? [] }, { headers: HEADERS });
-  } catch {
-    return NextResponse.json({ configured: true, migrationRequired: true, tickets: [] }, { headers: HEADERS });
+  } catch (error) {
+    if (isMissingD1Table(error, 'student_support_tickets') || isMissingD1Table(error, 'student_support_messages')) {
+      return supportStorageUnavailable(true);
+    }
+    return supportStorageUnavailable(false);
   }
 }
 
@@ -137,7 +164,13 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ error: 'Unsupported support ticket action.' }, { status: 400, headers: HEADERS });
-  } catch {
-    return NextResponse.json({ error: 'Support ticket operation failed.' }, { status: 503, headers: HEADERS });
+  } catch (error) {
+    if (isMissingD1Table(error, 'student_support_tickets') || isMissingD1Table(error, 'student_support_messages')) {
+      return supportStorageUnavailable(true);
+    }
+    return NextResponse.json({
+      error: 'Support ticket operation failed. No successful change was confirmed.',
+      code: 'SUPPORT_TICKET_OPERATION_FAILED',
+    }, { status: 503, headers: HEADERS });
   }
 }

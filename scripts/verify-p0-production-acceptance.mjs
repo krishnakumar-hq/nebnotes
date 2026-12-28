@@ -206,17 +206,20 @@ async function main() {
   const mediaNames = mediaApplied.map((row) => String(row.name));
   assertMigration(analyticsNames.join('\\n'), '0013_admin_portal_contests_and_activity.sql', 'ANALYTICS_DB');
   assertMigration(analyticsNames.join('\\n'), '0017_admin_reauth_and_governance.sql', 'ANALYTICS_DB');
+  assertMigration(analyticsNames.join('\\n'), '0019_p2_academic_workflows.sql', 'ANALYTICS_DB');
   assertMigration(mediaNames.join('\\n'), '0001_d1_media_storage.sql', 'MEDIA_DB');
 
   const analyticsTables = query('ANALYTICS_DB', `
     SELECT name FROM sqlite_master
     WHERE type='table'
       AND name IN ('analytics_users','managed_site_content','managed_bachelor_content',
-                   'student_support_tickets','student_support_messages','admin_notifications')
+                   'student_support_tickets','student_support_messages','admin_notifications',
+                   'platform_settings','staff_permission_profiles','staff_permission_profile_history')
   `);
   const requiredAnalyticsTables = [
     'analytics_users', 'managed_site_content', 'managed_bachelor_content',
     'student_support_tickets', 'student_support_messages', 'admin_notifications',
+    'platform_settings', 'staff_permission_profiles', 'staff_permission_profile_history',
   ];
   const presentAnalyticsTables = new Set(analyticsTables.map((row) => String(row.name)));
   for (const table of requiredAnalyticsTables) assert.ok(presentAnalyticsTables.has(table), `ANALYTICS_DB is missing table ${table}`);

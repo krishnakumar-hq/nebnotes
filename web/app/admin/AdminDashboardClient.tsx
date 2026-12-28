@@ -43,7 +43,7 @@ import { AdminCustomPermissionProfileManager } from '../../components/admin/Admi
 import { AdminMcqAndImportPanel } from '../../components/admin/AdminMcqAndImportPanel';
 import { StitchCurriculumManager } from '../../components/admin/StitchCurriculumManager';
 import { AdminCurriculumRegistryManager } from '../../components/admin/AdminCurriculumRegistryManager';
-import { ALL_STAFF_ROLES, hasPermission, ROLE_METADATA, ROLE_PERMISSIONS, type Permission, type StaffRole } from '../../lib/rbac';
+import { ALL_STAFF_ROLES, ROLE_METADATA, ROLE_PERMISSIONS, type Permission, type StaffRole } from '../../lib/rbac';
 import { dataStore } from '../../lib/dataStore';
 import { bachelorStore, BACHELOR_RESOURCE_TYPE_META } from '../../lib/bachelorStore';
 import { useAuth } from '../../lib/authContext';
@@ -113,7 +113,7 @@ function AdminDashboardContent() {
   const isAdmin = Boolean(user && serverAdminVerified);
 
   const hasPerm = (perm: Permission) =>
-    serverPermissions.includes(perm) || hasPermission(serverRole, perm);
+    serverAdminVerified && serverPermissions.includes(perm);
 
   const [activeTab, setActiveTabState] = useState<AdminSectionId>(initialTab);
 
@@ -904,8 +904,13 @@ function AdminDashboardContent() {
 
       {activeTab === 'overview' && <StitchOverviewPanel user={user} onNavigate={setActiveTab} />}
 
-      {activeTab === 'students' && hasPerm('students.read') && (
+      {activeTab === 'students' && isPrimarySuperAdmin && hasPerm('students.read') && (
         <StudentManagementPanel user={user} canSupport={hasPerm('students.support')} />
+      )}
+      {activeTab === 'students' && !isPrimarySuperAdmin && (
+        <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+          Student management, student account controls, and support tickets are restricted to the primary administrator.
+        </div>
       )}
 
       {activeTab === 'roles' && hasPerm('admins.read') && (
