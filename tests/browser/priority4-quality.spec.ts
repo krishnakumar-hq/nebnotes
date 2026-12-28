@@ -155,6 +155,15 @@ test('keyboard skip navigation works and key public screens pass axe WCAG 2.1 AA
 
   await page.getByRole('button', { name: 'Switch to dark theme' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+  // Grade cards animate their text and surface colors during a theme change.
+  // Wait for the intended dark palette itself (not a fixed delay) before the
+  // WCAG audit, and guard the final color contract as well.
+  const firstGradeCard = page.locator('.homepage-grade-card').first();
+  await expect(firstGradeCard).toHaveCSS('background-color', 'rgb(16, 26, 20)');
+  await expect(firstGradeCard.locator('.homepage-grade-card-title')).toHaveCSS('color', 'rgb(241, 246, 242)');
+  await expect(firstGradeCard.locator('.homepage-grade-card-secondary').first()).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect(firstGradeCard.locator('.homepage-grade-card-secondary').last()).toHaveCSS('color', 'rgb(255, 255, 255)');
   await runAxeAudit(page, 'Homepage (dark theme)');
 
   for (const route of ['/auth/login', '/calendar']) {
