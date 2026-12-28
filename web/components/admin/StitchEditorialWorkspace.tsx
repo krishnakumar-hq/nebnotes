@@ -29,6 +29,21 @@ interface QueueItem {
   raw?: Record<string, unknown>;
 }
 
+function editorialStatusLabel(status: string): string {
+  const labels: Record<string, string> = {
+    needs_review: 'Awaiting review',
+    pending_review: 'Awaiting review',
+    revision_requested: 'Changes requested',
+    approved_pending_publish: 'Approved · awaiting publication',
+    approved_pending_content: 'Approved · content not imported',
+    draft: 'Private draft',
+    verified: 'Approved · awaiting publication',
+    published: 'Published',
+    archived: 'Archived',
+  };
+  return labels[status] || status.replace(/_/g, ' ');
+}
+
 const EDITORIAL_CHECKLIST = [
   'Complete faithful source wording preserved',
   'Sequential numbering from Question 1 verified',
@@ -434,7 +449,7 @@ export function StitchEditorialWorkspace({
                   <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#6E6E73]">
                     <span className="truncate">{item.subtitle}</span>
                     <span className="px-2 py-0.5 rounded-full bg-white border border-[#E5E5EA] text-[#1D1D1F] shrink-0">
-                      {item.status}
+                      {editorialStatusLabel(item.status)}
                     </span>
                   </div>
                   <div className="mt-1.5 text-sm font-bold text-[#1D1D1F] truncate">{item.title}</div>
@@ -459,7 +474,7 @@ export function StitchEditorialWorkspace({
                 <p className="text-xs text-[#6E6E73]">{selected.subtitle}</p>
               </div>
               <span className="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-800">
-                {selected.status}
+                {editorialStatusLabel(selected.status)}
               </span>
             </div>
 
