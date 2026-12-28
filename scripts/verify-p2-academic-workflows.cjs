@@ -142,6 +142,7 @@ includes(editorialWorkspace, /source: 'school'.*status: mapStatus/s, 'School edi
 includes(editorialWorkspace, /source: 'school',\s*id: selected\.id,\s*version: selected\.version/s, 'School review must use the loaded content version.');
 includes(editorialWorkspace, /historyFor=/, 'Editorial revision history must call the supported managed-content history parameter.');
 includes(editorialWorkspace, /approved_pending_content/, 'Approved metadata-only submissions must remain distinct from publishable resources.');
+includes(editorialWorkspace, /describeFailure\('review submissions', subRes\)/, 'The editorial queue must display backend migration and storage diagnostics instead of only an HTTP status.');
 
 const bachelorApi = read('web/app/api/admin/bachelor-resources/route.ts');
 includes(bachelorApi, /requestedStatus === 'verified'[\s\S]*?'content\.review'/, 'CSIT approval must use the review permission, not the publish permission.');
