@@ -429,6 +429,7 @@ async function run() {
       }
     );
     assert.equal(unrelatedSupportAuth.authorized, false, 'Arbitrary admin_portal proofs must not pass the support allow-list.');
+    assert.equal(unrelatedSupportAuth.diagnosticCode, 'REAUTH_PROOF_ACTION_MISMATCH', 'rejected proofs expose a safe diagnostic code without weakening authorization.');
   }
 
   // 9. Super Admin has all permissions including ACADEMIC_ADMIN coverage
