@@ -87,8 +87,9 @@ a { text-underline-offset: .18em; }
 .student-dashboard-page :is(h1,h2,h3) { line-height: 1.2; }
 .student-dashboard-page button, .admin-dashboard-page button { min-height: 2.75rem; }
 .student-profile-page { min-width: 0; }
-.student-profile-page form :is(label, input, select, textarea) { font-size: .875rem; }
-.student-profile-page form label { line-height: 1.4; }
+.student-profile-page form label { font-size: .875rem; line-height: 1.4; }
+/* Keep text controls at 16px so mobile browsers do not auto-zoom on focus. */
+.student-profile-page form :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { font-size: 1rem; }
 .student-profile-page :is([role="alert"], [role="status"]) { font-size: .875rem; line-height: 1.5; }
 .admin-dashboard-page { max-width: 88rem; }
 .admin-dashboard-page :is(input,select,textarea) { max-width: 100%; }
