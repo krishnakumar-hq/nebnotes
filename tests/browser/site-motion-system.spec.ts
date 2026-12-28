@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test';
 
 test('homepage motion keeps primary learning destinations and ink theme preference', async ({ page }) => {
-  let localDevanagariFontRequested = false;
-  page.on('request', (request) => {
+  let localDevanagariFontResponseOk = false;
+  page.on('response', (response) => {
     try {
-      if (new URL(request.url()).pathname === '/fonts/NotoSansDevanagariUI-Regular.ttf') {
-        localDevanagariFontRequested = true;
+      if (new URL(response.url()).pathname === '/fonts/NotoSansDevanagariUI-Regular.ttf') {
+        localDevanagariFontResponseOk = response.ok();
       }
     } catch {
-      // Ignore non-URL request strings; Playwright normally supplies absolute URLs.
+      // Ignore non-URL response strings; Playwright normally supplies absolute URLs.
     }
   });
   await page.goto('/');
@@ -38,11 +38,14 @@ test('homepage motion keeps primary learning destinations and ink theme preferen
   await expect(page).toHaveURL(/\/grades$/);
   await expect(page.locator('#main-content')).toHaveClass(/public-route-enter/);
   await expect(page.locator('link[data-neb-google-fonts]')).toHaveCount(0);
-  const loadedLocalFontFaces = await page.evaluate(() =>
-    document.fonts.load('400 16px "NEB Noto Sans Devanagari"', 'नेपाली'),
-  );
-  expect(loadedLocalFontFaces.some((face) => face.status === 'loaded')).toBe(true);
-  await expect.poll(() => localDevanagariFontRequested).toBe(true);
+  const nepaliLabel = page.locator('.font-nepali').first();
+  await expect(nepaliLabel).toBeVisible();
+  const appliedFontFamily = await nepaliLabel.evaluate((element) => getComputedStyle(element).fontFamily);
+  expect(appliedFontFamily).toContain('NEB Noto Sans Devanagari');
+  // Prove the self-hosted regular face was actually requested and returned
+  // successfully. FontFaceSet.load() has inconsistent results in WebKit and
+  // Firefox when font-display: swap is active, even when the asset loads 200.
+  await expect.poll(() => localDevanagariFontResponseOk).toBe(true);
   await page.goto('/');
 
   await page.getByRole('button', { name: 'Switch to dark theme' }).click();
