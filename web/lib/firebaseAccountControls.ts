@@ -97,6 +97,7 @@ export async function setFirebaseStudentAccountStatus(
   fetchImpl: typeof fetch = fetch
 ): Promise<void> {
   const url = new URL(`${getFirestoreDocumentsUrl()}/users/${encodeURIComponent(uid)}`);
+  url.searchParams.append('updateMask.fieldPaths', 'uid');
   url.searchParams.append('updateMask.fieldPaths', 'accountStatus');
   url.searchParams.append('updateMask.fieldPaths', 'accountStatusUpdatedAt');
 
@@ -107,6 +108,9 @@ export async function setFirebaseStudentAccountStatus(
       headers: bearerHeaders(idToken),
       body: JSON.stringify({
         fields: {
+          // Firestore rules allow the immutable owner to backfill uid only when
+          // a legacy profile document does not already contain that field.
+          uid: { stringValue: uid },
           accountStatus: { stringValue: status },
           accountStatusUpdatedAt: { stringValue: updatedAt },
         },
@@ -163,6 +167,14 @@ export async function listFirebaseStudentAccounts(
     for (const document of pageData.documents) {
       const uid = documentUid(document);
       if (!uid) continue;
+      const storedUidField = document.fields?.uid;
+      if (storedUidField && typeof storedUidField.stringValue !== 'string') {
+        throw new Error('Firebase student profile UID field is malformed; account reconciliation was stopped before writing changes.');
+      }
+      const storedUid = storedUidField?.stringValue;
+      if (storedUid && storedUid !== uid) {
+        throw new Error('Firebase student profile UID does not match its document path; account reconciliation was stopped before writing changes.');
+      }
       const studentKey = await deriveStudentKey(uid, headers, requestUrl);
       if (matches.has(studentKey)) {
         throw new Error('Multiple Firebase identities match one student analytics record.');
