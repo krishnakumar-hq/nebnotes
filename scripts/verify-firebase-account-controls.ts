@@ -3,6 +3,7 @@ import {
   getFirebaseStudentAccountStatus,
   listFirebaseStudentAccounts,
   setFirebaseStudentAccountStatus,
+  needsFirebaseStudentAccountControlWrite,
 } from '../web/lib/firebaseAccountControls';
 import { deriveStudentKey } from '../web/lib/analytics/pseudonym';
 
@@ -112,8 +113,25 @@ async function main() {
     const otherKey = await deriveStudentKey(otherUid, headers, requestUrl);
     assert.equal(listed.get(uidKey)?.uid, uid);
     assert.equal(listed.get(uidKey)?.status, 'active');
+    assert.equal(listed.get(uidKey)?.uidBackfillRequired, false);
+    assert.equal(
+      needsFirebaseStudentAccountControlWrite(listed.get(uidKey)!, 'active'),
+      false,
+      'A matching status and an existing UID do not need a Firestore write'
+    );
     assert.equal(listed.get(otherKey)?.uid, otherUid);
     assert.equal(listed.get(otherKey)?.status, 'deleted');
+    assert.equal(listed.get(otherKey)?.uidBackfillRequired, true);
+    assert.equal(
+      needsFirebaseStudentAccountControlWrite(listed.get(otherKey)!, 'deleted'),
+      true,
+      'A legacy profile without a UID must be repaired even when its account status already matches D1'
+    );
+    assert.equal(
+      needsFirebaseStudentAccountControlWrite(listed.get(uidKey)!, 'suspended'),
+      true,
+      'A real account-status change still requires an owner write'
+    );
 
     await assert.rejects(
       listFirebaseStudentAccounts(idToken, headers, requestUrl, async () => Response.json({
