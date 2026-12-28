@@ -252,18 +252,21 @@ export async function GET(req: NextRequest) {
     if (firebaseHttpMatch) {
       const operation = firebaseHttpMatch[1].toLowerCase();
       const status = Number(firebaseHttpMatch[2]);
-      const reason = status === 401 || status === 403
-        ? 'Firestore denied the primary-owner request. Confirm the signed-in UID is the immutable primary Super Admin and that Firestore rules allow that owner to list and update /users.'
-        : status === 404 && operation === 'directory request'
-          ? 'The Firestore project or default database could not be found. Verify NEXT_PUBLIC_FIREBASE_PROJECT_ID and the default Firestore database.'
-          : status === 404
-            ? 'Firestore could not find the student profile being updated. Check whether the profile still exists before retrying.'
-            : status === 429
-              ? 'Firestore rate-limited the account reconciliation request. Wait for the limit window to reset before retrying.'
-              : 'Firestore returned HTTP ' + status + ' during ' + operation + '. Check Firestore availability and permissions before retrying.';
+      const statusWriteDenied = status === 403 && reconciliationStage === 'firestore_account_status_write';
+      const reason = statusWriteDenied
+        ? 'Firestore allowed the primary-owner /users directory listing but denied an individual account-status update (HTTP 403). Deploy the updated firestore.rules to nebnotes-nepal. The rule can backfill only a missing uid; it intentionally refuses to overwrite a stored uid that differs from the /users/{uid} document path.'
+        : status === 401 || status === 403
+          ? 'Firestore denied the primary-owner directory request. Verify the immutable primary Super Admin UID, verified email claim, and Firestore list permissions.'
+          : status === 404 && operation === 'directory request'
+            ? 'The Firestore project or default database could not be found. Verify NEXT_PUBLIC_FIREBASE_PROJECT_ID and the default Firestore database.'
+            : status === 404
+              ? 'Firestore could not find the student profile being updated. Check whether the profile still exists before retrying.'
+              : status === 429
+                ? 'Firestore rate-limited the account reconciliation request. Wait for the limit window to reset before retrying.'
+                : 'Firestore returned HTTP ' + status + ' during ' + operation + '. Check Firestore availability and permissions before retrying.';
       return NextResponse.json({
         error: reason + ' ' + reconciliationSummary,
-        code: 'FIREBASE_RECONCILIATION_UNAVAILABLE',
+        code: statusWriteDenied ? 'FIRESTORE_ACCOUNT_STATUS_WRITE_DENIED' : 'FIREBASE_RECONCILIATION_UNAVAILABLE',
         reconciliationStage,
         confirmedFirebaseStatusWrites,
         confirmedAnalyticsStatusWrites,
