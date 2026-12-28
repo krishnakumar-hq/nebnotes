@@ -78,6 +78,18 @@ export interface CurriculumSection {
   groups: CurriculumGroup[];
 }
 
+// Curriculum groups are derived from authored records, so normalize only the
+// presentation label. Keep the stored curriculum title untouched.
+const formatCurriculumUnitTitle = (unitNumber: number, title: string): string => {
+  const unitPrefix = new RegExp(`^unit\\s+0*${unitNumber}\\s*:?\\s*`, 'i');
+  const subjectTitle = title.trim().replace(unitPrefix, '').trim();
+  return subjectTitle ? `Unit ${unitNumber}: ${subjectTitle}` : `Unit ${unitNumber}`;
+};
+
+const compareCurriculumChapters = (left: Chapter, right: Chapter): number =>
+  (left.lessonNumber ?? left.number) - (right.lessonNumber ?? right.number)
+  || left.number - right.number;
+
 // Legacy ID remap to guarantee backward compatibility for bookmarked/cached URLs
 const LEGACY_CHAPTER_ID_MAP: Record<string, string> = {
   // Legacy Grade 12 placeholder chapters
@@ -143,7 +155,12 @@ export const dataStore = {
       }
       unitMap.get(uKey)!.chapters.push(c);
     });
-    return Array.from(unitMap.values());
+    return Array.from(unitMap.values())
+      .map((unit) => ({
+        ...unit,
+        chapters: [...unit.chapters].sort(compareCurriculumChapters),
+      }))
+      .sort((left, right) => left.unitNumber - right.unitNumber);
   },
   getCurriculumStructureBySubject: (subjectId: string): CurriculumSection[] => {
     const chaps = CHAPTERS.filter((c) => c.subjectId === subjectId);
@@ -157,7 +174,7 @@ export const dataStore = {
           sectionTitle: 'Curriculum Units & Lessons',
           groups: units.map((u) => ({
             groupKey: `unit-${u.unitNumber}`,
-            groupTitle: `Unit ${u.unitNumber}: ${u.unitTitle}`,
+            groupTitle: formatCurriculumUnitTitle(u.unitNumber, u.unitTitle),
             badgeLabel: `Unit ${u.unitNumber}`,
             isLiterature: false,
             unitNumber: u.unitNumber,
@@ -190,11 +207,11 @@ export const dataStore = {
           sectionTitle: secName,
           groups: sortedUnits.map((u) => ({
             groupKey: `unit-${u.unitNumber}`,
-            groupTitle: `Unit ${u.unitNumber}: ${u.unitTitle}`,
+            groupTitle: formatCurriculumUnitTitle(u.unitNumber, u.unitTitle),
             badgeLabel: `Unit ${u.unitNumber}`,
             isLiterature: false,
             unitNumber: u.unitNumber,
-            chapters: u.chapters,
+            chapters: [...u.chapters].sort(compareCurriculumChapters),
           })),
         };
       }
