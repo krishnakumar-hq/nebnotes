@@ -214,7 +214,7 @@ Rotating a thin arc element $ds$ around an axis generates a narrow frustum band 
       },
       {
         "question": "Determine the surface area of the solid obtained by rotating $y=9-x^2$, $-2\\leq x\\leq2$, about the $x$-axis.",
-        "answer": $$\nS=2\\pi\\int_{-2}^{2}(9-x^2)\\sqrt{1+4x^2}\\,dx\n=4\\pi\\int_0^2(9-x^2)\\sqrt{1+4x^2}\\,dx\n$$\n$$\n\\int_0^2\\sqrt{1+4x^2}\\,dx\n=\\sqrt{17}+\\frac14\\ln(4+\\sqrt{17})\n$$\n$$\n\\int_0^2x^2\\sqrt{1+4x^2}\\,dx\n=\\frac{33\\sqrt{17}}{16}-\\frac1{64}\\ln(4+\\sqrt{17})\n$$\n$$\nS=4\\pi\\left[\n9\\left(\\sqrt{17}+\\frac14\\ln(4+\\sqrt{17})\\right)\n-\\left(\\frac{33\\sqrt{17}}{16}-\\frac1{64}\\ln(4+\\sqrt{17})\\right)\n\\right]\n$$\n$$\n\\boxed{\nS=\\frac{\\pi}{16}\n\\left[444\\sqrt{17}+145\\ln(4+\\sqrt{17})\\right]\n\\text{ square units}\n}\n$$"
+        "answer": "$$\nS=2\\pi\\int_{-2}^{2}(9-x^2)\\sqrt{1+4x^2}\\,dx\n=4\\pi\\int_0^2(9-x^2)\\sqrt{1+4x^2}\\,dx\n$$\n$$\n\\int_0^2\\sqrt{1+4x^2}\\,dx\n=\\sqrt{17}+\\frac14\\ln(4+\\sqrt{17})\n$$\n$$\n\\int_0^2x^2\\sqrt{1+4x^2}\\,dx\n=\\frac{33\\sqrt{17}}{16}-\\frac1{64}\\ln(4+\\sqrt{17})\n$$\n$$\nS=4\\pi\\left[\n9\\left(\\sqrt{17}+\\frac14\\ln(4+\\sqrt{17})\\right)\n-\\left(\\frac{33\\sqrt{17}}{16}-\\frac1{64}\\ln(4+\\sqrt{17})\\right)\n\\right]\n$$\n$$\n\\boxed{\nS=\\frac{\\pi}{16}\n\\left[444\\sqrt{17}+145\\ln(4+\\sqrt{17})\\right]\n\\text{ square units}\n}\n$$"
       },
       {
         "question": "The arc of the parabola $y=x^2$ from $(1,1)$ to $(2,4)$ is rotated about the $y$-axis. Find the area of the resulting surface.",
