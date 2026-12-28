@@ -38,6 +38,22 @@ After studying this unit, you will be able to:
 
 Definite integrals allow us to accumulate infinitesimal geometric quantities—thin rectangular strips for **area**, thin disks/washers/cylindrical shells for **volume**, infinitesimal segments $ds$ for **arc length**, and thin frustum bands for **surface area**—into exact global measurements, or estimate them numerically when an elementary antiderivative does not exist.
 
+An **antiderivative** of a function $f(x)$ is a function $F(x)$ whose derivative is $f(x)$:
+
+$F'(x)=f(x)$
+
+The indefinite integral represents the family of antiderivatives:
+
+$\int f(x)\,dx=F(x)+C$
+
+where $C$ is an arbitrary constant.
+
+For a continuous function on $[a,b]$, the Fundamental Theorem of Calculus gives
+
+$\int_a^b f(x)\,dx=F(b)-F(a)$
+
+A definite integral can represent area, volume, arc length, or surface area when the appropriate geometric formula is used.
+
 ---
 
 ## Section B — Areas Between Curves
@@ -59,6 +75,14 @@ $$A = \\int_c^d \\big[x_{\\text{right}}(y) - x_{\\text{left}}(y)\\big]\\,dy$$
 2. If the curves cross at an interior point $c \\in (a, b)$, **split the integral**:
    $$A = \\int_a^c |f(x) - g(x)|\\,dx + \\int_c^b |f(x) - g(x)|\\,dx$$
 
+
+### 4. Area in Polar Coordinates
+
+For a polar curve $r=f(\theta)$, the area swept from $\theta=\alpha$ to $\theta=\beta$ is
+
+$A=\frac12\int_\alpha^\beta r^2\,d\theta$
+
+For a complete region enclosed by a polar curve, choose limits that trace its boundary exactly once. For a curve with symmetry, symmetry may be used when the selected interval is adjusted so that the region is not counted twice.
 ---
 
 ## Section C — Volumes of Cylindrical Cells and Solids of Revolution
@@ -138,12 +162,7 @@ Rotating a thin arc element $ds$ around an axis generates a narrow frustum band 
   $$S = 2\\pi \\int_a^b y\\sqrt{1 + \\left(\\frac{dy}{dx}\\right)^2}\\,dx$$
 - **Rotation about the $y$-axis ($x \\ge 0$ on $[a, b]$):**
   $$S = 2\\pi \\int_a^b x\\sqrt{1 + \\left(\\frac{dy}{dx}\\right)^2}\\,dx \\quad \\text{or} \\quad S = 2\\pi \\int_c^d g(y)\\sqrt{1 + \\left(\\frac{dx}{dy}\\right)^2}\\,dy$$
-
----
-
-## References
-- James Stewart, *Calculus: Early Transcendentals*, 7th Edition, Cengage Learning.
-- George B. Thomas Jr., *Thomas’ Calculus*, 12th Edition, Addison Wesley.`,
+`,
   },
   {
     id: 'csit-2079-mth117-u6-assignments',
@@ -154,16 +173,16 @@ Rotating a thin arc element $ds$ around an axis generates a narrow frustum band 
     unitId: 'csit-2079-mth117-u6',
     unitNumber: 6,
     resourceType: 'assignments',
-    title: 'Unit 6 — Assignment 5 (Unit 6 Questions): Primary Questions & Solutions',
+    title: 'Unit 6 — Primary Questions & Solutions',
     summary:
-      'All 3 Unit 6 primary questions from Assignment 5 (Q1, Q2, Q8) preserved in exact order with complete line-by-line working, approximation tables, verification, and exact static graphs.',
+      'Three primary Unit 6 questions with complete solutions and supporting calculations.',
     status: 'published',
     author: 'NEB Notes Nepal Editorial Team',
     updatedAt: UPDATED_AT,
     content: '',
     questions: [
       {
-        question: '(Assignment 5, Q1) Estimate the area under $y = x^2$ between $x = 0$ and $x = 1$ using the rectangle method.',
+        question: 'Estimate the area under $y = x^2$ between $x = 0$ and $x = 1$ using the rectangle method.',
         answer: `**Note on Missing Condition:** The number of rectangles $n$ and the endpoint rule were not stated in the copied question. Using the standard choice $n = 4$ equal rectangles gives $\\Delta x = \\frac{1 - 0}{4} = 0.25$. Left, right, and midpoint estimates are all shown below, along with the exact area for verification.
 
 | $i$ | Subinterval | Left $x_{i-1}$ | Right $x_i$ | Midpoint $\\bar{x}_i$ |
@@ -191,7 +210,7 @@ Because $y = x^2$ is increasing on $[0, 1]$, $L_4 < A < R_4$, and $M_4 = 0.32812
 **Final Answer:** With $n = 4$: $L_4 = 0.21875$, $R_4 = 0.46875$, $M_4 = 0.328125$ square units (exact area $= \\frac{1}{3}$ square unit).`,
       },
       {
-        question: '(Assignment 5, Q2) Show that the volume of a sphere of radius $r$ is $\\frac{4}{3}\\pi r^3$.',
+        question: 'Show that the volume of a sphere of radius $r$ is $\\frac{4}{3}\\pi r^3$.',
         answer: `**Given:** A sphere of radius $r$ centered at the origin.  
 **Required:** Prove that $V = \\frac{4}{3}\\pi r^3$ cubic units.
 
@@ -215,7 +234,7 @@ $$V = 2\\pi \\left(\\left(r^3 - \\frac{r^3}{3}\\right) - 0\\right) = 2\\pi \\lef
 **Final Answer:** Volume of the sphere $= \\frac{4}{3}\\pi r^3$ cubic units.`,
       },
       {
-        question: '(Assignment 5, Q8) Find the area enclosed by the $x$-axis, $y = x^3 - 2x + 5$, and the ordinates $x = 1$ and $x = 2$.',
+        question: 'Find the area enclosed by the $x$-axis, $y = x^3 - 2x + 5$, and the ordinates $x = 1$ and $x = 2$.',
         answer: `**Given:** Curve $y = x^3 - 2x + 5$, $x$-axis ($y = 0$), and vertical lines $x = 1$, $x = 2$.  
 **Required:** Enclosed area $A$.
 
@@ -247,9 +266,9 @@ $$A = 10 - \\frac{17}{4} = \\frac{40 - 17}{4} = \\frac{23}{4} = 5.75\\text{ squa
     unitId: 'csit-2079-mth117-u6',
     unitNumber: 6,
     resourceType: 'solved_questions',
-    title: 'Unit 6 — Additional Examination & Practice Problems (Solved Line-by-Line)',
+    title: 'Unit 6 — Additional Questions & Complete Solutions',
     summary:
-      '10 additional solved problems covering area between curves (vertical and horizontal slicing), washer method, cylindrical shells (cylindrical cells), Trapezoidal Rule, Simpson’s 1/3 Rule, arc length, and surface area of revolution.',
+      '26 additional practice and examination questions with complete, line-by-line solutions covering area, volumes, numerical integration, arc length, and surfaces of revolution.',
     status: 'published',
     author: 'NEB Notes Nepal Editorial Team',
     updatedAt: UPDATED_AT,
@@ -257,26 +276,26 @@ $$A = 10 - \\frac{17}{4} = \\frac{40 - 17}{4} = \\frac{23}{4} = 5.75\\text{ squa
     questions: [
       {
         question: 'Find the area enclosed between the curves $y = x^2$ and $y = 2x - x^2$.',
-        answer: `**Step 1: Find intersection points**
+        answer: `**Find intersection points**
 $$x^2 = 2x - x^2 \\implies 2x^2 - 2x = 0 \\implies 2x(x - 1) = 0 \\implies x = 0, \\quad x = 1$$
 
-**Step 2: Identify upper and lower curves on $[0, 1]$**  
+**Identify upper and lower curves on $[0, 1]$**  
 At $x = 0.5$: $2x - x^2 = 1 - 0.25 = 0.75$ (upper), while $x^2 = 0.25$ (lower).
 
-**Step 3: Integrate**
+**Integrate**
 $$A = \\int_0^1 \\big[(2x - x^2) - x^2\\big]\\,dx = \\int_0^1 (2x - 2x^2)\\,dx = \\left[x^2 - \\frac{2}{3}x^3\\right]_0^1 = 1 - \\frac{2}{3} = \\frac{1}{3}\\text{ sq. units}$$
 
 **Final Answer:** $\\frac{1}{3}$ square units.`,
       },
       {
         question: 'Find the area enclosed by the line $y = x - 1$ and the parabola $y^2 = 2x + 6$ using horizontal strips ($dy$).',
-        answer: `**Step 1: Express $x$ in terms of $y$**  
+        answer: `**Express $x$ in terms of $y$**  
 Line: $x_R = y + 1$. Parabola: $x_L = \\frac{y^2 - 6}{2} = \\frac{1}{2}y^2 - 3$.
 
-**Step 2: Find $y$-intersections**
+**Find $y$-intersections**
 $$y + 1 = \\frac{1}{2}y^2 - 3 \\implies y^2 - 2y - 8 = 0 \\implies (y - 4)(y + 2) = 0 \\implies y = -2, \\quad y = 4$$
 
-**Step 3: Integrate with respect to $y$**
+**Integrate with respect to $y$**
 $$A = \\int_{-2}^4 \\left[(y + 1) - \\left(\\frac{1}{2}y^2 - 3\\right)\\right]\\,dy = \\int_{-2}^4 \\left(4 + y - \\frac{1}{2}y^2\\right)\\,dy$$
 $$= \\left[4y + \\frac{y^2}{2} - \\frac{y^3}{6}\\right]_{-2}^4 = \\left(16 + 8 - \\frac{32}{3}\\right) - \\left(-8 + 2 + \\frac{4}{3}\\right) = \\frac{40}{3} - \\left(-\\frac{14}{3}\\right) = \\frac{54}{3} = 18$$
 
@@ -289,10 +308,10 @@ $$= \\left[4y + \\frac{y^2}{2} - \\frac{y^3}{6}\\right]_{-2}^4 = \\left(16 + 8 -
 - Height: $h(x) = 2x^2 - x^3$
 - Thickness: $dx$
 
-**Step 1: Set up the shell integral**
+**Set up the shell integral**
 $$V = 2\\pi \\int_0^2 x(2x^2 - x^3)\\,dx = 2\\pi \\int_0^2 (2x^3 - x^4)\\,dx$$
 
-**Step 2: Integrate and evaluate**
+**Integrate and evaluate**
 $$V = 2\\pi \\left[\\frac{x^4}{2} - \\frac{x^5}{5}\\right]_0^2 = 2\\pi \\left(\\frac{16}{2} - \\frac{32}{5}\\right) = 2\\pi \\left(8 - \\frac{32}{5}\\right) = 2\\pi\\left(\\frac{8}{5}\\right) = \\frac{16\\pi}{5}\\text{ cubic units}$$
 
 **Final Answer:** $\\frac{16\\pi}{5}$ cubic units.`,
@@ -303,7 +322,7 @@ $$V = 2\\pi \\left[\\frac{x^4}{2} - \\frac{x^5}{5}\\right]_0^2 = 2\\pi \\left(\\
 - Outer radius: $R(x) = x$
 - Inner radius: $r(x) = x^2$
 
-**Step 1: Set up and evaluate the washer integral**
+**Set up and evaluate the washer integral**
 $$V = \\pi \\int_0^1 \\big(x^2 - (x^2)^2\\big)\\,dx = \\pi \\int_0^1 (x^2 - x^4)\\,dx$$
 $$V = \\pi \\left[\\frac{x^3}{3} - \\frac{x^5}{5}\\right]_0^1 = \\pi \\left(\\frac{1}{3} - \\frac{1}{5}\\right) = \\frac{2\\pi}{15}\\text{ cubic units}$$
 
@@ -321,7 +340,7 @@ $$V = \\pi \\left[\\frac{x^3}{3} - \\frac{x^5}{5}\\right]_0^1 = \\pi \\left(\\fr
 | $3$ | $1.5$ | $0.307692$ | $2$ | $0.615385$ |
 | $4$ | $2.0$ | $0.200000$ | $1$ | $0.200000$ |
 
-**Step 1: Apply $T_4$**
+**Apply $T_4$**
 $$T_4 = \\frac{0.5}{2}\\big(1.0 + 1.6 + 1.0 + 0.615385 + 0.2\\big) = 0.25(4.415385) = 1.103846$$
 
 *(Exact value: $\\tan^{-1}(2) \\approx 1.107149$.)*  
@@ -339,18 +358,18 @@ $$T_4 = \\frac{0.5}{2}\\big(1.0 + 1.6 + 1.0 + 0.615385 + 0.2\\big) = 0.25(4.4153
 | $3$ | $1.5$ | $0.307692$ | $4$ | $1.230769$ |
 | $4$ | $2.0$ | $0.200000$ | $1$ | $0.200000$ |
 
-**Step 1: Apply $S_4$**
+**Apply $S_4$**
 $$S_4 = \\frac{0.5}{3}\\big(1.0 + 3.2 + 1.0 + 1.230769 + 0.2\\big) = \\frac{1}{6}(6.630769) \\approx 1.105128$$
 
 **Final Answer:** $S_4 \\approx 1.105128$ (closer to $\\tan^{-1}(2) \\approx 1.107149$ than $T_4$).`,
       },
       {
         question: 'Find the arc length of the curve $y = \\frac{2}{3}x^{3/2}$ from $x = 0$ to $x = 3$.',
-        answer: `**Step 1: Differentiate $y$**
+        answer: `**Differentiate $y$**
 $$\\frac{dy}{dx} = \\frac{2}{3}\\cdot\\frac{3}{2}x^{1/2} = x^{1/2}$$
 $$1 + \\left(\\frac{dy}{dx}\\right)^2 = 1 + x$$
 
-**Step 2: Set up and evaluate the arc-length integral**
+**Set up and evaluate the arc-length integral**
 $$L = \\int_0^3 \\sqrt{1 + x}\\,dx = \\left[\\frac{2}{3}(1 + x)^{3/2}\\right]_0^3$$
 $$L = \\frac{2}{3}\\big(4^{3/2} - 1^{3/2}\\big) = \\frac{2}{3}(8 - 1) = \\frac{14}{3}\\text{ units}$$
 
@@ -358,11 +377,11 @@ $$L = \\frac{2}{3}\\big(4^{3/2} - 1^{3/2}\\big) = \\frac{2}{3}(8 - 1) = \\frac{1
       },
       {
         question: 'Find the arc length of $y = \\frac{x^3}{6} + \\frac{1}{2x}$ from $x = 1$ to $x = 2$.',
-        answer: `**Step 1: Compute $\\frac{dy}{dx}$ and simplify $1 + (y')^2$**
+        answer: `**Compute $\\frac{dy}{dx}$ and simplify $1 + (y')^2$**
 $$\\frac{dy}{dx} = \\frac{x^2}{2} - \\frac{1}{2x^2}$$
 $$1 + \\left(\\frac{x^2}{2} - \\frac{1}{2x^2}\\right)^2 = 1 + \\frac{x^4}{4} - \\frac{1}{2} + \\frac{1}{4x^4} = \\frac{x^4}{4} + \\frac{1}{2} + \\frac{1}{4x^4} = \\left(\\frac{x^2}{2} + \\frac{1}{2x^2}\\right)^2$$
 
-**Step 2: Integrate**
+**Integrate**
 $$L = \\int_1^2 \\left(\\frac{x^2}{2} + \\frac{1}{2x^2}\\right)\\,dx = \\left[\\frac{x^3}{6} - \\frac{1}{2x}\\right]_1^2$$
 $$L = \\left(\\frac{8}{6} - \\frac{1}{4}\\right) - \\left(\\frac{1}{6} - \\frac{1}{2}\\right) = \\frac{13}{12} - \\left(-\\frac{1}{3}\\right) = \\frac{17}{12}\\text{ units}$$
 
@@ -370,11 +389,11 @@ $$L = \\left(\\frac{8}{6} - \\frac{1}{4}\\right) - \\left(\\frac{1}{6} - \\frac{
       },
       {
         question: 'Find the area of the surface obtained by rotating the curve $y = \\sqrt{4 - x^2}$ ($-1 \\le x \\le 1$) about the $x$-axis.',
-        answer: `**Step 1: Compute $\\frac{dy}{dx}$ and $\\sqrt{1 + (y')^2}$**
+        answer: `**Compute $\\frac{dy}{dx}$ and $\\sqrt{1 + (y')^2}$**
 $$\\frac{dy}{dx} = \\frac{-x}{\\sqrt{4 - x^2}}$$
 $$1 + \\left(\\frac{dy}{dx}\\right)^2 = 1 + \\frac{x^2}{4 - x^2} = \\frac{4}{4 - x^2} \\implies \\sqrt{1 + \\left(\\frac{dy}{dx}\\right)^2} = \\frac{2}{\\sqrt{4 - x^2}}$$
 
-**Step 2: Set up and evaluate the surface area integral**
+**Set up and evaluate the surface area integral**
 $$S = 2\\pi \\int_{-1}^1 \\sqrt{4 - x^2}\\cdot\\frac{2}{\\sqrt{4 - x^2}}\\,dx = 2\\pi \\int_{-1}^1 2\\,dx$$
 $$S = 4\\pi \\Big[x\\Big]_{-1}^1 = 4\\pi(1 - (-1)) = 8\\pi\\text{ square units}$$
 
@@ -384,53 +403,80 @@ $$S = 4\\pi \\Big[x\\Big]_{-1}^1 = 4\\pi(1 - (-1)) = 8\\pi\\text{ square units}$
         question: 'Find the area of the surface obtained by rotating $y = x^2$ ($0 \\le x \\le 1$) about the $y$-axis.',
         answer: `**Setup:** Rotating about the $y$-axis gives radius $r = x$ and $ds = \\sqrt{1 + (2x)^2}\\,dx = \\sqrt{1 + 4x^2}\\,dx$.
 
-**Step 1: Set up the integral**
+**Set up the integral**
 $$S = 2\\pi \\int_0^1 x\\sqrt{1 + 4x^2}\\,dx$$
 
-**Step 2: Substitute $u = 1 + 4x^2 \\implies du = 8x\\,dx \\implies x\\,dx = \\frac{du}{8}$**  
+**Substitute $u = 1 + 4x^2 \\implies du = 8x\\,dx \\implies x\\,dx = \\frac{du}{8}$**  
 When $x = 0, u = 1$; when $x = 1, u = 5$:
 $$S = 2\\pi \\int_1^5 \\frac{1}{8} u^{1/2}\\,du = \\frac{\\pi}{4}\\left[\\frac{2}{3}u^{3/2}\\right]_1^5 = \\frac{\\pi}{6}\\big(5\\sqrt{5} - 1\\big)\\text{ square units}$$
 
 **Final Answer:** $\\frac{\\pi}{6}(5\\sqrt{5} - 1)$ square units.`,
       },
+      {
+        question: "Find the area of the region enclosed by the parabolas $y=x^2$ and $y=2x-x^2$.",
+        answer: "The points of intersection are found by equating the two curves.\n\n$$x^2=2x-x^2$$\n\n$$2x^2-2x=0$$\n\n$$2x(x-1)=0$$\n\n$$x=0,\\qquad x=1$$\n\nOn $[0,1]$, the upper curve is $y=2x-x^2$ and the lower curve is $y=x^2$.\n\n$$A=\\int_0^1\\big[(2x-x^2)-x^2\\big]\\,dx$$\n\n$$A=\\int_0^1(2x-2x^2)\\,dx$$\n\n$$A=\\left[x^2-\\frac{2x^3}{3}\\right]_0^1$$\n\n$$A=1-\\frac{2}{3}$$\n\n$$\\boxed{A=\\frac13\\text{ square units}}$$",
+      },
+      {
+        question: "The curve $y=\\sqrt{4-x^2}$, $-1\\leq x\\leq1$, is an arc of the circle $x^2+y^2=4$. Find the area of the surface obtained by rotating this arc about the $x$-axis.",
+        answer: "For rotation about the $x$-axis,\n\n$$S=2\\pi\\int_a^b y\\sqrt{1+\\left(\\frac{dy}{dx}\\right)^2}\\,dx$$\n\nGiven,\n\n$$y=\\sqrt{4-x^2}$$\n\nDifferentiating,\n\n$$\\frac{dy}{dx}=\\frac{-2x}{2\\sqrt{4-x^2}}$$\n\n$$\\frac{dy}{dx}=-\\frac{x}{\\sqrt{4-x^2}}$$\n\nSubstituting into the surface-area formula,\n\n$$S=2\\pi\\int_{-1}^{1}\\sqrt{4-x^2}\\sqrt{1+\\frac{x^2}{4-x^2}}\\,dx$$\n\n$$S=2\\pi\\int_{-1}^{1}\\sqrt{4-x^2}\\sqrt{\\frac{4}{4-x^2}}\\,dx$$\n\nSince the square roots are positive on the given interval,\n\n$$S=2\\pi\\int_{-1}^{1}2\\,dx$$\n\n$$S=4\\pi[x]_{-1}^{1}$$\n\n$$S=4\\pi(1-(-1))$$\n\n$$\\boxed{S=8\\pi\\text{ square units}}$$",
+      },
+      {
+        question: "Find the volume of the solid enclosed by the curves $y=x$ and $y=x^2$ when the region is rotated about the $x$-axis.",
+        answer: "The points of intersection are\n\n$$x=x^2$$\n\n$$x(x-1)=0$$\n\n$$x=0,\\qquad x=1$$\n\nOn $[0,1]$, the outer radius is $R(x)=x$ and the inner radius is $r(x)=x^2$.\n\nUsing the washer method,\n\n$$V=\\pi\\int_0^1\\left[R(x)^2-r(x)^2\\right]\\,dx$$\n\n$$V=\\pi\\int_0^1\\left[x^2-(x^2)^2\\right]\\,dx$$\n\n$$V=\\pi\\int_0^1(x^2-x^4)\\,dx$$\n\n$$V=\\pi\\left[\\frac{x^3}{3}-\\frac{x^5}{5}\\right]_0^1$$\n\n$$V=\\pi\\left(\\frac13-\\frac15\\right)$$\n\n$$V=\\pi\\left(\\frac{5-3}{15}\\right)$$\n\n$$\\boxed{V=\\frac{2\\pi}{15}\\text{ cubic units}}$$",
+      },
+      {
+        question: "Find the area of the region enclosed by the cardioid $r=2(1+\\cos\\theta)$.",
+        answer: "The area enclosed by a polar curve is\n\n$$A=\\frac12\\int_0^{2\\pi}r^2\\,d\\theta$$\n\nGiven,\n\n$$r=2(1+\\cos\\theta)$$\n\nSubstituting,\n\n$$A=\\frac12\\int_0^{2\\pi}[2(1+\\cos\\theta)]^2\\,d\\theta$$\n\n$$A=2\\int_0^{2\\pi}(1+2\\cos\\theta+\\cos^2\\theta)\\,d\\theta$$\n\nUsing the identity\n\n$$\\cos^2\\theta=\\frac{1+\\cos2\\theta}{2}$$\n\n$$A=2\\int_0^{2\\pi}\\left(\\frac32+2\\cos\\theta+\\frac12\\cos2\\theta\\right)d\\theta$$\n\n$$A=2\\left[\\frac{3\\theta}{2}+2\\sin\\theta+\\frac{\\sin2\\theta}{4}\\right]_0^{2\\pi}$$\n\n$$A=2(3\\pi)$$\n\n$$\\boxed{A=6\\pi\\text{ square units}}$$",
+      },
+      {
+        question: "Find the volume of the solid obtained by rotating the region between $y=x$ and $y=x^2$ about the $y$-axis.",
+        answer: "The curves intersect where\n\n$$x=x^2$$\n\n$$x(x-1)=0$$\n\n$$x=0,\\qquad x=1$$\n\nUsing vertical strips, each cylindrical shell has radius $x$ and height $x-x^2$.\n\n$$V=2\\pi\\int_0^1(\\text{radius})(\\text{height})\\,dx$$\n\n$$V=2\\pi\\int_0^1x(x-x^2)\\,dx$$\n\n$$V=2\\pi\\int_0^1(x^2-x^3)\\,dx$$\n\n$$V=2\\pi\\left[\\frac{x^3}{3}-\\frac{x^4}{4}\\right]_0^1$$\n\n$$V=2\\pi\\left(\\frac13-\\frac14\\right)$$\n\n$$V=2\\pi\\left(\\frac{1}{12}\\right)$$\n\n$$\\boxed{V=\\frac{\\pi}{6}\\text{ cubic units}}$$",
+      },
+      {
+        question: "Find the area enclosed by the line $y=x-1$ and the parabola $y^2=2x+6$.",
+        answer: "Express both curves in terms of $x$ as functions of $y$.\n\nFrom the line,\n\n$$y=x-1$$\n\n$$x=y+1$$\n\nFrom the parabola,\n\n$$y^2=2x+6$$\n\n$$x=\\frac{y^2-6}{2}$$\n\nAt the points of intersection,\n\n$$y+1=\\frac{y^2-6}{2}$$\n\n$$2y+2=y^2-6$$\n\n$$y^2-2y-8=0$$\n\n$$(y-4)(y+2)=0$$\n\n$$y=-2,\\qquad y=4$$\n\nOn $[-2,4]$, the line is the right-hand curve and the parabola is the left-hand curve.\n\n$$A=\\int_{-2}^{4}\\left[(y+1)-\\frac{y^2-6}{2}\\right]dy$$\n\n$$A=\\int_{-2}^{4}\\left(-\\frac{y^2}{2}+y+4\\right)dy$$\n\n$$A=\\left[-\\frac{y^3}{6}+\\frac{y^2}{2}+4y\\right]_{-2}^{4}$$\n\n$$A=\\left(-\\frac{64}{6}+8+16\\right)-\\left(\\frac{8}{6}+2-8\\right)$$\n\n$$A=\\frac{40}{3}-\\left(-\\frac{14}{3}\\right)$$\n\n$$\\boxed{A=18\\text{ square units}}$$",
+      },
+      {
+        question: "Use cylindrical shells to find the volume of the solid obtained by rotating about the $x$-axis the region under the curve $y=x$ from $0$ to $1$.",
+        answer: "Because the axis of rotation is the $x$-axis, use horizontal strips to form cylindrical shells.\n\nAt height $y$, the shell radius is $y$. The region extends horizontally from $x=y$ to $x=1$, so the shell height is\n\n$$h=1-y$$\n\nThe limits for $y$ are $0$ and $1$.\n\n$$V=2\\pi\\int_0^1(\\text{radius})(\\text{height})\\,dy$$\n\n$$V=2\\pi\\int_0^1y(1-y)\\,dy$$\n\n$$V=2\\pi\\int_0^1(y-y^2)\\,dy$$\n\n$$V=2\\pi\\left[\\frac{y^2}{2}-\\frac{y^3}{3}\\right]_0^1$$\n\n$$V=2\\pi\\left(\\frac12-\\frac13\\right)$$\n\n$$\\boxed{V=\\frac{\\pi}{3}\\text{ cubic units}}$$",
+      },
+      {
+        question: "Find the length of the arc of the semi-cubical parabola $y^2=x^3$ between the points $(1,1)$ and $(4,8)$.",
+        answer: "For the positive branch of the curve,\n\n$$y=x^{3/2}$$\n\nDifferentiating,\n\n$$\\frac{dy}{dx}=\\frac32x^{1/2}$$\n\nThe arc-length formula is\n\n$$L=\\int_1^4\\sqrt{1+\\left(\\frac{dy}{dx}\\right)^2}\\,dx$$\n\nSubstituting the derivative,\n\n$$L=\\int_1^4\\sqrt{1+\\frac94x}\\,dx$$\n\n$$L=\\int_1^4\\left(1+\\frac94x\\right)^{1/2}dx$$\n\nLet\n\n$$u=1+\\frac94x$$\n\nThen\n\n$$du=\\frac94dx$$\n\n$$dx=\\frac49du$$\n\nWhen $x=1$, $u=\\frac{13}{4}$; when $x=4$, $u=10$.\n\n$$L=\\frac49\\int_{13/4}^{10}u^{1/2}\\,du$$\n\n$$L=\\frac49\\left[\\frac23u^{3/2}\\right]_{13/4}^{10}$$\n\n$$L=\\frac{8}{27}\\left[10^{3/2}-\\left(\\frac{13}{4}\\right)^{3/2}\\right]$$\n\n$$L=\\frac{8}{27}\\left[10\\sqrt{10}-\\frac{13\\sqrt{13}}{8}\\right]$$\n\n$$\\boxed{L=\\frac{80\\sqrt{10}-13\\sqrt{13}}{27}\\text{ units}}$$",
+      },
+      {
+        question: "Determine the surface area of the solid obtained by rotating $y=9-x^2$, $-2\\leq x\\leq2$, about the $x$-axis.",
+        answer: "For rotation about the $x$-axis,\n\n$$S=2\\pi\\int_{-2}^{2}y\\sqrt{1+\\left(\\frac{dy}{dx}\\right)^2}\\,dx$$\n\nGiven,\n\n$$y=9-x^2$$\n\nDifferentiating,\n\n$$\\frac{dy}{dx}=-2x$$\n\nSubstituting,\n\n$$S=2\\pi\\int_{-2}^{2}(9-x^2)\\sqrt{1+4x^2}\\,dx$$\n\nThe integrand is even, so\n\n$$S=4\\pi\\int_0^2(9-x^2)\\sqrt{1+4x^2}\\,dx$$\n\nSeparating the integral,\n\n$$S=4\\pi\\left[9\\int_0^2\\sqrt{1+4x^2}\\,dx-\\int_0^2x^2\\sqrt{1+4x^2}\\,dx\\right]$$\n\nUsing the standard antiderivatives,\n\n$$\\int\\sqrt{1+4x^2}\\,dx=\\frac{x}{2}\\sqrt{1+4x^2}+\\frac14\\ln\\left(2x+\\sqrt{1+4x^2}\\right)$$\n\n$$\\int x^2\\sqrt{1+4x^2}\\,dx=\\frac{x(8x^2+1)\\sqrt{1+4x^2}}{32}-\\frac{1}{64}\\ln\\left(2x+\\sqrt{1+4x^2}\\right)$$\n\nEvaluating the first integral,\n\n$$\\int_0^2\\sqrt{1+4x^2}\\,dx=\\sqrt{17}+\\frac14\\ln(4+\\sqrt{17})$$\n\nEvaluating the second integral,\n\n$$\\int_0^2x^2\\sqrt{1+4x^2}\\,dx=\\frac{33\\sqrt{17}}{16}-\\frac{1}{64}\\ln(4+\\sqrt{17})$$\n\nSubstituting these values,\n\n$$S=4\\pi\\left[9\\left(\\sqrt{17}+\\frac14\\ln(4+\\sqrt{17})\\right)-\\left(\\frac{33\\sqrt{17}}{16}-\\frac{1}{64}\\ln(4+\\sqrt{17})\\right)\\right]$$\n\n$$S=4\\pi\\left[\\frac{111\\sqrt{17}}{16}+\\frac{145}{64}\\ln(4+\\sqrt{17})\\right]$$\n\n$$\\boxed{S=\\frac{\\pi}{16}\\left[444\\sqrt{17}+145\\ln(4+\\sqrt{17})\\right]\\text{ square units}}$$",
+      },
+      {
+        question: "The arc of the parabola $y=x^2$ from $(1,1)$ to $(2,4)$ is rotated about the $y$-axis. Find the area of the resulting surface.",
+        answer: "For rotation about the $y$-axis, when the curve is expressed as $y=f(x)$,\n\n$$S=2\\pi\\int_a^b x\\sqrt{1+\\left(\\frac{dy}{dx}\\right)^2}\\,dx$$\n\nGiven,\n\n$$y=x^2$$\n\nDifferentiating,\n\n$$\\frac{dy}{dx}=2x$$\n\nThe $x$-limits are $1$ and $2$. Therefore,\n\n$$S=2\\pi\\int_1^2x\\sqrt{1+4x^2}\\,dx$$\n\nLet\n\n$$u=1+4x^2$$\n\nThen\n\n$$du=8x\\,dx$$\n\n$$x\\,dx=\\frac18du$$\n\nWhen $x=1$, $u=5$; when $x=2$, $u=17$.\n\n$$S=\\frac{2\\pi}{8}\\int_5^{17}u^{1/2}\\,du$$\n\n$$S=\\frac{\\pi}{4}\\left[\\frac23u^{3/2}\\right]_5^{17}$$\n\n$$S=\\frac{\\pi}{6}\\left[17^{3/2}-5^{3/2}\\right]$$\n\n$$\\boxed{S=\\frac{\\pi}{6}(17\\sqrt{17}-5\\sqrt5)\\text{ square units}}$$",
+      },
+      {
+        question: "Determine the area of the region enclosed by $y=x^2$ and $y=x$.",
+        answer: "The points of intersection are\n\n$$x^2=x$$\n\n$$x(x-1)=0$$\n\n$$x=0,\\qquad x=1$$\n\nOn $[0,1]$, the line $y=x$ is above the parabola $y=x^2$.\n\n$$A=\\int_0^1(x-x^2)\\,dx$$\n\n$$A=\\left[\\frac{x^2}{2}-\\frac{x^3}{3}\\right]_0^1$$\n\n$$A=\\frac12-\\frac13$$\n\n$$\\boxed{A=\\frac16\\text{ square units}}$$",
+      },
+      {
+        question: "Find the area of the region enclosed by $y=e^x$ and $y=x$, bounded by $x=0$ and $x=1$.",
+        answer: "On $0\\leq x\\leq1$, the curve $y=e^x$ lies above the line $y=x$.\n\n$$A=\\int_0^1(e^x-x)\\,dx$$\n\n$$A=\\left[e^x-\\frac{x^2}{2}\\right]_0^1$$\n\n$$A=\\left(e-\\frac12\\right)-1$$\n\n$$\\boxed{A=e-\\frac32\\text{ square units}}$$",
+      },
+      {
+        question: "Find the area enclosed by the curves $y=\\sqrt{x}$ and $y=x^2$.",
+        answer: "At the points of intersection,\n\n$$\\sqrt{x}=x^2$$\n\nSince $x\\geq0$, squaring both sides gives\n\n$$x=x^4$$\n\n$$x(x^3-1)=0$$\n\n$$x=0,\\qquad x=1$$\n\nOn $[0,1]$, $\\sqrt{x}$ is the upper curve and $x^2$ is the lower curve.\n\n$$A=\\int_0^1(\\sqrt{x}-x^2)\\,dx$$\n\n$$A=\\int_0^1(x^{1/2}-x^2)\\,dx$$\n\n$$A=\\left[\\frac23x^{3/2}-\\frac{x^3}{3}\\right]_0^1$$\n\n$$A=\\frac23-\\frac13$$\n\n$$\\boxed{A=\\frac13\\text{ square units}}$$",
+      },
+      {
+        question: "Show that the volume of a sphere of radius $r$ is $\\frac43\\pi r^3$.",
+        answer: "Place the sphere with its centre at the origin. Its cross-sectional circle is\n\n$$x^2+y^2=r^2$$\n\nThe radius of a circular cross-section at position $x$ is\n\n$$y=\\sqrt{r^2-x^2}$$\n\nThe cross-sectional area is\n\n$$A(x)=\\pi y^2$$\n\n$$A(x)=\\pi(r^2-x^2)$$\n\nIntegrating from $x=-r$ to $x=r$,\n\n$$V=\\pi\\int_{-r}^{r}(r^2-x^2)\\,dx$$\n\nSince the integrand is even,\n\n$$V=2\\pi\\int_0^r(r^2-x^2)\\,dx$$\n\n$$V=2\\pi\\left[r^2x-\\frac{x^3}{3}\\right]_0^r$$\n\n$$V=2\\pi\\left(r^3-\\frac{r^3}{3}\\right)$$\n\n$$V=2\\pi\\left(\\frac{2r^3}{3}\\right)$$\n\n$$\\boxed{V=\\frac43\\pi r^3\\text{ cubic units}}$$",
+      },
+      {
+        question: "Find the length of the arc of the parabola $y=x^2$ from $(0,0)$ to $(1,1)$.",
+        answer: "The arc-length formula is\n\n$$L=\\int_0^1\\sqrt{1+\\left(\\frac{dy}{dx}\\right)^2}\\,dx$$\n\nGiven,\n\n$$y=x^2$$\n\nDifferentiating,\n\n$$\\frac{dy}{dx}=2x$$\n\nSubstituting,\n\n$$L=\\int_0^1\\sqrt{1+4x^2}\\,dx$$\n\nUsing the antiderivative\n\n$$\\int\\sqrt{1+4x^2}\\,dx=\\frac{x}{2}\\sqrt{1+4x^2}+\\frac14\\ln\\left(2x+\\sqrt{1+4x^2}\\right)$$\n\n$$L=\\left[\\frac{x}{2}\\sqrt{1+4x^2}+\\frac14\\ln\\left(2x+\\sqrt{1+4x^2}\\right)\\right]_0^1$$\n\n$$\\boxed{L=\\frac{\\sqrt5}{2}+\\frac14\\ln(2+\\sqrt5)\\text{ units}}$$",
+      },
+      {
+        question: "Find the area of the surface generated by rotating $y=e^x$, $0\\leq x\\leq1$, about the $x$-axis.",
+        answer: "For rotation about the $x$-axis,\n\n$$S=2\\pi\\int_0^1y\\sqrt{1+\\left(\\frac{dy}{dx}\\right)^2}\\,dx$$\n\nGiven,\n\n$$y=e^x$$\n\nDifferentiating,\n\n$$\\frac{dy}{dx}=e^x$$\n\nSubstituting,\n\n$$S=2\\pi\\int_0^1e^x\\sqrt{1+e^{2x}}\\,dx$$\n\nLet\n\n$$u=e^x$$\n\nThen\n\n$$du=e^x\\,dx$$\n\nWhen $x=0$, $u=1$; when $x=1$, $u=e$.\n\n$$S=2\\pi\\int_1^e\\sqrt{1+u^2}\\,du$$\n\nUsing\n\n$$\\int\\sqrt{1+u^2}\\,du=\\frac12\\left[u\\sqrt{1+u^2}+\\ln\\left(u+\\sqrt{1+u^2}\\right)\\right]$$\n\n$$S=\\pi\\left[u\\sqrt{1+u^2}+\\ln\\left(u+\\sqrt{1+u^2}\\right)\\right]_1^e$$\n\n$$\\boxed{S=\\pi\\left[e\\sqrt{1+e^2}+\\ln\\left(e+\\sqrt{1+e^2}\\right)-\\sqrt2-\\ln(1+\\sqrt2)\\right]\\text{ square units}}$$",
+      },
     ],
-  },
-  {
-    id: 'csit-2079-mth117-u6-important',
-    programmeId: 'csit',
-    curriculumProfileId: 'csit-2079-grading',
-    semesterNumber: 1,
-    courseId: 'csit-2079-mth117',
-    unitId: 'csit-2079-mth117-u6',
-    unitNumber: 6,
-    resourceType: 'important_questions',
-    title: 'Unit 6 — Formula Sheet, Common Mistakes & Quick Revision',
-    summary:
-      'Complete quick-reference formula sheet for areas between curves, disk/washer/cylindrical-shell volumes, approximate integration rules, arc length, and surface area of revolution.',
-    status: 'published',
-    author: 'NEB Notes Nepal Editorial Team',
-    updatedAt: UPDATED_AT,
-    content: `## Unit 6 Formula Sheet
-
-| Application | Formula | Required Condition / Variables |
-|---|---|---|
-| **Area ($x$-strips)** | $A = \\int_a^b [f(x) - g(x)]\\,dx$ | $f(x) \\ge g(x)$ on $[a, b]$ |
-| **Area ($y$-strips)** | $A = \\int_c^d [x_R(y) - x_L(y)]\\,dy$ | $x_R(y) \\ge x_L(y)$ on $[c, d]$ |
-| **Disk Method** | $V = \\pi\\int_a^b [R(x)]^2\\,dx$ | Solid cross-section $\\perp$ axis |
-| **Washer Method** | $V = \\pi\\int_a^b ([R(x)]^2 - [r(x)]^2)\\,dx$ | $R$ outer, $r$ inner ($[R-r]^2$ is WRONG!) |
-| **Cylindrical Shells** | $V = 2\\pi\\int_a^b r(x)\\,h(x)\\,dx$ | Shell $\\parallel$ axis; $r=$ distance to axis |
-| **Trapezoidal Rule** | $T_n = \\frac{h}{2}[y_0 + 2y_1 + \\dots + 2y_{n-1} + y_n]$ | $h = (b - a)/n$ |
-| **Simpson’s $1/3$ Rule** | $S_n = \\frac{h}{3}[y_0 + 4y_1 + 2y_2 + \\dots + 4y_{n-1} + y_n]$ | $n$ **must be even** |
-| **Arc Length ($y=f(x)$)** | $L = \\int_a^b \\sqrt{1 + (dy/dx)^2}\\,dx$ | $f'$ continuous on $[a, b]$ |
-| **Surface Area ($x$-axis)** | $S = 2\\pi\\int_a^b y\\sqrt{1 + (dy/dx)^2}\\,dx$ | $y \\ge 0$ on $[a, b]$ |
-| **Surface Area ($y$-axis)** | $S = 2\\pi\\int_a^b x\\sqrt{1 + (dy/dx)^2}\\,dx$ | $x \\ge 0$ on $[a, b]$ |
-
-## Common Mistakes to Avoid
-1. **Using $(R - r)^2$ instead of $R^2 - r^2$** in the Washer Method.
-2. **Forgetting $2\\pi$** in Cylindrical Shells or Surface Area of Revolution.
-3. **Applying Simpson’s $1/3$ Rule with an odd number of subintervals $n$** ($n$ must be even).
-4. **Confusing Volume ($\\pi R^2\\,dx$), Arc Length ($\\sqrt{1 + y'^2}\\,dx$), and Surface Area ($2\\pi r\\sqrt{1 + y'^2}\\,dx$).**
-5. **Forgetting to split an area integral** when two curves cross inside $(a, b)$.`,
   },
   {
     id: 'csit-2079-mth117-u6-mcqs',
@@ -547,5 +593,37 @@ $$S = 2\\pi \\int_1^5 \\frac{1}{8} u^{1/2}\\,du = \\frac{\\pi}{4}\\left[\\frac{2
         answer: 'Surface area (and area between curves) is measured in square units, arc length in linear units, and volume in cubic units.',
       },
     ],
+  },
+  {
+    id: 'csit-2079-mth117-u6-important',
+    programmeId: 'csit',
+    curriculumProfileId: 'csit-2079-grading',
+    semesterNumber: 1,
+    courseId: 'csit-2079-mth117',
+    unitId: 'csit-2079-mth117-u6',
+    unitNumber: 6,
+    resourceType: 'resources',
+    title: 'Unit 6 — Formula Sheet',
+    summary:
+      'Quick-reference formulas for definite integrals, areas, volumes, numerical integration, arc length, and surface area of revolution.',
+    status: 'published',
+    author: 'NEB Notes Nepal Editorial Team',
+    updatedAt: UPDATED_AT,
+    content: `## Unit 6 Formula Sheet
+
+| Application | Formula | Required Condition / Variables |
+|---|---|---|
+| **Area ($x$-strips)** | $A = \\int_a^b [f(x) - g(x)]\\,dx$ | $f(x) \\ge g(x)$ on $[a, b]$ |
+| **Area ($y$-strips)** | $A = \\int_c^d [x_R(y) - x_L(y)]\\,dy$ | $x_R(y) \\ge x_L(y)$ on $[c, d]$ |
+| **Area (polar coordinates)** | $A = \\frac12\\int_\\alpha^\\beta r^2\\,d\\theta$ | Trace the region boundary once |
+| **Disk Method** | $V = \\pi\\int_a^b [R(x)]^2\\,dx$ | Solid cross-section $\\perp$ axis |
+| **Washer Method** | $V = \\pi\\int_a^b ([R(x)]^2 - [r(x)]^2)\\,dx$ | $R$ outer, $r$ inner ($[R-r]^2$ is WRONG!) |
+| **Cylindrical Shells** | $V = 2\\pi\\int_a^b r(x)\\,h(x)\\,dx$ | Shell $\\parallel$ axis; $r=$ distance to axis |
+| **Trapezoidal Rule** | $T_n = \\frac{h}{2}[y_0 + 2y_1 + \\dots + 2y_{n-1} + y_n]$ | $h = (b - a)/n$ |
+| **Simpson’s $1/3$ Rule** | $S_n = \\frac{h}{3}[y_0 + 4y_1 + 2y_2 + \\dots + 4y_{n-1} + y_n]$ | $n$ **must be even** |
+| **Arc Length ($y=f(x)$)** | $L = \\int_a^b \\sqrt{1 + (dy/dx)^2}\\,dx$ | $f'$ continuous on $[a, b]$ |
+| **Surface Area ($x$-axis)** | $S = 2\\pi\\int_a^b y\\sqrt{1 + (dy/dx)^2}\\,dx$ | $y \\ge 0$ on $[a, b]$ |
+| **Surface Area ($y$-axis)** | $S = 2\\pi\\int_a^b x\\sqrt{1 + (dy/dx)^2}\\,dx$ | $x \\ge 0$ on $[a, b]$ |
+`,
   },
 ];
