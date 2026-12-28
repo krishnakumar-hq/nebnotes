@@ -196,10 +196,6 @@ export async function POST(req: NextRequest) {
       if (targetStatus === 'published' && !alreadyApproved) {
         return NextResponse.json({ error: 'Approval is required before publication. Click Approve first, then Publish Now.', code: 'EDITORIAL_APPROVAL_REQUIRED' }, { status: 409, headers: NO_STORE_HEADERS });
       }
-      if (targetStatus === 'published' && !['flashcard', 'model-paper'].includes(String(current.subtype || ''))) {
-        // Other managed content remains supported by the normal editorial route; the same approval gate applies here.
-      }
-
       const nextStatus = targetStatus === 'approved' ? 'needs_review'
         : targetStatus === 'published' ? 'published'
         : targetStatus === 'revision_requested' ? 'draft'
