@@ -2059,7 +2059,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                     href={`mailto:nebnotes1@gmail.com?subject=${encodeURIComponent(
                       `Missing content request: Grade ${subject.grade} ${subject.name} — ${chapter.unitTitle ? `${chapter.unitTitle} / ` : ''}${chapter.lessonTitle || chapter.title}`
                     )}`}
-                    className="px-5 py-2 rounded-full bg-[#2E7D32] text-white hover:bg-[#246628] text-xs font-semibold transition-all"
+                    className="editorial-contact-link px-5 py-2 rounded-full bg-[#2E7D32] text-white hover:bg-[#246628] text-xs font-semibold transition-all"
                   >
                     Contact the editor
                   </a>

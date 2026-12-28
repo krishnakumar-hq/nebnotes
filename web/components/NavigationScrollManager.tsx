@@ -218,25 +218,41 @@ export function NavigationScrollManager() {
     }
 
     pendingPushRef.current = false;
-    const preservedScrollY = window.scrollY;
-    window.scrollTo(0, 0);
-    const clearUnexpectedScrollRestoration = () => {
-      if (
-        preservedScrollY > 0
-        && currentRouteRef.current === nextRoute
-        && !window.location.hash
-        && Math.abs(window.scrollY - preservedScrollY) <= 1
-      ) {
-        window.scrollTo(0, 0);
+    let userScrollIntent = false;
+    const cancelTopReset = () => { userScrollIntent = true; };
+    const onScrollKey = (event: KeyboardEvent) => {
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) {
+        userScrollIntent = true;
       }
     };
-    // WebKit can apply its native preserved scroll position after the route
-    // effect runs. Recheck after paint and once after the navigation settles;
-    // do not override a user's new scroll position.
+    window.addEventListener('wheel', cancelTopReset, { passive: true, once: true });
+    window.addEventListener('touchstart', cancelTopReset, { passive: true, once: true });
+    window.addEventListener('keydown', onScrollKey, { once: true });
+    const resetFreshRouteToTop = () => {
+      if (userScrollIntent || currentRouteRef.current !== nextRoute || window.location.hash) return;
+      if (window.scrollY <= 0 && document.documentElement.scrollTop <= 0 && document.body.scrollTop <= 0) return;
+      const root = document.documentElement;
+      const priorScrollBehavior = root.style.scrollBehavior;
+      // The global page uses smooth scrolling. Route resets must be immediate
+      // so WebKit cannot animate from or restore the previous lesson-list Y.
+      root.style.scrollBehavior = 'auto';
+      root.scrollTop = 0;
+      document.body.scrollTop = 0;
+      window.scrollTo(0, 0);
+      root.style.scrollBehavior = priorScrollBehavior;
+    };
+    resetFreshRouteToTop();
     window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(clearUnexpectedScrollRestoration);
+      window.requestAnimationFrame(resetFreshRouteToTop);
     });
-    window.setTimeout(clearUnexpectedScrollRestoration, 100);
+    const routeResetTimers = [50, 150, 300, 600].map((delay) =>
+      window.setTimeout(resetFreshRouteToTop, delay),
+    );
+    window.setTimeout(() => {
+      window.removeEventListener('wheel', cancelTopReset);
+      window.removeEventListener('touchstart', cancelTopReset);
+      window.removeEventListener('keydown', onScrollKey);
+    }, 700);
     try {
       window.sessionStorage.removeItem(SCROLL_PREFIX + nextRoute);
     } catch {

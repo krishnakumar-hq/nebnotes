@@ -2433,6 +2433,17 @@ html[data-theme="dark"] .g12-english :is([class~="bg-[#F5F0E8]"], [class~="bg-[#
   background-color: #30291f !important;
 }
 html[data-theme="dark"] .g12-english [class~="text-[#B88746]"] { color: #f3d69a !important; }
+html[data-theme="dark"] .g12-english > .sticky {
+  background-color: #18251c !important;
+  border-color: #32463a !important;
+}
+html[data-theme="dark"] .lesson-reader-page .editorial-contact-link,
+html[data-theme="dark"] .lesson-reader-page .editorial-contact-link:hover,
+html[data-theme="dark"] .lesson-reader-page .editorial-contact-link:focus-visible {
+  background-color: #21652a !important;
+  border-color: #8bc89a !important;
+  color: #ffffff !important;
+}
 
 /* Science subject directories, including lowercase custom background literals */
 html[data-theme="dark"] .physics-subject-index,

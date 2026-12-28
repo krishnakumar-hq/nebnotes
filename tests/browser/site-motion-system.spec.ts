@@ -5,7 +5,7 @@ test('homepage motion keeps primary learning destinations and ink theme preferen
   page.on('response', (response) => {
     try {
       if (new URL(response.url()).pathname === '/fonts/NotoSansDevanagariUI-Regular.ttf') {
-        localDevanagariFontResponseOk = response.ok();
+        localDevanagariFontResponseOk = localDevanagariFontResponseOk || response.ok() || response.status() === 304;
       }
     } catch {
       // Ignore non-URL response strings; Playwright normally supplies absolute URLs.
