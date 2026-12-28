@@ -31,6 +31,7 @@ check(formatCurriculumUnitTitle(1, 'Unit 1') === 'Unit 1', 'Unit-only source tit
 check(formatCurriculumUnitTitle(2, 'Unit 2: Unit 2') === 'Unit 2', 'Repeated unit prefixes are removed from presentation headings');
 check(formatCurriculumUnitTitle(3, 'Unit 3: Atomic Structure') === 'Unit 3: Atomic Structure', 'Descriptive unit titles remain intact');
 check(formatCurriculumUnitTitle(2, 'Unit 20') === 'Unit 2: Unit 20', 'Unit-prefix normalization does not confuse multi-digit unit numbers');
+check(formatCurriculumUnitTitle(undefined, 'Unit title without a unit number') === 'Unit title without a unit number', 'Missing unit numbers do not invent curriculum labels');
 
   // Unit/lesson sequencing comes from numeric curriculum metadata, not source
   // insertion order. This check intentionally covers every stored subject.
