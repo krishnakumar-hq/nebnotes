@@ -238,10 +238,10 @@ $$V = 2\\pi \\left(\\left(r^3 - \\frac{r^3}{3}\\right) - 0\\right) = 2\\pi \\lef
         answer: `**Given:** Curve $y = x^3 - 2x + 5$, $x$-axis ($y = 0$), and vertical lines $x = 1$, $x = 2$.  
 **Required:** Enclosed area $A$.
 
-**Step 1: Check the sign of $y$ on $[1, 2]$**  
+**Check the sign of $y$ on $[1, 2]$**  
 For $x \\in [1, 2]$, $x^3 \\ge 1$ and $-2x + 5 \\ge 1$, so $y = x^3 - 2x + 5 \\ge 2 > 0$. Thus the curve lies entirely above the $x$-axis on $[1, 2]$.
 
-**Step 2: Set up and evaluate the definite integral**
+**Set up and evaluate the definite integral**
 $$A = \\int_1^2 (x^3 - 2x + 5)\\,dx$$
 $$A = \\left[\\frac{x^4}{4} - x^2 + 5x\\right]_1^2$$
 Evaluate at upper limit $x = 2$:
