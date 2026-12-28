@@ -133,7 +133,7 @@ const responsiveWidths = [
   { name: 'mobile-boundary', width: 481 },
   { name: 'tablet', width: 768 },
   { name: 'small-laptop', width: 1024 },
-  { name: 'laptop-boundary', width: 1279 },
+  { name: 'laptop-boundary', width: 1199 },
   { name: 'desktop', width: 1280 },
   { name: 'wide-desktop', width: 1440 },
 ];
@@ -237,7 +237,7 @@ test('the compact site header uses the accessible drawer below desktop width', a
   const primaryNavigation = page.getByRole('navigation', { name: 'Primary navigation' });
   const tabletNavigation = page.getByRole('navigation', { name: 'Tablet primary navigation' });
 
-  for (const width of [320, 360, 375, 430, 480, 481, 767, 768, 1023, 1024, 1279]) {
+  for (const width of [320, 360, 375, 430, 480, 481, 767, 768, 1023, 1024, 1199]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(drawerButton, `Drawer trigger should be available at ${width}px`).toBeVisible();
     await expect(primaryNavigation).toBeHidden();

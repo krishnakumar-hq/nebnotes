@@ -218,7 +218,25 @@ export function NavigationScrollManager() {
     }
 
     pendingPushRef.current = false;
+    const preservedScrollY = window.scrollY;
     window.scrollTo(0, 0);
+    const clearUnexpectedScrollRestoration = () => {
+      if (
+        preservedScrollY > 0
+        && currentRouteRef.current === nextRoute
+        && !window.location.hash
+        && Math.abs(window.scrollY - preservedScrollY) <= 1
+      ) {
+        window.scrollTo(0, 0);
+      }
+    };
+    // WebKit can apply its native preserved scroll position after the route
+    // effect runs. Recheck after paint and once after the navigation settles;
+    // do not override a user's new scroll position.
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(clearUnexpectedScrollRestoration);
+    });
+    window.setTimeout(clearUnexpectedScrollRestoration, 100);
     try {
       window.sessionStorage.removeItem(SCROLL_PREFIX + nextRoute);
     } catch {

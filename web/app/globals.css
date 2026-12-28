@@ -1886,7 +1886,7 @@ html[data-theme="dark"] :is(
 ) { color: #b5c7ba !important; }
 
 /* Semantic status colors remain distinct and readable. */
-html[data-theme="dark"] :is([class~="text-emerald-950"], [class~="text-emerald-900"], [class~="text-green-950"], [class~="text-green-900"]) { color: #b7e7c4 !important; }
+html[data-theme="dark"] :is([class~="text-emerald-950"], [class~="text-emerald-900"], [class~="text-green-950"], [class~="text-green-900"], [class~="text-[#24633B]"]) { color: #b7e7c4 !important; }
 html[data-theme="dark"] :is([class~="text-sky-950"], [class~="text-sky-900"], [class~="text-blue-950"], [class~="text-blue-900"], [class~="text-cyan-950"]) { color: #b7dcf5 !important; }
 html[data-theme="dark"] :is([class~="text-amber-950"], [class~="text-amber-900"], [class~="text-yellow-950"], [class~="text-orange-950"], [class~="text-orange-900"]) { color: #f3d69a !important; }
 html[data-theme="dark"] :is([class~="text-indigo-950"], [class~="text-indigo-900"], [class~="text-purple-950"], [class~="text-purple-900"], [class~="text-violet-950"]) { color: #d5c5ff !important; }
@@ -1967,6 +1967,20 @@ html[data-theme="dark"] .g12-english,
 html[data-theme="dark"] .g11-english { background-color: #101a14 !important; color: #e6eee8 !important; }
 html[data-theme="dark"] .g12-english :is(h1,h2,h3,h4,p,li,td,th),
 html[data-theme="dark"] .g11-english :is(h1,h2,h3,h4,p,li,td,th) { color: #e6eee8 !important; }
+html[data-theme="dark"] .g11-english :is(
+  [class~="bg-[#FAF8F8]"], [class~="bg-[#F7F0E8]"], [class~="bg-[#F2ECF1]"]
+) {
+  background-color: #2b2530 !important;
+}
+html[data-theme="dark"] .g11-english [class~="bg-white"] {
+  background-color: #18251c !important;
+}
+html[data-theme="dark"] .g11-english [class~="text-[#554052]"] { color: #e6d4e2 !important; }
+html[data-theme="dark"] .g11-english [class~="text-[#795D73]"] { color: #d2b6cb !important; }
+html[data-theme="dark"] .g11-english [class~="text-[#B77B58]"] { color: #f2c69f !important; }
+html[data-theme="dark"] .g11-english :is([class~="text-[#817882]"], [class~="text-[#625A62]"]) {
+  color: #b5c7ba !important;
+}
 html[data-theme="dark"] .g12-english table,
 html[data-theme="dark"] .g11-english table,
 html[data-theme="dark"] .english-table-container table,

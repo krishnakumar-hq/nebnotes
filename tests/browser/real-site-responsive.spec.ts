@@ -373,8 +373,16 @@ for (const route of pages) {
       else externalConsoleErrors.push(`${location || 'external runtime'}: ${message.text()}`);
     });
     page.on('requestfailed', (request) => {
-      if (request.url().startsWith('http://127.0.0.1:3000/') && request.failure()?.errorText !== 'net::ERR_ABORTED') {
-        criticalNetworkFailures.push(`${request.method()} ${request.url()}`);
+      const errorText = request.failure()?.errorText || 'unknown request failure';
+      // Chromium, Gecko and WebKit report intentional navigation/prefetch
+      // cancellations with different strings. Those are not failed resources:
+      // the browser has deliberately superseded an in-flight request.
+      const expectedCancellation = /(?:net::ERR_ABORTED|NS_BINDING_ABORTED|(?:load\s+)?request\s+(?:was\s+)?cancel(?:led|ed)|^cancel(?:led|ed)$)/i.test(errorText.trim());
+      if (
+        request.url().startsWith('http://127.0.0.1:3000/')
+        && !expectedCancellation
+      ) {
+        criticalNetworkFailures.push(`${request.method()} ${request.url()} [${errorText}]`);
       }
     });
     page.on('response', (response) => {
