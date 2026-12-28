@@ -48,6 +48,38 @@ jobs:
       - name: Install Chromium, Firefox and WebKit
         run: npx playwright install --with-deps chromium firefox webkit
 
+      - name: Enable Playwright Chromium sandbox with a scoped AppArmor profile
+        shell: bash
+        run: |
+          set -euo pipefail
+          chrome_path="$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")"
+
+          # Allow only this pinned Playwright browser binary to create the user namespace
+          # required by Chromium's sandbox. Do not disable AppArmor or pass --no-sandbox.
+          case "$chrome_path" in
+            "$HOME"/.cache/ms-playwright/chromium-*/chrome-linux64/chrome) ;;
+            *)
+              echo "::error::Unexpected Playwright Chromium executable path: $chrome_path"
+              exit 1
+              ;;
+          esac
+
+          profile_file="$(mktemp)"
+          trap 'rm -f "$profile_file"' EXIT
+          {
+            printf 'abi <abi/4.0>,\n'
+            printf 'include <tunables/global>\n'
+            printf 'profile nebnotes-playwright-chromium %s flags=(unconfined) {\n' "$chrome_path"
+            printf '  userns,\n'
+            printf '}\n'
+          } > "$profile_file"
+
+          sudo install -o root -g root -m 0644 "$profile_file" /etc/apparmor.d/nebnotes-playwright-chromium
+          sudo apparmor_parser -r /etc/apparmor.d/nebnotes-playwright-chromium
+
+          # Prove the browser starts with sandboxing still enabled before Lighthouse runs.
+          "$chrome_path" --headless --no-first-run --disable-gpu --dump-dom about:blank >/dev/null
+
       - name: Verify public SEO contract
         run: npm run test:seo
 
