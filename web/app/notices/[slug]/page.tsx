@@ -36,7 +36,7 @@ export default function NoticeDetailPage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 bg-white min-h-screen">
+    <div className="neb-page-shell neb-page-shell--reading min-h-screen space-y-8">
       <div className="flex items-center justify-between">
         <Link
           href="/notices"
@@ -54,7 +54,7 @@ export default function NoticeDetailPage() {
         ]}
       />
 
-      <article className="bg-white rounded-2xl p-6 sm:p-10 border border-[#E5E5EA] shadow-apple-sm space-y-6">
+      <article className="neb-card rounded-[var(--card-radius)] p-6 sm:p-10 space-y-6">
         {/* Badges */}
         <div className="flex flex-wrap items-center gap-2">
           {notice.pinned && (
@@ -78,7 +78,7 @@ export default function NoticeDetailPage() {
 
         {/* Title */}
         <div className="space-y-2">
-          <h1 className="text-2xl sm:text-4xl font-bold text-[#1D1D1F] tracking-tight leading-tight">
+          <h1 className="neb-page-title">
             {notice.title}
           </h1>
           {notice.nepaliTitle && (

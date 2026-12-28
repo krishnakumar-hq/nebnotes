@@ -1020,6 +1020,92 @@ export function AdminShell({
         .admin-portal-root[data-admin-theme="dark"] aside[class*="bg-[#12261C]"] [class*="bg-white/10"] {
           background-color: rgb(255 255 255 / 10%) !important;
         }
+
+        /* P1: consistent responsive workspace surfaces across Admin CMS modules. */
+        .admin-portal-root { --admin-ring: #2E7D32; }
+        .admin-portal-root[data-admin-theme="dark"] { --admin-ring: #8FCF9B; }
+        .admin-portal-root #main-content {
+          width: 100%;
+          max-width: 100rem;
+          min-width: 0;
+          padding: clamp(1rem, 2.5vw, 2rem);
+          box-sizing: border-box;
+        }
+        .admin-portal-root #main-content :is(h1, h2, h3, h4) {
+          color: var(--admin-text);
+          line-height: 1.25;
+          overflow-wrap: anywhere;
+        }
+        .admin-portal-root #main-content h1 {
+          font-size: clamp(1.5rem, 2.8vw, 2rem);
+          font-weight: 750;
+          letter-spacing: -.03em;
+        }
+        .admin-portal-root #main-content h2 {
+          font-size: clamp(1.125rem, 2vw, 1.375rem);
+          font-weight: 700;
+          letter-spacing: -.02em;
+        }
+        .admin-portal-root #main-content :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+          min-width: 0;
+          max-width: 100%;
+          min-height: 2.75rem;
+          border: 1px solid var(--admin-border);
+          border-radius: .625rem;
+          background: var(--admin-surface);
+          color: var(--admin-text);
+          font: inherit;
+          font-size: 1rem;
+          line-height: 1.5;
+        }
+        .admin-portal-root #main-content textarea {
+          min-height: 6rem;
+          resize: vertical;
+        }
+        .admin-portal-root #main-content :is(input, select, textarea)::placeholder {
+          color: var(--admin-text-subtle);
+          opacity: 1;
+        }
+        .admin-portal-root #main-content :is(input, select, textarea):focus-visible {
+          outline: 3px solid var(--admin-ring);
+          outline-offset: 2px;
+        }
+        .admin-portal-root #main-content :is(.overflow-x-auto, .table-scroll-region) {
+          max-width: 100%;
+          min-width: 0;
+          overflow-x: auto;
+          overscroll-behavior-inline: contain;
+        }
+        .admin-portal-root #main-content table {
+          width: 100%;
+          max-width: 100%;
+          border-collapse: separate;
+          border-spacing: 0;
+          color: var(--admin-text);
+        }
+        .admin-portal-root #main-content :is(th, td) {
+          border-color: var(--admin-border);
+          vertical-align: top;
+        }
+        .admin-portal-root #main-content th {
+          color: var(--admin-text);
+          font-weight: 700;
+        }
+        .admin-portal-root #main-content :is(button, a[role="button"]) {
+          min-height: 2.75rem;
+          max-width: 100%;
+        }
+        @media (max-width: 639px) {
+          .admin-portal-root #main-content {
+            padding: 1rem .875rem 1.5rem;
+          }
+          .admin-portal-root #main-content table {
+            font-size: .8125rem;
+          }
+          .admin-portal-root #main-content :is(th, td) {
+            padding: .5rem .625rem;
+          }
+        }
       `}</style>
     </div>
   );

@@ -66,17 +66,17 @@ export default function ModelPapersPage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 bg-white min-h-screen">
+    <div className="neb-page-shell neb-page-shell--reading min-h-screen space-y-6">
       <Breadcrumb items={[{ label: 'Old Papers & Model Question Sets' }]} />
 
-      <div className="border-b border-[#E5E5EA] pb-5 space-y-2">
-        <h1 className="text-3xl sm:text-4xl font-bold text-[#1D1D1F] tracking-tight">Model Papers & Past Papers</h1>
+      <div className="neb-page-header space-y-2">
+        <h1 className="neb-page-title">Model Papers & Past Papers</h1>
         <p className="text-[17px] text-[#6E6E73] leading-relaxed">
           Choose a grade and a subject to see only the papers currently available for that destination. Each paper shows its recorded source status, year, marks, time limit and section breakdown; source-hosted papers open at their recorded source.
         </p>
       </div>
 
-      <div className="bg-[#F5F5F7] rounded-2xl p-4 border border-[#E5E5EA] grid gap-3 sm:grid-cols-2 items-end">
+      <div className="neb-filter-panel grid gap-3 sm:grid-cols-2 items-end">
         <label className="block">
           <span className="mb-1.5 block text-xs font-semibold text-[#51645A]">Choose grade / class</span>
           <select

@@ -94,7 +94,7 @@ function QuestionDetailContent() {
 
   if (!question) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-20 text-center space-y-4">
+      <div className="neb-page-shell neb-page-shell--compact min-h-screen text-center space-y-4">
         <div className="w-16 h-16 rounded-full bg-[#F5F5F7] text-[#6E6E73] flex items-center justify-center mx-auto">
           <HelpCircle className="w-8 h-8" />
         </div>
@@ -114,8 +114,8 @@ function QuestionDetailContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FDFDFE] py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto space-y-6">
+    <div className="min-h-screen bg-[var(--color-background)]">
+      <div className="neb-page-shell neb-page-shell--reading space-y-6">
         {/* Navigation Breadcrumb */}
         <Breadcrumb
           items={[

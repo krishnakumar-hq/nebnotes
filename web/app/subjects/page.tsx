@@ -49,7 +49,7 @@ export default function SubjectsCatalogPage() {
   }, [scopedSubjects, searchQuery, selectedCategory]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 bg-white min-h-screen">
+    <div className="neb-page-shell neb-page-shell--wide min-h-screen space-y-6">
       <div className="flex items-center justify-between">
         <Link
           href="/"
@@ -62,17 +62,17 @@ export default function SubjectsCatalogPage() {
 
       <Breadcrumb items={[{ label: 'All Subjects' }]} />
 
-      <div className="border-b border-[#E5E5EA] pb-5 space-y-2">
-        <h1 className="text-3xl sm:text-4xl font-bold text-[#1D1D1F] tracking-tight">
+      <div className="neb-page-header space-y-2">
+        <h1 className="neb-page-title">
           Curriculum Subjects Directory
         </h1>
-        <p className="text-[17px] text-[#6E6E73] leading-relaxed">
+        <p className="neb-page-description">
           Chapter-wise learning resources, explanations, worked numericals, revision materials and practice questions informed by relevant textbooks and curriculum documents across Grades 6–12.
         </p>
       </div>
 
       {/* Responsive academic filters and subject search */}
-      <div className="subject-directory-filters grid min-w-0 grid-cols-1 gap-3 rounded-2xl border border-[#E5E5EA] bg-[#F5F5F7] p-3 sm:p-4 lg:grid-cols-[minmax(0,1fr)_minmax(15rem,22rem)]">
+      <div className="neb-filter-panel subject-directory-filters grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(15rem,22rem)]">
         <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-3">
           <label className="min-w-0">
             <span className="mb-1 block px-1 text-[11px] font-semibold text-[#6E6E73]">Grade</span>
@@ -99,9 +99,10 @@ export default function SubjectsCatalogPage() {
           </label>
 
           <label className="min-w-0">
-            <span className="mb-1 block px-1 text-[11px] font-semibold text-[#6E6E73]">Stream / pathway</span>
+            <span className="mb-1 block px-1 text-[11px] font-semibold text-[#6E6E73]">Stream / pathway (Grades 11–12)</span>
             <select
               value={selectedStream}
+              disabled={selectedGrade !== 'all' && selectedGrade !== '11' && selectedGrade !== '12'}
               onChange={(e) => setSelectedStream(e.target.value)}
               className="w-full min-w-0 rounded-xl border border-[#D2D2D7] bg-white px-3 py-2.5 text-sm font-medium text-[#1D1D1F]"
             >

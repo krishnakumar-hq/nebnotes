@@ -345,7 +345,7 @@ function DashboardContent() {
   }
 
   return (
-    <div className="student-dashboard-page mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="student-dashboard-page neb-page-shell neb-page-shell--wide min-h-screen">
       <Breadcrumb items={[{ label: 'Personal Study Dashboard' }]} />
 
       {undoAction ? (

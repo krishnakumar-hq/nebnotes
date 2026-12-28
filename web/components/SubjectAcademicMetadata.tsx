@@ -42,7 +42,7 @@ export function SubjectAcademicSummary({ subject }: { subject: Subject }) {
 
   return (
     <section
-      className="subject-academic-summary min-w-0 rounded-2xl border border-[#D5E0D7] bg-[#F8FAF8] p-4 sm:p-5"
+      className="subject-academic-summary neb-card min-w-0 rounded-2xl p-4 sm:p-5"
       aria-label={`${subject.name} academic metadata`}
     >
       <div className="flex min-w-0 flex-wrap items-center gap-2">
