@@ -9,6 +9,25 @@ const VALID_STATUSES = ['open', 'in_progress', 'escalated', 'resolved', 'closed'
 const VALID_PRIORITIES = ['low', 'normal', 'high', 'urgent'] as const;
 const SUPPORT_MIGRATION = '0017_admin_reauth_and_governance.sql';
 
+// Previous Admin pages derived proof actions from these visible labels when
+// their browser tab was already open during deployment. Accept only these
+// support-specific legacy identifiers; all still require a fresh one-use
+// password proof for the immutable primary Super Admin.
+const SUPPORT_LEGACY_REAUTH_BINDINGS: Array<{
+  action: string;
+  resourceType: string;
+  resourceId: string;
+}> = [
+  { action: 'create_student_support_ticket', resourceType: 'admin_portal', resourceId: '*' },
+  { action: 'send_student_support_reply', resourceType: 'admin_portal', resourceId: '*' },
+  { action: 'add_internal_support_note', resourceType: 'admin_portal', resourceId: '*' },
+  { action: 'mark_support_ticket_resolved', resourceType: 'admin_portal', resourceId: '*' },
+  { action: 'move_support_ticket_to_in_progress', resourceType: 'admin_portal', resourceId: '*' },
+  { action: 'escalate_support_ticket', resourceType: 'admin_portal', resourceId: '*' },
+  { action: 'close_resolved_support_ticket', resourceType: 'admin_portal', resourceId: '*' },
+  { action: 'reopen_support_ticket', resourceType: 'admin_portal', resourceId: '*' },
+];
+
 function isMissingD1Table(error: unknown, table: string): boolean {
   const message = (error instanceof Error ? error.message : String(error)).toLowerCase();
   return message.includes('no such table: ' + table.toLowerCase()) ||
@@ -87,6 +106,7 @@ export async function POST(req: NextRequest) {
       resourceType: 'student_support_ticket',
       resourceId: '*',
     },
+    reauthBindingFallbacks: SUPPORT_LEGACY_REAUTH_BINDINGS,
     auditAction: 'support_ticket_mutate',
     auditTarget: '/api/admin/support-tickets',
   });
