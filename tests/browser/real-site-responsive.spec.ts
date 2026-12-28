@@ -110,6 +110,36 @@ function screenshotPath(filename: string) {
   return path.join(projectDirectory, filename);
 }
 
+async function expectNoPageOverflow(
+  page: import('@playwright/test').Page,
+  route: string,
+  width: number,
+) {
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth,
+  }));
+
+  expect(
+    dimensions.document,
+    `${route} document overflowed at ${width}px: ${JSON.stringify(dimensions)}`,
+  ).toBeLessThanOrEqual(dimensions.viewport + 1);
+  expect(
+    dimensions.body,
+    `${route} body overflowed at ${width}px: ${JSON.stringify(dimensions)}`,
+  ).toBeLessThanOrEqual(dimensions.viewport + 1);
+}
+
+async function visitPage(
+  page: import('@playwright/test').Page,
+  route: string,
+) {
+  const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
+  await expectRouteNavigation(page, route, response, 'dark-mode template');
+  await expect(page.locator('#main-content')).toBeVisible();
+}
+
 async function verifyLessonContentLayout(
   page: import('@playwright/test').Page,
   viewportName: string,
