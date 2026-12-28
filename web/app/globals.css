@@ -1975,6 +1975,10 @@ html[data-theme="dark"] .g11-english :is(
 html[data-theme="dark"] .g11-english [class~="bg-white"] {
   background-color: #18251c !important;
 }
+html[data-theme="dark"] .g11-english > header {
+  background-color: #18251c !important;
+  border-color: #3a5041 !important;
+}
 html[data-theme="dark"] .g11-english [class~="text-[#554052]"] { color: #e6d4e2 !important; }
 html[data-theme="dark"] .g11-english [class~="text-[#795D73]"] { color: #d2b6cb !important; }
 html[data-theme="dark"] .g11-english [class~="text-[#B77B58]"] { color: #f2c69f !important; }
