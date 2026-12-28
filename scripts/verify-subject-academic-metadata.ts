@@ -11,7 +11,7 @@ import {
   subjectBelongsToStream,
   findSubjectForAcademicScope,
 } from '../shared/subjectAcademicMetadata';
-import { dataStore } from '../web/lib/dataStore';
+import { dataStore, formatCurriculumUnitTitle } from '../web/lib/dataStore';
 
 const subjectById = new Map(SUBJECTS.map((subject) => [subject.id, subject]));
 const read = (path: string) => readFileSync(path, 'utf8');
@@ -27,6 +27,10 @@ check(
   'The public stream catalogue exposes all five higher-secondary pathways',
 );
 check(STREAMS.some((stream) => stream.id === 'general'), 'The compulsory/general pathway is present');
+check(formatCurriculumUnitTitle(1, 'Unit 1') === 'Unit 1', 'Unit-only source titles do not duplicate their unit number');
+check(formatCurriculumUnitTitle(2, 'Unit 2: Unit 2') === 'Unit 2', 'Repeated unit prefixes are removed from presentation headings');
+check(formatCurriculumUnitTitle(3, 'Unit 3: Atomic Structure') === 'Unit 3: Atomic Structure', 'Descriptive unit titles remain intact');
+check(formatCurriculumUnitTitle(2, 'Unit 20') === 'Unit 2: Unit 20', 'Unit-prefix normalization does not confuse multi-digit unit numbers');
 
   // Unit/lesson sequencing comes from numeric curriculum metadata, not source
   // insertion order. This check intentionally covers every stored subject.
