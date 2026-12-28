@@ -50,7 +50,7 @@ export async function GET(req: NextRequest) {
         staff: [
           {
             uid: PRIMARY_SUPER_ADMIN_UID,
-            email: PRIMARY_SUPER_ADMIN_EMAIL,
+            email: auth.email || PRIMARY_SUPER_ADMIN_EMAIL,
             display_name: 'Primary Super Administrator',
             role: 'SUPER_ADMIN',
             status: 'active',
@@ -85,13 +85,14 @@ export async function GET(req: NextRequest) {
 
     const staff = (staffRes.results ?? []).map((row) => ({
       ...row,
+      email: row.uid === PRIMARY_SUPER_ADMIN_UID ? (auth.email || row.email) : row.email,
       isPrimarySuperAdmin: row.uid === PRIMARY_SUPER_ADMIN_UID,
     }));
 
     if (!staff.some((s) => s.uid === PRIMARY_SUPER_ADMIN_UID)) {
       staff.unshift({
         uid: PRIMARY_SUPER_ADMIN_UID,
-        email: PRIMARY_SUPER_ADMIN_EMAIL,
+        email: auth.email || PRIMARY_SUPER_ADMIN_EMAIL,
         display_name: 'Primary Super Administrator',
         role: 'SUPER_ADMIN',
         status: 'active',
@@ -121,7 +122,7 @@ export async function GET(req: NextRequest) {
         staff: [
           {
             uid: PRIMARY_SUPER_ADMIN_UID,
-            email: PRIMARY_SUPER_ADMIN_EMAIL,
+            email: auth.email || PRIMARY_SUPER_ADMIN_EMAIL,
             display_name: 'Primary Super Administrator',
             role: 'SUPER_ADMIN',
             status: 'active',
