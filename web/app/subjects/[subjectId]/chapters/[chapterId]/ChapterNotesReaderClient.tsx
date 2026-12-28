@@ -80,7 +80,7 @@ const ComputerUnitHub = dynamic(() => import('../../../../../components/Computer
 const NepaliLessonHub = dynamic(() => import('../../../../../components/NepaliLessonHub').then((m) => m.NepaliLessonHub), { ssr: false });
 const EnglishLessonHub = dynamic(() => import('../../../../../components/EnglishLessonHub').then((m) => m.EnglishLessonHub), { ssr: false });
 const Grade11EnglishLessonHub = dynamic(() => import('../../../../../components/Grade11EnglishLessonHub').then((m) => m.Grade11EnglishLessonHub), { ssr: false });
-import { dataStore } from '../../../../../lib/dataStore';
+import { dataStore, formatCurriculumUnitTitle } from '../../../../../lib/dataStore';
 import {
   GRADE11_MATH_LEGACY_CHAPTERS,
   GRADE11_MATH_TEXTBOOK_CHAPTERS,
@@ -887,7 +887,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                   : chapter.unitTitle
                   ? [
                       {
-                        label: `Unit ${chapter.unitNumber}: ${chapter.unitTitle}`,
+                        label: formatCurriculumUnitTitle(chapter.unitNumber ?? chapter.number, chapter.unitTitle),
                         href: `/subjects/${subject.id}?unit=${chapter.unitNumber}`,
                       },
                       {
