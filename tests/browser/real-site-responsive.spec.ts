@@ -462,11 +462,19 @@ for (const route of pages) {
       }
       if (route.name === 'mcq-practice') {
         const practice = page.locator('#question-bank-mcq-practice');
+        const quiz = page.locator('#question-bank-mcq-practice-quiz');
         await expect(practice).toBeVisible({ timeout: 30_000 });
         await expect(practice.getByRole('heading', { name: 'MCQ practice' })).toBeVisible();
+
+        // The /solutions?type=mcq deep link intentionally opens the practice
+        // quiz. Verify that initial state, then exercise the close/start control.
+        await expect(quiz).toBeVisible();
+        await expect(quiz.getByRole('heading', { name: 'Question Bank MCQ Practice' })).toBeVisible();
+        await practice.getByRole('button', { name: 'Close practice' }).click();
+        await expect(quiz).toHaveCount(0);
         await practice.getByRole('button', { name: 'Start MCQ practice' }).click();
-        await expect(page.locator('#question-bank-mcq-practice-quiz')).toBeVisible();
-        await expect(page.locator('#question-bank-mcq-practice-quiz').getByRole('heading', { name: 'Question Bank MCQ Practice' })).toBeVisible();
+        await expect(quiz).toBeVisible();
+        await expect(quiz.getByRole('heading', { name: 'Question Bank MCQ Practice' })).toBeVisible();
       }
       if (route.name === 'solutions-question-bank') {
         await expect(page.getByRole('heading', { name: 'Question Bank' })).toBeVisible({ timeout: 30_000 });
