@@ -2437,6 +2437,18 @@ html[data-theme="dark"] .g12-english > .sticky {
   background-color: #18251c !important;
   border-color: #32463a !important;
 }
+html[data-theme="dark"] .g12-english :is(
+  [class~="bg-[#F8F8F5]/80"], [class~="bg-[#EAF2F1]"], [class~="bg-[#EAF2F1]/50"]
+) {
+  background-color: #22342a !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .g12-english [class~="bg-[#F2F5F4]"] {
+  background-color: #2b4032 !important;
+}
+html[data-theme="dark"] .g12-english [class~="bg-[#FEF6EE]"] {
+  background-color: #30291f !important;
+}
 html[data-theme="dark"] .lesson-reader-page .editorial-contact-link,
 html[data-theme="dark"] .lesson-reader-page .editorial-contact-link:hover,
 html[data-theme="dark"] .lesson-reader-page .editorial-contact-link:focus-visible {
