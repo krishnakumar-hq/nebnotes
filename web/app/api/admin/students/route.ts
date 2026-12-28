@@ -221,7 +221,7 @@ export async function GET(req: NextRequest) {
       }, { status: 503, headers: NO_STORE_HEADERS });
     }
 
-    const firebaseHttpMatch = diagnostic.match(/Firebase student directory request failed with HTTP (\\d{3})/i);
+    const firebaseHttpMatch = diagnostic.match(/Firebase student directory request failed with HTTP (\d{3})/i);
     if (firebaseHttpMatch) {
       const status = Number(firebaseHttpMatch[1]);
       return NextResponse.json({
