@@ -214,12 +214,12 @@ async function main() {
     WHERE type='table'
       AND name IN ('analytics_users','managed_site_content','managed_bachelor_content',
                    'student_support_tickets','student_support_messages','admin_notifications',
-                   'staff_permission_profiles','staff_permission_profile_history')
+                   'platform_settings','staff_permission_profiles','staff_permission_profile_history')
   `);
   const requiredAnalyticsTables = [
     'analytics_users', 'managed_site_content', 'managed_bachelor_content',
     'student_support_tickets', 'student_support_messages', 'admin_notifications',
-    'staff_permission_profiles', 'staff_permission_profile_history',
+    'platform_settings', 'staff_permission_profiles', 'staff_permission_profile_history',
   ];
   const presentAnalyticsTables = new Set(analyticsTables.map((row) => String(row.name)));
   for (const table of requiredAnalyticsTables) assert.ok(presentAnalyticsTables.has(table), `ANALYTICS_DB is missing table ${table}`);
