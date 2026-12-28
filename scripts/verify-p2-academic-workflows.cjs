@@ -171,7 +171,7 @@ const authEventsUi = read('web/components/admin/AdminAuthEventsPanel.tsx');
 includes(authEventsUi, /you do not authenticate again from Sign-in History/, 'Sign-in History must explain where fresh authentication is performed.');
 
 const staffRolesApi = read('web/app/api/admin/roles/route.ts');
-includes(staffRolesApi, /email: auth\.email \|\| row\.email/, 'The primary Super Admin display must use the verified current Firebase email.');
+assert.ok(staffRolesApi.includes('email: row.uid === PRIMARY_SUPER_ADMIN_UID ? (auth.email || row.email) : row.email'), 'The primary Super Admin display must use the verified current Firebase email only for the immutable owner UID.');
 includes(staffRolesApi, /newRole === 'SUPER_ADMIN' && auth\.uid !== PRIMARY_SUPER_ADMIN_UID/, 'Only the immutable primary owner may grant the Super Admin role.');
 includes(read('web/lib/rbacServer.ts'), /PRIMARY_SUPER_ADMIN_UID = 'EOEsG9lRroa5NjqAnGLSOU8VWi93'/, 'The established primary-owner UID must remain unchanged.');
 includes(read('web/components/admin/AdminGovernancePanels.tsx'), /verified Firebase UID/, 'Staff role assignment must explain the verified UID requirement.');
