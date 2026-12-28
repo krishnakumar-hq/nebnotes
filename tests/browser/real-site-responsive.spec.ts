@@ -592,3 +592,72 @@ test('reduced motion preference disables nonessential animation', async ({ page 
   expect(motion.preference).toBe(true);
   expect(motion.duration.split(',').every((duration) => parseFloat(duration) <= 0.01)).toBe(true);
 });
+
+
+test('global search dialog stays usable and is captured at mobile, tablet and desktop widths', async ({ page }) => {
+  test.setTimeout(90_000);
+  const viewports = [
+    { name: 'mobile-375x812', width: 375, height: 812 },
+    { name: 'tablet-768x1024', width: 768, height: 1024 },
+    { name: 'desktop-1440x900', width: 1440, height: 900 },
+  ];
+
+  for (const viewport of viewports) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await dismissOptionalCookies(page);
+    await page.getByRole('button', { name: 'Search learning resources' }).click();
+
+    const dialog = page.getByRole('dialog', { name: 'Search learning resources' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('textbox', { name: 'Search learning resources' })).toBeVisible();
+    await expect(dialog.getByRole('combobox', { name: 'Learning section filter' })).toBeVisible();
+    await expect(dialog.getByRole('combobox', { name: 'Grade filter' })).toBeVisible();
+
+    await page.screenshot({
+      path: path.join(screenshotDir, `search-dialog-${viewport.name}.png`),
+      fullPage: false,
+      animations: 'disabled',
+    });
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expectNoPageOverflow(page, '/', viewport.width);
+  }
+});
+
+test('P1 public page templates render in dark mode without horizontal overflow', async ({ page }) => {
+  test.setTimeout(120_000);
+  const routes = [
+    { name: 'solutions', path: '/solutions' },
+    { name: 'important-questions', path: '/important-questions' },
+    { name: 'model-papers', path: '/model-papers' },
+    { name: 'assignments', path: '/assignments' },
+    { name: 'notices', path: '/notices' },
+  ];
+  const viewports = [
+    { name: 'mobile-375x812', width: 375, height: 812 },
+    { name: 'tablet-768x1024', width: 768, height: 1024 },
+    { name: 'desktop-1440x900', width: 1440, height: 900 },
+  ];
+
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await dismissOptionalCookies(page);
+  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+  for (const route of routes) {
+    for (const viewport of viewports) {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await visitPage(page, route.path);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+      await expect(page.locator('#main-content h1').first()).toBeVisible();
+      await expectNoPageOverflow(page, route.path, viewport.width);
+      await page.screenshot({
+        path: path.join(screenshotDir, `dark-${route.name}-${viewport.name}.png`),
+        fullPage: false,
+        animations: 'disabled',
+      });
+    }
+  }
+});

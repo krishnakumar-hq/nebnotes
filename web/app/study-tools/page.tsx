@@ -117,20 +117,20 @@ export default function StudyToolsPage() {
   const completedTaskCount = revisionTasks.filter((task) => completedTasks[task.id]).length;
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 bg-white min-h-screen">
+    <div className="neb-page-shell neb-page-shell--reading min-h-screen space-y-6">
       <Breadcrumb items={[{ label: 'Study Tools & Active Recall' }]} />
 
-      <div className="border-b border-[#E5E5EA] pb-5 space-y-2">
-        <h1 className="text-3xl sm:text-4xl font-bold text-[#1D1D1F] tracking-tight">
+      <div className="neb-page-header space-y-2">
+        <h1 className="neb-page-title">
           Active Recall & Practice Tools
         </h1>
-        <p className="text-[17px] text-[#6E6E73] leading-relaxed">
+        <p className="neb-page-description">
           Interactive flashcard decks, timed practice quizzes, printable formula sheets, and chapter checklists.
         </p>
       </div>
 
       {/* Tool Navigation Tabs & Subject Picker */}
-      <div className="bg-[#F5F5F7] rounded-2xl p-4 sm:p-5 border border-[#E5E5EA] flex flex-wrap items-center justify-between gap-4 text-xs">
+      <div className="neb-filter-panel flex flex-wrap items-center justify-between gap-4 text-xs">
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setActiveTool('flashcards')}

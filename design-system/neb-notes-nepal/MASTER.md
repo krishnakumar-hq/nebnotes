@@ -247,3 +247,16 @@ Before delivering any UI code, verify:
 - [ ] Responsive: 375px, 768px, 1024px, 1440px
 - [ ] No content hidden behind fixed navbars
 - [ ] No horizontal scroll on mobile
+
+
+## P1 Shared Page Composition
+
+Use the existing semantic tokens for page-level composition instead of creating route-specific colour, spacing, or form-control values.
+
+- `.neb-page-shell` is the common responsive page container. Use `--wide`, `--reading`, or `--compact` variants according to the information density and reading task.
+- `.neb-page-header`, `.neb-page-title`, and `.neb-page-description` establish the shared heading hierarchy and readable description measure.
+- `.neb-filter-panel` is the common surface for search, grade, subject, stream, and category filters. Keep academic filters conditional on the curriculum structure of the selected grade.
+- `.neb-state-surface`, `.neb-state-icon`, `.neb-state-accent`, and `.neb-state-success` standardise loading, empty, and success feedback while retaining existing component behaviour.
+- Student pages use the same public semantic tokens; the Admin CMS remains isolated under `.admin-portal-root` and its own theme variables.
+
+Keep tables and long labels inside their available width, preserve visible keyboard focus treatment, and respect `prefers-reduced-motion`. Do not replace real academic or account data with placeholder content.

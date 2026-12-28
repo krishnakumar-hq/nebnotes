@@ -257,11 +257,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label="Search learning resources"
-        className="search-dialog-enter relative w-full max-w-2xl bg-white rounded-2xl shadow-apple-elevated border border-[#E5E5EA] overflow-hidden flex flex-col max-h-[80vh]"
+        className="neb-search-dialog search-dialog-enter relative w-full max-w-2xl overflow-hidden flex flex-col max-h-[80vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Input Header */}
-        <div className="p-4 border-b border-[#E5E5EA] flex items-center space-x-3 bg-white">
+        <div className="neb-search-dialog-header p-4 border-b flex items-center space-x-3">
           <Search className="w-4 h-4 text-[#86868B] shrink-0" />
           <input
             ref={inputRef}
@@ -290,7 +290,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         </div>
 
         {/* Filter Bar */}
-        <div className="px-4 py-2.5 bg-[#F5F5F7] border-b border-[#E5E5EA] flex flex-wrap items-center gap-2 text-xs">
+        <div className="neb-search-filter-bar px-4 py-2.5 border-b flex flex-wrap items-center gap-2 text-xs">
           {/* Learning Section Scope */}
           <select
             aria-label="Learning section filter"

@@ -29,23 +29,23 @@ export default function GuidesIndexPage() {
   };
 
   return (
-    <div className="bg-white min-h-screen py-10 sm:py-14">
+    <div className="min-h-screen bg-[var(--color-background)]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema).replace(/</g, '\\u003c') }}
       />
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <div className="neb-page-shell neb-page-shell--reading min-h-screen space-y-10">
         <Breadcrumb items={[{ label: 'Student Guides & Help' }]} />
 
-        <header className="space-y-3 border-b border-[#E5E5EA] pb-8">
+        <header className="neb-page-header space-y-3">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-[#2E7D32]/10 px-3 py-1 text-xs font-semibold text-[#2E7D32]">
             <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Platform Help &amp; Study Guides</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#1D1D1F]">
+          <h1 className="neb-page-title">
             Student Guides &amp; Help
           </h1>
-          <p className="text-base text-[#6E6E73] max-w-2xl leading-relaxed">
+          <p className="neb-page-description">
             Practical answers to common questions about browsing NEB Grades 6–12 resources, preparing for board exams, accessing TU B.Sc. CSIT courses, and using your Student Dashboard.
           </p>
         </header>
@@ -54,7 +54,7 @@ export default function GuidesIndexPage() {
           {EDUCATIONAL_GUIDES.map((guide) => (
             <article
               key={guide.slug}
-              className="rounded-2xl border border-[#E5E5EA] bg-white p-6 shadow-apple-sm hover:border-[#2E7D32]/50 transition-colors flex flex-col justify-between space-y-4"
+              className="neb-card rounded-[var(--card-radius)] p-6 hover:border-[var(--color-primary)] transition-colors flex flex-col justify-between space-y-4"
             >
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2 text-xs">

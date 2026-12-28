@@ -28,7 +28,7 @@ export function SuccessFeedback({
       role="status"
       aria-live="polite"
       className={cn(
-        'rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs sm:text-sm text-emerald-900 flex flex-wrap items-center justify-between gap-3',
+        'neb-state-success rounded-2xl border px-4 py-3 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3',
         className
       )}
     >

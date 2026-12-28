@@ -3251,3 +3251,241 @@ html[data-theme="dark"] .site-home a:hover .homepage-grade-card .homepage-grade-
 html[data-theme="dark"] .site-home a:focus-visible .homepage-grade-card .homepage-grade-card-secondary * {
   color: #FFFFFF !important;
 }
+
+
+/* P1 — shared public-page and operational UI primitives. */
+.neb-page-shell--wide { max-width: var(--layout-page-max); }
+.neb-page-shell--reading { max-width: 70rem; }
+.neb-page-shell--compact { max-width: 60rem; }
+.neb-page-shell { min-width: 0; box-sizing: border-box; }
+.neb-page-header {
+  min-width: 0;
+  padding-bottom: var(--space-lg);
+  border-bottom: 1px solid var(--color-border);
+}
+.neb-page-title {
+  max-width: 24ch;
+  margin: 0;
+  color: var(--color-foreground);
+  font-size: clamp(1.8rem, 3.7vw, 2.55rem);
+  font-weight: 750;
+  line-height: 1.14;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+.neb-page-description {
+  max-width: 72ch;
+  margin: .65rem 0 0;
+  color: var(--color-muted-foreground);
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.neb-section-title {
+  color: var(--color-foreground);
+  font-size: clamp(1.15rem, 2.2vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -.02em;
+}
+
+.neb-filter-panel {
+  min-width: 0;
+  max-width: 100%;
+  padding: clamp(.875rem, 2vw, 1.25rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-muted);
+  color: var(--color-foreground);
+}
+.neb-filter-panel :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  min-width: 0;
+  min-height: var(--control-height);
+  max-width: 100%;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-card);
+  color: var(--color-foreground);
+  font: inherit;
+  font-size: 1rem;
+}
+.neb-filter-panel :is(input, select, textarea)::placeholder {
+  color: var(--color-muted-foreground);
+  opacity: 1;
+}
+.neb-filter-panel :is(input, select, textarea):focus-visible {
+  outline: 3px solid var(--color-ring);
+  outline-offset: 2px;
+}
+.neb-filter-panel :is(input, select, textarea):disabled {
+  cursor: not-allowed;
+  opacity: .62;
+  background: var(--color-muted);
+}
+.neb-page-shell :is(.overflow-x-auto, .table-scroll-region) {
+  max-width: 100%;
+  min-width: 0;
+  overscroll-behavior-inline: contain;
+}
+.neb-page-shell :is(img, video, iframe, svg[role="img"]) { max-width: 100%; }
+.neb-page-shell :is(button, a[role="button"]) { min-height: 2.75rem; }
+
+.neb-state-surface {
+  border-color: var(--color-border) !important;
+  background: var(--color-card) !important;
+  color: var(--color-foreground);
+  box-shadow: var(--shadow-sm);
+}
+.neb-state-icon {
+  border-color: var(--color-border) !important;
+  background: var(--color-muted) !important;
+  color: var(--color-primary) !important;
+}
+.neb-state-accent { color: var(--color-primary) !important; }
+.neb-state-success {
+  border-color: var(--color-success) !important;
+  background: var(--color-card) !important;
+  color: var(--color-foreground) !important;
+}
+.neb-state-success :is(.text-emerald-900, .text-emerald-800, .text-emerald-700) {
+  color: var(--color-success) !important;
+}
+
+.site-breadcrumb {
+  min-height: 2.5rem;
+  gap: .35rem;
+  scrollbar-width: thin;
+  overscroll-behavior-inline: contain;
+}
+.site-breadcrumb__link,
+.site-breadcrumb__current {
+  min-width: max-content;
+  line-height: 1.5;
+}
+.site-breadcrumb__link { padding-block: .35rem; }
+.site-breadcrumb__current { font-weight: 650; }
+
+.question-card {
+  border-color: var(--color-border);
+  border-radius: var(--card-radius);
+  background: var(--color-card);
+  color: var(--color-card-foreground);
+  box-shadow: var(--shadow-sm);
+}
+.question-card:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-card);
+}
+.answer-body { color: var(--color-foreground); }
+.accounting-table { color: var(--color-foreground); }
+.accounting-table th {
+  border-color: var(--color-border);
+  background: var(--color-muted);
+  color: var(--color-foreground);
+}
+.accounting-table td { border-color: var(--color-border); }
+
+.student-profile-page,
+.student-dashboard-page {
+  width: min(100%, var(--layout-page-max));
+  min-width: 0;
+  margin-inline: auto;
+  color: var(--color-foreground);
+}
+.student-profile-page > :is(form, section),
+.student-dashboard-page > :is(section, article) { min-width: 0; }
+.student-profile-page.neb-page-shell--compact { padding-block: clamp(3rem, 8vw, 4.5rem); }
+.student-profile-page form :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea),
+.student-auth-page form :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  min-height: var(--control-height);
+  border-color: var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+}
+.student-profile-page form :is(input, select, textarea):focus-visible,
+.student-auth-page form :is(input, select, textarea):focus-visible {
+  outline: 3px solid var(--color-ring);
+  outline-offset: 2px;
+}
+.student-profile-page :is(h1, h2, h3) { line-height: 1.25; }
+.student-dashboard-page :is(h1, h2, h3, h4) { line-height: 1.3; }
+.student-dashboard-page :is(.overflow-x-auto, .table-scroll-region) {
+  max-width: 100%;
+  min-width: 0;
+  overscroll-behavior-inline: contain;
+}
+
+@media (max-width: 639px) {
+  .neb-page-shell { padding-top: 1.25rem; padding-bottom: 2.5rem; }
+  .neb-page-header { padding-bottom: 1.125rem; }
+  .neb-page-description { font-size: 1rem; line-height: 1.7; }
+  .neb-filter-panel {
+    padding: .875rem;
+    border-radius: var(--radius-md);
+  }
+  .neb-filter-panel > * { min-width: 0; max-width: 100%; }
+  .site-breadcrumb { font-size: .8125rem; }
+  .student-profile-page,
+  .student-dashboard-page { overflow-wrap: anywhere; }
+}
+@media (min-width: 640px) {
+  .neb-page-shell--reading { padding-inline: clamp(1.5rem, 3vw, 2.5rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .neb-page-shell *,
+  .neb-state-surface,
+  .neb-filter-panel * {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+
+/* P1 — search and practice surfaces share the same semantic surfaces as the rest of the site. */
+.neb-search-dialog {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-card);
+  color: var(--color-foreground);
+  box-shadow: var(--shadow-card);
+}
+.neb-search-dialog-header {
+  border-color: var(--color-border);
+  background: var(--color-card);
+  color: var(--color-foreground);
+}
+.neb-search-dialog-header input {
+  min-width: 0;
+  min-height: 2.75rem;
+  font-size: 1rem;
+  color: var(--color-foreground);
+}
+.neb-search-filter-bar {
+  border-color: var(--color-border);
+  background: var(--color-muted);
+  color: var(--color-foreground);
+}
+.neb-search-filter-bar select {
+  min-width: 0;
+  min-height: 2.5rem;
+  max-width: 100%;
+  border-color: var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-card);
+  color: var(--color-foreground);
+  font-size: .875rem;
+}
+.neb-search-filter-bar select:focus-visible {
+  outline: 3px solid var(--color-ring);
+  outline-offset: 2px;
+}
+.neb-mcq-player {
+  min-width: 0;
+  border-color: var(--color-border);
+  background: var(--color-card);
+  color: var(--color-foreground);
+}
+.neb-mcq-player :is(button, select) { min-height: 2.75rem; }
+.neb-mcq-player :is(fieldset, .question-card) { min-width: 0; }

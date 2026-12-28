@@ -152,8 +152,8 @@ export function SubjectDetailContent({ previewSubjectId, previewItem }: { previe
 
 
   const renderSpecializedSubject = (hub: React.ReactNode) => (
-    <>
-      <div className="mx-auto max-w-7xl min-w-0 px-4 pt-5 sm:px-6 lg:px-8">
+    <div className="neb-page-shell neb-page-shell--wide min-h-screen space-y-8">
+      <div className="min-w-0 pt-2">
         <Breadcrumb
           items={[
             { label: `Grade ${subject.grade} Subjects`, href: `/grades/${subject.grade}` },
@@ -164,7 +164,7 @@ export function SubjectDetailContent({ previewSubjectId, previewItem }: { previe
       </div>
       {hub}
       <PublishedContentFeed destinationType="subject" destinationId={subjectId} previewItem={previewItem} />
-    </>
+    </div>
   );
   if (subjectId === 'g11-sci-chem') {
     return renderSpecializedSubject(<ChemistrySubjectIndex />);
@@ -187,7 +187,7 @@ export function SubjectDetailContent({ previewSubjectId, previewItem }: { previe
   }
 
   return (
-    <div className={`max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 bg-white min-h-screen ${
+    <div className={`neb-page-shell neb-page-shell--wide min-h-screen space-y-8 ${
       isChemistryReferenceLanguage ? 'chemistry-reference-index' : ''
     } ${isGrade12Nepali ? 'g12-nepali' : ''}`}>
       {/* Prominent Back Link to Grade Subjects */}

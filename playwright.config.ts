@@ -37,7 +37,10 @@ export default defineConfig({
   testDir: './tests/browser',
   ...(priority4Matrix
     ? {
-        testMatch: '**/priority4-quality.spec.ts',
+        testMatch: [
+          '**/priority4-quality.spec.ts',
+          '**/website-wide-responsive-ui.spec.ts',
+        ],
         projects: [
           { name: 'chromium', use: { ...devices['Desktop Chrome'], browserName: 'chromium' } },
           { name: 'firefox', use: { ...devices['Desktop Firefox'], browserName: 'firefox' } },
