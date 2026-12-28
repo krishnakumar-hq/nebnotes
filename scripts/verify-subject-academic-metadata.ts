@@ -28,6 +28,70 @@ check(
 );
 check(STREAMS.some((stream) => stream.id === 'general'), 'The compulsory/general pathway is present');
 
+// Every non-literature curriculum subject must render units numerically and
+// lessons in their explicit lesson sequence, regardless of source insertion order.
+for (const subject of SUBJECTS) {
+  const sections = dataStore.getCurriculumStructureBySubject(subject.id);
+  for (const section of sections) {
+    const unitGroups = section.groups.filter(
+      (group) => !group.isLiterature && typeof group.unitNumber === 'number',
+    );
+    const unitNumbers = unitGroups.map((group) => group.unitNumber as number);
+    const numericallySortedUnitNumbers = [...unitNumbers].sort((left, right) => left - right);
+    check(
+      unitNumbers.every((unitNumber, index) => unitNumber === numericallySortedUnitNumbers[index]),
+      `${subject.id} curriculum units are in numeric order within ${section.sectionTitle}`,
+    );
+
+    for (const group of unitGroups) {
+      const number = group.unitNumber as number;
+      check(
+        !new RegExp(`^Unit\\s+${number}\\s*:\\s*Unit\\s+${number}\\s*import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { SUBJECTS, STREAMS } from '../shared/data/curriculum';
+import type { StreamId } from '../shared/types';
+import {
+  HIGHER_SECONDARY_STREAMS,
+  filterSubjectsByAcademicScope,
+  getSubjectCategoryLabel,
+  getSubjectDisplayCode,
+  getSubjectStreamLabel,
+  subjectBelongsToStream,
+  findSubjectForAcademicScope,
+} from '../shared/subjectAcademicMetadata';
+import { dataStore } from '../web/lib/dataStore';
+
+const subjectById = new Map(SUBJECTS.map((subject) => [subject.id, subject]));
+const read = (path: string) => readFileSync(path, 'utf8');
+let checks = 0;
+function check(condition: unknown, message: string) {
+  assert.ok(condition, message);
+  checks += 1;
+}
+
+check(HIGHER_SECONDARY_STREAMS.length === 5, 'Five higher-secondary pathways are configured');
+check(
+  HIGHER_SECONDARY_STREAMS.every((id) => STREAMS.some((stream) => stream.id === id)),
+  'The public stream catalogue exposes all five higher-secondary pathways',
+);
+, 'i').test(group.groupTitle),
+        `${subject.id} Unit ${number} does not repeat its unit label in the heading`,
+      );
+      const chapterIds = group.chapters.map((chapter) => chapter.id);
+      const expectedChapterIds = [...group.chapters]
+        .sort((left, right) => (
+          (left.lessonNumber ?? left.number) - (right.lessonNumber ?? right.number)
+          || left.number - right.number
+        ))
+        .map((chapter) => chapter.id);
+      check(
+        chapterIds.every((id, index) => id === expectedChapterIds[index]),
+        `${subject.id} Unit ${number} lessons follow their numeric curriculum sequence`,
+      );
+    }
+  }
+}
+
 for (const subject of SUBJECTS) {
   if (subject.grade === '11' || subject.grade === '12') {
     if (subject.category !== 'compulsory') {
