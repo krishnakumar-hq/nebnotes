@@ -12,6 +12,12 @@ const NO_STORE_HEADERS = {
   'Cache-Control': 'no-store, no-cache, must-revalidate, private',
 };
 
+function isMissingContentSubmissionsTable(error: unknown): boolean {
+  const message = (error instanceof Error ? error.message : String(error)).toLowerCase();
+  return message.includes('no such table: content_submissions') ||
+    message.includes('no such table: main.content_submissions');
+}
+
 function makeId(): string {
   return createSecureId('sub');
 }
@@ -36,7 +42,10 @@ export async function GET(req: NextRequest) {
 
   const db = getAnalyticsDb();
   if (!db) {
-    return NextResponse.json({ configured: false, migrationRequired: true, submissions: [] }, { status: 200, headers: NO_STORE_HEADERS });
+    return NextResponse.json({
+      error: 'ANALYTICS_DB is not available to the editorial review API.',
+      code: 'ANALYTICS_DB_UNAVAILABLE',
+    }, { status: 503, headers: NO_STORE_HEADERS });
   }
 
   try {
@@ -52,11 +61,22 @@ export async function GET(req: NextRequest) {
       { configured: true, migrationRequired: false, submissions: res.results ?? [] },
       { status: 200, headers: NO_STORE_HEADERS }
     );
-  } catch {
-    return NextResponse.json(
-      { configured: true, migrationRequired: true, submissions: [] },
-      { status: 200, headers: NO_STORE_HEADERS }
-    );
+  } catch (error) {
+    if (isMissingContentSubmissionsTable(error)) {
+      return NextResponse.json({
+        error: 'The editorial submission registry is missing. Apply existing migration 0004_rbac_and_audit_logs.sql to the ANALYTICS_DB database used by this deployment.',
+        code: 'CONTENT_REVIEW_MIGRATION_REQUIRED',
+        migrationRequired: true,
+        requiredMigration: '0004_rbac_and_audit_logs.sql',
+      }, { status: 503, headers: NO_STORE_HEADERS });
+    }
+    console.error('[admin/content-reviews] Failed to read editorial submission registry.', {
+      message: error instanceof Error ? error.message.slice(0, 300) : 'Unknown error',
+    });
+    return NextResponse.json({
+      error: 'Editorial submissions could not be loaded from ANALYTICS_DB. No records were changed.',
+      code: 'CONTENT_REVIEW_STORAGE_UNAVAILABLE',
+    }, { status: 503, headers: NO_STORE_HEADERS });
   }
 }
 
