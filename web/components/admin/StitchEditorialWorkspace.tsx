@@ -91,13 +91,15 @@ export function StitchEditorialWorkspace({
         const sJson = (await schoolRes.json()) as { items?: Array<Record<string, unknown>> };
         for (const r of sJson.items || []) {
           if (r.status === 'needs_review' || r.status === 'draft') {
+            const metadata = (r.metadata || {}) as Record<string, unknown>;
+            const reviewApproved = metadata._editorialReviewStatus === 'approved';
             next.push({
               key: `school:${String(r.id)}`,
               source: 'school',
               id: String(r.id),
               title: String(r.title || r.id),
               subtitle: `School • ${String(r.contentType || r.content_type || 'note')} • ${String(r.destinationId || r.destination_id || '')}`,
-              status: String(r.status),
+              status: reviewApproved ? 'approved_pending_publish' : String(r.status),
               body: String(r.body || ''),
               summary: String(r.summary || ''),
               version: Number(r.version ?? 1),
@@ -111,14 +113,14 @@ export function StitchEditorialWorkspace({
       if (csitRes.ok) {
         const cJson = (await csitRes.json()) as { resources?: Array<Record<string, unknown>> };
         for (const r of cJson.resources || []) {
-          if (r.status === 'needs_review' || r.status === 'draft') {
+          if (r.status === 'needs_review' || r.status === 'draft' || r.status === 'verified') {
             next.push({
               key: `bachelor:${String(r.id)}`,
               source: 'bachelor',
               id: String(r.id),
               title: String(r.title || r.id),
               subtitle: `B.Sc. CSIT • Sem ${String(r.semesterNumber || r.semester_number || '?')} (${String(r.courseCode || r.course_code || '')})`,
-              status: String(r.status),
+              status: r.status === 'verified' ? 'approved_pending_publish' : String(r.status),
               body: String(r.content || ''),
               summary: String(r.summary || ''),
               version: Number(r.version ?? 1),
@@ -132,14 +134,14 @@ export function StitchEditorialWorkspace({
       if (subRes.ok) {
         const subJson = (await subRes.json()) as { submissions?: Array<Record<string, unknown>> };
         for (const r of subJson.submissions || []) {
-          if (r.status === 'pending_review' || r.status === 'revision_requested') {
+          if (r.status === 'pending_review' || r.status === 'revision_requested' || r.status === 'approved') {
             next.push({
               key: `submission:${String(r.id)}`,
               source: 'submission',
               id: String(r.id),
               title: String(r.title || r.id),
               subtitle: `${String(r.education_level || 'school')} • ${String(r.subject_or_course || '')} (${String(r.resource_type || '')})`,
-              status: String(r.status),
+              status: r.status === 'approved' ? 'approved_pending_content' : String(r.status),
               body: String(r.review_comment || 'Submission queued for editorial verification.'),
               summary: '',
               updatedAt: String(r.updated_at || ''),
@@ -149,7 +151,15 @@ export function StitchEditorialWorkspace({
         }
       }
 
-      next.sort((a, b) => (a.status === 'needs_review' || a.status === 'pending_review' ? -1 : 1));
+      next.sort((a, b) => {
+        const priority = (item: QueueItem) =>
+          item.status === 'needs_review' || item.status === 'pending_review' || item.status === 'revision_requested'
+            ? 0
+            : item.status === 'approved_pending_publish' || item.status === 'approved_pending_content'
+              ? 1
+              : 2;
+        return priority(a) - priority(b) || b.updatedAt.localeCompare(a.updatedAt);
+      });
       setItems(next);
       setSelectedKey((prev) => (prev && next.some((i) => i.key === prev) ? prev : next[0]?.key || null));
     } catch (caught) {
@@ -177,7 +187,7 @@ export function StitchEditorialWorkspace({
         const token = await user.getIdToken();
         const url =
           selected.source === 'school'
-            ? `/api/admin/site-content?historyId=${encodeURIComponent(selected.id)}`
+            ? `/api/admin/site-content?historyFor=${encodeURIComponent(selected.id)}`
             : `/api/admin/bachelor-resources?historyId=${encodeURIComponent(selected.id)}`;
         const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
         if (!res.ok || !active) return;
@@ -192,11 +202,15 @@ export function StitchEditorialWorkspace({
     };
   }, [selected, user]);
 
+  const isAwaitingReview = Boolean(selected && ['needs_review', 'pending_review', 'revision_requested'].includes(selected.status));
+  const isApprovedForPublication = Boolean(selected && selected.status === 'approved_pending_publish' && selected.source !== 'submission');
   const requestDecision = (decision: 'approve' | 'publish' | 'request_changes' | 'reject') => {
     if (!selected) return;
+    if (decision === 'publish' && !isApprovedForPublication) return;
+    if (decision !== 'publish' && !isAwaitingReview) return;
     const labels: Record<typeof decision, string> = {
-      approve: `Approve "${selected.title}"`,
-      publish: `Publish "${selected.title}" live to website`,
+      approve: `Approve "${selected.title}" for publication`,
+      publish: `Publish approved "${selected.title}" live to website`,
       request_changes: `Request changes on "${selected.title}"`,
       reject: `Reject / archive "${selected.title}"`,
     };
@@ -205,7 +219,7 @@ export function StitchEditorialWorkspace({
       actionLabel: labels[decision],
       run: async () => {
         const token = await user.getIdToken(true);
-        if (selected.source === 'submission') {
+        if (selected.source === 'school') {
           const mapStatus = {
             approve: 'approved',
             publish: 'published',
@@ -217,6 +231,32 @@ export function StitchEditorialWorkspace({
             headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
             body: JSON.stringify({
               action: 'review',
+              source: 'school',
+              id: selected.id,
+              version: selected.version,
+              status: mapStatus,
+              comment: reviewerNotes.trim() || undefined,
+              checklistScore: `${checklist.filter(Boolean).length}/${EDITORIAL_CHECKLIST.length}`,
+            }),
+          });
+          if (!res.ok) {
+            const errJson = (await res.json().catch(() => null)) as { error?: string } | null;
+            throw new Error(errJson?.error || 'School content review update failed.');
+          }
+        } else if (selected.source === 'submission') {
+          if (decision === 'publish') throw new Error('This submission does not contain student-facing content. Create or import the managed resource before publishing.');
+          const mapStatus = {
+            approve: 'approved',
+            publish: 'published',
+            request_changes: 'revision_requested',
+            reject: 'rejected',
+          }[decision];
+          const res = await fetch('/api/admin/content-reviews', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({
+              action: 'review',
+              source: 'submission',
               id: selected.id,
               status: mapStatus,
               comment: reviewerNotes.trim() || undefined,
@@ -225,30 +265,6 @@ export function StitchEditorialWorkspace({
           if (!res.ok) {
             const errJson = (await res.json().catch(() => null)) as { error?: string } | null;
             throw new Error(errJson?.error || 'Editorial review update failed.');
-          }
-        } else if (selected.source === 'school' && selected.raw) {
-          const mapStatus = {
-            approve: 'published',
-            publish: 'published',
-            request_changes: 'draft',
-            reject: 'archived',
-          }[decision];
-          const res = await fetch('/api/admin/site-content', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-            body: JSON.stringify({
-              ...selected.raw,
-              status: mapStatus,
-              metadata: {
-                ...((selected.raw.metadata as Record<string, unknown>) || {}),
-                reviewerNotes: reviewerNotes.trim(),
-                checklistScore: `${checklist.filter(Boolean).length}/${EDITORIAL_CHECKLIST.length}`,
-              },
-            }),
-          });
-          if (!res.ok) {
-            const errJson = (await res.json().catch(() => null)) as { error?: string } | null;
-            throw new Error(errJson?.error || 'School content review update failed.');
           }
         } else if (selected.source === 'bachelor' && selected.raw) {
           const mapStatus = {
@@ -271,7 +287,11 @@ export function StitchEditorialWorkspace({
           }
         }
 
-        setNotice(`Editorial action "${labels[decision]}" completed.`);
+        setNotice(decision === 'approve'
+          ? `"${selected.title}" is approved but remains private. Use Publish Now as a separate action to make it visible to students.`
+          : decision === 'publish'
+            ? `"${selected.title}" is now published. Refresh the student page to verify delivery.`
+            : `Editorial action "${labels[decision]}" completed.`);
         setReviewerNotes('');
         await loadQueue();
       },
@@ -311,9 +331,9 @@ export function StitchEditorialWorkspace({
                 ? 'Loading editorial records…'
                 : error
                   ? 'Queue data could not be verified. Refresh after resolving the error.'
-                  : queueCounts.awaitingReview > 0
-                    ? `${queueCounts.awaitingReview} submitted item${queueCounts.awaitingReview === 1 ? '' : 's'} need review.`
-                    : 'No submitted items are waiting for review.'}
+                  : queueCounts.awaitingReview > 0 || queueCounts.awaitingPublish > 0
+                    ? `${queueCounts.awaitingReview} item(s) awaiting review · ${queueCounts.awaitingPublish} approved item(s) awaiting publication.`
+                    : 'No submitted items are waiting for review or publication.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -321,10 +341,11 @@ export function StitchEditorialWorkspace({
               <span className="rounded-full border border-[#DCE5DC] bg-[#F7F7F5] px-3 py-1.5 text-xs font-semibold text-[#53645A]">Loading queue…</span>
             ) : error ? (
               <span className="rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700">Queue unavailable</span>
-            ) : queueCounts.awaitingReview > 0 ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800 tabular-nums">
-                {queueCounts.awaitingReview} awaiting review
-              </span>
+            ) : queueCounts.awaitingReview > 0 || queueCounts.awaitingPublish > 0 ? (
+              <>
+                {queueCounts.awaitingReview > 0 && <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800 tabular-nums">{queueCounts.awaitingReview} awaiting review</span>}
+                {queueCounts.awaitingPublish > 0 && <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-900 tabular-nums">{queueCounts.awaitingPublish} awaiting publication</span>}
+              </> 
             ) : (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800">
                 <CheckCircle2 className="h-3.5 w-3.5" /> All caught up
@@ -439,6 +460,16 @@ export function StitchEditorialWorkspace({
               </div>
             )}
 
+            {selected.source === 'submission' && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-950">
+                This is an editorial submission record only; it does not contain the actual learning content. Approving it records the decision but does not publish it to students. Create or import the actual resource in its managed editor, then submit that resource for review.
+              </div>
+            )}
+            {selected.status === 'approved_pending_publish' && (
+              <div className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs leading-5 text-blue-950">
+                Approved and still private. Publishing is a separate action. The Publish Now button opens a fresh password verification before student delivery is enabled.
+              </div>
+            )}
             <div className="prose prose-sm max-w-none text-[#1D1D1F] border border-[#E5E5EA] rounded-xl p-4 bg-[#FFFFFF] max-h-[420px] overflow-y-auto">
               <MathRenderer content={selected.body || '_No body text provided._'} />
             </div>
@@ -516,32 +547,36 @@ export function StitchEditorialWorkspace({
             <div className="grid grid-cols-2 gap-2.5 pt-2">
               <button
                 type="button"
+                disabled={!isAwaitingReview}
                 onClick={() => requestDecision('approve')}
-                className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#0071E3] hover:bg-[#0062C4] text-white text-xs font-semibold"
+                className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#0071E3] hover:bg-[#0062C4] text-white text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                Approve
+                Approve for publication
               </button>
               <button
                 type="button"
+                disabled={!isApprovedForPublication}
                 onClick={() => requestDecision('publish')}
-                className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#2E7D32] hover:bg-[#256628] text-white text-xs font-semibold"
+                className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#2E7D32] hover:bg-[#256628] text-white text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 Publish Now
               </button>
               <button
                 type="button"
+                disabled={!isAwaitingReview}
                 onClick={() => requestDecision('request_changes')}
-                className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold"
+                className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Request Changes
               </button>
               <button
                 type="button"
+                disabled={!isAwaitingReview}
                 onClick={() => requestDecision('reject')}
-                className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold"
+                className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <XCircle className="w-3.5 h-3.5" />
                 Reject / Archive
