@@ -82,7 +82,12 @@ test('public pages keep metadata, main content and runtime errors healthy across
     expect(['interactive', 'complete']).toContain(metrics.readyState);
     expect(metrics.domContentLoaded, `${route} navigation timing must be measurable`).toBeGreaterThan(0);
     expect(metrics.domContentLoaded, `${route} DOMContentLoaded exceeded the 20-second safety ceiling`).toBeLessThan(20_000);
-    expect(metrics.firstContentfulPaint, `${route} should paint visible content`).toBeGreaterThan(0);
+    if (metrics.firstContentfulPaint > 0) {
+      expect(metrics.firstContentfulPaint, `${route} first contentful paint exceeded the 10-second safety ceiling`).toBeLessThan(10_000);
+    } else {
+      // WebKit may omit the paint timing entry in the Worker preview; visible H1 above is the render assertion.
+      await expect(page.locator('#main-content h1').first()).toBeVisible();
+    }
     expect(metrics.transferBytes, `${route} initial transfer exceeded 15 MiB`).toBeLessThan(15 * 1024 * 1024);
   }
 

@@ -121,7 +121,7 @@ export const Footer: React.FC = () => {
             </Link>
             <a
               href="mailto:nebnotes1@gmail.com"
-              className="block text-xs font-medium text-[#005BB5] transition-colors hover:underline"
+              className="footer-email-link block text-xs font-medium transition-colors hover:underline"
             >
               nebnotes1@gmail.com
             </a>

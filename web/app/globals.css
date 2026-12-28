@@ -259,6 +259,9 @@ html[data-theme="dark"] {
 }
 /* Keep muted helper text readable in the light theme (WCAG AA for normal text). */
 html:not([data-theme="dark"]) [class~="text-[#86868B]"] { color: #62626A !important; }
+/* Footer email link keeps WCAG AA contrast in both themes. */
+html:not([data-theme="dark"]) .footer-email-link { color: #005BB5 !important; }
+html[data-theme="dark"] .footer-email-link { color: #FFFFFF !important; }
 html[data-theme="dark"] body { background-color: var(--color-background) !important; color: var(--color-foreground) !important; }
 html[data-theme="dark"] .public-site-main { background-color: var(--color-background); }
 html[data-theme="dark"] .site-header,
