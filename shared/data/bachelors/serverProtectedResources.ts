@@ -16,6 +16,7 @@ import { MTH117_UNIT3_RESOURCES } from './csitMth117Unit3';
 import { MTH117_UNIT4_RESOURCES } from './csitMth117Unit4';
 import { MTH117_UNIT5_RESOURCES } from './csitMth117Unit5';
 import { MTH117_UNIT6_RESOURCES } from './csitMth117Unit6';
+import { MTH117_UNIT7_RESOURCES } from './csitMth117Unit7';
 import { EDITOR_PROTECTED_BACHELOR_RESOURCES } from './editorGeneratedProtected';
 
 /**
@@ -42,5 +43,6 @@ export const SERVER_PROTECTED_BACHELOR_RESOURCES: BachelorCourseResource[] = [
   ...MTH117_UNIT4_RESOURCES,
   ...MTH117_UNIT5_RESOURCES,
   ...MTH117_UNIT6_RESOURCES,
+  ...MTH117_UNIT7_RESOURCES,
   ...EDITOR_PROTECTED_BACHELOR_RESOURCES,
 ];
