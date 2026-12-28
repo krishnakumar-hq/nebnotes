@@ -34,7 +34,7 @@ export const PRIMARY_SUPER_ADMIN_EMAIL = 'thisiskrishnashah@gmail.com';
 export interface StaffAuthResult {
   authorized: boolean;
   status: 200 | 401 | 403 | 503;
-  diagnosticCode?: FirebaseTokenDiagnosticCode | 'AUTH_STATUS_UNAVAILABLE' | ReauthProofDiagnosticCode;
+  diagnosticCode?: FirebaseTokenDiagnosticCode | 'AUTH_STATUS_UNAVAILABLE' | 'REAUTH_STORAGE_UNAVAILABLE' | ReauthProofDiagnosticCode;
   code?:
     | 'UNAUTHENTICATED'
     | 'INVALID_TOKEN'
@@ -594,22 +594,41 @@ export async function requirePermission(
         code: 'REAUTH_PROOF_INVALID',
         error: 'Invalid verification proof.',
       };
-      for (const binding of acceptedBindings) {
-        const proofCheck = await consumeReauthProof({
-          db: proofDb,
-          uid: verified.uid,
-          proofToken: reauthProof,
-          action: binding.action,
-          resourceType: binding.resourceType,
-          resourceId: binding.resourceId,
-          payloadHash: binding.payloadHash,
-          nowSeconds: nowSec,
-        });
-        if (proofCheck.ok) {
-          proofAccepted = true;
-          break;
+      try {
+        for (const binding of acceptedBindings) {
+          const proofCheck = await consumeReauthProof({
+            db: proofDb,
+            uid: verified.uid,
+            proofToken: reauthProof,
+            action: binding.action,
+            resourceType: binding.resourceType,
+            resourceId: binding.resourceId,
+            payloadHash: binding.payloadHash,
+            nowSeconds: nowSec,
+          });
+          if (proofCheck.ok) {
+            proofAccepted = true;
+            break;
+          }
+          proofFailure = proofCheck;
         }
-        proofFailure = proofCheck;
+      } catch {
+        // Never allow a mutation when the one-use proof store is unavailable.
+        // Surface the missing 0017 schema/binding instead of returning a 500.
+        return {
+          authorized: false,
+          status: 503,
+          code: 'AUTH_STATUS_UNAVAILABLE',
+          diagnosticCode: 'REAUTH_STORAGE_UNAVAILABLE',
+          uid: verified.uid,
+          email: verified.email,
+          role: resolved.role,
+          permissions: effectivePermissions,
+          isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
+          authTime,
+          idToken,
+          error: 'Security verification storage is unavailable. Check the ANALYTICS_DB binding and confirm migration 0017_admin_reauth_and_governance.sql is applied before retrying.',
+        };
       }
       if (!proofAccepted) {
         await logSecurityAudit({
