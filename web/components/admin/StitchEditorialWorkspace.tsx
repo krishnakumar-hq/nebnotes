@@ -288,7 +288,9 @@ export function StitchEditorialWorkspace({
         }
 
         setNotice(decision === 'approve'
-          ? `"${selected.title}" is approved but remains private. Use Publish Now as a separate action to make it visible to students.`
+          ? selected.source === 'submission'
+            ? `"${selected.title}" has an approved editorial tracking record. This does not publish student content; create or import the actual resource in its managed editor.`
+            : `"${selected.title}" is approved but remains private. Use Publish Now as a separate action to make it visible to students.`
           : decision === 'publish'
             ? `"${selected.title}" is now published. Refresh the student page to verify delivery.`
             : `Editorial action "${labels[decision]}" completed.`);
