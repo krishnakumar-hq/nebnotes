@@ -81,7 +81,7 @@ async function fetchGitHubActivity(): Promise<{
       const exhausted = commitRemaining === '0' || pullRemaining === '0';
       const statusSummary = `commits HTTP ${commitsRes.status}; pull requests HTTP ${prsRes.status}`;
       const resetRaw = commitsRes.headers.get('x-ratelimit-reset') || prsRes.headers.get('x-ratelimit-reset');
-      const resetAt = resetRaw && /^\\d+$/.test(resetRaw)
+      const resetAt = resetRaw && /^\d+$/.test(resetRaw)
         ? new Date(Number(resetRaw) * 1000).toISOString()
         : null;
       const reason = !token
