@@ -323,18 +323,47 @@ for (const route of pages) {
       if (route.name === 'dashboard-auth-gate') {
         await page.waitForURL('**/auth/login**', { timeout: 10_000 });
       }
+      if (route.name === 'grade-directory') {
+        await expect(page.getByRole('heading', { name: 'Curriculum Standards: Grades 6 to 12' })).toBeVisible({ timeout: 30_000 });
+        await expect(page.locator('.neb-grade-page__directory-card').first()).toBeVisible();
+      }
+      if (['grade-6', 'grade-10', 'grade-11', 'grade-12'].includes(route.name)) {
+        // Grade pages are streamed through Suspense. Never capture SkeletonGradePage.
+        await expect(page.locator('.neb-grade-page__hero')).toBeVisible({ timeout: 30_000 });
+        await expect(page.locator('.neb-grade-page__subject-card').first()).toBeVisible();
+      }
+      if (route.name === 'student-profile') {
+        // Playwright uses a clean signed-out context; wait for auth hydration to
+        // settle to the real Student Account gate instead of capturing a spinner.
+        await expect(page.getByRole('heading', { name: 'Student Account' })).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByRole('link', { name: 'Sign In to Account' })).toBeVisible();
+      }
+      if (route.name === 'subject-index') {
+        await expect(page.getByRole('heading', { name: 'Chemistry', exact: true })).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByRole('heading', { name: 'Curriculum Structure & Lessons' })).toBeVisible();
+      }
+      if (route.name === 'english-subject') {
+        await expect(page.getByRole('heading', { name: 'Grade 12 Compulsory English' })).toBeVisible({ timeout: 30_000 });
+        await expect(page.locator('#sec-lang-dev')).toBeVisible();
+        await expect(page.locator('#sec-lang-dev h2').first()).toBeVisible();
+      }
+      if (route.name === 'nepali-subject') {
+        await expect(page.getByRole('heading', { name: /कक्षा ११ अनिवार्य नेपाली/ })).toBeVisible({ timeout: 30_000 });
+        await expect(page.locator('.font-nepali h1')).toBeVisible();
+      }
+      if (route.name === 'academic-calendar') {
+        // The calendar client is loaded dynamically and its event query is
+        // asynchronous. Capture the real month grid, not either loading fallback.
+        await expect(page.getByRole('heading', { name: /Nepali–English Calendar/ })).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByRole('status', { name: 'Loading published academic events' })).toHaveCount(0, { timeout: 30_000 });
+        await expect(page.locator('.calendar-content-transition')).toBeVisible();
+      }
       if (route.name === 'protected-csit-unit-gate') {
         await expect(page.getByRole('heading', { name: 'Sign In to Access Unit 2' })).toBeVisible();
         await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
       }
       if (route.name === 'developer-auth-gate') {
         await expect(page.getByRole('heading', { name: 'Developer Sign-In Required' })).toBeVisible();
-      }
-      if (route.name === 'english-subject') {
-        await expect(page.locator('body')).toContainText('Compulsory English');
-      }
-      if (route.name === 'nepali-subject') {
-        await expect(page.locator('body')).toContainText('अनिवार्य नेपाली');
       }
       if (route.name === 'chapter-reading') {
         // Do not save a passing screenshot while the client-only lesson reader
