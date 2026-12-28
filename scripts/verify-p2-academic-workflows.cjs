@@ -115,4 +115,7 @@ assert.ok(adminShell.includes("item.id === 'students' && !isPrimarySuperAdmin"),
 const adminDashboard = read('web/app/admin/AdminDashboardClient.tsx');
 assert.ok(adminDashboard.includes('serverAdminVerified && serverPermissions.includes(perm)'), 'Admin UI must consume server-effective permission overlays.');
 assert.ok(!adminDashboard.includes('serverPermissions.includes(perm) || hasPermission(serverRole, perm)'), 'Client role defaults must not override custom permission restrictions.');
+const productionAcceptance = read('scripts/verify-p0-production-acceptance.mjs');
+assert.ok(productionAcceptance.includes('0019_p2_academic_workflows.sql'), 'Read-only production acceptance must verify the migration-0019 ledger entry.');
+assert.ok(productionAcceptance.includes('staff_permission_profiles') && productionAcceptance.includes('staff_permission_profile_history'), 'Read-only production acceptance must verify both custom permission registry tables.');
 console.log('P2 academic authoring, portability, curriculum, RBAC and admin student-service contracts verified.');
