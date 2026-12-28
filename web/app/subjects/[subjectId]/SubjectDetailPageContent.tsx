@@ -7,6 +7,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Breadcrumb } from '../../../components/Breadcrumb';
 import { dataStore } from '../../../lib/dataStore';
+import { usePublishedCurriculumOverrides } from '../../../lib/usePublishedCurriculumOverrides';
 import { EDITOR_SCHOOL_NOTE_IDS_BY_CHAPTER } from '../../../../shared/data/editorSchoolNoteChapters.generated';
 import { useStaticContentVisibility } from '../../../lib/useStaticContentVisibility';
 import type { ManagedSiteContent } from '../../../../shared/data/managedSiteContent';
@@ -39,9 +40,27 @@ export function SubjectDetailContent({ previewSubjectId, previewItem }: { previe
   const params = useParams();
   const subjectId = previewSubjectId || params?.subjectId as string;
 
-  const subject = dataStore.getSubjectById(subjectId);
-  const chapters = dataStore.getChaptersBySubject(subjectId);
-  const curriculumSections = useMemo(() => dataStore.getCurriculumStructureBySubject(subjectId), [subjectId]);
+  const { getOverride } = usePublishedCurriculumOverrides('school');
+  const sourceSubject = dataStore.getSubjectById(subjectId);
+  const subjectOverride = getOverride('subject', subjectId);
+  const subject = sourceSubject && subjectOverride
+    ? { ...sourceSubject, name: subjectOverride.title, description: subjectOverride.description ?? sourceSubject.description }
+    : sourceSubject;
+  const chapters = useMemo(() => dataStore.getChaptersBySubject(subjectId).map((chapter) => {
+    const override = getOverride('chapter', chapter.id);
+    return override ? { ...chapter, title: override.title, lessonTitle: override.title, description: override.description ?? chapter.description } : chapter;
+  }), [subjectId, getOverride]);
+  const sourceSections = useMemo(() => dataStore.getCurriculumStructureBySubject(subjectId), [subjectId]);
+  const curriculumSections = useMemo(() => sourceSections.map((section) => ({
+    ...section,
+    groups: section.groups.map((group) => ({
+      ...group,
+      chapters: group.chapters.map((chapter) => {
+        const override = getOverride('chapter', chapter.id);
+        return override ? { ...chapter, title: override.title, lessonTitle: override.title, description: override.description ?? chapter.description } : chapter;
+      }),
+    })),
+  })), [sourceSections, getOverride]);
   const questions = dataStore.getQuestions({ subjectId }).filter((question) => hiddenIds && !hiddenIds.has(question.id));
   const assignments = dataStore.getAssignments({ subjectId });
   const importantQs = dataStore.getImportantQuestions({ subjectId });

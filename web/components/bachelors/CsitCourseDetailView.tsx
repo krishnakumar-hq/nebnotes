@@ -31,6 +31,7 @@ import {
   StudentBachelorState,
 } from '../../../shared/types/bachelors';
 import { bachelorStore, BACHELOR_RESOURCE_TYPE_META } from '../../lib/bachelorStore';
+import { usePublishedCurriculumOverrides } from '../../lib/usePublishedCurriculumOverrides';
 import { getInitialCsitCourseTab } from '../../lib/bachelorCourseTabs';
 import { useAuth } from '../../lib/authContext';
 import { useServerAdminCheck } from '../../lib/useServerAdminCheck';
@@ -259,6 +260,11 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
   previewResource,
 }) => {
   const { user } = useAuth();
+  const { getOverride } = usePublishedCurriculumOverrides('csit');
+  const courseOverride = getOverride('course', course.id);
+  const displayCourseTitle = courseOverride?.title || course.title;
+  const displayCourseDescription = courseOverride?.description ?? course.description;
+  const displayUnitTitle = (unit: BachelorCourseUnit) => getOverride('unit', unit.id)?.title || unit.title;
   const toast = useToast();
   const isServerAdmin = useServerAdminCheck(user);
   const [studentState, setStudentState] = useState<StudentBachelorState>(() =>
@@ -528,7 +534,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
             <ArrowLeft className="w-4 h-4" />
             <span>
               {focusedUnit
-                ? `Back to ${course.courseCode}: ${course.title}`
+                ? `Back to ${course.courseCode}: ${displayCourseTitle}`
                 : `Back to Semester ${course.semesterNumber} Courses`}
             </span>
           </Link>
@@ -564,17 +570,17 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
 
               <h1 className="text-2xl sm:text-3xl font-bold text-[#1D1D1F] tracking-tight">
                 {focusedUnit
-                  ? `Unit ${focusedUnit.unitNumber}: ${focusedUnit.title}`
-                  : course.title}
+                  ? `Unit ${focusedUnit.unitNumber}: ${displayUnitTitle(focusedUnit)}`
+                  : displayCourseTitle}
               </h1>
 
               {focusedUnit ? (
                 <p className="text-sm text-[#6E6E73]">
-                  {course.courseCode} — {course.title} • Semester {course.semesterNumber}
+                  {course.courseCode} — {displayCourseTitle} • Semester {course.semesterNumber}
                 </p>
               ) : (
                 <p className="text-sm text-[#3A3A3C] leading-relaxed max-w-3xl">
-                  {course.description}
+                  {displayCourseDescription}
                 </p>
               )}
 
@@ -832,7 +838,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
                               )}
                             </div>
                             <h3 className="text-base sm:text-lg font-bold text-[#1D1D1F] pt-1">
-                              {unit.title}
+                              {displayUnitTitle(unit)}
                             </h3>
                           </div>
 
@@ -996,7 +1002,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
                 unitNumber={focusedUnit!.unitNumber}
                 unitTitle={focusedUnit!.title}
                 courseCode={course.courseCode}
-                courseTitle={course.title}
+                courseTitle={displayCourseTitle}
                 returnUrl={currentUnitPath}
                 unit1Url={unit1Url}
               />
@@ -1246,7 +1252,7 @@ export const CsitCourseDetailView: React.FC<CsitCourseDetailViewProps> = ({
             courseId={course.id}
             unitId={focusedUnit.id}
             unitNumber={focusedUnit.unitNumber}
-            subjectTitle={course.courseCode + ' · ' + course.title}
+            subjectTitle={course.courseCode + ' · ' + displayCourseTitle}
             chapters={[{
               id: focusedUnit.id,
               title: 'Unit ' + focusedUnit.unitNumber + ': ' + focusedUnit.title,
