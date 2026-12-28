@@ -165,97 +165,68 @@ Rotating a thin arc element $ds$ around an axis generates a narrow frustum band 
 `,
   },
   {
-    id: 'csit-2079-mth117-u6-assignments',
-    programmeId: 'csit',
-    curriculumProfileId: 'csit-2079-grading',
-    semesterNumber: 1,
-    courseId: 'csit-2079-mth117',
-    unitId: 'csit-2079-mth117-u6',
-    unitNumber: 6,
-    resourceType: 'assignments',
-    title: 'Unit 6 — Primary Questions & Solutions',
-    summary:
-      'Three primary Unit 6 questions with complete solutions and supporting calculations.',
-    status: 'published',
-    author: 'NEB Notes Nepal Editorial Team',
-    updatedAt: UPDATED_AT,
-    content: '',
-    questions: [
+{
+    "id": "csit-2079-mth117-u6-assignments",
+    "programmeId": "csit",
+    "curriculumProfileId": "csit-2079-grading",
+    "semesterNumber": 1,
+    "courseId": "csit-2079-mth117",
+    "unitId": "csit-2079-mth117-u6",
+    "unitNumber": 6,
+    "resourceType": "assignments",
+    "title": "Unit 6 — Primary Questions & Solutions",
+    "summary": "11 primary Unit 6 questions with concise complete solutions.",
+    "status": "published",
+    "author": "NEB Notes Nepal Editorial Team",
+    "updatedAt": "2026-12-28T00:00:00.000Z",
+    "content": "",
+    "questions": [
       {
-        question: 'Estimate the area under $y = x^2$ between $x = 0$ and $x = 1$ using the rectangle method.',
-        answer: `**Note on Missing Condition:** The number of rectangles $n$ and the endpoint rule were not stated in the copied question. Using the standard choice $n = 4$ equal rectangles gives $\\Delta x = \\frac{1 - 0}{4} = 0.25$. Left, right, and midpoint estimates are all shown below, along with the exact area for verification.
-
-| $i$ | Subinterval | Left $x_{i-1}$ | Right $x_i$ | Midpoint $\\bar{x}_i$ |
-|---|---|---|---|---|
-| $1$ | $[0.00, 0.25]$ | $0.00$ | $0.25$ | $0.125$ |
-| $2$ | $[0.25, 0.50]$ | $0.25$ | $0.50$ | $0.375$ |
-| $3$ | $[0.50, 0.75]$ | $0.50$ | $0.75$ | $0.625$ |
-| $4$ | $[0.75, 1.00]$ | $0.75$ | $1.00$ | $0.875$ |
-
-**1. Left-Endpoint Estimate ($L_4$):**
-$$L_4 = 0.25\\big[0^2 + 0.25^2 + 0.50^2 + 0.75^2\\big] = 0.25(0 + 0.0625 + 0.25 + 0.5625) = 0.25(0.875) = 0.21875$$
-
-**2. Right-Endpoint Estimate ($R_4$):**
-$$R_4 = 0.25\\big[0.25^2 + 0.50^2 + 0.75^2 + 1.00^2\\big] = 0.25(0.0625 + 0.25 + 0.5625 + 1) = 0.25(1.875) = 0.46875$$
-
-**3. Midpoint Estimate ($M_4$):**
-$$M_4 = 0.25\\big[0.125^2 + 0.375^2 + 0.625^2 + 0.875^2\\big] = 0.25(0.015625 + 0.140625 + 0.390625 + 0.765625) = 0.25(1.3125) = 0.328125$$
-
-**Verification (Exact Area):**
-$$A = \\int_0^1 x^2\\,dx = \\left[\\frac{x^3}{3}\\right]_0^1 = \\frac{1}{3} \\approx 0.333333$$
-Because $y = x^2$ is increasing on $[0, 1]$, $L_4 < A < R_4$, and $M_4 = 0.328125$ is closest to $\\frac{1}{3}$.
-
-![A5 Q1 Midpoint rectangles for y = x^2 on [0, 1] with n = 4](/images/csit/mth117/u6-a5q1-rectangle-approx.svg)
-
-**Final Answer:** With $n = 4$: $L_4 = 0.21875$, $R_4 = 0.46875$, $M_4 = 0.328125$ square units (exact area $= \\frac{1}{3}$ square unit).`,
+        "question": "Find the area of the region enclosed by the parabolas $y=x^2$ and $y=2x-x^2$.",
+        "answer": "$$\nA=\\int_0^1\\big[(2x-x^2)-x^2\\big]\\,dx\n=\\int_0^1(2x-2x^2)\\,dx\n$$\n$$\nA=\\left[x^2-\\frac{2x^3}{3}\\right]_0^1\n=1-\\frac23\n$$\n$$\n\\boxed{A=\\frac13\\text{ square units}}\n$$"
       },
       {
-        question: 'Show that the volume of a sphere of radius $r$ is $\\frac{4}{3}\\pi r^3$.',
-        answer: `**Given:** A sphere of radius $r$ centered at the origin.  
-**Required:** Prove that $V = \\frac{4}{3}\\pi r^3$ cubic units.
-
-**Set up the cross-sectional disk radius**  
-The axial cross-section of the sphere in the $xy$-plane is the circle $x^2 + y^2 = r^2$ for $-r \\le x \\le r$. Rotating the upper semicircle $y = \\sqrt{r^2 - x^2}$ about the $x$-axis generates the sphere.
-
-At coordinate $x$, a circular slice perpendicular to the $x$-axis has radius:
-$$R(x) = y = \\sqrt{r^2 - x^2}$$
-The cross-sectional area of this disk is:
-$$A(x) = \\pi \\big[R(x)\\big]^2 = \\pi (r^2 - x^2)$$
-
-![A5 Q2 Sphere cross-section used in the disk method](/images/csit/mth117/u6-a5q2-sphere-disk.svg)
-
-**Integrate from $x = -r$ to $x = r$**
-$$V = \\pi \\int_{-r}^{r} (r^2 - x^2)\\,dx$$
-Since $r^2 - x^2$ is an even function:
-$$V = 2\\pi \\int_0^r (r^2 - x^2)\\,dx$$
-$$V = 2\\pi \\left[r^2 x - \\frac{x^3}{3}\\right]_0^r$$
-$$V = 2\\pi \\left(\\left(r^3 - \\frac{r^3}{3}\\right) - 0\\right) = 2\\pi \\left(\\frac{2r^3}{3}\\right) = \\frac{4}{3}\\pi r^3$$
-
-**Final Answer:** Volume of the sphere $= \\frac{4}{3}\\pi r^3$ cubic units.`,
+        "question": "The curve $y=\\sqrt{4-x^2}$, $-1\\leq x\\leq1$, is an arc of the circle $x^2+y^2=4$. Find the area of the surface obtained by rotating this arc about the $x$-axis.",
+        "answer": "$$\nS=2\\pi\\int_{-1}^{1}y\\sqrt{1+\\left(\\frac{dy}{dx}\\right)^2}\\,dx\n$$\n$$\ny=\\sqrt{4-x^2},\\qquad\n\\frac{dy}{dx}=-\\frac{x}{\\sqrt{4-x^2}}\n$$\n$$\nS=2\\pi\\int_{-1}^{1}\n\\sqrt{4-x^2}\\sqrt{1+\\frac{x^2}{4-x^2}}\\,dx\n=2\\pi\\int_{-1}^{1}2\\,dx\n$$\n$$\n\\boxed{S=8\\pi\\text{ square units}}\n$$"
       },
       {
-        question: 'Find the area enclosed by the $x$-axis, $y = x^3 - 2x + 5$, and the ordinates $x = 1$ and $x = 2$.',
-        answer: `**Given:** Curve $y = x^3 - 2x + 5$, $x$-axis ($y = 0$), and vertical lines $x = 1$, $x = 2$.  
-**Required:** Enclosed area $A$.
-
-**Check the sign of $y$ on $[1, 2]$**  
-For $x \\in [1, 2]$, $x^3 \\ge 1$ and $-2x + 5 \\ge 1$, so $y = x^3 - 2x + 5 \\ge 2 > 0$. Thus the curve lies entirely above the $x$-axis on $[1, 2]$.
-
-**Set up and evaluate the definite integral**
-$$A = \\int_1^2 (x^3 - 2x + 5)\\,dx$$
-$$A = \\left[\\frac{x^4}{4} - x^2 + 5x\\right]_1^2$$
-Evaluate at upper limit $x = 2$:
-$$F(2) = \\frac{2^4}{4} - 2^2 + 5(2) = 4 - 4 + 10 = 10$$
-Evaluate at lower limit $x = 1$:
-$$F(1) = \\frac{1^4}{4} - 1^2 + 5(1) = \\frac{1}{4} - 1 + 5 = 4 + \\frac{1}{4} = \\frac{17}{4}$$
-Subtract:
-$$A = 10 - \\frac{17}{4} = \\frac{40 - 17}{4} = \\frac{23}{4} = 5.75\\text{ square units}$$
-
-![A5 Q8 Area under y = x^3 - 2x + 5 on [1, 2]](/images/csit/mth117/u6-a5q8-area-cubic.svg)
-
-**Final Answer:** Area $= \\frac{23}{4} = 5.75$ square units.`,
+        "question": "Find the volume of the solid enclosed by the curves $y=x$ and $y=x^2$ when the region is rotated about the $x$-axis.",
+        "answer": "$$\nV=\\pi\\int_0^1\\left[x^2-(x^2)^2\\right]\\,dx\n=\\pi\\int_0^1(x^2-x^4)\\,dx\n$$\n$$\nV=\\pi\\left[\\frac{x^3}{3}-\\frac{x^5}{5}\\right]_0^1\n=\\pi\\left(\\frac13-\\frac15\\right)\n$$\n$$\n\\boxed{V=\\frac{2\\pi}{15}\\text{ cubic units}}\n$$"
       },
-    ],
+      {
+        "question": "Find the area of the region enclosed by the cardioid $r=2(1+\\cos\\theta)$.",
+        "answer": "$$\nA=\\frac12\\int_0^{2\\pi}r^2\\,d\\theta\n=2\\int_0^{2\\pi}(1+\\cos\\theta)^2\\,d\\theta\n$$\n$$\nA=2\\int_0^{2\\pi}\n\\left(\\frac32+2\\cos\\theta+\\frac12\\cos2\\theta\\right)d\\theta\n$$\n$$\nA=2\\left[\\frac{3\\theta}{2}+2\\sin\\theta+\\frac{\\sin2\\theta}{4}\\right]_0^{2\\pi}\n$$\n$$\n\\boxed{A=6\\pi\\text{ square units}}\n$$"
+      },
+      {
+        "question": "Find the volume of the solid obtained by rotating the region between $y=x$ and $y=x^2$ about the $y$-axis.",
+        "answer": "$$\nV=2\\pi\\int_0^1x(x-x^2)\\,dx\n=2\\pi\\int_0^1(x^2-x^3)\\,dx\n$$\n$$\nV=2\\pi\\left[\\frac{x^3}{3}-\\frac{x^4}{4}\\right]_0^1\n=2\\pi\\left(\\frac13-\\frac14\\right)\n$$\n$$\n\\boxed{V=\\frac{\\pi}{6}\\text{ cubic units}}\n$$"
+      },
+      {
+        "question": "Find the area enclosed by the line $y=x-1$ and the parabola $y^2=2x+6$.",
+        "answer": "$$\nx=y+1,\\qquad x=\\frac{y^2-6}{2}\n$$\n$$\nA=\\int_{-2}^{4}\\left[(y+1)-\\frac{y^2-6}{2}\\right]dy\n=\\int_{-2}^{4}\\left(-\\frac{y^2}{2}+y+4\\right)dy\n$$\n$$\nA=\\left[-\\frac{y^3}{6}+\\frac{y^2}{2}+4y\\right]_{-2}^{4}\n=\\frac{40}{3}-\\left(-\\frac{14}{3}\\right)\n$$\n$$\n\\boxed{A=18\\text{ square units}}\n$$"
+      },
+      {
+        "question": "Use cylindrical shells to find the volume of the solid obtained by rotating about the $x$-axis the region under the curve $y=x$ from $0$ to $1$.",
+        "answer": "$$\nV=2\\pi\\int_0^1(\\text{radius})(\\text{height})\\,dy\n=2\\pi\\int_0^1y(1-y)\\,dy\n$$\n$$\nV=2\\pi\\left[\\frac{y^2}{2}-\\frac{y^3}{3}\\right]_0^1\n=2\\pi\\left(\\frac12-\\frac13\\right)\n$$\n$$\n\\boxed{V=\\frac{\\pi}{3}\\text{ cubic units}}\n$$"
+      },
+      {
+        "question": "Find the length of the arc of the semi-cubical parabola $y^2=x^3$ between $(1,1)$ and $(4,8)$.",
+        "answer": "$$\ny=x^{3/2},\\qquad \\frac{dy}{dx}=\\frac32x^{1/2}\n$$\n$$\nL=\\int_1^4\\sqrt{1+\\left(\\frac{dy}{dx}\\right)^2}\\,dx\n=\\int_1^4\\sqrt{1+\\frac94x}\\,dx\n$$\n$$\nu=1+\\frac94x,\\qquad dx=\\frac49\\,du\n$$\n$$\nL=\\frac49\\int_{13/4}^{10}u^{1/2}\\,du\n=\\frac{8}{27}\\left[10^{3/2}-\\left(\\frac{13}{4}\\right)^{3/2}\\right]\n$$\n$$\n\\boxed{L=\\frac{80\\sqrt{10}-13\\sqrt{13}}{27}\\text{ units}}\n$$"
+      },
+      {
+        "question": "Determine the surface area of the solid obtained by rotating $y=9-x^2$, $-2\\leq x\\leq2$, about the $x$-axis.",
+        "answer": "$$\nS=2\\pi\\int_{-2}^{2}(9-x^2)\\sqrt{1+4x^2}\\,dx\n=4\\pi\\int_0^2(9-x^2)\\sqrt{1+4x^2}\\,dx\n$$\n$$\n\\int\\sqrt{1+4x^2}\\,dx\n=\\frac{x}{2}\\sqrt{1+4x^2}\n+\\frac14\\ln\\left(2x+\\sqrt{1+4x^2}\\right)\n$$\n$$\n\\int x^2\\sqrt{1+4x^2}\\,dx\n=\\frac{x(8x^2+1)\\sqrt{1+4x^2}}{32}\n-\\frac1{64}\\ln\\left(2x+\\sqrt{1+4x^2}\\right)\n$$\n$$\n\\boxed{\nS=\\frac{\\pi}{16}\n\\left[444\\sqrt{17}+145\\ln(4+\\sqrt{17})\\right]\n\\text{ square units}\n}\n$$"
+      },
+      {
+        "question": "The arc of the parabola $y=x^2$ from $(1,1)$ to $(2,4)$ is rotated about the $y$-axis. Find the area of the resulting surface.",
+        "answer": "$$\nS=2\\pi\\int_1^2x\\sqrt{1+\\left(\\frac{dy}{dx}\\right)^2}\\,dx\n=2\\pi\\int_1^2x\\sqrt{1+4x^2}\\,dx\n$$\n$$\nu=1+4x^2,\\qquad x\\,dx=\\frac18\\,du\n$$\n$$\nS=\\frac{\\pi}{4}\\int_5^{17}u^{1/2}\\,du\n=\\frac{\\pi}{6}\\left[17^{3/2}-5^{3/2}\\right]\n$$\n$$\n\\boxed{S=\\frac{\\pi}{6}(17\\sqrt{17}-5\\sqrt5)\\text{ square units}}\n$$"
+      },
+      {
+        "question": "Determine the area of the region enclosed by $y=x^2$ and $y=x$.",
+        "answer": "$$\nA=\\int_0^1(x-x^2)\\,dx\n=\\left[\\frac{x^2}{2}-\\frac{x^3}{3}\\right]_0^1\n=\\frac12-\\frac13\n$$\n$$\n\\boxed{A=\\frac16\\text{ square units}}\n$$"
+      }
+    ]
+  }
   },
   {
     id: 'csit-2079-mth117-u6-solved',
@@ -268,7 +239,7 @@ $$A = 10 - \\frac{17}{4} = \\frac{40 - 17}{4} = \\frac{23}{4} = 5.75\\text{ squa
     resourceType: 'solved_questions',
     title: 'Unit 6 — Additional Questions & Complete Solutions',
     summary:
-      '26 additional practice and examination questions with complete, line-by-line solutions covering area, volumes, numerical integration, arc length, and surfaces of revolution.',
+      '29 additional practice and examination questions with complete, line-by-line solutions covering area, volumes, numerical integration, arc length, and surfaces of revolution.',
     status: 'published',
     author: 'NEB Notes Nepal Editorial Team',
     updatedAt: UPDATED_AT,
@@ -476,6 +447,81 @@ $$S = 2\\pi \\int_1^5 \\frac{1}{8} u^{1/2}\\,du = \\frac{\\pi}{4}\\left[\\frac{2
         question: "Find the area of the surface generated by rotating $y=e^x$, $0\\leq x\\leq1$, about the $x$-axis.",
         answer: "For rotation about the $x$-axis,\n\n$$S=2\\pi\\int_0^1y\\sqrt{1+\\left(\\frac{dy}{dx}\\right)^2}\\,dx$$\n\nGiven,\n\n$$y=e^x$$\n\nDifferentiating,\n\n$$\\frac{dy}{dx}=e^x$$\n\nSubstituting,\n\n$$S=2\\pi\\int_0^1e^x\\sqrt{1+e^{2x}}\\,dx$$\n\nLet\n\n$$u=e^x$$\n\nThen\n\n$$du=e^x\\,dx$$\n\nWhen $x=0$, $u=1$; when $x=1$, $u=e$.\n\n$$S=2\\pi\\int_1^e\\sqrt{1+u^2}\\,du$$\n\nUsing\n\n$$\\int\\sqrt{1+u^2}\\,du=\\frac12\\left[u\\sqrt{1+u^2}+\\ln\\left(u+\\sqrt{1+u^2}\\right)\\right]$$\n\n$$S=\\pi\\left[u\\sqrt{1+u^2}+\\ln\\left(u+\\sqrt{1+u^2}\\right)\\right]_1^e$$\n\n$$\\boxed{S=\\pi\\left[e\\sqrt{1+e^2}+\\ln\\left(e+\\sqrt{1+e^2}\\right)-\\sqrt2-\\ln(1+\\sqrt2)\\right]\\text{ square units}}$$",
       },
+
+      {
+        question: 'Estimate the area under $y = x^2$ between $x = 0$ and $x = 1$ using the rectangle method.',
+        answer: `**Note on Missing Condition:** The number of rectangles $n$ and the endpoint rule were not stated in the copied question. Using the standard choice $n = 4$ equal rectangles gives $\\Delta x = \\frac{1 - 0}{4} = 0.25$. Left, right, and midpoint estimates are all shown below, along with the exact area for verification.
+
+| $i$ | Subinterval | Left $x_{i-1}$ | Right $x_i$ | Midpoint $\\bar{x}_i$ |
+|---|---|---|---|---|
+| $1$ | $[0.00, 0.25]$ | $0.00$ | $0.25$ | $0.125$ |
+| $2$ | $[0.25, 0.50]$ | $0.25$ | $0.50$ | $0.375$ |
+| $3$ | $[0.50, 0.75]$ | $0.50$ | $0.75$ | $0.625$ |
+| $4$ | $[0.75, 1.00]$ | $0.75$ | $1.00$ | $0.875$ |
+
+**1. Left-Endpoint Estimate ($L_4$):**
+$$L_4 = 0.25\\big[0^2 + 0.25^2 + 0.50^2 + 0.75^2\\big] = 0.25(0 + 0.0625 + 0.25 + 0.5625) = 0.25(0.875) = 0.21875$$
+
+**2. Right-Endpoint Estimate ($R_4$):**
+$$R_4 = 0.25\\big[0.25^2 + 0.50^2 + 0.75^2 + 1.00^2\\big] = 0.25(0.0625 + 0.25 + 0.5625 + 1) = 0.25(1.875) = 0.46875$$
+
+**3. Midpoint Estimate ($M_4$):**
+$$M_4 = 0.25\\big[0.125^2 + 0.375^2 + 0.625^2 + 0.875^2\\big] = 0.25(0.015625 + 0.140625 + 0.390625 + 0.765625) = 0.25(1.3125) = 0.328125$$
+
+**Verification (Exact Area):**
+$$A = \\int_0^1 x^2\\,dx = \\left[\\frac{x^3}{3}\\right]_0^1 = \\frac{1}{3} \\approx 0.333333$$
+Because $y = x^2$ is increasing on $[0, 1]$, $L_4 < A < R_4$, and $M_4 = 0.328125$ is closest to $\\frac{1}{3}$.
+
+![A5 Q1 Midpoint rectangles for y = x^2 on [0, 1] with n = 4](/images/csit/mth117/u6-a5q1-rectangle-approx.svg)
+
+**Final Answer:** With $n = 4$: $L_4 = 0.21875$, $R_4 = 0.46875$, $M_4 = 0.328125$ square units (exact area $= \\frac{1}{3}$ square unit).`,
+      },
+      {
+        question: 'Show that the volume of a sphere of radius $r$ is $\\frac{4}{3}\\pi r^3$.',
+        answer: `**Given:** A sphere of radius $r$ centered at the origin.  
+**Required:** Prove that $V = \\frac{4}{3}\\pi r^3$ cubic units.
+
+**Set up the cross-sectional disk radius**  
+The axial cross-section of the sphere in the $xy$-plane is the circle $x^2 + y^2 = r^2$ for $-r \\le x \\le r$. Rotating the upper semicircle $y = \\sqrt{r^2 - x^2}$ about the $x$-axis generates the sphere.
+
+At coordinate $x$, a circular slice perpendicular to the $x$-axis has radius:
+$$R(x) = y = \\sqrt{r^2 - x^2}$$
+The cross-sectional area of this disk is:
+$$A(x) = \\pi \\big[R(x)\\big]^2 = \\pi (r^2 - x^2)$$
+
+![A5 Q2 Sphere cross-section used in the disk method](/images/csit/mth117/u6-a5q2-sphere-disk.svg)
+
+**Integrate from $x = -r$ to $x = r$**
+$$V = \\pi \\int_{-r}^{r} (r^2 - x^2)\\,dx$$
+Since $r^2 - x^2$ is an even function:
+$$V = 2\\pi \\int_0^r (r^2 - x^2)\\,dx$$
+$$V = 2\\pi \\left[r^2 x - \\frac{x^3}{3}\\right]_0^r$$
+$$V = 2\\pi \\left(\\left(r^3 - \\frac{r^3}{3}\\right) - 0\\right) = 2\\pi \\left(\\frac{2r^3}{3}\\right) = \\frac{4}{3}\\pi r^3$$
+
+**Final Answer:** Volume of the sphere $= \\frac{4}{3}\\pi r^3$ cubic units.`,
+      },
+      {
+        question: 'Find the area enclosed by the $x$-axis, $y = x^3 - 2x + 5$, and the ordinates $x = 1$ and $x = 2$.',
+        answer: `**Given:** Curve $y = x^3 - 2x + 5$, $x$-axis ($y = 0$), and vertical lines $x = 1$, $x = 2$.  
+**Required:** Enclosed area $A$.
+
+**Check the sign of $y$ on $[1, 2]$**  
+For $x \\in [1, 2]$, $x^3 \\ge 1$ and $-2x + 5 \\ge 1$, so $y = x^3 - 2x + 5 \\ge 2 > 0$. Thus the curve lies entirely above the $x$-axis on $[1, 2]$.
+
+**Set up and evaluate the definite integral**
+$$A = \\int_1^2 (x^3 - 2x + 5)\\,dx$$
+$$A = \\left[\\frac{x^4}{4} - x^2 + 5x\\right]_1^2$$
+Evaluate at upper limit $x = 2$:
+$$F(2) = \\frac{2^4}{4} - 2^2 + 5(2) = 4 - 4 + 10 = 10$$
+Evaluate at lower limit $x = 1$:
+$$F(1) = \\frac{1^4}{4} - 1^2 + 5(1) = \\frac{1}{4} - 1 + 5 = 4 + \\frac{1}{4} = \\frac{17}{4}$$
+Subtract:
+$$A = 10 - \\frac{17}{4} = \\frac{40 - 17}{4} = \\frac{23}{4} = 5.75\\text{ square units}$$
+
+![A5 Q8 Area under y = x^3 - 2x + 5 on [1, 2]](/images/csit/mth117/u6-a5q8-area-cubic.svg)
+
+**Final Answer:** Area $= \\frac{23}{4} = 5.75$ square units.`,
+      },
     ],
   },
   {
@@ -625,5 +671,5 @@ $$S = 2\\pi \\int_1^5 \\frac{1}{8} u^{1/2}\\,du = \\frac{\\pi}{4}\\left[\\frac{2
 | **Surface Area ($x$-axis)** | $S = 2\\pi\\int_a^b y\\sqrt{1 + (dy/dx)^2}\\,dx$ | $y \\ge 0$ on $[a, b]$ |
 | **Surface Area ($y$-axis)** | $S = 2\\pi\\int_a^b x\\sqrt{1 + (dy/dx)^2}\\,dx$ | $x \\ge 0$ on $[a, b]$ |
 `,
-  },
+  }
 ];
