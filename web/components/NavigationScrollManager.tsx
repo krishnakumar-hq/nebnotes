@@ -245,9 +245,9 @@ export function NavigationScrollManager() {
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(resetFreshRouteToTop);
     });
-    const routeResetTimers = [50, 150, 300, 600].map((delay) =>
-      window.setTimeout(resetFreshRouteToTop, delay),
-    );
+    [50, 150, 300, 600].forEach((delay) => {
+      window.setTimeout(resetFreshRouteToTop, delay);
+    });
     window.setTimeout(() => {
       window.removeEventListener('wheel', cancelTopReset);
       window.removeEventListener('touchstart', cancelTopReset);
