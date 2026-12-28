@@ -38,6 +38,15 @@ async function visitPublicRoute(page: Page, route: string) {
   expect(metadata.viewport, `${route} needs a responsive viewport meta tag`).toContain('width=device-width');
 }
 
+async function waitForDarkHomepageGradeCardSurface(page: Page, label: string) {
+  // The Navbar uses a 560ms View Transition when switching themes. Wait for the
+  // underlying card style to settle before sampling computed contrast values.
+  await expect.poll(
+    () => page.locator('.homepage-grade-card').first().evaluate((card) => getComputedStyle(card).backgroundColor),
+    { message: label + ': dark grade-card surface should be applied after the theme transition', timeout: 4_000 }
+  ).toBe('rgb(16, 26, 20)');
+}
+
 async function expectHomepageGradeCardsAccessible(page: Page, label: string) {
   const contrastResults = await page.locator('.homepage-grade-card').evaluateAll((cards) => {
     const parseRgb = (value: string) => {
@@ -200,8 +209,10 @@ test('keyboard skip navigation works and key public screens pass axe WCAG 2.1 AA
 
   await page.getByRole('button', { name: 'Switch to dark theme' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await waitForDarkHomepageGradeCardSurface(page, 'Homepage dark theme (default)');
   await expectHomepageGradeCardsAccessible(page, 'Homepage dark theme (default)');
   await page.locator('.homepage-grade-card').first().hover();
+  await waitForDarkHomepageGradeCardSurface(page, 'Homepage dark theme (hover)');
   await expectHomepageGradeCardsAccessible(page, 'Homepage dark theme (hover)');
   await runAxeAudit(page, 'Homepage (dark theme, first grade card hovered)');
 
