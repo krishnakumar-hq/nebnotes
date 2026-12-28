@@ -7,6 +7,7 @@ import {
   findFirebaseUidForStudentKey,
   listFirebaseStudentAccounts,
   setFirebaseStudentAccountStatus,
+  needsFirebaseStudentAccountControlWrite,
 } from '../../../../lib/firebaseAccountControls';
 import { recordAdminActivity } from '../../../../lib/adminActivity';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
@@ -137,7 +138,7 @@ export async function GET(req: NextRequest) {
           : d1Status;
         const now = new Date().toISOString();
 
-        if (firebaseStatus !== effectiveStatus) {
+        if (needsFirebaseStudentAccountControlWrite(firebaseAccount, effectiveStatus)) {
           reconciliationStage = 'firestore_account_status_write';
           await setFirebaseStudentAccountStatus(firebaseAccount.uid, effectiveStatus, auth.idToken, now);
           confirmedFirebaseStatusWrites += 1;
