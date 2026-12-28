@@ -406,7 +406,9 @@ for (const route of pages) {
         const practice = page.locator('#question-bank-mcq-practice');
         await expect(practice).toBeVisible({ timeout: 30_000 });
         await expect(practice.getByRole('heading', { name: 'MCQ practice' })).toBeVisible();
+        await practice.getByRole('button', { name: 'Start MCQ practice' }).click();
         await expect(page.locator('#question-bank-mcq-practice-quiz')).toBeVisible();
+        await expect(page.locator('#question-bank-mcq-practice-quiz').getByRole('heading', { name: 'Question Bank MCQ Practice' })).toBeVisible();
       }
       if (route.name === 'solutions-question-bank') {
         await expect(page.getByRole('heading', { name: 'Question Bank' })).toBeVisible({ timeout: 30_000 });
