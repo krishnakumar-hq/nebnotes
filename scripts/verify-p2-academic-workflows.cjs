@@ -108,7 +108,7 @@ assert.ok(directoryUi.includes('Refresh Directory'), 'Student Directory must pro
 assert.ok(directoryUi.includes('!directoryReady || error'), 'Student Directory must distinguish an outage from zero matching students.');
 assert.ok(directoryUi.includes('Activate / Restore Site Access'), 'Inactive students must have an explicit reauthenticated activation action.');
 const permissionUi = read('web/components/admin/AdminCustomPermissionProfileManager.tsx');
-assert.ok(permissionUi.includes('Refresh Registry') && permissionUi.includes(') : error ? ('), 'Permission registry must provide retry and suppress false empty-staff states.');
+assert.ok(permissionUi.includes('Refresh Registry') && permissionUi.includes(') : loadError ? ('), 'Permission registry must provide retry and suppress false empty-staff states.');
 const adminShell = read('web/components/admin/AdminShell.tsx');
 assert.ok(adminShell.includes("item.id === 'students' && !isPrimarySuperAdmin"), 'Owner-only student APIs must not be advertised to other staff.');
 const adminDashboard = read('web/app/admin/AdminDashboardClient.tsx');

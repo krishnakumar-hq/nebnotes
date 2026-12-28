@@ -25,11 +25,13 @@ export function AdminCustomPermissionProfileManager({
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [loadError, setLoadError] = useState('');
   const [notice, setNotice] = useState('');
 
   const loadProfiles = useCallback(async () => {
     setLoading(true);
     setError('');
+    setLoadError('');
     try {
       const token = await user.getIdToken();
       const response = await fetch('/api/admin/permission-profiles', {
@@ -50,7 +52,9 @@ export function AdminCustomPermissionProfileManager({
       setStaff([]);
       setProfiles([]);
       setSelectedUid('');
-      setError(cause instanceof Error ? cause.message : 'Custom permission profiles could not be loaded.');
+      const message = cause instanceof Error ? cause.message : 'Custom permission profiles could not be loaded.';
+      setLoadError(message);
+      setError(message);
     } finally {
       setLoading(false);
     }
@@ -159,7 +163,7 @@ export function AdminCustomPermissionProfileManager({
 
       {loading ? (
         <p className="text-xs text-[#6E6E73]">Loading active staff and permission profiles…</p>
-      ) : error ? (
+      ) : loadError ? (
         <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
           The staff registry could not be verified. Retry after checking the ANALYTICS_DB binding and the migration named in the error above.
         </p>
