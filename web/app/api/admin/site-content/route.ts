@@ -132,6 +132,10 @@ export async function POST(req: NextRequest) {
       if (/^[a-zA-Z][a-zA-Z0-9_-]{0,39}$/.test(key) && (typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value)) || (typeof value === 'string' && value.length <= (key === 'mcqExplanation' ? 8000 : 500)))) metadata[key] = value;
     }
   }
+  // These fields are server-owned. A content author cannot self-approve through metadata.
+  for (const key of ['_editorialReviewStatus', '_editorialReviewerUid', '_editorialReviewedAt', '_editorialReviewComment', '_editorialChecklistScore']) {
+    delete metadata[key];
+  }
   if (raw.attachments !== undefined && !Array.isArray(raw.attachments)) return jsonError('Attachments must be an array.', 400);
   const attachments = Array.isArray(raw.attachments) ? safeManagedAttachments(raw.attachments) : [];
   const blocks = safeManagedContentBlocks(raw.blocks, attachments, body);
@@ -159,6 +163,9 @@ export async function POST(req: NextRequest) {
     return jsonError('Title, summary, or body is empty or exceeds its allowed length.', 400);
   }
   if (!status) return jsonError('Invalid publication status.', 400);
+  if (status === 'published' && (subtype === 'flashcard' || subtype === 'model-paper')) {
+    return jsonError('Flashcards and model papers must be approved in Editorial Review before they can be published.', 409, 'EDITORIAL_APPROVAL_REQUIRED');
+  }
   if (id && !/^[a-zA-Z0-9_-]{6,96}$/.test(id)) return jsonError('Invalid stable content id.', 400);
   if (id && (!Number.isInteger(version) || Number(version) < 1)) return jsonError('A current version is required when editing content.', 400);
 
