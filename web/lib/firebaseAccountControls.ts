@@ -167,12 +167,17 @@ export async function listFirebaseStudentAccounts(
     for (const document of pageData.documents) {
       const uid = documentUid(document);
       if (!uid) continue;
+      const hasStoredUid = Object.prototype.hasOwnProperty.call(document.fields ?? {}, 'uid');
       const storedUidField = document.fields?.uid;
-      if (storedUidField && typeof storedUidField.stringValue !== 'string') {
+      if (hasStoredUid && (
+        !storedUidField ||
+        typeof storedUidField.stringValue !== 'string' ||
+        storedUidField.stringValue.trim().length === 0
+      )) {
         throw new Error('Firebase student profile UID field is malformed; account reconciliation was stopped before writing changes.');
       }
       const storedUid = storedUidField?.stringValue;
-      if (storedUid && storedUid !== uid) {
+      if (storedUid !== undefined && storedUid !== uid) {
         throw new Error('Firebase student profile UID does not match its document path; account reconciliation was stopped before writing changes.');
       }
       const studentKey = await deriveStudentKey(uid, headers, requestUrl);
