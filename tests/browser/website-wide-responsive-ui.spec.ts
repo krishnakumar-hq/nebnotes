@@ -1,5 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { CHAPTERS, GRADES, SUBJECTS } from '../../shared/data/curriculum';
+import { GRADE11_MATH_TEXTBOOK_EXERCISES } from '../../shared/data/grade11MathTextbookStructure';
+import { NOTICES } from '../../shared/data/notices';
+import { BACHELOR_SEMESTERS, ALL_BACHELOR_COURSES } from '../../shared/data/bachelors';
+import { EDUCATIONAL_GUIDES } from '../../shared/data/guides';
 
 const catalogStaticRoutes = [
   '/',
@@ -26,6 +30,11 @@ const catalogStaticRoutes = [
   '/bachelors/csit',
   '/auth/login',
   '/auth/register',
+  '/profile',
+  '/dashboard',
+  '/admin',
+  '/admin/login',
+  '/developer/login',
 ];
 
 const catalogRoutes = Array.from(new Set([
@@ -33,6 +42,16 @@ const catalogRoutes = Array.from(new Set([
   ...GRADES.map((grade) => `/grades/${grade.id}`),
   ...SUBJECTS.map((subject) => `/subjects/${subject.id}`),
   ...CHAPTERS.map((chapter) => `/subjects/${chapter.subjectId}/chapters/${chapter.id}`),
+  ...NOTICES.map((notice) => `/notices/${notice.slug}`),
+  ...EDUCATIONAL_GUIDES.map((guide) => `/guides/${guide.slug}`),
+  ...GRADE11_MATH_TEXTBOOK_EXERCISES
+    .filter((exercise) => exercise.dedicatedPage)
+    .map((exercise) => `/subjects/g11-sci-math/chapters/g11-mat-text-c${String(exercise.chapterNumber).padStart(2, '0')}/exercises/${exercise.exerciseId}`),
+  ...BACHELOR_SEMESTERS.map((semester) => `/bachelors/csit/${semester.slug}`),
+  ...ALL_BACHELOR_COURSES.flatMap((course) => [
+    `/bachelors/csit/semester-${course.semesterNumber}/${course.slug}`,
+    ...course.units.filter((unit) => unit.unitNumber === 1).map((unit) => `/bachelors/csit/semester-${course.semesterNumber}/${course.slug}/${unit.slug}`),
+  ]),
 ]));
 
 const sampleChapter = CHAPTERS.find((chapter) => chapter.subjectId === 'g12-sci-chem') ?? CHAPTERS[0];
@@ -46,7 +65,10 @@ const representativeResponsiveRoutes = [
     : []),
   '/calendar',
   '/notices',
+  '/profile',
   '/auth/login',
+  '/admin/login',
+  '/developer/login',
 ];
 
 const responsiveWidths = [
