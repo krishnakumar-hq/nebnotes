@@ -409,7 +409,7 @@ function runVerification() {
   const mth117Unit6Additional = mth117Unit6.find((resource) => resource.resourceType === 'solved_questions');
   const mth117Unit6Mcqs = mth117Unit6.find((resource) => resource.resourceType === 'mcqs');
   const mth117Unit6Formula = mth117Unit6.find((resource) => resource.resourceType === 'resources');
-  assert(mth117Unit6Primary?.questions?.length === 3, 'MTH117 Unit 6 retains all 3 primary questions');
+  assert(mth117Unit6Primary?.questions?.length === 11, 'MTH117 Unit 6 contains all 11 user-supplied primary questions');
   assert(mth117Unit6Primary?.title === 'Unit 6 — Primary Questions & Solutions', 'MTH117 Unit 6 primary resource has the correct student-facing title');
   assert(
     (mth117Unit6Primary?.questions ?? []).every((question) =>
@@ -419,9 +419,9 @@ function runVerification() {
     'MTH117 Unit 6 primary solutions also omit numbered Step headings'
   );
   assert(
-    mth117Unit6Additional?.questions?.length === 26 &&
+    mth117Unit6Additional?.questions?.length === 29 &&
       mth117Unit6Additional.title === 'Unit 6 — Additional Questions & Complete Solutions',
-    'MTH117 Unit 6 combines all 10 existing and 16 newly supplied solutions into 26 additional questions'
+    'MTH117 Unit 6 preserves all 26 additional questions and moves the 3 previously published primary questions into the 29-question Additional collection'
   );
   assert(
     (mth117Unit6Additional?.questions ?? []).every((question) =>
@@ -457,6 +457,47 @@ function runVerification() {
     mth117CourseDetail.includes("!(course.courseCode === 'MTH117' && focusedUnit.unitNumber === 6)") &&
       mth117CourseDetail.includes("resources.some((r) =>"),
     'MTH117 Unit 6 hides the separate published-MCQ panel and does not render an empty Past Questions card'
+  );
+
+
+  // 11B. MTH117 Unit 7 ODE resources: order, supplied questions, MCQs, and solutions
+  const mth117Unit7 = SERVER_PROTECTED_BACHELOR_RESOURCES.filter(
+    (resource) => resource.courseId === 'csit-2079-mth117' && resource.unitNumber === 7
+  );
+  assert(
+    mth117Unit7.map((resource) => resource.resourceType).join(',') ===
+      'notes,assignments,solved_questions,mcqs',
+    'MTH117 Unit 7 resources render in notes → primary questions → additional questions → MCQs order'
+  );
+  const mth117Unit7Primary = mth117Unit7.find((resource) => resource.resourceType === 'assignments');
+  const mth117Unit7Additional = mth117Unit7.find((resource) => resource.resourceType === 'solved_questions');
+  const mth117Unit7Mcqs = mth117Unit7.find((resource) => resource.resourceType === 'mcqs');
+  assert(mth117Unit7Primary?.questions?.length === 11, 'MTH117 Unit 7 contains 11 primary questions');
+  assert(mth117Unit7Additional?.questions?.length === 2, 'MTH117 Unit 7 contains 2 additional questions');
+  assert(mth117Unit7Mcqs?.questions?.length === 12, 'MTH117 Unit 7 contains 12 MCQs at the end');
+  assert(
+    Boolean(mth117Unit7[0]?.content.includes('Second-order linear homogeneous ODEs')) &&
+      Boolean(mth117Unit7[0]?.content.includes('First-order linear differential equations')),
+    'MTH117 Unit 7 notes include the supplied ODE topics'
+  );
+  for (const resource of [mth117Unit7Primary, mth117Unit7Additional, mth117Unit7Mcqs]) {
+    assert(
+      (resource?.questions ?? []).every((question) => typeof question.answer === 'string' && question.answer.trim().length > 0),
+      `MTH117 Unit 7 ${resource?.resourceType ?? 'question'} entries all have answers`
+    );
+  }
+  assert(
+    (mth117Unit7Mcqs?.questions ?? []).every((question) =>
+      Boolean(question.options && question.options.length === 4 &&
+        question.correctIndex !== undefined &&
+        question.correctIndex >= 0 &&
+        question.correctIndex < question.options.length)
+    ),
+    'MTH117 Unit 7 MCQ choices and correct-answer indices are valid'
+  );
+  assert(
+    !mth117Unit7.some((resource) => /My Supplied Questions|Assignment-7|Assignment 7/.test(resource.title + '\\n' + resource.content)),
+    'MTH117 Unit 7 omits unnecessary source/assignment headings'
   );
 
   // 12. Security & Admin permission checks
