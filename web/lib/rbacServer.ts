@@ -395,6 +395,17 @@ export async function requirePermission(
       resourceId?: string;
       payloadHash?: string;
     };
+    /**
+     * Explicit, route-scoped compatibility bindings for clients that were
+     * already open during a deployment. Each fallback still requires a fresh,
+     * UID-bound, single-use password proof. Keep this list narrow and temporary.
+     */
+    reauthBindingFallbacks?: Array<{
+      action: string;
+      resourceType?: string;
+      resourceId?: string;
+      payloadHash?: string;
+    }>;
     /** Restrict Admin Portal endpoints to the immutable primary owner UID. */
     primaryOwnerOnly?: boolean;
     nowSeconds?: number;
@@ -564,25 +575,46 @@ export async function requirePermission(
           error: 'Security verification database is unavailable.',
         };
       }
-      const action = options?.reauthBinding?.action || options?.auditAction || permission;
-      const proofCheck = await consumeReauthProof({
-        db: proofDb,
-        uid: verified.uid,
-        proofToken: reauthProof,
-        action,
+      const primaryBinding = {
+        action: options?.reauthBinding?.action || options?.auditAction || permission,
         resourceType: options?.reauthBinding?.resourceType,
         resourceId: options?.reauthBinding?.resourceId,
         payloadHash: options?.reauthBinding?.payloadHash,
-        nowSeconds: nowSec,
-      });
-      if (!proofCheck.ok) {
+      };
+      const acceptedBindings = [
+        primaryBinding,
+        ...(options?.reauthBindingFallbacks ?? []).slice(0, 8),
+      ];
+      let proofAccepted = false;
+      let proofFailure: { code: string; error: string } = {
+        code: 'REAUTH_PROOF_INVALID',
+        error: 'Invalid verification proof.',
+      };
+      for (const binding of acceptedBindings) {
+        const proofCheck = await consumeReauthProof({
+          db: proofDb,
+          uid: verified.uid,
+          proofToken: reauthProof,
+          action: binding.action,
+          resourceType: binding.resourceType,
+          resourceId: binding.resourceId,
+          payloadHash: binding.payloadHash,
+          nowSeconds: nowSec,
+        });
+        if (proofCheck.ok) {
+          proofAccepted = true;
+          break;
+        }
+        proofFailure = proofCheck;
+      }
+      if (!proofAccepted) {
         await logSecurityAudit({
           actorUid: verified.uid,
           actorRole: resolved.role,
           action: options?.auditAction || `reauth_proof_rejected:${permission}`,
           targetResource: options?.auditTarget || permission,
           result: 'denied',
-          context: { code: proofCheck.code },
+          context: { code: proofFailure.code },
           dbOverride: options?.dbOverride,
         });
         return {
@@ -596,7 +628,7 @@ export async function requirePermission(
           isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
           authTime,
           idToken,
-          error: proofCheck.error,
+          error: proofFailure.error,
         };
       }
     } else if (options?.requireReauthProof) {
