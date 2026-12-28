@@ -214,7 +214,7 @@ Because $y = x^2$ is increasing on $[0, 1]$, $L_4 < A < R_4$, and $M_4 = 0.32812
         answer: `**Given:** A sphere of radius $r$ centered at the origin.  
 **Required:** Prove that $V = \\frac{4}{3}\\pi r^3$ cubic units.
 
-**Step 1: Set up the cross-sectional disk radius**  
+**Set up the cross-sectional disk radius**  
 The axial cross-section of the sphere in the $xy$-plane is the circle $x^2 + y^2 = r^2$ for $-r \\le x \\le r$. Rotating the upper semicircle $y = \\sqrt{r^2 - x^2}$ about the $x$-axis generates the sphere.
 
 At coordinate $x$, a circular slice perpendicular to the $x$-axis has radius:
@@ -224,7 +224,7 @@ $$A(x) = \\pi \\big[R(x)\\big]^2 = \\pi (r^2 - x^2)$$
 
 ![A5 Q2 Sphere cross-section used in the disk method](/images/csit/mth117/u6-a5q2-sphere-disk.svg)
 
-**Step 2: Integrate from $x = -r$ to $x = r$**
+**Integrate from $x = -r$ to $x = r$**
 $$V = \\pi \\int_{-r}^{r} (r^2 - x^2)\\,dx$$
 Since $r^2 - x^2$ is an even function:
 $$V = 2\\pi \\int_0^r (r^2 - x^2)\\,dx$$
