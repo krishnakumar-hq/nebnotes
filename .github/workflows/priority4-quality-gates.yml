@@ -1,0 +1,118 @@
+name: Priority 4 Final Quality Gates
+
+on:
+  pull_request:
+    branches:
+      - master
+    paths:
+      - ".github/workflows/priority4-quality-gates.yml"
+      - "playwright.config.ts"
+      - "lighthouserc.cjs"
+      - "tests/browser/priority4-quality.spec.ts"
+      - "web/**"
+      - "shared/**"
+      - "scripts/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nebnotes-priority4-quality-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  quality:
+    name: Browser, accessibility, performance and SEO acceptance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install locked application dependencies
+        run: npm ci
+
+      - name: Install pinned audit tools without changing the lockfile
+        run: npm install --no-save --package-lock=false --ignore-scripts axe-core@4.14.1 @lhci/cli@0.15.1
+
+      - name: Install Chromium, Firefox and WebKit
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Verify public SEO contract
+        run: npm run test:seo
+
+      - name: Verify shared loading, error, empty and offline UI states
+        run: npm run test:ui-states
+
+      - name: Build the Cloudflare Worker preview bundle
+        env:
+          WORKERS_CI: '1'
+          WORKERS_CI_BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: npm run cloudflare:build
+
+      - name: Apply analytics migrations to the disposable local browser-test database
+        run: npx wrangler d1 migrations apply nebnotes-analytics-preview --local --config web/wrangler.worker.toml --env preview --persist-to web/.wrangler/e2e-state
+
+      - name: Apply media migrations to the disposable local browser-test database
+        run: npx wrangler d1 migrations apply nebnotes-media-preview --local --config web/wrangler.worker.toml --env preview --persist-to web/.wrangler/e2e-state
+
+      - name: Test Priority 4 browser matrix on Chromium, Firefox and WebKit
+        env:
+          CI: 'true'
+          NEB_E2E_PRIORITY4_MATRIX: '1'
+          NEB_E2E_SERVER: worker
+        run: npm run test:e2e
+
+      - name: Run three-run mobile and desktop Lighthouse audits on the local Worker preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          preview_log="$RUNNER_TEMP/nebnotes-lighthouse-preview.log"
+          npm --prefix web run cloudflare:preview -- --env preview --port 3000 --persist-to "web/.wrangler/e2e-state" > "$preview_log" 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+
+          ready=0
+          for attempt in $(seq 1 90); do
+            if curl --fail --silent http://127.0.0.1:3000/ >/dev/null; then
+              ready=1
+              break
+            fi
+            if ! kill -0 "$preview_pid" 2>/dev/null; then
+              cat "$preview_log"
+              exit 1
+            fi
+            sleep 2
+          done
+
+          if [[ "$ready" != "1" ]]; then
+            cat "$preview_log"
+            echo "::error::Cloudflare Worker preview did not become ready for Lighthouse."
+            exit 1
+          fi
+
+          export CHROME_PATH="$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")"
+          LHCI_FORM_FACTOR=mobile ./node_modules/.bin/lhci autorun --config=./lighthouserc.cjs
+          LHCI_FORM_FACTOR=desktop ./node_modules/.bin/lhci autorun --config=./lighthouserc.cjs
+
+      - name: Upload Playwright and Lighthouse quality reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nebnotes-priority4-quality-reports
+          path: |
+            playwright-report/
+            test-results/
+            artifacts/lighthouse-mobile/
+            artifacts/lighthouse-desktop/
+          if-no-files-found: warn
