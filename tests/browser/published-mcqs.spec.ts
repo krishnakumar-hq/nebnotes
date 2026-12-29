@@ -107,10 +107,39 @@ test('School chapter reader exposes a separate MCQ Practice area for the selecte
   const rejectOptional = page.getByRole('button', { name: 'Reject Optional Cookies' });
   if (await rejectOptional.isVisible().catch(() => false)) await rejectOptional.click();
 
-  await page.getByRole('link', { name: 'MCQ Practice' }).click();
+  const sectionNavigation = page.getByRole('navigation', { name: 'Chapter learning sections' });
+  await expect(sectionNavigation).toHaveAttribute('data-client-ready', 'true');
+
+  const chapterNotes = page.getByRole('link', { name: 'Chapter Notes', exact: true });
+  const mcqPractice = page.getByRole('link', { name: 'MCQ Practice', exact: true });
+  await expect(chapterNotes).toHaveAttribute('aria-current', 'location');
+  await expect(chapterNotes).toHaveAttribute('data-active', 'true');
+
+  await mcqPractice.click();
   await expect(page.getByRole('heading', { name: 'MCQ Practice' })).toBeVisible();
   await expect(page.getByText('What is the SI unit of force?')).toBeVisible();
   await expect(page.getByRole('button', { name: 'B Newton' })).toBeVisible();
+  await expect(mcqPractice).toHaveAttribute('aria-current', 'location');
+  await expect(mcqPractice).toHaveAttribute('data-active', 'true');
+  await expect(chapterNotes).not.toHaveAttribute('aria-current', 'location');
+
+  await chapterNotes.click();
+  await expect(chapterNotes).toHaveAttribute('aria-current', 'location');
+  await expect(chapterNotes).toHaveAttribute('data-active', 'true');
+  await expect(mcqPractice).not.toHaveAttribute('aria-current', 'location');
+
+  // A real wheel event releases the click-navigation override, after which the
+  // scroll spy must identify MCQ Practice from the section now under the reader line.
+  await page.evaluate(() => {
+    const section = document.getElementById('section-mcqs');
+    if (!section) throw new Error('The selected chapter has no MCQ Practice section.');
+    const top = window.scrollY + section.getBoundingClientRect().top - 180;
+    window.scrollTo({ top, behavior: 'instant' });
+  });
+  await page.mouse.wheel(0, 1);
+  await expect(mcqPractice).toHaveAttribute('aria-current', 'location');
+  await expect(mcqPractice).toHaveAttribute('data-active', 'true');
+  await expect(chapterNotes).not.toHaveAttribute('aria-current', 'location');
 
   const requested = new URL(requestedUrl);
   expect(requested.searchParams.get('programme')).toBe('school');

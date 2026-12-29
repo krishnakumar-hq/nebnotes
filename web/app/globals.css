@@ -2010,61 +2010,6 @@ html[data-theme="dark"] .g11-english :is([class~="text-[#817882]"], [class~="tex
   color: #b5c7ba !important;
 }
 
-/* Grade 11 English visual lessons are shared standalone components rather
-   than children of the older .g11-english lesson wrapper. Give that reusable
-   component its own complete dark palette so light surfaces and badge colors
-   cannot leak through in any lesson. */
-html[data-theme="dark"] .g11-english-visual {
-  background-color: #18251c !important;
-  border-color: #3a5041 !important;
-  color: #e6eee8 !important;
-}
-html[data-theme="dark"] .g11-english-visual :is(
-  [class~="bg-[#FFFFFF]"], [class~="bg-white"]
-) {
-  background-color: #18251c !important;
-  border-color: #3a5041 !important;
-}
-html[data-theme="dark"] .g11-english-visual :is(
-  [class~="bg-[#FAF8F8]"], [class~="bg-[#F2ECF1]"],
-  [class~="bg-[#F7F0E8]"], [class~="bg-[#F7F0E8]/70"]
-) {
-  background-color: #22342a !important;
-  border-color: #3a5041 !important;
-}
-html[data-theme="dark"] .g11-english-visual [class~="border-[#E6DDE4]"] {
-  border-color: #3a5041 !important;
-}
-html[data-theme="dark"] .g11-english-visual :is(
-  h1, h2, h3, h4, h5, h6, p, li, span, strong, button
-) {
-  color: #e6eee8 !important;
-}
-html[data-theme="dark"] .g11-english-visual [class~="text-[#554052]"] {
-  color: #e6d4e2 !important;
-}
-html[data-theme="dark"] .g11-english-visual [class~="text-[#795D73]"] {
-  color: #d2b6cb !important;
-}
-html[data-theme="dark"] .g11-english-visual [class~="text-[#B77B58]"] {
-  color: #f2c69f !important;
-}
-html[data-theme="dark"] .g11-english-visual :is(
-  [class~="text-[#817882]"], [class~="text-[#625A62]"]
-) {
-  color: #b5c7ba !important;
-}
-html[data-theme="dark"] .g11-english-visual .g11-english-visual-category {
-  background-color: #293b31 !important;
-  border-color: #3a5041 !important;
-  color: #f2c69f !important;
-}
-html[data-theme="dark"] .g11-english-visual :is(button, a):hover,
-html[data-theme="dark"] .g11-english-visual :is(button, a):focus-visible {
-  border-color: #55745e !important;
-  background-color: #2b4032 !important;
-  color: #f3f8f4 !important;
-}
 html[data-theme="dark"] .g12-english table,
 html[data-theme="dark"] .g11-english table,
 html[data-theme="dark"] .english-table-container table,
@@ -2237,6 +2182,62 @@ html[data-theme="dark"] .g11-english :is(
   [class~="text-[#B77B58]"], [class~="text-[#795D73]"], [class~="text-[#35636A]"],
   [class~="text-[#B88746]"]
 ) { color: #d8c0d2 !important; }
+
+
+/* Grade 11 English visual lessons use their own dark palette. Keep this block
+   after the shared hub token remapping so the visual's intentional mauve and
+   copper colors remain authoritative even when the visual sits inside a hub. */
+html[data-theme="dark"] .g11-english-visual {
+  background-color: #18251c !important;
+  border-color: #3a5041 !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .g11-english-visual :is(
+  [class~="bg-[#FFFFFF]"], [class~="bg-white"]
+) {
+  background-color: #18251c !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .g11-english-visual :is(
+  [class~="bg-[#FAF8F8]"], [class~="bg-[#F2ECF1]"],
+  [class~="bg-[#F7F0E8]"], [class~="bg-[#F7F0E8]/70"]
+) {
+  background-color: #22342a !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .g11-english-visual [class~="border-[#E6DDE4]"] {
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .g11-english-visual :is(
+  h1, h2, h3, h4, h5, h6, p, li, span, strong, button
+) {
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .g11-english-visual [class~="text-[#554052]"] {
+  color: #e6d4e2 !important;
+}
+html[data-theme="dark"] .g11-english-visual [class~="text-[#795D73]"] {
+  color: #d2b6cb !important;
+}
+html[data-theme="dark"] .g11-english-visual [class~="text-[#B77B58]"] {
+  color: #f2c69f !important;
+}
+html[data-theme="dark"] .g11-english-visual :is(
+  [class~="text-[#817882]"], [class~="text-[#625A62]"]
+) {
+  color: #b5c7ba !important;
+}
+html[data-theme="dark"] .g11-english-visual .g11-english-visual-category {
+  background-color: #293b31 !important;
+  border-color: #3a5041 !important;
+  color: #f2c69f !important;
+}
+html[data-theme="dark"] .g11-english-visual :is(button, a):hover,
+html[data-theme="dark"] .g11-english-visual :is(button, a):focus-visible {
+  border-color: #55745e !important;
+  background-color: #2b4032 !important;
+  color: #f3f8f4 !important;
+}
 
 
 /* Inverted dark-theme neutral buttons use a light surface; their white text
