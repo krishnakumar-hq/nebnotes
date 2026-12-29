@@ -3561,3 +3561,12 @@ html[data-theme="dark"] .font-nepali #sec-important .math-content {
   background-color: #18251c !important;
   color: #e6eee8 !important;
 }
+
+
+/* Keep the compact assignment count readable on both theme surfaces. */
+.assignment-count {
+  color: var(--color-secondary) !important;
+}
+html[data-theme="dark"] .assignment-count {
+  color: #bfe8c3 !important;
+}
