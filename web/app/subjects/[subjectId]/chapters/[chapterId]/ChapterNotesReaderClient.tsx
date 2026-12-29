@@ -2,7 +2,7 @@
 import { EDITOR_SCHOOL_NOTE_CHAPTERS } from '../../../../../../shared/data/editorSchoolNoteChapters.generated';
 import type { ChapterNote } from '../../../../../../shared/types';
 
-import React, { useState, useMemo, useEffect, Suspense } from 'react';
+import React, { useState, useMemo, useEffect, useRef, Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import { useStaticContentVisibility } from '../../../../../lib/useStaticContentVisibility';
@@ -270,6 +270,14 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
   const [activeLearningSection, setActiveLearningSection] = useState<'notes' | 'questions' | 'important' | 'mcqs'>(
     initialType === 'all' ? 'notes' : 'questions',
   );
+  const sectionNavigationOverrideRef = useRef<'notes' | 'questions' | 'important' | 'mcqs' | null>(null);
+  const activateSectionFromNavigation = (section: 'notes' | 'questions' | 'important' | 'mcqs') => {
+    // Preserve the section explicitly chosen from the sticky navigation while
+    // its native anchor scroll is settling. The scroll spy resumes on manual
+    // wheel, touch, or keyboard scrolling.
+    sectionNavigationOverrideRef.current = section;
+    setActiveLearningSection(section);
+  };
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   // Desktop sidebar collapsed state
@@ -380,6 +388,10 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
       if (frame) return;
       frame = window.requestAnimationFrame(() => {
         frame = 0;
+        if (sectionNavigationOverrideRef.current) {
+          setActiveLearningSection(sectionNavigationOverrideRef.current);
+          return;
+        }
         // Pick the last section whose heading has crossed the reading line.
         // This avoids long lesson sections masking the questions below them.
         const readingLine = Math.max(140, Math.min(window.innerHeight * 0.35, 280));
@@ -411,11 +423,28 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
       });
     };
 
+    const releaseNavigationOverride = () => {
+      if (!sectionNavigationOverrideRef.current) return;
+      sectionNavigationOverrideRef.current = null;
+      updateActiveSection();
+    };
+    const releaseNavigationOverrideOnKeyDown = (event: KeyboardEvent) => {
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) {
+        releaseNavigationOverride();
+      }
+    };
+
     updateActiveSection();
+    window.addEventListener('wheel', releaseNavigationOverride, { passive: true });
+    window.addEventListener('touchstart', releaseNavigationOverride, { passive: true });
+    window.addEventListener('keydown', releaseNavigationOverrideOnKeyDown);
     window.addEventListener('scroll', updateActiveSection, { passive: true });
     window.addEventListener('resize', updateActiveSection);
 
     return () => {
+      window.removeEventListener('wheel', releaseNavigationOverride);
+      window.removeEventListener('touchstart', releaseNavigationOverride);
+      window.removeEventListener('keydown', releaseNavigationOverrideOnKeyDown);
       window.removeEventListener('scroll', updateActiveSection);
       window.removeEventListener('resize', updateActiveSection);
       if (frame) window.cancelAnimationFrame(frame);
@@ -1158,7 +1187,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                 <a
                   href="#section-lesson-text"
                   onClick={() => {
-                    setActiveLearningSection('notes');
+                    activateSectionFromNavigation('notes');
                     setSelectedType('all');
                     setSelectedSection('all');
                     setSelectedExercise('all');
@@ -1175,7 +1204,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                 <a
                   href="#section-questions"
                   onClick={() => {
-                    setActiveLearningSection('questions');
+                    activateSectionFromNavigation('questions');
                     setSelectedType('all');
                     setSelectedSection('all');
                     setSelectedExercise('all');
@@ -1202,7 +1231,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                       href="#section-questions"
                       onClick={() => {
                         setSelectedType(tab.value);
-                        setActiveLearningSection('questions');
+                        activateSectionFromNavigation('questions');
                       }}
                       aria-current={active ? 'location' : undefined}
                       data-active={active}
@@ -1215,7 +1244,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
               {chapterImportantQuestions.length > 0 && (
                 <a
                   href="#section-important"
-                  onClick={() => setActiveLearningSection('important')}
+                  onClick={() => activateSectionFromNavigation('important')}
                   aria-current={activeLearningSection === 'important' ? 'location' : undefined}
                   data-active={activeLearningSection === 'important'}
                   className="chapter-section-nav__item shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors"
@@ -1225,7 +1254,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
               )}
               <a
                 href="#section-mcqs"
-                onClick={() => setActiveLearningSection('mcqs')}
+                onClick={() => activateSectionFromNavigation('mcqs')}
                 aria-current={activeLearningSection === 'mcqs' ? 'location' : undefined}
                 data-active={activeLearningSection === 'mcqs'}
                 className="chapter-section-nav__item shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors"
