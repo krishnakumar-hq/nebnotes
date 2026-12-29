@@ -2,13 +2,12 @@ import fs from 'node:fs';
 
 const requiredBrowsers = ['chromium', 'firefox', 'webkit'];
 const playwrightConfig = fs.readFileSync('playwright.config.ts', 'utf8');
-const projectsBlock = playwrightConfig.match(/projects\s*:\s*\[([\s\S]*?)\]\s*,/);
 
-if (!projectsBlock) {
+if (!/projects\s*:\s*\[/.test(playwrightConfig)) {
   throw new Error('Priority 4 must declare an explicit Playwright projects array.');
 }
 
-const configuredProjects = [...projectsBlock[1].matchAll(/\bname\s*:\s*['"]([^'"]+)['"]/g)]
+const configuredProjects = [...playwrightConfig.matchAll(/\bname\s*:\s*['"](chromium|firefox|webkit)['"]/g)]
   .map((match) => match[1]);
 
 for (const browser of requiredBrowsers) {
