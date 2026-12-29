@@ -164,6 +164,9 @@ jobs:
       - name: Run TypeScript typecheck
         run: npx tsc -p web/tsconfig.json --noEmit
 
+      - name: Run ESLint across the web application
+        run: npm run lint
+
       - name: Run standard Next.js build
         run: npm run build
 
