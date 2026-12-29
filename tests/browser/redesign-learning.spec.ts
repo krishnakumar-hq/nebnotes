@@ -263,7 +263,9 @@ test('Grade 11 English visual cards retain light styling and meet dark-mode cont
   });
   const subtitle = visual.getByText('Synthesizing Multiple Modifiers in Diplomatic and Ceremonial Prose', { exact: true });
   await expect(heading).toHaveCSS('color', 'rgb(85, 64, 82)');
-  await expect(subtitle).toHaveCSS('color', 'rgb(98, 90, 98)');
+  // Grade 11 English paragraph tokens intentionally use the darker body
+  // color from .g11-english p; preserve that light-theme treatment.
+  await expect(subtitle).toHaveCSS('color', 'rgb(48, 42, 48)');
 
   const temporalBadge = visual.getByText('Temporal Era', { exact: true });
   const geometryBadge = visual.getByText('Geometry', { exact: true });
