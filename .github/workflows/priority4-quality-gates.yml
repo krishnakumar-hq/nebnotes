@@ -6,6 +6,7 @@ on:
       - master
     paths:
       - ".github/workflows/priority4-quality-gates.yml"
+      - ".github/workflows/security-pr-ci.yml"
       - "playwright.config.ts"
       - "playwright.security.config.ts"
       - "lighthouserc.cjs"
