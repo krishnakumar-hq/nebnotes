@@ -3651,3 +3651,27 @@ html[data-theme="dark"] .font-nepali #sec-important .math-content {
 html[data-theme="dark"] .assignment-count {
   color: #bfe8c3 !important;
 }
+
+/* Keep Grade 11 English's authored mauve/copper palette after the generic
+   lesson-content-visual dark override above. The broader h3/span rule has the
+   same specificity as the earlier palette rules, so these reader-scoped rules
+   intentionally come last and restore the visual-specific accessible colors. */
+html[data-theme="dark"] .lesson-reader-page .g11-english-visual [class~="text-[#554052]"] {
+  color: #e6d4e2 !important;
+}
+html[data-theme="dark"] .lesson-reader-page .g11-english-visual [class~="text-[#795D73]"] {
+  color: #d2b6cb !important;
+}
+html[data-theme="dark"] .lesson-reader-page .g11-english-visual [class~="text-[#B77B58]"] {
+  color: #f2c69f !important;
+}
+html[data-theme="dark"] .lesson-reader-page .g11-english-visual :is(
+  [class~="text-[#817882]"], [class~="text-[#625A62]"]
+) {
+  color: #b5c7ba !important;
+}
+html[data-theme="dark"] .lesson-reader-page .g11-english-visual .g11-english-visual-category {
+  background-color: #293b31 !important;
+  border-color: #3a5041 !important;
+  color: #f2c69f !important;
+}
