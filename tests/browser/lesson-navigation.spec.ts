@@ -57,7 +57,11 @@ test('fresh English entry starts at the first lesson while Back restores the pre
     () => page.evaluate((expectedTop) => Math.abs(window.scrollY - expectedTop), listScrollY),
     { message: 'Back navigation should restore the subject-list scroll position within the documented 2-pixel tolerance' },
   ).toBeLessThanOrEqual(2);
-  await expect(page.getByRole('button', { name: /Short Stories/ })).toHaveClass(/bg-\\[#554052\\]/);
+  const shortStoriesFilter = page.getByRole('button', { name: /Short Stories/ });
+  await expect.poll(
+    async () => (await shortStoriesFilter.getAttribute('class'))?.split(/\s+/).includes('bg-[#554052]') ?? false,
+    { message: 'Back navigation should preserve the active Short Stories filter' },
+  ).toBe(true);
   await expect(lessonLinks.first()).toHaveAttribute('href', firstStoryLesson!);
 
   // Leaving the subject and entering it again is a fresh visit: restore the
