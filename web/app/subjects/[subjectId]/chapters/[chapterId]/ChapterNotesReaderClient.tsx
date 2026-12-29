@@ -391,13 +391,19 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
         const documentHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
         const scrollTop = Math.max(window.scrollY, scrollRoot.scrollTop, document.body.scrollTop);
         const reachedPageEnd = scrollTop + window.innerHeight >= documentHeight - 2;
-        let activeSection = reachedPageEnd ? targets[targets.length - 1].section : targets[0].section;
+        let activeSection = targets[0].section;
 
-        for (const target of targets) {
-          if (target.element.getBoundingClientRect().top <= readingLine) {
-            activeSection = target.section;
-          } else {
-            break;
+        if (reachedPageEnd) {
+          // The last anchor must win even when its heading cannot cross the
+          // reading line because the browser has reached the scroll boundary.
+          activeSection = targets[targets.length - 1].section;
+        } else {
+          for (const target of targets) {
+            if (target.element.getBoundingClientRect().top <= readingLine) {
+              activeSection = target.section;
+            } else {
+              break;
+            }
           }
         }
 
