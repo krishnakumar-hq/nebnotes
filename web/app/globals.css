@@ -1801,6 +1801,18 @@ html[data-theme="dark"] .g11-english-section-nav {
   color: #302A30;
 }
 
+/* Shared standalone Grade 11 English animation cards. Keep the editorial
+   mauve/copper appearance in light mode while giving small category labels
+   WCAG AA contrast on their mauve surface. */
+.g11-english-visual-category {
+  background-color: #F2ECF1;
+  color: #554052;
+}
+.g11-english-visual-category[data-accent="#B77B58"] { color: #70452F; }
+.g11-english-visual-category[data-accent="#795D73"] { color: #795D73; }
+.g11-english-visual-category[data-accent="#554052"] { color: #554052; }
+.g11-english-visual-category[data-accent="#817882"] { color: #62545F; }
+
 /* Reduced Motion Support */
 @media (prefers-reduced-motion: reduce) {
   .g11-english * {
@@ -1996,6 +2008,62 @@ html[data-theme="dark"] .g11-english [class~="text-[#795D73]"] { color: #d2b6cb 
 html[data-theme="dark"] .g11-english [class~="text-[#B77B58]"] { color: #f2c69f !important; }
 html[data-theme="dark"] .g11-english :is([class~="text-[#817882]"], [class~="text-[#625A62]"]) {
   color: #b5c7ba !important;
+}
+
+/* Grade 11 English visual lessons are shared standalone components rather
+   than children of the older .g11-english lesson wrapper. Give that reusable
+   component its own complete dark palette so light surfaces and badge colors
+   cannot leak through in any lesson. */
+html[data-theme="dark"] .g11-english-visual {
+  background-color: #18251c !important;
+  border-color: #3a5041 !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .g11-english-visual :is(
+  [class~="bg-[#FFFFFF]"], [class~="bg-white"]
+) {
+  background-color: #18251c !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .g11-english-visual :is(
+  [class~="bg-[#FAF8F8]"], [class~="bg-[#F2ECF1]"],
+  [class~="bg-[#F7F0E8]"], [class~="bg-[#F7F0E8]/70"]
+) {
+  background-color: #22342a !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .g11-english-visual [class~="border-[#E6DDE4]"] {
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .g11-english-visual :is(
+  h1, h2, h3, h4, h5, h6, p, li, span, strong, button
+) {
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .g11-english-visual [class~="text-[#554052]"] {
+  color: #e6d4e2 !important;
+}
+html[data-theme="dark"] .g11-english-visual [class~="text-[#795D73]"] {
+  color: #d2b6cb !important;
+}
+html[data-theme="dark"] .g11-english-visual [class~="text-[#B77B58]"] {
+  color: #f2c69f !important;
+}
+html[data-theme="dark"] .g11-english-visual :is(
+  [class~="text-[#817882]"], [class~="text-[#625A62]"]
+) {
+  color: #b5c7ba !important;
+}
+html[data-theme="dark"] .g11-english-visual .g11-english-visual-category {
+  background-color: #293b31 !important;
+  border-color: #3a5041 !important;
+  color: #f2c69f !important;
+}
+html[data-theme="dark"] .g11-english-visual :is(button, a):hover,
+html[data-theme="dark"] .g11-english-visual :is(button, a):focus-visible {
+  border-color: #55745e !important;
+  background-color: #2b4032 !important;
+  color: #f3f8f4 !important;
 }
 html[data-theme="dark"] .g12-english table,
 html[data-theme="dark"] .g11-english table,
