@@ -45,7 +45,7 @@ module.exports = {
     upload: {
       target: 'filesystem',
       outputDir: `artifacts/lighthouse-${formFactor}`,
-      reportFilenamePattern: `${formFactor}-${'$'}{id}.report.html`,
+      reportFilenamePattern: `${formFactor}-%%PATHNAME%%-%%DATETIME%%.report.%%EXTENSION%%`,
     },
   },
 };
