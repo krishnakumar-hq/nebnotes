@@ -267,6 +267,10 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
   const [selectedSection, setSelectedSection] = useState<string>(initialSection);
   const [selectedExercise, setSelectedExercise] = useState<string>(initialExercise);
   const [selectedType, setSelectedType] = useState<string>(initialType);
+  const [isClientReady, setIsClientReady] = useState(false);
+  useEffect(() => {
+    setIsClientReady(true);
+  }, []);
   const [activeLearningSection, setActiveLearningSection] = useState<'notes' | 'questions' | 'important' | 'mcqs'>(
     initialType === 'all' ? 'notes' : 'questions',
   );
@@ -1181,6 +1185,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
             {/* Immediate chapter navigation — section choices are visible before scrolling. */}
             <nav
               aria-label="Chapter learning sections"
+              data-client-ready={isClientReady ? 'true' : 'false'}
               className="chapter-section-nav sticky top-[6.25rem] z-20 -mx-1 flex flex-wrap items-center gap-2 rounded-2xl border border-[#E5E5EA] bg-white/95 p-2 shadow-sm backdrop-blur"
             >
               {note?.lessonText && (

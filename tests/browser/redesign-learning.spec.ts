@@ -307,16 +307,10 @@ test('Pair of Straight Lines has one current Python lesson and readable dark-mod
   await expect(chapterNotes).toHaveCSS('background-color', 'rgb(29, 29, 31)');
   await expect(chapterNotes).toHaveCSS('color', 'rgb(255, 255, 255)');
 
-  // Prove the reader's client handlers are hydrated before testing its native
-  // anchor navigation. Static server-rendered content can be visible sooner,
-  // especially in Firefox, than React's event handlers are attached.
-  const expandSyllabus = page.getByRole('button', { name: 'Expand syllabus navigation' });
-  await expect(expandSyllabus).toHaveAttribute('aria-expanded', 'false');
-  await expandSyllabus.click();
-  const collapseSyllabus = page.getByRole('button', { name: 'Collapse syllabus navigation' });
-  await expect(collapseSyllabus).toHaveAttribute('aria-expanded', 'true');
-  await collapseSyllabus.click();
-  await expect(expandSyllabus).toHaveAttribute('aria-expanded', 'false');
+  // Wait for the reader's post-hydration lifecycle signal. The server can
+  // render this navigation before React has attached its click handlers.
+  const sectionNavigation = page.getByRole('navigation', { name: 'Chapter learning sections' });
+  await expect(sectionNavigation).toHaveAttribute('data-client-ready', 'true');
 
   // The selected anchor must remain current while the browser scrolls to its
   // native fragment, and returning to notes must restore the notes state.
