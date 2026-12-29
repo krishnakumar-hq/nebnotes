@@ -245,7 +245,8 @@ test('question detail preserves an MCQ prompt when its source has no gradeable k
   await page.goto('/questions/q-g11-nep-p08-comp-05');
 
   await expect(page.getByText(/सबैभन्दा मिल्दो उत्तरमा रेजा/)).toBeVisible();
-  await expect(page.getByRole('status')).toContainText('gradeable options are not available');
+  const answerKeyStatus = page.getByRole('status').filter({ hasText: 'The answer key is hidden' });
+  await expect(answerKeyStatus).toContainText('gradeable options are not available');
   await expect(page.getByRole('button', { name: /Option / })).toHaveCount(0);
 });
 

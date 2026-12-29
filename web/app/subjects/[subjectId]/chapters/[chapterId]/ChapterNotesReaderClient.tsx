@@ -383,7 +383,15 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
         // Pick the last section whose heading has crossed the reading line.
         // This avoids long lesson sections masking the questions below them.
         const readingLine = Math.max(140, Math.min(window.innerHeight * 0.35, 280));
-        let activeSection = targets[0].section;
+        // At the document end, the final section may remain below the reading
+        // line because the browser cannot scroll any farther. Treat the final
+        // rendered section as active instead of letting the scroll spy reset
+        // a clicked bottom-of-page anchor to the first section.
+        const scrollRoot = document.scrollingElement || document.documentElement;
+        const documentHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+        const scrollTop = Math.max(window.scrollY, scrollRoot.scrollTop, document.body.scrollTop);
+        const reachedPageEnd = scrollTop + window.innerHeight >= documentHeight - 2;
+        let activeSection = reachedPageEnd ? targets[targets.length - 1].section : targets[0].section;
 
         for (const target of targets) {
           if (target.element.getBoundingClientRect().top <= readingLine) {
