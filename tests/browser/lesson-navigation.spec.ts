@@ -55,9 +55,9 @@ test('fresh English entry starts at the first lesson while Back restores the pre
   await expect(page).toHaveURL(/\/subjects\/g11-eng$/);
   await expect.poll(
     () => page.evaluate((expectedTop) => Math.abs(window.scrollY - expectedTop), listScrollY),
-    'Back navigation should restore the subject-list scroll position within the documented 2-pixel tolerance',
+    { message: 'Back navigation should restore the subject-list scroll position within the documented 2-pixel tolerance' },
   ).toBeLessThanOrEqual(2);
-  await expect(page.getByRole('button', { name: /Short Stories/ })).toHaveClass(/bg-\[#554052\]/);
+  await expect(page.getByRole('button', { name: /Short Stories/ })).toHaveClass(/bg-\\[#554052\\]/);
   await expect(lessonLinks.first()).toHaveAttribute('href', firstStoryLesson!);
 
   // Leaving the subject and entering it again is a fresh visit: restore the
