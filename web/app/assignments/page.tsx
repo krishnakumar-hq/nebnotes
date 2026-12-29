@@ -74,7 +74,7 @@ function AssignmentsContent() {
           ))}
         </select>
 
-        <span className="ml-auto text-[#0071E3] font-semibold">
+        <span className="ml-auto assignment-count font-semibold">
           {assignments.length} Verified Assignments
         </span>
       </div>
