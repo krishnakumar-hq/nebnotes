@@ -1186,7 +1186,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
             <nav
               aria-label="Chapter learning sections"
               data-client-ready={isClientReady ? 'true' : 'false'}
-              className="chapter-section-nav sticky top-[6.25rem] z-20 -mx-1 flex flex-wrap items-center gap-2 rounded-2xl border border-[#E5E5EA] bg-white/95 p-2 shadow-sm backdrop-blur"
+              className="chapter-section-nav sticky top-[7.5rem] z-20 -mx-1 flex flex-wrap items-center gap-2 rounded-2xl border border-[#E5E5EA] bg-white/95 p-2 shadow-sm backdrop-blur"
             >
               {note?.lessonText && (
                 <a
