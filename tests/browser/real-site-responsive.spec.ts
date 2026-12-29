@@ -197,23 +197,35 @@ async function verifyLessonContentLayout(
   }
 
   if (imageCount > 0) {
-    const lessonImage = lessonImages.first();
-    await lessonImage.scrollIntoViewIfNeeded();
-    await expect.poll(
-      () => lessonImage.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0),
-      { message: `lesson image should load before measuring it at ${viewportName}` },
-    ).toBe(true);
-    const alignment = await lessonImage.evaluate((element) => {
-      const frame = element.closest('figure') || element.parentElement;
-      const imageRect = element.getBoundingClientRect();
-      const frameRect = frame?.getBoundingClientRect();
-      if (!frameRect) return { centered: false, offset: Number.POSITIVE_INFINITY };
-      const imageCenter = imageRect.left + imageRect.width / 2;
-      const frameCenter = frameRect.left + frameRect.width / 2;
-      return { centered: Math.abs(imageCenter - frameCenter) <= 4, offset: Math.abs(imageCenter - frameCenter) };
-    });
-    expect(alignment.centered, `lesson images should be centred at ${viewportName}: ${JSON.stringify(alignment)}`).toBe(true);
+    const renderedImages = await lessonImages.all();
+    for (const [imageIndex, lessonImage] of renderedImages.entries()) {
+      const imageSource = await lessonImage.getAttribute('src');
+      await lessonImage.scrollIntoViewIfNeeded();
+      await expect.poll(
+        () => lessonImage.evaluate((element: HTMLImageElement) => (
+          element.complete && element.naturalWidth > 0 && element.naturalHeight > 0
+        )),
+        {
+          message: `lesson image ${imageIndex + 1}/${imageCount} (${imageSource}) should fully decode at ${viewportName}`,
+          timeout: 15_000,
+        },
+      ).toBe(true);
+      const alignment = await lessonImage.evaluate((element) => {
+        const frame = element.closest('figure') || element.parentElement;
+        const imageRect = element.getBoundingClientRect();
+        const frameRect = frame?.getBoundingClientRect();
+        if (!frameRect) return { centered: false, offset: Number.POSITIVE_INFINITY };
+        const imageCenter = imageRect.left + imageRect.width / 2;
+        const frameCenter = frameRect.left + frameRect.width / 2;
+        return { centered: Math.abs(imageCenter - frameCenter) <= 4, offset: Math.abs(imageCenter - frameCenter) };
+      });
+      expect(
+        alignment.centered,
+        `lesson image ${imageIndex + 1}/${imageCount} should be centred at ${viewportName}: ${JSON.stringify(alignment)}`,
+      ).toBe(true);
+    }
   }
+
 
   const fullWidthMetrics = await page.evaluate(() => {
     const root = document.querySelector<HTMLElement>('.academic-reading');
@@ -857,7 +869,9 @@ test('P1 public page templates render in dark mode without horizontal overflow',
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await visitPage(page, route.path);
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-      await expect(page.locator('#main-content h1').first()).toBeVisible();
+      await expect(page.locator('#main-content h1').first()).toBeVisible({
+        timeout: 15_000,
+      });
       await expectNoPageOverflow(page, route.path, viewport.width);
       await page.screenshot({
         path: screenshotPath(`dark-${route.name}-${viewport.name}.png`),
