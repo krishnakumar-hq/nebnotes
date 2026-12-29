@@ -1754,7 +1754,10 @@ html[data-theme="dark"] .social-link[data-social-account="tiktok"]:hover {
 }
 
 /* Scoped Responsive Table Wrapper */
-.g11-english .overflow-x-auto {
+/* Only MathRenderer's actual Markdown table wrappers receive this
+   editorial surface. Navigation bars and formula/answer scrollers remain
+   independent of table presentation. */
+.g11-english .math-renderer-table-scroll {
   border: 1.5px solid #E6DDE4 !important;
   border-radius: 0.875rem !important;
   background-color: #FFFFFF !important;
@@ -1762,9 +1765,18 @@ html[data-theme="dark"] .social-link[data-social-account="tiktok"]:hover {
   box-shadow: 0 1px 3px rgba(85, 64, 82, 0.04);
 }
 
-.g11-english .overflow-x-auto > table {
+.g11-english .math-renderer-table-scroll > table {
   margin: 0 !important;
   border: none !important;
+}
+
+.g11-english-section-nav {
+  background-color: transparent;
+}
+
+html[data-theme="dark"] .g11-english-section-nav {
+  background-color: transparent !important;
+  border-color: #3a5041 !important;
 }
 
 /* Typography Scale */

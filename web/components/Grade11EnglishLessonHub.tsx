@@ -466,7 +466,7 @@ export function Grade11EnglishLessonHub({ chapterId }: Grade11EnglishLessonHubPr
         </section>
 
         {/* In-Page Quick Navigation Tabs */}
-        <nav className="flex items-center gap-2 overflow-x-auto pb-1 text-xs sm:text-sm font-semibold border-b border-[#E6DDE4]">
+        <nav aria-label="Lesson section navigation" className="g11-english-section-nav flex items-center gap-2 overflow-x-auto pb-1 text-xs sm:text-sm font-semibold border-b border-[#E6DDE4]">
           <a
             href="#visual"
             className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
