@@ -3553,3 +3553,11 @@ html[data-theme="dark"] .homepage-grade-card:focus-within .homepage-grade-card-s
 html[data-theme="dark"] .homepage-grade-card:focus-within .homepage-grade-card-secondary * {
   color: #F1F6F2 !important;
 }
+
+/* Keep Grade 11 Nepali verified answers on an opaque dark reading surface.
+   Their legacy semi-transparent warm panels composite to a mid-tone grey in
+   dark mode, where the light lesson text otherwise fails WCAG contrast. */
+html[data-theme="dark"] .font-nepali #sec-important .math-content {
+  background-color: #18251c !important;
+  color: #e6eee8 !important;
+}
