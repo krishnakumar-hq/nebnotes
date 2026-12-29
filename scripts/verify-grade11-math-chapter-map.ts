@@ -248,13 +248,16 @@ assert(chapterPage.includes('isCurrentPythonStudioPairLesson'), 'The student rea
 assert(chapterPage.includes('question.chapterId === chapterId'), 'Legacy question IDs are not mixed into the current student-facing Pair of Straight Lines page.');
 assert(chapterPage.includes("question.status === 'published' || question.status === 'verified'"), 'Only published/verified canonical Python Studio questions are eligible for students.');
 assert(chapterPage.includes("heading: 'Chapter Study Material'"), 'The single PDF attachment is not presented under a generic Introduction placeholder.');
-assert(chapterPage.includes("activateSectionFromNavigation('notes')"), 'Returning to Chapter Notes updates the active section state through the navigation controller.');
-assert(chapterPage.includes("activateSectionFromNavigation('questions')"), 'Opening question sections updates the active section state through the navigation controller.');
+assert(chapterPage.includes("activateSectionFromNavigation('notes', 'section-lesson-text', event)"), 'Returning to Chapter Notes updates the active section state through the navigation controller.');
+assert(chapterPage.includes("activateSectionFromNavigation('questions', 'section-questions', event)"), 'Opening question sections updates the active section state through the navigation controller.');
 assert(
-  chapterPage.includes('sectionNavigationOverrideRef.current = section')
+  chapterPage.includes('event.preventDefault()')
+    && chapterPage.includes('window.history.pushState')
+    && chapterPage.includes("target.scrollIntoView({ behavior: 'smooth', block: 'start' })")
+    && chapterPage.includes('sectionNavigationOverrideRef.current = section')
     && chapterPage.includes('setActiveLearningSection(section)')
     && chapterPage.includes("window.addEventListener('wheel', releaseNavigationOverride"),
-  'Explicit section navigation remains selected during native anchor scrolling and yields back to the scroll spy on manual scrolling.',
+  'Explicit section navigation updates the URL and active state before scrolling, then yields back to the scroll spy on manual scrolling.',
 );
 assert(chapterPage.includes('data-active={activeLearningSection'), 'The active chapter navigation item is exposed as an explicit UI state.');
 
