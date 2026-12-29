@@ -331,10 +331,11 @@ test('Pair of Straight Lines has one current Python lesson and readable dark-mod
   // reflecting explicit navigation clicks. The final MCQ section wins at the
   // document boundary; scrolling back to the start restores Chapter Notes.
   await page.mouse.move(1_000, 700);
-  await page.mouse.wheel(0, 8_000);
+  const pageScrollDistance = await page.evaluate(() => document.documentElement.scrollHeight);
+  await page.mouse.wheel(0, pageScrollDistance);
   await expect(mcqPractice).toHaveAttribute('data-active', 'true');
   await expect(mcqPractice).toHaveAttribute('aria-current', 'location');
-  await page.mouse.wheel(0, -8_000);
+  await page.mouse.wheel(0, -pageScrollDistance);
   await expect(chapterNotes).toHaveAttribute('data-active', 'true');
   await expect(chapterNotes).toHaveAttribute('aria-current', 'location');
 
