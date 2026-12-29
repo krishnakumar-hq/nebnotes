@@ -14,7 +14,7 @@ const configuredProjects = [...projectsBlock[1].matchAll(/\bname\s*:\s*['"]([^'"
 for (const browser of requiredBrowsers) {
   const count = configuredProjects.filter((project) => project === browser).length;
   if (count !== 1) {
-    throw new Error(\`Required Playwright project "\${browser}" must be configured exactly once; found \${count}.\`);
+    throw new Error('Required Playwright project "' + browser + '" must be configured exactly once; found ' + count + '.');
   }
 }
 
@@ -24,8 +24,8 @@ if (!matrixContract.test(workflow)) {
   throw new Error('Priority 4 matrix must consume this script\'s validated browser list.');
 }
 
-const output = \`browsers=\${JSON.stringify(requiredBrowsers)}\n\`;
+const output = 'browsers=' + JSON.stringify(requiredBrowsers) + '\n';
 if (process.env.GITHUB_OUTPUT) {
   fs.appendFileSync(process.env.GITHUB_OUTPUT, output);
 }
-console.log(\`Verified mandatory Priority 4 browser projects: \${requiredBrowsers.join(', ')}\`);
+console.log('Verified mandatory Priority 4 browser projects: ' + requiredBrowsers.join(', '));
