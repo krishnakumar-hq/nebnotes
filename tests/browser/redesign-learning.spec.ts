@@ -327,6 +327,17 @@ test('Pair of Straight Lines has one current Python lesson and readable dark-mod
   await expect(page).toHaveURL(/#section-lesson-text$/);
   await expect(chapterNotes).toHaveCSS('background-color', 'rgb(29, 29, 31)');
 
+  // Verify the scroll spy resumes after a real wheel gesture, rather than only
+  // reflecting explicit navigation clicks. The final MCQ section wins at the
+  // document boundary; scrolling back to the start restores Chapter Notes.
+  await page.mouse.move(1_000, 700);
+  await page.mouse.wheel(0, 8_000);
+  await expect(mcqPractice).toHaveAttribute('data-active', 'true');
+  await expect(mcqPractice).toHaveAttribute('aria-current', 'location');
+  await page.mouse.wheel(0, -8_000);
+  await expect(chapterNotes).toHaveAttribute('data-active', 'true');
+  await expect(chapterNotes).toHaveAttribute('aria-current', 'location');
+
   await page.getByRole('button', { name: 'Switch to dark theme' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(chapterNotes).toHaveCSS('background-color', 'rgb(40, 93, 60)');
