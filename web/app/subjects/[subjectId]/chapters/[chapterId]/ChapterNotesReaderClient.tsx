@@ -275,12 +275,23 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
     initialType === 'all' ? 'notes' : 'questions',
   );
   const sectionNavigationOverrideRef = useRef<'notes' | 'questions' | 'important' | 'mcqs' | null>(null);
-  const activateSectionFromNavigation = (section: 'notes' | 'questions' | 'important' | 'mcqs') => {
-    // Preserve the section explicitly chosen from the sticky navigation while
-    // its native anchor scroll is settling. The scroll spy resumes on manual
-    // wheel, touch, or keyboard scrolling.
+  const activateSectionFromNavigation = (
+    section: 'notes' | 'questions' | 'important' | 'mcqs',
+    targetId: string,
+    event: React.MouseEvent<HTMLAnchorElement>,
+  ) => {
+    event.preventDefault();
     sectionNavigationOverrideRef.current = section;
     setActiveLearningSection(section);
+
+    const target = document.getElementById(targetId);
+    if (!target) return;
+
+    const nextHash = `#${targetId}`;
+    if (window.location.hash !== nextHash) {
+      window.history.pushState(null, '', nextHash);
+    }
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   const [searchQuery, setSearchQuery] = useState<string>('');
 
@@ -1191,8 +1202,8 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
               {note?.lessonText && (
                 <a
                   href="#section-lesson-text"
-                  onClick={() => {
-                    activateSectionFromNavigation('notes');
+                  onClick={(event) => {
+                    activateSectionFromNavigation('notes', 'section-lesson-text', event);
                     setSelectedType('all');
                     setSelectedSection('all');
                     setSelectedExercise('all');
@@ -1208,8 +1219,8 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
               {allChapterQuestions.length > 0 && (
                 <a
                   href="#section-questions"
-                  onClick={() => {
-                    activateSectionFromNavigation('questions');
+                  onClick={(event) => {
+                    activateSectionFromNavigation('questions', 'section-questions', event);
                     setSelectedType('all');
                     setSelectedSection('all');
                     setSelectedExercise('all');
@@ -1234,9 +1245,9 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                     <a
                       key={tab.value}
                       href="#section-questions"
-                      onClick={() => {
+                      onClick={(event) => {
                         setSelectedType(tab.value);
-                        activateSectionFromNavigation('questions');
+                        activateSectionFromNavigation('questions', 'section-questions', event);
                       }}
                       aria-current={active ? 'location' : undefined}
                       data-active={active}
@@ -1249,7 +1260,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
               {chapterImportantQuestions.length > 0 && (
                 <a
                   href="#section-important"
-                  onClick={() => activateSectionFromNavigation('important')}
+                  onClick={(event) => activateSectionFromNavigation('important', 'section-important', event)}
                   aria-current={activeLearningSection === 'important' ? 'location' : undefined}
                   data-active={activeLearningSection === 'important'}
                   className="chapter-section-nav__item shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors"
@@ -1259,7 +1270,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
               )}
               <a
                 href="#section-mcqs"
-                onClick={() => activateSectionFromNavigation('mcqs')}
+                onClick={(event) => activateSectionFromNavigation('mcqs', 'section-mcqs', event)}
                 aria-current={activeLearningSection === 'mcqs' ? 'location' : undefined}
                 data-active={activeLearningSection === 'mcqs'}
                 className="chapter-section-nav__item shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors"
