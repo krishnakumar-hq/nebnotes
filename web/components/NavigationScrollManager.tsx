@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { NAVIGATION_ENTRY_ID_PREFIX } from '../lib/useNavigationMemoryState';
 
@@ -51,7 +51,7 @@ export function NavigationScrollManager() {
   const pendingPopRef = useRef(false);
   const pendingPushRef = useRef(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if ('scrollRestoration' in window.history) {
       window.history.scrollRestoration = 'manual';
     }
@@ -154,7 +154,7 @@ export function NavigationScrollManager() {
     };
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!pathname) return;
 
     const nextRoute = routeKey(pathname);
@@ -190,7 +190,13 @@ export function NavigationScrollManager() {
 
           const maxTop = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
           const restoredTop = Math.min(saved.top, maxTop);
+          const root = document.documentElement;
+          const previousScrollBehavior = root.style.scrollBehavior;
+          // Global smooth scrolling is appropriate for user-triggered movement,
+          // but history restoration must land at the saved coordinate deterministically.
+          root.style.scrollBehavior = 'auto';
           window.scrollTo(saved.left, restoredTop);
+          root.style.scrollBehavior = previousScrollBehavior;
           attempts += 1;
 
           // Dedicated lesson hubs can mount asynchronously; retry while content grows.

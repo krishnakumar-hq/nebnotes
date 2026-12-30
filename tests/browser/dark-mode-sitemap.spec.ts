@@ -155,6 +155,14 @@ test('every public sitemap route loads in dark mode and meets text contrast thre
     }
   }));
 
+  await page.goto('/subjects/g11-sci-chem/chapters/g11-chem-c02');
+  const chemistryHub = page.locator('.chemistry-unit2-hub');
+  await expect(chemistryHub).toBeVisible();
+  await expect(chemistryHub).toHaveCSS('background-color', 'rgb(16, 26, 20)');
+  await expect(chemistryHub.getByRole('heading', { name: 'Atomic Structure' })).toHaveCSS('color', 'rgb(230, 238, 232)');
+  await expect(chemistryHub.locator('header')).toHaveCSS('background-color', 'rgb(24, 37, 28)');
+  await expect(chemistryHub.getByRole('link', { name: 'Back to Chemistry units' })).toHaveCSS('color', 'rgb(183, 231, 196)');
+
   await Promise.all(scanPages.slice(1).map((scanPage) => scanPage.close()));
   expect(
     failures.slice(0, 30),

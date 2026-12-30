@@ -386,8 +386,8 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
     const sectionMap: Record<string, 'notes' | 'questions' | 'important' | 'mcqs'> = {
       'section-lesson-text': 'notes',
       'section-questions': 'questions',
-      'section-important': 'important',
       'section-mcqs': 'mcqs',
+      'section-important': 'important',
     };
     const targets = Object.entries(sectionMap)
       .map(([id, section]) => ({
@@ -417,7 +417,8 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
         const scrollRoot = document.scrollingElement || document.documentElement;
         const documentHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
         const scrollTop = Math.max(window.scrollY, scrollRoot.scrollTop, document.body.scrollTop);
-        const reachedPageEnd = scrollTop + window.innerHeight >= documentHeight - 2;
+        const reachedPageEnd = documentHeight > window.innerHeight + 2
+          && scrollTop + window.innerHeight >= documentHeight - 2;
         let activeSection = targets[0].section;
 
         if (reachedPageEnd) {
