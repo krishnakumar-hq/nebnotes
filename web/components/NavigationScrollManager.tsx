@@ -51,7 +51,7 @@ export function NavigationScrollManager() {
   const pendingPopRef = useRef(false);
   const pendingPushRef = useRef(false);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     if ('scrollRestoration' in window.history) {
       window.history.scrollRestoration = 'manual';
     }
