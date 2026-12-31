@@ -6,7 +6,6 @@ on:
       - codex/calendar-refresh-2083-2084-20261231
     paths:
       - "package.json"
-      - ".github/workflows/calendar-dependency-lock-refresh.yml"
 
 permissions:
   contents: write
@@ -43,7 +42,8 @@ jobs:
           const versionOf = (name) => entries
             .filter(([path]) => path === `node_modules/${name}` || path.endsWith(`/node_modules/${name}`))
             .map(([, value]) => value.version);
-          const expected = {
+          console.log('Resolved package entries:', Object.fromEntries(['glob','minimatch','@isaacs/nonrecursive-glob-match','ws'].map((name) => [name, versionOf(name)])));
+const expected = {
             'glob': '15.0.14',
             'minimatch': '11.0.26',
             '@isaacs/nonrecursive-glob-match': '1.1.14',
