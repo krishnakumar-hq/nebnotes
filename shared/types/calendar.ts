@@ -64,13 +64,22 @@ export interface SolarTimes {
   location: string;
 }
 
-export type CalendarEventStatus =\n  | 'Confirmed'\n  | 'Scheduled Window'\n  | 'Tentative'\n  | 'Completed'\n  | 'Updated'\n  | 'Postponed';\n\nexport interface CalendarEventItem {
+export type CalendarEventStatus =
+  | 'Confirmed'
+  | 'Scheduled Window'
+  | 'Tentative'
+  | 'Completed'
+  | 'Updated'
+  | 'Postponed';
+
+export interface CalendarEventItem {
   id: string;
   title: string;
   nepaliTitle: string;
   category: CalendarEventCategory;
   scope: CalendarHolidayScope;
   holidayClassification: CalendarHolidayClassification;
+  status?: CalendarEventStatus;
   isPublicHoliday: boolean;
   isWeeklyHoliday?: boolean;
   dateBS: string;
