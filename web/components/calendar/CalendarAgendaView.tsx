@@ -84,6 +84,8 @@ function scopeLabel(scope: string, isEn: boolean) {
     'Women Only': 'महिला कर्मचारीका लागि',
     'Government Offices Only': 'सरकारी कार्यालय',
     'Nationwide Public Holiday': 'देशव्यापी सार्वजनिक बिदा',
+    'Provincial / Community': 'प्रदेश / समुदाय विशेष',
+    'Religious Community Specific': 'धार्मिक समुदाय विशेष',
     'Government Office Holiday': 'सरकारी कार्यालय बिदा',
     'Kathmandu Valley Only': 'काठमाडौं उपत्यका मात्र',
   };
