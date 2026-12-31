@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { CalendarEventItem, CalendarLanguage } from '../../../shared/types/calendar';
 import { ExternalLink, Filter, Search } from 'lucide-react';
+import { toNepaliDigits } from '../../../shared/utils/calendarEngine';
 
 interface CalendarAgendaViewProps {
   events: CalendarEventItem[];
@@ -35,6 +36,7 @@ function gradeLabel(grade: string, isEn: boolean) {
     'Grade 11': 'कक्षा ११',
     'Grade 12': 'कक्षा १२',
     'Grades 6–10': 'कक्षा ६–१०',
+    'All Grades': 'सबै कक्षा',
   };
   return labels[grade] || grade;
 }
@@ -48,6 +50,9 @@ function scopeLabel(scope: string, isEn: boolean) {
     Regional: 'क्षेत्रीय',
     'Women Only': 'महिला कर्मचारीका लागि',
     'Government Offices Only': 'सरकारी कार्यालय',
+    'Nationwide Public Holiday': 'देशव्यापी सार्वजनिक बिदा',
+    'Government Office Holiday': 'सरकारी कार्यालय बिदा',
+    'Kathmandu Valley Only': 'काठमाडौं उपत्यका मात्र',
   };
   return labels[scope] || scope;
 }
@@ -221,7 +226,7 @@ export function CalendarAgendaView({ events, language, onSelectEventDate }: Cale
                         <span>
                           {isEn ? 'Source: ' : 'स्रोत: '}
                           <strong className="font-semibold text-[#405046]">{event.officialSource}</strong>
-                          {event.lastVerifiedDate ? ' · ' + (isEn ? 'Checked: ' : 'जाँच: ') + event.lastVerifiedDate : ''}
+                          {event.lastVerifiedDate ? ' · ' + (isEn ? 'Checked: ' : 'जाँच: ') + (isEn ? event.lastVerifiedDate : toNepaliDigits(event.lastVerifiedDate)) : ''}
                         </span>
                         {event.sourceUrl && (event.sourceUrl.startsWith('https://') || event.sourceUrl.startsWith('/')) && (
                           <a
