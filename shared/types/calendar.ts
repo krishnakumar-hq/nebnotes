@@ -64,7 +64,7 @@ export interface SolarTimes {
   location: string;
 }
 
-export interface CalendarEventItem {
+export type CalendarEventStatus =\n  | 'Confirmed'\n  | 'Scheduled Window'\n  | 'Tentative'\n  | 'Completed'\n  | 'Updated'\n  | 'Postponed';\n\nexport interface CalendarEventItem {
   id: string;
   title: string;
   nepaliTitle: string;
