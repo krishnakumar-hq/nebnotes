@@ -102,14 +102,14 @@ export function UnifiedContentLibrary({
   user,
   canCreate,
   canPublish,
-  canViewPackages,
+  canViewPackages = false,
   onOpenManagedSchoolContent,
   onOpenManagedCsitContent,
 }: {
   user: User;
   canCreate: boolean;
   canPublish: boolean;
-  canViewPackages: boolean;
+  canViewPackages?: boolean;
   onOpenManagedSchoolContent: (id: string) => void;
   onOpenManagedCsitContent: (id: string) => void;
 }) {

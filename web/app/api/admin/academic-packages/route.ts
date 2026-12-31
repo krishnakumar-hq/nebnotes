@@ -411,7 +411,12 @@ export async function GET(req: NextRequest) {
       }
       return { row, manifest };
     });
-    const uniqueIds = [...new Set(parsedPackages.flatMap(({ manifest }) => manifest.recordIds))];
+    const uniqueIds: string[] = [];
+    for (const { manifest } of parsedPackages) {
+      for (const id of manifest.recordIds) {
+        if (!uniqueIds.includes(id)) uniqueIds.push(id);
+      }
+    }
     const contentRows = uniqueIds.length ? await readPackageRecordRows(db, uniqueIds) : new Map<string, AcademicPackageContentRow>();
     for (const { row, manifest } of parsedPackages) {
       for (const id of manifest.recordIds) {
