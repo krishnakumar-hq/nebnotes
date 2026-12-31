@@ -43,8 +43,8 @@ export function CalendarYearView({
       <div className="flex items-center justify-between px-1">
         <h3 className="text-xl font-bold text-[#1D1D1F] tracking-tight">
           {systemMode === 'BS'
-            ? `${isEn ? 'Bikram Sambat' : 'वि.सं.'} ${year} ${isEn ? 'Annual Calendar' : 'वर्ष पात्रो'}`
-            : `${isEn ? 'Gregorian' : 'ई.सं.'} ${year} ${isEn ? 'Annual Calendar' : 'वर्ष पात्रो'}`}
+            ? `${isEn ? 'Bikram Sambat' : 'वि.सं.'} ${isEn ? year : toNepaliDigits(year)} ${isEn ? 'Annual Calendar' : 'वार्षिक पात्रो'}`
+            : `${isEn ? 'Gregorian' : 'ई.सं.'} ${isEn ? year : toNepaliDigits(year)} ${isEn ? 'Annual Calendar' : 'वार्षिक पात्रो'}`}
         </h3>
         <span className="text-xs text-[#86868B]">
           {isEn ? 'Click any month or date to navigate' : 'महिना वा मिति छानेर हेर्नुहोस्'}
@@ -80,7 +80,7 @@ export function CalendarYearView({
                 >
                   <span>{monthName}</span>
                   <span className="text-xs text-[#86868B] font-normal">
-                    ({grid.totalDays} {isEn ? 'days' : 'दिन'})
+                    ({isEn ? grid.totalDays : toNepaliDigits(grid.totalDays)} {isEn ? 'days' : 'दिन'})
                   </span>
                 </button>
 
@@ -88,7 +88,7 @@ export function CalendarYearView({
                   onClick={() => onSelectMonth(month)}
                   className="text-[11px] font-semibold text-[#0071E3] hover:underline"
                 >
-                  View →
+                  {isEn ? 'View →' : 'हेर्नुहोस् →'}
                 </button>
               </div>
 
@@ -130,7 +130,7 @@ export function CalendarYearView({
                           ? 'text-[#D32F2F] font-bold hover:bg-[#FEF2F2]'
                           : 'text-[#1D1D1F] hover:bg-[#F5F5F7]'
                       }`}
-                      title={`${day.formattedBS_EN} • ${day.formattedAD_EN}`}
+                      title={isEn ? day.formattedAD_EN : day.formattedBS_NE}
                     >
                       {numStr}
                     </button>
