@@ -39,13 +39,12 @@ export function CalendarMonthGrid({
       className="calendar-month-grid overflow-hidden rounded-2xl border border-[#E5E5EA] bg-white shadow-apple-sm"
       aria-label={isEn ? 'Monthly calendar' : 'मासिक पात्रो'}
     >
-      <div className="grid grid-cols-7 border-b border-[#E5E5EA] bg-[#FBFBFD] text-center" role="row">
+      <div className="grid grid-cols-7 border-b border-[#E5E5EA] bg-[#FBFBFD] text-center">
         {weekdays.map((weekday, index) => (
           <div
             key={weekday}
-            role="columnheader"
             className={[
-              'min-w-0 py-2.5 text-[11px] font-bold sm:py-3 sm:text-xs',
+              'calendar-weekday-label min-w-0 py-2.5 text-[11px] font-bold sm:py-3 sm:text-xs',
               index === 6 ? 'text-[#B42318]' : 'text-[#59665D]',
             ].join(' ')}
           >
@@ -55,7 +54,7 @@ export function CalendarMonthGrid({
         ))}
       </div>
 
-      <div className="grid grid-cols-7 divide-x divide-y divide-[#E5E5EA]" role="grid">
+      <div className="grid grid-cols-7 divide-x divide-y divide-[#E5E5EA]">
         {gridData.days.map((day) => {
           const isSelected = selectedDate?.isoDate === day.isoDate;
           const isSaturday = day.weekday === 6;
@@ -78,10 +77,10 @@ export function CalendarMonthGrid({
             <button
               key={day.isoDate}
               type="button"
-              role="gridcell"
               aria-pressed={Boolean(isSelected)}
               aria-current={day.isToday ? 'date' : undefined}
               aria-label={[
+                number,
                 accessibleDate,
                 eventNames.length ? (isEn ? eventNames.join(', ') : eventNames.join('、')) : '',
               ].filter(Boolean).join('. ')}
@@ -97,12 +96,12 @@ export function CalendarMonthGrid({
               <span className="flex w-full items-center justify-center sm:justify-start">
                 <span
                   className={[
-                    'inline-flex h-7 min-w-7 items-center justify-center rounded-full px-1 text-xs font-bold sm:h-8 sm:min-w-8 sm:text-sm',
+                    'calendar-day-number inline-flex h-7 min-w-7 items-center justify-center rounded-full px-1 text-xs font-bold sm:h-8 sm:min-w-8 sm:text-sm',
                     day.isToday
                       ? 'bg-[#176B45] text-white'
                       : hasHoliday || isSaturday
-                        ? 'text-[#B42318]'
-                        : day.isCurrentMonth ? 'text-[#17231B]' : 'text-[#98A39B]',
+                        ? 'calendar-day-number--holiday text-[#B42318]'
+                        : day.isCurrentMonth ? 'text-[#17231B]' : 'calendar-day-number--muted text-[#98A39B]',
                   ].join(' ')}
                 >
                   {number}
