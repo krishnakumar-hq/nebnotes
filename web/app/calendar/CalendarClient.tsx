@@ -339,7 +339,7 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
           <span>{isEn ? 'Back to home' : 'गृहपृष्ठमा फर्कनुहोस्'}</span>
         </Link>
         <span className="hidden items-center gap-1.5 text-xs font-medium text-[#657269] sm:inline-flex">
-          <Clock className="h-3.5 w-3.5 text-[#176B45]" />Asia/Kathmandu (UTC+05:45)
+          <Clock className="h-3.5 w-3.5 text-[#176B45]" />{isEn ? 'Asia/Kathmandu (UTC+05:45)' : 'नेपाल समय (UTC+०५:४५)'}
         </span>
       </div>
 
@@ -374,11 +374,11 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
               <button
                 type="button" aria-pressed={language === 'en'} onClick={() => handleLanguageChange('en')}
                 className={['min-h-10 rounded-md px-3 text-sm font-semibold transition-colors', language === 'en' ? 'bg-[#176B45] text-white shadow-sm' : 'text-[#526057] hover:bg-white'].join(' ')}
-              >English</button>
+              {isEn ? 'English' : 'अंग्रेजी'}</button>
               <button
                 type="button" aria-pressed={language === 'ne'} onClick={() => handleLanguageChange('ne')}
                 className={['min-h-10 rounded-md px-3 text-sm font-semibold transition-colors', language === 'ne' ? 'bg-[#176B45] text-white shadow-sm' : 'text-[#526057] hover:bg-white'].join(' ')}
-              >नेपाली</button>
+              {isEn ? 'Nepali' : 'नेपाली'}</button>
             </div>
             {viewType !== 'converter' && <div className="flex items-center gap-2">
               <button type="button" onClick={handlePrevious} aria-label={isEn ? 'Previous period' : 'अघिल्लो अवधि'}
