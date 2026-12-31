@@ -1,51 +1,22 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { ArrowLeft, ChevronLeft, ChevronRight, Clock, CalendarDays } from 'lucide-react';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import {
-  Clock,
-  ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
-  Filter,
-  Sparkles,
-  Layers,
-  ArrowLeftRight,
-  CalendarDays,
-  ListFilter,
-  CheckCircle2,
-  Share2,
-  Compass,
-} from 'lucide-react';
-import {
-  CalendarLanguage,
-  CalendarSystemMode,
-  CalendarViewType,
-  CalendarEventItem,
-  CalendarEventCategory,
-  CalendarHolidayScope,
-  DayCellData,
-  DayDetailInfo,
-  MonthGridData,
-  SearchResultItem,
+  CalendarLanguage, CalendarSystemMode, CalendarViewType, CalendarEventItem,
+  CalendarEventCategory, CalendarHolidayScope, DayCellData, DayDetailInfo,
+  MonthGridData, SearchResultItem,
 } from '../../../shared/types/calendar';
 import {
-  BS_MONTHS_EN,
-  BS_MONTHS_NE,
-  AD_MONTHS_EN,
-  AD_MONTHS_NE,
-  WEEKDAYS_EN,
-  WEEKDAYS_NE,
-  toNepaliDigits,
-  getDailyCalendarInfo,
-  getDailyCalendarInfoFromAD,
-  generateBSMonthGrid,
-  generateADMonthGrid,
+  BS_MONTHS_NE, BS_MONTHS_EN, AD_MONTHS_EN, AD_MONTHS_NE, toNepaliDigits,
+  getDailyCalendarInfo, getDailyCalendarInfoFromAD, generateBSMonthGrid, generateADMonthGrid,
 } from '../../../shared/utils/calendarEngine';
 import { NepaliDate } from 'nepdate-core';
 import { CalendarMonthGrid } from '../../components/calendar/CalendarMonthGrid';
 import { CalendarWeekView } from '../../components/calendar/CalendarWeekView';
+import { CalendarDayView } from '../../components/calendar/CalendarDayView';
 import { CalendarAgendaView } from '../../components/calendar/CalendarAgendaView';
 import { CalendarYearView } from '../../components/calendar/CalendarYearView';
 import { CalendarDayModal } from '../../components/calendar/CalendarDayModal';
@@ -54,7 +25,7 @@ import { CalendarSearch } from '../../components/calendar/CalendarSearch';
 import { SkeletonCalendarEvents } from '../../components/ui/states';
 
 const CALENDAR_PREFERENCES_STORAGE_KEY = 'nebnotes:calendar-preferences:v1';
-const VALID_CALENDAR_VIEWS = new Set(['month', 'week', 'agenda', 'year', 'converter']);
+const VALID_CALENDAR_VIEWS = new Set(['month', 'week', 'day', 'agenda', 'year', 'converter']);
 
 export type ManagedPublicCalendarEvent = {
   id: string; title: string; nepaliTitle: string; description: string;
@@ -64,38 +35,88 @@ export type ManagedPublicCalendarEvent = {
   verificationStatus: 'official' | 'cross_checked' | 'provisional' | 'unverified';
 };
 
+function dateInfoFromIso(isoDate: string): DayDetailInfo | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return null;
+  const [year, month, day] = isoDate.split('-').map(Number);
+  try { return getDailyCalendarInfoFromAD(year, month, day); } catch { return null; }
+}
+
+function addDaysToIso(isoDate: string, amount: number): string | null {
+  const info = dateInfoFromIso(isoDate);
+  if (!info) return null;
+  return new Date(Date.UTC(info.yearAD, info.monthAD - 1, info.dayAD + amount)).toISOString().slice(0, 10);
+}
+
+function makeManagedEvent(event: ManagedPublicCalendarEvent, day: DayCellData): CalendarEventItem {
+  const category: CalendarEventCategory = event.category === 'School Events' ? 'Cultural Events' : event.category;
+  return {
+    id: event.id, title: event.title,
+    nepaliTitle: event.nepaliTitle?.trim() || event.title,
+    category, scope: event.scope as CalendarHolidayScope,
+    holidayClassification: event.category === 'Public Holidays' ? 'Nationwide Public Holiday' : 'Academic Milestone',
+    isPublicHoliday: event.category === 'Public Holidays',
+    isWeeklyHoliday: day.isWeeklyHoliday,
+    dateBS: day.formattedBS_NE, dateAD: day.formattedAD_EN, isoDate: day.isoDate,
+    startIsoDate: event.dateIso, endIsoDate: event.endDateIso || undefined,
+    yearBS: day.yearBS, monthBS: day.monthBS, dayBS: day.dayBS,
+    yearAD: day.yearAD, monthAD: day.monthAD, dayAD: day.dayAD,
+    officialSource: event.officialSource, sourceUrl: event.sourceUrl || undefined,
+    lastVerifiedDate: event.lastVerifiedDate,
+    verificationStatus: event.verificationStatus,
+    description: event.description || '',
+    applicableGrade: event.applicableGrade as CalendarEventItem['applicableGrade'],
+  };
+}
+
 export default function CalendarPage() {
   return <CalendarContent />;
 }
 
 export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublicCalendarEvent }) {
-  // Live Nepal Time & Date
   const todayBS = useMemo(() => NepaliDate.today('Asia/Kathmandu'), []);
   const todayAD = useMemo(() => todayBS.toGregorian(), [todayBS]);
+  const todayIso = [
+    String(todayAD.year).padStart(4, '0'),
+    String(todayAD.month).padStart(2, '0'),
+    String(todayAD.day).padStart(2, '0'),
+  ].join('-');
   const todayNepalInfo = useMemo(
-    () => getDailyCalendarInfo(todayBS.year, todayBS.month, todayBS.day),
-    [todayBS]
+    () => getDailyCalendarInfo(todayBS.year, todayBS.month, todayBS.day), [todayBS]
   );
 
-  // Calendar State
-  const [systemMode, setSystemMode] = useState<CalendarSystemMode>('BS');
-  const [language, setLanguage] = useState<CalendarLanguage>('both');
+  const [language, setLanguage] = useState<CalendarLanguage>('en');
+  const [systemMode, setSystemMode] = useState<CalendarSystemMode>('AD');
   const [viewType, setViewType] = useState<CalendarViewType | 'converter'>('month');
   const [calendarPreferencesReady, setCalendarPreferencesReady] = useState(false);
+  const [activeBSYear, setActiveBSYear] = useState(todayBS.year);
+  const [activeBSMonth, setActiveBSMonth] = useState(todayBS.month);
+  const [activeADYear, setActiveADYear] = useState(todayAD.year);
+  const [activeADMonth, setActiveADMonth] = useState(todayAD.month);
+  const [selectedDayInfo, setSelectedDayInfo] = useState<DayDetailInfo | null>(todayNepalInfo);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [managedCalendarEvents, setManagedCalendarEvents] = useState<ManagedPublicCalendarEvent[]>([]);
+  const [managedCalendarLoading, setManagedCalendarLoading] = useState(true);
+  const [managedCalendarError, setManagedCalendarError] = useState(false);
+  const [managedCalendarRetry, setManagedCalendarRetry] = useState(0);
 
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(CALENDAR_PREFERENCES_STORAGE_KEY);
       if (raw) {
         const saved = JSON.parse(raw) as Record<string, unknown>;
-        if (saved.systemMode === 'BS' || saved.systemMode === 'AD') setSystemMode(saved.systemMode);
-        if (saved.language === 'en' || saved.language === 'ne' || saved.language === 'both') setLanguage(saved.language);
+        const savedLanguage: CalendarLanguage = saved.language === 'ne' ? 'ne' : 'en';
+        setLanguage(savedLanguage);
+        setSystemMode(savedLanguage === 'ne' ? 'BS' : 'AD');
         if (typeof saved.viewType === 'string' && VALID_CALENDAR_VIEWS.has(saved.viewType)) {
           setViewType(saved.viewType as CalendarViewType | 'converter');
+        } else if (window.matchMedia('(max-width: 767px)').matches) {
+          setViewType('agenda');
         }
+      } else if (window.matchMedia('(max-width: 767px)').matches) {
+        setViewType('agenda');
       }
     } catch {
-      // Invalid or unavailable preferences fall back to the default calendar view.
+      if (window.matchMedia('(max-width: 767px)').matches) setViewType('agenda');
     } finally {
       setCalendarPreferencesReady(true);
     }
@@ -104,54 +125,21 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
   useEffect(() => {
     if (!calendarPreferencesReady) return;
     try {
-      window.localStorage.setItem(CALENDAR_PREFERENCES_STORAGE_KEY, JSON.stringify({ systemMode, language, viewType }));
+      window.localStorage.setItem(
+        CALENDAR_PREFERENCES_STORAGE_KEY,
+        JSON.stringify({ systemMode: language === 'ne' ? 'BS' : 'AD', language, viewType })
+      );
     } catch {
-      // Calendar remains fully usable without persistent browser storage.
+      // Browser storage is optional; the calendar remains usable without it.
     }
-  }, [calendarPreferencesReady, systemMode, language, viewType]);
+  }, [calendarPreferencesReady, language, viewType]);
 
-  // Active Year and Month for Calendar View
-  const [activeBSYear, setActiveBSYear] = useState<number>(todayBS.year);
-  const [activeBSMonth, setActiveBSMonth] = useState<number>(todayBS.month);
-
-  const [activeADYear, setActiveADYear] = useState<number>(todayAD.year);
-  const [activeADMonth, setActiveADMonth] = useState<number>(todayAD.month);
-
-  // Selected Day Detail State
-  const [selectedDayInfo, setSelectedDayInfo] = useState<DayDetailInfo | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-  const [managedCalendarEvents, setManagedCalendarEvents] = useState<ManagedPublicCalendarEvent[]>([]);
-  const [managedCalendarLoading, setManagedCalendarLoading] = useState(true);
-  const [managedCalendarError, setManagedCalendarError] = useState<string | null>(null);
-  const [managedCalendarRetry, setManagedCalendarRetry] = useState(0);
-
-  // Sync today on mount
-  useEffect(() => {
-    setSelectedDayInfo(todayNepalInfo);
-  }, [todayNepalInfo]);
-
-  const previewDateIso = previewEvent?.dateIso;
-  useEffect(() => {
-    if (!previewDateIso || !/^\d{4}-\d{2}-\d{2}$/.test(previewDateIso)) return;
-    const [year, month, day] = previewDateIso.split('-').map(Number);
-    try {
-      const info = getDailyCalendarInfoFromAD(year, month, day);
-      setActiveBSYear(info.yearBS); setActiveBSMonth(info.monthBS);
-      setActiveADYear(year); setActiveADMonth(month);
-      setSelectedDayInfo(info);
-    } catch {
-      // Dates outside the supported calendar range cannot be previewed.
-    }
-  }, [previewDateIso]);
-
-  // Generate Month Grid Data
-  const baseGridData: MonthGridData = useMemo(() => {
-    if (systemMode === 'BS') {
-      return generateBSMonthGrid(activeBSYear, activeBSMonth);
-    } else {
-      return generateADMonthGrid(activeADYear, activeADMonth);
-    }
-  }, [systemMode, activeBSYear, activeBSMonth, activeADYear, activeADMonth]);
+  const baseGridData: MonthGridData = useMemo(
+    () => systemMode === 'BS'
+      ? generateBSMonthGrid(activeBSYear, activeBSMonth)
+      : generateADMonthGrid(activeADYear, activeADMonth),
+    [systemMode, activeBSYear, activeBSMonth, activeADYear, activeADMonth]
+  );
 
   useEffect(() => {
     const firstDate = baseGridData.days[0]?.isoDate;
@@ -162,534 +150,366 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
     }
     const controller = new AbortController();
     setManagedCalendarLoading(true);
-    setManagedCalendarError(null);
+    setManagedCalendarError(false);
     setManagedCalendarEvents([]);
-    fetch('/api/public-calendar-events?from=' + encodeURIComponent(firstDate) + '&to=' + encodeURIComponent(lastDate), {
-      cache: 'no-store', signal: controller.signal,
-    }).then(async (response) => {
+    fetch(
+      '/api/public-calendar-events?from=' + encodeURIComponent(firstDate) + '&to=' + encodeURIComponent(lastDate),
+      { cache: 'no-store', signal: controller.signal }
+    ).then(async (response) => {
       if (!response.ok) throw new Error('Calendar event feed unavailable');
       const data = await response.json() as { events?: ManagedPublicCalendarEvent[] };
       if (!controller.signal.aborted) setManagedCalendarEvents(Array.isArray(data.events) ? data.events : []);
     }).catch(() => {
       if (controller.signal.aborted) return;
       setManagedCalendarEvents([]);
-      setManagedCalendarError('Published academic events could not be loaded.');
+      setManagedCalendarError(true);
     }).finally(() => {
       if (!controller.signal.aborted) setManagedCalendarLoading(false);
     });
     return () => controller.abort();
   }, [baseGridData, managedCalendarRetry]);
 
+  const visibleManagedEvents = useMemo(() => {
+    if (!previewEvent) return managedCalendarEvents;
+    return [...managedCalendarEvents.filter((event) => event.id !== previewEvent.id), previewEvent];
+  }, [managedCalendarEvents, previewEvent]);
+
   const gridData: MonthGridData = useMemo(() => ({
     ...baseGridData,
     days: baseGridData.days.map((day) => {
-      const visibleEvents = previewEvent
-        ? [...managedCalendarEvents.filter((event) => event.id !== previewEvent.id), previewEvent]
-        : managedCalendarEvents;
-      const additions: CalendarEventItem[] = visibleEvents
+      const additions = visibleManagedEvents
         .filter((event) => event.dateIso <= day.isoDate && (event.endDateIso || event.dateIso) >= day.isoDate)
-        .map((event) => ({
-          id: event.id,
-          title: event.title,
-          nepaliTitle: event.nepaliTitle || event.title,
-          category: (event.category === 'Results' ? 'Academic Deadlines' : event.category === 'School Events' ? 'Cultural Events' : event.category) as CalendarEventCategory,
-          scope: event.scope as CalendarHolidayScope,
-          holidayClassification: event.category === 'Public Holidays' ? 'Nationwide Public Holiday' : 'Academic Milestone',
-          isPublicHoliday: event.category === 'Public Holidays',
-          isWeeklyHoliday: day.isWeeklyHoliday,
-          dateBS: day.formattedBS_NE,
-          dateAD: day.formattedAD_EN,
-          isoDate: day.isoDate,
-          startIsoDate: event.dateIso,
-          endIsoDate: event.endDateIso || undefined,
-          yearBS: day.yearBS, monthBS: day.monthBS, dayBS: day.dayBS,
-          yearAD: day.yearAD, monthAD: day.monthAD, dayAD: day.dayAD,
-          officialSource: event.officialSource,
-          sourceUrl: event.sourceUrl || undefined,
-          lastVerifiedDate: event.lastVerifiedDate,
-          verificationStatus: event.verificationStatus,
-          description: event.description,
-          applicableGrade: event.applicableGrade as CalendarEventItem['applicableGrade'],
-        }));
+        .map((event) => makeManagedEvent(event, day));
       const managedIds = new Set(additions.map((event) => event.id));
       return { ...day, events: [...day.events.filter((event) => !managedIds.has(event.id)), ...additions] };
     }),
-  }), [baseGridData, managedCalendarEvents, previewEvent]);
+  }), [baseGridData, visibleManagedEvents]);
 
-  // Aggregate Events for Agenda View
   const allMonthEvents = useMemo(() => {
-    const list = [];
+    const byId = new Map<string, CalendarEventItem>();
     for (const day of gridData.days) {
-      if (day.isCurrentMonth && day.events.length > 0) {
-        list.push(...day.events);
-      }
+      if (!day.isCurrentMonth) continue;
+      for (const event of day.events) if (!byId.has(event.id)) byId.set(event.id, event);
     }
-    return list;
+    return Array.from(byId.values()).sort((a, b) =>
+      (a.startIsoDate || a.isoDate).localeCompare(b.startIsoDate || b.isoDate)
+    );
   }, [gridData]);
 
-  // Navigation handlers
-  const handlePrevMonth = () => {
-    if (systemMode === 'BS') {
-      if (activeBSMonth > 1) {
-        setActiveBSMonth((m) => m - 1);
-      } else {
-        setActiveBSYear((y) => y - 1);
-        setActiveBSMonth(12);
-      }
-    } else {
-      if (activeADMonth > 1) {
-        setActiveADMonth((m) => m - 1);
-      } else {
-        setActiveADYear((y) => y - 1);
-        setActiveADMonth(12);
-      }
-    }
+  const updateSelectedDate = useCallback((info: DayDetailInfo) => {
+    setSelectedDayInfo(info);
+    setActiveBSYear(info.yearBS);
+    setActiveBSMonth(info.monthBS);
+    setActiveADYear(info.yearAD);
+    setActiveADMonth(info.monthAD);
+  }, []);
+
+  const updateSelectedIsoDate = useCallback((isoDate: string) => {
+    const info = dateInfoFromIso(isoDate);
+    if (!info) return;
+    const enriched = gridData.days.find((day) => day.isoDate === isoDate);
+    updateSelectedDate(enriched || info);
+  }, [gridData.days, updateSelectedDate]);
+
+  const handleLanguageChange = (nextLanguage: CalendarLanguage) => {
+    if (nextLanguage === language) return;
+    const anchor = selectedDayInfo?.isoDate || todayIso;
+    const info = dateInfoFromIso(anchor);
+    if (info) updateSelectedDate(info);
+    setLanguage(nextLanguage);
+    setSystemMode(nextLanguage === 'ne' ? 'BS' : 'AD');
   };
 
-  const handleNextMonth = () => {
+  const navigateMonth = (amount: number) => {
+    let nextInfo: DayDetailInfo | null = null;
     if (systemMode === 'BS') {
-      if (activeBSMonth < 12) {
-        setActiveBSMonth((m) => m + 1);
-      } else {
-        setActiveBSYear((y) => y + 1);
-        setActiveBSMonth(1);
-      }
+      let year = activeBSYear;
+      let month = activeBSMonth + amount;
+      while (month < 1) { month += 12; year -= 1; }
+      while (month > 12) { month -= 12; year += 1; }
+      try { nextInfo = getDailyCalendarInfo(year, month, 1); } catch { nextInfo = null; }
     } else {
-      if (activeADMonth < 12) {
-        setActiveADMonth((m) => m + 1);
-      } else {
-        setActiveADYear((y) => y + 1);
-        setActiveADMonth(1);
-      }
+      const date = new Date(Date.UTC(activeADYear, activeADMonth - 1 + amount, 1));
+      nextInfo = dateInfoFromIso(date.toISOString().slice(0, 10));
     }
+    if (nextInfo) updateSelectedDate(nextInfo);
   };
 
-  const handleGoToday = () => {
-    if (systemMode === 'BS') {
-      setActiveBSYear(todayBS.year);
-      setActiveBSMonth(todayBS.month);
-    } else {
-      setActiveADYear(todayAD.year);
-      setActiveADMonth(todayAD.month);
-    }
-    const todayInfo = getDailyCalendarInfo(todayBS.year, todayBS.month, todayBS.day);
-    setSelectedDayInfo(todayInfo);
-    setIsModalOpen(true);
+  const navigateSelectedDate = (amount: number) => {
+    const next = addDaysToIso(selectedDayInfo?.isoDate || todayIso, amount);
+    if (next) updateSelectedIsoDate(next);
   };
 
-  // Open date from search or converter
+  const handleGoToday = () => updateSelectedDate(todayNepalInfo);
+  const handleSelectDay = (day: DayCellData) => {
+    updateSelectedDate(day);
+    setIsModalOpen(false);
+  };
+
   const handleSelectSearchResult = (result: SearchResultItem) => {
-    if (systemMode === 'BS') {
-      setActiveBSYear(result.targetDateBS.year);
-      setActiveBSMonth(result.targetDateBS.month);
-    } else {
-      setActiveADYear(result.targetDateAD.year);
-      setActiveADMonth(result.targetDateAD.month);
-    }
-    const dayInfo = getDailyCalendarInfo(
-      result.targetDateBS.year,
-      result.targetDateBS.month,
-      result.targetDateBS.day
-    );
-    setSelectedDayInfo(dayInfo);
-    setIsModalOpen(true);
+    const info = dateInfoFromIso(result.isoDate);
+    if (!info) return;
+    updateSelectedIsoDate(info.isoDate);
+    setIsModalOpen(false);
+    setViewType('day');
   };
 
-  const handleOpenConvertedDate = (
-    year: number,
-    month: number,
-    day: number,
-    mode: CalendarSystemMode
-  ) => {
+  const handleOpenConvertedDate = (year: number, month: number, day: number, mode: CalendarSystemMode) => {
+    const info = mode === 'BS'
+      ? getDailyCalendarInfo(year, month, day)
+      : getDailyCalendarInfoFromAD(year, month, day);
+    updateSelectedDate(info);
+    setLanguage(mode === 'BS' ? 'ne' : 'en');
     setSystemMode(mode);
-    if (mode === 'BS') {
-      setActiveBSYear(year);
-      setActiveBSMonth(month);
-    } else {
-      setActiveADYear(year);
-      setActiveADMonth(month);
-    }
-    const dayInfo =
-      mode === 'BS'
-        ? getDailyCalendarInfo(year, month, day)
-        : getDailyCalendarInfoFromAD(year, month, day);
-    setSelectedDayInfo(dayInfo);
-    setViewType('month');
-    setIsModalOpen(true);
+    setViewType('day');
+    setIsModalOpen(false);
   };
 
   const isEn = language === 'en';
-  const isNe = language === 'ne';
-  const isBoth = language === 'both';
+  const activeMonthTitle = systemMode === 'BS'
+    ? (isEn
+      ? BS_MONTHS_EN[activeBSMonth - 1] + ' ' + activeBSYear
+      : BS_MONTHS_NE[activeBSMonth - 1] + ' ' + toNepaliDigits(activeBSYear))
+    : (isEn
+      ? AD_MONTHS_EN[activeADMonth - 1] + ' ' + activeADYear
+      : AD_MONTHS_NE[activeADMonth - 1] + ' ' + toNepaliDigits(activeADYear));
+  const activeMonthDayCount = isEn ? String(baseGridData.totalDays) : toNepaliDigits(baseGridData.totalDays);
+
+  const selectedWeek = useMemo(() => {
+    const index = gridData.days.findIndex((day) => day.isoDate === selectedDayInfo?.isoDate);
+    const start = index < 0 ? 0 : Math.floor(index / 7) * 7;
+    return gridData.days.slice(start, start + 7);
+  }, [gridData.days, selectedDayInfo?.isoDate]);
+
+  const selectedDayInGrid = useMemo(
+    () => gridData.days.find((day) => day.isoDate === selectedDayInfo?.isoDate) || null,
+    [gridData.days, selectedDayInfo?.isoDate]
+  );
+
+  const handlePrevious = () => {
+    if (viewType === 'day') navigateSelectedDate(-1);
+    else if (viewType === 'week') navigateSelectedDate(-7);
+    else navigateMonth(-1);
+  };
+  const handleNext = () => {
+    if (viewType === 'day') navigateSelectedDate(1);
+    else if (viewType === 'week') navigateSelectedDate(7);
+    else navigateMonth(1);
+  };
+
+  const openModal = useCallback(() => setIsModalOpen(true), []);
+  const closeModal = useCallback(() => setIsModalOpen(false), []);
+
+  const viewOptions: Array<{ id: CalendarViewType | 'converter'; en: string; ne: string }> = [
+    { id: 'month', en: 'Month', ne: 'महिना' },
+    { id: 'week', en: 'Week', ne: 'हप्ता' },
+    { id: 'day', en: 'Day', ne: 'दिन' },
+    { id: 'agenda', en: 'Agenda', ne: 'कार्यसूची' },
+    { id: 'year', en: 'Year', ne: 'वर्ष' },
+    { id: 'converter', en: 'Date converter', ne: 'मिति रूपान्तरण' },
+  ];
 
   return (
-    <div className="neb-page-shell neb-page-shell--wide calendar-page min-h-screen space-y-8">
-      {/* Back to Home Navigation */}
-      <div className="flex items-center justify-between">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#0071E3] hover:underline transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to Home</span>
+    <main className="neb-page-shell neb-page-shell--wide calendar-page min-h-screen space-y-5 sm:space-y-7">
+      <div className="flex items-center justify-between gap-3">
+        <Link href="/" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-[#176B45] hover:underline">
+          <ArrowLeft className="h-4 w-4" />
+          <span>{isEn ? 'Back to home' : 'गृहपृष्ठमा फर्कनुहोस्'}</span>
         </Link>
-
-        {/* Timezone Badge */}
-        <span className="text-xs text-[#86868B] font-medium hidden sm:inline-flex items-center gap-1">
-          <Clock className="w-3.5 h-3.5 text-[#2E7D32]" />
-          <span>Asia/Kathmandu (UTC+05:45)</span>
+        <span className="hidden items-center gap-1.5 text-xs font-medium text-[#657269] sm:inline-flex">
+          <Clock className="h-3.5 w-3.5 text-[#176B45]" />Asia/Kathmandu (UTC+05:45)
         </span>
       </div>
 
-      <Breadcrumb items={[{ label: 'Nepali–English Academic Calendar' }]} />
+      <Breadcrumb items={[{ label: isEn ? 'Academic calendar' : 'शैक्षिक पात्रो' }]} />
 
-      {/* Hero Header Card */}
-      <div className="bg-white rounded-3xl p-6 sm:p-9 border border-[#E5E5EA] shadow-apple-sm space-y-6">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-2 max-w-2xl">
-            <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-[#1D1D1F] tracking-tight leading-tight">
-              {isEn
-                ? 'Nepali–English Calendar & Panchang'
-                : isNe
-                ? 'नेपाली–अंग्रेजी क्यालेन्डर तथा पञ्चाङ्ग'
-                : 'Nepali–English Calendar • नेपाली पात्रो'}
+      <section className="space-y-4 rounded-2xl border border-[#E2E8E3] bg-white p-4 shadow-sm sm:p-6">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#17231B] sm:text-3xl">
+              {isEn ? 'Academic calendar' : 'शैक्षिक पात्रो'}
             </h1>
-
-            <span className="inline-flex text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#2E7D32]/10 text-[#2E7D32] border border-[#2E7D32]/20">
-              Official MOHA & Panchanga Verified (BS 2081–2083)
-            </span>
-
-            <p className="text-sm sm:text-base text-[#6E6E73] leading-relaxed">
-              Complete Bikram Sambat (वि.सं.) and Gregorian (A.D.) calendar with official government holidays, daily Tithi, sunrise and sunset timings, and NEB/SEE examination schedules.
+            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#526057]">
+              {isEn
+                ? 'Explore official holidays, festivals and published academic dates from one calendar.'
+                : 'आधिकारिक बिदा, चाडपर्व तथा प्रकाशित शैक्षिक मितिहरू एउटै पात्रोमा हेर्नुहोस्।'}
             </p>
           </div>
-
-          {/* Live Today Badge */}
-          <div className="bg-[#FAF8F8] p-4 sm:p-5 rounded-2xl border border-[#E5E5EA] space-y-1.5 shrink-0 shadow-apple-sm">
-            <div className="text-[#86868B] text-xs font-semibold flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#2E7D32] animate-pulse" />
-              <span>आजको मिति (Today in Nepal):</span>
-            </div>
-            <div className="font-extrabold text-base sm:text-lg text-[#1D1D1F]">
-              <span className="text-[#2E7D32]">{todayNepalInfo.formattedBS_NE}</span>
-            </div>
-            <div className="text-xs text-[#6E6E73] font-medium">
-              {todayNepalInfo.formattedAD_EN}
-            </div>
-            <div className="text-[11px] text-[#D97706] font-semibold pt-1 border-t border-[#E5E5EA]">
-              तिथि: {todayNepalInfo.tithi.nameNe} ({todayNepalInfo.tithi.pakshaNe})
-            </div>
+          <div className="flex shrink-0 flex-col gap-2 rounded-xl border border-[#E2E8E3] bg-[#F7FAF7] p-3">
+            <span className="text-[11px] font-semibold text-[#657269]">{isEn ? 'Today in Nepal' : 'आजको मिति'}</span>
+            <strong className="text-base font-bold text-[#176B45]">
+              {isEn ? todayNepalInfo.formattedAD_EN : todayNepalInfo.formattedBS_NE}
+            </strong>
+            <span className="text-xs text-[#657269]">
+              {isEn ? 'Tithi: ' + todayNepalInfo.tithi.nameEn : 'तिथि: ' + todayNepalInfo.tithi.nameNe}
+            </span>
           </div>
         </div>
 
-        {/* Global Calendar Controls Bar */}
-        <div className="pt-4 border-t border-[#E5E5EA] flex flex-wrap items-center justify-between gap-4">
-          {/* Mode Switcher: BS vs AD */}
-          <div className="flex items-center space-x-1.5 bg-[#F5F5F7] p-1 rounded-full border border-[#E5E5EA] text-xs">
-            <button
-              aria-pressed={systemMode === 'BS'}
-              onClick={() => setSystemMode('BS')}
-              className={`px-4 py-1.5 rounded-full font-bold transition-all ${
-                systemMode === 'BS'
-                  ? 'bg-white text-[#1D1D1F] shadow-apple-sm'
-                  : 'text-[#6E6E73] hover:text-[#1D1D1F]'
-              }`}
-            >
-              वि.सं. (B.S.)
-            </button>
-            <button
-              aria-pressed={systemMode === 'AD'}
-              onClick={() => setSystemMode('AD')}
-              className={`px-4 py-1.5 rounded-full font-bold transition-all ${
-                systemMode === 'AD'
-                  ? 'bg-white text-[#1D1D1F] shadow-apple-sm'
-                  : 'text-[#6E6E73] hover:text-[#1D1D1F]'
-              }`}
-            >
-              ई.सं. (A.D.)
-            </button>
-          </div>
-
-          {/* Language Selector: English / Nepali / Both */}
-          <div className="flex items-center space-x-1.5 bg-[#F5F5F7] p-1 rounded-full border border-[#E5E5EA] text-xs">
-            <button
-              aria-pressed={language === 'en'}
-              onClick={() => setLanguage('en')}
-              className={`px-3 py-1.5 rounded-full font-semibold transition-all ${
-                language === 'en'
-                  ? 'bg-white text-[#1D1D1F] shadow-apple-sm'
-                  : 'text-[#6E6E73] hover:text-[#1D1D1F]'
-              }`}
-            >
-              English
-            </button>
-            <button
-              aria-pressed={language === 'ne'}
-              onClick={() => setLanguage('ne')}
-              className={`px-3 py-1.5 rounded-full font-semibold transition-all ${
-                language === 'ne'
-                  ? 'bg-white text-[#1D1D1F] shadow-apple-sm'
-                  : 'text-[#6E6E73] hover:text-[#1D1D1F]'
-              }`}
-            >
-              नेपाली
-            </button>
-            <button
-              aria-pressed={language === 'both'}
-              onClick={() => setLanguage('both')}
-              className={`px-3 py-1.5 rounded-full font-semibold transition-all ${
-                language === 'both'
-                  ? 'bg-white text-[#1D1D1F] shadow-apple-sm'
-                  : 'text-[#6E6E73] hover:text-[#1D1D1F]'
-              }`}
-            >
-              Both / द्विभाषिक
-            </button>
-          </div>
-
-          {/* View Modes */}
-          <div className="flex items-center gap-1 overflow-x-auto pb-1 scrollbar-none text-xs">
-            {(
-              [
-                { id: 'month', label: isEn ? 'Month Grid' : 'महिना पात्रो' },
-                { id: 'week', label: isEn ? 'Week View' : 'हप्ता' },
-                { id: 'agenda', label: isEn ? 'Schedule / Events' : 'कार्यतालिका' },
-                { id: 'year', label: isEn ? 'Year Overview' : 'वर्ष विहङ्गावलोकन' },
-                { id: 'converter', label: isEn ? 'Date Converter' : 'मिति रूपान्तरण' },
-              ] as const
-            ).map((v) => (
+        <div className="flex flex-col gap-3 border-t border-[#E8EEE9] pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="inline-flex rounded-lg border border-[#D6E0D8] bg-[#F7FAF7] p-1" aria-label={isEn ? 'Calendar language' : 'पात्रोको भाषा'}>
               <button
-                key={v.id}
-                aria-pressed={viewType === v.id}
-                onClick={() => setViewType(v.id)}
-                className={`px-3.5 py-1.5 rounded-xl font-semibold transition-all shrink-0 ${
-                  viewType === v.id
-                    ? 'bg-[#1D1D1F] text-white shadow-apple-sm'
-                    : 'bg-[#F5F5F7] text-[#6E6E73] hover:text-[#1D1D1F] border border-[#E5E5EA]'
-                }`}
-              >
-                {v.label}
+                type="button" aria-pressed={language === 'en'} onClick={() => handleLanguageChange('en')}
+                className={['min-h-10 rounded-md px-3 text-sm font-semibold transition-colors', language === 'en' ? 'bg-[#176B45] text-white shadow-sm' : 'text-[#526057] hover:bg-white'].join(' ')}
+              >English</button>
+              <button
+                type="button" aria-pressed={language === 'ne'} onClick={() => handleLanguageChange('ne')}
+                className={['min-h-10 rounded-md px-3 text-sm font-semibold transition-colors', language === 'ne' ? 'bg-[#176B45] text-white shadow-sm' : 'text-[#526057] hover:bg-white'].join(' ')}
+              >नेपाली</button>
+            </div>
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={handlePrevious} aria-label={isEn ? 'Previous period' : 'अघिल्लो अवधि'}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#D6E0D8] bg-white text-[#405046] hover:bg-[#F3F7F3]">
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button type="button" onClick={handleGoToday} className="min-h-10 rounded-lg border border-[#C9D8CD] bg-white px-3 text-sm font-semibold text-[#176B45] hover:bg-[#F3F7F3]">
+                {isEn ? 'Today' : 'आज'}
+              </button>
+              <button type="button" onClick={handleNext} aria-label={isEn ? 'Next period' : 'अर्को अवधि'}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#D6E0D8] bg-white text-[#405046] hover:bg-[#F3F7F3]">
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          {viewType !== 'converter' && (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="break-words text-xl font-extrabold tracking-tight text-[#17231B] sm:text-2xl">{activeMonthTitle}</h2>
+                {viewType === 'month' && (
+                  <p className="mt-0.5 text-xs text-[#657269]">
+                    {isEn ? baseGridData.totalDays + ' days in this month' : 'यो महिनामा ' + activeMonthDayCount + ' दिन'}
+                  </p>
+                )}
+                {(viewType === 'day' || viewType === 'week') && selectedDayInfo && (
+                  <p className="mt-0.5 text-xs text-[#657269]">
+                    {isEn ? selectedDayInfo.formattedAD_EN : selectedDayInfo.formattedBS_NE}
+                  </p>
+                )}
+              </div>
+              <label className="flex items-center gap-2 text-xs font-medium text-[#526057]">
+                <CalendarDays className="h-4 w-4" />
+                <span>{isEn ? 'View' : 'दृश्य'}</span>
+                <select value={viewType}
+                  aria-label={isEn ? 'Calendar view' : 'पात्रो दृश्य'}
+                  onChange={(event) => setViewType(event.target.value as CalendarViewType | 'converter')}
+                  className="min-h-10 max-w-[48vw] rounded-lg border border-[#D6E0D8] bg-white px-2.5 text-sm text-[#17231B]">
+                  {viewOptions.map((view) => <option key={view.id} value={view.id}>{isEn ? view.en : view.ne}</option>)}
+                </select>
+              </label>
+            </div>
+          )}
+
+          <div className="flex gap-1 overflow-x-auto pb-1 scrollbar-none" role="group" aria-label={isEn ? 'Calendar views' : 'पात्रो दृश्यहरू'}>
+            {viewOptions.map((view) => (
+              <button key={view.id} type="button" aria-pressed={viewType === view.id} onClick={() => setViewType(view.id)}
+                className={['min-h-10 shrink-0 rounded-lg px-3 text-xs font-semibold transition-colors sm:text-sm', viewType === view.id ? 'bg-[#176B45] text-white' : 'border border-[#D6E0D8] bg-white text-[#526057] hover:bg-[#F3F7F3]'].join(' ')}>
+                {isEn ? view.en : view.ne}
               </button>
             ))}
           </div>
-        </div>
 
-        {/* Global Search Bar */}
-        <div className="pt-2">
           <CalendarSearch language={language} onSelectResult={handleSelectSearchResult} />
         </div>
-      </div>
+      </section>
 
-      {managedCalendarLoading && <SkeletonCalendarEvents label="Loading published academic events" />}
+      {managedCalendarLoading && (
+        <SkeletonCalendarEvents label={isEn ? 'Loading published academic events' : 'प्रकाशित शैक्षिक कार्यक्रम लोड हुँदैछ'} />
+      )}
       {managedCalendarError && (
-        <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            {managedCalendarError} Built-in calendar dates and observances remain available.
-          </p>
-          <button
-            type="button"
-            onClick={() => setManagedCalendarRetry((retry) => retry + 1)}
-            disabled={managedCalendarLoading}
-            className="min-h-11 shrink-0 rounded-full border border-amber-300 bg-white px-4 text-sm font-semibold text-amber-950 hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 disabled:opacity-60"
-          >
-            Retry event updates
+        <div role="alert" className="flex flex-col gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between">
+          <p>{isEn
+            ? 'Published academic events could not be loaded. Built-in calendar dates are still available.'
+            : 'प्रकाशित शैक्षिक कार्यक्रम लोड हुन सकेनन्। पात्रोका आधारभूत मितिहरू भने उपलब्ध छन्।'}</p>
+          <button type="button" onClick={() => setManagedCalendarRetry((retry) => retry + 1)}
+            disabled={managedCalendarLoading} className="min-h-11 shrink-0 rounded-lg border border-amber-400 bg-white px-4 text-sm font-semibold text-amber-950 hover:bg-amber-100 disabled:opacity-60">
+            {isEn ? 'Retry' : 'पुनः प्रयास गर्नुहोस्'}
           </button>
         </div>
       )}
 
-      {/* Month Navigation Bar (Shown on Month & Week Views) */}
-      {(viewType === 'month' || viewType === 'week') && (
-        <div className="bg-[#FAF8F8] p-4 rounded-2xl border border-[#E5E5EA] flex flex-wrap items-center justify-between gap-4 shadow-apple-sm">
-          {/* Previous Month */}
-          <div className="flex items-center gap-2">
-            <button
-              onClick={handlePrevMonth}
-              className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#F5F5F7] border border-[#D2D2D7] text-xs font-bold text-[#1D1D1F] flex items-center gap-1.5 transition-all shadow-apple-sm"
-              aria-label={isEn ? 'Prev month' : 'अघिल्लो'}
-            >
-              <ChevronLeft className="w-4 h-4" />
-              <span>{isEn ? 'Prev' : 'अघिल्लो'}</span>
-            </button>
-
-            <button
-              onClick={handleGoToday}
-              className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#F5F5F7] border border-[#D2D2D7] text-xs font-bold text-[#2E7D32] transition-all shadow-apple-sm"
-            >
-              {isEn ? 'Today' : 'आज'}
-            </button>
-
-            <button
-              onClick={handleNextMonth}
-              className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#F5F5F7] border border-[#D2D2D7] text-xs font-bold text-[#1D1D1F] flex items-center gap-1.5 transition-all shadow-apple-sm"
-              aria-label={isEn ? 'Next month' : 'पछिल्लो'}
-            >
-              <span>{isEn ? 'Next' : 'पछिल्लो'}</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-
-          {/* Current Month & Year Display */}
-          <div className="text-center">
-            <h2 key={`${systemMode}-${systemMode === 'BS' ? activeBSYear : activeADYear}-${systemMode === 'BS' ? activeBSMonth : activeADMonth}`} className="calendar-month-title text-2xl sm:text-3xl font-extrabold text-[#1D1D1F] tracking-tight">
-              {systemMode === 'BS'
-                ? isEn
-                  ? `${BS_MONTHS_EN[activeBSMonth - 1]} ${activeBSYear}`
-                  : isNe
-                  ? `${BS_MONTHS_NE[activeBSMonth - 1]} ${toNepaliDigits(activeBSYear)}`
-                  : `${BS_MONTHS_NE[activeBSMonth - 1]} ${toNepaliDigits(activeBSYear)} (${BS_MONTHS_EN[activeBSMonth - 1]})`
-                : isEn
-                ? `${AD_MONTHS_EN[activeADMonth - 1]} ${activeADYear}`
-                : isNe
-                ? `${AD_MONTHS_NE[activeADMonth - 1]} ${toNepaliDigits(activeADYear)}`
-                : `${AD_MONTHS_EN[activeADMonth - 1]} ${activeADYear} (${AD_MONTHS_NE[activeADMonth - 1]})`}
-            </h2>
-            <span className="text-xs text-[#86868B] font-medium block mt-0.5">
-              {systemMode === 'BS'
-                ? `${gridData.totalDays} Days in Month • वि.सं. ${activeBSYear}`
-                : `${gridData.totalDays} Days in Month • A.D. ${activeADYear}`}
-            </span>
-          </div>
-
-          {/* Month & Year Jump Selectors */}
-          <div className="flex items-center gap-2">
-            {systemMode === 'BS' ? (
-              <>
-                <select
-                  aria-label="Select Nepali month"
-                  value={activeBSMonth}
-                  onChange={(e) => setActiveBSMonth(parseInt(e.target.value, 10))}
-                  className="px-3 py-1.5 bg-white border border-[#D2D2D7] rounded-xl text-xs font-bold text-[#1D1D1F] focus:border-[#0071E3] outline-none shadow-apple-sm"
-                >
-                  {BS_MONTHS_EN.map((m, idx) => (
-                    <option key={m} value={idx + 1}>
-                      {BS_MONTHS_NE[idx]} ({m})
-                    </option>
-                  ))}
-                </select>
-
-                <select
-                  aria-label="Select Nepali year"
-                  value={activeBSYear}
-                  onChange={(e) => setActiveBSYear(parseInt(e.target.value, 10))}
-                  className="px-3 py-1.5 bg-white border border-[#D2D2D7] rounded-xl text-xs font-bold text-[#1D1D1F] focus:border-[#0071E3] outline-none shadow-apple-sm"
-                >
-                  {Array.from({ length: 15 }, (_, i) => 2075 + i).map((y) => (
-                    <option key={y} value={y}>
-                      {y} ({toNepaliDigits(y)})
-                    </option>
-                  ))}
-                </select>
-              </>
-            ) : (
-              <>
-                <select
-                  aria-label="Select Gregorian month"
-                  value={activeADMonth}
-                  onChange={(e) => setActiveADMonth(parseInt(e.target.value, 10))}
-                  className="px-3 py-1.5 bg-white border border-[#D2D2D7] rounded-xl text-xs font-bold text-[#1D1D1F] focus:border-[#0071E3] outline-none shadow-apple-sm"
-                >
-                  {AD_MONTHS_EN.map((m, idx) => (
-                    <option key={m} value={idx + 1}>
-                      {m}
-                    </option>
-                  ))}
-                </select>
-
-                <select
-                  aria-label="Select Gregorian year"
-                  value={activeADYear}
-                  onChange={(e) => setActiveADYear(parseInt(e.target.value, 10))}
-                  className="px-3 py-1.5 bg-white border border-[#D2D2D7] rounded-xl text-xs font-bold text-[#1D1D1F] focus:border-[#0071E3] outline-none shadow-apple-sm"
-                >
-                  {Array.from({ length: 15 }, (_, i) => 2020 + i).map((y) => (
-                    <option key={y} value={y}>
-                      {y}
-                    </option>
-                  ))}
-                </select>
-              </>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* VIEW 1: MONTH VIEW */}
       {viewType === 'month' && (
-        <div key={`month-${systemMode}-${systemMode === 'BS' ? activeBSYear : activeADYear}-${systemMode === 'BS' ? activeBSMonth : activeADMonth}`} className="calendar-content-transition">
-        <CalendarMonthGrid
-          gridData={gridData}
-          language={language}
-          systemMode={systemMode}
-          selectedDate={selectedDayInfo as DayCellData}
-          onSelectDate={(day) => {
-            setSelectedDayInfo(day);
-            setIsModalOpen(true);
-          }}
-        />
-        </div>
+        <section className="space-y-4">
+          <CalendarMonthGrid gridData={gridData} language={language} systemMode={systemMode}
+            selectedDate={selectedDayInGrid as DayCellData | null} onSelectDate={handleSelectDay} />
+
+          <section className="space-y-3 rounded-2xl border border-[#E2E8E3] bg-white p-4 sm:hidden">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h3 className="text-sm font-bold text-[#17231B]">{isEn ? 'Selected day' : 'छानिएको दिन'}</h3>
+                <p className="mt-0.5 break-words text-xs text-[#657269]">
+                  {selectedDayInfo ? (isEn ? selectedDayInfo.formattedAD_EN : selectedDayInfo.formattedBS_NE) : ''}
+                </p>
+              </div>
+              <button type="button" onClick={openModal} className="min-h-10 shrink-0 rounded-lg border border-[#C9D8CD] px-3 text-xs font-semibold text-[#176B45]">
+                {isEn ? 'Details' : 'विवरण'}
+              </button>
+            </div>
+            {selectedDayInfo?.events.length ? (
+              <ul className="divide-y divide-[#E8EEE9]">
+                {selectedDayInfo.events.map((event) => (
+                  <li key={event.id} className="py-3 first:pt-1 last:pb-1">
+                    <p className="break-words text-sm font-semibold text-[#17231B]">{isEn ? event.title : (event.nepaliTitle?.trim() || event.title)}</p>
+                    <p className="mt-1 text-[11px] text-[#657269]">
+                      {isEn ? event.category : event.category === 'Public Holidays' ? 'सार्वजनिक बिदा' : event.category === 'Board Examinations' ? 'बोर्ड परीक्षा' : event.category === 'Academic Deadlines' ? 'शैक्षिक समयसीमा' : event.category === 'Results' ? 'नतिजा' : 'कार्यक्रम'}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="py-2 text-sm text-[#657269]">{isEn ? 'No events recorded for this date.' : 'यस मितिका लागि कुनै कार्यक्रम छैन।'}</p>
+            )}
+          </section>
+        </section>
       )}
 
-      {/* VIEW 2: WEEK VIEW */}
       {viewType === 'week' && (
-        <CalendarWeekView
-          days={gridData.days.filter((d) => d.isCurrentMonth)}
-          language={language}
-          systemMode={systemMode}
-          onSelectDate={(day) => {
-            setSelectedDayInfo(day);
-            setIsModalOpen(true);
-          }}
-        />
+        <CalendarWeekView days={selectedWeek} language={language} systemMode={systemMode}
+          selectedDate={selectedDayInfo?.isoDate || null} onSelectDate={handleSelectDay} />
       )}
 
-      {/* VIEW 3: AGENDA / EVENTS VIEW */}
+      {viewType === 'day' && (
+        <CalendarDayView dayInfo={selectedDayInfo} language={language} onOpenDetails={openModal} />
+      )}
+
       {viewType === 'agenda' && (
-        <CalendarAgendaView
-          events={allMonthEvents}
-          language={language}
-          onSelectEventDate={(y, m, d) => {
-            setActiveBSYear(y);
-            setActiveBSMonth(m);
-            const info = getDailyCalendarInfo(y, m, d);
-            setSelectedDayInfo(info);
-            setIsModalOpen(true);
-          }}
-        />
+        <CalendarAgendaView events={allMonthEvents} language={language}
+          onSelectEventDate={(year, month, day) => {
+            try {
+              const info = getDailyCalendarInfo(year, month, day);
+              const enriched = gridData.days.find((item) => item.isoDate === info.isoDate);
+              updateSelectedDate(enriched || info);
+              setViewType('day');
+            } catch {
+              // Ignore dates outside the calendar engine's supported range.
+            }
+          }} />
       )}
 
-      {/* VIEW 4: YEAR OVERVIEW */}
       {viewType === 'year' && (
         <CalendarYearView
           year={systemMode === 'BS' ? activeBSYear : activeADYear}
-          language={language}
-          systemMode={systemMode}
-          onSelectMonth={(m) => {
-            if (systemMode === 'BS') setActiveBSMonth(m);
-            else setActiveADMonth(m);
+          language={language} systemMode={systemMode}
+          onSelectMonth={(month) => {
+            if (systemMode === 'BS') {
+              try { updateSelectedDate(getDailyCalendarInfo(activeBSYear, month, 1)); } catch { /* Unsupported year. */ }
+            } else {
+              const iso = String(activeADYear) + '-' + String(month).padStart(2, '0') + '-01';
+              const info = dateInfoFromIso(iso);
+              if (info) updateSelectedDate(info);
+            }
             setViewType('month');
           }}
-          onSelectDate={(day) => {
-            setSelectedDayInfo(day);
-            setIsModalOpen(true);
-          }}
+          onSelectDate={(day) => { handleSelectDay(day); setViewType('day'); }}
         />
       )}
 
-      {/* VIEW 5: DEDICATED DATE CONVERTER */}
       {viewType === 'converter' && (
-        <CalendarDateConverter
-          language={language}
-          onOpenInCalendar={handleOpenConvertedDate}
-        />
+        <CalendarDateConverter language={language} onOpenInCalendar={handleOpenConvertedDate} />
       )}
 
-      {/* Detailed Daily Information Modal */}
-      <CalendarDayModal
-        dayInfo={selectedDayInfo}
-        language={language}
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-      />
-    </div>
+      <CalendarDayModal dayInfo={selectedDayInfo} language={language} isOpen={isModalOpen} onClose={closeModal} />
+    </main>
   );
 }
