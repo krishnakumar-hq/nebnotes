@@ -9,10 +9,11 @@ test('homepage keeps its learning paths alongside the 3D hero', async ({ page })
   await expect(page.getByRole('link', { name: /Explore All Grades/ })).toHaveAttribute('href', '/grades');
   await expect(page.getByRole('link', { name: 'TU B.Sc. CSIT', exact: true })).toHaveAttribute('href', '/bachelors/csit');
   await expect(page.locator('#homepage-hero-scene')).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Quick learning links' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Chapter Notes' })).toHaveAttribute('href', '/subjects');
-  await expect(page.getByRole('link', { name: 'Practice Questions' })).toHaveAttribute('href', '/solutions?type=mcq#question-bank-mcq-practice');
-  await expect(page.getByRole('link', { name: 'Contact Us' })).toHaveAttribute('href', '/contact#contact-neb-notes');
+  const quickLinks = page.getByRole('navigation', { name: 'Quick learning links' });
+  await expect(quickLinks).toBeVisible();
+  await expect(quickLinks.getByRole('link', { name: 'Chapter Notes', exact: true })).toHaveAttribute('href', '/subjects');
+  await expect(quickLinks.getByRole('link', { name: 'Practice Questions', exact: true })).toHaveAttribute('href', '/solutions?type=mcq#question-bank-mcq-practice');
+  await expect(quickLinks.getByRole('link', { name: 'Contact Us', exact: true })).toHaveAttribute('href', '/contact#contact-neb-notes');
   await expect(page.getByRole('heading', { name: 'Browse by Grade' })).toBeVisible();
 });
 
