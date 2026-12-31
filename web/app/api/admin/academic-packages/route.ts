@@ -258,7 +258,7 @@ export async function POST(req: NextRequest) {
   const assetCount = records.reduce((total, item) => total + item.attachments.length, 0);
   if (assetCount > 1000) return jsonError('An academic package may contain at most 1,000 attachments.', 400);
 
-  const payloadHash = await sha256(JSON.stringify(packageJson));
+  const payloadHash = await sha256(packageJson);
   const auth = await requirePermission(req.headers, 'content.create', {
     primaryOwnerOnly: true,
     requireReauthProof: true,

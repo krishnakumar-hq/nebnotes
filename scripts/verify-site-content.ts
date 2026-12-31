@@ -153,7 +153,7 @@ class MockDatabase implements D1DatabaseLike {
 
 async function issueImportProof(db: MockDatabase, packageJson: string): Promise<string> {
   const now = Math.floor(Date.now() / 1000);
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(packageJson)));
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(packageJson));
   const payloadHash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
   const binding = {
     action: 'academic_package_import_stage',
