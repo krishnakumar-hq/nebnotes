@@ -16,6 +16,16 @@ export function CalendarDayView({ dayInfo, language, onOpenDetails }: CalendarDa
 
   const titleFor = (event: DayDetailInfo['events'][number]) =>
     isEn ? event.title : (event.nepaliTitle?.trim() || event.title);
+  const categoryName = (category: string) => {
+    if (isEn) return category;
+    const labels: Record<string, string> = {
+      'Public Holidays': 'सार्वजनिक बिदा', 'Religious Festivals': 'धार्मिक पर्व',
+      'National Observances': 'राष्ट्रिय दिवस', 'Board Examinations': 'बोर्ड परीक्षा',
+      'Academic Deadlines': 'शैक्षिक समयसीमा', 'Cultural Events': 'सांस्कृतिक कार्यक्रम',
+      Results: 'नतिजा',
+    };
+    return labels[category] || category;
+  };
   const audienceName = (value: string) => {
     if (isEn) return value;
     const labels: Record<string, string> = {
@@ -79,11 +89,7 @@ export function CalendarDayView({ dayInfo, language, onOpenDetails }: CalendarDa
                       event.category === 'Board Examinations' || event.category === 'Academic Deadlines' || event.category === 'Results'
                         ? 'bg-[#EAF1FB] text-[#174A83]' : 'bg-[#F4F0E5] text-[#76520E]',
                   ].join(' ')}>
-                    {event.isPublicHoliday ? (isEn ? 'Holiday' : 'बिदा') :
-                      event.category === 'Board Examinations' ? (isEn ? 'Examination' : 'परीक्षा') :
-                        event.category === 'Academic Deadlines' ? (isEn ? 'Academic deadline' : 'शैक्षिक समयसीमा') :
-                          event.category === 'Results' ? (isEn ? 'Result' : 'नतिजा') :
-                            (isEn ? 'Event' : 'कार्यक्रम')}
+                    {categoryName(event.category)}
                   </span>
                   {event.applicableGrade && <span className="text-xs text-[#657269]">{audienceName(event.applicableGrade)}</span>}
                 </div>
