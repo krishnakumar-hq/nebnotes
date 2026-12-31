@@ -5,9 +5,9 @@ import Link from 'next/link';
 import { ArrowLeft, ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import {
-  CalendarLanguage, CalendarSystemMode, CalendarViewType, CalendarEventItem,
+  CalendarLanguage, CalendarSystemMode, CalendarEventItem,
   CalendarEventCategory, CalendarHolidayScope, DayCellData, DayDetailInfo,
-  MonthGridData, SearchResultItem,
+  MonthGridData,
 } from '../../../shared/types/calendar';
 import {
   BS_MONTHS_NE, BS_MONTHS_EN, AD_MONTHS_EN, AD_MONTHS_NE, toNepaliDigits,
@@ -15,14 +15,7 @@ import {
 } from '../../../shared/utils/calendarEngine';
 import { NepaliDate } from 'nepdate-core';
 import { CalendarMonthGrid } from '../../components/calendar/CalendarMonthGrid';
-import { CalendarWeekView } from '../../components/calendar/CalendarWeekView';
-import { CalendarDayView } from '../../components/calendar/CalendarDayView';
-import { CalendarAgendaView } from '../../components/calendar/CalendarAgendaView';
-import { CalendarYearView } from '../../components/calendar/CalendarYearView';
 import { CalendarDayModal } from '../../components/calendar/CalendarDayModal';
-import { CalendarDateConverter } from '../../components/calendar/CalendarDateConverter';
-import { CalendarSearch } from '../../components/calendar/CalendarSearch';
-import { SkeletonCalendarEvents } from '../../components/ui/states';
 
 const CALENDAR_PREFERENCES_STORAGE_KEY = 'nebnotes:calendar-preferences:v1';
 
@@ -70,6 +63,20 @@ function makeManagedEvent(event: ManagedPublicCalendarEvent, day: DayCellData): 
   };
 }
 
+function getEventCategoryLabel(category: CalendarEventCategory, isEn: boolean): string {
+  if (isEn) return category;
+  const labels: Record<CalendarEventCategory, string> = {
+    'Public Holidays': 'सार्वजनिक बिदा',
+    'Religious Festivals': 'धार्मिक पर्व',
+    'National Observances': 'राष्ट्रिय दिवस',
+    'Board Examinations': 'बोर्ड परीक्षा',
+    'Academic Deadlines': 'शैक्षिक समयसीमा',
+    'Cultural Events': 'सांस्कृतिक कार्यक्रम',
+    Results: 'नतिजा',
+  };
+  return labels[category] || category;
+}
+
 export default function CalendarPage() {
   return <CalendarContent />;
 }
@@ -88,7 +95,6 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
 
   const [language, setLanguage] = useState<CalendarLanguage>('en');
   const [systemMode, setSystemMode] = useState<CalendarSystemMode>('AD');
-  const [viewType, setViewType] = useState<CalendarViewType | 'converter'>('month');
   const [calendarPreferencesReady, setCalendarPreferencesReady] = useState(false);
   const [activeBSYear, setActiveBSYear] = useState(todayBS.year);
   const [activeBSMonth, setActiveBSMonth] = useState(todayBS.month);
@@ -187,17 +193,6 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
     if (selectedDayInfo !== enriched) setSelectedDayInfo(enriched);
   }, [gridData.days, selectedDayInfo]);
 
-  const allMonthEvents = useMemo(() => {
-    const byId = new Map<string, CalendarEventItem>();
-    for (const day of gridData.days) {
-      if (!day.isCurrentMonth) continue;
-      for (const event of day.events) if (!byId.has(event.id)) byId.set(event.id, event);
-    }
-    return Array.from(byId.values()).sort((a, b) =>
-      (a.startIsoDate || a.isoDate).localeCompare(b.startIsoDate || b.isoDate)
-    );
-  }, [gridData]);
-
   const updateSelectedDate = useCallback((info: DayDetailInfo) => {
     setSelectedDayInfo(info);
     setActiveBSYear(info.yearBS);
@@ -240,33 +235,12 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
     if (nextInfo) updateSelectedDate(nextInfo);
   };
 
-  const navigateSelectedDate = (amount: number) => {
-    const next = addDaysToIso(selectedDayInfo?.isoDate || todayIso, amount);
-    if (next) updateSelectedIsoDate(next);
+  const handleGoToday = () => {
+    updateSelectedDate(todayNepalInfo);
+    setIsModalOpen(false);
   };
-
-  const handleGoToday = () => updateSelectedDate(todayNepalInfo);
   const handleSelectDay = (day: DayCellData) => {
     updateSelectedDate(day);
-    setIsModalOpen(window.matchMedia('(min-width: 640px)').matches);
-  };
-
-  const handleSelectSearchResult = (result: SearchResultItem) => {
-    const info = dateInfoFromIso(result.isoDate);
-    if (!info) return;
-    updateSelectedIsoDate(info.isoDate);
-    setIsModalOpen(false);
-    setViewType('day');
-  };
-
-  const handleOpenConvertedDate = (year: number, month: number, day: number, mode: CalendarSystemMode) => {
-    const info = mode === 'BS'
-      ? getDailyCalendarInfo(year, month, day)
-      : getDailyCalendarInfoFromAD(year, month, day);
-    updateSelectedDate(info);
-    setLanguage(mode === 'BS' ? 'ne' : 'en');
-    setSystemMode(mode);
-    setViewType('day');
     setIsModalOpen(false);
   };
 
@@ -279,50 +253,21 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
       ? AD_MONTHS_EN[activeADMonth - 1] + ' ' + activeADYear
       : AD_MONTHS_NE[activeADMonth - 1] + ' ' + toNepaliDigits(activeADYear));
   const activeMonthDayCount = isEn ? String(baseGridData.totalDays) : toNepaliDigits(baseGridData.totalDays);
-  const activePeriodTitle = viewType === 'year'
-    ? (isEn
-      ? (systemMode === 'BS' ? 'Bikram Sambat ' : 'Gregorian ') + (systemMode === 'BS' ? activeBSYear : activeADYear)
-      : (systemMode === 'BS' ? 'वि.सं. ' : 'ई.सं. ') + toNepaliDigits(systemMode === 'BS' ? activeBSYear : activeADYear))
-    : activeMonthTitle;
-
-  const selectedWeek = useMemo(() => {
-    const index = gridData.days.findIndex((day) => day.isoDate === selectedDayInfo?.isoDate);
-    const start = index < 0 ? 0 : Math.floor(index / 7) * 7;
-    return gridData.days.slice(start, start + 7);
-  }, [gridData.days, selectedDayInfo?.isoDate]);
-
   const selectedDayInGrid = useMemo(
     () => gridData.days.find((day) => day.isoDate === selectedDayInfo?.isoDate) || null,
     [gridData.days, selectedDayInfo?.isoDate]
   );
 
-  const handlePrevious = () => {
-    if (viewType === 'day') navigateSelectedDate(-1);
-    else if (viewType === 'week') navigateSelectedDate(-7);
-    else if (viewType === 'year') navigateMonth(-12);
-    else navigateMonth(-1);
-  };
-  const handleNext = () => {
-    if (viewType === 'day') navigateSelectedDate(1);
-    else if (viewType === 'week') navigateSelectedDate(7);
-    else if (viewType === 'year') navigateMonth(12);
-    else navigateMonth(1);
-  };
-
+  const selectedDateDisplay = selectedDayInfo
+    ? (isEn
+      ? selectedDayInfo.formattedAD_EN + ' · ' + selectedDayInfo.formattedBS_EN
+      : selectedDayInfo.formattedBS_NE + ' · ' + selectedDayInfo.formattedAD_NE)
+    : '';
   const openModal = useCallback(() => setIsModalOpen(true), []);
   const closeModal = useCallback(() => setIsModalOpen(false), []);
 
-  const viewOptions: Array<{ id: CalendarViewType | 'converter'; en: string; ne: string }> = [
-    { id: 'month', en: 'Month', ne: 'महिना' },
-    { id: 'week', en: 'Week', ne: 'हप्ता' },
-    { id: 'day', en: 'Day', ne: 'दिन' },
-    { id: 'agenda', en: 'Agenda', ne: 'कार्यसूची' },
-    { id: 'year', en: 'Year', ne: 'वर्ष' },
-    { id: 'converter', en: 'Date converter', ne: 'मिति रूपान्तरण' },
-  ];
-
   return (
-    <main className="neb-page-shell neb-page-shell--wide calendar-page min-h-screen space-y-5 sm:space-y-7">
+    <main className="neb-page-shell neb-page-shell--wide calendar-page min-h-dvh space-y-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:space-y-5">
       <div className="flex items-center justify-between gap-3">
         <Link href="/" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-[#176B45] hover:underline">
           <ArrowLeft className="h-4 w-4" />
@@ -332,183 +277,71 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
           <Clock className="h-3.5 w-3.5 text-[#176B45]" />{isEn ? 'Asia/Kathmandu (UTC+05:45)' : 'नेपाल समय (UTC+०५:४५)'}
         </span>
       </div>
-
       <Breadcrumb items={[{ label: isEn ? 'Academic calendar' : 'शैक्षिक पात्रो' }]} />
-
-      <section className="space-y-4 rounded-2xl border border-[#E2E8E3] bg-white p-4 shadow-sm sm:p-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+      <section className="space-y-3 rounded-xl border border-[#E2E8E3] bg-white p-3 sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-lg font-extrabold tracking-tight text-[#17231B] sm:text-xl">{isEn ? 'Academic calendar' : 'शैक्षिक पात्रो'}</h1>
+          <div className="inline-flex shrink-0 rounded-lg border border-[#D6E0D8] bg-[#F7FAF7] p-1" role="group" aria-label={isEn ? 'Calendar language' : 'पात्रोको भाषा'}>
+            <button type="button" aria-pressed={language === 'en'} onClick={() => handleLanguageChange('en')}
+              className={['min-h-10 rounded-md px-3 text-sm font-semibold transition-colors', language === 'en' ? 'bg-[#176B45] text-white shadow-sm' : 'text-[#526057] hover:bg-white'].join(' ')}>English</button>
+            <button type="button" aria-pressed={language === 'ne'} onClick={() => handleLanguageChange('ne')}
+              className={['min-h-10 rounded-md px-3 text-sm font-semibold transition-colors', language === 'ne' ? 'bg-[#176B45] text-white shadow-sm' : 'text-[#526057] hover:bg-white'].join(' ')}>नेपाली</button>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E8EEE9] pt-3">
           <div className="min-w-0">
-            <h1 className="text-2xl font-extrabold tracking-tight text-[#17231B] sm:text-3xl">
-              {isEn ? 'Academic calendar' : 'शैक्षिक पात्रो'}
-            </h1>
-            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#526057]">
-              {isEn
-                ? 'Explore official holidays, festivals and published academic dates from one calendar.'
-                : 'आधिकारिक बिदा, चाडपर्व तथा प्रकाशित शैक्षिक मितिहरू एउटै पात्रोमा हेर्नुहोस्।'}
-            </p>
+            <h2 aria-live="polite" className="calendar-month-title break-words text-xl font-extrabold tracking-tight text-[#17231B] sm:text-2xl">{activeMonthTitle}</h2>
+            <p className="mt-0.5 text-xs text-[#657269]">{isEn ? baseGridData.totalDays + ' days' : 'दिन: ' + activeMonthDayCount}</p>
           </div>
-          <div className="flex shrink-0 flex-col gap-2 rounded-xl border border-[#E2E8E3] bg-[#F7FAF7] p-3">
-            <span className="text-[11px] font-semibold text-[#657269]">{isEn ? 'Today in Nepal' : 'आजको मिति'}</span>
-            <strong className="text-base font-bold text-[#176B45]">
-              {isEn ? todayNepalInfo.formattedAD_EN : todayNepalInfo.formattedBS_NE}
-            </strong>
-            <span className="text-xs text-[#657269]">
-              {isEn ? 'Tithi: ' + todayNepalInfo.tithi.nameEn : 'तिथि: ' + todayNepalInfo.tithi.nameNe}
-            </span>
-          </div>
+          <nav className="flex shrink-0 items-center gap-1.5" aria-label={isEn ? 'Month navigation' : 'महिना नेभिगेसन'}>
+            <button type="button" onClick={() => navigateMonth(-1)} aria-label={isEn ? 'Previous month' : 'अघिल्लो महिना'}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#D6E0D8] bg-white text-[#405046] hover:bg-[#F3F7F3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B45]"><ChevronLeft className="h-4 w-4" /></button>
+            <button type="button" onClick={handleGoToday}
+              className="min-h-10 rounded-lg border border-[#C9D8CD] bg-white px-3 text-sm font-semibold text-[#176B45] hover:bg-[#F3F7F3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B45]">{isEn ? 'Today' : 'आज'}</button>
+            <button type="button" onClick={() => navigateMonth(1)} aria-label={isEn ? 'Next month' : 'अर्को महिना'}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#D6E0D8] bg-white text-[#405046] hover:bg-[#F3F7F3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B45]"><ChevronRight className="h-4 w-4" /></button>
+          </nav>
         </div>
-
-        <div className="flex flex-col gap-3 border-t border-[#E8EEE9] pt-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex rounded-lg border border-[#D6E0D8] bg-[#F7FAF7] p-1" aria-label={isEn ? 'Calendar language' : 'पात्रोको भाषा'}>
-              <button
-                type="button" aria-pressed={language === 'en'} onClick={() => handleLanguageChange('en')}
-                className={['min-h-10 rounded-md px-3 text-sm font-semibold transition-colors', language === 'en' ? 'bg-[#176B45] text-white shadow-sm' : 'text-[#526057] hover:bg-white'].join(' ')}
-                >{isEn ? 'English' : 'अंग्रेजी'}</button>
-              <button
-                type="button" aria-pressed={language === 'ne'} onClick={() => handleLanguageChange('ne')}
-                className={['min-h-10 rounded-md px-3 text-sm font-semibold transition-colors', language === 'ne' ? 'bg-[#176B45] text-white shadow-sm' : 'text-[#526057] hover:bg-white'].join(' ')}
-                >{isEn ? 'Nepali' : 'नेपाली'}</button>
-            </div>
-            {viewType !== 'converter' && <div className="flex items-center gap-2">
-              <button type="button" onClick={handlePrevious} aria-label={isEn ? 'Previous period' : 'अघिल्लो अवधि'}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#D6E0D8] bg-white text-[#405046] hover:bg-[#F3F7F3]">
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <button type="button" onClick={handleGoToday} className="min-h-10 rounded-lg border border-[#C9D8CD] bg-white px-3 text-sm font-semibold text-[#176B45] hover:bg-[#F3F7F3]">
-                {isEn ? 'Today' : 'आज'}
-              </button>
-              <button type="button" onClick={handleNext} aria-label={isEn ? 'Next period' : 'अर्को अवधि'}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#D6E0D8] bg-white text-[#405046] hover:bg-[#F3F7F3]">
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>}
+        {managedCalendarLoading && <p role="status" aria-label={isEn ? 'Loading published academic events' : 'प्रकाशित शैक्षिक कार्यक्रम लोड हुँदैछ'} className="text-xs text-[#657269]">{isEn ? 'Updating published events…' : 'प्रकाशित कार्यक्रम अद्यावधिक हुँदैछ…'}</p>}
+        {managedCalendarError && (
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">
+            <p>{isEn ? 'Published events could not be loaded. Built-in calendar dates remain available.' : 'प्रकाशित कार्यक्रम लोड हुन सकेनन्। पात्रोका आधारभूत मितिहरू उपलब्ध छन्।'}</p>
+            <button type="button" onClick={() => setManagedCalendarRetry((retry) => retry + 1)} disabled={managedCalendarLoading} className="min-h-9 shrink-0 font-semibold underline underline-offset-2 disabled:opacity-60">{isEn ? 'Retry' : 'पुनः प्रयास'}</button>
           </div>
-
-          {viewType !== 'converter' && (
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="min-w-0">
-                <h2 className="break-words text-xl font-extrabold tracking-tight text-[#17231B] sm:text-2xl">{activePeriodTitle}</h2>
-                {viewType === 'month' && (
-                  <p className="mt-0.5 text-xs text-[#657269]">
-                    {isEn ? baseGridData.totalDays + ' days in this month' : 'यो महिनामा ' + activeMonthDayCount + ' दिन'}
-                  </p>
-                )}
-                {(viewType === 'day' || viewType === 'week') && selectedDayInfo && (
-                  <p className="mt-0.5 text-xs text-[#657269]">
-                    {isEn ? selectedDayInfo.formattedAD_EN : selectedDayInfo.formattedBS_NE}
-                  </p>
-                )}
-              </div>
-            </div>
-          )}
-
-          <div className="flex gap-1 overflow-x-auto pb-1 scrollbar-none" role="group" aria-label={isEn ? 'Calendar views' : 'पात्रो दृश्यहरू'}>
-            {viewOptions.map((view) => (
-              <button key={view.id} type="button" aria-pressed={viewType === view.id} onClick={() => setViewType(view.id)}
-                className={['min-h-10 shrink-0 rounded-lg px-3 text-xs font-semibold transition-colors sm:text-sm', view.id === 'agenda' ? 'order-first sm:order-none' : '', viewType === view.id ? 'bg-[#176B45] text-white' : 'border border-[#D6E0D8] bg-white text-[#526057] hover:bg-[#F3F7F3]'].join(' ')}>
-                {isEn ? view.en : view.ne}
-              </button>
-            ))}
-          </div>
-
-          <CalendarSearch language={language} onSelectResult={handleSelectSearchResult} />
-        </div>
+        )}
       </section>
-
-      {managedCalendarLoading && (
-        <SkeletonCalendarEvents label={isEn ? 'Loading published academic events' : 'प्रकाशित शैक्षिक कार्यक्रम लोड हुँदैछ'} />
-      )}
-      {managedCalendarError && (
-        <div role="alert" className="flex flex-col gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between">
-          <p>{isEn
-            ? 'Published academic events could not be loaded. Built-in calendar dates and observances remain available.'
-            : 'प्रकाशित शैक्षिक कार्यक्रम लोड हुन सकेनन्। पात्रोका आधारभूत मितिहरू भने उपलब्ध छन्।'}</p>
-          <button type="button" onClick={() => setManagedCalendarRetry((retry) => retry + 1)}
-            disabled={managedCalendarLoading} className="min-h-11 shrink-0 rounded-lg border border-amber-400 bg-white px-4 text-sm font-semibold text-amber-950 hover:bg-amber-100 disabled:opacity-60">
-            {isEn ? 'Retry event updates' : 'कार्यक्रम पुनः प्रयास गर्नुहोस्'}
-          </button>
-        </div>
-      )}
-
-      <div className="calendar-content-transition">
-
-      {viewType === 'month' && (
-        <section className="space-y-4">
-          <CalendarMonthGrid gridData={gridData} language={language} systemMode={systemMode}
-            selectedDate={selectedDayInGrid as DayCellData | null} onSelectDate={handleSelectDay} />
-
-          <section className="space-y-3 rounded-2xl border border-[#E2E8E3] bg-white p-4 sm:hidden">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h3 className="text-sm font-bold text-[#17231B]">{isEn ? 'Selected day' : 'छानिएको दिन'}</h3>
-                <p className="mt-0.5 break-words text-xs text-[#657269]">
-                  {selectedDayInfo ? (isEn ? selectedDayInfo.formattedAD_EN : selectedDayInfo.formattedBS_NE) : ''}
-                </p>
-              </div>
-              <button type="button" onClick={openModal} className="min-h-10 shrink-0 rounded-lg border border-[#C9D8CD] px-3 text-xs font-semibold text-[#176B45]">
-                {isEn ? 'Details' : 'विवरण'}
-              </button>
+      <div className="space-y-3 calendar-content-transition">
+        <CalendarMonthGrid gridData={gridData} language={language} systemMode={systemMode}
+          selectedDate={selectedDayInGrid as DayCellData | null} onSelectDate={handleSelectDay} />
+        <section className="space-y-3 rounded-xl border border-[#E2E8E3] bg-white p-3 sm:p-4" aria-labelledby="calendar-selected-day-title">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h3 id="calendar-selected-day-title" className="text-sm font-bold text-[#17231B]">{isEn ? 'Selected date' : 'छानिएको मिति'}</h3>
+              <p className="mt-1 break-words text-xs leading-relaxed text-[#657269]">{selectedDateDisplay}</p>
             </div>
-            {selectedDayInfo?.events.length ? (
-              <ul className="divide-y divide-[#E8EEE9]">
-                {selectedDayInfo.events.map((event) => (
-                  <li key={event.id} className="py-3 first:pt-1 last:pb-1">
+            <button type="button" onClick={openModal}
+              className="min-h-10 shrink-0 rounded-lg border border-[#C9D8CD] px-3 text-xs font-semibold text-[#176B45] hover:bg-[#F3F7F3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B45]">{isEn ? 'Full date details' : 'पूरा मिति विवरण'}</button>
+          </div>
+          {selectedDayInfo?.events.length ? (
+            <ul className="divide-y divide-[#E8EEE9]">
+              {selectedDayInfo.events.map((event) => (
+                <li key={event.id} className="flex flex-wrap items-start justify-between gap-2 py-2 first:pt-0 last:pb-0">
+                  <div className="min-w-0">
                     <p className="break-words text-sm font-semibold text-[#17231B]">{isEn ? event.title : (event.nepaliTitle?.trim() || event.title)}</p>
-                    <p className="mt-1 text-[11px] text-[#657269]">
-                      {isEn ? event.category : event.category === 'Public Holidays' ? 'सार्वजनिक बिदा' : event.category === 'Board Examinations' ? 'बोर्ड परीक्षा' : event.category === 'Academic Deadlines' ? 'शैक्षिक समयसीमा' : event.category === 'Results' ? 'नतिजा' : 'कार्यक्रम'}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="py-2 text-sm text-[#657269]">{isEn ? 'No events recorded for this date.' : 'यस मितिका लागि कुनै कार्यक्रम छैन।'}</p>
-            )}
-          </section>
+                    <span className="mt-1 inline-flex rounded-md bg-[#F1F5F1] px-2 py-0.5 text-[11px] font-medium text-[#526057]">{getEventCategoryLabel(event.category, isEn)}</span>
+                  </div>
+                  <span className="shrink-0 text-[11px] text-[#657269]">
+                    {event.verificationStatus === 'official' ? (isEn ? 'Official' : 'आधिकारिक')
+                      : event.verificationStatus === 'cross_checked' ? (isEn ? 'Cross-checked' : 'दोहोर्‍याएर जाँच')
+                      : event.verificationStatus === 'provisional' ? (isEn ? 'Provisional' : 'प्रारम्भिक')
+                      : (isEn ? 'Unverified' : 'अपुष्ट')}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="text-sm text-[#657269]">{isEn ? 'No events are recorded for this date.' : 'यस मितिका लागि कुनै कार्यक्रम अभिलेख गरिएको छैन।'}</p>}
         </section>
-      )}
-
-      {viewType === 'week' && (
-        <CalendarWeekView days={selectedWeek} language={language} systemMode={systemMode}
-          selectedDate={selectedDayInfo?.isoDate || null} onSelectDate={handleSelectDay} />
-      )}
-
-      {viewType === 'day' && (
-        <CalendarDayView dayInfo={selectedDayInfo} language={language} onOpenDetails={openModal} />
-      )}
-
-      {viewType === 'agenda' && (
-        <CalendarAgendaView events={allMonthEvents} language={language}
-          onSelectEventDate={(isoDate) => {
-            updateSelectedIsoDate(isoDate);
-            setViewType('day');
-          }} />
-      )}
-
-      {viewType === 'year' && (
-        <CalendarYearView
-          year={systemMode === 'BS' ? activeBSYear : activeADYear}
-          language={language} systemMode={systemMode}
-          onSelectMonth={(month) => {
-            if (systemMode === 'BS') {
-              try { updateSelectedDate(getDailyCalendarInfo(activeBSYear, month, 1)); } catch { /* Unsupported year. */ }
-            } else {
-              const iso = String(activeADYear) + '-' + String(month).padStart(2, '0') + '-01';
-              const info = dateInfoFromIso(iso);
-              if (info) updateSelectedDate(info);
-            }
-            setViewType('month');
-          }}
-          onSelectDate={(day) => { handleSelectDay(day); setViewType('day'); }}
-        />
-      )}
-
-      {viewType === 'converter' && (
-        <CalendarDateConverter language={language} onOpenInCalendar={handleOpenConvertedDate} />
-      )}
-
       </div>
-
       <CalendarDayModal dayInfo={selectedDayInfo} language={language} isOpen={isModalOpen} onClose={closeModal} />
     </main>
   );
