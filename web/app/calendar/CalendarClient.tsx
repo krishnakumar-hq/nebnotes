@@ -195,7 +195,7 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
     const currentIds = selectedDayInfo.events.map((event) => event.id).sort().join('|');
     const nextIds = enriched.events.map((event) => event.id).sort().join('|');
     if (currentIds !== nextIds) setSelectedDayInfo(enriched);
-  }, [gridData.days, selectedDayInfo?.isoDate]);
+  }, [gridData.days, selectedDayInfo]);
 
   const allMonthEvents = useMemo(() => {
     const byId = new Map<string, CalendarEventItem>();
