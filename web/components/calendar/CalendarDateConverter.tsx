@@ -5,11 +5,8 @@ import {
   ArrowLeftRight,
   Calendar,
   Sparkles,
-  Check,
   AlertCircle,
   ExternalLink,
-  Clock,
-  Compass,
 } from 'lucide-react';
 import { NepaliDate } from 'nepdate-core';
 import { CalendarLanguage, CalendarSystemMode, DayDetailInfo } from '../../../shared/types/calendar';
