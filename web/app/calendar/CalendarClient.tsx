@@ -397,7 +397,8 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="break-words text-xl font-extrabold tracking-tight text-[#17231B] sm:text-2xl">{activePeriodTitle}</h2>
-                {viewType === 'month' && (
+                <div className="calendar-content-transition">
+      {viewType === 'month' && (
                   <p className="mt-0.5 text-xs text-[#657269]">
                     {isEn ? baseGridData.totalDays + ' days in this month' : 'यो महिनामा ' + activeMonthDayCount + ' दिन'}
                   </p>
@@ -512,6 +513,8 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
       {viewType === 'converter' && (
         <CalendarDateConverter language={language} onOpenInCalendar={handleOpenConvertedDate} />
       )}
+
+      </div>
 
       <CalendarDayModal dayInfo={selectedDayInfo} language={language} isOpen={isModalOpen} onClose={closeModal} />
     </main>
