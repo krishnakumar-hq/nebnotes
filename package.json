@@ -70,8 +70,7 @@
     "test:p1-admin-workflows": "node scripts/verify-p1-admin-workflows.cjs",
     "test:design-system": "node scripts/verify-design-system.mjs",
     "test:priority3-usability": "node scripts/verify-priority3-usability.mjs",
-    "test:p2-academic-workflows": "node scripts/verify-p2-academic-workflows.cjs",
-    "test:p1-ui": "node scripts/verify-p1-ui-contract.mjs"
+    "test:p2-academic-workflows": "node scripts/verify-p2-academic-workflows.cjs"
   },
   "keywords": [
     "neb",
@@ -102,9 +101,15 @@
       "terser": "5.51.3"
     },
     "postcss-selector-parser": "6.1.6",
-    "minimatch@^11.0.0": "11.0.31",
-    "glob": "15.0.20",
-    "ws": "8.23.4"
+    "glob": "15.0.14",
+    "ws": "8.23.4",
+    "@isaacs/nonrecursive-glob-match": "1.1.14",
+    "@eslint/config-array": {
+      "minimatch": "11.0.26"
+    },
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "11.0.26"
+    }
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
