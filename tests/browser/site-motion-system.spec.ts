@@ -226,11 +226,12 @@ test('grade, notice and calendar controls announce their selected state', async 
   await expect(nebNotices).toHaveAttribute('aria-pressed', 'true');
 
   await page.goto('/calendar');
-  const bsMode = page.getByRole('button', { name: /B\.S\./ });
-  const adMode = page.getByRole('button', { name: /A\.D\./ });
-  await expect(bsMode).toHaveAttribute('aria-pressed', 'true');
-  await adMode.click();
-  await expect(adMode).toHaveAttribute('aria-pressed', 'true');
+  const english = page.getByRole('button', { name: 'English' });
+  const nepali = page.getByRole('button', { name: 'Nepali' });
+  await expect(english).toHaveAttribute('aria-pressed', 'true');
+  await nepali.click();
+  await expect(nepali).toHaveAttribute('aria-pressed', 'true');
+  await expect(english).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('sign-in password visibility is a semantic toggle and does not submit credentials', async ({ page }) => {
