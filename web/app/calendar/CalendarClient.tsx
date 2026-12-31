@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ChevronLeft, ChevronRight, Clock, CalendarDays } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import {
   CalendarLanguage, CalendarSystemMode, CalendarViewType, CalendarEventItem,
@@ -49,17 +49,20 @@ function addDaysToIso(isoDate: string, amount: number): string | null {
 
 function makeManagedEvent(event: ManagedPublicCalendarEvent, day: DayCellData): CalendarEventItem {
   const category: CalendarEventCategory = event.category === 'School Events' ? 'Cultural Events' : event.category;
+  const originalDate = dateInfoFromIso(event.dateIso) || day;
   return {
     id: event.id, title: event.title,
     nepaliTitle: event.nepaliTitle?.trim() || event.title,
     category, scope: event.scope as CalendarHolidayScope,
     holidayClassification: event.category === 'Public Holidays' ? 'Nationwide Public Holiday' : 'Academic Milestone',
     isPublicHoliday: event.category === 'Public Holidays',
-    isWeeklyHoliday: day.isWeeklyHoliday,
-    dateBS: day.formattedBS_NE, dateAD: day.formattedAD_EN, isoDate: day.isoDate,
+    isWeeklyHoliday: originalDate.isWeeklyHoliday,
+    dateBS: event.dateBS || originalDate.formattedBS_NE,
+    dateAD: originalDate.formattedAD_EN,
+    isoDate: event.dateIso,
     startIsoDate: event.dateIso, endIsoDate: event.endDateIso || undefined,
-    yearBS: day.yearBS, monthBS: day.monthBS, dayBS: day.dayBS,
-    yearAD: day.yearAD, monthAD: day.monthAD, dayAD: day.dayAD,
+    yearBS: originalDate.yearBS, monthBS: originalDate.monthBS, dayBS: originalDate.dayBS,
+    yearAD: originalDate.yearAD, monthAD: originalDate.monthAD, dayAD: originalDate.dayAD,
     officialSource: event.officialSource, sourceUrl: event.sourceUrl || undefined,
     lastVerifiedDate: event.lastVerifiedDate,
     verificationStatus: event.verificationStatus,
@@ -185,6 +188,15 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
     }),
   }), [baseGridData, visibleManagedEvents]);
 
+  useEffect(() => {
+    if (!selectedDayInfo) return;
+    const enriched = gridData.days.find((day) => day.isoDate === selectedDayInfo.isoDate);
+    if (!enriched) return;
+    const currentIds = selectedDayInfo.events.map((event) => event.id).sort().join('|');
+    const nextIds = enriched.events.map((event) => event.id).sort().join('|');
+    if (currentIds !== nextIds) setSelectedDayInfo(enriched);
+  }, [gridData.days, selectedDayInfo?.isoDate]);
+
   const allMonthEvents = useMemo(() => {
     const byId = new Map<string, CalendarEventItem>();
     for (const day of gridData.days) {
@@ -277,6 +289,11 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
       ? AD_MONTHS_EN[activeADMonth - 1] + ' ' + activeADYear
       : AD_MONTHS_NE[activeADMonth - 1] + ' ' + toNepaliDigits(activeADYear));
   const activeMonthDayCount = isEn ? String(baseGridData.totalDays) : toNepaliDigits(baseGridData.totalDays);
+  const activePeriodTitle = viewType === 'year'
+    ? (isEn
+      ? (systemMode === 'BS' ? 'Bikram Sambat ' : 'Gregorian ') + (systemMode === 'BS' ? activeBSYear : activeADYear)
+      : (systemMode === 'BS' ? 'वि.सं. ' : 'ई.सं. ') + toNepaliDigits(systemMode === 'BS' ? activeBSYear : activeADYear))
+    : activeMonthTitle;
 
   const selectedWeek = useMemo(() => {
     const index = gridData.days.findIndex((day) => day.isoDate === selectedDayInfo?.isoDate);
@@ -292,11 +309,13 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
   const handlePrevious = () => {
     if (viewType === 'day') navigateSelectedDate(-1);
     else if (viewType === 'week') navigateSelectedDate(-7);
+    else if (viewType === 'year') navigateMonth(-12);
     else navigateMonth(-1);
   };
   const handleNext = () => {
     if (viewType === 'day') navigateSelectedDate(1);
     else if (viewType === 'week') navigateSelectedDate(7);
+    else if (viewType === 'year') navigateMonth(12);
     else navigateMonth(1);
   };
 
@@ -361,7 +380,7 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
                 className={['min-h-10 rounded-md px-3 text-sm font-semibold transition-colors', language === 'ne' ? 'bg-[#176B45] text-white shadow-sm' : 'text-[#526057] hover:bg-white'].join(' ')}
               >नेपाली</button>
             </div>
-            <div className="flex items-center gap-2">
+            {viewType !== 'converter' && <div className="flex items-center gap-2">
               <button type="button" onClick={handlePrevious} aria-label={isEn ? 'Previous period' : 'अघिल्लो अवधि'}
                 className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#D6E0D8] bg-white text-[#405046] hover:bg-[#F3F7F3]">
                 <ChevronLeft className="h-4 w-4" />
@@ -373,13 +392,13 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
                 className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#D6E0D8] bg-white text-[#405046] hover:bg-[#F3F7F3]">
                 <ChevronRight className="h-4 w-4" />
               </button>
-            </div>
+            </div>}
           </div>
 
           {viewType !== 'converter' && (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
-                <h2 className="break-words text-xl font-extrabold tracking-tight text-[#17231B] sm:text-2xl">{activeMonthTitle}</h2>
+                <h2 className="break-words text-xl font-extrabold tracking-tight text-[#17231B] sm:text-2xl">{activePeriodTitle}</h2>
                 {viewType === 'month' && (
                   <p className="mt-0.5 text-xs text-[#657269]">
                     {isEn ? baseGridData.totalDays + ' days in this month' : 'यो महिनामा ' + activeMonthDayCount + ' दिन'}
@@ -391,16 +410,7 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
                   </p>
                 )}
               </div>
-              <label className="flex items-center gap-2 text-xs font-medium text-[#526057]">
-                <CalendarDays className="h-4 w-4" />
-                <span>{isEn ? 'View' : 'दृश्य'}</span>
-                <select value={viewType}
-                  aria-label={isEn ? 'Calendar view' : 'पात्रो दृश्य'}
-                  onChange={(event) => setViewType(event.target.value as CalendarViewType | 'converter')}
-                  className="min-h-10 max-w-[48vw] rounded-lg border border-[#D6E0D8] bg-white px-2.5 text-sm text-[#17231B]">
-                  {viewOptions.map((view) => <option key={view.id} value={view.id}>{isEn ? view.en : view.ne}</option>)}
-                </select>
-              </label>
+       </label>
             </div>
           )}
 
