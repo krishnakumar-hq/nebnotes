@@ -7,7 +7,7 @@ import { ExternalLink, Filter, Search } from 'lucide-react';
 interface CalendarAgendaViewProps {
   events: CalendarEventItem[];
   language: CalendarLanguage;
-  onSelectEventDate: (yearBS: number, monthBS: number, dayBS: number) => void;
+  onSelectEventDate: (isoDate: string) => void;
 }
 
 function categoryLabel(category: string, isEn: boolean) {
@@ -207,7 +207,7 @@ export function CalendarAgendaView({ events, language, onSelectEventDate }: Cale
 
                       <button
                         type="button"
-                        onClick={() => onSelectEventDate(event.yearBS, event.monthBS, event.dayBS)}
+                        onClick={() => onSelectEventDate(event.startIsoDate || event.isoDate)}
                         className="mt-2 block min-h-10 w-full break-words text-left text-base font-bold leading-snug text-[#17231B] hover:text-[#176B45] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B45]"
                       >
                         {title}
