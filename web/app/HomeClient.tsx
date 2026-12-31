@@ -123,7 +123,7 @@ export default function HomePage({ initialToday, gradeExplorer }: { initialToday
                 Curriculum-linked notes, worked solutions, and practice questions for Grades 6–12 and TU B.Sc. CSIT.
               </p>
 
-              <div data-scroll-story-item className="mx-auto max-w-xl pt-1 lg:mx-0">
+              <div data-scroll-story-item className="mx-auto max-w-xl pt-2 lg:mx-0">
                 <button
                   type="button"
                   aria-haspopup="dialog"
@@ -147,7 +147,7 @@ export default function HomePage({ initialToday, gradeExplorer }: { initialToday
                 <Link
                   prefetch={false}
                   href="/grades"
-                  className="homepage-explore-grades-link inline-flex min-h-11 items-center justify-center space-x-2 rounded-full border border-[#B8DCC6] bg-white px-6 py-4 text-[14px] font-semibold text-[#246B45] shadow-apple-sm transition-all hover:-translate-y-0.5 hover:border-[#8FBFA0] hover:bg-[#F1F7F3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
+                  className="homepage-explore-grades-link inline-flex min-h-12 items-center justify-center space-x-2 rounded-full border border-[#B8DCC6] bg-white px-6 py-4 text-[14px] font-semibold text-[#246B45] shadow-apple-sm transition-all hover:-translate-y-0.5 hover:border-[#8FBFA0] hover:bg-[#F1F7F3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
                 >
                   <span>Explore All Grades (6–12)</span>
                   <ArrowRight className="h-4 w-4" />
@@ -155,7 +155,7 @@ export default function HomePage({ initialToday, gradeExplorer }: { initialToday
                 <Link
                   prefetch={false}
                   href="/bachelors/csit"
-                  className="inline-flex min-h-11 items-center justify-center space-x-2 rounded-full bg-[#2E7D32] px-6 py-4 text-[14px] font-semibold text-white transition-all hover:bg-[#21652A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
+                  className="inline-flex min-h-12 items-center justify-center space-x-2 rounded-full bg-[#2E7D32] px-6 py-4 text-[14px] font-semibold text-white transition-all hover:bg-[#21652A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
                 >
                   <span>TU B.Sc. CSIT</span>
                   <ArrowRight className="h-4 w-4" />
@@ -184,7 +184,7 @@ export default function HomePage({ initialToday, gradeExplorer }: { initialToday
                 height={40}
                 className="h-10 w-10 shrink-0 rounded-full object-contain"
               />
-              <div className="min-w-0 space-y-1">
+              <div className="min-w-0 space-y-2">
                 <h2 id="quick-start-heading" className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#51645A]">
                   TODAY&apos;S DATE · आजको मिति
                 </h2>
@@ -206,7 +206,7 @@ export default function HomePage({ initialToday, gradeExplorer }: { initialToday
                 href="/subjects"
                 className="group flex min-h-12 items-center justify-between gap-4 rounded-2xl px-4 py-4 text-left transition-colors hover:bg-[#F1F5F0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
               >
-                <span className="flex items-center gap-3">
+                <span className="flex items-center gap-4">
                   <BookOpen className="h-4 w-4 shrink-0 text-[#2E7D32]" aria-hidden="true" />
                   <span className="text-sm font-semibold text-[#172A20]">Chapter Notes</span>
                 </span>
@@ -215,9 +215,9 @@ export default function HomePage({ initialToday, gradeExplorer }: { initialToday
               <Link
                 prefetch={false}
                 href="/solutions?type=mcq#question-bank-mcq-practice"
-                className="group flex min-h-12 items-center justify-between gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors hover:bg-[#F1F5F0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
+                className="group flex min-h-12 items-center justify-between gap-4 rounded-2xl px-4 py-4 text-left transition-colors hover:bg-[#F1F5F0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
               >
-                <span className="flex items-center gap-3">
+                <span className="flex items-center gap-4">
                   <ListChecks className="h-4 w-4 shrink-0 text-[#2E7D32]" aria-hidden="true" />
                   <span className="text-sm font-semibold text-[#172A20]">Practice Questions</span>
                 </span>
@@ -226,9 +226,9 @@ export default function HomePage({ initialToday, gradeExplorer }: { initialToday
               <Link
                 prefetch={false}
                 href="/contact#contact-neb-notes"
-                className="group flex min-h-12 items-center justify-between gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors hover:bg-[#F1F5F0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
+                className="group flex min-h-12 items-center justify-between gap-4 rounded-2xl px-4 py-4 text-left transition-colors hover:bg-[#F1F5F0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
               >
-                <span className="flex items-center gap-3">
+                <span className="flex items-center gap-4">
                   <Mail className="h-4 w-4 shrink-0 text-[#2E7D32]" aria-hidden="true" />
                   <span className="text-sm font-semibold text-[#172A20]">Contact Us</span>
                 </span>
