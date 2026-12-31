@@ -1,18 +1,18 @@
 # NEB Notes Nepal — Seven Design Decisions
 
-This document records the implementation decisions for the public learning experience. Canonical values remain in \`tokens.json\`; \`tokens.css\` is the generated website export.
+This document records the implementation decisions for the public learning experience. Canonical values remain in `tokens.json`; `tokens.css` is the generated website export.
 
 ## 1. Lock the design system
 
-Keep the shipped NEB Notes Nepal identity: forest green \`#2E7D32\` for primary actions and emphasis, deep green text, pale sage \`#F1F5F0\` for the page canvas, white for raised reading surfaces, and restrained blue for links or trusted platform actions. Use the bundled system and Devanagari fonts. Do not introduce an unrelated font or palette for a fashionable effect.
+Keep the shipped NEB Notes Nepal identity: forest green `#2E7D32` for primary actions and emphasis, deep green text, pale sage `#F1F5F0` for the page canvas, white for raised reading surfaces, and restrained blue for links or trusted platform actions. Use the bundled system and Devanagari fonts. Do not introduce an unrelated font or palette for a fashionable effect.
 
 ## 2. Use an eight-point layout grid
 
-New page-level layout gaps, section spacing, and component padding use the \`--grid-1\` through \`--grid-8\` scale (8px increments). The legacy 4px token remains available for fine optical alignment, borders, and icon offsets; it is not a reason to create arbitrary new layout spacing.
+New page-level layout gaps, section spacing, and component padding use the `--grid-1` through `--grid-8` scale (8px increments). The legacy 4px token remains available for fine optical alignment, borders, and icon offsets; it is not a reason to create arbitrary new layout spacing.
 
 ## 3. Keep the type scale deliberate
 
-Use one clear display headline, comfortable body copy, and quieter labels. The scale is exported through the \`--type-*\` aliases and the \`--font-size-*\` tokens. Longer academic material keeps its existing reading font sizes and line-height rules.
+Use one clear display headline, comfortable body copy, and quieter labels. The scale is exported through the `--type-*` aliases and the `--font-size-*` tokens. Longer academic material keeps its existing reading font sizes and line-height rules.
 
 ## 4. Apply the 60/30/10 color hierarchy
 
@@ -24,7 +24,7 @@ The homepage alone receives the floating open-book study object. It follows a mo
 
 ## 6. Let scroll advance the homepage story
 
-GSAP ScrollTrigger progressively reveals homepage sections and their existing content with small movement and restrained opacity changes. Content is visible without JavaScript, each section animates once, and no page section is pinned. Motion is disabled for \`prefers-reduced-motion: reduce\`.
+GSAP ScrollTrigger progressively reveals homepage sections and their existing content with small movement and restrained opacity changes. Content is visible without JavaScript, each section animates once, and no page section is pinned. Motion is disabled for `prefers-reduced-motion: reduce`.
 
 ## 7. Make interactions answer immediately
 
