@@ -3747,3 +3747,76 @@ html[data-theme="dark"] .chemistry-unit2-hub svg text[fill="#53635c"] {
 html[data-theme="dark"] .chemistry-unit2-hub .math-content {
   color: #e6eee8 !important;
 }
+
+
+/* Grade 11 Chemistry Unit 3 (Atomic Structure) dark reading surface.
+   The authored component intentionally uses light-only Tailwind colors; map
+   its root, diagrams, tabs, cards and text together so no pale surface remains
+   behind the shared dark-theme foreground palette. */
+html[data-theme="dark"] .chemistry-unit3-hub {
+  background-color: #101a14 !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub :is(h1, h2, h3, h4, h5, h6, legend, strong, b) {
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub :is(p, li, span, figcaption, label, small, em, td, th) {
+  color: #d2ddd5 !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub a {
+  color: #b7e7c4 !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub button {
+  color: #e6eee8 !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub :is(header, figure, section, article, fieldset, aside) {
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub header {
+  background-color: #18251c !important;
+  background-image: none !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub :is(figure, aside, section.bg-white, [class*="bg-white"]) {
+  background-color: #18251c !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub [class*="bg-emerald-50"] {
+  background-color: #20382a !important;
+  border-color: #3a5942 !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub [class*="bg-sky-50"] {
+  background-color: #213440 !important;
+  border-color: #405b6b !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub [class*="bg-orange-50"] {
+  background-color: #3a2c1f !important;
+  border-color: #665039 !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub [class*="bg-violet-50"] {
+  background-color: #33273c !important;
+  border-color: #59476a !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub [class*="bg-slate-100"] {
+  background-color: #26352c !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub [class*="bg-white/"] {
+  background-color: #26372c !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub :is(input, select, textarea) {
+  border-color: #557060 !important;
+  background-color: #18251c !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub :is(input, select, textarea):focus-visible,
+html[data-theme="dark"] .chemistry-unit3-hub :is(a, button):focus-visible {
+  outline: 3px solid #8acb9b !important;
+  outline-offset: 2px;
+}
+html[data-theme="dark"] .chemistry-unit3-hub svg text {
+  fill: #d2ddd5 !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub svg [fill="#ffffff"],
+html[data-theme="dark"] .chemistry-unit3-hub svg [fill="#fff"],
+html[data-theme="dark"] .chemistry-unit3-hub svg [fill="#fff4df"] {
+  fill: #22342a !important;
+}

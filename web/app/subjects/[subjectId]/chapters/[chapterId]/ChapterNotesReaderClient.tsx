@@ -439,30 +439,52 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
       });
     };
 
-    const releaseNavigationOverride = () => {
+    let navigationReleaseRequested = false;
+    let navigationReleaseTimer = 0;
+
+    const finishNavigationOverride = () => {
+      navigationReleaseTimer = 0;
+      navigationReleaseRequested = false;
       if (!sectionNavigationOverrideRef.current) return;
       sectionNavigationOverrideRef.current = null;
       updateActiveSection();
     };
+
+    const scheduleNavigationOverrideRelease = () => {
+      if (!sectionNavigationOverrideRef.current) return;
+      navigationReleaseRequested = true;
+      if (navigationReleaseTimer) window.clearTimeout(navigationReleaseTimer);
+      // A tiny wheel/touch gesture can arrive while scrollIntoView is still
+      // animating. Keep the clicked state until the gesture and resulting
+      // smooth-scroll events have been quiet for a short interval.
+      navigationReleaseTimer = window.setTimeout(finishNavigationOverride, 180);
+    };
+
+    const handleReaderScroll = () => {
+      if (navigationReleaseRequested) scheduleNavigationOverrideRelease();
+      updateActiveSection();
+    };
+
     const releaseNavigationOverrideOnKeyDown = (event: KeyboardEvent) => {
       if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) {
-        releaseNavigationOverride();
+        scheduleNavigationOverrideRelease();
       }
     };
 
     updateActiveSection();
-    window.addEventListener('wheel', releaseNavigationOverride, { passive: true });
-    window.addEventListener('touchstart', releaseNavigationOverride, { passive: true });
+    window.addEventListener('wheel', scheduleNavigationOverrideRelease, { passive: true });
+    window.addEventListener('touchstart', scheduleNavigationOverrideRelease, { passive: true });
     window.addEventListener('keydown', releaseNavigationOverrideOnKeyDown);
-    window.addEventListener('scroll', updateActiveSection, { passive: true });
+    window.addEventListener('scroll', handleReaderScroll, { passive: true });
     window.addEventListener('resize', updateActiveSection);
 
     return () => {
-      window.removeEventListener('wheel', releaseNavigationOverride);
-      window.removeEventListener('touchstart', releaseNavigationOverride);
+      window.removeEventListener('wheel', scheduleNavigationOverrideRelease);
+      window.removeEventListener('touchstart', scheduleNavigationOverrideRelease);
       window.removeEventListener('keydown', releaseNavigationOverrideOnKeyDown);
-      window.removeEventListener('scroll', updateActiveSection);
+      window.removeEventListener('scroll', handleReaderScroll);
       window.removeEventListener('resize', updateActiveSection);
+      if (navigationReleaseTimer) window.clearTimeout(navigationReleaseTimer);
       if (frame) window.cancelAnimationFrame(frame);
     };
   }, [allChapterQuestions.length, chapterImportantQuestions.length, note?.lessonText]);
