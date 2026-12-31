@@ -636,6 +636,34 @@ assert(newYear2084Event?.status === 'Tentative', 'New Year 2084 is marked tentat
 assert(newYear2084Event?.isPublicHoliday === false, 'New Year 2084 observance is not a gazetted holiday yet');
 
 
+
+
+// 15. NEB 2084 windows align to provisional BS month boundaries and conversions.
+const asarFirstDay2084 = NepaliDate.of(2084, 3, 1).toGregorian();
+assert(
+  `${asarFirstDay2084.year}-${String(asarFirstDay2084.month).padStart(2, '0')}-${String(asarFirstDay2084.day).padStart(2, '0')}` === '2027-06-15',
+  'Projected Asar 1, 2084 conversion is June 15, 2027'
+);
+const sawanLastDay2084 = NepaliDate.of(2084, 4, 31).toGregorian();
+assert(
+  `${sawanLastDay2084.year}-${String(sawanLastDay2084.month).padStart(2, '0')}-${String(sawanLastDay2084.day).padStart(2, '0')}` === '2027-08-16',
+  'Projected Sawan 31, 2084 conversion is August 16, 2027'
+);
+const g12Evaluation = ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'exam-2084-g12-evaluation');
+assert(
+  g12Evaluation?.startIsoDate === '2027-04-28' && g12Evaluation?.endIsoDate === '2027-06-04',
+  'Grade 12 script evaluation starts in Baisakh third week and runs through Jestha 21'
+);
+const g12Results = ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'exam-2084-g12-results');
+assert(
+  g12Results?.startIsoDate === '2027-06-15' && g12Results?.endIsoDate === '2027-06-21',
+  'Grade 12 result window follows the first week of Asar 2084'
+);
+const g12SupplementaryResults = ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'exam-2084-g12-supplementary-results');
+assert(
+  g12SupplementaryResults?.startIsoDate === '2027-08-10' && g12SupplementaryResults?.endIsoDate === '2027-08-16',
+  'Grade 12 supplementary result window follows the last week of Sawan 2084'
+);
 // 14. Explicit SEE period overview and Grade 12 online-entry dates.
 const seePeriod = ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'exam-2083-see-board-exam-window');
 assert(seePeriod?.isoDate === '2027-03-11', 'SEE 2083 overview starts on Falgun 27');
