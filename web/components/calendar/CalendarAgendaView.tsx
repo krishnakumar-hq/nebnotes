@@ -121,7 +121,7 @@ export function CalendarAgendaView({
           <div className="space-y-4">
             {filtered.map((item) => {
               const isExam =
-                item.category === 'Board Examinations' || item.category === 'Academic Deadlines';
+                item.category === 'Board Examinations' || item.category === 'Academic Deadlines' || item.category === 'Results';
               const isHoliday = item.isPublicHoliday;
 
               return (
