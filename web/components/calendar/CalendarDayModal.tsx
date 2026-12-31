@@ -4,7 +4,7 @@ import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { Calendar as CalendarIcon, Clock, Sunrise, Sunset, Sparkles, X, ExternalLink } from 'lucide-react';
 import { CalendarEventItem, CalendarLanguage, DayDetailInfo } from '../../../shared/types/calendar';
-import { toNepaliDigits } from '../../../shared/utils/calendarEngine';
+import { getDailyCalendarInfoFromAD, toNepaliDigits } from '../../../shared/utils/calendarEngine';
 
 interface CalendarDayModalProps {
   dayInfo: DayDetailInfo | null;
@@ -56,6 +56,18 @@ function audienceName(value: string, isEn: boolean) {
     'All': 'सबै तह', 'All Grades': 'सबै कक्षा',
   };
   return labels[value] || value;
+}
+
+function eventDateLabel(event: CalendarEventItem, isEn: boolean): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(event.isoDate);
+  if (!match) return isEn ? event.dateAD : event.dateBS;
+  try {
+    const info = getDailyCalendarInfoFromAD(Number(match[1]), Number(match[2]), Number(match[3]));
+    return isEn ? info.formattedAD_EN + ' · ' + info.formattedBS_EN
+      : info.formattedBS_NE + ' · ' + info.formattedAD_NE;
+  } catch {
+    return isEn ? event.dateAD : event.dateBS;
+  }
 }
 
 function statusName(value: string, isEn: boolean) {
@@ -136,8 +148,8 @@ export function CalendarDayModal({ dayInfo, language, isOpen, onClose }: Calenda
 
   if (!isOpen || !dayInfo) return null;
 
-  const dateLabel = isEn ? dayInfo.formattedAD_EN : dayInfo.formattedBS_NE;
-  const dateSystem = isEn ? 'Gregorian date' : 'विक्रम संवत् मिति';
+  const primaryDateLabel = isEn ? dayInfo.formattedAD_EN : dayInfo.formattedBS_NE;
+  const secondaryDateLabel = isEn ? dayInfo.formattedBS_EN : dayInfo.formattedAD_NE;
 
   const closeDialog = () => {
     if (window.history.state?.calendarDayModal) window.history.back();
@@ -170,9 +182,10 @@ export function CalendarDayModal({ dayInfo, language, isOpen, onClose }: Calenda
               {!dayInfo.isPublicHoliday && dayInfo.isWeeklyHoliday && <span className="rounded-md bg-[#FCE9E8] px-2 py-0.5 text-[#922018]">{isEn ? 'Weekly holiday' : 'साप्ताहिक बिदा'}</span>}
             </div>
             <h2 id="calendar-day-modal-title" className="break-words text-lg font-extrabold leading-snug tracking-tight text-[#17231B] sm:text-2xl">
-              {dateLabel}
+              {primaryDateLabel}
             </h2>
-            <p id="calendar-day-modal-description" className="mt-1 text-xs text-[#657269]">{dateSystem} · {isEn ? 'Asia/Kathmandu (UTC+05:45)' : 'नेपाल समय (UTC+०५:४५)'}</p>
+            <p className="mt-1 break-words text-xs text-[#526057]">{secondaryDateLabel}</p>
+            <p id="calendar-day-modal-description" className="mt-1 text-xs text-[#657269]">{isEn ? 'Both A.D. and B.S. dates · Asia/Kathmandu (UTC+05:45)' : 'ई.सं. र वि.सं. दुवै मिति · नेपाल समय (UTC+०५:४५)'}</p>
           </div>
           <button
             ref={closeRef}
@@ -250,6 +263,7 @@ export function CalendarDayModal({ dayInfo, language, isOpen, onClose }: Calenda
                   </div>
 
                   <h4 className="break-words text-base font-bold leading-snug text-[#17231B]">{title}</h4>
+                  <p className="break-words text-xs text-[#657269]">{isEn ? 'Event date: ' : 'कार्यक्रम मिति: '}{eventDateLabel(event, isEn)}</p>
                   <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
                     {event.applicableGrade && (
                       <p><span className="text-[#657269]">{isEn ? 'Audience: ' : 'लक्षित समूह: '}</span><strong className="font-semibold text-[#405046]">{audienceName(event.applicableGrade, isEn)}</strong></p>
