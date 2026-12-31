@@ -233,7 +233,7 @@ export function CalendarDayModal({
               <div className="space-y-2">
                 {dayInfo.events.map((event) => {
                   const isHoliday = event.isPublicHoliday;
-                  const isExam = event.category === 'Board Examinations' || event.category === 'Academic Deadlines';
+                  const isExam = event.category === 'Board Examinations' || event.category === 'Academic Deadlines' || event.category === 'Results';
 
                   return (
                     <div
@@ -266,6 +266,30 @@ export function CalendarDayModal({
                         {event.applicableGrade && (
                           <span className="text-[9px] font-medium px-1.5 py-0.5 rounded-full bg-white text-[#0071E3] border border-[#0071E3]/20">
                             {event.applicableGrade}
+                          </span>
+                        )}
+                        <span
+                          className={`text-[9px] font-semibold px-1.5 py-0.5 rounded-full border ${
+                            event.verificationStatus === 'official'
+                              ? 'bg-[#2E7D32]/10 text-[#2E7D32] border-[#2E7D32]/20'
+                              : event.verificationStatus === 'cross_checked'
+                              ? 'bg-[#0071E3]/10 text-[#0071E3] border-[#0071E3]/20'
+                              : event.verificationStatus === 'provisional'
+                              ? 'bg-[#D97706]/10 text-[#B45309] border-[#D97706]/20'
+                              : 'bg-white text-[#6E6E73] border-[#E5E5EA]'
+                          }`}
+                        >
+                          {event.verificationStatus === 'official'
+                            ? 'Official'
+                            : event.verificationStatus === 'cross_checked'
+                            ? 'Cross-checked'
+                            : event.verificationStatus === 'provisional'
+                            ? 'Provisional'
+                            : 'Unverified'}
+                        </span>
+                        {event.status && (
+                          <span className="text-[9px] font-medium px-1.5 py-0.5 rounded-full bg-white text-[#1D1D1F] border border-[#E5E5EA]">
+                            {event.status}
                           </span>
                         )}
                       </div>
@@ -306,7 +330,7 @@ export function CalendarDayModal({
                               {isEn ? 'Open Notice Board →' : 'सूचना पाटी →'}
                             </Link>
                           ) : null}
-                          <span>Verified: {event.lastVerifiedDate}</span>
+                          <span>Last checked: {event.lastVerifiedDate}</span>
                         </div>
                       </div>
                     </div>

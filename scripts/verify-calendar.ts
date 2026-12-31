@@ -4,6 +4,7 @@
  */
 
 import { NepaliDate } from 'nepdate-core';
+import { ACADEMIC_CALENDAR_EVENTS } from '../shared/data/academicCalendar';
 import {
   getDailyCalendarInfo,
   getDailyCalendarInfoFromAD,
@@ -527,5 +528,156 @@ assert(holiTerai.isoDate === '2027-03-22', 'Fagu Purnima (Terai) 2083 is Chaitra
 assert(holiTerai.isPublicHoliday === true, 'Fagu Purnima (Terai) 2083 is a verified public holiday');
 
 console.log('\n====================================================');
+
+// 9. 2083 curated holiday scope and Gregorian mapping safeguards
+const kojagratCatalogEvent = ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'hol-2083-07-08-kojagrat');
+const dhanterasCatalogEvent = ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'hol-2083-07-20-dhanteras');
+const kaagTiharCatalogEvent = ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'hol-2083-07-21-kaag');
+assert(kojagratCatalogEvent?.category === 'Religious Festivals', 'Kojagrat Purnima is an observance, not a nationwide public-holiday record');
+assert(dhanterasCatalogEvent?.category === 'Religious Festivals', 'Dhanteras is an observance, not a nationwide public-holiday record');
+assert(kaagTiharCatalogEvent?.category === 'Religious Festivals', 'Kaag Tihar is an observance, not a nationwide public-holiday record');
+assert(
+  ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'hol-2083-10-16')?.isoDate === '2027-01-30',
+  'Martyrs’ Day 2083 is correctly mapped to January 30, 2027'
+);
+assert(
+  ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'hol-2083-12-holi-hill')?.scope === 'Provincial / Community',
+  'Holi in hilly and mountain districts is region-scoped'
+);
+assert(
+  ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'hol-2083-12-holi-terai')?.scope === 'Provincial / Community',
+  'Holi in Terai districts is region-scoped'
+);
+
+// 10. Grade 11 registration and Grade 12 NEB 2083/084 administration deadlines.
+assert(
+  ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'exam-2083-g11-registration-deadline')?.isoDate === '2026-10-16',
+  'Grade 11 student registration deadline without late fee is Asoj 30'
+);
+assert(
+  ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'exam-2083-g11-registration-late-fee-deadline')?.isoDate === '2026-11-17',
+  'Grade 11 registration late-fee deadline is Mangsir 1'
+);
+assert(
+  ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'exam-2083-g12-exam-form')?.isoDate === '2027-01-14',
+  'Grade 12 normal-fee application deadline is Poush 30'
+);
+assert(
+  ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'exam-2083-g12-late-form-deadline')?.isoDate === '2027-01-29',
+  'Grade 12 late-fee application deadline is Magh 15'
+);
+assert(
+  ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'exam-2083-g12-routine-publication')?.isoDate === '2027-02-27',
+  'Grade 12 subject-wise routine publication deadline is Falgun 15'
+);
+
+// 11. SEE 2083 — official nine-day subject-wise schedule.
+const SEE_2083_EXPECTED = [
+  ['exam-2083-see-falgun-27-english', '2027-03-11', '1011'],
+  ['exam-2083-see-falgun-28-nepali', '2027-03-12', '1021'],
+  ['exam-2083-see-falgun-30-mathematics', '2027-03-14', '1031'],
+  ['exam-2083-see-chaitra-01-science', '2027-03-15', '1041'],
+  ['exam-2083-see-chaitra-02-social-studies', '2027-03-16', '1051'],
+  ['exam-2083-see-chaitra-03-optional-first', '2027-03-17', 'Optional First Paper'],
+  ['exam-2083-see-chaitra-04-optional-second', '2027-03-18', 'Optional Second Paper'],
+  ['exam-2083-see-chaitra-05-technical-third', '2027-03-19', 'Database Management System (4231)'],
+  ['exam-2083-see-chaitra-06-technical-fourth', '2027-03-20', 'Digital Design and Microprocessor (4241)'],
+] as const;
+
+const seeEnglishDay = getDailyCalendarInfo(2083, 11, 27);
+const seeEnglishEvent = seeEnglishDay.events.find((event) => event.id === 'exam-2083-see-falgun-27-english');
+assert(seeEnglishEvent?.status === 'Confirmed', 'Calendar day detail exposes the confirmed SEE subject event status');
+assert(seeEnglishEvent?.verificationStatus === 'official', 'Calendar day detail exposes the SEE event official verification status');
+
+const seeSubjectEvents = ACADEMIC_CALENDAR_EVENTS.filter((event) =>
+  event.id.startsWith('exam-2083-see-falgun-') || event.id.startsWith('exam-2083-see-chaitra-')
+);
+assert(seeSubjectEvents.length === 9, 'SEE 2083 contains exactly nine subject-wise exam day records');
+for (const [id, isoDate, subjectMarker] of SEE_2083_EXPECTED) {
+  const event = ACADEMIC_CALENDAR_EVENTS.find((item) => item.id === id);
+  assert(event !== undefined, `SEE 2083 timetable entry ${id} exists`);
+  if (event) {
+    assert(event.isoDate === isoDate, `${id} is mapped to the official Gregorian date`);
+    assert(event.status === 'Confirmed', `${id} is marked confirmed`);
+    assert(event.verificationStatus === 'official', `${id} identifies the official SEE timetable source`);
+    assert(event.description.includes(subjectMarker), `${id} contains the expected subject or paper group`);
+    assert(event.description.includes('8:00 AM to 11:00 AM'), `${id} includes the official exam time`);
+    const gregorian = NepaliDate.of(event.yearBS, event.monthBS, event.dayBS!).toGregorian();
+    const converted = `${gregorian.year}-${String(gregorian.month).padStart(2, '0')}-${String(gregorian.day).padStart(2, '0')}`;
+    assert(converted === event.isoDate, `${id} B.S. and A.D. dates agree`);
+  }
+}
+
+// 12. 2084 annual schedule windows and result milestones.
+const g12BoardWindow = ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'exam-2083-g12-board-exam');
+assert(g12BoardWindow?.startIsoDate === '2027-04-14', 'Grade 12 examination window starts in the first week of Baisakh 2084');
+assert(g12BoardWindow?.endIsoDate === '2027-04-20', 'Grade 12 examination window ends in the first week of Baisakh 2084');
+const g11BoardWindow = ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'exam-2083-g11-school-exam');
+assert(
+  g11BoardWindow?.startIsoDate === '2027-04-21' && g11BoardWindow?.endIsoDate === '2027-05-14',
+  'Grade 11 school-level exams follow Grade 12 and finish by Baisakh end'
+);
+assert(
+  ACADEMIC_CALENDAR_EVENTS.some((event) => event.id === 'exam-2084-g12-results' && event.category === 'Results'),
+  'NEB Grade 12 result publication window is represented separately'
+);
+assert(
+  ACADEMIC_CALENDAR_EVENTS.some((event) => event.id === 'exam-2084-g12-supplementary' && event.category === 'Board Examinations'),
+  'NEB Grade 12 supplementary examination window is represented'
+);
+
+// 13. 2084 dates are visible but not falsely marked as gazetted public holidays.
+const newYear2084 = getDailyCalendarInfo(2084, 1, 1);
+assert(newYear2084.isoDate === '2027-04-14', 'Baisakh 1, 2084 converts to April 14, 2027');
+assert(newYear2084.isPublicHoliday === false, 'Projected New Year 2084 is not labelled as a confirmed public holiday');
+const newYear2084Event = newYear2084.events.find((event) => event.id === 'hol-2084-01-01-new-year');
+assert(newYear2084Event?.verificationStatus === 'provisional', 'New Year 2084 carries an explicit provisional status');
+assert(newYear2084Event?.status === 'Tentative', 'New Year 2084 is marked tentative in the event status');
+assert(newYear2084Event?.isPublicHoliday === false, 'New Year 2084 observance is not a gazetted holiday yet');
+
+
+
+
+// 15. NEB 2084 windows align to provisional BS month boundaries and conversions.
+const asarFirstDay2084 = NepaliDate.of(2084, 3, 1).toGregorian();
+assert(
+  `${asarFirstDay2084.year}-${String(asarFirstDay2084.month).padStart(2, '0')}-${String(asarFirstDay2084.day).padStart(2, '0')}` === '2027-06-15',
+  'Projected Asar 1, 2084 conversion is June 15, 2027'
+);
+const sawanLastDay2084 = NepaliDate.of(2084, 4, 31).toGregorian();
+assert(
+  `${sawanLastDay2084.year}-${String(sawanLastDay2084.month).padStart(2, '0')}-${String(sawanLastDay2084.day).padStart(2, '0')}` === '2027-08-16',
+  'Projected Sawan 31, 2084 conversion is August 16, 2027'
+);
+const g12Evaluation = ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'exam-2084-g12-evaluation');
+assert(
+  g12Evaluation?.startIsoDate === '2027-04-28' && g12Evaluation?.endIsoDate === '2027-06-04',
+  'Grade 12 script evaluation starts in Baisakh third week and runs through Jestha 21'
+);
+const g12Results = ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'exam-2084-g12-results');
+assert(
+  g12Results?.startIsoDate === '2027-06-15' && g12Results?.endIsoDate === '2027-06-21',
+  'Grade 12 result window follows the first week of Asar 2084'
+);
+const g12SupplementaryResults = ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'exam-2084-g12-supplementary-results');
+assert(
+  g12SupplementaryResults?.startIsoDate === '2027-08-10' && g12SupplementaryResults?.endIsoDate === '2027-08-16',
+  'Grade 12 supplementary result window follows the last week of Sawan 2084'
+);
+// 14. Explicit SEE period overview and Grade 12 online-entry dates.
+const seePeriod = ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'exam-2083-see-board-exam-window');
+assert(seePeriod?.isoDate === '2027-03-11', 'SEE 2083 overview starts on Falgun 27');
+assert(seePeriod?.dateAD.includes('March 11 to March 20, 2027'), 'SEE overview records the full official examination period');
+const seeRestDay = getDailyCalendarInfo(2083, 11, 29);
+assert(
+  !seeRestDay.events.some((event) => event.id === 'exam-2083-see-board-exam-window'),
+  'SEE overall overview is not repeated as an exam on the Falgun 29 rest day'
+);
+const onlineEntry = ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'exam-2083-g12-online-form-entry-window');
+assert(
+  onlineEntry?.startIsoDate === '2026-12-30' && onlineEntry?.endIsoDate === '2027-02-08',
+  'Grade 12 online application-entry window matches Poush 15 through Magh 25'
+);
+
 console.log(`🎉 ALL CALENDAR TESTS PASSED! (${passedTests}/${totalTests} tests successful)`);
 console.log('====================================================\n');

@@ -34,7 +34,8 @@ export type CalendarEventCategory =
   | 'National Observances'
   | 'Board Examinations'
   | 'Academic Deadlines'
-  | 'Cultural Events';
+  | 'Cultural Events'
+  | 'Results';
 
 export type VerificationStatus =
   | 'official'
@@ -63,6 +64,14 @@ export interface SolarTimes {
   location: string;
 }
 
+export type CalendarEventStatus =
+  | 'Confirmed'
+  | 'Scheduled Window'
+  | 'Tentative'
+  | 'Completed'
+  | 'Updated'
+  | 'Postponed';
+
 export interface CalendarEventItem {
   id: string;
   title: string;
@@ -70,6 +79,7 @@ export interface CalendarEventItem {
   category: CalendarEventCategory;
   scope: CalendarHolidayScope;
   holidayClassification: CalendarHolidayClassification;
+  status?: CalendarEventStatus;
   isPublicHoliday: boolean;
   isWeeklyHoliday?: boolean;
   dateBS: string;
