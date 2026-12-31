@@ -1,22 +1,15 @@
 'use client';
 
 import React from 'react';
-import {
-  CalendarLanguage,
-  CalendarSystemMode,
-  DayCellData,
-} from '../../../shared/types/calendar';
-import {
-  WEEKDAYS_EN,
-  WEEKDAYS_NE,
-  toNepaliDigits,
-} from '../../../shared/utils/calendarEngine';
-import { Sunrise, Sunset, Sparkles, Clock } from 'lucide-react';
+import { CalendarLanguage, CalendarSystemMode, DayCellData } from '../../../shared/types/calendar';
+import { WEEKDAYS_EN, WEEKDAYS_NE, toNepaliDigits } from '../../../shared/utils/calendarEngine';
+import { Sunrise, Sunset } from 'lucide-react';
 
 interface CalendarWeekViewProps {
   days: DayCellData[];
   language: CalendarLanguage;
   systemMode: CalendarSystemMode;
+  selectedDate: string | null;
   onSelectDate: (day: DayCellData) => void;
 }
 
@@ -24,116 +17,96 @@ export function CalendarWeekView({
   days,
   language,
   systemMode,
+  selectedDate,
   onSelectDate,
 }: CalendarWeekViewProps) {
   const isEn = language === 'en';
-  const isNe = language === 'ne';
-
-  // Take 7 days around the active week
-  const weekDays = days.slice(0, 7);
+  const weekdays = isEn ? WEEKDAYS_EN : WEEKDAYS_NE;
+  const numberFor = (day: DayCellData) => {
+    const value = systemMode === 'BS' ? day.dayBS : day.dayAD;
+    return isEn ? String(value) : toNepaliDigits(value);
+  };
+  const dateFor = (day: DayCellData) => isEn ? day.formattedAD_EN : day.formattedBS_NE;
+  const eventTitle = (event: DayCellData['events'][number]) =>
+    isEn ? event.title : (event.nepaliTitle?.trim() || event.title);
 
   return (
-    <div className="bg-white rounded-3xl border border-[#E5E5EA] shadow-apple-sm p-4 sm:p-6 space-y-4">
-      <div className="flex items-center justify-between pb-3 border-b border-[#E5E5EA]">
-        <h3 className="text-base sm:text-lg font-bold text-[#1D1D1F] tracking-tight">
-          {isEn ? '7-Day Weekly Schedule' : 'साप्ताहिक तालिका (Week View)'}
+    <section className="space-y-3" aria-label={isEn ? 'Weekly calendar' : 'साप्ताहिक पात्रो'}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-base font-bold text-[#17231B] sm:text-lg">
+          {isEn ? 'Seven-day schedule' : 'सात-दिने कार्यतालिका'}
         </h3>
-        <span className="text-xs text-[#86868B]">
-          {isEn ? 'Click any day for full details' : 'विस्तृत विवरणका लागि दिनमा क्लिक गर्नुहोस्'}
-        </span>
+        <p className="text-xs text-[#657269]">
+          {isEn ? 'Select a day to see its full details.' : 'विस्तृत विवरण हेर्न दिन छान्नुहोस्।'}
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-7 gap-3">
-        {weekDays.map((day, idx) => {
-          const isSaturday = day.weekday === 6;
-          const isHoliday = day.isPublicHoliday;
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-7">
+        {days.map((day) => (
+          <button
+            key={day.isoDate}
+            type="button"
+            aria-pressed={selectedDate === day.isoDate}
+            onClick={() => onSelectDate(day)}
+            className={[
+              'flex min-h-[118px] min-w-0 flex-col gap-2 rounded-xl border p-3 text-left transition-colors sm:min-h-[220px]',
+              'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B45]',
+              selectedDate === day.isoDate ? 'border-[#176B45] bg-[#EDF5EF]' :
+                day.isToday ? 'border-[#7AA68A] bg-[#F4F8F4]' :
+                  day.isPublicHoliday || day.weekday === 6 ? 'border-[#E8C9C7] bg-[#FFF8F7]' : 'border-[#E2E8E3] bg-white hover:bg-[#F7FAF7]',
+            ].join(' ')}
+          >
+            <span className="flex w-full items-center justify-between gap-2 border-b border-[#E2E8E3] pb-2">
+              <span className={[
+                'text-xs font-semibold',
+                day.weekday === 6 || day.isPublicHoliday ? 'text-[#A52B24]' : 'text-[#59665D]',
+              ].join(' ')}>
+                {weekdays[day.weekday]}
+              </span>
+              {day.isToday && <span className="text-[10px] font-bold text-[#176B45]">{isEn ? 'Today' : 'आज'}</span>}
+            </span>
 
-          return (
-            <button
-              key={`${day.isoDate}-${idx}`}
-              onClick={() => onSelectDate(day)}
-              className={`p-4 rounded-2xl border text-left flex flex-col justify-between transition-all hover:shadow-apple-md ${
-                day.isToday
-                  ? 'bg-[#0071E3]/5 border-[#0071E3] ring-1 ring-[#0071E3]'
-                  : isHoliday || isSaturday
-                  ? 'bg-[#FEF2F2]/60 border-[#FCA5A5]/40 hover:bg-[#FEF2F2]'
-                  : 'bg-[#FBFBFD] border-[#E5E5EA] hover:bg-white'
-              }`}
-            >
-              {/* Day Header */}
-              <div className="space-y-1 w-full border-b border-[#E5E5EA]/70 pb-2">
+            <span className="flex w-full items-baseline justify-between gap-2">
+              <span className="text-2xl font-extrabold text-[#17231B]">{numberFor(day)}</span>
+              <span className="text-[10px] font-medium text-[#657269]">{dateFor(day)}</span>
+            </span>
+
+            <span className="text-xs font-medium text-[#4F5E54]">
+              {isEn ? day.tithi.nameEn : day.tithi.nameNe}
+            </span>
+            <span className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-[#657269]">
+              <span className="inline-flex items-center gap-1">
+                <Sunrise className="h-3 w-3" />
+                {isEn ? day.solarTimes.sunriseEn : day.solarTimes.sunriseNe}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Sunset className="h-3 w-3" />
+                {isEn ? day.solarTimes.sunsetEn : day.solarTimes.sunsetNe}
+              </span>
+            </span>
+
+            <span className="mt-auto w-full space-y-1">
+              {day.events.length ? day.events.map((event) => (
                 <span
-                  className={`text-xs font-bold block ${
-                    isSaturday || isHoliday ? 'text-[#D32F2F]' : 'text-[#6E6E73]'
-                  }`}
+                  key={event.id}
+                  className={[
+                    'block whitespace-normal break-words rounded-md px-2 py-1 text-[11px] font-semibold leading-snug',
+                    event.isPublicHoliday ? 'bg-[#FCE9E8] text-[#922018]' :
+                      event.category === 'Board Examinations' || event.category === 'Academic Deadlines' || event.category === 'Results'
+                        ? 'bg-[#EAF1FB] text-[#174A83]' : 'bg-[#F4F0E5] text-[#76520E]',
+                  ].join(' ')}
                 >
-                  {isEn ? WEEKDAYS_EN[day.weekday] : WEEKDAYS_NE[day.weekday]}
+                  {eventTitle(event)}
                 </span>
-
-                <div className="flex items-baseline justify-between">
-                  <span className="text-2xl font-black text-[#1D1D1F]">
-                    {systemMode === 'BS'
-                      ? isEn
-                        ? day.dayBS
-                        : toNepaliDigits(day.dayBS)
-                      : isNe
-                      ? toNepaliDigits(day.dayAD)
-                      : day.dayAD}
-                  </span>
-                  <span className="text-xs text-[#86868B] font-semibold">
-                    {systemMode === 'BS'
-                      ? `${day.monthNameEnAD.slice(0, 3)} ${day.dayAD}`
-                      : `${day.monthNameNeBS} ${toNepaliDigits(day.dayBS)}`}
-                  </span>
-                </div>
-              </div>
-
-              {/* Tithi & Solar Info */}
-              <div className="my-2 space-y-1 w-full text-[11px] text-[#6E6E73]">
-                <div className="flex items-center gap-1 font-semibold text-[#1D1D1F]">
-                  <Sparkles className="w-3 h-3 text-[#D97706]" />
-                  <span className="truncate">{day.tithi.nameNe}</span>
-                </div>
-                <div className="text-[10px] text-[#86868B] truncate">
-                  {day.tithi.pakshaNe}
-                </div>
-                <div className="text-[10px] text-[#86868B] flex items-center gap-1 pt-1">
-                  <Sunrise className="w-3 h-3 text-[#D97706]" />
-                  <span>{day.solarTimes.sunriseEn}</span>
-                </div>
-              </div>
-
-              {/* Day Events */}
-              <div className="pt-2 border-t border-[#E5E5EA]/70 w-full min-h-[48px] flex flex-col justify-end">
-                {day.events.length > 0 ? (
-                  <div className="space-y-1">
-                    {day.events.slice(0, 2).map((ev) => (
-                      <div
-                        key={ev.id}
-                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded truncate ${
-                          ev.isPublicHoliday
-                            ? 'bg-[#D32F2F]/10 text-[#D32F2F]'
-                            : 'bg-[#0071E3]/10 text-[#0071E3]'
-                        }`}
-                        title={ev.title}
-                      >
-                        {ev.nepaliTitle || ev.title}
-                      </div>
-                    ))}
-                    {day.events.length > 2 && (
-                      <span className="text-[9px] text-[#86868B] block">
-                        +{day.events.length - 2} more
-                      </span>
-                    )}
-                  </div>
-                ) : (
-                  <span className="text-[10px] text-[#86868B]">Regular day</span>
-                )}
-              </div>
-            </button>
-          );
-        })}
+              )) : (
+                <span className="block pt-1 text-[10px] text-[#7A867D]">
+                  {isEn ? 'No events listed' : 'कार्यक्रम उल्लेख छैन'}
+                </span>
+              )}
+            </span>
+          </button>
+        ))}
       </div>
-    </div>
+    </section>
   );
 }
