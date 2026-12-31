@@ -16,6 +16,18 @@ export function CalendarDayView({ dayInfo, language, onOpenDetails }: CalendarDa
 
   const titleFor = (event: DayDetailInfo['events'][number]) =>
     isEn ? event.title : (event.nepaliTitle?.trim() || event.title);
+  const audienceName = (value: string) => {
+    if (isEn) return value;
+    const labels: Record<string, string> = {
+      'Grade 10 / SEE': 'कक्षा १० / एसईई',
+      'Grade 11': 'कक्षा ११',
+      'Grade 12': 'कक्षा १२',
+      'Grades 6–10': 'कक्षा ६–१०',
+      'All': 'सबै तह',
+      'All Grades': 'सबै कक्षा',
+    };
+    return labels[value] || value;
+  };
   const dateLabel = isEn ? dayInfo.formattedAD_EN : dayInfo.formattedBS_NE;
 
   return (
