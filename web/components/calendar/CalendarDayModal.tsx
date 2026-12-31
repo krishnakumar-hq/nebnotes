@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { Calendar as CalendarIcon, Clock, Sunrise, Sunset, Sparkles, X, ExternalLink } from 'lucide-react';
 import { CalendarEventItem, CalendarLanguage, DayDetailInfo } from '../../../shared/types/calendar';
+import { toNepaliDigits } from '../../../shared/utils/calendarEngine';
 
 interface CalendarDayModalProps {
   dayInfo: DayDetailInfo | null;
@@ -35,10 +36,35 @@ function scopeName(scope: string, isEn: boolean) {
     Regional: 'क्षेत्रीय',
     'Women Only': 'महिला कर्मचारीका लागि',
     'Government Offices Only': 'सरकारी कार्यालय',
+    'Nationwide Public Holiday': 'देशव्यापी सार्वजनिक बिदा',
+    'Government Office Holiday': 'सरकारी कार्यालय बिदा',
+    'Kathmandu Valley Only': 'काठमाडौं उपत्यका मात्र',
+    'Community-Specific Holiday': 'समुदाय विशेष बिदा',
+    'Women-Specific Holiday': 'महिला कर्मचारीका लागि बिदा',
   };
   return labels[scope] || scope;
 }
 
+function audienceName(value: string, isEn: boolean) {
+  if (isEn) return value;
+  const labels: Record<string, string> = {
+    'Grade 6': 'कक्षा ६', 'Grade 7': 'कक्षा ७', 'Grade 8': 'कक्षा ८',
+    'Grade 9': 'कक्षा ९', 'Grade 10 / SEE': 'कक्षा १० / एसईई',
+    'Grade 11': 'कक्षा ११', 'Grade 12': 'कक्षा १२',
+    'All': 'सबै तह', 'All Grades': 'सबै कक्षा',
+  };
+  return labels[value] || value;
+}
+
+function statusName(value: string, isEn: boolean) {
+  if (isEn) return value;
+  const labels: Record<string, string> = {
+    published: 'प्रकाशित', active: 'सक्रिय', completed: 'सम्पन्न',
+    upcoming: 'आगामी', cancelled: 'रद्द', draft: 'मस्यौदा',
+    official: 'आधिकारिक', provisional: 'प्रारम्भिक',
+  };
+  return labels[value.toLowerCase()] || value;
+}
 
 export function CalendarDayModal({ dayInfo, language, isOpen, onClose }: CalendarDayModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -224,13 +250,13 @@ export function CalendarDayModal({ dayInfo, language, isOpen, onClose }: Calenda
                   <h4 className="break-words text-base font-bold leading-snug text-[#17231B]">{title}</h4>
                   <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
                     {event.applicableGrade && (
-                      <p><span className="text-[#657269]">{isEn ? 'Audience: ' : 'लक्षित समूह: '}</span><strong className="font-semibold text-[#405046]">{event.applicableGrade}</strong></p>
+                      <p><span className="text-[#657269]">{isEn ? 'Audience: ' : 'लक्षित समूह: '}</span><strong className="font-semibold text-[#405046]">{audienceName(event.applicableGrade, isEn)}</strong></p>
                     )}
                     {event.status && (
-                      <p><span className="text-[#657269]">{isEn ? 'Event status: ' : 'कार्यक्रम स्थिति: '}</span><strong className="font-semibold text-[#405046]">{event.status}</strong></p>
+                      <p><span className="text-[#657269]">{isEn ? 'Event status: ' : 'कार्यक्रम स्थिति: '}</span><strong className="font-semibold text-[#405046]">{statusName(event.status, isEn)}</strong></p>
                     )}
                     {event.lastVerifiedDate && (
-                      <p><span className="text-[#657269]">{isEn ? 'Last checked: ' : 'अन्तिम जाँच: '}</span><strong className="font-semibold text-[#405046]">{event.lastVerifiedDate}</strong></p>
+                      <p><span className="text-[#657269]">{isEn ? 'Last checked: ' : 'अन्तिम जाँच: '}</span><strong className="font-semibold text-[#405046]">{isEn ? event.lastVerifiedDate : toNepaliDigits(event.lastVerifiedDate)}</strong></p>
                     )}
                   </div>
 
