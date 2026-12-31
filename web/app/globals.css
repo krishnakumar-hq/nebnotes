@@ -3836,3 +3836,64 @@ html[data-theme="dark"] .lesson-reader-page [class~="bg-sky-600"] {
   border-color: #287fa8 !important;
   color: #ffffff !important;
 }
+
+
+/* Unified academic calendar: semantic dark surfaces and readable controls. */
+html[data-theme="dark"] .calendar-page :is(.calendar-month-grid, [class~="bg-white"]) ,
+html[data-theme="dark"] .calendar-day-modal-panel {
+  border-color: #3a5041 !important;
+  background-color: #18251c !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .calendar-page [class~="bg-[#FBFBFD]"],
+html[data-theme="dark"] .calendar-day-modal-panel [class~="bg-[#F7FAF7]"],
+html[data-theme="dark"] .calendar-page [class~="bg-[#F7FAF7]"],
+html[data-theme="dark"] .calendar-page [class~="bg-[#F8FAF8]"] {
+  background-color: #22342a !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .calendar-page :is(
+  [class~="text-[#17231B]"], [class~="text-[#1D1D1F]"],
+  [class~="text-[#405046]"], [class~="text-[#526057]"],
+  [class~="text-[#59665D]"], [class~="text-[#657269]"],
+  [class~="text-[#4F5E54]"]
+),
+html[data-theme="dark"] .calendar-day-modal-panel :is(
+  [class~="text-[#17231B]"], [class~="text-[#405046]"],
+  [class~="text-[#526057]"], [class~="text-[#657269]"]
+) {
+  color: #d2ddd5 !important;
+}
+html[data-theme="dark"] .calendar-page [class~="bg-[#FCE9E8]"],
+html[data-theme="dark"] .calendar-day-modal-panel [class~="bg-[#FCE9E8]"] {
+  background-color: #3b2328 !important;
+  color: #ffb4b4 !important;
+}
+html[data-theme="dark"] .calendar-page [class~="bg-[#EAF1FB]"],
+html[data-theme="dark"] .calendar-day-modal-panel [class~="bg-[#EAF1FB]"] {
+  background-color: #1b3447 !important;
+  color: #b7d9f5 !important;
+}
+html[data-theme="dark"] .calendar-page [class~="bg-[#F4F0E5]"],
+html[data-theme="dark"] .calendar-day-modal-panel [class~="bg-[#F4F0E5]"] {
+  background-color: #382f1d !important;
+  color: #f3d69a !important;
+}
+html[data-theme="dark"] .calendar-page :is(input, select),
+html[data-theme="dark"] .calendar-day-modal-panel :is(input, select) {
+  border-color: #557060 !important;
+  background-color: #18251c !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .calendar-page :is(button, a):focus-visible,
+html[data-theme="dark"] .calendar-day-modal-panel :is(button, a):focus-visible {
+  outline-color: #8acb9b !important;
+}
+@media (max-width: 639px) {
+  .calendar-page {
+    padding-inline: .75rem;
+  }
+  .calendar-page .calendar-month-grid button {
+    min-height: 3.5rem;
+  }
+}
