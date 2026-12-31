@@ -394,9 +394,11 @@ export function UnifiedContentLibrary({
                 Package Imports
               </button>
             )}
+            {libraryView !== 'packages' && (
             <button type="button" onClick={() => void load(false)} disabled={loading} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#E5E5EA] px-3 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F7F7F5] disabled:opacity-50">
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
             </button>
+            )}
           </div>
         </div>
 
@@ -594,6 +596,18 @@ function formatPackageDate(value?: string | null): string {
   return Number.isNaN(parsed.getTime()) ? 'Not available' : parsed.toLocaleString();
 }
 
+function academicPackageDestination(record: AcademicPackageRecord): string {
+  if (record.destinationType === 'chapter') {
+    const chapter = CHAPTERS.find((item) => item.id === record.destinationId);
+    const subject = chapter ? SUBJECTS.find((item) => item.id === chapter.subjectId) : undefined;
+    return [subject?.name, chapter?.title].filter(Boolean).join(' / ') || record.destinationId;
+  }
+  if (record.destinationType === 'subject') {
+    return SUBJECTS.find((item) => item.id === record.destinationId)?.name || record.destinationId;
+  }
+  return record.destinationType ? `${record.destinationType}: ${record.destinationId}` : record.destinationId;
+}
+
 function AcademicPackageImportsPanel({
   user,
   onOpenManagedSchoolContent,
@@ -710,7 +724,7 @@ function AcademicPackageImportsPanel({
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <h5 className="break-words text-sm font-semibold text-[#1D1D1F]">{record.title}</h5>
-                      <p className="mt-1 text-xs text-[#6E6E73]">{record.contentType} · {record.destinationType}:{record.destinationId}</p>
+                      <p className="mt-1 text-xs text-[#6E6E73]">{record.contentType} · {academicPackageDestination(record)}</p>
                       <p className="mt-1 text-xs text-[#53645A]">
                         Status: <strong>{PACKAGE_STATUS_LABELS[record.editorialState] || record.editorialState}</strong>
                         {record.version ? ` · v${record.version}` : ''}

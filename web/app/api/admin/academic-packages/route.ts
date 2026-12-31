@@ -239,6 +239,7 @@ type AcademicPackageRow = {
 
 type AcademicPackageContentRow = {
   id: string;
+  created_by_uid: string;
   content_type: string;
   destination_type: string;
   destination_id: string;
@@ -334,7 +335,7 @@ async function readPackageRecordRows(
   for (let offset = 0; offset < recordIds.length; offset += chunkSize) {
     const chunk = recordIds.slice(offset, offset + chunkSize);
     const placeholders = chunk.map((_, index) => '?' + (index + 1)).join(',');
-    const sql = 'SELECT id,content_type,destination_type,destination_id,title,status,version,updated_at,updated_by_email,created_at,created_by_email,published_at,metadata_json ' +
+    const sql = 'SELECT id,created_by_uid,content_type,destination_type,destination_id,title,status,version,updated_at,updated_by_email,created_at,created_by_email,published_at,metadata_json ' +
       'FROM managed_site_content WHERE id IN (' + placeholders + ')';
     const result = await db.prepare(sql).bind(...chunk).all<AcademicPackageContentRow>();
     for (const row of result.results ?? []) found.set(row.id, row);
@@ -412,6 +413,14 @@ export async function GET(req: NextRequest) {
     });
     const uniqueIds = [...new Set(parsedPackages.flatMap(({ manifest }) => manifest.recordIds))];
     const contentRows = uniqueIds.length ? await readPackageRecordRows(db, uniqueIds) : new Map<string, AcademicPackageContentRow>();
+    for (const { row, manifest } of parsedPackages) {
+      for (const id of manifest.recordIds) {
+        const content = contentRows.get(id);
+        if (content && content.created_by_uid !== row.actor_uid) {
+          throw new Error('ACADEMIC_PACKAGE_RECORD_ASSOCIATION_INVALID');
+        }
+      }
+    }
 
     if (!packageId) {
       return NextResponse.json({
@@ -452,6 +461,9 @@ export async function GET(req: NextRequest) {
   } catch (error) {
     if (error instanceof Error && error.message === 'ACADEMIC_PACKAGE_MANIFEST_INVALID') {
       return jsonError('The saved package manifest is invalid. Records were not changed; investigate the package audit entry before proceeding.', 503, 'ACADEMIC_PACKAGE_MANIFEST_INVALID');
+    }
+    if (error instanceof Error && error.message === 'ACADEMIC_PACKAGE_RECORD_ASSOCIATION_INVALID') {
+      return jsonError('A package record does not belong to the package staging actor. The association was not exposed; investigate the import audit entry.', 503, 'ACADEMIC_PACKAGE_RECORD_ASSOCIATION_INVALID');
     }
     console.error('[admin/academic-packages] Failed to read staged package metadata.', {
       message: error instanceof Error ? error.message.slice(0, 300) : 'Unknown error',

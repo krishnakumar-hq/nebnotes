@@ -159,6 +159,7 @@ includes(academicPackagesApi, /'content\.read'[\s\S]*?primaryOwnerOnly:\s*true/,
 includes(academicPackagesApi, /FROM academic_package_imports/, 'Package listing must read the existing atomic-import audit table.');
 includes(academicPackagesApi, /manifest\.recordIds/, 'Package details must resolve the original manifest record associations.');
 includes(academicPackagesApi, /FROM managed_site_content WHERE id IN/, 'Package record state must be joined to existing managed-content rows.');
+includes(academicPackagesApi, /created_by_uid !== row\.actor_uid/, 'Package manifest links must not expose managed records created by a different staging actor.');
 includes(academicPackagesApi, /ACADEMIC_PACKAGE_MANIFEST_INVALID/, 'A malformed stored manifest must fail visibly without changing content.');
 includes(academicPackagesApi, /requirePermission\(req\.headers, 'content\.read'/, 'Package list/detail reads must use server-side RBAC.');
 assert.ok(!academicPackagesApi.slice(academicPackagesApi.indexOf('export async function GET'), academicPackagesApi.indexOf('export async function POST')).includes('INSERT INTO'), 'The package read endpoint must not write database records.');
