@@ -6,6 +6,7 @@ import type * as ThreeTypes from 'three';
 export const Hero3DScene: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [renderReady, setRenderReady] = useState(false);
+  const [renderState, setRenderState] = useState<'pending' | 'loading' | 'static' | 'ready'>('pending');
 
   useEffect(() => {
     const container = containerRef.current;
@@ -17,8 +18,12 @@ export const Hero3DScene: React.FC = () => {
 
     // Touch and reduced-motion clients keep the lightweight static illustration.
     // Three.js is not downloaded at all for those users.
-    if (motionPreference.matches || isSmallScreen || !supportsHover) return;
+    if (motionPreference.matches || isSmallScreen || !supportsHover) {
+      setRenderState('static');
+      return;
+    }
 
+    setRenderState('loading');
     let disposed = false;
     let disposeRenderer: (() => void) | null = null;
 
@@ -26,15 +31,42 @@ export const Hero3DScene: React.FC = () => {
       .then((THREE) => {
         if (disposed) return;
 
+        // Three.js logs to the browser console before throwing when WebGL2 is
+        // disabled (common on hardened/headless Firefox runners). Probe first so
+        // unsupported clients retain the SVG fallback without an app-console error.
+        const canvas = document.createElement('canvas');
+        let context: WebGL2RenderingContext | null = null;
+        try {
+          context = canvas.getContext('webgl2', {
+            alpha: true,
+            antialias: true,
+            powerPreference: 'low-power',
+          });
+        } catch {
+          context = null;
+        }
+        if (!context) {
+          if (!disposed) setRenderState('static');
+          return;
+        }
+
         let renderer: ThreeTypes.WebGLRenderer;
         try {
           renderer = new THREE.WebGLRenderer({
+            canvas,
+            context,
             alpha: true,
             antialias: true,
             powerPreference: 'low-power',
           });
         } catch {
           // WebGL is optional: keep the static illustration visible.
+          try {
+            context.getExtension('WEBGL_lose_context')?.loseContext();
+          } catch {
+            // Ignore a failed best-effort context release.
+          }
+          if (!disposed) setRenderState('static');
           return;
         }
 
@@ -314,11 +346,13 @@ export const Hero3DScene: React.FC = () => {
         resize();
         renderer.render(scene, camera);
         setRenderReady(true);
+        setRenderState('ready');
         syncAnimation();
         if (disposed) dispose();
       })
       .catch(() => {
         // Scroll and 3D effects are progressive enhancement; the static hero remains visible.
+        if (!disposed) setRenderState('static');
       });
 
     return () => {
@@ -333,6 +367,7 @@ export const Hero3DScene: React.FC = () => {
   return (
     <div
       id="homepage-hero-scene"
+      data-hero-render-state={renderState}
       ref={containerRef}
       className="relative h-[300px] w-full touch-pan-y sm:h-[380px] lg:h-[440px]"
       aria-hidden="true"

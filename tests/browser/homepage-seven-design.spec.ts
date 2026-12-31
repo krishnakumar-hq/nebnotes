@@ -17,12 +17,37 @@ test('homepage keeps its learning paths alongside the 3D hero', async ({ page })
   await expect(page.getByRole('heading', { name: 'Browse by Grade' })).toBeVisible();
 });
 
+test('homepage keeps a clean static hero when WebGL2 is unavailable', async ({ page }) => {
+  await page.addInitScript(() => {
+    const originalGetContext = HTMLCanvasElement.prototype.getContext;
+    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+      configurable: true,
+      value: function (type: string, ...args: unknown[]) {
+        if (type === 'webgl2') return null;
+        return Reflect.apply(originalGetContext, this, [type, ...args]);
+      },
+    });
+  });
+  const appConsoleErrors: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') appConsoleErrors.push(message.text());
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const hero = page.locator('#homepage-hero-scene');
+  await expect(hero).toHaveAttribute('data-hero-render-state', 'static');
+  await expect(hero.locator('[data-hero-static-fallback]')).toBeVisible();
+  await expect(hero.locator('canvas')).toHaveCount(0);
+  expect(appConsoleErrors).toEqual([]);
+});
+
 test('reduced-motion users retain the static hero and all homepage content', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
 
   await expect(page.locator('h1')).toContainText('Learn Clearly.');
+  await expect(page.locator('#homepage-hero-scene')).toHaveAttribute('data-hero-render-state', 'static');
   await expect(page.locator('#homepage-hero-scene [data-hero-static-fallback]')).toBeVisible();
   await expect(page.locator('[data-scroll-story="grades"]')).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Quick learning links' })).toBeVisible();

@@ -94,6 +94,8 @@ assert.match(homepage, /bg-\[#2E7D32\] hover:bg-\[#1B5E20\] text-white/, 'homepa
 assert.match(homepage, /data-scroll-story="grades"/);
 assert.match(homepage, /data-scroll-story="notices"/);
 assert.match(hero3d, /new THREE\.WebGLRenderer/);
+assert.ok(hero3d.includes("getContext('webgl2'"), 'probe WebGL2 before constructing Three.js so unsupported browsers avoid console errors');
+assert.ok(hero3d.includes('data-hero-render-state={renderState}'), 'hero exposes its static/loading/ready progressive-enhancement state');
 assert.match(hero3d, /pointermove/);
 assert.match(hero3d, /prefers-reduced-motion:\s*reduce/);
 assert.match(hero3d, /new IntersectionObserver/);
