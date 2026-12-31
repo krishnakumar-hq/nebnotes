@@ -731,7 +731,7 @@ export function classifyEvent(
   }
 
   return {
-    id: `ev-${bsDate.year}-${bsDate.month}-${bsDate.day}-${title.replace(/\\s+/g, '-').toLowerCase().slice(0, 30)}`,
+    id: `ev-${bsDate.year}-${bsDate.month}-${bsDate.day}-${title.replace(/\s+/g, '-').toLowerCase().slice(0, 30)}`,
     title,
     nepaliTitle,
     category,
