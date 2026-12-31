@@ -34,7 +34,8 @@ export type CalendarEventCategory =
   | 'National Observances'
   | 'Board Examinations'
   | 'Academic Deadlines'
-  | 'Cultural Events';
+  | 'Cultural Events'
+  | 'Results';
 
 export type VerificationStatus =
   | 'official'
