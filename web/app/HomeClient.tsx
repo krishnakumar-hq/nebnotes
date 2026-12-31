@@ -147,7 +147,7 @@ export default function HomePage({ initialToday, gradeExplorer }: { initialToday
                 <Link
                   prefetch={false}
                   href="/grades"
-                  className="homepage-explore-grades-link inline-flex min-h-12 items-center justify-center space-x-2 rounded-full border border-[#B8DCC6] bg-white px-6 py-4 text-[14px] font-semibold text-[#246B45] shadow-apple-sm transition-all hover:-translate-y-0.5 hover:border-[#8FBFA0] hover:bg-[#F1F7F3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
+                  className="homepage-explore-grades-link inline-flex min-h-12 items-center justify-center space-x-2 rounded-full border border-[#B8DCC6] bg-white hover:bg-[#F1F7F3] px-6 py-4 text-[14px] font-semibold text-[#246B45] shadow-apple-sm transition-all hover:-translate-y-0.5 hover:border-[#8FBFA0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
                 >
                   <span>Explore All Grades (6–12)</span>
                   <ArrowRight className="h-4 w-4" />
@@ -155,7 +155,7 @@ export default function HomePage({ initialToday, gradeExplorer }: { initialToday
                 <Link
                   prefetch={false}
                   href="/bachelors/csit"
-                  className="inline-flex min-h-12 items-center justify-center space-x-2 rounded-full bg-[#2E7D32] px-6 py-4 text-[14px] font-semibold text-white transition-all hover:bg-[#21652A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
+                  className="inline-flex min-h-12 items-center justify-center space-x-2 rounded-full bg-[#2E7D32] hover:bg-[#1B5E20] text-white px-6 py-4 text-[14px] font-semibold transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
                 >
                   <span>TU B.Sc. CSIT</span>
                   <ArrowRight className="h-4 w-4" />
