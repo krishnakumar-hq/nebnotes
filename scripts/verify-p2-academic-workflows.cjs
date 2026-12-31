@@ -85,6 +85,30 @@ includes(importers, /def validate_openxml_archive\(/, 'Office ZIP containers mus
 includes(importers, /vbaproject\.bin/, 'Macro-enabled Office archives must be rejected.');
 exists('tools/python-studio/tests/test_p2_importers_and_backup.py');
 
+const packageApi = read('web/app/api/admin/academic-packages/route.ts');
+includes(packageApi, /academic_package_imports/, 'Academic package imports must use the existing migration-0019 audit table.');
+includes(packageApi, /requireReauthProof:\s*true/, 'Package staging must require a one-time reauthentication proof.');
+includes(packageApi, /payloadHash/, 'The one-time proof must be bound to the exact package payload.');
+includes(packageApi, /db\.batch\(statements\)/, 'All imported records and history must be written in one D1 batch.');
+includes(packageApi, /ELSE NULL END/, 'A missing package parent or content row must fail the D1 batch instead of silently omitting a record.');
+includes(packageApi, /ACADEMIC_PACKAGE_ALREADY_STAGED/, 'Repeated package hashes must not create duplicate drafts.');
+includes(packageApi, /programme === 'csit'/, 'CSIT exports must be directed to the existing CSIT authoring store, not misrouted into school content.');
+includes(packageApi, /MEDIA_OWNER_MISMATCH/, 'Imported managed media must be owned by the authenticated administrator.');
+includes(packageApi, /primaryOwnerOnly:\s*true/, 'Package imports must enforce the established primary-owner-only Admin API boundary.');
+
+const packageDashboard = read('web/app/admin/AdminDashboardClient.tsx');
+includes(packageDashboard, /\/api\/admin\/academic-packages/, 'The Admin import UI must call the atomic package API.');
+includes(packageDashboard, /academic_package_import_stage/, 'The Admin UI must request a package-specific reauthentication binding.');
+includes(packageDashboard, /handleBulkImport\(packageJson, proofToken\)/, 'The UI must submit the exact payload only after receiving the one-time proof.');
+const packagePanel = read('web/components/admin/AdminMcqAndImportPanel.tsx');
+includes(packagePanel, /Validate & Stage Private Drafts/, 'The Admin import action must clearly describe draft-only staging.');
+
+const siteContentIntegration = read('scripts/verify-site-content.ts');
+includes(siteContentIntegration, /stageAcademicPackage/, 'The package API must be covered by the managed-content integration suite.');
+includes(siteContentIntegration, /failedBatch/, 'The integration suite must cover a failed D1 batch.');
+includes(siteContentIntegration, /duplicateImport/, 'The integration suite must cover package idempotency.');
+includes(siteContentIntegration, /packagePublicRead/, 'The integration suite must prove imported drafts remain private.');
+
 const migrationGate = read('.github/workflows/d1-remote-migration-gate.yml');
 includes(migrationGate, /0019_p2_academic_workflows\.sql/, 'Preview migration gate must include migration 0019.');
 const slash = String.fromCharCode(92);
