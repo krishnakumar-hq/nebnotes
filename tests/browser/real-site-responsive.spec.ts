@@ -514,7 +514,7 @@ for (const route of pages) {
       if (route.name === 'academic-calendar') {
         // The calendar client is loaded dynamically and its event query is
         // asynchronous. Capture the real month grid, not either loading fallback.
-        await expect(page.getByRole('heading', { name: /Nepali–English Calendar/ })).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByRole('heading', { name: 'Academic calendar' })).toBeVisible({ timeout: 30_000 });
         await expect(page.getByRole('status', { name: 'Loading published academic events' })).toHaveCount(0, { timeout: 30_000 });
         await expect(page.locator('.calendar-content-transition')).toBeVisible();
       }
