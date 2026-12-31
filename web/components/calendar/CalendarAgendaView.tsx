@@ -1,18 +1,8 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
-import {
-  CalendarCategory,
-  CalendarEvent,
-  EventStatus,
-} from '../../../shared/data/academicCalendar';
-import {
-  CalendarEventItem,
-  CalendarLanguage,
-  DayCellData,
-} from '../../../shared/types/calendar';
-import { Filter, Calendar, ExternalLink, Sparkles, CheckCircle2 } from 'lucide-react';
-import { toNepaliDigits } from '../../../shared/utils/calendarEngine';
+import React, { useMemo, useState } from 'react';
+import { CalendarEventItem, CalendarLanguage } from '../../../shared/types/calendar';
+import { ExternalLink, Filter, Search } from 'lucide-react';
 
 interface CalendarAgendaViewProps {
   events: CalendarEventItem[];
@@ -20,231 +10,242 @@ interface CalendarAgendaViewProps {
   onSelectEventDate: (yearBS: number, monthBS: number, dayBS: number) => void;
 }
 
-const CATEGORIES = [
-  'All',
-  'Public Holidays',
-  'Religious Festivals',
-  'Board Examinations',
-  'Academic Deadlines',
-  'National Observances',
-  'Cultural Events',
-  'Results',
-] as const;
+function categoryLabel(category: string, isEn: boolean) {
+  if (isEn) {
+    return category === 'Results' ? 'Results' : category === 'School Events' ? 'School events' : category;
+  }
+  const labels: Record<string, string> = {
+    'Public Holidays': 'सार्वजनिक बिदा',
+    'Religious Festivals': 'धार्मिक पर्व',
+    'National Observances': 'राष्ट्रिय दिवस',
+    'Board Examinations': 'बोर्ड परीक्षा',
+    'Academic Deadlines': 'शैक्षिक समयसीमा',
+    'Cultural Events': 'सांस्कृतिक कार्यक्रम',
+    'School Events': 'विद्यालय कार्यक्रम',
+    'Results': 'नतिजा',
+  };
+  return labels[category] || category;
+}
 
-const GRADES = ['All', 'Grade 10 / SEE', 'Grade 11', 'Grade 12'] as const;
+function gradeLabel(grade: string, isEn: boolean) {
+  if (isEn) return grade;
+  const labels: Record<string, string> = {
+    'All': 'सबै तह',
+    'Grade 10 / SEE': 'कक्षा १० / एसईई',
+    'Grade 11': 'कक्षा ११',
+    'Grade 12': 'कक्षा १२',
+    'Grades 6–10': 'कक्षा ६–१०',
+  };
+  return labels[grade] || grade;
+}
 
-export function CalendarAgendaView({
-  events,
-  language,
-  onSelectEventDate,
-}: CalendarAgendaViewProps) {
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [selectedGrade, setSelectedGrade] = useState<string>('All');
+function scopeLabel(scope: string, isEn: boolean) {
+  if (isEn) return scope;
+  const labels: Record<string, string> = {
+    Nationwide: 'देशव्यापी',
+    'Kathmandu Valley': 'काठमाडौं उपत्यका',
+    'Community Specific': 'समुदाय विशेष',
+    Regional: 'क्षेत्रीय',
+    'Women Only': 'महिला कर्मचारीका लागि',
+    'Government Offices Only': 'सरकारी कार्यालय',
+  };
+  return labels[scope] || scope;
+}
 
+export function CalendarAgendaView({ events, language, onSelectEventDate }: CalendarAgendaViewProps) {
   const isEn = language === 'en';
-  const isNe = language === 'ne';
+  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [selectedGrade, setSelectedGrade] = useState('All');
+  const [query, setQuery] = useState('');
+
+  const availableCategories = useMemo(
+    () => Array.from(new Set(events.map((event) => event.category))).sort(),
+    [events]
+  );
+  const availableGrades = useMemo(
+    () => Array.from(new Set(events.map((event) => event.applicableGrade).filter((grade): grade is NonNullable<typeof grade> => Boolean(grade && grade !== 'All')))).sort(),
+    [events]
+  );
 
   const filtered = useMemo(() => {
-    return events.filter((e) => {
-      if (selectedCategory !== 'All' && e.category !== selectedCategory) return false;
-      if (
-        selectedGrade !== 'All' &&
-        e.applicableGrade &&
-        e.applicableGrade !== 'All' &&
-        e.applicableGrade !== selectedGrade
-      ) {
-        return false;
-      }
-      return true;
-    });
-  }, [events, selectedCategory, selectedGrade]);
+    const normalizedQuery = query.trim().toLocaleLowerCase();
+    return events
+      .filter((event) => {
+        if (selectedCategory !== 'All' && event.category !== selectedCategory) return false;
+        if (selectedGrade !== 'All' && event.applicableGrade !== selectedGrade) return false;
+        if (normalizedQuery) {
+          const title = isEn ? event.title : (event.nepaliTitle?.trim() || event.title);
+          const searchText = [title, event.category, event.officialSource, isEn ? event.description : '']
+            .join(' ').toLocaleLowerCase();
+          if (!searchText.includes(normalizedQuery)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => (a.startIsoDate || a.isoDate).localeCompare(b.startIsoDate || b.isoDate));
+  }, [events, selectedCategory, selectedGrade, query, isEn]);
+
+  const grouped = useMemo(() => {
+    const groups = new Map<string, CalendarEventItem[]>();
+    for (const event of filtered) {
+      const key = event.startIsoDate || event.isoDate;
+      const current = groups.get(key) || [];
+      current.push(event);
+      groups.set(key, current);
+    }
+    return Array.from(groups.entries()).sort(([a], [b]) => a.localeCompare(b));
+  }, [filtered]);
 
   return (
-    <div className="space-y-6">
-      {/* Filters Bar */}
-      <div className="bg-[#FAF8F8] p-4 sm:p-5 rounded-2xl border border-[#E5E5EA] space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-[#1D1D1F]">
-            <Filter className="w-4 h-4 text-[#0071E3]" />
-            <span>{isEn ? 'Filter Schedule' : 'कार्यक्रम छान्नुहोस्'}</span>
-          </div>
+    <section className="space-y-4" aria-label={isEn ? 'Calendar agenda' : 'पात्रो कार्यसूची'}>
+      <div className="space-y-3 rounded-2xl border border-[#E2E8E3] bg-white p-3 sm:p-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-2 text-sm font-bold text-[#17231B]">
+            <Filter className="h-4 w-4 text-[#176B45]" />
+            {isEn ? 'Filter events' : 'कार्यक्रम छान्नुहोस्'}
+          </span>
+          <span className="text-xs text-[#657269]">{filtered.length} {isEn ? 'matching events' : 'मिल्दो कार्यक्रम'}</span>
+        </div>
 
-          {/* Grade filter */}
-          <div className="flex items-center gap-1.5 text-xs">
-            <span className="text-[#86868B] font-medium hidden sm:inline">Grade:</span>
-            {GRADES.map((g) => (
+        <label className="relative block">
+          <span className="sr-only">{isEn ? 'Search events' : 'कार्यक्रम खोज्नुहोस्'}</span>
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#657269]" />
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={isEn ? 'Search event title, category or source' : 'कार्यक्रम, वर्ग वा स्रोतबाट खोज्नुहोस्'}
+            className="min-h-11 w-full rounded-lg border border-[#D6E0D8] bg-white pl-10 pr-3 text-sm text-[#17231B] placeholder:text-[#7B887F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B45]"
+          />
+        </label>
+
+        {availableCategories.length > 0 && (
+          <div className="flex flex-wrap gap-2" aria-label={isEn ? 'Event categories' : 'कार्यक्रमका वर्ग'}>
+            <button
+              type="button"
+              aria-pressed={selectedCategory === 'All'}
+              onClick={() => setSelectedCategory('All')}
+              className={[
+                'min-h-9 rounded-lg px-3 text-xs font-semibold',
+                selectedCategory === 'All' ? 'bg-[#176B45] text-white' : 'border border-[#D6E0D8] text-[#526057] hover:bg-[#F3F7F3]',
+              ].join(' ')}
+            >
+              {isEn ? 'All events' : 'सबै कार्यक्रम'}
+            </button>
+            {availableCategories.map((category) => (
               <button
-                key={g}
-                onClick={() => setSelectedGrade(g)}
-                className={`px-3 py-1 rounded-full font-semibold transition-all ${
-                  selectedGrade === g
-                    ? 'bg-[#0071E3] text-white shadow-apple-sm'
-                    : 'bg-white text-[#6E6E73] hover:text-[#1D1D1F] border border-[#E5E5EA]'
-                }`}
+                key={category}
+                type="button"
+                aria-pressed={selectedCategory === category}
+                onClick={() => setSelectedCategory(category)}
+                className={[
+                  'min-h-9 rounded-lg border px-3 text-xs font-semibold',
+                  selectedCategory === category ? 'border-[#176B45] bg-[#EDF5EF] text-[#145638]' : 'border-[#D6E0D8] text-[#526057] hover:bg-[#F3F7F3]',
+                ].join(' ')}
               >
-                {g}
+                {categoryLabel(category, isEn)}
               </button>
             ))}
           </div>
-        </div>
+        )}
 
-        {/* Category Pills */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setSelectedCategory(cat)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all shrink-0 ${
-                selectedCategory === cat
-                  ? 'bg-[#1D1D1F] text-white shadow-apple-sm'
-                  : 'bg-white text-[#6E6E73] hover:text-[#1D1D1F] border border-[#E5E5EA]'
-              }`}
+        {availableGrades.length > 0 && (
+          <label className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#526057]">
+            <span>{isEn ? 'Academic level' : 'शैक्षिक तह'}</span>
+            <select
+              value={selectedGrade}
+              onChange={(event) => setSelectedGrade(event.target.value)}
+              className="min-h-10 max-w-full rounded-lg border border-[#D6E0D8] bg-white px-3 text-sm text-[#17231B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B45]"
             >
-              {cat}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Events List */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between px-1">
-          <h3 className="text-lg font-bold text-[#1D1D1F] tracking-tight">
-            {isEn ? 'All Scheduled Events' : 'सम्पूर्ण कार्यक्रम तथा बिदा तालिका'} ({filtered.length})
-          </h3>
-          <span className="text-xs text-[#86868B]">
-            {isEn ? 'Chronological Order' : 'कालक्रम अनुसार'}
-          </span>
-        </div>
-
-        {filtered.length > 0 ? (
-          <div className="space-y-4">
-            {filtered.map((item) => {
-              const isExam =
-                item.category === 'Board Examinations' || item.category === 'Academic Deadlines' || item.category === 'Results';
-              const isHoliday = item.isPublicHoliday;
-
-              return (
-                <div
-                  key={item.id}
-                  onClick={() => onSelectEventDate(item.yearBS, item.monthBS, item.dayBS)}
-                  className={`bg-white rounded-2xl border p-5 sm:p-6 shadow-apple-sm transition-all duration-200 cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-5 hover:shadow-apple-md ${
-                    isHoliday
-                      ? 'border-[#D32F2F]/30 hover:border-[#D32F2F]'
-                      : isExam
-                      ? 'border-[#0071E3]/30 hover:border-[#0071E3]'
-                      : 'border-[#D97706]/30 hover:border-[#D97706]'
-                  }`}
-                >
-                  <div className="space-y-2.5 max-w-2xl">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${
-                          isHoliday
-                            ? 'bg-[#D32F2F]/10 text-[#D32F2F] border border-[#D32F2F]/20'
-                            : isExam
-                            ? 'bg-[#0071E3]/10 text-[#0071E3] border border-[#0071E3]/20'
-                            : 'bg-[#D97706]/10 text-[#D97706] border border-[#D97706]/20'
-                        }`}
-                      >
-                        {item.holidayClassification || item.category}
-                      </span>
-
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA]">
-                        {item.scope}
-                      </span>
-
-                      {item.applicableGrade && item.applicableGrade !== 'All' && (
-                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA]">
-                          {item.applicableGrade}
-                        </span>
-                      )}
-
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
-                          item.verificationStatus === 'official'
-                            ? 'bg-[#2E7D32]/10 text-[#2E7D32] border-[#2E7D32]/20'
-                            : item.verificationStatus === 'cross_checked'
-                            ? 'bg-[#0071E3]/10 text-[#0071E3] border-[#0071E3]/20'
-                            : item.verificationStatus === 'provisional'
-                            ? 'bg-[#D97706]/10 text-[#B45309] border-[#D97706]/20'
-                            : 'bg-[#F5F5F7] text-[#6E6E73] border-[#E5E5EA]'
-                        }`}
-                      >
-                        {item.verificationStatus === 'official'
-                          ? 'Official'
-                          : item.verificationStatus === 'cross_checked'
-                          ? 'Cross-checked'
-                          : item.verificationStatus === 'provisional'
-                          ? 'Provisional'
-                          : 'Unverified'}
-                      </span>
-                      {item.status && (
-                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA]">
-                          {item.status}
-                        </span>
-                      )}
-                    </div>
-
-                    <div>
-                      <h4 className="text-xl sm:text-2xl font-bold text-[#1D1D1F] tracking-tight">
-                        {item.nepaliTitle && item.nepaliTitle !== item.title ? (
-                          <>
-                            <span>{item.nepaliTitle}</span>
-                            <span className="text-sm font-normal text-[#6E6E73] block mt-0.5">
-                              {item.title}
-                            </span>
-                          </>
-                        ) : (
-                          item.title
-                        )}
-                      </h4>
-                    </div>
-
-                    <p className="text-xs sm:text-sm text-[#3A3A3C] leading-relaxed">
-                      {item.description}
-                    </p>
-
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#86868B]">
-                      <span>
-                        Source: <span className="font-semibold text-[#1D1D1F]">{item.officialSource}</span> (Last checked {item.lastVerifiedDate})
-                      </span>
-                      {item.sourceUrl && (
-                        <a
-                          href={item.sourceUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(event) => event.stopPropagation()}
-                          className="inline-flex items-center gap-1 font-semibold text-[#0071E3] hover:underline"
-                        >
-                          View source <ExternalLink className="h-3 w-3" />
-                        </a>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Date Badge Box */}
-                  <div className="shrink-0 bg-[#F5F5F7] p-4 sm:p-5 rounded-2xl border border-[#E5E5EA] text-center md:min-w-[220px] flex flex-col justify-center space-y-1">
-                    <span className="text-[11px] font-bold text-[#86868B] uppercase tracking-wider">
-                      Bikram Sambat
-                    </span>
-                    <span className="text-base sm:text-lg font-bold text-[#1D1D1F]">
-                      {item.dateBS}
-                    </span>
-                    <span className="text-xs text-[#6E6E73] pt-1 border-t border-[#E5E5EA]">
-                      A.D.: {item.dateAD}
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="p-12 text-center rounded-2xl border border-dashed border-[#E5E5EA] text-xs text-[#86868B]">
-            No scheduled events match the current category and grade filters.
-          </div>
+              <option value="All">{isEn ? 'All supported levels' : 'सबै उपलब्ध तह'}</option>
+              {availableGrades.map((grade) => <option key={grade} value={grade}>{gradeLabel(grade, isEn)}</option>)}
+            </select>
+          </label>
         )}
       </div>
-    </div>
+
+      {grouped.length ? (
+        <div className="space-y-5">
+          {grouped.map(([dateKey, items]) => (
+            <section key={dateKey} className="space-y-2">
+              <h3 className="sticky top-0 z-[1] border-b border-[#E2E8E3] bg-[#F5F8F5]/95 px-1 py-2 text-sm font-bold text-[#405046] backdrop-blur-sm">
+                {isEn ? (items[0].dateAD || dateKey) : (items[0].dateBS || dateKey)}
+              </h3>
+              <div className="space-y-2">
+                {items.map((event) => {
+                  const title = isEn ? event.title : (event.nepaliTitle?.trim() || event.title);
+                  const isAcademic = event.category === 'Board Examinations' ||
+                    event.category === 'Academic Deadlines' || event.category === 'Results';
+                  return (
+                    <article key={event.id} className="rounded-xl border border-[#E2E8E3] bg-white p-4 shadow-sm">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className={[
+                          'rounded-md px-2 py-1 text-[11px] font-semibold',
+                          event.isPublicHoliday ? 'bg-[#FCE9E8] text-[#922018]' :
+                            isAcademic ? 'bg-[#EAF1FB] text-[#174A83]' : 'bg-[#F4F0E5] text-[#76520E]',
+                        ].join(' ')}>
+                          {categoryLabel(event.category, isEn)}
+                        </span>
+                        {event.scope && <span className="text-xs text-[#657269]">{scopeLabel(event.scope, isEn)}</span>}
+                        {event.applicableGrade && event.applicableGrade !== 'All' && (
+                          <span className="text-xs text-[#657269]">{gradeLabel(event.applicableGrade, isEn)}</span>
+                        )}
+                        <span className={[
+                          'text-[11px] font-semibold',
+                          event.verificationStatus === 'official' ? 'text-[#176B45]' :
+                            event.verificationStatus === 'cross_checked' ? 'text-[#245C9A]' :
+                              event.verificationStatus === 'provisional' ? 'text-[#8A5B0B]' : 'text-[#657269]',
+                        ].join(' ')}>
+                          {event.verificationStatus === 'official'
+                            ? (isEn ? 'Official' : 'आधिकारिक')
+                            : event.verificationStatus === 'cross_checked'
+                              ? (isEn ? 'Cross-checked' : 'दोहोर्‍याएर जाँच')
+                              : event.verificationStatus === 'provisional'
+                                ? (isEn ? 'Provisional' : 'प्रारम्भिक')
+                                : (isEn ? 'Unverified' : 'अपुष्ट')}
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => onSelectEventDate(event.yearBS, event.monthBS, event.dayBS)}
+                        className="mt-2 block min-h-10 w-full break-words text-left text-base font-bold leading-snug text-[#17231B] hover:text-[#176B45] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B45]"
+                      >
+                        {title}
+                      </button>
+
+                      {isEn && event.description && (
+                        <p className="mt-1 text-sm leading-relaxed text-[#526057]">{event.description}</p>
+                      )}
+
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#E8EEE9] pt-2 text-[11px] text-[#657269]">
+                        <span>
+                          {isEn ? 'Source: ' : 'स्रोत: '}
+                          <strong className="font-semibold text-[#405046]">{event.officialSource}</strong>
+                          {event.lastVerifiedDate ? ' · ' + (isEn ? 'Checked: ' : 'जाँच: ') + event.lastVerifiedDate : ''}
+                        </span>
+                        {event.sourceUrl && (event.sourceUrl.startsWith('https://') || event.sourceUrl.startsWith('/')) && (
+                          <a
+                            href={event.sourceUrl}
+                            target={event.sourceUrl.startsWith('https://') ? '_blank' : undefined}
+                            rel={event.sourceUrl.startsWith('https://') ? 'noopener noreferrer' : undefined}
+                            className="inline-flex min-h-9 items-center gap-1 font-semibold text-[#176B45] underline-offset-2 hover:underline"
+                          >
+                            {isEn ? 'Original notice' : 'मूल सूचना'} <ExternalLink className="h-3 w-3" />
+                          </a>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-xl border border-dashed border-[#D6E0D8] bg-white p-8 text-center text-sm text-[#657269]">
+          {isEn ? 'No events match these filters.' : 'यी छनोटसँग मिल्ने कार्यक्रम भेटिएनन्।'}
+        </div>
+      )}
+    </section>
   );
 }
