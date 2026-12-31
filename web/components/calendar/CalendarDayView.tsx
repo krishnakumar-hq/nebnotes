@@ -73,7 +73,7 @@ export function CalendarDayView({ dayInfo, language, onOpenDetails }: CalendarDa
                           event.category === 'Results' ? (isEn ? 'Result' : 'नतिजा') :
                             (isEn ? 'Event' : 'कार्यक्रम')}
                   </span>
-                  {event.applicableGrade && <span className="text-xs text-[#657269]">{event.applicableGrade}</span>}
+                  {event.applicableGrade && <span className="text-xs text-[#657269]">{audienceName(event.applicableGrade)}</span>}
                 </div>
                 <h4 className="break-words font-semibold text-[#17231B]">{titleFor(event)}</h4>
                 {isEn && event.description && <p className="text-sm leading-relaxed text-[#526057]">{event.description}</p>}
