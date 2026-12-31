@@ -287,7 +287,7 @@ export function CalendarDateConverter({
           <div className="pt-2">
             <label className="text-[11px] font-medium text-[#86868B] block mb-1">
               {isEn
-                ? 'Or type date with English or Nepali numerals (e.g. 2083-08-06 or २०८३/०८/०६):'
+                ? 'Or type a date using English numerals (e.g. 2083-08-06):'
                 : 'वा सिधै मिति टाइप गर्नुहोस् (जस्तै २०८३-०८-०६):'}
             </label>
             <div className="flex gap-2">
