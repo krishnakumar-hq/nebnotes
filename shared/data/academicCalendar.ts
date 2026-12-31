@@ -1352,8 +1352,7 @@ export const ACADEMIC_CALENDAR_EVENTS: CalendarEvent[] = [
     lastVerifiedDate: '2026-12-31',
     verificationStatus: 'official',
     description: 'Last date for Grade 11 student registration submission with the prescribed late fee was Mangsir 1, 2083.',
-  },,
-
+  },
   {
     id: 'exam-2083-g12-online-form-entry-window',
     title: 'NEB Grade 12 Online Examination Form Entry Window',
