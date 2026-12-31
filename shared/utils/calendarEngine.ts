@@ -843,6 +843,7 @@ export function getDailyCalendarInfo(yearBS: number, monthBS: number, dayBS: num
             : ac.category === 'National Observances'
             ? 'National / International Day'
             : 'Academic Milestone',
+        status: ac.status,
         isPublicHoliday: ac.category === 'Public Holidays' && yearBS >= 2077 && yearBS <= 2083,
         isWeeklyHoliday,
         dateBS: ac.dateBS,
