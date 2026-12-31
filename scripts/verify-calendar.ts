@@ -629,5 +629,21 @@ const newYear2084Event = newYear2084.events.find((event) => event.id === 'hol-20
 assert(newYear2084Event?.verificationStatus === 'provisional', 'New Year 2084 carries an explicit provisional status');
 assert(newYear2084Event?.isPublicHoliday === false, 'New Year 2084 observance is not a gazetted holiday yet');
 
+
+// 14. Explicit SEE period overview and Grade 12 online-entry dates.
+const seePeriod = ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'exam-2083-see-board-exam-window');
+assert(seePeriod?.isoDate === '2027-03-11', 'SEE 2083 overview starts on Falgun 27');
+assert(seePeriod?.dateAD.includes('March 11 to March 20, 2027'), 'SEE overview records the full official examination period');
+const seeRestDay = getDailyCalendarInfo(2083, 11, 29);
+assert(
+  !seeRestDay.events.some((event) => event.id === 'exam-2083-see-board-exam-window'),
+  'SEE overall overview is not repeated as an exam on the Falgun 29 rest day'
+);
+const onlineEntry = ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'exam-2083-g12-online-form-entry-window');
+assert(
+  onlineEntry?.startIsoDate === '2026-12-30' && onlineEntry?.endIsoDate === '2027-02-08',
+  'Grade 12 online application-entry window matches Poush 15 through Magh 25'
+);
+
 console.log(`🎉 ALL CALENDAR TESTS PASSED! (${passedTests}/${totalTests} tests successful)`);
 console.log('====================================================\n');
