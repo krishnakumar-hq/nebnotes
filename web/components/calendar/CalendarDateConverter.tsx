@@ -50,7 +50,6 @@ export function CalendarDateConverter({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const isEn = language === 'en';
-  const isNe = language === 'ne';
 
   // Compute conversion result
   const { conversionResult, conversionError } = useMemo(() => {
