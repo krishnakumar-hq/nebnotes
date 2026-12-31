@@ -598,6 +598,10 @@ export function classifyEvent(
   const title = rawEvent.en || rawEvent.np;
   const nepaliTitle = rawEvent.np;
 
+  const isVerifiedCalendarYear = bsDate.year >= 2077 && bsDate.year <= 2083;
+  // Future Patro flags are projections until MOHA publishes that year's gazetted list.
+  const isOfficialPatroPublicHoliday = isPatroPublicHoliday && isVerifiedCalendarYear;
+
   let scope: CalendarHolidayScope = 'Nationwide';
   let holidayClassification: CalendarHolidayClassification = 'Religious Observance';
   let category: CalendarEventCategory = 'Religious Festivals';
@@ -607,50 +611,95 @@ export function classifyEvent(
 
   const isValley =
     lowerTitle.includes('kathmandu valley') ||
+    lowerTitle.includes('indra jatra') ||
+    lowerTitle.includes('ghode jatra') ||
+    lowerTitle.includes('bhoto jatra') ||
     lowerNp.includes('काठमाडौं उपत्यका') ||
-    lowerNp.includes('उपत्यका बिदा');
+    lowerNp.includes('उपत्यका बिदा') ||
+    lowerNp.includes('इन्द्र जात्रा') ||
+    lowerNp.includes('घोडेजात्रा') ||
+    lowerNp.includes('भोटो जात्रा');
 
   const isWomen =
     lowerTitle.includes('women') ||
+    lowerTitle.includes('female employees') ||
     lowerNp.includes('महिला') ||
     lowerNp.includes('तीज') ||
     lowerNp.includes('जितिया');
 
   const isCommunity =
     lowerTitle.includes('only') ||
-    lowerNp.includes('मात्र') ||
-    lowerTitle.includes('sikhs') ||
     lowerTitle.includes('kirat') ||
-    lowerTitle.includes('special ability') ||
+    lowerTitle.includes('sikh') ||
+    lowerTitle.includes('tharu') ||
+    lowerTitle.includes('newar') ||
+    lowerTitle.includes('gai jatra') ||
+    lowerTitle.includes('mha puja') ||
+    lowerTitle.includes('yomari') ||
+    lowerTitle.includes('jyapu') ||
+    lowerTitle.includes('chhath') ||
+    lowerTitle.includes('maghi') ||
+    lowerTitle.includes('losar') ||
+    lowerTitle.includes('lhosar') ||
+    lowerTitle.includes('udhhauli') ||
+    lowerTitle.includes('udhouli') ||
+    lowerTitle.includes('gaura') ||
+    lowerTitle.includes('siruwa') ||
+    lowerTitle.includes('eid') ||
+    lowerTitle.includes('bakr') ||
+    lowerNp.includes('मात्र') ||
     lowerNp.includes('मुस्लिम') ||
     lowerNp.includes('थारु') ||
     lowerNp.includes('ल्होसार') ||
-    lowerNp.includes('ल्होछार');
+    lowerNp.includes('ल्होछार') ||
+    lowerNp.includes('गाईजात्रा') ||
+    lowerNp.includes('म्हः पूजा') ||
+    lowerNp.includes('उधौली');
+
+  const isRegionalFestival =
+    lowerTitle.includes('hilly district') ||
+    lowerTitle.includes('mountain district') ||
+    lowerTitle.includes('terai district') ||
+    lowerTitle.includes('fagu purnima') ||
+    lowerTitle.includes('holi') ||
+    lowerNp.includes('पहाडी जिल्ला') ||
+    lowerNp.includes('हिमाली जिल्ला') ||
+    lowerNp.includes('तराई जिल्ला') ||
+    lowerNp.includes('फागु पूर्णिमा');
+
+  const isNationalDay =
+    lowerTitle.includes('day') ||
+    lowerTitle.includes('new year') ||
+    lowerTitle.includes('republic') ||
+    lowerTitle.includes('democracy') ||
+    lowerTitle.includes('martyrs') ||
+    lowerTitle.includes('constitution') ||
+    lowerNp.includes('दिवस') ||
+    lowerNp.includes('जयन्ती');
 
   if (isValley) {
     scope = 'Kathmandu Valley';
-    holidayClassification = 'Regional Holiday (Kathmandu Valley)';
-    category = isPatroPublicHoliday ? 'Public Holidays' : 'Cultural Events';
+    holidayClassification = isVerifiedCalendarYear ? 'Regional Holiday (Kathmandu Valley)' : 'Religious Observance';
+    category = isOfficialPatroPublicHoliday ? 'Public Holidays' : 'Cultural Events';
   } else if (isWomen) {
     scope = 'Women Only';
-    holidayClassification = 'Women-Specific Holiday';
-    category = isPatroPublicHoliday ? 'Public Holidays' : 'Religious Festivals';
+    holidayClassification = isVerifiedCalendarYear ? 'Women-Specific Holiday' : 'Religious Observance';
+    category = isOfficialPatroPublicHoliday ? 'Public Holidays' : 'Religious Festivals';
+  } else if (isRegionalFestival) {
+    scope = 'Regional';
+    holidayClassification = isVerifiedCalendarYear ? 'Community-Specific Holiday' : 'Religious Observance';
+    category = isOfficialPatroPublicHoliday ? 'Public Holidays' : 'Cultural Events';
   } else if (isCommunity) {
     scope = 'Community Specific';
-    holidayClassification = 'Community-Specific Holiday';
-    category = isPatroPublicHoliday ? 'Public Holidays' : 'Cultural Events';
-  } else if (isPatroPublicHoliday) {
+    holidayClassification = isVerifiedCalendarYear ? 'Community-Specific Holiday' : 'Religious Observance';
+    category = isOfficialPatroPublicHoliday ? 'Public Holidays' : 'Cultural Events';
+  } else if (isOfficialPatroPublicHoliday) {
     scope = 'Nationwide';
     holidayClassification = 'Nationwide Public Holiday';
     category = 'Public Holidays';
-  } else if (
-    lowerTitle.includes('day') ||
-    lowerNp.includes('दिवस') ||
-    lowerTitle.includes('jayanti') ||
-    lowerNp.includes('जयन्ती')
-  ) {
+  } else if (isNationalDay) {
     scope = 'Nationwide';
-    holidayClassification = 'National / International Day';
+    holidayClassification = isVerifiedCalendarYear ? 'National / International Day' : 'Religious Observance';
     category = 'National Observances';
   } else if (lowerTitle.includes('brata') || lowerNp.includes('व्रत') || lowerNp.includes('पूजा')) {
     scope = 'Nationwide';
@@ -662,12 +711,16 @@ export function classifyEvent(
   const dateBS = `${toNepaliDigits(bsDate.year)} ${BS_MONTHS_NE[bsDate.month - 1]} ${toNepaliDigits(bsDate.day)}`;
   const dateAD = `${AD_MONTHS_EN[adDate.month - 1]} ${adDate.day}, ${adDate.year}`;
 
-  // Honest Provenance Tracking
+  // A future year is never labelled as a gazetted holiday before MOHA publishes its notice.
   let officialSource = 'Nepal Panchanga Nirnayak Bikas Samiti Approved Almanac';
   let sourceUrl: string | undefined = 'https://npns.gov.np/';
   let verificationStatus: VerificationStatus = 'official';
 
-  if (isPatroPublicHoliday) {
+  if (!isVerifiedCalendarYear) {
+    officialSource = 'Projected Astronomical / Observance Calendar';
+    sourceUrl = undefined;
+    verificationStatus = 'provisional';
+  } else if (isOfficialPatroPublicHoliday) {
     officialSource = 'Government of Nepal, Ministry of Home Affairs (MOHA) Gazette';
     sourceUrl = 'https://moha.gov.np/en/page/government-and-public-holidays-in-2083';
     verificationStatus = 'official';
@@ -675,20 +728,16 @@ export function classifyEvent(
     officialSource = 'National / UN Observance Calendar Record';
     sourceUrl = undefined;
     verificationStatus = 'cross_checked';
-  } else if (bsDate.year < 2077 || bsDate.year > 2083) {
-    officialSource = 'Projected Astronomical / Observance Calendar';
-    sourceUrl = undefined;
-    verificationStatus = 'provisional';
   }
 
   return {
-    id: `ev-${bsDate.year}-${bsDate.month}-${bsDate.day}-${title.replace(/\s+/g, '-').toLowerCase().slice(0, 30)}`,
+    id: `ev-${bsDate.year}-${bsDate.month}-${bsDate.day}-${title.replace(/\\s+/g, '-').toLowerCase().slice(0, 30)}`,
     title,
     nepaliTitle,
     category,
     scope,
     holidayClassification,
-    isPublicHoliday: isPatroPublicHoliday,
+    isPublicHoliday: isOfficialPatroPublicHoliday,
     dateBS,
     dateAD,
     isoDate,
@@ -700,9 +749,11 @@ export function classifyEvent(
     dayAD: adDate.day,
     officialSource,
     sourceUrl,
-    lastVerifiedDate: '2026-11-22',
+    lastVerifiedDate: '2026-12-31',
     verificationStatus,
-    description: `${nepaliTitle} (${title}) observed in Nepal under official calendar schedule.`,
+    description: isVerifiedCalendarYear
+      ? `${nepaliTitle} (${title}) observed in Nepal under the published calendar / government holiday record.`
+      : `${nepaliTitle} (${title}) is a provisional 2084 B.S. observance date. It is not a confirmed government-office or school holiday until the 2084 MOHA notice is published.`,
   };
 }
 
@@ -738,7 +789,7 @@ export function getDailyCalendarInfo(yearBS: number, monthBS: number, dayBS: num
 
   // Map Patro events
   const events: CalendarEventItem[] = patroInfo.events.map((ev) =>
-    classifyEvent(ev, patroInfo.isPublicHoliday, bsDate, adDate)
+    classifyEvent(ev, patroInfo.isPublicHoliday && yearBS >= 2077 && yearBS <= 2083, bsDate, adDate)
   );
 
   // Merge Academic and Board Examination Milestones and Multi-day Holiday Windows
@@ -768,11 +819,31 @@ export function getDailyCalendarInfo(yearBS: number, monthBS: number, dayBS: num
             ? 'Public Holidays'
             : ac.category === 'Board Examinations'
             ? 'Board Examinations'
+            : ac.category === 'Religious Festivals'
+            ? 'Religious Festivals'
+            : ac.category === 'National Observances'
+            ? 'National Observances'
+            : ac.category === 'Cultural Events'
+            ? 'Cultural Events'
+            : ac.category === 'Results'
+            ? 'Results'
             : 'Academic Deadlines',
         scope: ac.scope as CalendarHolidayScope,
         holidayClassification:
-          ac.category === 'Public Holidays' ? 'Nationwide Public Holiday' : 'Academic Milestone',
-        isPublicHoliday: ac.category === 'Public Holidays',
+          ac.category === 'Public Holidays'
+            ? ac.scope === 'Women Only'
+              ? 'Women-Specific Holiday'
+              : ac.scope === 'Kathmandu Valley Only'
+              ? 'Regional Holiday (Kathmandu Valley)'
+              : ac.scope === 'Religious Community Specific' || ac.scope === 'Provincial / Community'
+              ? 'Community-Specific Holiday'
+              : 'Nationwide Public Holiday'
+            : ac.category === 'Religious Festivals' || ac.category === 'Cultural Events'
+            ? 'Religious Observance'
+            : ac.category === 'National Observances'
+            ? 'National / International Day'
+            : 'Academic Milestone',
+        isPublicHoliday: ac.category === 'Public Holidays' && yearBS >= 2077 && yearBS <= 2083,
         isWeeklyHoliday,
         dateBS: ac.dateBS,
         dateAD: ac.dateAD,
@@ -804,7 +875,7 @@ export function getDailyCalendarInfo(yearBS: number, monthBS: number, dayBS: num
 
   // Separate Gazetted Public Holiday from Saturday Weekly Holiday
   const primaryHoliday = events.find((e) => e.isPublicHoliday);
-  const isPublicHoliday = Boolean(primaryHoliday) || patroInfo.isPublicHoliday;
+  const isVerifiedCalendarYear = yearBS >= 2077 && yearBS <= 2083;\n  const isPublicHoliday = isVerifiedCalendarYear && (Boolean(primaryHoliday) || patroInfo.isPublicHoliday);
 
   let holidayClassification = primaryHoliday?.holidayClassification;
   if (!holidayClassification) {
