@@ -43,13 +43,14 @@ export function CalendarMonthGrid({
         {weekdays.map((weekday, index) => (
           <div
             key={weekday}
+            aria-label={allWeekdays[index]}
             className={[
               'calendar-weekday-label min-w-0 py-2.5 text-[11px] font-bold sm:py-3 sm:text-xs',
               index === 6 ? 'text-[#B42318]' : 'text-[#59665D]',
             ].join(' ')}
           >
-            {weekday}
-            <span className="sr-only"> {allWeekdays[index]}</span>
+            <span className="sm:hidden">{weekday}</span>
+            <span className="hidden sm:inline">{allWeekdays[index]}</span>
           </div>
         ))}
       </div>
@@ -64,10 +65,17 @@ export function CalendarMonthGrid({
             event.category === 'Academic Deadlines' ||
             event.category === 'Results'
           );
-          const number = systemMode === 'BS'
+          const primaryNumber = systemMode === 'BS'
             ? (isEn ? String(day.dayBS) : toNepaliDigits(day.dayBS))
             : (isEn ? String(day.dayAD) : toNepaliDigits(day.dayAD));
-          const accessibleDate = isEn ? day.formattedAD_EN : day.formattedBS_NE;
+          const secondaryDay = systemMode === 'BS' ? day.dayAD : day.dayBS;
+          const secondaryMonth = systemMode === 'BS'
+            ? (isEn ? day.monthNameEnAD : day.monthNameNeAD)
+            : (isEn ? day.monthNameEnBS : day.monthNameNeBS);
+          const secondaryNumber = isEn ? String(secondaryDay) : toNepaliDigits(secondaryDay);
+          const accessibleDate = isEn
+            ? day.formattedAD_EN + '. ' + day.formattedBS_EN
+            : day.formattedBS_NE + '। ' + day.formattedAD_NE;
           const eventNames = day.events.map((event) =>
             isEn ? event.title : (event.nepaliTitle?.trim() || event.title)
           );
@@ -80,31 +88,31 @@ export function CalendarMonthGrid({
               aria-pressed={Boolean(isSelected)}
               aria-current={day.isToday ? 'date' : undefined}
               aria-label={[
-                number,
+                primaryNumber,
                 accessibleDate,
                 eventNames.length ? (isEn ? eventNames.join(', ') : eventNames.join('、')) : '',
               ].filter(Boolean).join('. ')}
               onClick={() => onSelectDate(day)}
               className={[
-                'group relative flex min-h-[58px] min-w-0 flex-col gap-1 p-1 text-left transition-colors',
+                'group relative flex min-h-[72px] min-w-0 flex-col gap-1 p-1 text-left transition-colors',
                 'focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#176B45]',
                 'sm:min-h-[116px] sm:gap-2 sm:p-2',
                 !day.isCurrentMonth ? 'bg-[#F8FAF8] text-[#98A39B]' : 'bg-white hover:bg-[#F6F9F6]',
                 isSelected ? 'z-[1] border-inset bg-[#EDF5EF] outline outline-1 outline-[#176B45]' : '',
               ].join(' ')}
             >
-              <span className="flex w-full items-center justify-center sm:justify-start">
-                <span
-                  className={[
-                    'calendar-day-number inline-flex h-7 min-w-7 items-center justify-center rounded-full px-1 text-xs font-bold sm:h-8 sm:min-w-8 sm:text-sm',
-                    day.isToday
-                      ? 'bg-[#176B45] text-white'
-                      : hasHoliday || isSaturday
-                        ? 'calendar-day-number--holiday text-[#B42318]'
-                        : day.isCurrentMonth ? 'text-[#17231B]' : 'calendar-day-number--muted text-[#98A39B]',
-                  ].join(' ')}
-                >
-                  {number}
+              <span className="flex w-full min-w-0 flex-col items-center justify-center gap-0.5 sm:items-start">
+                <span className={[
+                  'calendar-day-number inline-flex h-7 min-w-7 items-center justify-center rounded-full px-1 text-sm font-bold tabular-nums sm:h-8 sm:min-w-8 sm:text-base',
+                  day.isToday ? 'bg-[#176B45] text-white'
+                    : hasHoliday || isSaturday ? 'calendar-day-number--holiday text-[#B42318]'
+                    : day.isCurrentMonth ? 'text-[#17231B]' : 'calendar-day-number--muted text-[#98A39B]',
+                ].join(' ')}>
+                  {primaryNumber}
+                </span>
+                <span className="calendar-day-secondary flex min-w-0 max-w-full flex-col items-center text-center text-[10px] leading-3 text-[#657269] sm:flex-row sm:gap-1 sm:text-[11px] sm:leading-normal sm:text-left">
+                  <span className="shrink-0 tabular-nums">{secondaryNumber}</span>
+                  <span className="max-w-full whitespace-normal break-words">{secondaryMonth}</span>
                 </span>
               </span>
 
