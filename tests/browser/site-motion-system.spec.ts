@@ -227,11 +227,16 @@ test('grade, notice and calendar controls announce their selected state', async 
 
   await page.goto('/calendar');
   const english = page.getByRole('button', { name: 'English' });
-  const nepali = page.getByRole('button', { name: 'Nepali' });
+  const nepali = page.getByRole('button', { name: 'नेपाली' });
   await expect(english).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.calendar-day-number').first()).toBeVisible();
+  await expect(page.locator('.calendar-day-secondary').first()).toBeVisible();
   await nepali.click();
   await expect(nepali).toHaveAttribute('aria-pressed', 'true');
   await expect(english).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.calendar-day-number').first()).toBeVisible();
+  await expect(page.locator('.calendar-day-secondary').first()).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Calendar views' })).toHaveCount(0);
 });
 
 test('sign-in password visibility is a semantic toggle and does not submit credentials', async ({ page }) => {
