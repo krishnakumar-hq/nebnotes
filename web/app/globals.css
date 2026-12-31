@@ -3894,7 +3894,10 @@ html[data-theme="dark"] .calendar-day-modal-panel :is(button, a):focus-visible {
     padding-inline: .75rem;
   }
   .calendar-page .calendar-month-grid button {
-    min-height: 3.5rem;
+    min-height: 4.5rem;
+  }
+  .calendar-page .calendar-month-grid .calendar-day-secondary {
+    min-height: 1.5rem;
   }
 }
 
