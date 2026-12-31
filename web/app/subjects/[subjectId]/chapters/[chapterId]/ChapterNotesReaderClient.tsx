@@ -291,7 +291,11 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
     if (window.location.hash !== nextHash) {
       window.history.pushState(null, '', nextHash);
     }
-    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    // Use an immediate, explicit jump. A previous smooth-scroll animation can
+    // otherwise continue after a second section click and overwrite the new
+    // active state while the user or scroll spy is already at the next target.
+    target.scrollIntoView({ behavior: 'instant', block: 'start' });
   };
   const [searchQuery, setSearchQuery] = useState<string>('');
 

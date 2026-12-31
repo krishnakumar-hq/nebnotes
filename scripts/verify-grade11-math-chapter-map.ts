@@ -253,10 +253,14 @@ assert(chapterPage.includes("activateSectionFromNavigation('questions', 'section
 assert(
   chapterPage.includes('event.preventDefault()')
     && chapterPage.includes('window.history.pushState')
-    && chapterPage.includes("target.scrollIntoView({ behavior: 'smooth', block: 'start' })")
+    && chapterPage.includes("target.scrollIntoView({ behavior: 'instant', block: 'start' })")
     && chapterPage.includes('sectionNavigationOverrideRef.current = section')
     && chapterPage.includes('setActiveLearningSection(section)')
-    && chapterPage.includes("window.addEventListener('wheel', releaseNavigationOverride"),
+    && chapterPage.includes("window.addEventListener('wheel', scheduleNavigationOverrideRelease, { passive: true })")
+    && chapterPage.includes("window.addEventListener('touchstart', scheduleNavigationOverrideRelease, { passive: true })")
+    && chapterPage.includes("window.addEventListener('scroll', handleReaderScroll, { passive: true })")
+    && chapterPage.includes("window.setTimeout(finishNavigationOverride, 180)")
+    && chapterPage.includes('sectionNavigationOverrideRef.current = null'),
   'Explicit section navigation updates the URL and active state before scrolling, then yields back to the scroll spy on manual scrolling.',
 );
 assert(chapterPage.includes('data-active={activeLearningSection'), 'The active chapter navigation item is exposed as an explicit UI state.');

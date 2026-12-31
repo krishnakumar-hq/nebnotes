@@ -3820,3 +3820,19 @@ html[data-theme="dark"] .chemistry-unit3-hub svg [fill="#fff"],
 html[data-theme="dark"] .chemistry-unit3-hub svg [fill="#fff4df"] {
   fill: #22342a !important;
 }
+
+
+/* Dark-mode contrast for blue-accented public chapter content.
+   Grade 11 Physics chapter pages contain sky-blue metrics, breadcrumbs and
+   filled tabs. Keep these readable over the shared dark chapter surfaces. */
+html[data-theme="dark"] .lesson-reader-page :is(
+  [class~="text-sky-950"], [class~="text-sky-900"], [class~="text-sky-800"],
+  [class~="text-sky-700"], [class~="text-sky-600"]
+) {
+  color: #b7dbef !important;
+}
+html[data-theme="dark"] .lesson-reader-page [class~="bg-sky-600"] {
+  background-color: #005f91 !important;
+  border-color: #287fa8 !important;
+  color: #ffffff !important;
+}

@@ -102,7 +102,9 @@
       "terser": "5.51.3"
     },
     "postcss-selector-parser": "6.1.6",
-    "minimatch@^11.0.0": "11.0.31"
+    "minimatch@^11.0.0": "11.0.31",
+    "glob": "15.0.20",
+    "ws": "8.23.4"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
