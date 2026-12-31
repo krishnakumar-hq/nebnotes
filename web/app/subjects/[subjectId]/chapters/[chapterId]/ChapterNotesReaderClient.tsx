@@ -292,10 +292,10 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
       window.history.pushState(null, '', nextHash);
     }
 
-    // Use an immediate, explicit jump. A previous smooth-scroll animation can
-    // otherwise continue after a second section click and overwrite the new
-    // active state while the user or scroll spy is already at the next target.
-    target.scrollIntoView({ behavior: 'instant', block: 'start' });
+    // Use the interoperable ScrollBehavior value. Firefox does not reliably
+    // apply the non-standard "instant" value here; a failed scroll can leave the
+    // selected navigation state out of sync with the clicked section.
+    target.scrollIntoView({ behavior: 'auto', block: 'start' });
   };
   const [searchQuery, setSearchQuery] = useState<string>('');
 
