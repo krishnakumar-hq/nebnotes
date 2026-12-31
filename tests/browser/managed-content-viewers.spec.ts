@@ -107,11 +107,14 @@ test('public calendar page displays events from administrator calendar publishin
     });
   });
   await page.goto('/calendar', { waitUntil: 'domcontentloaded' });
-  const agendaTab = page.getByRole('button', { name: /Agenda|कार्यसूची/ });
-  await expect(agendaTab).toBeVisible();
-  await agendaTab.click();
+  const eventDateCell = page.getByRole('button', { name: /Synthetic Calendar Event Check/ });
+  await expect(eventDateCell).toBeVisible({ timeout: 15000 });
+  await eventDateCell.click();
   await expect(page.getByText('Synthetic Calendar Event Check', { exact: true })).toBeVisible({ timeout: 15000 });
-  await page.screenshot({ path: path.join(screenshotDir, 'managed-calendar-agenda-desktop.png'), fullPage: true, animations: 'disabled' });
+  await page.getByRole('button', { name: 'Full date details' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByText('A synthetic public-calendar integration event.')).toBeVisible();
+  await page.screenshot({ path: path.join(screenshotDir, 'managed-calendar-month-desktop.png'), fullPage: true, animations: 'disabled' });
 });
 
 test('admin route remains protected and directs unauthenticated visitors to admin login', async ({ page }) => {
