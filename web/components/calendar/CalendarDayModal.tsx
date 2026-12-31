@@ -39,21 +39,6 @@ function scopeName(scope: string, isEn: boolean) {
   return labels[scope] || scope;
 }
 
-function classificationName(value: string, isEn: boolean) {
-  if (isEn) return value.replace(' (शनिवार)', '');
-  const labels: Record<string, string> = {
-    'Nationwide Public Holiday': 'देशव्यापी सार्वजनिक बिदा',
-    'Weekly Holiday (शनिवार)': 'साप्ताहिक बिदा (शनिबार)',
-    'Government Office Holiday': 'सरकारी कार्यालय बिदा',
-    'Regional Holiday (Kathmandu Valley)': 'क्षेत्रीय बिदा (काठमाडौं उपत्यका)',
-    'Community-Specific Holiday': 'समुदाय विशेष बिदा',
-    'Women-Specific Holiday': 'महिला कर्मचारीका लागि बिदा',
-    'Religious Observance': 'धार्मिक पर्व',
-    'National / International Day': 'राष्ट्रिय / अन्तर्राष्ट्रिय दिवस',
-    'Academic Milestone': 'शैक्षिक उपलब्धि',
-  };
-  return labels[value] || value;
-}
 
 export function CalendarDayModal({ dayInfo, language, isOpen, onClose }: CalendarDayModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
