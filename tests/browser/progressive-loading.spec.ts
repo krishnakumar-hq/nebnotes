@@ -18,7 +18,7 @@ test('calendar event loading stays inside its own section while calendar control
     await expect(eventSkeleton).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Academic calendar' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'English' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByRole('button', { name: 'Nepali' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'नेपाली' })).toBeEnabled();
   } finally {
     releaseFeed();
   }
