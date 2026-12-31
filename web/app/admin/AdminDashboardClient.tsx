@@ -398,48 +398,38 @@ function AdminDashboardContent() {
     );
   };
 
-  const handleBulkImport = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleBulkImport = async (packageJson: string, proofToken?: string) => {
     if (!isAdmin || !user) return;
+    if (!proofToken) {
+      setImportStatus('Security verification is missing. Re-enter your current password before staging this package.');
+      return;
+    }
+    setImportStatus('Validating the complete package and staging private drafts in one D1 transaction...');
     try {
-      if (/"(?:__proto__|constructor|prototype)"\s*:/i.test(importJsonText)) {
-        setImportStatus('Error: Disallowed prototype keys detected in JSON payload.');
-        return;
+      const token = await user.getIdToken(true);
+      const response = await fetch('/api/admin/academic-packages', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+          'X-Admin-Reauth-Proof': proofToken,
+        },
+        body: JSON.stringify({ packageJson }),
+        cache: 'no-store',
+      });
+      const data = await response.json().catch(() => null) as {
+        error?: string;
+        import?: { id: string; recordCount: number; assetCount: number; packageSha256: string };
+      } | null;
+      if (!response.ok || !data?.import) {
+        throw new Error(data?.error || `Package staging failed (HTTP ${response.status}).`);
       }
-      const parsed = JSON.parse(importJsonText);
-      const items = Array.isArray(parsed) ? parsed : [parsed];
-      if (items.length === 0 || items.length > 200) {
-        setImportStatus('Error: Provide between 1 and 200 valid content records.');
-        return;
-      }
-      const allValid = items.every((rec) => rec && typeof rec === 'object' &&
-        typeof rec.contentType === 'string' && typeof rec.destinationType === 'string' &&
-        typeof rec.destinationId === 'string' && typeof rec.title === 'string' && typeof rec.body === 'string' &&
-        (rec.summary === undefined || typeof rec.summary === 'string'));
-      if (!allValid) {
-        setImportStatus('Error: Each record needs contentType, destinationType, destinationId, title, body, and optional summary.');
-        return;
-      }
-      setImportStatus(`Saving 0/${items.length} draft records to Cloudflare D1...`);
-      let saved = 0;
-      for (const item of items) {
-        const token = await user.getIdToken();
-        const response = await fetch('/api/admin/site-content', {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...item, status: 'draft' }),
-        });
-        const data = await response.json().catch(() => null);
-        if (!response.ok) {
-          setImportStatus(`Error: Saved ${saved}/${items.length}. Record ${saved + 1} failed: ${data?.error || `HTTP ${response.status}`}.`);
-          return;
-        }
-        saved += 1;
-        setImportStatus(`Saved ${saved}/${items.length} draft records to Cloudflare D1.`);
-      }
+      setImportStatus(
+        `Staged ${data.import.recordCount} private draft(s) and ${data.import.assetCount} attachment(s). Import ID: ${data.import.id}. Nothing was published.`
+      );
       setImportJsonText('');
-    } catch {
-      setImportStatus('Error: Import failed. Check the JSON and administrator connection, then retry.');
+    } catch (cause) {
+      setImportStatus(cause instanceof Error ? 'Error: ' + cause.message : 'Error: Academic package staging failed. No partial import was committed.');
     }
   };
 
@@ -1592,9 +1582,20 @@ function AdminDashboardContent() {
           importJsonText={importJsonText}
           onImportJsonTextChange={setImportJsonText}
           onRunLegacyJsonImport={() => {
-            setReauthActionLabel('Validate & stage JSON import');
-            setPendingReauthAction(() => () => {
-              handleBulkImport({ preventDefault: () => undefined } as React.FormEvent);
+            const packageJson = importJsonText;
+            if (!packageJson.trim()) {
+              setImportStatus('Paste a JSON content package before starting the import.');
+              return;
+            }
+            setReauthActionLabel('Stage academic package as private drafts');
+            setPendingReauthBinding({
+              action: 'academic_package_import_stage',
+              resourceType: 'academic_package',
+              resourceId: '*',
+              payload: packageJson,
+            });
+            setPendingReauthAction(() => (proofToken) => {
+              void handleBulkImport(packageJson, proofToken);
             });
             setReauthOpen(true);
           }}
