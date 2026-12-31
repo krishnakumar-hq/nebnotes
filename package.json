@@ -101,10 +101,8 @@
       "terser": "5.51.3"
     },
     "postcss-selector-parser": "6.1.6",
-    "@opennextjs/cloudflare": {
-      "glob": "15.0.14"
-    },
     "glob": {
+      ".": "15.0.14",
       "minimatch": "11.0.26"
     },
     "@eslint/config-array": {
