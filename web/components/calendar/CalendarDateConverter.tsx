@@ -86,7 +86,7 @@ export function CalendarDateConverter({
         conversionError: isEn ? (err instanceof Error ? err.message : 'Invalid date selected') : 'छानिएको मिति मान्य छैन।',
       };
     }
-  }, [conversionDirection, bsYear, bsMonth, bsDay, adYear, adMonth, adDay]);
+  }, [conversionDirection, bsYear, bsMonth, bsDay, adYear, adMonth, adDay, isEn]);
 
   const visibleError = errorMessage || conversionError;
 
@@ -214,7 +214,7 @@ export function CalendarDateConverter({
               {/* Day Select */}
               <div>
                 <label className="text-[11px] font-semibold text-[#6E6E73] block mb-1">
-                  {isEn ? 'Day (Gate)' : 'गते'}
+                  {isEn ? 'Day' : 'गते'}
                 </label>
                 <select
                   value={bsDay}
