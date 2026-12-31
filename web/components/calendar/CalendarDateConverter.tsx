@@ -364,7 +364,7 @@ export function CalendarDateConverter({
                   </span>
                   {conversionResult.nepalSambat && (
                     <span className="text-[11px] text-[#6E6E73] block truncate">
-                      {conversionResult.nepalSambat.label}
+                      {isEn ? 'Nepal Sambat ' + conversionResult.nepalSambat.year : 'नेपाल संवत् ' + conversionResult.nepalSambat.yearNe}
                     </span>
                   )}
                 </div>
