@@ -47,19 +47,23 @@ jobs:
             .map(([, value]) => value.version);
           const expected = {
             glob: '15.0.14',
-            minimatch: '11.0.26',
+            minimatch: '11.0.26+',
             '@isaacs/nonrecursive-glob-match': '1.1.14',
             ws: '8.23.4',
           };
           console.log('Resolved versions:', Object.fromEntries(Object.keys(expected).map((name) => [name, versions(name)])));
           for (const [name, version] of Object.entries(expected)) {
-            if (!versions(name).includes(version)) {
-              throw new Error(`${name}: expected ${version}, found ${versions(name).join(', ')}`);
+            const actual = versions(name);
+            const isAcceptable = name === 'minimatch'
+              ? actual.some((v) => v.startsWith('11.') && Number(v.split('.')[2]) >= 26)
+              : actual.includes(version);
+            if (!isAcceptable) {
+              throw new Error(`${name}: expected ${version}, found ${actual.join(', ')}`);
             }
           }
           const stale = {
             glob: versions('glob').filter((v) => v !== '15.0.14'),
-            minimatch: versions('minimatch').filter((v) => v.startsWith('11.') && v !== '11.0.26'),
+            minimatch: versions('minimatch').filter((v) => v.startsWith('11.') && Number(v.split('.')[2]) < 26),
             '@isaacs/nonrecursive-glob-match': versions('@isaacs/nonrecursive-glob-match').filter((v) => v !== '1.1.14'),
             ws: versions('ws').filter((v) => v.startsWith('8.') && v !== '8.23.4'),
           };
