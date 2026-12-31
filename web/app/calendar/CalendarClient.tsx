@@ -192,9 +192,7 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
     if (!selectedDayInfo) return;
     const enriched = gridData.days.find((day) => day.isoDate === selectedDayInfo.isoDate);
     if (!enriched) return;
-    const currentIds = selectedDayInfo.events.map((event) => event.id).sort().join('|');
-    const nextIds = enriched.events.map((event) => event.id).sort().join('|');
-    if (currentIds !== nextIds) setSelectedDayInfo(enriched);
+    if (selectedDayInfo !== enriched) setSelectedDayInfo(enriched);
   }, [gridData.days, selectedDayInfo]);
 
   const allMonthEvents = useMemo(() => {
@@ -258,7 +256,7 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
   const handleGoToday = () => updateSelectedDate(todayNepalInfo);
   const handleSelectDay = (day: DayCellData) => {
     updateSelectedDate(day);
-    setIsModalOpen(false);
+    setIsModalOpen(window.matchMedia('(min-width: 640px)').matches);
   };
 
   const handleSelectSearchResult = (result: SearchResultItem) => {
