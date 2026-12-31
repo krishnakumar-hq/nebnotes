@@ -28,13 +28,21 @@ test('homepage motion keeps primary learning destinations and ink theme preferen
   await expect(page).toHaveURL(/\/grades$/);
   await expect(page.locator('#main-content')).toHaveClass(/public-route-enter/);
   await expect(page.locator('link[data-neb-google-fonts]')).toHaveCount(0);
-  await expect.poll(async () => page.evaluate(async () => {
-    const loadedFaces = await document.fonts.load('400 16px "NEB Noto Sans Devanagari"', 'नेपाली');
-    const hasLocalFontRequest = performance.getEntriesByType('resource').some((entry) =>
-      new URL(entry.name).pathname === '/fonts/NotoSansDevanagariUI-Regular.ttf',
-    );
-    return loadedFaces.some((face) => face.status === 'loaded') && hasLocalFontRequest;
-  })).toBe(true);
+  const nepaliLabel = page.locator('.font-nepali').first();
+  await expect(nepaliLabel).toBeVisible();
+  const appliedFontFamily = await nepaliLabel.evaluate((element) => getComputedStyle(element).fontFamily);
+  expect(appliedFontFamily).toContain('NEB Noto Sans Devanagari');
+  // Fetch the self-hosted font asset explicitly. Browsers can legitimately
+  // satisfy CSS font requests from their font cache (or defer a face while
+  // font-display: swap is active), so observing a network response is not a
+  // stable way to prove the local asset is present across engines.
+  const localFontAsset = await page.evaluate(async () => {
+    const response = await fetch('/fonts/NotoSansDevanagariUI-Regular.ttf', { cache: 'reload' });
+    const body = await response.arrayBuffer();
+    return { ok: response.ok, byteLength: body.byteLength };
+  });
+  expect(localFontAsset.ok).toBe(true);
+  expect(localFontAsset.byteLength).toBeGreaterThan(1_000);
   await page.goto('/');
 
   await page.getByRole('button', { name: 'Switch to dark theme' }).click();
@@ -155,7 +163,19 @@ test('lesson reader tracks lesson-text progress and the visible learning section
 
 
 test('lesson reader copies the canonical lesson URL with visible confirmation', async ({ page }) => {
-  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  // Clipboard permission names are not implemented consistently by
+  // Firefox/WebKit. Stub the browser clipboard surface so this test verifies
+  // the reader's write, canonical URL and success feedback in all engines.
+  await page.addInitScript(() => {
+    let clipboardText = '';
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (value: string) => { clipboardText = value; },
+        readText: async () => clipboardText,
+      },
+    });
+  });
   await page.goto('/subjects/g12-nep/chapters/g12-nep-p01');
   await expect(page.locator('.lesson-reader-page')).toBeVisible();
 

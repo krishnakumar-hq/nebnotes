@@ -14,22 +14,42 @@ const viewports = [
 
 const pages = [
   { name: 'homepage', path: '/' },
+  { name: 'grade-directory', path: '/grades' },
+  { name: 'grade-6', path: '/grades/6' },
+  { name: 'grade-10', path: '/grades/10' },
+  { name: 'grade-11', path: '/grades/11' },
   { name: 'grade-12', path: '/grades/12' },
+  { name: 'subject-directory', path: '/subjects' },
   { name: 'subject-index', path: '/subjects/g12-sci-chem' },
+  { name: 'physics-subject', path: '/subjects/g12-sci-physics' },
   { name: 'chapter-reading', path: '/subjects/g12-sci-chem/chapters/g12-chem-c01' },
+  { name: 'pdf-reader', path: '/subjects/g11-sci-math/chapters/g11-mat-text-c10' },
   { name: 'english-subject', path: '/subjects/g12-eng' },
-  { name: 'nepali-subject', path: '/subjects/g12-nep' },
+  { name: 'nepali-subject', path: '/subjects/g11-nep' },
   { name: 'academic-reading', path: '/bachelors/csit/semester-1/csc114-introduction-to-information-technology/unit-1' },
   { name: 'protected-csit-unit-gate', path: '/bachelors/csit/semester-1/csc114-introduction-to-information-technology/unit-2' },
-  { name: 'dashboard-auth-gate', path: '/dashboard' },
   { name: 'student-profile', path: '/profile' },
-  { name: 'question-bank', path: '/solutions' },
+  { name: 'dashboard-auth-gate', path: '/dashboard' },
+  { name: 'solutions-question-bank', path: '/solutions' },
+  { name: 'mcq-practice', path: '/solutions?type=mcq#question-bank-mcq-practice' },
+  { name: 'important-questions', path: '/important-questions' },
   { name: 'model-papers', path: '/model-papers' },
+  { name: 'assignments', path: '/assignments' },
   { name: 'study-tools', path: '/study-tools' },
   { name: 'ai-solver', path: '/ai-solver' },
+  { name: 'notices', path: '/notices' },
+  { name: 'notice-detail', path: '/notices/neb-annual-exam-schedule-2083-2084' },
   { name: 'academic-calendar', path: '/calendar' },
+  { name: 'about', path: '/about' },
+  { name: 'community', path: '/community' },
+  { name: 'guides', path: '/guides' },
+  { name: 'glossary', path: '/glossary' },
   { name: 'student-sign-in', path: '/auth/login' },
+  { name: 'student-registration', path: '/auth/register' },
+  { name: 'password-reset', path: '/auth/forgot-password' },
+  { name: 'email-verification', path: '/auth/verify-email?email=student%40example.test' },
   { name: 'admin-sign-in', path: '/admin/login' },
+  { name: 'admin-auth-gate', path: '/admin' },
   { name: 'developer-sign-in', path: '/developer/login' },
   { name: 'developer-auth-gate', path: '/developer' },
 ];
@@ -60,6 +80,64 @@ async function dismissOptionalCookies(page: import('@playwright/test').Page) {
   const rejectOptional = page.getByRole('button', { name: 'Reject Optional Cookies' });
   const visible = await rejectOptional.waitFor({ state: 'visible', timeout: 5_000 }).then(() => true).catch(() => false);
   if (visible) await rejectOptional.click();
+}
+
+async function expectRouteNavigation(
+  page: import('@playwright/test').Page,
+  route: string,
+  response: import('@playwright/test').Response | null,
+  viewportName: string,
+) {
+  if (response) {
+    expect(response.status(), `${route} at ${viewportName}`).toBeLessThan(400);
+    return;
+  }
+
+  // Playwright returns null for same-document/fragment navigation. In that
+  // case, require the requested path and query to be active; the route-specific
+  // assertions below still prove that the expected content actually rendered.
+  const expectedUrl = new URL(route, page.url());
+  const currentUrl = new URL(page.url());
+  expect(
+    `${currentUrl.pathname}${currentUrl.search}`,
+    `same-document navigation should resolve ${route} at ${viewportName}`,
+  ).toBe(`${expectedUrl.pathname}${expectedUrl.search}`);
+}
+
+function screenshotPath(filename: string) {
+  const projectDirectory = path.join(screenshotDir, test.info().project.name);
+  fs.mkdirSync(projectDirectory, { recursive: true });
+  return path.join(projectDirectory, filename);
+}
+
+async function expectNoPageOverflow(
+  page: import('@playwright/test').Page,
+  route: string,
+  width: number,
+) {
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth,
+  }));
+
+  expect(
+    dimensions.document,
+    `${route} document overflowed at ${width}px: ${JSON.stringify(dimensions)}`,
+  ).toBeLessThanOrEqual(dimensions.viewport + 1);
+  expect(
+    dimensions.body,
+    `${route} body overflowed at ${width}px: ${JSON.stringify(dimensions)}`,
+  ).toBeLessThanOrEqual(dimensions.viewport + 1);
+}
+
+async function visitPage(
+  page: import('@playwright/test').Page,
+  route: string,
+) {
+  const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
+  await expectRouteNavigation(page, route, response, 'dark-mode template');
+  await expect(page.locator('#main-content')).toBeVisible();
 }
 
 async function verifyLessonContentLayout(
@@ -119,23 +197,35 @@ async function verifyLessonContentLayout(
   }
 
   if (imageCount > 0) {
-    const lessonImage = lessonImages.first();
-    await lessonImage.scrollIntoViewIfNeeded();
-    await expect.poll(
-      () => lessonImage.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0),
-      { message: `lesson image should load before measuring it at ${viewportName}` },
-    ).toBe(true);
-    const alignment = await lessonImage.evaluate((element) => {
-      const frame = element.closest('figure') || element.parentElement;
-      const imageRect = element.getBoundingClientRect();
-      const frameRect = frame?.getBoundingClientRect();
-      if (!frameRect) return { centered: false, offset: Number.POSITIVE_INFINITY };
-      const imageCenter = imageRect.left + imageRect.width / 2;
-      const frameCenter = frameRect.left + frameRect.width / 2;
-      return { centered: Math.abs(imageCenter - frameCenter) <= 4, offset: Math.abs(imageCenter - frameCenter) };
-    });
-    expect(alignment.centered, `lesson images should be centred at ${viewportName}: ${JSON.stringify(alignment)}`).toBe(true);
+    const renderedImages = await lessonImages.all();
+    for (const [imageIndex, lessonImage] of renderedImages.entries()) {
+      const imageSource = await lessonImage.getAttribute('src');
+      await lessonImage.scrollIntoViewIfNeeded();
+      await expect.poll(
+        () => lessonImage.evaluate((element: HTMLImageElement) => (
+          element.complete && element.naturalWidth > 0 && element.naturalHeight > 0
+        )),
+        {
+          message: `lesson image ${imageIndex + 1}/${imageCount} (${imageSource}) should fully decode at ${viewportName}`,
+          timeout: 15_000,
+        },
+      ).toBe(true);
+      const alignment = await lessonImage.evaluate((element) => {
+        const frame = element.closest('figure') || element.parentElement;
+        const imageRect = element.getBoundingClientRect();
+        const frameRect = frame?.getBoundingClientRect();
+        if (!frameRect) return { centered: false, offset: Number.POSITIVE_INFINITY };
+        const imageCenter = imageRect.left + imageRect.width / 2;
+        const frameCenter = frameRect.left + frameRect.width / 2;
+        return { centered: Math.abs(imageCenter - frameCenter) <= 4, offset: Math.abs(imageCenter - frameCenter) };
+      });
+      expect(
+        alignment.centered,
+        `lesson image ${imageIndex + 1}/${imageCount} should be centred at ${viewportName}: ${JSON.stringify(alignment)}`,
+      ).toBe(true);
+    }
   }
+
 
   const fullWidthMetrics = await page.evaluate(() => {
     const root = document.querySelector<HTMLElement>('.academic-reading');
@@ -282,6 +372,7 @@ async function verifyLessonContentLayout(
 
 for (const route of pages) {
   test(`${route.name} fits every required viewport and captures the rendered page`, async ({ page }) => {
+    test.setTimeout(180_000);
     const pageErrors: string[] = [];
     const appConsoleErrors: string[] = [];
     const externalConsoleErrors: string[] = [];
@@ -294,8 +385,16 @@ for (const route of pages) {
       else externalConsoleErrors.push(`${location || 'external runtime'}: ${message.text()}`);
     });
     page.on('requestfailed', (request) => {
-      if (request.url().startsWith('http://127.0.0.1:3000/') && request.failure()?.errorText !== 'net::ERR_ABORTED') {
-        criticalNetworkFailures.push(`${request.method()} ${request.url()}`);
+      const errorText = request.failure()?.errorText || 'unknown request failure';
+      // Chromium, Gecko and WebKit report intentional navigation/prefetch
+      // cancellations with different strings. Those are not failed resources:
+      // the browser has deliberately superseded an in-flight request.
+      const expectedCancellation = /(?:net::ERR_ABORTED|NS_BINDING_ABORTED|(?:load\s+)?request\s+(?:was\s+)?cancel(?:led|ed)|^cancel(?:led|ed)$)/i.test(errorText.trim());
+      if (
+        request.url().startsWith('http://127.0.0.1:3000/')
+        && !expectedCancellation
+      ) {
+        criticalNetworkFailures.push(`${request.method()} ${request.url()} [${errorText}]`);
       }
     });
     page.on('response', (response) => {
@@ -319,9 +418,134 @@ for (const route of pages) {
     for (const viewport of viewports) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       const response = await page.goto(route.path, { waitUntil: 'domcontentloaded' });
-      expect(response?.status(), `${route.path} at ${viewport.name}`).toBeLessThan(400);
+      await expectRouteNavigation(page, route.path, response, viewport.name);
       if (route.name === 'dashboard-auth-gate') {
-        await page.waitForURL('**/auth/login**', { timeout: 10_000 });
+        await page.waitForURL('**/auth/login**', { timeout: 20_000 });
+        await expect(page.getByRole('heading', { name: 'Welcome Back' })).toBeVisible({ timeout: 30_000 });
+      }
+      if (route.name === 'admin-auth-gate') {
+        await page.waitForURL('**/admin/login**', { timeout: 20_000 });
+        await expect(page.getByRole('heading', { name: 'Administrator Portal' })).toBeVisible({ timeout: 30_000 });
+      }
+      if (route.name === 'student-sign-in') {
+        await expect(page.getByRole('heading', { name: 'Welcome Back' })).toBeVisible({ timeout: 30_000 });
+        await expect(page.locator('#student-email')).toBeVisible();
+        await expect(page.locator('#student-password')).toBeVisible();
+      }
+      if (route.name === 'admin-sign-in') {
+        await expect(page.getByRole('heading', { name: 'Administrator Portal' })).toBeVisible({ timeout: 30_000 });
+        await expect(page.locator('#admin-email')).toBeVisible();
+        await expect(page.locator('#admin-password')).toBeVisible();
+      }
+      if (route.name === 'student-registration') {
+        await expect(page.getByRole('heading', { name: 'Create Student Account' })).toBeVisible({ timeout: 30_000 });
+        await expect(page.locator('#student-name')).toBeVisible();
+      }
+      if (route.name === 'password-reset') {
+        await expect(page.getByRole('heading', { name: 'Forgot Password?' })).toBeVisible({ timeout: 30_000 });
+        await expect(page.locator('#reset-email')).toBeVisible();
+      }
+      if (route.name === 'email-verification') {
+        await expect(page.getByRole('heading', { name: 'Check Your Email' })).toBeVisible({ timeout: 30_000 });
+      }
+      if (route.name === 'grade-directory') {
+        await expect(page.getByRole('heading', { name: 'Curriculum Standards: Grades 6 to 12' })).toBeVisible({ timeout: 30_000 });
+        await expect(page.locator('.neb-grade-page__directory-card').first()).toBeVisible();
+      }
+      if (['grade-6', 'grade-10', 'grade-11', 'grade-12'].includes(route.name)) {
+        // Grade pages are streamed through Suspense. Never capture SkeletonGradePage.
+        await expect(page.locator('.neb-grade-page__hero')).toBeVisible({ timeout: 30_000 });
+        await expect(page.locator('.neb-grade-page__subject-card').first()).toBeVisible();
+      }
+      if (route.name === 'student-profile') {
+        // Playwright uses a clean signed-out context; wait for auth hydration to
+        // settle to the real Student Account gate instead of capturing a spinner.
+        await expect(page.getByRole('heading', { name: 'Student Account' })).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByRole('link', { name: 'Sign In to Account' })).toBeVisible();
+      }
+      if (route.name === 'subject-index') {
+        await expect(page.getByRole('heading', { name: 'Chemistry', exact: true })).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByRole('heading', { name: 'Curriculum Structure & Lessons' })).toBeVisible();
+      }
+      if (route.name === 'subject-directory') {
+        await expect(page.getByRole('heading', { name: 'Curriculum Subjects Directory' })).toBeVisible({ timeout: 30_000 });
+      }
+      if (route.name === 'physics-subject') {
+        await expect(page.getByRole('heading', { name: 'Physics', exact: true })).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByRole('heading', { name: 'Curriculum Structure & Lessons' })).toBeVisible();
+      }
+      if (route.name === 'pdf-reader') {
+        // Wait for the PDF.js viewer to render the authored Grade 11 textbook PDF.
+        await expect(page.getByRole('button', { name: 'Zoom in' })).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByRole('img', { name: 'PDF page 1' })).toBeVisible({ timeout: 30_000 });
+        await expect(page.locator('figure[aria-label*="Pair of Straight Lines"]')).toBeVisible();
+      }
+      if (route.name === 'mcq-practice') {
+        const practice = page.locator('#question-bank-mcq-practice');
+        const quiz = page.locator('#question-bank-mcq-practice-quiz');
+        await expect(practice).toBeVisible({ timeout: 30_000 });
+        await expect(practice.getByRole('heading', { name: 'MCQ practice' })).toBeVisible();
+
+        // The /solutions?type=mcq deep link intentionally opens the practice
+        // quiz. Verify that initial state, then exercise the close/start control.
+        await expect(quiz).toBeVisible();
+        await expect(quiz.getByText('Practice Quiz • Question Bank MCQ Practice', { exact: true })).toBeVisible();
+        await practice.getByRole('button', { name: 'Close practice' }).click();
+        await expect(quiz).toHaveCount(0);
+        await practice.getByRole('button', { name: 'Start MCQ practice' }).click();
+        await expect(quiz).toBeVisible();
+        await expect(quiz.getByText('Practice Quiz • Question Bank MCQ Practice', { exact: true })).toBeVisible();
+      }
+      if (route.name === 'solutions-question-bank') {
+        await expect(page.getByRole('heading', { name: 'Question Bank' })).toBeVisible({ timeout: 30_000 });
+      }
+      if (route.name === 'english-subject') {
+        await expect(page.getByRole('heading', { name: 'Grade 12 Compulsory English' })).toBeVisible({ timeout: 30_000 });
+        await expect(page.locator('#sec-lang-dev')).toBeVisible();
+        await expect(page.locator('#sec-lang-dev h2').first()).toBeVisible();
+      }
+      if (route.name === 'nepali-subject') {
+        // The curriculum's English subject title is the page heading; the
+        // authored Nepali title is displayed as a subtitle beneath it.
+        await expect(page.getByRole('heading', { name: 'Compulsory Nepali (Grade 11)', exact: true }))
+          .toBeVisible({ timeout: 30_000 });
+        await expect(page.getByText('अनिवार्य नेपाली (कक्षा ११)', { exact: true })).toBeVisible();
+      }
+      if (route.name === 'academic-calendar') {
+        // The calendar client is loaded dynamically and its event query is
+        // asynchronous. Capture the real month grid, not either loading fallback.
+        await expect(page.getByRole('heading', { name: /Nepali–English Calendar/ })).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByRole('status', { name: 'Loading published academic events' })).toHaveCount(0, { timeout: 30_000 });
+        await expect(page.locator('.calendar-content-transition')).toBeVisible();
+      }
+      if (route.name === 'important-questions') {
+        await expect(page.getByRole('heading', { name: 'High-Yield & Frequently Examined Questions' })).toBeVisible({ timeout: 30_000 });
+      }
+      if (route.name === 'model-papers') {
+        await expect(page.getByRole('heading', { name: 'Model Papers & Past Papers' })).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByText('Checking published Admin papers…', { exact: true })).toHaveCount(0, { timeout: 30_000 });
+      }
+      if (route.name === 'assignments') {
+        await expect(page.getByRole('heading', { name: 'Curriculum Assignment Solutions' })).toBeVisible({ timeout: 30_000 });
+      }
+      if (route.name === 'notices') {
+        await expect(page.getByRole('heading', { name: 'Notices & Official Announcements' })).toBeVisible({ timeout: 30_000 });
+      }
+      if (route.name === 'notice-detail') {
+        await expect(page.getByRole('heading', { name: /NEB Annual Academic & Examination Schedule Published/ })).toBeVisible({ timeout: 30_000 });
+      }
+      if (route.name === 'about') {
+        await expect(page.getByRole('heading', { name: 'About NEB Notes Nepal' })).toBeVisible();
+      }
+      if (route.name === 'community') {
+        await expect(page.getByRole('heading', { name: 'Ask & Resolve Academic Doubts' })).toBeVisible({ timeout: 30_000 });
+      }
+      if (route.name === 'guides') {
+        await expect(page.getByRole('heading', { name: /Student Guides/i })).toBeVisible({ timeout: 30_000 });
+      }
+      if (route.name === 'glossary') {
+        await expect(page.getByRole('heading', { name: 'Glossary and Abbreviations' })).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByRole('region', { name: 'Search and filter glossary' })).toBeVisible();
       }
       if (route.name === 'protected-csit-unit-gate') {
         await expect(page.getByRole('heading', { name: 'Sign In to Access Unit 2' })).toBeVisible();
@@ -329,12 +553,6 @@ for (const route of pages) {
       }
       if (route.name === 'developer-auth-gate') {
         await expect(page.getByRole('heading', { name: 'Developer Sign-In Required' })).toBeVisible();
-      }
-      if (route.name === 'english-subject') {
-        await expect(page.locator('body')).toContainText('Compulsory English');
-      }
-      if (route.name === 'nepali-subject') {
-        await expect(page.locator('body')).toContainText('अनिवार्य नेपाली');
       }
       if (route.name === 'chapter-reading') {
         // Do not save a passing screenshot while the client-only lesson reader
@@ -361,12 +579,12 @@ for (const route of pages) {
         await verifyLessonContentLayout(page, viewport.name, viewport.width, route.name === 'academic-reading');
       }
       await expect(page.locator('body')).toBeVisible();
-      if (route.name === 'question-bank') {
+      if (route.name === 'solutions-question-bank') {
         await expect(page.getByRole('navigation', { name: 'Question bank pagination' })).toBeVisible();
         await expect(page.locator('.question-bank-card')).toHaveCount(20);
       }
       await page.screenshot({
-        path: path.join(screenshotDir, `${route.name}-${viewport.name}.png`),
+        path: screenshotPath(`${route.name}-${viewport.name}.png`),
         fullPage: false,
         animations: 'disabled',
       });
@@ -444,7 +662,7 @@ test('representative Grade 11–12 lesson routes finish rendering on desktop and
     ]) {
       await page.setViewportSize(viewport);
       const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
-      expect(response?.status() ?? 500, route).toBeLessThan(400);
+      await expectRouteNavigation(page, route, response, `${route} at ${viewport.width}px`);
       // English, Nepali, science and mathematics routes can render through
       // dedicated subject hubs rather than the shared .lesson-reader-page
       // wrapper. Assert the user-visible lesson heading instead of coupling
@@ -490,7 +708,7 @@ test('every B.Sc. CSIT course uses the full-width lesson reader on desktop, with
     for (const viewport of viewports) {
       await page.setViewportSize(viewport);
       const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
-      expect(response?.status() ?? 500, route).toBeLessThan(400);
+      await expectRouteNavigation(page, route, response, `${route} at ${viewport.width}px`);
       await expect(page.getByText('Preparing course materials…')).toHaveCount(0, { timeout: 20_000 });
       await expect(page.locator('.academic-reading')).toBeVisible();
       await expect(page.locator('h1').first()).toBeVisible();
@@ -573,11 +791,11 @@ test('account recovery and verification routes render the real email states at m
         .map((element) => ({ tag: element.tagName, text: element.innerText?.slice(0, 60), className: String(element.className).slice(0, 100), right: Math.round(element.getBoundingClientRect().right) })),
     }));
     expect(mobileOverflow.width, `${route} mobile overflow: ${JSON.stringify(mobileOverflow.elements)}`).toBeLessThanOrEqual(1);
-    await page.screenshot({ path: path.join(screenshotDir, `${route.startsWith('/auth/verify') ? 'email-verification' : route.includes('register') ? 'student-registration' : 'password-reset'}-mobile-375x812.png`) });
+    await page.screenshot({ path: screenshotPath(`${route.startsWith('/auth/verify') ? 'email-verification' : route.includes('register') ? 'student-registration' : 'password-reset'}-mobile-375x812.png`) });
     await page.setViewportSize({ width: 1440, height: 900 });
     const desktopSize = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(desktopSize).toBeLessThanOrEqual(1);
-    await page.screenshot({ path: path.join(screenshotDir, `${route.startsWith('/auth/verify') ? 'email-verification' : route.includes('register') ? 'student-registration' : 'password-reset'}-desktop-1440x900.png`) });
+    await page.screenshot({ path: screenshotPath(`${route.startsWith('/auth/verify') ? 'email-verification' : route.includes('register') ? 'student-registration' : 'password-reset'}-desktop-1440x900.png`) });
     await page.setViewportSize({ width: 375, height: 812 });
   }
 });
@@ -591,4 +809,75 @@ test('reduced motion preference disables nonessential animation', async ({ page 
   });
   expect(motion.preference).toBe(true);
   expect(motion.duration.split(',').every((duration) => parseFloat(duration) <= 0.01)).toBe(true);
+});
+
+
+test('global search dialog stays usable and is captured at mobile, tablet and desktop widths', async ({ page }) => {
+  test.setTimeout(90_000);
+  const viewports = [
+    { name: 'mobile-375x812', width: 375, height: 812 },
+    { name: 'tablet-768x1024', width: 768, height: 1024 },
+    { name: 'desktop-1440x900', width: 1440, height: 900 },
+  ];
+
+  for (const viewport of viewports) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await dismissOptionalCookies(page);
+    await page.getByRole('button', { name: 'Search learning resources' }).click();
+
+    const dialog = page.getByRole('dialog', { name: 'Search learning resources' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('textbox', { name: 'Search learning resources' })).toBeVisible();
+    await expect(dialog.getByRole('combobox', { name: 'Learning section filter' })).toBeVisible();
+    await expect(dialog.getByRole('combobox', { name: 'Grade filter' })).toBeVisible();
+
+    await page.screenshot({
+      path: screenshotPath(`search-dialog-${viewport.name}.png`),
+      fullPage: false,
+      animations: 'disabled',
+    });
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expectNoPageOverflow(page, '/', viewport.width);
+  }
+});
+
+test('P1 public page templates render in dark mode without horizontal overflow', async ({ page }) => {
+  test.setTimeout(120_000);
+  const routes = [
+    { name: 'solutions', path: '/solutions' },
+    { name: 'important-questions', path: '/important-questions' },
+    { name: 'model-papers', path: '/model-papers' },
+    { name: 'assignments', path: '/assignments' },
+    { name: 'notices', path: '/notices' },
+  ];
+  const viewports = [
+    { name: 'mobile-375x812', width: 375, height: 812 },
+    { name: 'tablet-768x1024', width: 768, height: 1024 },
+    { name: 'desktop-1440x900', width: 1440, height: 900 },
+  ];
+
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await dismissOptionalCookies(page);
+  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+  for (const route of routes) {
+    for (const viewport of viewports) {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await visitPage(page, route.path);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+      await expect(page.locator('#main-content h1').first()).toBeVisible({
+        timeout: 15_000,
+      });
+      await expectNoPageOverflow(page, route.path, viewport.width);
+      await page.screenshot({
+        path: screenshotPath(`dark-${route.name}-${viewport.name}.png`),
+        fullPage: false,
+        animations: 'disabled',
+      });
+    }
+  }
 });

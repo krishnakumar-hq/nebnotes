@@ -27,7 +27,7 @@ function parseMarkdownTables(text: string): string {
 
   const flushTable = () => {
     if (!inTable) return;
-    let tableHtml = '<div class="overflow-x-auto my-4 rounded-xl border border-[#9aaeb5] bg-white shadow-xs"><table class="w-full text-sm text-left border-collapse border border-[#9aaeb5] chemistry-grid-table min-w-[500px]">';
+    let tableHtml = '<div class="math-renderer-table-scroll overflow-x-auto my-4 rounded-xl border border-[#9aaeb5] bg-white shadow-xs"><table class="w-full text-sm text-left border-collapse border border-[#9aaeb5] chemistry-grid-table min-w-[500px]">';
     const renderCell = (cell: string) => {
       let rendered = cell.replace(/\$([^$]+)\$/g, (_match, formula: string) => {
         try {

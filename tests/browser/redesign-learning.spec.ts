@@ -245,8 +245,48 @@ test('question detail preserves an MCQ prompt when its source has no gradeable k
   await page.goto('/questions/q-g11-nep-p08-comp-05');
 
   await expect(page.getByText(/सबैभन्दा मिल्दो उत्तरमा रेजा/)).toBeVisible();
-  await expect(page.getByRole('status')).toContainText('gradeable options are not available');
+  const answerKeyStatus = page.getByRole('status').filter({ hasText: 'The answer key is hidden' });
+  await expect(answerKeyStatus).toContainText('gradeable options are not available');
   await expect(page.getByRole('button', { name: /Option / })).toHaveCount(0);
+});
+
+test('Grade 11 English visual cards retain light styling and meet dark-mode contrast', async ({ page }) => {
+  await page.goto('/subjects/g11-eng/chapters/g11-eng-u14-l01');
+
+  const visual = page.locator('.g11-english-visual');
+  await expect(visual).toBeVisible();
+  await expect(visual).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+
+  const heading = visual.getByRole('heading', {
+    name: 'Royal Order of Adjectives (OSASCOMP Hierarchy)',
+    exact: true,
+  });
+  const subtitle = visual.getByText('Synthesizing Multiple Modifiers in Diplomatic and Ceremonial Prose', { exact: true });
+  await expect(heading).toHaveCSS('color', 'rgb(85, 64, 82)');
+  // Grade 11 English paragraph tokens intentionally use the darker body
+  // color from .g11-english p; preserve that light-theme treatment.
+  await expect(subtitle).toHaveCSS('color', 'rgb(48, 42, 48)');
+
+  const temporalBadge = visual.getByText('Temporal Era', { exact: true });
+  const geometryBadge = visual.getByText('Geometry', { exact: true });
+  const substanceBadge = visual.getByText('Substance', { exact: true });
+  for (const badge of [temporalBadge, geometryBadge]) {
+    await expect(badge).toHaveCSS('background-color', 'rgb(242, 236, 241)');
+    await expect(badge).toHaveCSS('color', 'rgb(112, 69, 47)');
+  }
+  await expect(substanceBadge).toHaveCSS('color', 'rgb(98, 84, 95)');
+
+  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(visual).toHaveCSS('background-color', 'rgb(24, 37, 28)');
+  await expect(visual).toHaveCSS('border-color', 'rgb(58, 80, 65)');
+  await expect(heading).toHaveCSS('color', 'rgb(230, 212, 226)');
+  await expect(subtitle).toHaveCSS('color', 'rgb(181, 199, 186)');
+
+  for (const badge of [temporalBadge, geometryBadge, substanceBadge]) {
+    await expect(badge).toHaveCSS('background-color', 'rgb(41, 59, 49)');
+    await expect(badge).toHaveCSS('color', 'rgb(242, 198, 159)');
+  }
 });
 
 test('Pair of Straight Lines has one current Python lesson and readable dark-mode navigation/social links', async ({ page }) => {
@@ -269,14 +309,35 @@ test('Pair of Straight Lines has one current Python lesson and readable dark-mod
   await expect(chapterNotes).toHaveCSS('background-color', 'rgb(29, 29, 31)');
   await expect(chapterNotes).toHaveCSS('color', 'rgb(255, 255, 255)');
 
-  // The second navigation item changes state, and returning to notes restores
-  // the active black selection rather than leaving a stale question filter.
+  // Wait for the reader's post-hydration lifecycle signal. The server can
+  // render this navigation before React has attached its click handlers.
+  const sectionNavigation = page.getByRole('navigation', { name: 'Chapter learning sections' });
+  await expect(sectionNavigation).toHaveAttribute('data-client-ready', 'true');
+
+  // The selected anchor must remain current while the browser scrolls to its
+  // native fragment, and returning to notes must restore the notes state.
   const mcqPractice = page.getByRole('link', { name: 'MCQ Practice', exact: true });
   await mcqPractice.click();
   await expect(mcqPractice).toHaveAttribute('aria-current', 'location');
+  await expect(mcqPractice).toHaveAttribute('data-active', 'true');
+  await expect(page).toHaveURL(/#section-mcqs$/);
   await chapterNotes.click();
   await expect(chapterNotes).toHaveAttribute('aria-current', 'location');
+  await expect(chapterNotes).toHaveAttribute('data-active', 'true');
+  await expect(page).toHaveURL(/#section-lesson-text$/);
   await expect(chapterNotes).toHaveCSS('background-color', 'rgb(29, 29, 31)');
+
+  // Verify the scroll spy resumes after a real wheel gesture, rather than only
+  // reflecting explicit navigation clicks. The final MCQ section wins at the
+  // document boundary; scrolling back to the start restores Chapter Notes.
+  await page.mouse.move(1_000, 700);
+  const pageScrollDistance = await page.evaluate(() => document.documentElement.scrollHeight);
+  await page.mouse.wheel(0, pageScrollDistance);
+  await expect(mcqPractice).toHaveAttribute('data-active', 'true');
+  await expect(mcqPractice).toHaveAttribute('aria-current', 'location');
+  await page.mouse.wheel(0, -pageScrollDistance);
+  await expect(chapterNotes).toHaveAttribute('data-active', 'true');
+  await expect(chapterNotes).toHaveAttribute('aria-current', 'location');
 
   await page.getByRole('button', { name: 'Switch to dark theme' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');

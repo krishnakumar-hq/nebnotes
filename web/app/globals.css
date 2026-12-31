@@ -1754,7 +1754,10 @@ html[data-theme="dark"] .social-link[data-social-account="tiktok"]:hover {
 }
 
 /* Scoped Responsive Table Wrapper */
-.g11-english .overflow-x-auto {
+/* Only MathRenderer's actual Markdown table wrappers receive this
+   editorial surface. Navigation bars and formula/answer scrollers remain
+   independent of table presentation. */
+.g11-english .math-renderer-table-scroll {
   border: 1.5px solid #E6DDE4 !important;
   border-radius: 0.875rem !important;
   background-color: #FFFFFF !important;
@@ -1762,9 +1765,18 @@ html[data-theme="dark"] .social-link[data-social-account="tiktok"]:hover {
   box-shadow: 0 1px 3px rgba(85, 64, 82, 0.04);
 }
 
-.g11-english .overflow-x-auto > table {
+.g11-english .math-renderer-table-scroll > table {
   margin: 0 !important;
   border: none !important;
+}
+
+.g11-english-section-nav {
+  background-color: transparent;
+}
+
+html[data-theme="dark"] .g11-english-section-nav {
+  background-color: transparent !important;
+  border-color: #3a5041 !important;
 }
 
 /* Typography Scale */
@@ -1788,6 +1800,18 @@ html[data-theme="dark"] .social-link[data-social-account="tiktok"]:hover {
   line-height: 1.7;
   color: #302A30;
 }
+
+/* Shared standalone Grade 11 English animation cards. Keep the editorial
+   mauve/copper appearance in light mode while giving small category labels
+   WCAG AA contrast on their mauve surface. */
+.g11-english-visual-category {
+  background-color: #F2ECF1;
+  color: #554052;
+}
+.g11-english-visual-category[data-accent="#B77B58"] { color: #70452F; }
+.g11-english-visual-category[data-accent="#795D73"] { color: #795D73; }
+.g11-english-visual-category[data-accent="#554052"] { color: #554052; }
+.g11-english-visual-category[data-accent="#817882"] { color: #62545F; }
 
 /* Reduced Motion Support */
 @media (prefers-reduced-motion: reduce) {
@@ -1886,7 +1910,7 @@ html[data-theme="dark"] :is(
 ) { color: #b5c7ba !important; }
 
 /* Semantic status colors remain distinct and readable. */
-html[data-theme="dark"] :is([class~="text-emerald-950"], [class~="text-emerald-900"], [class~="text-green-950"], [class~="text-green-900"]) { color: #b7e7c4 !important; }
+html[data-theme="dark"] :is([class~="text-emerald-950"], [class~="text-emerald-900"], [class~="text-green-950"], [class~="text-green-900"], [class~="text-[#24633B]"]) { color: #b7e7c4 !important; }
 html[data-theme="dark"] :is([class~="text-sky-950"], [class~="text-sky-900"], [class~="text-blue-950"], [class~="text-blue-900"], [class~="text-cyan-950"]) { color: #b7dcf5 !important; }
 html[data-theme="dark"] :is([class~="text-amber-950"], [class~="text-amber-900"], [class~="text-yellow-950"], [class~="text-orange-950"], [class~="text-orange-900"]) { color: #f3d69a !important; }
 html[data-theme="dark"] :is([class~="text-indigo-950"], [class~="text-indigo-900"], [class~="text-purple-950"], [class~="text-purple-900"], [class~="text-violet-950"]) { color: #d5c5ff !important; }
@@ -1967,6 +1991,25 @@ html[data-theme="dark"] .g12-english,
 html[data-theme="dark"] .g11-english { background-color: #101a14 !important; color: #e6eee8 !important; }
 html[data-theme="dark"] .g12-english :is(h1,h2,h3,h4,p,li,td,th),
 html[data-theme="dark"] .g11-english :is(h1,h2,h3,h4,p,li,td,th) { color: #e6eee8 !important; }
+html[data-theme="dark"] .g11-english :is(
+  [class~="bg-[#FAF8F8]"], [class~="bg-[#F7F0E8]"], [class~="bg-[#F2ECF1]"]
+) {
+  background-color: #2b2530 !important;
+}
+html[data-theme="dark"] .g11-english [class~="bg-white"] {
+  background-color: #18251c !important;
+}
+html[data-theme="dark"] .g11-english > header {
+  background-color: #18251c !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .g11-english [class~="text-[#554052]"] { color: #e6d4e2 !important; }
+html[data-theme="dark"] .g11-english [class~="text-[#795D73]"] { color: #d2b6cb !important; }
+html[data-theme="dark"] .g11-english [class~="text-[#B77B58]"] { color: #f2c69f !important; }
+html[data-theme="dark"] .g11-english :is([class~="text-[#817882]"], [class~="text-[#625A62]"]) {
+  color: #b5c7ba !important;
+}
+
 html[data-theme="dark"] .g12-english table,
 html[data-theme="dark"] .g11-english table,
 html[data-theme="dark"] .english-table-container table,
@@ -2139,6 +2182,62 @@ html[data-theme="dark"] .g11-english :is(
   [class~="text-[#B77B58]"], [class~="text-[#795D73]"], [class~="text-[#35636A]"],
   [class~="text-[#B88746]"]
 ) { color: #d8c0d2 !important; }
+
+
+/* Grade 11 English visual lessons use their own dark palette. Keep this block
+   after the shared hub token remapping so the visual's intentional mauve and
+   copper colors remain authoritative even when the visual sits inside a hub. */
+html[data-theme="dark"] .g11-english-visual {
+  background-color: #18251c !important;
+  border-color: #3a5041 !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .g11-english-visual :is(
+  [class~="bg-[#FFFFFF]"], [class~="bg-white"]
+) {
+  background-color: #18251c !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .g11-english-visual :is(
+  [class~="bg-[#FAF8F8]"], [class~="bg-[#F2ECF1]"],
+  [class~="bg-[#F7F0E8]"], [class~="bg-[#F7F0E8]/70"]
+) {
+  background-color: #22342a !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .g11-english-visual [class~="border-[#E6DDE4]"] {
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .g11-english-visual :is(
+  h1, h2, h3, h4, h5, h6, p, li, span, strong, button
+) {
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .g11-english-visual [class~="text-[#554052]"] {
+  color: #e6d4e2 !important;
+}
+html[data-theme="dark"] .g11-english-visual [class~="text-[#795D73]"] {
+  color: #d2b6cb !important;
+}
+html[data-theme="dark"] .g11-english-visual [class~="text-[#B77B58]"] {
+  color: #f2c69f !important;
+}
+html[data-theme="dark"] .g11-english-visual :is(
+  [class~="text-[#817882]"], [class~="text-[#625A62]"]
+) {
+  color: #b5c7ba !important;
+}
+html[data-theme="dark"] .g11-english-visual .g11-english-visual-category {
+  background-color: #293b31 !important;
+  border-color: #3a5041 !important;
+  color: #f2c69f !important;
+}
+html[data-theme="dark"] .g11-english-visual :is(button, a):hover,
+html[data-theme="dark"] .g11-english-visual :is(button, a):focus-visible {
+  border-color: #55745e !important;
+  background-color: #2b4032 !important;
+  color: #f3f8f4 !important;
+}
 
 
 /* Inverted dark-theme neutral buttons use a light surface; their white text
@@ -2415,6 +2514,29 @@ html[data-theme="dark"] .g12-english :is([class~="bg-[#F5F0E8]"], [class~="bg-[#
   background-color: #30291f !important;
 }
 html[data-theme="dark"] .g12-english [class~="text-[#B88746]"] { color: #f3d69a !important; }
+html[data-theme="dark"] .g12-english > .sticky {
+  background-color: #18251c !important;
+  border-color: #32463a !important;
+}
+html[data-theme="dark"] .g12-english :is(
+  [class~="bg-[#F8F8F5]/80"], [class~="bg-[#EAF2F1]"], [class~="bg-[#EAF2F1]/50"]
+) {
+  background-color: #22342a !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .g12-english [class~="bg-[#F2F5F4]"] {
+  background-color: #2b4032 !important;
+}
+html[data-theme="dark"] .g12-english [class~="bg-[#FEF6EE]"] {
+  background-color: #30291f !important;
+}
+html[data-theme="dark"] .lesson-reader-page .editorial-contact-link,
+html[data-theme="dark"] .lesson-reader-page .editorial-contact-link:hover,
+html[data-theme="dark"] .lesson-reader-page .editorial-contact-link:focus-visible {
+  background-color: #21652a !important;
+  border-color: #8bc89a !important;
+  color: #ffffff !important;
+}
 
 /* Science subject directories, including lowercase custom background literals */
 html[data-theme="dark"] .physics-subject-index,
@@ -2867,7 +2989,7 @@ html[data-theme="dark"] .site-home .homepage-date-quick-card {
 html[data-theme="dark"] .site-home .homepage-date-quick-card nav {
   border-color: #3a5041 !important;
 }
- 
+
 /* The homepage date and quick links now use separate surfaces; keep both legible in dark mode. */
 html[data-theme="dark"] .site-home .homepage-date-quick-panel {
   border-color: transparent !important;
@@ -2888,7 +3010,6 @@ html[data-theme="dark"] .site-home .homepage-date-quick-links a span {
 html[data-theme="dark"] .site-home .homepage-date-quick-links svg {
   color: #91D392 !important;
 }
-
 
 /* Keep selected grade filters on the same non-white accent used by lesson navigation. */
 html[data-theme="dark"] .grade-detail-filter-pill.is-active {
@@ -3155,7 +3276,7 @@ html[data-theme="dark"] .subject-academic-category-badge--optional-2 {
 
 /* Priority 2: shared semantic design system and grade-page layout primitives. */
 html[data-theme="dark"]{--color-primary:#73BB79;--color-primary-rgb:115 187 121;--color-primary-hover:#91D392;--color-primary-hover-rgb:145 211 146;--color-on-primary:#101A14;--color-secondary:#83C2FF;--color-secondary-rgb:131 194 255;--color-secondary-hover:#A4D4FF;--color-secondary-hover-rgb:164 212 255;--color-on-secondary:#101A14;--color-background:#101A14;--color-background-rgb:16 26 20;--color-foreground:#E6EEE8;--color-foreground-rgb:230 238 232;--color-card:#18251C;--color-card-rgb:24 37 28;--color-muted:#22342A;--color-muted-rgb:34 52 42;--color-muted-foreground:#B5C7BA;--color-muted-foreground-rgb:181 199 186;--color-border:#32463A;--color-border-rgb:50 70 58;--color-border-strong:#465D4C;--color-border-strong-rgb:70 93 76;--color-destructive:#FF9BA5;--color-destructive-rgb:255 155 165;--color-ring:#73BB79;--color-ring-rgb:115 187 121;--color-success:#91D392;--color-success-rgb:145 211 146;--color-warning:#F3D69A;--color-warning-rgb:243 214 154;--color-info:#83C2FF;--color-info-rgb:131 194 255;--color-accent:var(--color-primary);--color-accent-rgb:var(--color-primary-rgb);--color-on-accent:var(--color-on-primary);--color-card-foreground:var(--color-foreground)}
-.neb-page-shell{width:min(100%,var(--layout-page-max));margin-inline:auto;padding:var(--space-lg) var(--layout-gutter) var(--space-3xl);min-width:0}
+.neb-page-shell{width:min(100%,var(--layout-page-max));margin-inline:auto;padding:var(--space-lg) var(--layout-gutter) var(--space-3xl);min-width:0;box-sizing:border-box}
 .neb-link{color:var(--color-secondary);font-weight:650;text-underline-offset:.18em}.neb-link:hover{color:var(--color-secondary-hover)}
 .neb-button{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-sm);min-height:var(--button-height);max-width:100%;padding:0 1.25rem;border:1px solid transparent;border-radius:var(--button-radius);font-family:var(--font-body);font-size:var(--font-size-sm);font-weight:650;line-height:1.25;text-align:center;white-space:normal;overflow-wrap:anywhere;cursor:pointer;transition:color var(--motion-fast) ease,background-color var(--motion-fast) ease,border-color var(--motion-fast) ease,box-shadow var(--motion-fast) ease}
 .neb-button:disabled,.neb-button[aria-disabled="true"]{opacity:.56;cursor:not-allowed}
@@ -3275,6 +3396,242 @@ html[data-theme="dark"] .site-home a:focus-visible .homepage-grade-card .homepag
 }
 
 
+/* P1 — shared public-page and operational UI primitives. */
+.neb-page-shell--wide { max-width: var(--layout-page-max); }
+.neb-page-shell--reading { max-width: 70rem; }
+.neb-page-shell--compact { max-width: 60rem; }
+.neb-page-header {
+  min-width: 0;
+  padding-bottom: var(--space-lg);
+  border-bottom: 1px solid var(--color-border);
+}
+.neb-page-title {
+  max-width: 24ch;
+  margin: 0;
+  color: var(--color-foreground);
+  font-size: clamp(1.8rem, 3.7vw, 2.55rem);
+  font-weight: 750;
+  line-height: 1.14;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+.neb-page-description {
+  max-width: 72ch;
+  margin: .65rem 0 0;
+  color: var(--color-muted-foreground);
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.neb-section-title {
+  color: var(--color-foreground);
+  font-size: clamp(1.15rem, 2.2vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -.02em;
+}
+
+.neb-filter-panel {
+  min-width: 0;
+  max-width: 100%;
+  padding: clamp(.875rem, 2vw, 1.25rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-muted);
+  color: var(--color-foreground);
+}
+.neb-filter-panel :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  min-width: 0;
+  min-height: var(--control-height);
+  max-width: 100%;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-card);
+  color: var(--color-foreground);
+  font: inherit;
+  font-size: 1rem;
+}
+.neb-filter-panel :is(input, select, textarea)::placeholder {
+  color: var(--color-muted-foreground);
+  opacity: 1;
+}
+.neb-filter-panel :is(input, select, textarea):focus-visible {
+  outline: 3px solid var(--color-ring);
+  outline-offset: 2px;
+}
+.neb-filter-panel :is(input, select, textarea):disabled {
+  cursor: not-allowed;
+  opacity: .62;
+  background: var(--color-muted);
+}
+.neb-page-shell :is(.overflow-x-auto, .table-scroll-region) {
+  max-width: 100%;
+  min-width: 0;
+  overscroll-behavior-inline: contain;
+}
+.neb-page-shell :is(img, video, iframe, svg[role="img"]) { max-width: 100%; }
+.neb-page-shell :is(button, a[role="button"]) { min-height: 2.75rem; }
+
+.neb-state-surface {
+  border-color: var(--color-border) !important;
+  background: var(--color-card) !important;
+  color: var(--color-foreground);
+  box-shadow: var(--shadow-sm);
+}
+.neb-state-icon {
+  border-color: var(--color-border) !important;
+  background: var(--color-muted) !important;
+  color: var(--color-primary) !important;
+}
+.neb-state-accent { color: var(--color-primary) !important; }
+.neb-state-success {
+  border-color: var(--color-success) !important;
+  background: var(--color-card) !important;
+  color: var(--color-foreground) !important;
+}
+.neb-state-success :is(.text-emerald-900, .text-emerald-800, .text-emerald-700) {
+  color: var(--color-success) !important;
+}
+
+.site-breadcrumb {
+  min-height: 2.5rem;
+  gap: .35rem;
+  scrollbar-width: thin;
+  overscroll-behavior-inline: contain;
+}
+.site-breadcrumb__link,
+.site-breadcrumb__current {
+  min-width: max-content;
+  line-height: 1.5;
+}
+.site-breadcrumb__link { padding-block: .35rem; }
+.site-breadcrumb__current { font-weight: 650; }
+
+.question-card {
+  border-color: var(--color-border);
+  border-radius: var(--card-radius);
+  background: var(--color-card);
+  color: var(--color-card-foreground);
+  box-shadow: var(--shadow-sm);
+}
+.question-card:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-card);
+}
+.answer-body { color: var(--color-foreground); }
+.accounting-table { color: var(--color-foreground); }
+.accounting-table th {
+  border-color: var(--color-border);
+  background: var(--color-muted);
+  color: var(--color-foreground);
+}
+.accounting-table td { border-color: var(--color-border); }
+
+.student-profile-page,
+.student-dashboard-page {
+  width: min(100%, var(--layout-page-max));
+  min-width: 0;
+  margin-inline: auto;
+  color: var(--color-foreground);
+}
+.student-profile-page > :is(form, section),
+.student-dashboard-page > :is(section, article) { min-width: 0; }
+.student-profile-page.neb-page-shell--compact { padding-block: clamp(3rem, 8vw, 4.5rem); }
+.student-profile-page form :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea),
+.student-auth-page form :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  min-height: var(--control-height);
+  border-color: var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+}
+.student-profile-page form :is(input, select, textarea):focus-visible,
+.student-auth-page form :is(input, select, textarea):focus-visible {
+  outline: 3px solid var(--color-ring);
+  outline-offset: 2px;
+}
+.student-profile-page :is(h1, h2, h3) { line-height: 1.25; }
+.student-dashboard-page :is(h1, h2, h3, h4) { line-height: 1.3; }
+.student-dashboard-page :is(.overflow-x-auto, .table-scroll-region) {
+  max-width: 100%;
+  min-width: 0;
+  overscroll-behavior-inline: contain;
+}
+
+@media (max-width: 639px) {
+  .neb-page-shell { padding-top: 1.25rem; padding-bottom: 2.5rem; }
+  .neb-page-header { padding-bottom: 1.125rem; }
+  .neb-page-description { font-size: 1rem; line-height: 1.7; }
+  .neb-filter-panel {
+    padding: .875rem;
+    border-radius: var(--radius-md);
+  }
+  .neb-filter-panel > * { min-width: 0; max-width: 100%; }
+  .site-breadcrumb { font-size: .8125rem; }
+  .student-profile-page,
+  .student-dashboard-page { overflow-wrap: anywhere; }
+}
+@media (min-width: 640px) {
+  .neb-page-shell--reading { padding-inline: clamp(1.5rem, 3vw, 2.5rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .neb-page-shell *,
+  .neb-state-surface,
+  .neb-filter-panel * {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+
+/* P1 — search and practice surfaces share the same semantic surfaces as the rest of the site. */
+.neb-search-dialog {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-card);
+  color: var(--color-foreground);
+  box-shadow: var(--shadow-card);
+}
+.neb-search-dialog-header {
+  border-color: var(--color-border);
+  background: var(--color-card);
+  color: var(--color-foreground);
+}
+.neb-search-dialog-header input {
+  min-width: 0;
+  min-height: 2.75rem;
+  font-size: 1rem;
+  color: var(--color-foreground);
+}
+.neb-search-filter-bar {
+  border-color: var(--color-border);
+  background: var(--color-muted);
+  color: var(--color-foreground);
+}
+.neb-search-filter-bar select {
+  min-width: 0;
+  min-height: 2.5rem;
+  max-width: 100%;
+  border-color: var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-card);
+  color: var(--color-foreground);
+  font-size: .875rem;
+}
+.neb-search-filter-bar select:focus-visible {
+  outline: 3px solid var(--color-ring);
+  outline-offset: 2px;
+}
+.neb-mcq-player {
+  min-width: 0;
+  border-color: var(--color-border);
+  background: var(--color-card);
+  color: var(--color-foreground);
+}
+.neb-mcq-player :is(button, select) { min-height: 2.75rem; }
+.neb-mcq-player :is(fieldset, .question-card) { min-width: 0; }
+
 /* Dark-mode contrast guard for homepage grade cards.
    Keep this selector independent of the homepage wrapper so the server-rendered
    GradeExplorer slot retains contrast in normal, hover, and keyboard-focus states. */
@@ -3297,4 +3654,206 @@ html[data-theme="dark"] .homepage-grade-card:focus-within .homepage-grade-card-n
 html[data-theme="dark"] .homepage-grade-card:focus-within .homepage-grade-card-secondary,
 html[data-theme="dark"] .homepage-grade-card:focus-within .homepage-grade-card-secondary * {
   color: #F1F6F2 !important;
+}
+
+/* Keep Grade 11 Nepali verified answers on an opaque dark reading surface.
+   Their legacy semi-transparent warm panels composite to a mid-tone grey in
+   dark mode, where the light lesson text otherwise fails WCAG contrast. */
+html[data-theme="dark"] .font-nepali #sec-important .math-content {
+  background-color: #18251c !important;
+  color: #e6eee8 !important;
+}
+
+
+/* Keep the compact assignment count readable on both theme surfaces. */
+.assignment-count {
+  color: var(--color-secondary) !important;
+}
+html[data-theme="dark"] .assignment-count {
+  color: #bfe8c3 !important;
+}
+
+/* Keep Grade 11 English's authored mauve/copper palette after the generic
+   lesson-content-visual dark override above. The broader h3/span rule has the
+   same specificity as the earlier palette rules, so these reader-scoped rules
+   intentionally come last and restore the visual-specific accessible colors. */
+html[data-theme="dark"] .lesson-reader-page .g11-english-visual [class~="text-[#554052]"] {
+  color: #e6d4e2 !important;
+}
+html[data-theme="dark"] .lesson-reader-page .g11-english-visual [class~="text-[#795D73]"] {
+  color: #d2b6cb !important;
+}
+html[data-theme="dark"] .lesson-reader-page .g11-english-visual [class~="text-[#B77B58]"] {
+  color: #f2c69f !important;
+}
+html[data-theme="dark"] .lesson-reader-page .g11-english-visual :is(
+  [class~="text-[#817882]"], [class~="text-[#625A62]"]
+) {
+  color: #b5c7ba !important;
+}
+html[data-theme="dark"] .lesson-reader-page .g11-english-visual .g11-english-visual-category {
+  background-color: #293b31 !important;
+  border-color: #3a5041 !important;
+  color: #f2c69f !important;
+}
+
+
+/* Grade 11 Chemistry Unit 2 has a dedicated lesson layout. Keep its fixed
+   light palette from leaking into dark mode, including nested question cards,
+   options, tabs, diagrams and feedback surfaces. */
+html[data-theme="dark"] .chemistry-unit2-hub {
+  background-color: #101a14 !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .chemistry-unit2-hub :is(h1, h2, h3, h4, h5, h6, legend, strong, b) {
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .chemistry-unit2-hub :is(p, li, span, figcaption, label, small, em, td, th) {
+  color: #d2ddd5 !important;
+}
+html[data-theme="dark"] .chemistry-unit2-hub a {
+  color: #b7e7c4 !important;
+}
+html[data-theme="dark"] .chemistry-unit2-hub button {
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .chemistry-unit2-hub :is(header, figure, section, article, fieldset, label, button) {
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .chemistry-unit2-hub header {
+  background-color: #18251c !important;
+  background-image: none !important;
+}
+html[data-theme="dark"] .chemistry-unit2-hub figure,
+html[data-theme="dark"] .chemistry-unit2-hub [class*="bg-white"] {
+  background-color: #18251c !important;
+}
+html[data-theme="dark"] .chemistry-unit2-hub [class*="bg-emerald-50"] {
+  background-color: #20382a !important;
+}
+html[data-theme="dark"] .chemistry-unit2-hub [class*="bg-sky-50"] {
+  background-color: #213440 !important;
+}
+html[data-theme="dark"] .chemistry-unit2-hub [class*="bg-orange-50"] {
+  background-color: #3a2c1f !important;
+}
+html[data-theme="dark"] .chemistry-unit2-hub [class*="bg-violet-50"] {
+  background-color: #33273c !important;
+}
+html[data-theme="dark"] .chemistry-unit2-hub [class*="bg-rose-50"] {
+  background-color: #3a252b !important;
+}
+html[data-theme="dark"] .chemistry-unit2-hub [class*="bg-amber-50"] {
+  background-color: #3a301f !important;
+}
+html[data-theme="dark"] .chemistry-unit2-hub :is(input, select, textarea) {
+  border-color: #557060 !important;
+  background-color: #18251c !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .chemistry-unit2-hub :is(input, select, textarea):focus-visible,
+html[data-theme="dark"] .chemistry-unit2-hub :is(a, button):focus-visible {
+  outline: 3px solid #8acb9b !important;
+  outline-offset: 2px;
+}
+html[data-theme="dark"] .chemistry-unit2-hub svg rect[fill="#ffffff"] {
+  fill: #22342a !important;
+}
+html[data-theme="dark"] .chemistry-unit2-hub svg text[fill="#24342d"] {
+  fill: #e6eee8 !important;
+}
+html[data-theme="dark"] .chemistry-unit2-hub svg text[fill="#53635c"] {
+  fill: #c4d1c8 !important;
+}
+html[data-theme="dark"] .chemistry-unit2-hub .math-content {
+  color: #e6eee8 !important;
+}
+
+
+/* Grade 11 Chemistry Unit 3 (Atomic Structure) dark reading surface.
+   The authored component intentionally uses light-only Tailwind colors; map
+   its root, diagrams, tabs, cards and text together so no pale surface remains
+   behind the shared dark-theme foreground palette. */
+html[data-theme="dark"] .chemistry-unit3-hub {
+  background-color: #101a14 !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub :is(h1, h2, h3, h4, h5, h6, legend, strong, b) {
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub :is(p, li, span, figcaption, label, small, em, td, th) {
+  color: #d2ddd5 !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub a {
+  color: #b7e7c4 !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub button {
+  color: #e6eee8 !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub :is(header, figure, section, article, fieldset, aside) {
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub header {
+  background-color: #18251c !important;
+  background-image: none !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub :is(figure, aside, section.bg-white, [class*="bg-white"]) {
+  background-color: #18251c !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub [class*="bg-emerald-50"] {
+  background-color: #20382a !important;
+  border-color: #3a5942 !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub [class*="bg-sky-50"] {
+  background-color: #213440 !important;
+  border-color: #405b6b !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub [class*="bg-orange-50"] {
+  background-color: #3a2c1f !important;
+  border-color: #665039 !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub [class*="bg-violet-50"] {
+  background-color: #33273c !important;
+  border-color: #59476a !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub [class*="bg-slate-100"] {
+  background-color: #26352c !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub [class*="bg-white/"] {
+  background-color: #26372c !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub :is(input, select, textarea) {
+  border-color: #557060 !important;
+  background-color: #18251c !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub :is(input, select, textarea):focus-visible,
+html[data-theme="dark"] .chemistry-unit3-hub :is(a, button):focus-visible {
+  outline: 3px solid #8acb9b !important;
+  outline-offset: 2px;
+}
+html[data-theme="dark"] .chemistry-unit3-hub svg text {
+  fill: #d2ddd5 !important;
+}
+html[data-theme="dark"] .chemistry-unit3-hub svg [fill="#ffffff"],
+html[data-theme="dark"] .chemistry-unit3-hub svg [fill="#fff"],
+html[data-theme="dark"] .chemistry-unit3-hub svg [fill="#fff4df"] {
+  fill: #22342a !important;
+}
+
+
+/* Dark-mode contrast for blue-accented public chapter content.
+   Grade 11 Physics chapter pages contain sky-blue metrics, breadcrumbs and
+   filled tabs. Keep these readable over the shared dark chapter surfaces. */
+html[data-theme="dark"] .lesson-reader-page :is(
+  [class~="text-sky-950"], [class~="text-sky-900"], [class~="text-sky-800"],
+  [class~="text-sky-700"], [class~="text-sky-600"]
+) {
+  color: #b7dbef !important;
+}
+html[data-theme="dark"] .lesson-reader-page [class~="bg-sky-600"] {
+  background-color: #005f91 !important;
+  border-color: #287fa8 !important;
+  color: #ffffff !important;
 }

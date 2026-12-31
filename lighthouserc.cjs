@@ -13,6 +13,12 @@ module.exports = {
         `${origin}/`,
         `${origin}/grades/12`,
         `${origin}/subjects/g12-sci-chem`,
+        `${origin}/subjects`,
+        `${origin}/solutions`,
+        `${origin}/important-questions`,
+        `${origin}/model-papers`,
+        `${origin}/assignments`,
+        `${origin}/notices`,
         `${origin}/calendar`,
       ],
       numberOfRuns: 3,
@@ -39,7 +45,7 @@ module.exports = {
     upload: {
       target: 'filesystem',
       outputDir: `artifacts/lighthouse-${formFactor}`,
-      reportFilenamePattern: `${formFactor}-${'$'}{id}.report.html`,
+      reportFilenamePattern: `${formFactor}-%%PATHNAME%%-%%DATETIME%%.report.%%EXTENSION%%`,
     },
   },
 };

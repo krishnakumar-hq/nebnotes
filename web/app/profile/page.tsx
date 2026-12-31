@@ -570,7 +570,7 @@ function ProfileContent() {
   // If user is not logged in, show sign-in prompt
   if (!user) {
     return (
-      <div className="student-profile-page max-w-4xl mx-auto px-4 py-16 text-center space-y-6">
+      <div className="student-profile-page neb-page-shell neb-page-shell--compact min-h-screen text-center space-y-6">
         <Breadcrumb items={[{ label: 'Student Profile' }]} />
 
         <div className="bg-white rounded-3xl p-8 sm:p-12 border border-[#E5E5EA] shadow-apple-sm max-w-lg mx-auto space-y-6">
@@ -614,7 +614,7 @@ function ProfileContent() {
   const currentDisplayName = profile?.displayName || user.displayName || 'Student';
 
   return (
-    <div className="student-profile-page max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 bg-[#F1F5F0] min-h-screen">
+    <div className="student-profile-page neb-page-shell neb-page-shell--reading min-h-screen space-y-8">
       <Breadcrumb items={[{ label: 'Student Profile' }]} />
 
       {/* Header Profile Identity Card */}

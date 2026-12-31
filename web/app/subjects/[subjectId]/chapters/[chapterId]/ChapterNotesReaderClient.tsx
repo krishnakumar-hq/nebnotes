@@ -2,7 +2,7 @@
 import { EDITOR_SCHOOL_NOTE_CHAPTERS } from '../../../../../../shared/data/editorSchoolNoteChapters.generated';
 import type { ChapterNote } from '../../../../../../shared/types';
 
-import React, { useState, useMemo, useEffect, Suspense } from 'react';
+import React, { useState, useMemo, useEffect, useRef, Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import { useStaticContentVisibility } from '../../../../../lib/useStaticContentVisibility';
@@ -267,9 +267,36 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
   const [selectedSection, setSelectedSection] = useState<string>(initialSection);
   const [selectedExercise, setSelectedExercise] = useState<string>(initialExercise);
   const [selectedType, setSelectedType] = useState<string>(initialType);
+  const [isClientReady, setIsClientReady] = useState(false);
+  useEffect(() => {
+    setIsClientReady(true);
+  }, []);
   const [activeLearningSection, setActiveLearningSection] = useState<'notes' | 'questions' | 'important' | 'mcqs'>(
     initialType === 'all' ? 'notes' : 'questions',
   );
+  const sectionNavigationOverrideRef = useRef<'notes' | 'questions' | 'important' | 'mcqs' | null>(null);
+  const activateSectionFromNavigation = (
+    section: 'notes' | 'questions' | 'important' | 'mcqs',
+    targetId: string,
+    event: React.MouseEvent<HTMLAnchorElement>,
+  ) => {
+    event.preventDefault();
+    sectionNavigationOverrideRef.current = section;
+    setActiveLearningSection(section);
+
+    const target = document.getElementById(targetId);
+    if (!target) return;
+
+    const nextHash = `#${targetId}`;
+    if (window.location.hash !== nextHash) {
+      window.history.pushState(null, '', nextHash);
+    }
+
+    // Use an immediate, explicit jump. A previous smooth-scroll animation can
+    // otherwise continue after a second section click and overwrite the new
+    // active state while the user or scroll spy is already at the next target.
+    target.scrollIntoView({ behavior: 'instant', block: 'start' });
+  };
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   // Desktop sidebar collapsed state
@@ -363,8 +390,8 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
     const sectionMap: Record<string, 'notes' | 'questions' | 'important' | 'mcqs'> = {
       'section-lesson-text': 'notes',
       'section-questions': 'questions',
-      'section-important': 'important',
       'section-mcqs': 'mcqs',
+      'section-important': 'important',
     };
     const targets = Object.entries(sectionMap)
       .map(([id, section]) => ({
@@ -380,16 +407,35 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
       if (frame) return;
       frame = window.requestAnimationFrame(() => {
         frame = 0;
+        if (sectionNavigationOverrideRef.current) {
+          setActiveLearningSection(sectionNavigationOverrideRef.current);
+          return;
+        }
         // Pick the last section whose heading has crossed the reading line.
         // This avoids long lesson sections masking the questions below them.
         const readingLine = Math.max(140, Math.min(window.innerHeight * 0.35, 280));
+        // At the document end, the final section may remain below the reading
+        // line because the browser cannot scroll any farther. Treat the final
+        // rendered section as active instead of letting the scroll spy reset
+        // a clicked bottom-of-page anchor to the first section.
+        const scrollRoot = document.scrollingElement || document.documentElement;
+        const documentHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+        const scrollTop = Math.max(window.scrollY, scrollRoot.scrollTop, document.body.scrollTop);
+        const reachedPageEnd = documentHeight > window.innerHeight + 2
+          && scrollTop + window.innerHeight >= documentHeight - 2;
         let activeSection = targets[0].section;
 
-        for (const target of targets) {
-          if (target.element.getBoundingClientRect().top <= readingLine) {
-            activeSection = target.section;
-          } else {
-            break;
+        if (reachedPageEnd) {
+          // The last anchor must win even when its heading cannot cross the
+          // reading line because the browser has reached the scroll boundary.
+          activeSection = targets[targets.length - 1].section;
+        } else {
+          for (const target of targets) {
+            if (target.element.getBoundingClientRect().top <= readingLine) {
+              activeSection = target.section;
+            } else {
+              break;
+            }
           }
         }
 
@@ -397,13 +443,52 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
       });
     };
 
+    let navigationReleaseRequested = false;
+    let navigationReleaseTimer = 0;
+
+    const finishNavigationOverride = () => {
+      navigationReleaseTimer = 0;
+      navigationReleaseRequested = false;
+      if (!sectionNavigationOverrideRef.current) return;
+      sectionNavigationOverrideRef.current = null;
+      updateActiveSection();
+    };
+
+    const scheduleNavigationOverrideRelease = () => {
+      if (!sectionNavigationOverrideRef.current) return;
+      navigationReleaseRequested = true;
+      if (navigationReleaseTimer) window.clearTimeout(navigationReleaseTimer);
+      // A tiny wheel/touch gesture can arrive while scrollIntoView is still
+      // animating. Keep the clicked state until the gesture and resulting
+      // smooth-scroll events have been quiet for a short interval.
+      navigationReleaseTimer = window.setTimeout(finishNavigationOverride, 180);
+    };
+
+    const handleReaderScroll = () => {
+      if (navigationReleaseRequested) scheduleNavigationOverrideRelease();
+      updateActiveSection();
+    };
+
+    const releaseNavigationOverrideOnKeyDown = (event: KeyboardEvent) => {
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) {
+        scheduleNavigationOverrideRelease();
+      }
+    };
+
     updateActiveSection();
-    window.addEventListener('scroll', updateActiveSection, { passive: true });
+    window.addEventListener('wheel', scheduleNavigationOverrideRelease, { passive: true });
+    window.addEventListener('touchstart', scheduleNavigationOverrideRelease, { passive: true });
+    window.addEventListener('keydown', releaseNavigationOverrideOnKeyDown);
+    window.addEventListener('scroll', handleReaderScroll, { passive: true });
     window.addEventListener('resize', updateActiveSection);
 
     return () => {
-      window.removeEventListener('scroll', updateActiveSection);
+      window.removeEventListener('wheel', scheduleNavigationOverrideRelease);
+      window.removeEventListener('touchstart', scheduleNavigationOverrideRelease);
+      window.removeEventListener('keydown', releaseNavigationOverrideOnKeyDown);
+      window.removeEventListener('scroll', handleReaderScroll);
       window.removeEventListener('resize', updateActiveSection);
+      if (navigationReleaseTimer) window.clearTimeout(navigationReleaseTimer);
       if (frame) window.cancelAnimationFrame(frame);
     };
   }, [allChapterQuestions.length, chapterImportantQuestions.length, note?.lessonText]);
@@ -1138,13 +1223,14 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
             {/* Immediate chapter navigation — section choices are visible before scrolling. */}
             <nav
               aria-label="Chapter learning sections"
-              className="chapter-section-nav sticky top-[6.25rem] z-20 -mx-1 flex flex-wrap items-center gap-2 rounded-2xl border border-[#E5E5EA] bg-white/95 p-2 shadow-sm backdrop-blur"
+              data-client-ready={isClientReady ? 'true' : 'false'}
+              className="chapter-section-nav sticky top-[7.5rem] z-20 -mx-1 flex flex-wrap items-center gap-2 rounded-2xl border border-[#E5E5EA] bg-white/95 p-2 shadow-sm backdrop-blur"
             >
               {note?.lessonText && (
                 <a
                   href="#section-lesson-text"
-                  onClick={() => {
-                    setActiveLearningSection('notes');
+                  onClick={(event) => {
+                    activateSectionFromNavigation('notes', 'section-lesson-text', event);
                     setSelectedType('all');
                     setSelectedSection('all');
                     setSelectedExercise('all');
@@ -1160,8 +1246,8 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
               {allChapterQuestions.length > 0 && (
                 <a
                   href="#section-questions"
-                  onClick={() => {
-                    setActiveLearningSection('questions');
+                  onClick={(event) => {
+                    activateSectionFromNavigation('questions', 'section-questions', event);
                     setSelectedType('all');
                     setSelectedSection('all');
                     setSelectedExercise('all');
@@ -1186,9 +1272,9 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                     <a
                       key={tab.value}
                       href="#section-questions"
-                      onClick={() => {
+                      onClick={(event) => {
                         setSelectedType(tab.value);
-                        setActiveLearningSection('questions');
+                        activateSectionFromNavigation('questions', 'section-questions', event);
                       }}
                       aria-current={active ? 'location' : undefined}
                       data-active={active}
@@ -1201,7 +1287,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
               {chapterImportantQuestions.length > 0 && (
                 <a
                   href="#section-important"
-                  onClick={() => setActiveLearningSection('important')}
+                  onClick={(event) => activateSectionFromNavigation('important', 'section-important', event)}
                   aria-current={activeLearningSection === 'important' ? 'location' : undefined}
                   data-active={activeLearningSection === 'important'}
                   className="chapter-section-nav__item shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors"
@@ -1211,7 +1297,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
               )}
               <a
                 href="#section-mcqs"
-                onClick={() => setActiveLearningSection('mcqs')}
+                onClick={(event) => activateSectionFromNavigation('mcqs', 'section-mcqs', event)}
                 aria-current={activeLearningSection === 'mcqs' ? 'location' : undefined}
                 data-active={activeLearningSection === 'mcqs'}
                 className="chapter-section-nav__item shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors"
@@ -2059,7 +2145,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                     href={`mailto:nebnotes1@gmail.com?subject=${encodeURIComponent(
                       `Missing content request: Grade ${subject.grade} ${subject.name} — ${chapter.unitTitle ? `${chapter.unitTitle} / ` : ''}${chapter.lessonTitle || chapter.title}`
                     )}`}
-                    className="px-5 py-2 rounded-full bg-[#2E7D32] text-white hover:bg-[#246628] text-xs font-semibold transition-all"
+                    className="editorial-contact-link px-5 py-2 rounded-full bg-[#2E7D32] text-white hover:bg-[#246628] text-xs font-semibold transition-all"
                   >
                     Contact the editor
                   </a>

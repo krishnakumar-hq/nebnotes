@@ -6,9 +6,13 @@ on:
       - master
     paths:
       - ".github/workflows/priority4-quality-gates.yml"
+      - ".github/workflows/security-pr-ci.yml"
       - "playwright.config.ts"
+      - "playwright.security.config.ts"
       - "lighthouserc.cjs"
-      - "tests/browser/priority4-quality.spec.ts"
+      - "package.json"
+      - "package-lock.json"
+      - "tests/browser/**"
       - "web/**"
       - "shared/**"
       - "scripts/**"
@@ -22,10 +26,47 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  quality:
-    name: Browser, accessibility, performance and SEO acceptance
+  contracts:
+    name: Priority 4 SEO, UI-state and browser-matrix contracts
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    timeout-minutes: 25
+    outputs:
+      browsers: ${{ steps.browser-matrix.outputs.browsers }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install locked application dependencies
+        run: npm ci
+
+      - name: Verify required browser engines and emit the complete matrix
+        id: browser-matrix
+        run: node scripts/verify-priority4-browser-matrix.mjs
+
+      - name: Verify public SEO contract
+        run: npm run test:seo
+
+      - name: Verify shared loading, error, empty and offline UI states
+        run: npm run test:ui-states
+
+  browser:
+    name: Full browser regression (${{ matrix.browser }})
+    needs: contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        browser: ${{ fromJSON(needs.contracts.outputs.browsers) }}
 
     steps:
       - name: Checkout repository
@@ -42,20 +83,18 @@ jobs:
       - name: Install locked application dependencies
         run: npm ci
 
-      - name: Install pinned audit tools without changing the lockfile
-        run: npm install --no-save --package-lock=false --ignore-scripts axe-core@4.14.1 @lhci/cli@0.18.0
+      - name: Install pinned axe-core accessibility assertions
+        run: npm install --no-save --package-lock=false --ignore-scripts axe-core@4.14.1
 
-      - name: Install Chromium, Firefox and WebKit
-        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Install the selected Playwright browser and its system dependencies
+        run: npx playwright install --with-deps "${{ matrix.browser }}"
 
-      - name: Enable Playwright Chromium sandbox with a scoped AppArmor profile
+      - name: Enable Chromium sandbox with a scoped AppArmor profile
+        if: ${{ matrix.browser == 'chromium' }}
         shell: bash
         run: |
           set -euo pipefail
           chrome_path="$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")"
-
-          # Allow only this pinned Playwright browser binary to create the user namespace
-          # required by Chromium's sandbox. Do not disable AppArmor or pass --no-sandbox.
           case "$chrome_path" in
             "$HOME"/.cache/ms-playwright/chromium-*/chrome-linux64/chrome) ;;
             *)
@@ -63,7 +102,6 @@ jobs:
               exit 1
               ;;
           esac
-
           profile_file="$(mktemp)"
           trap 'rm -f "$profile_file"' EXIT
           {
@@ -73,18 +111,9 @@ jobs:
             printf '  userns,\n'
             printf '}\n'
           } > "$profile_file"
-
           sudo install -o root -g root -m 0644 "$profile_file" /etc/apparmor.d/nebnotes-playwright-chromium
           sudo apparmor_parser -r /etc/apparmor.d/nebnotes-playwright-chromium
-
-          # Prove the browser starts with sandboxing still enabled before Lighthouse runs.
           "$chrome_path" --headless --no-first-run --disable-gpu --dump-dom about:blank >/dev/null
-
-      - name: Verify public SEO contract
-        run: npm run test:seo
-
-      - name: Verify shared loading, error, empty and offline UI states
-        run: npm run test:ui-states
 
       - name: Build the Cloudflare Worker preview bundle
         env:
@@ -92,25 +121,101 @@ jobs:
           WORKERS_CI_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: npm run cloudflare:build
 
-      - name: Apply analytics migrations to the disposable local browser-test database
-        run: npx wrangler d1 migrations apply nebnotes-analytics-preview --local --config web/wrangler.worker.toml --env preview --persist-to web/.wrangler/e2e-state
+      - name: Apply analytics migrations to this browser job's disposable local D1 database
+        run: npx wrangler d1 migrations apply nebnotes-analytics-preview --local --config web/wrangler.worker.toml --env preview --persist-to "web/.wrangler/e2e-${{ matrix.browser }}"
 
-      - name: Apply media migrations to the disposable local browser-test database
-        run: npx wrangler d1 migrations apply nebnotes-media-preview --local --config web/wrangler.worker.toml --env preview --persist-to web/.wrangler/e2e-state
+      - name: Apply media migrations to this browser job's disposable local D1 database
+        run: npx wrangler d1 migrations apply nebnotes-media-preview --local --config web/wrangler.worker.toml --env preview --persist-to "web/.wrangler/e2e-${{ matrix.browser }}"
 
-      - name: Test Priority 4 browser matrix on Chromium, Firefox and WebKit
+      - name: Run the complete Worker-compatible browser suite on the selected engine
         env:
           CI: 'true'
           NEB_E2E_PRIORITY4_MATRIX: '1'
           NEB_E2E_SERVER: worker
-        run: npm run test:e2e
+          NEB_E2E_PERSIST_TO: ".wrangler/e2e-${{ matrix.browser }}"
+        run: npm --prefix web run test:e2e -- --project="${{ matrix.browser }}"
+
+      - name: Upload this browser engine's Playwright report, traces and screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nebnotes-priority4-${{ matrix.browser }}-quality-reports
+          path: |
+            playwright-report/
+            test-results/
+            artifacts/browser-screenshots/
+          if-no-files-found: warn
+          retention-days: 30
+
+  lighthouse:
+    name: Lighthouse mobile and desktop acceptance
+    needs: contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install locked application dependencies
+        run: npm ci
+
+      - name: Install pinned Lighthouse CI
+        run: npm install --no-save --package-lock=false --ignore-scripts @lhci/cli@0.18.0
+
+      - name: Install Chromium and its system dependencies
+        run: npx playwright install --with-deps chromium
+
+      - name: Enable Chromium sandbox with a scoped AppArmor profile
+        shell: bash
+        run: |
+          set -euo pipefail
+          chrome_path="$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")"
+          case "$chrome_path" in
+            "$HOME"/.cache/ms-playwright/chromium-*/chrome-linux64/chrome) ;;
+            *)
+              echo "::error::Unexpected Playwright Chromium executable path: $chrome_path"
+              exit 1
+              ;;
+          esac
+          profile_file="$(mktemp)"
+          trap 'rm -f "$profile_file"' EXIT
+          {
+            printf 'abi <abi/4.0>,\n'
+            printf 'include <tunables/global>\n'
+            printf 'profile nebnotes-playwright-chromium %s flags=(unconfined) {\n' "$chrome_path"
+            printf '  userns,\n'
+            printf '}\n'
+          } > "$profile_file"
+          sudo install -o root -g root -m 0644 "$profile_file" /etc/apparmor.d/nebnotes-playwright-chromium
+          sudo apparmor_parser -r /etc/apparmor.d/nebnotes-playwright-chromium
+          "$chrome_path" --headless --no-first-run --disable-gpu --dump-dom about:blank >/dev/null
+
+      - name: Build the Cloudflare Worker preview bundle
+        env:
+          WORKERS_CI: '1'
+          WORKERS_CI_BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: npm run cloudflare:build
+
+      - name: Apply analytics migrations to the disposable Lighthouse D1 database
+        run: npx wrangler d1 migrations apply nebnotes-analytics-preview --local --config web/wrangler.worker.toml --env preview --persist-to web/.wrangler/e2e-lighthouse
+
+      - name: Apply media migrations to the disposable Lighthouse D1 database
+        run: npx wrangler d1 migrations apply nebnotes-media-preview --local --config web/wrangler.worker.toml --env preview --persist-to web/.wrangler/e2e-lighthouse
 
       - name: Run three-run mobile and desktop Lighthouse audits on the local Worker preview
         shell: bash
         run: |
           set -euo pipefail
           preview_log="$RUNNER_TEMP/nebnotes-lighthouse-preview.log"
-          npm --prefix web run cloudflare:preview -- --env preview --port 3000 --persist-to ".wrangler/e2e-state" > "$preview_log" 2>&1 &
+          npm --prefix web run cloudflare:preview -- --env preview --port 3000 --persist-to ".wrangler/e2e-lighthouse" > "$preview_log" 2>&1 &
           preview_pid=$!
           trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
 
@@ -137,14 +242,36 @@ jobs:
           LHCI_FORM_FACTOR=mobile ./node_modules/.bin/lhci autorun --config=./lighthouserc.cjs
           LHCI_FORM_FACTOR=desktop ./node_modules/.bin/lhci autorun --config=./lighthouserc.cjs
 
-      - name: Upload Playwright and Lighthouse quality reports
+      - name: Upload Lighthouse mobile and desktop reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: nebnotes-priority4-quality-reports
+          name: nebnotes-priority4-lighthouse-reports
           path: |
-            playwright-report/
-            test-results/
             artifacts/lighthouse-mobile/
             artifacts/lighthouse-desktop/
           if-no-files-found: warn
+          retention-days: 30
+
+  acceptance:
+    name: Priority 4 Final Quality Gates
+    needs: [contracts, browser, lighthouse]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require all browser engines, SEO, UI-state and Lighthouse acceptance
+        env:
+          CONTRACTS_RESULT: ${{ needs.contracts.result }}
+          BROWSER_RESULT: ${{ needs.browser.result }}
+          LIGHTHOUSE_RESULT: ${{ needs.lighthouse.result }}
+        run: |
+          set -euo pipefail
+          printf 'SEO/UI-state/browser matrix contract: %s\n' "$CONTRACTS_RESULT"
+          printf 'Chromium/Firefox/WebKit browser suite: %s\n' "$BROWSER_RESULT"
+          printf 'Lighthouse mobile/desktop audits: %s\n' "$LIGHTHOUSE_RESULT"
+          if [[ "$CONTRACTS_RESULT" != "success" || "$BROWSER_RESULT" != "success" || "$LIGHTHOUSE_RESULT" != "success" ]]; then
+            echo "::error::Priority 4 acceptance requires every contract, browser engine and Lighthouse job to pass."
+            exit 1
+          fi
+          echo "All Priority 4 final quality gates passed."

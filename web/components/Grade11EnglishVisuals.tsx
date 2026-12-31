@@ -83,7 +83,7 @@ function Grade11VisualContainer({
   children,
 }: Grade11VisualContainerProps) {
   return (
-    <div className="my-6 rounded-2xl border border-[#E6DDE4] bg-[#FFFFFF] p-5 shadow-xs sm:p-7 transition-all hover:border-[#C7ACBE]">
+    <div className="g11-english-visual my-6 rounded-2xl border border-[#E6DDE4] bg-[#FFFFFF] p-5 shadow-xs sm:p-7 transition-all hover:border-[#C7ACBE]">
       {/* Header and Controls */}
       <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
@@ -243,8 +243,8 @@ export function Unit01EducationHumanityVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -328,8 +328,8 @@ export function Unit02CommunicationFreewritingVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -413,8 +413,8 @@ export function Unit03MediaSocietyVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -498,8 +498,8 @@ export function Unit04HistoryCultureVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -583,8 +583,8 @@ export function Unit05LifeLoveVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -668,8 +668,8 @@ export function Unit06HealthExerciseVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -753,8 +753,8 @@ export function Unit07EcologyDevelopmentVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -838,8 +838,8 @@ export function Unit08HumourSatireVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -923,8 +923,8 @@ export function Unit09DemocracyHumanRightsVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -1008,8 +1008,8 @@ export function Unit10HomeLifeFamilyVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -1093,8 +1093,8 @@ export function Unit11ArtsCreationsVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -1178,8 +1178,8 @@ export function Unit12FantasyVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -1263,8 +1263,8 @@ export function Unit13CareerEntrepreneurshipVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -1348,8 +1348,8 @@ export function Unit14PowerPoliticsVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -1433,8 +1433,8 @@ export function Unit15WarPeaceVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -1518,8 +1518,8 @@ export function Unit16CriticalThinkingVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -1603,8 +1603,8 @@ export function Unit17GlobalisationDiasporaVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -1688,8 +1688,8 @@ export function Unit18ImmigrationIdentityVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -1773,8 +1773,8 @@ export function Unit19TravelTourismVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -1858,8 +1858,8 @@ export function Unit20ScienceTechnologyVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -1943,8 +1943,8 @@ export function Story01SelfishGiantVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -2028,8 +2028,8 @@ export function Story02OvalPortraitVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -2113,8 +2113,8 @@ export function Story03GodSeesTruthVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -2198,8 +2198,8 @@ export function Story04TheWishVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -2283,8 +2283,8 @@ export function Story05CivilPeaceVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -2368,8 +2368,8 @@ export function Story06TwoLittleSoldiersVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -2453,8 +2453,8 @@ export function Story07AstrologersDayVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -2538,8 +2538,8 @@ export function Poem01CoronaSaysVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -2623,8 +2623,8 @@ export function Poem02RedRedRoseVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -2708,8 +2708,8 @@ export function Poem03AllWorldsStageVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -2793,8 +2793,8 @@ export function Poem04WhoAreYouLittleIVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -2878,8 +2878,8 @@ export function Poem05GiftInWartimeVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -2963,8 +2963,8 @@ export function Essay01SharingTraditionVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -3048,8 +3048,8 @@ export function Essay02LiveBeforeYouDieVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -3133,8 +3133,8 @@ export function Essay03WhatIRequireFromLifeVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -3218,8 +3218,8 @@ export function Essay04WhatIsPovertyVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -3303,8 +3303,8 @@ export function Essay05ScientificResearchVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -3388,8 +3388,8 @@ export function Play01TriflesVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -3473,8 +3473,8 @@ export function Play02SunnyMorningVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
@@ -3558,8 +3558,8 @@ export function Play03RefundVisual() {
               <div className="flex items-center justify-between mb-1">
                 <span className="font-bold text-sm text-[#302A30]">{item.word}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: '#F2ECF1', color: item.color }}
+                  className="g11-english-visual-category text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  data-accent={item.color}
                 >
                   {item.cat}
                 </span>
