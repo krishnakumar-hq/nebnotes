@@ -63,4 +63,43 @@ assert.match(gradeRoute,/GRADES\.map\(\(grade\) => \(\{ grade: grade\.id \}\)\)/
 assert.match(master,/Shared Component Tokens/, 'design-system documentation records shared primitives');
 assert.match(master,/bundled Devanagari/, 'design-system documentation records local Nepali typography');
 
+
+const homepage = read('web/app/HomeClient.tsx');
+const hero3d = read('web/components/3d/Hero3DScene.tsx');
+const scrollStory = read('web/components/motion/HomepageScrollStory.tsx');
+const webPackage = JSON.parse(read('web/package.json'));
+const sevenDecisions = read('design-system/neb-notes-nepal/SEVEN-DECISIONS.md');
+
+for (let index = 1; index <= 8; index += 1) {
+  assert.equal(tokens.space['grid-' + index]?.$value, (index * 8) + 'px', '8-point layout grid token ' + index);
+  assert.ok(tokenCss.includes('--grid-' + index + ':' + (index * 8) + 'px'), 'CSS export contains grid token ' + index);
+}
+assert.equal(tokens.typography.size['5xl']?.$value, '3.5rem', 'display type scale token');
+assert.ok(tokenCss.includes('--font-size-hero:'), 'responsive hero type token is exported');
+assert.ok(tokenCss.includes('--surface-canvas:var(--color-background)'), 'canvas semantic surface exists');
+assert.ok(tokenCss.includes('--surface-raised:var(--color-card)'), 'raised semantic surface exists');
+assert.ok(tokens.semantic.color.canvas && tokens.semantic.color.surface && tokens.semantic.color.action, 'semantic palette roles exist');
+assert.equal(webPackage.dependencies.gsap, '3.15.1', 'GSAP is pinned to a stable version');
+
+assert.match(homepage, /const Hero3DScene = dynamic/);
+assert.match(homepage, /<Hero3DScene\\s*\\/>/);
+assert.match(homepage, /<HomepageScrollStory\\s*\\/>/);
+assert.match(homepage, /data-scroll-story="grades"/);
+assert.match(homepage, /data-scroll-story="notices"/);
+assert.match(hero3d, /new THREE\\.WebGLRenderer/);
+assert.match(hero3d, /pointermove/);
+assert.match(hero3d, /prefers-reduced-motion:\\s*reduce/);
+assert.match(hero3d, /new IntersectionObserver/);
+assert.match(hero3d, /renderer\\.dispose\\(\\)/);
+assert.doesNotMatch(hero3d, /window\\.addEventListener\\('mousemove'/);
+assert.doesNotMatch(hero3d, /📖/);
+assert.match(scrollStory, /import\\('gsap'\\)/);
+assert.match(scrollStory, /import\\('gsap\\/ScrollTrigger'\\)/);
+assert.match(scrollStory, /prefers-reduced-motion: no-preference/);
+assert.match(scrollStory, /once: true/);
+assert.match(scrollStory, /immediateRender: false/);
+assert.match(sevenDecisions, /60\\/30\\/10/);
+assert.match(sevenDecisions, /eight-point/);
+assert.match(sevenDecisions, /ScrollTrigger/);
+
 console.log('Global design-system verification passed.');

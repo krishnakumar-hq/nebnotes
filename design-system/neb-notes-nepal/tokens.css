@@ -4,6 +4,9 @@
 @font-face{font-family:"Mukta";src:url("/fonts/Mukta-Regular.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
 @font-face{font-family:"Mukta";src:url("/fonts/Mukta-Bold.ttf") format("truetype");font-style:normal;font-weight:700 900;font-display:swap}
 :root{
+--surface-canvas:var(--color-background);--surface-raised:var(--color-card);--color-action:var(--color-primary);
+--grid-1:8px;--grid-2:16px;--grid-3:24px;--grid-4:32px;--grid-5:40px;--grid-6:48px;--grid-7:56px;--grid-8:64px;
+
 --color-primary:#2E7D32;--color-primary-rgb:46 125 50;--color-primary-hover:#21652A;--color-primary-hover-rgb:33 101 42;--color-on-primary:#FFFFFF;
 --color-secondary:#005A96;--color-secondary-rgb:0 90 150;--color-secondary-hover:#004B7D;--color-secondary-hover-rgb:0 75 125;--color-on-secondary:#FFFFFF;
 --color-accent:var(--color-primary);--color-accent-rgb:var(--color-primary-rgb);--color-on-accent:var(--color-on-primary);
@@ -19,7 +22,7 @@
 --space-xs:4px;--space-sm:8px;--space-md:16px;--space-lg:24px;--space-xl:32px;--space-2xl:48px;--space-3xl:64px;
 --radius-xs:6px;--radius-sm:10px;--radius-md:14px;--radius-lg:18px;--radius-xl:24px;--radius-2xl:32px;--radius-pill:9999px;
 --shadow-sm:0 1px 3px rgba(23,42,32,.06);--shadow-card:0 4px 20px rgba(23,42,32,.06);--shadow-hover:0 12px 32px rgba(23,42,32,.10);--shadow-elevated:0 20px 40px rgba(0,0,0,.12);
---font-size-xs:.75rem;--font-size-sm:.875rem;--font-size-base:1rem;--font-size-lg:1.0625rem;--font-size-xl:1.25rem;--font-size-2xl:1.5rem;--font-size-3xl:2rem;--font-size-4xl:2.5rem;
+--font-size-xs:.75rem;--font-size-sm:.875rem;--font-size-base:1rem;--font-size-lg:1.0625rem;--font-size-xl:1.25rem;--font-size-2xl:1.5rem;--font-size-3xl:2rem;--font-size-4xl:2.5rem;--font-size-5xl:3.5rem;--font-size-hero:clamp(2.5rem,5.2vw,3.75rem);--type-label:var(--font-size-sm);--type-body:var(--font-size-base);--type-lead:var(--font-size-lg);--type-section:var(--font-size-2xl);--type-page:var(--font-size-4xl);--type-hero:var(--font-size-hero);
 --line-height-tight:1.2;--line-height-normal:1.5;--line-height-relaxed:1.7;--line-height-reading:1.85;
 --layout-page-max:80rem;--layout-gutter:clamp(1rem,3vw,2rem);--control-height:2.75rem;--button-height:2.75rem;--button-radius:var(--radius-pill);--card-radius:var(--radius-lg);--card-padding:var(--space-lg);--filter-min-height:2.75rem;--filter-gap:var(--space-sm);--filter-panel-padding:var(--space-sm);--motion-fast:160ms;--motion-standard:200ms;--motion-easing:cubic-bezier(.16,1,.3,1);
 }
