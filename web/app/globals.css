@@ -3897,3 +3897,21 @@ html[data-theme="dark"] .calendar-day-modal-panel :is(button, a):focus-visible {
     min-height: 3.5rem;
   }
 }
+
+
+/* Calendar dark-theme contrast and native-control accessibility. */
+html[data-theme="dark"] .calendar-page .calendar-month-grid .calendar-weekday-label {
+  color: #d2ddd5 !important;
+}
+html[data-theme="dark"] .calendar-page .calendar-month-grid .calendar-weekday-label.text-\\[\\#B42318\\] {
+  color: #ff9b95 !important;
+}
+html[data-theme="dark"] .calendar-page .calendar-month-grid .calendar-day-number--holiday {
+  color: #ff9b95 !important;
+}
+html[data-theme="dark"] .calendar-page :is(a, strong, .text-\\[\\#176B45\\]) {
+  color: #8ed1a2 !important;
+}
+html[data-theme="dark"] .calendar-page .calendar-day-modal-panel :is(a, strong) {
+  color: #8ed1a2 !important;
+}
