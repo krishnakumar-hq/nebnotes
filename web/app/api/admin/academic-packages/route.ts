@@ -260,6 +260,7 @@ export async function POST(req: NextRequest) {
 
   const payloadHash = await sha256(JSON.stringify(packageJson));
   const auth = await requirePermission(req.headers, 'content.create', {
+    primaryOwnerOnly: true,
     requireReauthProof: true,
     reauthBinding: {
       action: IMPORT_ACTION,

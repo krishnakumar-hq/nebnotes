@@ -94,7 +94,7 @@ includes(packageApi, /ELSE NULL END/, 'A missing package parent or content row m
 includes(packageApi, /ACADEMIC_PACKAGE_ALREADY_STAGED/, 'Repeated package hashes must not create duplicate drafts.');
 includes(packageApi, /programme === 'csit'/, 'CSIT exports must be directed to the existing CSIT authoring store, not misrouted into school content.');
 includes(packageApi, /MEDIA_OWNER_MISMATCH/, 'Imported managed media must be owned by the authenticated administrator.');
-assert.doesNotMatch(packageApi, /primaryOwnerOnly:\s*true/, 'Package imports must respect assigned content.create RBAC instead of being silently owner-only.');
+includes(packageApi, /primaryOwnerOnly:\s*true/, 'Package imports must enforce the established primary-owner-only Admin API boundary.');
 
 const packageDashboard = read('web/app/admin/AdminDashboardClient.tsx');
 includes(packageDashboard, /\/api\/admin\/academic-packages/, 'The Admin import UI must call the atomic package API.');

@@ -13,7 +13,7 @@ It does not accept ZIP files or the `nebnotes-academic-package` manifest. Those 
 
 ## User journey
 
-1. A staff member with the server-side `content.create` permission opens Admin → Content Imports & MCQs.
+1. The primary owner, whose server-side role includes `content.create`, opens Admin → Content Imports & MCQs.
 2. They paste an eligible JSON package.
 3. The client requests a fresh, one-time password reauthentication proof bound to the exact submitted package string.
 4. The server validates the complete package before any write.
@@ -24,7 +24,7 @@ It does not accept ZIP files or the `nebnotes-academic-package` manifest. Those 
 ## Data and safety boundaries
 
 - Reuses migration `0019_p2_academic_workflows.sql` and its existing `academic_package_imports` table. No new migration or production schema change is introduced.
-- Reuses `managed_site_content`, `managed_site_content_history`, `MEDIA_DB`, Firebase ID-token verification, server-side RBAC, the existing reauthentication challenge/proof flow, security audit logging, and admin activity history.
+- Reuses `managed_site_content`, `managed_site_content_history`, `MEDIA_DB`, Firebase ID-token verification, server-side RBAC, the existing reauthentication challenge/proof flow, security audit logging, and admin activity history. The endpoint follows the current Admin API boundary: `content.create` plus `primaryOwnerOnly: true` and fresh, single-use password proof.
 - Every imported record is created with status `draft`, even when the input contains another status. Existing IDs, versions, `makePrimary`, or attempts to edit/publish an existing record are rejected.
 - Package hashes prevent duplicate re-import. The D1 batch is transactional; any failed insert/history statement aborts the entire package rather than leaving a partial set.
 - The one-time proof binds to the exact JSON text submitted in the request. A modified payload cannot reuse the proof.
