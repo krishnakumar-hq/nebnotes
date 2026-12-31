@@ -876,7 +876,8 @@ export function getDailyCalendarInfo(yearBS: number, monthBS: number, dayBS: num
 
   // Separate Gazetted Public Holiday from Saturday Weekly Holiday
   const primaryHoliday = events.find((e) => e.isPublicHoliday);
-  const isVerifiedCalendarYear = yearBS >= 2077 && yearBS <= 2083;\n  const isPublicHoliday = isVerifiedCalendarYear && (Boolean(primaryHoliday) || patroInfo.isPublicHoliday);
+  const isVerifiedCalendarYear = yearBS >= 2077 && yearBS <= 2083;
+  const isPublicHoliday = isVerifiedCalendarYear && (Boolean(primaryHoliday) || patroInfo.isPublicHoliday);
 
   let holidayClassification = primaryHoliday?.holidayClassification;
   if (!holidayClassification) {
