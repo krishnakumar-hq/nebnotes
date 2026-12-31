@@ -170,7 +170,7 @@ export function CalendarDayModal({ dayInfo, language, isOpen, onClose }: Calenda
             <h2 id="calendar-day-modal-title" className="break-words text-lg font-extrabold leading-snug tracking-tight text-[#17231B] sm:text-2xl">
               {dateLabel}
             </h2>
-            <p id="calendar-day-modal-description" className="mt-1 text-xs text-[#657269]">{dateSystem} · Asia/Kathmandu (UTC+05:45)</p>
+            <p id="calendar-day-modal-description" className="mt-1 text-xs text-[#657269]">{dateSystem} · {isEn ? 'Asia/Kathmandu (UTC+05:45)' : 'नेपाल समय (UTC+०५:४५)'}</p>
           </div>
           <button
             ref={closeRef}
@@ -297,7 +297,7 @@ export function CalendarDayModal({ dayInfo, language, isOpen, onClose }: Calenda
         <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-[#E2E8E3] bg-[#F7FAF7] px-4 py-3 sm:px-6">
           <span className="inline-flex min-w-0 items-center gap-1.5 text-[11px] text-[#657269]">
             <Clock className="h-3.5 w-3.5 shrink-0" />
-            <span className="truncate">NEB Notes Nepal · Asia/Kathmandu</span>
+            <span className="truncate">{isEn ? 'NEB Notes Nepal · Asia/Kathmandu' : 'NEB Notes Nepal · नेपाल समय'}</span>
           </span>
           <button
             type="button"
