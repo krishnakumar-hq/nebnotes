@@ -54,17 +54,17 @@ export function GlossaryBrowser({ entries }: { entries: CurriculumGlossaryEntry[
   };
 
   return (
-    <main className="min-h-screen bg-white">
-      <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
-        <header className="max-w-3xl space-y-3">
+    <main className="min-h-screen">
+      <div className="neb-page-shell neb-page-shell--wide min-h-screen space-y-8">
+        <header className="neb-page-header max-w-3xl space-y-3">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#DCE5F0] bg-[#F6F9FC] px-3 py-1 text-xs font-semibold text-[#45617F]">
             <BookOpen className="h-3.5 w-3.5" />
             <span>Student reference · Grades 6–12</span>
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-[#1D1D1F] sm:text-4xl">
+          <h1 className="neb-page-title">
             Glossary and Abbreviations
           </h1>
-          <p className="text-base leading-relaxed text-[#596579] sm:text-lg">
+          <p className="neb-page-description">
             Search the academic terms, definitions and full forms already documented in learning resources.
             Each entry links to the grade, subject and lesson where it is used.
           </p>
@@ -75,7 +75,7 @@ export function GlossaryBrowser({ entries }: { entries: CurriculumGlossaryEntry[
           </div>
         </header>
 
-        <section aria-label="Search and filter glossary" className="space-y-4 rounded-2xl border border-[#E5E5EA] bg-[#FAFAFC] p-4 sm:p-5">
+        <section aria-label="Search and filter glossary" className="neb-filter-panel space-y-4">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7A8798]" />
             <input

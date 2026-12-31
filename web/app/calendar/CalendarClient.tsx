@@ -323,7 +323,7 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
   const isBoth = language === 'both';
 
   return (
-    <div className="calendar-page max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 bg-[#F1F5F0] min-h-screen">
+    <div className="neb-page-shell neb-page-shell--wide calendar-page min-h-screen space-y-8">
       {/* Back to Home Navigation */}
       <div className="flex items-center justify-between">
         <Link

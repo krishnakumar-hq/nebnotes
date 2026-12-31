@@ -23,6 +23,7 @@ export const Navbar: React.FC = () => {
     'aria-current': (pathname === href ? 'page' : undefined) as 'page' | undefined,
   });
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [clientReady, setClientReady] = useState(false);
   const [gradesOpen, setGradesOpen] = useState(false);
   const [examPrepOpen, setExamPrepOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -33,6 +34,7 @@ export const Navbar: React.FC = () => {
   const drawerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    setClientReady(true);
     setDrawerOpen(false);
     setGradesOpen(false);
     setExamPrepOpen(false);
@@ -141,7 +143,7 @@ export const Navbar: React.FC = () => {
             </span>
           </Link>
 
-          <nav className="ml-2 hidden min-w-0 items-center gap-1 xl:flex" aria-label="Primary navigation">
+          <nav className="ml-2 hidden min-w-0 items-center gap-1 min-[1200px]:flex" aria-label="Primary navigation">
             <div className="relative flex items-center">
               <button
                 type="button"
@@ -203,7 +205,7 @@ export const Navbar: React.FC = () => {
               </div>}
             </div> : <Link prefetch={false} href="/auth/login" aria-label="Sign in to NEB Notes Nepal" className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm font-semibold leading-none text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32]"><LogIn aria-hidden="true" className="h-4 w-4 shrink-0" /><span className="hidden sm:inline">Sign In</span></Link>}
 
-            <button ref={hamburgerRef} type="button" aria-label={drawerOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={drawerOpen} aria-controls="site-navigation-drawer" onClick={() => setDrawerOpen((open) => !open)} className="inline-flex h-10 w-10 shrink-0 flex-col items-center justify-center gap-[5px] rounded-full hover:bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32] xl:hidden">
+            <button ref={hamburgerRef} type="button" aria-label={drawerOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={drawerOpen} aria-controls="site-navigation-drawer" data-client-ready={clientReady ? 'true' : 'false'} onClick={() => setDrawerOpen((open) => !open)} className="inline-flex h-10 w-10 shrink-0 flex-col items-center justify-center gap-[5px] rounded-full hover:bg-[#F5F5F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2E7D32] min-[1200px]:hidden">
               <span className="h-0.5 w-5 rounded bg-[#1D1D1F]" /><span className="h-0.5 w-5 rounded bg-[#1D1D1F]" /><span className="h-0.5 w-5 rounded bg-[#1D1D1F]" />
             </button>
           </div>

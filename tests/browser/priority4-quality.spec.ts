@@ -38,13 +38,23 @@ async function visitPublicRoute(page: Page, route: string) {
   expect(metadata.viewport, `${route} needs a responsive viewport meta tag`).toContain('width=device-width');
 }
 
-async function waitForDarkHomepageGradeCardSurface(page: Page, label: string) {
-  // The Navbar uses a 560ms View Transition when switching themes. Wait for the
-  // underlying card style to settle before sampling computed contrast values.
-  await expect.poll(
-    () => page.locator('.homepage-grade-card').first().evaluate((card) => getComputedStyle(card).backgroundColor),
-    { message: label + ': dark grade-card surface should be applied after the theme transition', timeout: 4_000 }
-  ).toBe('rgb(16, 26, 20)');
+async function waitForThemeRevealToFinish(page: Page) {
+  const themeRevealCount = () => page.evaluate(() =>
+    document.getAnimations({ subtree: true }).filter(
+      (animation) => (animation as Animation & { animationName?: string }).animationName === 'theme-ink-reveal',
+    ).length,
+  );
+  await expect.poll(themeRevealCount, {
+    message: 'the theme reveal animation should be registered before waiting for completion',
+    timeout: 5_000,
+  }).toBeGreaterThan(0);
+
+  await page.evaluate(async () => {
+    const revealAnimations = document.getAnimations({ subtree: true }).filter(
+      (animation) => (animation as Animation & { animationName?: string }).animationName === 'theme-ink-reveal',
+    );
+    await Promise.all(revealAnimations.map((animation) => animation.finished.catch(() => undefined)));
+  });
 }
 
 async function expectHomepageGradeCardsAccessible(page: Page, label: string) {
@@ -209,10 +219,28 @@ test('keyboard skip navigation works and key public screens pass axe WCAG 2.1 AA
 
   await page.getByRole('button', { name: 'Switch to dark theme' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await waitForDarkHomepageGradeCardSurface(page, 'Homepage dark theme (default)');
+
+  // The production theme switch uses a 560ms View Transition reveal in
+  // browsers that support it. Wait for that actual pseudo-element animation
+  // to finish before axe inspects contrast; do not audit the old-theme snapshot
+  // while it is still visually covering the newly themed DOM.
+  const supportsThemeViewTransition = await page.evaluate(() =>
+    typeof (document as Document & { startViewTransition?: unknown }).startViewTransition === 'function'
+    && !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+  if (supportsThemeViewTransition) {
+    await waitForThemeRevealToFinish(page);
+  }
+
+  // Assert the settled, normal (not hovered) dark-card palette before WCAG.
+  const firstGradeCard = page.locator('.homepage-grade-card').first();
+  await expect(firstGradeCard).toHaveCSS('background-color', 'rgb(16, 26, 20)');
+  await expect(firstGradeCard.locator('.homepage-grade-card-title')).toHaveCSS('color', 'rgb(241, 246, 242)');
+  await expect(firstGradeCard.locator('.homepage-grade-card-secondary').first()).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect(firstGradeCard.locator('.homepage-grade-card-secondary').last()).toHaveCSS('color', 'rgb(255, 255, 255)');
   await expectHomepageGradeCardsAccessible(page, 'Homepage dark theme (default)');
-  await page.locator('.homepage-grade-card').first().hover();
-  await waitForDarkHomepageGradeCardSurface(page, 'Homepage dark theme (hover)');
+  await runAxeAudit(page, 'Homepage (dark theme)');
+  await firstGradeCard.hover();
   await expectHomepageGradeCardsAccessible(page, 'Homepage dark theme (hover)');
   await runAxeAudit(page, 'Homepage (dark theme, first grade card hovered)');
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { NAVIGATION_ENTRY_ID_PREFIX } from '../lib/useNavigationMemoryState';
 
@@ -154,7 +154,7 @@ export function NavigationScrollManager() {
     };
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!pathname) return;
 
     const nextRoute = routeKey(pathname);
@@ -190,7 +190,13 @@ export function NavigationScrollManager() {
 
           const maxTop = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
           const restoredTop = Math.min(saved.top, maxTop);
+          const root = document.documentElement;
+          const previousScrollBehavior = root.style.scrollBehavior;
+          // Global smooth scrolling is appropriate for user-triggered movement,
+          // but history restoration must land at the saved coordinate deterministically.
+          root.style.scrollBehavior = 'auto';
           window.scrollTo(saved.left, restoredTop);
+          root.style.scrollBehavior = previousScrollBehavior;
           attempts += 1;
 
           // Dedicated lesson hubs can mount asynchronously; retry while content grows.
@@ -218,7 +224,41 @@ export function NavigationScrollManager() {
     }
 
     pendingPushRef.current = false;
-    window.scrollTo(0, 0);
+    let userScrollIntent = false;
+    const cancelTopReset = () => { userScrollIntent = true; };
+    const onScrollKey = (event: KeyboardEvent) => {
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) {
+        userScrollIntent = true;
+      }
+    };
+    window.addEventListener('wheel', cancelTopReset, { passive: true, once: true });
+    window.addEventListener('touchstart', cancelTopReset, { passive: true, once: true });
+    window.addEventListener('keydown', onScrollKey, { once: true });
+    const resetFreshRouteToTop = () => {
+      if (userScrollIntent || currentRouteRef.current !== nextRoute || window.location.hash) return;
+      if (window.scrollY <= 0 && document.documentElement.scrollTop <= 0 && document.body.scrollTop <= 0) return;
+      const root = document.documentElement;
+      const priorScrollBehavior = root.style.scrollBehavior;
+      // The global page uses smooth scrolling. Route resets must be immediate
+      // so WebKit cannot animate from or restore the previous lesson-list Y.
+      root.style.scrollBehavior = 'auto';
+      root.scrollTop = 0;
+      document.body.scrollTop = 0;
+      window.scrollTo(0, 0);
+      root.style.scrollBehavior = priorScrollBehavior;
+    };
+    resetFreshRouteToTop();
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(resetFreshRouteToTop);
+    });
+    [50, 150, 300, 600].forEach((delay) => {
+      window.setTimeout(resetFreshRouteToTop, delay);
+    });
+    window.setTimeout(() => {
+      window.removeEventListener('wheel', cancelTopReset);
+      window.removeEventListener('touchstart', cancelTopReset);
+      window.removeEventListener('keydown', onScrollKey);
+    }, 700);
     try {
       window.sessionStorage.removeItem(SCROLL_PREFIX + nextRoute);
     } catch {

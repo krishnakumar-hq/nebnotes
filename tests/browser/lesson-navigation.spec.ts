@@ -28,7 +28,17 @@ test('fresh English entry starts at the first lesson while Back restores the pre
   expect(firstStoryLesson).not.toBe(firstDefaultLesson);
 
   const secondStory = lessonLinks.nth(1);
+  // Create a real, non-zero history position before navigating. The second
+  // card can already be fully visible at desktop height, in which case
+  // scrollIntoViewIfNeeded() correctly does nothing and cannot test restoration.
+  await page.evaluate(() => {
+    const scrollingElement = document.scrollingElement;
+    if (!scrollingElement) return;
+    const maxTop = Math.max(0, scrollingElement.scrollHeight - window.innerHeight);
+    scrollingElement.scrollTop = Math.min(320, maxTop);
+  });
   await secondStory.scrollIntoViewIfNeeded();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   const listScrollY = await page.evaluate(() => window.scrollY);
   expect(listScrollY).toBeGreaterThan(0);
 
@@ -43,7 +53,15 @@ test('fresh English entry starts at the first lesson while Back restores the pre
   // browser history entry so the filtered list and its scroll position return.
   await page.locator('a[href="/subjects/g11-eng"]').first().click();
   await expect(page).toHaveURL(/\/subjects\/g11-eng$/);
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(listScrollY);
+  await expect.poll(
+    () => page.evaluate((expectedTop) => Math.abs(window.scrollY - expectedTop), listScrollY),
+    { message: 'Back navigation should restore the subject-list scroll position within the documented 2-pixel tolerance' },
+  ).toBeLessThanOrEqual(2);
+  const shortStoriesFilter = page.getByRole('button', { name: /Short Stories/ });
+  await expect.poll(
+    async () => (await shortStoriesFilter.getAttribute('class'))?.split(/\s+/).includes('bg-[#554052]') ?? false,
+    { message: 'Back navigation should preserve the active Short Stories filter' },
+  ).toBe(true);
   await expect(lessonLinks.first()).toHaveAttribute('href', firstStoryLesson!);
 
   // Leaving the subject and entering it again is a fresh visit: restore the

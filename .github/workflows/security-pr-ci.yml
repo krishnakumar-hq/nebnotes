@@ -164,6 +164,9 @@ jobs:
       - name: Run TypeScript typecheck
         run: npx tsc -p web/tsconfig.json --noEmit
 
+      - name: Run ESLint across the web application
+        run: npm run lint
+
       - name: Run standard Next.js build
         run: npm run build
 
@@ -171,6 +174,7 @@ jobs:
         run: node scripts/run-tsx.cjs scripts/verify-static-lesson-prerender.ts
 
       - name: Build OpenNext Cloudflare Worker
+        id: worker-build
         env:
           WORKERS_CI: '1'
           WORKERS_CI_BRANCH: ${{ github.head_ref || github.ref_name }}
@@ -183,15 +187,21 @@ jobs:
         run: node scripts/test-cloudflare-worker-contract.mjs
 
       - name: Apply D1 migrations to disposable local browser-test database
+        id: analytics-db
         run: npx wrangler d1 migrations apply nebnotes-analytics-preview --local --config web/wrangler.worker.toml --env preview --persist-to web/.wrangler/e2e-state
 
       - name: Apply managed media D1 migrations to disposable local browser-test database
+        id: media-db
         run: npx wrangler d1 migrations apply nebnotes-media-preview --local --config web/wrangler.worker.toml --env preview --persist-to web/.wrangler/e2e-state
 
-      - name: Run responsive and keyboard browser tests
-        run: npm run test:e2e
+      - name: Run focused responsive, keyboard, contrast and MCQ browser tests
+        env:
+          NEB_E2E_SERVER: worker
+          NEB_E2E_PERSIST_TO: .wrangler/e2e-state
+        run: npm --prefix web run test:e2e -- --config ../playwright.security.config.ts
 
       - name: Run Python Studio local preview browser tests
+        if: always() && steps.worker-build.outcome == 'success' && steps.analytics-db.outcome == 'success' && steps.media-db.outcome == 'success'
         run: npm run test:e2e:preview
 
       - name: Upload real-site browser screenshots and report

@@ -241,14 +241,14 @@ function ImportantQuestionsContent() {
   }, [selectedGrade, activeSubjectObj, activeChapterObj, selectedSubject]);
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 bg-white min-h-screen">
+    <div className="neb-page-shell neb-page-shell--reading min-h-screen space-y-6">
       <Breadcrumb items={breadcrumbItems} />
 
-      <div className="border-b border-[#E5E5EA] pb-5 space-y-2">
-        <h1 className="text-3xl sm:text-4xl font-bold text-[#1D1D1F] tracking-tight">
+      <div className="neb-page-header space-y-2">
+        <h1 className="neb-page-title">
           High-Yield & Frequently Examined Questions
         </h1>
-        <p className="text-[17px] text-[#6E6E73] leading-relaxed">
+        <p className="neb-page-description">
           Questions curated and analyzed from official NEB/CDC past papers, recurring blueprint patterns, and full-mark rubrics.
         </p>
 

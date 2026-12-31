@@ -45,20 +45,20 @@ export function EmptyState({
     <div
       role="status"
       className={cn(
-        'rounded-2xl border border-[#E5E5EA] bg-[#F5F5F7]/60 text-center flex flex-col items-center justify-center gap-3',
+        'neb-state-surface rounded-2xl border text-center flex flex-col items-center justify-center gap-3',
         padding,
         className
       )}
     >
       <div
         aria-hidden="true"
-        className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#E5E5EA] bg-white text-[#2E7D32] shadow-xs"
+        className="neb-state-icon flex h-11 w-11 items-center justify-center rounded-2xl border shadow-xs"
       >
         {icon || <Inbox className="h-5 w-5" />}
       </div>
       <div className="max-w-md space-y-1">
-        <h3 className="text-base font-bold text-[#1D1D1F]">{title}</h3>
-        <p className="text-sm text-[#6E6E73] leading-relaxed">{description}</p>
+        <h3 className="text-base font-bold text-[var(--color-foreground)]">{title}</h3>
+        <p className="text-sm text-[var(--color-muted-foreground)] leading-relaxed">{description}</p>
       </div>
       {(actionLabel || secondaryLabel) && (
         <div className="pt-1 flex flex-wrap items-center justify-center gap-2.5">

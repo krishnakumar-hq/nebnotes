@@ -6,25 +6,25 @@ import { ShieldCheck, GraduationCap, ExternalLink } from 'lucide-react';
 
 export default function AboutPage() {
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="neb-page-shell neb-page-shell--compact space-y-8">
       <Breadcrumb items={[{ label: 'About & Curriculum Policy' }]} />
 
-      <div className="space-y-3">
+      <div className="neb-page-header space-y-3">
         <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-nepal-teal-soft text-nepal-teal text-xs font-semibold">
           <GraduationCap className="w-4 h-4" />
           <span>Brand Mission & Quality Commitment</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-nepal-navy">
+        <h1 className="neb-page-title">
           About NEB Notes Nepal
         </h1>
-        <p className="text-sm sm:text-base text-nepal-slate leading-relaxed">
+        <p className="neb-page-description">
           <strong>Brand Concept:</strong> Your complete study companion for Nepal&apos;s school curriculum.
           <br />
           <strong>Tagline:</strong> <em>Learn Clearly. Practice Smartly. Achieve More.</em>
         </p>
       </div>
 
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-soft space-y-6 text-xs sm:text-sm text-nepal-slate leading-relaxed">
+      <div className="neb-card rounded-[var(--radius-xl)] p-6 sm:p-8 space-y-6 text-xs sm:text-sm text-nepal-slate leading-relaxed">
         <section className="space-y-3">
           <h2 className="text-lg font-bold text-nepal-navy flex items-center gap-2">
             <ShieldCheck className="w-5 h-5 text-nepal-teal" />

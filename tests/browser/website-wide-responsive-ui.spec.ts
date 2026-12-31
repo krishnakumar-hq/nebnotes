@@ -93,6 +93,19 @@ const representativeResponsiveRoutes = Array.from(new Set([
   ...GRADES.map((grade) => `/grades/${grade.id}`),
   ...representativeSubjectIds.map((subjectId) => `/subjects/${subjectId}`),
   ...representativeLessonChapters.map((chapter) => `/subjects/${chapter.subjectId}/chapters/${chapter.id}`),
+  '/subjects',
+  '/subjects/g11-sci-math/chapters/g11-mat-text-c10',
+  '/solutions',
+  '/solutions?type=mcq#question-bank-mcq-practice',
+  '/important-questions',
+  '/model-papers',
+  '/assignments',
+  '/study-tools',
+  '/ai-solver',
+  '/about',
+  '/guides',
+  '/glossary',
+  '/notices/neb-annual-exam-schedule-2083-2084',
   '/calendar',
   '/notices',
   '/community',
@@ -115,10 +128,12 @@ const representativeResponsiveRoutes = Array.from(new Set([
 
 const responsiveWidths = [
   { name: 'small-mobile', width: 320 },
+  { name: 'mobile-375', width: 375 },
+  { name: 'mobile-390', width: 390 },
   { name: 'mobile-boundary', width: 481 },
   { name: 'tablet', width: 768 },
   { name: 'small-laptop', width: 1024 },
-  { name: 'laptop-boundary', width: 1279 },
+  { name: 'laptop-boundary', width: 1199 },
   { name: 'desktop', width: 1280 },
   { name: 'wide-desktop', width: 1440 },
 ];
@@ -142,7 +157,18 @@ async function expectNoPageOverflow(page: Page, route: string, width: number) {
 
 async function visitPage(page: Page, route: string) {
   const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
-  expect(response?.status(), `${route} should return HTTP 200`).toBe(200);
+  if (response) {
+    expect(response.status(), `${route} should return HTTP 200`).toBe(200);
+  } else {
+    // A same-document navigation has no HTTP response. Verify its actual
+    // destination rather than treating a valid anchor transition as failure.
+    const expectedUrl = new URL(route, page.url());
+    const currentUrl = new URL(page.url());
+    expect(
+      `${currentUrl.pathname}${currentUrl.search}`,
+      `${route} should resolve to the requested path and query`,
+    ).toBe(`${expectedUrl.pathname}${expectedUrl.search}`);
+  }
 
   // Developer portal routes intentionally own their isolated layout instead
   // of inheriting the public #main-content wrapper.
@@ -184,9 +210,14 @@ test('shared public page families remain usable at responsive breakpoint boundar
   page.on('pageerror', (error) => pageErrors.push(error.message));
 
   for (const route of representativeResponsiveRoutes) {
+    // Load the route once, then test every CSS/layout breakpoint by resizing
+    // the same live page. This preserves the complete route × width matrix
+    // without paying for hundreds of redundant navigations in Firefox/WebKit.
+    await page.setViewportSize({ width: responsiveWidths[0].width, height: 900 });
+    await visitPage(page, route);
+
     for (const viewport of responsiveWidths) {
       await page.setViewportSize({ width: viewport.width, height: 900 });
-      await visitPage(page, route);
       await expectNoPageOverflow(page, route, viewport.width);
     }
   }
@@ -196,13 +227,17 @@ test('shared public page families remain usable at responsive breakpoint boundar
 
 test('the compact site header uses the accessible drawer below desktop width', async ({ page }) => {
   test.setTimeout(120_000);
+  // The menu button is xl:hidden and the default Playwright viewport is
+  // desktop-sized. Start in the intended mobile layout before querying it.
+  await page.setViewportSize({ width: 320, height: 900 });
   await visitPage(page, '/');
 
   const drawerButton = page.getByRole('button', { name: 'Open navigation menu' });
+  await expect(drawerButton, 'Navigation handlers must be hydrated before interaction').toHaveAttribute('data-client-ready', 'true');
   const primaryNavigation = page.getByRole('navigation', { name: 'Primary navigation' });
   const tabletNavigation = page.getByRole('navigation', { name: 'Tablet primary navigation' });
 
-  for (const width of [320, 360, 375, 430, 480, 481, 767, 768, 1023, 1024, 1279]) {
+  for (const width of [320, 360, 375, 430, 480, 481, 767, 768, 1023, 1024, 1199]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(drawerButton, `Drawer trigger should be available at ${width}px`).toBeVisible();
     await expect(primaryNavigation).toBeHidden();

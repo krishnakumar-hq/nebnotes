@@ -48,7 +48,7 @@ export const Footer: React.FC = () => {
               ))}
               <li>
                 <Link prefetch={false} href="/bachelors" className="font-semibold text-[#1D1D1F] transition-colors hover:text-[#2E7D32]">
-                  Bachelor's Portal
+                  Bachelor&apos;s Portal
                 </Link>
               </li>
             </ul>

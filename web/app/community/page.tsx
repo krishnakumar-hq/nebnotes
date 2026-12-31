@@ -137,7 +137,7 @@ export default function CommunityPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 bg-white min-h-screen">
+    <div className="neb-page-shell neb-page-shell--wide min-h-screen space-y-8">
       {/* Back to Home Navigation */}
       <div className="flex items-center justify-between">
         <Link
@@ -152,7 +152,7 @@ export default function CommunityPage() {
       <Breadcrumb items={[{ label: 'Student Community & Q&A' }]} />
 
       {/* Hero Header */}
-      <div className="bg-white rounded-2xl p-7 sm:p-9 border border-[#E5E5EA] shadow-apple-sm space-y-3">
+      <div className="neb-card rounded-[var(--radius-xl)] p-6 sm:p-8 space-y-3">
         <div className="flex items-center space-x-2">
           <span className="inline-flex items-center space-x-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-[#0071E3]/10 text-[#0071E3] border border-[#0071E3]/20 uppercase tracking-wider">
             <MessageSquare className="w-3.5 h-3.5" />
@@ -172,10 +172,10 @@ export default function CommunityPage() {
         </div>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl sm:text-4xl lg:text-[40px] font-bold text-[#1D1D1F] tracking-tight leading-tight">
+            <h1 className="neb-page-title">
               Ask & Resolve Academic Doubts
             </h1>
-            <p className="text-[17px] sm:text-[18px] text-[#6E6E73] max-w-2xl leading-relaxed mt-1">
+            <p className="neb-page-description">
               Collaborate with fellow students and verified educators across Nepal. Discuss challenging numerical steps, conceptual paradoxes, and curriculum questions.
             </p>
           </div>

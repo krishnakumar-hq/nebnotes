@@ -64,7 +64,7 @@ export function NoticesPageContent({ previewItem }: { previewItem?: ManagedSiteC
   });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 bg-white min-h-screen">
+    <div className="neb-page-shell neb-page-shell--wide min-h-screen space-y-8">
       {/* Back to Home Navigation */}
       <div className="flex items-center justify-between">
         <Link
@@ -79,7 +79,7 @@ export function NoticesPageContent({ previewItem }: { previewItem?: ManagedSiteC
       <Breadcrumb items={[{ label: 'Notice Board' }]} />
 
       {/* Hero Banner */}
-      <div className="bg-white rounded-2xl p-7 sm:p-9 border border-[#E5E5EA] shadow-apple-sm space-y-3">
+      <div className="neb-card rounded-[var(--radius-xl)] p-6 sm:p-8 space-y-3">
         <div className="flex items-center space-x-2">
           <span className="inline-flex items-center space-x-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-[#2E7D32]/10 text-[#2E7D32] border border-[#2E7D32]/20 uppercase tracking-wider">
             <Bell className="w-3.5 h-3.5" />
@@ -87,10 +87,10 @@ export function NoticesPageContent({ previewItem }: { previewItem?: ManagedSiteC
           </span>
           <span className="text-xs text-[#86868B] hidden sm:inline">• Timely & Verified Updates</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl lg:text-[40px] font-bold text-[#1D1D1F] tracking-tight leading-tight">
+        <h1 className="neb-page-title">
           Notices & Official Announcements
         </h1>
-        <p className="text-[17px] sm:text-[18px] text-[#6E6E73] max-w-3xl leading-relaxed">
+        <p className="neb-page-description">
           Stay informed with verified notifications from the National Examinations Board (NEB), SEE Controller, Ministry of Education, and official platform announcements.
         </p>
         <p className="text-xs text-[#86868B]">Audience filters identify the intended readers. This is a public notice board; notices remain accessible to everyone.</p>

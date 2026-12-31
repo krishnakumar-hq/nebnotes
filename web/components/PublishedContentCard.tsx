@@ -15,7 +15,7 @@ export function PublishedContentCard({ item, preview = false }: { item: CardCont
   const priorityClass = priority === 'urgent' ? 'bg-rose-50 text-rose-800'
     : priority === 'important' ? 'bg-amber-50 text-amber-800' : 'bg-slate-100 text-slate-700';
   return (
-    <article className="rounded-2xl border border-[#E5E5EA] bg-white p-5 shadow-sm sm:p-6">
+    <article className="neb-card rounded-[var(--card-radius)] p-5 sm:p-6">
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <span className="rounded-full bg-green-50 px-2.5 py-1 text-[11px] font-semibold capitalize text-[#21652A]">{item.contentType.replaceAll('_', ' ')}</span>
         {priorityLabel && <span className={'rounded-full px-2.5 py-1 text-[11px] font-semibold ' + priorityClass}>{priorityLabel}</span>}
