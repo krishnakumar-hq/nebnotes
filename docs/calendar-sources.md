@@ -173,7 +173,7 @@ In November 2026 (B.S. 2083), an independent data-accuracy audit was performed o
 * NEB's subject-wise Grade 12 routine is due by Falgun 15, 2083. The board annual schedule places the Grade 12 annual examination in the first week of Baisakh 2084. No individual Grade 12 subject dates are entered until NEB publishes that timetable.
 * The calendar separately records Grade 12 centre recommendations/publication, admit-card distribution, external practicals for Physics (1022/9132), Biology (2022/9102), Chemistry (3022/9112), Computer Science (4282/9152), Hotel Management (4402), general practical/internal assessments and marks submission.
 * Grade 11 annual examinations are school-level: they begin after Grade 12 annual examinations and must finish by the end of Baisakh 2084. The calendar does not invent a single nationwide subject timetable for Grade 11.
-* The NEB schedule also supplies result and supplementary milestones through Sawan 2084; these are marked as scheduled windows, not fixed publication dates.
+* The NEB schedule also supplies result and supplementary milestones through Sawan 2084; these are marked as scheduled windows, not fixed publication dates. Their Gregorian labels use the current provisional 2084 BS month table (Asar 1 = June 15; Sawan 1 = July 17; Sawan 31 = August 16, 2027) and must be revisited when the approved 2084 calendar is issued.
 
 ### C. 2083 government holiday scope and verification
 
@@ -188,7 +188,12 @@ In November 2026 (B.S. 2083), an independent data-accuracy audit was performed o
 
 * The MOHA archive currently lists the 2083 holiday notice and no 2084 holiday notice. Therefore, 2084 government holidays are not marked as official in the calendar as of 31 December 2026.
 * Baisakh 1, 2084 (14 April 2027) is included as a provisional New Year observance based on the Bikram Sambat date conversion. The event is not marked as an official public holiday.
-* The bundled Patro data includes a 2084 projection only through 2084-08-20. These festival/tithi dates are retained as provisional observances. Its 2084 `isPublicHoliday` flags are ignored for the confirmed-holiday badge and public-holiday filter.
+* The bundled Patro data includes a 2084 projection only through 2084-08-20. These festival/tithi dates are retained as provisional observances. Its 2084 `isPublicHoliday` flags are ignored for the confirmed-holiday badge and public-holiday filter. Current third-party 2084 month tables agree on Baisakh 1 = April 14, Asar 1 = June 15, Shrawan 1 = July 17, and Shrawan 31 = August 16, 2027; these conversions remain provisional until the official calendar is released.
 * Events after the bundled projection range are not filled with guessed lunar festival dates. They should be added only after the approved 2084 Panchanga or official notice is available.
 * When MOHA/NPNS publish the 2084 notices, replace provisional statuses and verify each B.S.–A.D. mapping before marking any date confirmed.
 
+
+
+### E. Provisional 2084 Gregorian conversion cross-check
+
+The NEB annual schedule specifies its 2084 milestones in Bikram Sambat weeks. Gregorian display dates for those future weeks depend on the yet-to-be-finalized 2084 month table. The current projection used here has Baisakh 1 = 14 April 2027, Asar 1 = 15 June 2027, Shrawan 1 = 17 July 2027 and Shrawan 31 = 16 August 2027. These dates are cross-checked against independent public 2084 calendar tables ([EnglishNepaliDate](https://englishnepalidate.com/calendar/2084/), [EnglishToNepali](https://www.englishtonepali.com/calendar-bs/2084), [TimeCal](https://timecal.net/nepali-calendar/2084)); they are not a substitute for the approved 2084 calendar. The corresponding NEB result, evaluation and supplementary result ranges therefore retain a provisional Gregorian conversion label.
