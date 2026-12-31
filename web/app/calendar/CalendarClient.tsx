@@ -215,7 +215,10 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
     if (nextLanguage === language) return;
     const anchor = selectedDayInfo?.isoDate || todayIso;
     const info = dateInfoFromIso(anchor);
-    if (info) updateSelectedDate(info);
+    if (info) {
+      const enriched = gridData.days.find((day) => day.isoDate === anchor);
+      updateSelectedDate(enriched || info);
+    }
     setLanguage(nextLanguage);
     setSystemMode(nextLanguage === 'ne' ? 'BS' : 'AD');
   };
@@ -475,15 +478,9 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
 
       {viewType === 'agenda' && (
         <CalendarAgendaView events={allMonthEvents} language={language}
-          onSelectEventDate={(year, month, day) => {
-            try {
-              const info = getDailyCalendarInfo(year, month, day);
-              const enriched = gridData.days.find((item) => item.isoDate === info.isoDate);
-              updateSelectedDate(enriched || info);
-              setViewType('day');
-            } catch {
-              // Ignore dates outside the calendar engine's supported range.
-            }
+          onSelectEventDate={(isoDate) => {
+            updateSelectedIsoDate(isoDate);
+            setViewType('day');
           }} />
       )}
 
