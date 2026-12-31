@@ -160,7 +160,7 @@ In November 2026 (B.S. 2083), an independent data-accuracy audit was performed o
 ### A. SEE Grade 10 — 2083 subject-wise timetable
 
 * **Official notice:** [Office of the Controller of Examinations (Grade 10), SEE timetable 2083](https://www.see.gov.np/content/93/time-table-see-exam-2083/), published 16 Poush 2083.
-* **Exam window:** Falgun 27 to Chaitra 6, 2083 (11–20 March 2027), 8:00 AM–11:00 AM.
+* **Exam window:** Falgun 27 to Chaitra 6, 2083 (11–20 March 2027), 8:00 AM–11:00 AM. The calendar has an overall period record plus nine individual subject-day records; Falgun 29 (13 March) is a rest day.
 * **Subject list cross-check:** [EduSanjal, NEB Published SEE Exam Routine 2083](https://edusanjal.com/news/see-exam-schedule-neb/), published 30 December and updated 31 December 2026.
 * Nine individual day records are stored in `ACADEMIC_CALENDAR_EVENTS`: Compulsory English (1011); Compulsory Nepali (1021); Compulsory Mathematics (1031); Compulsory Science and Technology (1041); Compulsory Social Studies (1051); optional first-paper and second-paper days; and the final technical-stream subject days. The descriptions include the stream-specific Sanskrit/Vedavidyashram, Madrasa, and technical subjects/codes and the common examination time.
 * The rest day on Falgun 29 is not an exam date and is not listed as a subject examination.
