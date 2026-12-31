@@ -107,9 +107,9 @@ test('public calendar page displays events from administrator calendar publishin
     });
   });
   await page.goto('/calendar', { waitUntil: 'domcontentloaded' });
-  const scheduleTab = page.getByRole('button').filter({ hasText: /Schedule \/ Events|कार्यतालिका/ });
-  await expect(scheduleTab).toBeVisible();
-  await scheduleTab.click();
+  const agendaTab = page.getByRole('button', { name: /Agenda|कार्यसूची/ });
+  await expect(agendaTab).toBeVisible();
+  await agendaTab.click();
   await expect(page.getByText('Synthetic Calendar Event Check', { exact: true })).toBeVisible({ timeout: 15000 });
   await page.screenshot({ path: path.join(screenshotDir, 'managed-calendar-agenda-desktop.png'), fullPage: true, animations: 'disabled' });
 });
