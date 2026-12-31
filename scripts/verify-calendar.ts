@@ -530,12 +530,12 @@ assert(holiTerai.isPublicHoliday === true, 'Fagu Purnima (Terai) 2083 is a verif
 console.log('\n====================================================');
 
 // 9. 2083 curated holiday scope and Gregorian mapping safeguards
-const kojagrat = ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'hol-2083-07-08-kojagrat');
-const dhanteras = ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'hol-2083-07-20-dhanteras');
-const kaagTihar = ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'hol-2083-07-21-kaag');
-assert(kojagrat?.category === 'Religious Festivals', 'Kojagrat Purnima is an observance, not a nationwide public-holiday record');
-assert(dhanteras?.category === 'Religious Festivals', 'Dhanteras is an observance, not a nationwide public-holiday record');
-assert(kaagTihar?.category === 'Religious Festivals', 'Kaag Tihar is an observance, not a nationwide public-holiday record');
+const kojagratCatalogEvent = ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'hol-2083-07-08-kojagrat');
+const dhanterasCatalogEvent = ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'hol-2083-07-20-dhanteras');
+const kaagTiharCatalogEvent = ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'hol-2083-07-21-kaag');
+assert(kojagratCatalogEvent?.category === 'Religious Festivals', 'Kojagrat Purnima is an observance, not a nationwide public-holiday record');
+assert(dhanterasCatalogEvent?.category === 'Religious Festivals', 'Dhanteras is an observance, not a nationwide public-holiday record');
+assert(kaagTiharCatalogEvent?.category === 'Religious Festivals', 'Kaag Tihar is an observance, not a nationwide public-holiday record');
 assert(
   ACADEMIC_CALENDAR_EVENTS.find((event) => event.id === 'hol-2083-10-16')?.isoDate === '2027-01-30',
   'Martyrs’ Day 2083 is correctly mapped to January 30, 2027'
