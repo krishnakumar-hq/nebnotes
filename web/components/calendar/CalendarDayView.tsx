@@ -114,7 +114,7 @@ export function CalendarDayView({ dayInfo, language, onOpenDetails }: CalendarDa
           </p>
         )}
       </div>
-      <p className="inline-flex items-center gap-1 text-[11px] text-[#768279]"><Clock className="h-3 w-3" />Asia/Kathmandu (UTC+05:45)</p>
+      <p className="inline-flex items-center gap-1 text-[11px] text-[#768279]"><Clock className="h-3 w-3" />{isEn ? 'Asia/Kathmandu (UTC+05:45)' : 'नेपाल समय (UTC+०५:४५)'}</p>
     </section>
   );
 }
