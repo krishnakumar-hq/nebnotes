@@ -584,6 +584,11 @@ const SEE_2083_EXPECTED = [
   ['exam-2083-see-chaitra-06-technical-fourth', '2027-03-20', 'Digital Design and Microprocessor (4241)'],
 ] as const;
 
+const seeEnglishDay = getDailyCalendarInfo(2083, 11, 27);
+const seeEnglishEvent = seeEnglishDay.events.find((event) => event.id === 'exam-2083-see-falgun-27-english');
+assert(seeEnglishEvent?.status === 'Confirmed', 'Calendar day detail exposes the confirmed SEE subject event status');
+assert(seeEnglishEvent?.verificationStatus === 'official', 'Calendar day detail exposes the SEE event official verification status');
+
 const seeSubjectEvents = ACADEMIC_CALENDAR_EVENTS.filter((event) =>
   event.id.startsWith('exam-2083-see-falgun-') || event.id.startsWith('exam-2083-see-chaitra-')
 );
@@ -627,6 +632,7 @@ assert(newYear2084.isoDate === '2027-04-14', 'Baisakh 1, 2084 converts to April 
 assert(newYear2084.isPublicHoliday === false, 'Projected New Year 2084 is not labelled as a confirmed public holiday');
 const newYear2084Event = newYear2084.events.find((event) => event.id === 'hol-2084-01-01-new-year');
 assert(newYear2084Event?.verificationStatus === 'provisional', 'New Year 2084 carries an explicit provisional status');
+assert(newYear2084Event?.status === 'Tentative', 'New Year 2084 is marked tentative in the event status');
 assert(newYear2084Event?.isPublicHoliday === false, 'New Year 2084 observance is not a gazetted holiday yet');
 
 
