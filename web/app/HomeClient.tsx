@@ -171,9 +171,8 @@ export default function HomePage({ initialToday, gradeExplorer }: { initialToday
             </div>
           </div>
 
-          <div data-scroll-story-item className="mt-8 grid gap-4 lg:grid-cols-[minmax(15rem,0.82fr)_minmax(0,1.8fr)]">
-            <section
-              aria-labelledby="quick-start-heading"
+          <section aria-labelledby="quick-start-heading" data-scroll-story-item className="mt-8 grid gap-4 lg:grid-cols-[minmax(15rem,0.82fr)_minmax(0,1.8fr)]">
+            <div
               className="flex min-w-0 items-center gap-4 rounded-[24px] border border-[#D5E0D7] bg-white p-4 shadow-apple-sm sm:p-6"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -195,7 +194,7 @@ export default function HomePage({ initialToday, gradeExplorer }: { initialToday
                   {today.nepaliDate}
                 </p>
               </div>
-            </section>
+            </div>
 
             <nav
               aria-label="Quick learning links"
@@ -235,7 +234,7 @@ export default function HomePage({ initialToday, gradeExplorer }: { initialToday
                 <ArrowRight className="h-4 w-4 shrink-0 text-[#2E7D32] transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </Link>
             </nav>
-          </div>
+          </section>
         </div>
       </section>
 
