@@ -27,6 +27,8 @@ const CATEGORIES = [
   'Board Examinations',
   'Academic Deadlines',
   'National Observances',
+  'Cultural Events',
+  'Results',
 ] as const;
 
 const GRADES = ['All', 'Grade 10 / SEE', 'Grade 11', 'Grade 12'] as const;
@@ -158,9 +160,30 @@ export function CalendarAgendaView({
                         </span>
                       )}
 
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#2E7D32]/10 text-[#2E7D32] border border-[#2E7D32]/20">
-                        {item.verificationStatus === 'official' ? 'Official' : 'Verified'}
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                          item.verificationStatus === 'official'
+                            ? 'bg-[#2E7D32]/10 text-[#2E7D32] border-[#2E7D32]/20'
+                            : item.verificationStatus === 'cross_checked'
+                            ? 'bg-[#0071E3]/10 text-[#0071E3] border-[#0071E3]/20'
+                            : item.verificationStatus === 'provisional'
+                            ? 'bg-[#D97706]/10 text-[#B45309] border-[#D97706]/20'
+                            : 'bg-[#F5F5F7] text-[#6E6E73] border-[#E5E5EA]'
+                        }`}
+                      >
+                        {item.verificationStatus === 'official'
+                          ? 'Official'
+                          : item.verificationStatus === 'cross_checked'
+                          ? 'Cross-checked'
+                          : item.verificationStatus === 'provisional'
+                          ? 'Provisional'
+                          : 'Unverified'}
                       </span>
+                      {item.status && (
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F5F5F7] text-[#1D1D1F] border border-[#E5E5EA]">
+                          {item.status}
+                        </span>
+                      )}
                     </div>
 
                     <div>
@@ -182,8 +205,21 @@ export function CalendarAgendaView({
                       {item.description}
                     </p>
 
-                    <div className="text-[11px] text-[#86868B]">
-                      Official Source: <span className="font-semibold text-[#1D1D1F]">{item.officialSource}</span> (Verified {item.lastVerifiedDate})
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#86868B]">
+                      <span>
+                        Source: <span className="font-semibold text-[#1D1D1F]">{item.officialSource}</span> (Last checked {item.lastVerifiedDate})
+                      </span>
+                      {item.sourceUrl && (
+                        <a
+                          href={item.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(event) => event.stopPropagation()}
+                          className="inline-flex items-center gap-1 font-semibold text-[#0071E3] hover:underline"
+                        >
+                          View source <ExternalLink className="h-3 w-3" />
+                        </a>
+                      )}
                     </div>
                   </div>
 
