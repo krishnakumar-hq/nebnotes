@@ -7,7 +7,7 @@ test('homepage keeps its learning paths alongside the 3D hero', async ({ page })
   await expect(page.locator('h1')).toContainText('Learn Clearly.');
   await expect(page.locator('h1')).toContainText('Practice Smartly.');
   await expect(page.getByRole('link', { name: /Explore All Grades/ })).toHaveAttribute('href', '/grades');
-  await expect(page.getByRole('link', { name: /TU B\\.Sc\\. CSIT/ })).toHaveAttribute('href', '/bachelors/csit');
+  await expect(page.getByRole('link', { name: /TU B\.Sc\. CSIT/ })).toHaveAttribute('href', '/bachelors/csit');
   await expect(page.locator('#homepage-hero-scene')).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Quick learning links' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Chapter Notes' })).toHaveAttribute('href', '/subjects');

@@ -82,23 +82,23 @@ assert.ok(tokens.semantic.color.canvas && tokens.semantic.color.surface && token
 assert.equal(webPackage.dependencies.gsap, '3.15.1', 'GSAP is pinned to a stable version');
 
 assert.match(homepage, /const Hero3DScene = dynamic/);
-assert.match(homepage, /<Hero3DScene\\s*\\/>/);
-assert.match(homepage, /<HomepageScrollStory\\s*\\/>/);
+assert.match(homepage, /<Hero3DScene\s*\/>/);
+assert.match(homepage, /<HomepageScrollStory\s*\/>/);
 assert.match(homepage, /data-scroll-story="grades"/);
 assert.match(homepage, /data-scroll-story="notices"/);
-assert.match(hero3d, /new THREE\\.WebGLRenderer/);
+assert.match(hero3d, /new THREE\.WebGLRenderer/);
 assert.match(hero3d, /pointermove/);
-assert.match(hero3d, /prefers-reduced-motion:\\s*reduce/);
+assert.match(hero3d, /prefers-reduced-motion:\s*reduce/);
 assert.match(hero3d, /new IntersectionObserver/);
-assert.match(hero3d, /renderer\\.dispose\\(\\)/);
-assert.doesNotMatch(hero3d, /window\\.addEventListener\\('mousemove'/);
+assert.match(hero3d, /renderer\.dispose\(\)/);
+assert.doesNotMatch(hero3d, /window\.addEventListener\('mousemove'/);
 assert.doesNotMatch(hero3d, /📖/);
-assert.match(scrollStory, /import\\('gsap'\\)/);
-assert.match(scrollStory, /import\\('gsap\\/ScrollTrigger'\\)/);
+assert.match(scrollStory, /import\('gsap'\)/);
+assert.match(scrollStory, /import\('gsap\/ScrollTrigger'\)/);
 assert.match(scrollStory, /prefers-reduced-motion: no-preference/);
 assert.match(scrollStory, /once: true/);
 assert.match(scrollStory, /immediateRender: false/);
-assert.match(sevenDecisions, /60\\/30\\/10/);
+assert.match(sevenDecisions, /60\/30\/10/);
 assert.match(sevenDecisions, /eight-point/);
 assert.match(sevenDecisions, /ScrollTrigger/);
 

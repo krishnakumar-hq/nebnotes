@@ -129,25 +129,25 @@ export default function HomePage({ initialToday, gradeExplorer }: { initialToday
                   aria-haspopup="dialog"
                   aria-label="Search grades, subjects, chapters, or questions"
                   onClick={() => openSearch()}
-                  className="homepage-search-trigger group flex w-full cursor-pointer items-center justify-between rounded-full border border-[#D5E0D7] bg-white p-2.5 text-left shadow-apple-sm transition-all duration-200 hover:border-[#2E7D32] hover:bg-[#F8FBF8] sm:p-3"
+                  className="homepage-search-trigger group flex w-full cursor-pointer items-center justify-between rounded-full border border-[#D5E0D7] bg-white p-4 text-left shadow-apple-sm transition-all duration-200 hover:border-[#2E7D32] hover:bg-[#F8FBF8] sm:p-4"
                 >
-                  <span className="flex items-center space-x-3 pl-2">
+                  <span className="flex items-center space-x-4 pl-2">
                     <Search className="h-4 w-4 text-[#51645A] transition-colors group-hover:text-[#2E7D32]" />
                     <span className="text-[14px] font-normal text-[#51645A] transition-colors group-hover:text-[#172A20]">
                       Search grades, subjects, chapters, or questions...
                     </span>
                   </span>
-                  <span className="mr-1 inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#F1F5F0] text-[#2E7D32] transition-transform group-hover:translate-x-0.5">
+                  <span className="mr-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#F1F5F0] text-[#2E7D32] transition-transform group-hover:translate-x-0.5">
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </span>
                 </button>
               </div>
 
-              <div data-scroll-story-item className="flex flex-wrap items-center justify-center gap-3 pt-2 lg:justify-start">
+              <div data-scroll-story-item className="flex flex-wrap items-center justify-center gap-4 pt-2 lg:justify-start">
                 <Link
                   prefetch={false}
                   href="/grades"
-                  className="homepage-explore-grades-link inline-flex min-h-11 items-center justify-center space-x-2 rounded-full border border-[#B8DCC6] bg-white px-6 py-3 text-[14px] font-semibold text-[#246B45] shadow-apple-sm transition-all hover:-translate-y-0.5 hover:border-[#8FBFA0] hover:bg-[#F1F7F3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
+                  className="homepage-explore-grades-link inline-flex min-h-11 items-center justify-center space-x-2 rounded-full border border-[#B8DCC6] bg-white px-6 py-4 text-[14px] font-semibold text-[#246B45] shadow-apple-sm transition-all hover:-translate-y-0.5 hover:border-[#8FBFA0] hover:bg-[#F1F7F3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
                 >
                   <span>Explore All Grades (6–12)</span>
                   <ArrowRight className="h-4 w-4" />
@@ -155,7 +155,7 @@ export default function HomePage({ initialToday, gradeExplorer }: { initialToday
                 <Link
                   prefetch={false}
                   href="/bachelors/csit"
-                  className="inline-flex min-h-11 items-center justify-center space-x-2 rounded-full bg-[#2E7D32] px-5 py-3 text-[14px] font-semibold text-white transition-all hover:bg-[#21652A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
+                  className="inline-flex min-h-11 items-center justify-center space-x-2 rounded-full bg-[#2E7D32] px-6 py-4 text-[14px] font-semibold text-white transition-all hover:bg-[#21652A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
                 >
                   <span>TU B.Sc. CSIT</span>
                   <ArrowRight className="h-4 w-4" />
@@ -174,7 +174,7 @@ export default function HomePage({ initialToday, gradeExplorer }: { initialToday
           <div data-scroll-story-item className="mt-8 grid gap-4 lg:grid-cols-[minmax(15rem,0.82fr)_minmax(0,1.8fr)]">
             <section
               aria-labelledby="quick-start-heading"
-              className="flex min-w-0 items-center gap-4 rounded-[24px] border border-[#D5E0D7] bg-white p-4 shadow-apple-sm sm:p-5"
+              className="flex min-w-0 items-center gap-4 rounded-[24px] border border-[#D5E0D7] bg-white p-4 shadow-apple-sm sm:p-6"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -199,12 +199,12 @@ export default function HomePage({ initialToday, gradeExplorer }: { initialToday
 
             <nav
               aria-label="Quick learning links"
-              className="grid min-w-0 grid-cols-1 gap-1 rounded-[24px] border border-[#D5E0D7] bg-white p-2 shadow-apple-sm sm:grid-cols-3"
+              className="grid min-w-0 grid-cols-1 gap-2 rounded-[24px] border border-[#D5E0D7] bg-white p-2 shadow-apple-sm sm:grid-cols-3"
             >
               <Link
                 prefetch={false}
                 href="/subjects"
-                className="group flex min-h-12 items-center justify-between gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors hover:bg-[#F1F5F0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
+                className="group flex min-h-12 items-center justify-between gap-4 rounded-2xl px-4 py-4 text-left transition-colors hover:bg-[#F1F5F0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
               >
                 <span className="flex items-center gap-3">
                   <BookOpen className="h-4 w-4 shrink-0 text-[#2E7D32]" aria-hidden="true" />
