@@ -84,6 +84,11 @@ assert.equal(webPackage.dependencies.gsap, '3.15.1', 'GSAP is pinned to a stable
 assert.match(homepage, /const Hero3DScene = dynamic/);
 assert.match(homepage, /<Hero3DScene\s*\/>/);
 assert.match(homepage, /<HomepageScrollStory\s*\/>/);
+assert.match(homepage, /homepage-date-quick-card/);
+assert.match(homepage, /homepage-date-quick-panel/);
+assert.match(homepage, /homepage-date-quick-links/);
+assert.match(globals, /homepage-date-quick-panel :is\(h2, p\)[\s\S]*?color: #F1F6F2 !important/);
+assert.match(globals, /homepage-date-quick-links[\s\S]*?background: transparent !important/);
 assert.match(homepage, /bg-white hover:bg-\\[#F1F7F3\\]/, 'homepage secondary CTA retains its accessible brand hover treatment');
 assert.match(homepage, /bg-\\[#2E7D32\\] hover:bg-\\[#1B5E20\\] text-white/, 'homepage CSIT CTA retains its primary action contrast and hover treatment');
 assert.match(homepage, /data-scroll-story="grades"/);

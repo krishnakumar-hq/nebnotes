@@ -171,9 +171,9 @@ export default function HomePage({ initialToday, gradeExplorer }: { initialToday
             </div>
           </div>
 
-          <section aria-labelledby="quick-start-heading" data-scroll-story-item className="mt-8 grid gap-4 lg:grid-cols-[minmax(15rem,0.82fr)_minmax(0,1.8fr)]">
+          <section aria-labelledby="quick-start-heading" data-scroll-story-item className="homepage-date-quick-card mt-8 grid gap-4 lg:grid-cols-[minmax(15rem,0.82fr)_minmax(0,1.8fr)]">
             <div
-              className="flex min-w-0 items-center gap-4 rounded-[24px] border border-[#D5E0D7] bg-white p-4 shadow-apple-sm sm:p-6"
+              className="homepage-date-quick-panel flex min-w-0 items-center gap-4 rounded-[24px] border border-[#D5E0D7] bg-white p-4 shadow-apple-sm sm:p-6"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -198,7 +198,7 @@ export default function HomePage({ initialToday, gradeExplorer }: { initialToday
 
             <nav
               aria-label="Quick learning links"
-              className="grid min-w-0 grid-cols-1 gap-2 rounded-[24px] border border-[#D5E0D7] bg-white p-2 shadow-apple-sm sm:grid-cols-3"
+              className="homepage-date-quick-links grid min-w-0 grid-cols-1 gap-2 rounded-[24px] border border-[#D5E0D7] bg-white p-2 shadow-apple-sm sm:grid-cols-3"
             >
               <Link
                 prefetch={false}

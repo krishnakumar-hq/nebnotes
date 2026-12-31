@@ -2867,6 +2867,28 @@ html[data-theme="dark"] .site-home .homepage-date-quick-card {
 html[data-theme="dark"] .site-home .homepage-date-quick-card nav {
   border-color: #3a5041 !important;
 }
+ 
+/* The homepage date and quick links now use separate surfaces; keep both legible in dark mode. */
+html[data-theme="dark"] .site-home .homepage-date-quick-panel {
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] .site-home .homepage-date-quick-panel :is(h2, p) {
+  color: #F1F6F2 !important;
+}
+html[data-theme="dark"] .site-home .homepage-date-quick-links {
+  border-color: #3a5041 !important;
+  background: transparent !important;
+}
+html[data-theme="dark"] .site-home .homepage-date-quick-links a,
+html[data-theme="dark"] .site-home .homepage-date-quick-links a span {
+  color: #F1F6F2 !important;
+}
+html[data-theme="dark"] .site-home .homepage-date-quick-links svg {
+  color: #91D392 !important;
+}
+
 
 /* Keep selected grade filters on the same non-white accent used by lesson navigation. */
 html[data-theme="dark"] .grade-detail-filter-pill.is-active {
