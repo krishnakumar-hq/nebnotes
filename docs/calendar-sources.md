@@ -187,6 +187,7 @@ In November 2026 (B.S. 2083), an independent data-accuracy audit was performed o
 ### D. 2084 calendar and public-holiday status
 
 * The MOHA archive currently lists the 2083 holiday notice and no 2084 holiday notice. Therefore, 2084 government holidays are not marked as official in the calendar as of 31 December 2026.
+* Baisakh 1, 2084 (14 April 2027) is included as a provisional New Year observance based on the Bikram Sambat date conversion. The event is not marked as an official public holiday.
 * The bundled Patro data includes a 2084 projection only through 2084-08-20. These festival/tithi dates are retained as provisional observances. Its 2084 `isPublicHoliday` flags are ignored for the confirmed-holiday badge and public-holiday filter.
 * Events after the bundled projection range are not filled with guessed lunar festival dates. They should be added only after the approved 2084 Panchanga or official notice is available.
 * When MOHA/NPNS publish the 2084 notices, replace provisional statuses and verify each B.S.–A.D. mapping before marking any date confirmed.
