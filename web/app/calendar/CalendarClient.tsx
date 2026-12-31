@@ -410,7 +410,6 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
                   </p>
                 )}
               </div>
-       </label>
             </div>
           )}
 
