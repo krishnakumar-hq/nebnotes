@@ -49,7 +49,9 @@ assert.match(reader, /const nextChapter =/);
 assert.match(reader, /hiddenStaticContentIds/);
 
 assert.match(calendar, /nebnotes:calendar-preferences:v1/);
-assert.match(calendar, /VALID_CALENDAR_VIEWS/);
+assert.match(calendar, /JSON.stringify\(\{ systemMode: language === 'ne' \? 'BS' : 'AD', language \}\)/);
+assert.match(calendar, /useState<CalendarViewType \| 'converter'>\('month'\)/);
+assert.doesNotMatch(calendar, /saved\.viewType|setViewType\('agenda'\)/);
 assert.match(calendar, /calendarPreferencesReady/);
 assert.match(calendar, /savedLanguage: CalendarLanguage = saved\.language === 'ne' \? 'ne' : 'en'/);
 assert.match(calendar, /setSystemMode\(savedLanguage === 'ne' \? 'BS' : 'AD'\)/);
