@@ -153,6 +153,27 @@ assert.ok(productionAcceptance.includes('0019_p2_academic_workflows.sql'), 'Read
 assert.ok(productionAcceptance.includes('platform_settings'), 'Read-only production acceptance must verify the student-directory settings table.');
 assert.ok(productionAcceptance.includes('staff_permission_profiles') && productionAcceptance.includes('staff_permission_profile_history'), 'Read-only production acceptance must verify both custom permission registry tables.');
 
+const academicPackagesApi = read('web/app/api/admin/academic-packages/route.ts');
+includes(academicPackagesApi, /export async function GET/, 'Staged academic packages must be discoverable through a read-only package registry endpoint.');
+includes(academicPackagesApi, /'content\.read'[\s\S]*?primaryOwnerOnly:\s*true/, 'Private package listing and detail reads must remain primary-owner-only.');
+includes(academicPackagesApi, /FROM academic_package_imports/, 'Package listing must read the existing atomic-import audit table.');
+includes(academicPackagesApi, /manifest\.recordIds/, 'Package details must resolve the original manifest record associations.');
+includes(academicPackagesApi, /FROM managed_site_content WHERE id IN/, 'Package record state must be joined to existing managed-content rows.');
+includes(academicPackagesApi, /ACADEMIC_PACKAGE_MANIFEST_INVALID/, 'A malformed stored manifest must fail visibly without changing content.');
+includes(academicPackagesApi, /requirePermission\(req\.headers, 'content\.read'/, 'Package list/detail reads must use server-side RBAC.');
+assert.ok(!academicPackagesApi.slice(academicPackagesApi.indexOf('export async function GET'), academicPackagesApi.indexOf('export async function POST')).includes('INSERT INTO'), 'The package read endpoint must not write database records.');
+
+const packageLibrary = read('web/components/admin/UnifiedContentLibrary.tsx');
+includes(packageLibrary, /AcademicPackageImportsPanel/, 'The established Unified Content Library must expose package management without a replacement CMS.');
+includes(packageLibrary, /\/api\/admin\/academic-packages/, 'The package panel must use the existing academic package API.');
+includes(packageLibrary, /Staging is not publication/, 'Package UI must explicitly distinguish private staging from publication.');
+includes(packageLibrary, /onOpenManagedSchoolContent\(record\.id\)/, 'Imported school records must open in the established School Content editor.');
+includes(packageLibrary, /Publishing one record does not publish any other package item/, 'Package UI must explain record-by-record publication scope.');
+includes(packageLibrary, /Missing records/, 'Package progress must expose missing manifest associations.');
+
+const dashboardPackageAccess = read('web/app/admin/AdminDashboardClient.tsx');
+includes(dashboardPackageAccess, /canViewPackages=\{isPrimarySuperAdmin\}/, 'Only the primary owner should see package import management in the Admin library.');
+
 const contentReviewsApi = read('web/app/api/admin/content-reviews/route.ts');
 includes(contentReviewsApi, /CONTENT_REVIEW_MIGRATION_REQUIRED/, 'Missing editorial storage must return a specific migration diagnostic.');
 includes(contentReviewsApi, /status: 503/, 'Missing or unavailable editorial storage must not masquerade as an empty queue.');

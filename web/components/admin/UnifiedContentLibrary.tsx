@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
-import { RefreshCw, Search } from 'lucide-react';
+import { ArrowLeft, RefreshCw, Search } from 'lucide-react';
 import { MathRenderer } from '../MathRenderer';
 import { ReauthModal } from './AdminGovernancePanels';
 import { ContentVisibilityManager } from './ContentVisibilityManager';
@@ -35,6 +35,55 @@ type LibraryItem = {
   adoptable?: boolean;
 };
 
+type AcademicPackageProgress = {
+  draft: number;
+  needsReview: number;
+  changesRequested: number;
+  approved: number;
+  published: number;
+  rejected: number;
+  unpublished: number;
+  archived: number;
+  missing: number;
+  other: number;
+};
+
+type AcademicPackageSummary = {
+  id: string;
+  packageSha256: string;
+  schemaVersion: number;
+  recordCount: number;
+  assetCount: number;
+  status: string;
+  actorUid: string;
+  stagedAt: string;
+  updatedAt: string;
+  progress: AcademicPackageProgress;
+  workflowLabel: string;
+};
+
+type AcademicPackageRecord = {
+  id: string;
+  title: string;
+  contentType: string;
+  destinationType: string;
+  destinationId: string;
+  status: string;
+  editorialState: keyof AcademicPackageProgress;
+  version: number | null;
+  updatedAt: string | null;
+  updatedBy: string | null;
+  createdAt: string | null;
+  createdBy: string | null;
+  publishedAt: string | null;
+};
+
+type AcademicPackageDetail = AcademicPackageSummary & {
+  records: AcademicPackageRecord[];
+  manifestSchema: string;
+  stagedAs: string;
+};
+
 type LibraryResponse = {
   items?: LibraryItem[];
   nextCursor?: string | null;
@@ -53,12 +102,14 @@ export function UnifiedContentLibrary({
   user,
   canCreate,
   canPublish,
+  canViewPackages,
   onOpenManagedSchoolContent,
   onOpenManagedCsitContent,
 }: {
   user: User;
   canCreate: boolean;
   canPublish: boolean;
+  canViewPackages: boolean;
   onOpenManagedSchoolContent: (id: string) => void;
   onOpenManagedCsitContent: (id: string) => void;
 }) {
@@ -88,7 +139,7 @@ export function UnifiedContentLibrary({
   const [adopting, setAdopting] = useState(false);
   const [duplicateReviewed, setDuplicateReviewed] = useState(false);
   const [visibilityAction, setVisibilityAction] = useState<{ item: LibraryItem; visible: boolean } | null>(null);
-  const [libraryView, setLibraryView] = useState<'index' | 'visibility'>('index');
+  const [libraryView, setLibraryView] = useState<'index' | 'visibility' | 'packages'>('index');
   const [csitVisibilityHistory, setCsitVisibilityHistory] = useState<Array<{ previous_visible: number; next_visible: number; created_at: string }> | null>(null);
 
   useEffect(() => {
@@ -332,6 +383,17 @@ export function UnifiedContentLibrary({
             >
               Student Visibility &amp; Ordering
             </button>
+            {canViewPackages && (
+              <button
+                type="button"
+                onClick={() => setLibraryView('packages')}
+                className={`px-3 py-2 rounded-xl text-xs font-semibold ${
+                  libraryView === 'packages' ? 'bg-[#2E7D32] text-white' : 'border border-[#E5E5EA] text-[#1D1D1F] hover:bg-[#F7F7F5]'
+                }`}
+              >
+                Package Imports
+              </button>
+            )}
             <button type="button" onClick={() => void load(false)} disabled={loading} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#E5E5EA] px-3 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F7F7F5] disabled:opacity-50">
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
             </button>
@@ -340,6 +402,8 @@ export function UnifiedContentLibrary({
 
         {libraryView === 'visibility' ? (
           <ContentVisibilityManager user={user} />
+        ) : libraryView === 'packages' ? (
+          <AcademicPackageImportsPanel user={user} onOpenManagedSchoolContent={onOpenManagedSchoolContent} />
         ) : (
         <>
 
@@ -434,6 +498,8 @@ export function UnifiedContentLibrary({
         )}
       </div>
 
+      {libraryView === 'index' && (
+      <>
       {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
       <div className="overflow-hidden rounded-2xl border border-[#E5E5EA] bg-white">
         <div className="flex items-center justify-between border-b border-[#E5E5EA] px-4 py-3 text-sm">
@@ -496,6 +562,208 @@ export function UnifiedContentLibrary({
           {selected.duplicateCandidates?.length ? <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"><strong>Possible duplicate candidates. Review before adoption; no records are changed automatically.</strong><ul className="mt-1 list-inside list-disc font-mono text-xs">{selected.duplicateCandidates.map((id) => <li key={id}>{id}</li>)}</ul><label className="mt-2 flex items-start gap-2 text-xs"><input type="checkbox" checked={duplicateReviewed} onChange={(event) => setDuplicateReviewed(event.target.checked)} className="mt-0.5" />I reviewed these candidates and want to create a separate draft.</label></div> : null}
           {detailLoading ? <p role="status" className="text-sm text-[#6E6E73]">Loading source record…</p> : selectedRecord ? <div className="max-h-[65vh] overflow-y-auto rounded-xl border border-[#E5E5EA] bg-white p-4"><MathRenderer content={staticContentBody(selectedRecord, selected.contentType.startsWith('csit:') ? 'csit-resource' : selected.contentType) || JSON.stringify(selectedRecord, null, 2)} /></div> : <p className="text-sm text-[#6E6E73]">No record detail is available.</p>}
         </section>
+      )}
+      </>
+      )}
+    </section>
+  );
+}
+
+
+const PACKAGE_STATUS_LABELS: Record<keyof AcademicPackageProgress, string> = {
+  draft: 'Private drafts',
+  needsReview: 'Awaiting review',
+  changesRequested: 'Changes requested',
+  approved: 'Approved · awaiting publication',
+  published: 'Published',
+  rejected: 'Rejected',
+  unpublished: 'Unpublished',
+  archived: 'Archived',
+  missing: 'Missing records',
+  other: 'Other states',
+};
+
+const PACKAGE_STATUS_ORDER: Array<keyof AcademicPackageProgress> = [
+  'draft', 'needsReview', 'changesRequested', 'approved', 'published',
+  'rejected', 'unpublished', 'archived', 'missing', 'other',
+];
+
+function formatPackageDate(value?: string | null): string {
+  if (!value) return 'Not available';
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? 'Not available' : parsed.toLocaleString();
+}
+
+function AcademicPackageImportsPanel({
+  user,
+  onOpenManagedSchoolContent,
+}: {
+  user: User;
+  onOpenManagedSchoolContent: (id: string) => void;
+}) {
+  const [packages, setPackages] = useState<AcademicPackageSummary[]>([]);
+  const [selected, setSelected] = useState<AcademicPackageDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadPackages = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const token = await user.getIdToken();
+      const response = await fetch('/api/admin/academic-packages', {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
+      });
+      const data = await response.json() as { items?: AcademicPackageSummary[]; error?: string };
+      if (!response.ok) throw new Error(data.error || 'Could not load staged academic packages.');
+      setPackages(data.items || []);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Could not load staged academic packages.');
+    } finally {
+      setLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    void loadPackages();
+  }, [loadPackages]);
+
+  const openPackage = async (id: string) => {
+    setDetailLoading(true);
+    setError(null);
+    try {
+      const token = await user.getIdToken();
+      const response = await fetch('/api/admin/academic-packages?id=' + encodeURIComponent(id), {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
+      });
+      const data = await response.json() as { item?: AcademicPackageDetail; error?: string };
+      if (!response.ok || !data.item) throw new Error(data.error || 'Could not load the academic package details.');
+      setSelected(data.item);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Could not load the academic package details.');
+    } finally {
+      setDetailLoading(false);
+    }
+  };
+
+  const progressSummary = (progress: AcademicPackageProgress) =>
+    PACKAGE_STATUS_ORDER
+      .filter((key) => progress[key] > 0)
+      .map((key) => ({ key, label: PACKAGE_STATUS_LABELS[key], count: progress[key] }));
+
+  return (
+    <section className="space-y-4" aria-label="Academic package imports">
+      <div className="rounded-2xl border border-[#DCE5DC] bg-[#F7F9F7] p-4 sm:p-5" role="note">
+        <h3 className="text-sm font-bold text-[#1D1D1F]">Staging is not publication</h3>
+        <p className="mt-1 text-sm leading-6 text-[#53645A]">
+          Packages are read from the existing import manifest and managed-content records. Every imported record starts as a private draft. Open a record in the established School Content editor, submit it for review, then use the existing separate approval and publication actions. This package view never publishes content.
+        </p>
+      </div>
+
+      {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
+
+      {selected ? (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <button type="button" onClick={() => setSelected(null)} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#D2D2D7] bg-white px-3 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F7F7F5]">
+              <ArrowLeft className="h-4 w-4" /> All packages
+            </button>
+            <span className="text-xs text-[#6E6E73]" aria-live="polite">Staged {formatPackageDate(selected.stagedAt)}</span>
+          </div>
+
+          <div className="rounded-2xl border border-[#E5E5EA] bg-white p-4 sm:p-5 space-y-3">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#53645A]">Academic package · schema v{selected.schemaVersion}</p>
+                <h3 className="mt-1 break-all font-mono text-base font-bold text-[#1D1D1F]">{selected.id}</h3>
+                <p className="mt-1 text-sm text-[#53645A]">{selected.recordCount} record(s) · {selected.assetCount} attachment(s) · {selected.status}</p>
+              </div>
+              <span className="rounded-full border border-[#DCE5DC] bg-[#F7F9F7] px-3 py-1.5 text-xs font-semibold text-[#34463A]">{selected.workflowLabel}</span>
+            </div>
+            <dl className="grid gap-2 text-xs sm:grid-cols-2">
+              <div><dt className="text-[#6E6E73]">Staged by UID</dt><dd className="mt-0.5 break-all font-mono text-[#1D1D1F]">{selected.actorUid}</dd></div>
+              <div><dt className="text-[#6E6E73]">Package SHA-256</dt><dd className="mt-0.5 break-all font-mono text-[#1D1D1F]">{selected.packageSha256}</dd></div>
+            </dl>
+            <div className="flex flex-wrap gap-2">
+              {progressSummary(selected.progress).map(({ key, label, count }) => (
+                <span key={key} className="rounded-full border border-[#E5E5EA] bg-[#F7F7F5] px-2.5 py-1 text-xs text-[#424245]">{label}: {count}</span>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-[#E5E5EA] bg-white p-4 sm:p-5">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 className="text-sm font-bold text-[#1D1D1F]">Imported records</h4>
+                <p className="mt-1 text-xs text-[#6E6E73]">Each record is tracked independently. Publishing one record does not publish any other package item.</p>
+              </div>
+              <button type="button" onClick={() => void openPackage(selected.id)} disabled={detailLoading} className="min-h-9 rounded-lg border border-[#D2D2D7] px-3 text-xs font-semibold text-[#424245] disabled:opacity-50">
+                {detailLoading ? 'Refreshing…' : 'Refresh details'}
+              </button>
+            </div>
+            <div className="space-y-3">
+              {selected.records.map((record) => (
+                <article key={record.id} className="rounded-xl border border-[#E5E5EA] p-3 sm:p-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <h5 className="break-words text-sm font-semibold text-[#1D1D1F]">{record.title}</h5>
+                      <p className="mt-1 text-xs text-[#6E6E73]">{record.contentType} · {record.destinationType}:{record.destinationId}</p>
+                      <p className="mt-1 text-xs text-[#53645A]">
+                        Status: <strong>{PACKAGE_STATUS_LABELS[record.editorialState] || record.editorialState}</strong>
+                        {record.version ? ` · v${record.version}` : ''}
+                      </p>
+                      {record.updatedAt && <p className="mt-1 text-[11px] text-[#6E6E73]">Last updated {formatPackageDate(record.updatedAt)}{record.updatedBy ? ` by ${record.updatedBy}` : ''}</p>}
+                      {record.publishedAt && <p className="mt-1 text-[11px] text-[#1B5E20]">Published {formatPackageDate(record.publishedAt)}</p>}
+                      <p className="mt-1 break-all font-mono text-[10px] text-[#8A8A8A]">{record.id}</p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={record.editorialState === 'missing' || !['note', 'question', 'important_question', 'assignment', 'resource', 'notice', 'result'].includes(record.contentType)}
+                      onClick={() => onOpenManagedSchoolContent(record.id)}
+                      className="min-h-10 shrink-0 rounded-xl bg-[#2E7D32] px-3 text-xs font-semibold text-white hover:bg-[#1B5E20] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Open in School Content
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="overflow-hidden rounded-2xl border border-[#E5E5EA] bg-white">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5EA] px-4 py-3">
+            <div>
+              <h3 className="text-sm font-bold text-[#1D1D1F]">Staged academic packages</h3>
+              <p className="mt-1 text-xs text-[#6E6E73]">Most recent 25 import manifests · read-only package overview</p>
+            </div>
+            <button type="button" onClick={() => void loadPackages()} disabled={loading} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-[#D2D2D7] px-3 text-xs font-semibold text-[#424245] disabled:opacity-50">
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
+            </button>
+          </div>
+          {loading ? <p role="status" className="px-4 py-10 text-center text-sm text-[#6E6E73]">Loading private package imports…</p>
+            : packages.length === 0 ? <p className="px-4 py-10 text-center text-sm text-[#6E6E73]">No academic packages have been staged yet. Staging a package will create private drafts; nothing is published at this step.</p>
+              : <div className="divide-y divide-[#E5E5EA]">
+                {packages.map((item) => (
+                  <div key={item.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-xs font-semibold text-[#1D1D1F]">{item.id}</span>
+                        <span className="rounded-full border border-[#E5E5EA] bg-[#F7F7F5] px-2 py-0.5 text-[11px] text-[#424245]">{item.workflowLabel}</span>
+                      </div>
+                      <p className="mt-1 text-xs text-[#6E6E73]">Staged {formatPackageDate(item.stagedAt)} · schema v{item.schemaVersion} · {item.recordCount} record(s) · {item.assetCount} attachment(s)</p>
+                      <p className="mt-1 text-xs text-[#53645A]">{progressSummary(item.progress).map(({ key, label, count }) => `${label}: ${count}`).join(' · ')}</p>
+                    </div>
+                    <button type="button" onClick={() => void openPackage(item.id)} disabled={detailLoading} className="min-h-10 shrink-0 rounded-xl border border-[#D2D2D7] px-4 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F7F7F5] disabled:opacity-50">
+                      View package
+                    </button>
+                  </div>
+                ))}
+              </div>}
+        </div>
       )}
     </section>
   );

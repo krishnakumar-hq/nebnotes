@@ -23,6 +23,7 @@ import { STATIC_EDITOR_CONTENT_RECORDS } from '../../../../../shared/data/editor
 import { staticSchoolSource } from '../../../../lib/staticSchoolMcqs';
 
 const limiter = new BoundedRateLimiter(60_000, 5);
+const packageReadLimiter = new BoundedRateLimiter(60_000, 30);
 const MAX_PACKAGE_BYTES = 16 * 1024 * 1024;
 const MAX_REQUEST_BYTES = 32 * 1024 * 1024;
 const MAX_RECORDS = 200;
@@ -209,6 +210,254 @@ function itemSnapshot(item: NormalizedRecord, id: string, uid: string, email: st
     createdBy: actor,
     publishedAt: null,
   });
+}
+
+
+type AcademicPackageManifest = {
+  recordIds: string[];
+  records?: Array<{
+    id?: string;
+    title?: string;
+    contentType?: string;
+    destinationType?: string;
+    destinationId?: string;
+  }>;
+};
+
+type AcademicPackageRow = {
+  id: string;
+  package_sha256: string;
+  schema_version: number;
+  record_count: number;
+  asset_count: number;
+  status: string;
+  manifest_json: string;
+  actor_uid: string;
+  created_at: string;
+  updated_at: string;
+};
+
+type AcademicPackageContentRow = {
+  id: string;
+  content_type: string;
+  destination_type: string;
+  destination_id: string;
+  title: string;
+  status: ManagedContentStatus;
+  version: number;
+  updated_at: string;
+  updated_by_email: string | null;
+  created_at: string;
+  created_by_email: string | null;
+  published_at: string | null;
+  metadata_json?: string;
+};
+
+type AcademicPackageCounts = {
+  draft: number;
+  needsReview: number;
+  changesRequested: number;
+  approved: number;
+  published: number;
+  rejected: number;
+  unpublished: number;
+  archived: number;
+  missing: number;
+  other: number;
+};
+
+function parseAcademicPackageManifest(value: string): AcademicPackageManifest | null {
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    const candidate = parsed as Record<string, unknown>;
+    if (!Array.isArray(candidate.recordIds) || candidate.recordIds.length < 1 ||
+        candidate.recordIds.length > MAX_RECORDS ||
+        !candidate.recordIds.every((id) => typeof id === 'string' && /^[a-zA-Z0-9_-]{6,96}$/.test(id))) {
+      return null;
+    }
+    if (new Set(candidate.recordIds).size !== candidate.recordIds.length) return null;
+    const records = Array.isArray(candidate.records)
+      ? candidate.records.filter((record): record is NonNullable<AcademicPackageManifest['records']>[number] =>
+          Boolean(record) && typeof record === 'object' && !Array.isArray(record))
+      : [];
+    return { recordIds: candidate.recordIds as string[], records };
+  } catch {
+    return null;
+  }
+}
+
+function editorialState(row: AcademicPackageContentRow | undefined): keyof AcademicPackageCounts {
+  if (!row) return 'missing';
+  let metadata: Record<string, unknown> = {};
+  try {
+    const parsed: unknown = JSON.parse(row.metadata_json || '{}');
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) metadata = parsed as Record<string, unknown>;
+  } catch {
+    metadata = {};
+  }
+  const review = metadata._editorialReviewStatus;
+  if (row.status === 'published') return 'published';
+  if (row.status === 'needs_review' && review === 'approved') return 'approved';
+  if (row.status === 'needs_review') return 'needsReview';
+  if (row.status === 'draft' && review === 'revision_requested') return 'changesRequested';
+  if (row.status === 'archived' && review === 'rejected') return 'rejected';
+  if (row.status === 'draft') return 'draft';
+  if (row.status === 'unpublished') return 'unpublished';
+  if (row.status === 'archived') return 'archived';
+  return 'other';
+}
+
+function emptyPackageCounts(): AcademicPackageCounts {
+  return {
+    draft: 0, needsReview: 0, changesRequested: 0, approved: 0,
+    published: 0, rejected: 0, unpublished: 0, archived: 0, missing: 0, other: 0,
+  };
+}
+
+function packageWorkflowLabel(counts: AcademicPackageCounts, recordCount: number): string {
+  if (counts.missing > 0) return 'Integrity check needed';
+  if (counts.published === recordCount) return 'All records published';
+  const started = recordCount - counts.draft - counts.missing;
+  if (started === 0) return 'Staged · private drafts';
+  if (counts.approved === recordCount) return 'Approved · awaiting publication';
+  if (counts.published > 0) return 'Partially published';
+  return 'Partially reviewed';
+}
+
+async function readPackageRecordRows(
+  db: NonNullable<ReturnType<typeof getAnalyticsDb>>,
+  recordIds: string[],
+): Promise<Map<string, AcademicPackageContentRow>> {
+  const found = new Map<string, AcademicPackageContentRow>();
+  const chunkSize = 800;
+  for (let offset = 0; offset < recordIds.length; offset += chunkSize) {
+    const chunk = recordIds.slice(offset, offset + chunkSize);
+    const placeholders = chunk.map((_, index) => '?' + (index + 1)).join(',');
+    const sql = 'SELECT id,content_type,destination_type,destination_id,title,status,version,updated_at,updated_by_email,created_at,created_by_email,published_at,metadata_json ' +
+      'FROM managed_site_content WHERE id IN (' + placeholders + ')';
+    const result = await db.prepare(sql).bind(...chunk).all<AcademicPackageContentRow>();
+    for (const row of result.results ?? []) found.set(row.id, row);
+  }
+  return found;
+}
+
+function packageSummary(
+  row: AcademicPackageRow,
+  manifest: AcademicPackageManifest,
+  contentRows: Map<string, AcademicPackageContentRow>,
+) {
+  const counts = emptyPackageCounts();
+  for (const id of manifest.recordIds) counts[editorialState(contentRows.get(id))] += 1;
+  return {
+    id: row.id,
+    packageSha256: row.package_sha256,
+    schemaVersion: row.schema_version,
+    recordCount: row.record_count,
+    assetCount: row.asset_count,
+    status: row.status,
+    actorUid: row.actor_uid,
+    stagedAt: row.created_at,
+    updatedAt: row.updated_at,
+    progress: counts,
+    workflowLabel: packageWorkflowLabel(counts, row.record_count),
+  };
+}
+
+export async function GET(req: NextRequest) {
+  const ip = getClientIp(req.headers);
+  if (!packageReadLimiter.check(ip)) {
+    return jsonError('Too many academic-package reads. Please wait and retry.', 429, 'ACADEMIC_PACKAGE_READ_RATE_LIMITED');
+  }
+
+  const auth = await requirePermission(req.headers, 'content.read', {
+    primaryOwnerOnly: true,
+    auditAction: 'academic_package_imports_read',
+    auditTarget: '/api/admin/academic-packages',
+  });
+  if (!auth.authorized || !auth.uid) {
+    return jsonError(auth.error || 'Forbidden', auth.status, auth.code);
+  }
+
+  const db = getAnalyticsDb();
+  if (!db) return jsonError('ANALYTICS_DB is unavailable. Private package records could not be read.', 503, 'ACADEMIC_PACKAGE_STORAGE_UNAVAILABLE');
+
+  try {
+    const packageId = new URL(req.url).searchParams.get('id');
+    let rows: AcademicPackageRow[];
+    if (packageId) {
+      if (!/^[a-zA-Z0-9_-]{6,96}$/.test(packageId)) {
+        return jsonError('Invalid academic package ID.', 400, 'INVALID_ACADEMIC_PACKAGE_ID');
+      }
+      const row = await db.prepare(
+        'SELECT id,package_sha256,schema_version,record_count,asset_count,status,manifest_json,actor_uid,created_at,updated_at ' +
+        'FROM academic_package_imports WHERE id = ?1 LIMIT 1'
+      ).bind(packageId).first<AcademicPackageRow>();
+      if (!row) return jsonError('Academic package was not found.', 404, 'ACADEMIC_PACKAGE_NOT_FOUND');
+      rows = [row];
+    } else {
+      const result = await db.prepare(
+        'SELECT id,package_sha256,schema_version,record_count,asset_count,status,manifest_json,actor_uid,created_at,updated_at ' +
+        'FROM academic_package_imports ORDER BY created_at DESC LIMIT 25'
+      ).all<AcademicPackageRow>();
+      rows = result.results ?? [];
+    }
+
+    const parsedPackages = rows.map((row) => {
+      const manifest = parseAcademicPackageManifest(row.manifest_json);
+      if (!manifest || manifest.recordIds.length !== Number(row.record_count)) {
+        throw new Error('ACADEMIC_PACKAGE_MANIFEST_INVALID');
+      }
+      return { row, manifest };
+    });
+    const uniqueIds = [...new Set(parsedPackages.flatMap(({ manifest }) => manifest.recordIds))];
+    const contentRows = uniqueIds.length ? await readPackageRecordRows(db, uniqueIds) : new Map<string, AcademicPackageContentRow>();
+
+    if (!packageId) {
+      return NextResponse.json({
+        items: parsedPackages.map(({ row, manifest }) => packageSummary(row, manifest, contentRows)),
+      }, { headers: HEADERS });
+    }
+
+    const { row, manifest } = parsedPackages[0];
+    const records = manifest.recordIds.map((id) => {
+      const content = contentRows.get(id);
+      const descriptor = manifest.records?.find((entry) => entry.id === id);
+      const state = editorialState(content);
+      return {
+        id,
+        title: content?.title || descriptor?.title || 'Unavailable imported record',
+        contentType: content?.content_type || descriptor?.contentType || 'unknown',
+        destinationType: content?.destination_type || descriptor?.destinationType || '',
+        destinationId: content?.destination_id || descriptor?.destinationId || '',
+        status: content?.status || 'missing',
+        editorialState: state,
+        version: content?.version ?? null,
+        updatedAt: content?.updated_at || null,
+        updatedBy: content?.updated_by_email || null,
+        createdAt: content?.created_at || null,
+        createdBy: content?.created_by_email || null,
+        publishedAt: content?.published_at || null,
+      };
+    });
+
+    return NextResponse.json({
+      item: {
+        ...packageSummary(row, manifest, contentRows),
+        records,
+        manifestSchema: 'nebnotes-academic-package-import',
+        stagedAs: 'private-drafts',
+      },
+    }, { headers: HEADERS });
+  } catch (error) {
+    if (error instanceof Error && error.message === 'ACADEMIC_PACKAGE_MANIFEST_INVALID') {
+      return jsonError('The saved package manifest is invalid. Records were not changed; investigate the package audit entry before proceeding.', 503, 'ACADEMIC_PACKAGE_MANIFEST_INVALID');
+    }
+    console.error('[admin/academic-packages] Failed to read staged package metadata.', {
+      message: error instanceof Error ? error.message.slice(0, 300) : 'Unknown error',
+    });
+    return jsonError('Academic package metadata could not be loaded. No content was changed.', 503, 'ACADEMIC_PACKAGE_READ_FAILED');
+  }
 }
 
 export async function POST(req: NextRequest) {

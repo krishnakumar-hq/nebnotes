@@ -1099,6 +1099,7 @@ function AdminDashboardContent() {
           user={user}
           canCreate={hasPerm('content.create')}
           canPublish={hasPerm('content.publish')}
+          canViewPackages={isPrimarySuperAdmin}
           onOpenManagedCsitContent={async (id) => {
             let item = bachelorResources.find((resource) => resource.id === id && resource.source === 'cloudflare-d1');
             if (!item && user) {
