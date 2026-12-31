@@ -372,11 +372,11 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
               <button
                 type="button" aria-pressed={language === 'en'} onClick={() => handleLanguageChange('en')}
                 className={['min-h-10 rounded-md px-3 text-sm font-semibold transition-colors', language === 'en' ? 'bg-[#176B45] text-white shadow-sm' : 'text-[#526057] hover:bg-white'].join(' ')}
-              {isEn ? 'English' : 'अंग्रेजी'}</button>
+                >{isEn ? 'English' : 'अंग्रेजी'}</button>
               <button
                 type="button" aria-pressed={language === 'ne'} onClick={() => handleLanguageChange('ne')}
                 className={['min-h-10 rounded-md px-3 text-sm font-semibold transition-colors', language === 'ne' ? 'bg-[#176B45] text-white shadow-sm' : 'text-[#526057] hover:bg-white'].join(' ')}
-              {isEn ? 'Nepali' : 'नेपाली'}</button>
+                >{isEn ? 'Nepali' : 'नेपाली'}</button>
             </div>
             {viewType !== 'converter' && <div className="flex items-center gap-2">
               <button type="button" onClick={handlePrevious} aria-label={isEn ? 'Previous period' : 'अघिल्लो अवधि'}
@@ -397,8 +397,7 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="break-words text-xl font-extrabold tracking-tight text-[#17231B] sm:text-2xl">{activePeriodTitle}</h2>
-                <div className="calendar-content-transition">
-      {viewType === 'month' && (
+                {viewType === 'month' && (
                   <p className="mt-0.5 text-xs text-[#657269]">
                     {isEn ? baseGridData.totalDays + ' days in this month' : 'यो महिनामा ' + activeMonthDayCount + ' दिन'}
                   </p>
@@ -439,6 +438,8 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
           </button>
         </div>
       )}
+
+      <div className="calendar-content-transition">
 
       {viewType === 'month' && (
         <section className="space-y-4">
