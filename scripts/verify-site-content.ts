@@ -290,18 +290,18 @@ async function run() {
   });
   const packageEnvelope = JSON.stringify({ packageJson: v2Package });
   const unauthPackage = await stageAcademicPackage(request('/api/admin/academic-packages', undefined, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: packageEnvelope,
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '198.51.100.1' }, body: packageEnvelope,
   }));
   assert.equal(unauthPackage.status, 401, 'package staging rejects unauthenticated administrators');
 
   const missingProof = await stageAcademicPackage(request('/api/admin/academic-packages', adminToken, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: packageEnvelope,
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '198.51.100.2' }, body: packageEnvelope,
   }));
   assert.equal(missingProof.status, 403, 'package staging rejects a missing one-time reauthentication proof');
 
   const invalidPackage = JSON.stringify({ contentType: 'note', destinationType: 'subject', destinationId: 'fake-subject', title: 'Invalid', body: 'No write' });
   const invalidResult = await stageAcademicPackage(request('/api/admin/academic-packages', adminToken, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ packageJson: invalidPackage }),
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '198.51.100.3' }, body: JSON.stringify({ packageJson: invalidPackage }),
   }));
   assert.equal(invalidResult.status, 400, 'the complete package is validated before any write');
   assert.equal(db.items.size, 1, 'invalid package validation does not create any content records');
@@ -317,7 +317,7 @@ async function run() {
   });
   const rejectedCsit = await stageAcademicPackage(request('/api/admin/academic-packages', adminToken, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '198.51.100.4' },
     body: JSON.stringify({ packageJson: csitPackage }),
   }));
   assert.equal(rejectedCsit.status, 400, 'CSIT packages are directed to the existing CSIT authoring workflow');
@@ -327,7 +327,7 @@ async function run() {
   const importProof = await issueImportProof(db, v2Package);
   const staged = await stageAcademicPackage(request('/api/admin/academic-packages', adminToken, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Admin-Reauth-Proof': importProof },
+    headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '198.51.100.5', 'X-Admin-Reauth-Proof': importProof },
     body: packageEnvelope,
   }));
   const stagedResult = await staged.json() as any;
@@ -345,7 +345,7 @@ async function run() {
   const duplicateProof = await issueImportProof(db, v2Package);
   const duplicateImport = await stageAcademicPackage(request('/api/admin/academic-packages', adminToken, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Admin-Reauth-Proof': duplicateProof },
+    headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '198.51.100.5', 'X-Admin-Reauth-Proof': duplicateProof },
     body: packageEnvelope,
   }));
   assert.equal(duplicateImport.status, 409, 'the same normalized package cannot be staged twice');
@@ -362,7 +362,7 @@ async function run() {
   db.failBatchAt = 2;
   const failedBatch = await stageAcademicPackage(request('/api/admin/academic-packages', adminToken, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Admin-Reauth-Proof': rollbackProof },
+    headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '198.51.100.6', 'X-Admin-Reauth-Proof': rollbackProof },
     body: JSON.stringify({ packageJson: rollbackPackage }),
   }));
   assert.equal(failedBatch.status, 503, 'a D1 batch failure is reported as a failed package stage');
@@ -371,7 +371,7 @@ async function run() {
 
   const unsafePackage = '{"contentType":"note","destinationType":"subject","destinationId":"g12-sci-physics","title":"Unsafe","body":"No write","__proto__":{"polluted":true}}';
   const unsafeResult = await stageAcademicPackage(request('/api/admin/academic-packages', adminToken, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ packageJson: unsafePackage }),
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '198.51.100.7' }, body: JSON.stringify({ packageJson: unsafePackage }),
   }));
   assert.equal(unsafeResult.status, 400, 'prototype-polluting package keys are rejected');
 
