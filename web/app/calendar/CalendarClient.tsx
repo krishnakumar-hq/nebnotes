@@ -25,7 +25,6 @@ import { CalendarSearch } from '../../components/calendar/CalendarSearch';
 import { SkeletonCalendarEvents } from '../../components/ui/states';
 
 const CALENDAR_PREFERENCES_STORAGE_KEY = 'nebnotes:calendar-preferences:v1';
-const VALID_CALENDAR_VIEWS = new Set(['month', 'week', 'day', 'agenda', 'year', 'converter']);
 
 export type ManagedPublicCalendarEvent = {
   id: string; title: string; nepaliTitle: string; description: string;
@@ -110,16 +109,9 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
         const savedLanguage: CalendarLanguage = saved.language === 'ne' ? 'ne' : 'en';
         setLanguage(savedLanguage);
         setSystemMode(savedLanguage === 'ne' ? 'BS' : 'AD');
-        if (typeof saved.viewType === 'string' && VALID_CALENDAR_VIEWS.has(saved.viewType)) {
-          setViewType(saved.viewType as CalendarViewType | 'converter');
-        } else if (window.matchMedia('(max-width: 767px)').matches) {
-          setViewType('agenda');
-        }
-      } else if (window.matchMedia('(max-width: 767px)').matches) {
-        setViewType('agenda');
       }
     } catch {
-      if (window.matchMedia('(max-width: 767px)').matches) setViewType('agenda');
+      // If storage is unavailable, use the stable Month view and English defaults.
     } finally {
       setCalendarPreferencesReady(true);
     }
@@ -130,12 +122,12 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
     try {
       window.localStorage.setItem(
         CALENDAR_PREFERENCES_STORAGE_KEY,
-        JSON.stringify({ systemMode: language === 'ne' ? 'BS' : 'AD', language, viewType })
+        JSON.stringify({ systemMode: language === 'ne' ? 'BS' : 'AD', language })
       );
     } catch {
       // Browser storage is optional; the calendar remains usable without it.
     }
-  }, [calendarPreferencesReady, language, viewType]);
+  }, [calendarPreferencesReady, language]);
 
   const baseGridData: MonthGridData = useMemo(
     () => systemMode === 'BS'
@@ -430,11 +422,11 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
       {managedCalendarError && (
         <div role="alert" className="flex flex-col gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between">
           <p>{isEn
-            ? 'Published academic events could not be loaded. Built-in calendar dates are still available.'
+            ? 'Published academic events could not be loaded. Built-in calendar dates and observances remain available.'
             : 'प्रकाशित शैक्षिक कार्यक्रम लोड हुन सकेनन्। पात्रोका आधारभूत मितिहरू भने उपलब्ध छन्।'}</p>
           <button type="button" onClick={() => setManagedCalendarRetry((retry) => retry + 1)}
             disabled={managedCalendarLoading} className="min-h-11 shrink-0 rounded-lg border border-amber-400 bg-white px-4 text-sm font-semibold text-amber-950 hover:bg-amber-100 disabled:opacity-60">
-            {isEn ? 'Retry' : 'पुनः प्रयास गर्नुहोस्'}
+            {isEn ? 'Retry event updates' : 'कार्यक्रम पुनः प्रयास गर्नुहोस्'}
           </button>
         </div>
       )}
