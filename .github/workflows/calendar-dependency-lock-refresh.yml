@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - codex/calendar-refresh-2083-2084-20261231
+    paths:
+      - "package.json"
+      - ".github/workflows/calendar-dependency-lock-refresh.yml"
 
 permissions:
   contents: write
