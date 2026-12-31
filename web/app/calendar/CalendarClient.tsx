@@ -406,7 +406,7 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
           <div className="flex gap-1 overflow-x-auto pb-1 scrollbar-none" role="group" aria-label={isEn ? 'Calendar views' : 'पात्रो दृश्यहरू'}>
             {viewOptions.map((view) => (
               <button key={view.id} type="button" aria-pressed={viewType === view.id} onClick={() => setViewType(view.id)}
-                className={['min-h-10 shrink-0 rounded-lg px-3 text-xs font-semibold transition-colors sm:text-sm', viewType === view.id ? 'bg-[#176B45] text-white' : 'border border-[#D6E0D8] bg-white text-[#526057] hover:bg-[#F3F7F3]'].join(' ')}>
+                className={['min-h-10 shrink-0 rounded-lg px-3 text-xs font-semibold transition-colors sm:text-sm', view.id === 'agenda' ? 'order-first sm:order-none' : '', viewType === view.id ? 'bg-[#176B45] text-white' : 'border border-[#D6E0D8] bg-white text-[#526057] hover:bg-[#F3F7F3]'].join(' ')}>
                 {isEn ? view.en : view.ne}
               </button>
             ))}
