@@ -1594,7 +1594,7 @@ function AdminDashboardContent() {
               resourceId: '*',
               payload: packageJson,
             });
-            setPendingReauthAction(() => (proofToken) => {
+            setPendingReauthAction(() => (proofToken?: string) => {
               void handleBulkImport(packageJson, proofToken);
             });
             setReauthOpen(true);
