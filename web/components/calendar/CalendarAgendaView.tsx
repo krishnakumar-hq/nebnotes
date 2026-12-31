@@ -11,6 +11,39 @@ interface CalendarAgendaViewProps {
   onSelectEventDate: (isoDate: string) => void;
 }
 
+function todayInKathmanduIso() {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Kathmandu',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return values.year + '-' + values.month + '-' + values.day;
+}
+
+function eventTimelineLabel(event: CalendarEventItem, todayIso: string, isEn: boolean) {
+  if (event.status === 'Completed') return isEn ? 'Completed' : 'सम्पन्न';
+  const start = event.startIsoDate || event.isoDate;
+  const end = event.endIsoDate || start;
+  if (start <= todayIso && end >= todayIso) return isEn ? 'Current' : 'हाल जारी';
+  if (start > todayIso) return isEn ? 'Upcoming' : 'आगामी';
+  return isEn ? 'Past' : 'बितेको';
+}
+
+function eventStatusLabel(status: NonNullable<CalendarEventItem['status']>, isEn: boolean) {
+  if (isEn) return status;
+  const labels: Record<string, string> = {
+    Confirmed: 'पुष्टि भएको',
+    'Scheduled Window': 'निर्धारित अवधि',
+    Tentative: 'अस्थायी',
+    Completed: 'सम्पन्न',
+    Updated: 'अद्यावधिक',
+    Postponed: 'स्थगित',
+  };
+  return labels[status] || status;
+}
+
 function categoryLabel(category: string, isEn: boolean) {
   if (isEn) {
     return category === 'Results' ? 'Results' : category === 'School Events' ? 'School events' : category;
@@ -59,6 +92,7 @@ function scopeLabel(scope: string, isEn: boolean) {
 
 export function CalendarAgendaView({ events, language, onSelectEventDate }: CalendarAgendaViewProps) {
   const isEn = language === 'en';
+  const todayIso = todayInKathmanduIso();
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedGrade, setSelectedGrade] = useState('All');
   const [query, setQuery] = useState('');
@@ -208,6 +242,14 @@ export function CalendarAgendaView({ events, language, onSelectEventDate }: Cale
                                 ? (isEn ? 'Provisional' : 'प्रारम्भिक')
                                 : (isEn ? 'Unverified' : 'अपुष्ट')}
                         </span>
+                        <span className="rounded-md bg-[#F1F5F1] px-2 py-1 text-[11px] font-semibold text-[#405046]">
+                          {eventTimelineLabel(event, todayIso, isEn)}
+                        </span>
+                        {event.status && (
+                          <span className="text-[11px] font-medium text-[#657269]">
+                            {eventStatusLabel(event.status, isEn)}
+                          </span>
+                        )}
                       </div>
 
                       <button
