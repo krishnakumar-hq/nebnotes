@@ -695,6 +695,24 @@ function DashboardContent() {
             ) : <p className="rounded-xl bg-cream-50 p-3 text-xs text-nepal-slate">No upcoming dates are currently listed in the published calendar.</p>}
           </section>
 
+          <section className="rounded-2xl border border-[#D5E0D7] bg-white p-5" aria-labelledby="exam-preparation-heading">
+            <div className="mb-3">
+              <h2 id="exam-preparation-heading" className="text-sm font-bold text-nepal-navy">Exam Preparation</h2>
+              <p className="mt-1 text-xs text-nepal-slate">Open the published practice and school update collections.</p>
+            </div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <Link href="/model-papers" className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-cream-50 px-3 py-2.5 text-xs font-semibold text-nepal-navy hover:bg-cream-100">
+                Model Papers <ArrowRight className="h-3.5 w-3.5 shrink-0 text-nepal-teal" />
+              </Link>
+              <Link href="/important-questions" className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-cream-50 px-3 py-2.5 text-xs font-semibold text-nepal-navy hover:bg-cream-100">
+                Important Questions <ArrowRight className="h-3.5 w-3.5 shrink-0 text-nepal-teal" />
+              </Link>
+              <Link href="/notices" className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-cream-50 px-3 py-2.5 text-xs font-semibold text-nepal-navy hover:bg-cream-100">
+                School Notices <ArrowRight className="h-3.5 w-3.5 shrink-0 text-nepal-teal" />
+              </Link>
+            </div>
+          </section>
+
           <section className="space-y-3" aria-labelledby="saved-school-materials-heading">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 id="saved-school-materials-heading" className="flex items-center gap-2 text-base font-bold text-nepal-navy">
