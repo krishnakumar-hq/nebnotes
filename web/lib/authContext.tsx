@@ -387,7 +387,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
     } catch (err) {
       console.warn('Could not load or initialise the Firestore student profile:', err);
-      return false;
+      // Do not treat an inconclusive read as proof that the required phone is
+      // present. A completion attempt reads/merges the existing document and
+      // will surface a retryable Firestore error rather than replacing it.
+      const knownPhone = profile?.uid === firebaseUser.uid
+        ? profile.phoneNumber || ''
+        : firebaseUser.phoneNumber || '';
+      const needsPhone = !validateAndNormalizePhoneNumber(knownPhone).valid;
+      setNeedsProfileCompletion(needsPhone);
+      return needsPhone;
     } finally {
       setProfileLoading(false);
     }
@@ -1178,7 +1186,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     });
   };
 
-  // 7. Update Student Profile (Name, Phone, Education, Preferences, Location)
+  // 7. Update Student Profile (Name, Phone, and Education)
   const updateUserProfile = async (updates: Partial<UserProfile>) => {
     const currentUser = auth.currentUser || user;
     if (!currentUser) throw new Error('You must be signed in to update your profile.');
