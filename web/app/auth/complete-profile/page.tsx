@@ -69,6 +69,17 @@ function CompleteProfileContent() {
       if (profile.phoneNumber && phoneNumber.trim() === '+977') {
         setPhoneNumber(profile.phoneNumber);
       }
+      // Preserve the education level and stream already saved on older accounts;
+      // phone-only completion must not silently reset them to Grade 12 Science.
+      if (profile.preferences?.targetGrade) {
+        setTargetGrade(profile.preferences.targetGrade);
+        const savedStream = profile.preferences.targetStream || 'science';
+        setTargetStream(
+          profile.preferences.targetGrade === '11' || profile.preferences.targetGrade === '12'
+            ? (HIGHER_SECONDARY_STREAMS.includes(savedStream as (typeof HIGHER_SECONDARY_STREAMS)[number]) ? savedStream : 'science')
+            : 'general'
+        );
+      }
       if (profile.currentCollege && !currentCollege) {
         setCurrentCollege(profile.currentCollege);
       }
@@ -206,9 +217,9 @@ function CompleteProfileContent() {
     try {
       const streamToSave =
         targetGrade === '11' || targetGrade === '12'
-          ? targetStream === 'management'
-            ? 'management'
-            : 'science'
+          ? (HIGHER_SECONDARY_STREAMS.includes(targetStream as (typeof HIGHER_SECONDARY_STREAMS)[number])
+            ? targetStream
+            : 'science')
           : 'general';
       await completeProfile(phoneCheck.value, targetGrade, streamToSave);
       router.push(returnUrl);
@@ -253,7 +264,7 @@ function CompleteProfileContent() {
             <p className="text-xs sm:text-sm text-[#6E6E73] leading-relaxed">
               {isBachelorsFlow
                 ? 'Provide your required Bachelor\'s details so we can remember your semester and personalize your workspace.'
-                : 'Add your mobile number, date of birth, and current grade so we can tailor your learning workspace.'}
+                : 'Add your mobile number and current grade so we can tailor your learning workspace.'}
             </p>
           </div>
 
