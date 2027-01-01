@@ -73,9 +73,6 @@ export function CalendarMonthGrid({
             ? (isEn ? day.monthNameEnAD : day.monthNameNeAD)
             : (isEn ? day.monthNameEnBS : day.monthNameNeBS);
           const secondaryNumber = isEn ? String(secondaryDay) : toNepaliDigits(secondaryDay);
-          const accessibleDate = isEn
-            ? day.formattedAD_EN + '. ' + day.formattedBS_EN
-            : day.formattedBS_NE + '। ' + day.formattedAD_NE;
           const eventNames = day.events.map((event) =>
             isEn ? event.title : (event.nepaliTitle?.trim() || event.title)
           );
@@ -87,11 +84,6 @@ export function CalendarMonthGrid({
               type="button"
               aria-pressed={Boolean(isSelected)}
               aria-current={day.isToday ? 'date' : undefined}
-              aria-label={[
-                primaryNumber,
-                accessibleDate,
-                eventNames.length ? (isEn ? eventNames.join(', ') : eventNames.join('、')) : '',
-              ].filter(Boolean).join('. ')}
               onClick={() => onSelectDate(day)}
               className={[
                 'group relative flex min-h-[72px] min-w-0 flex-col gap-1 p-1 text-left transition-colors',
