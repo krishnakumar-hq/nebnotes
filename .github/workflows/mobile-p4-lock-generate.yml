@@ -63,11 +63,11 @@ jobs:
       - name: Static mobile architecture contract
         run: npm run test:mobile-contract
 
-      - name: Set up Java 21 for Firestore Emulator
+      - name: Set up Java 25 for Firebase Emulator
         uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165 # v5.0.0
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
 
       - name: Verify Firebase Auth and Firestore using isolated emulators
         run: npx --yes firebase-tools@16.0.1 emulators:exec --config firebase-emulator.json --project demo-nebnotes-p4-mobile --only auth,firestore "MOBILE_FIREBASE_EMULATOR=1 npm run test:firebase-emulator"
@@ -80,6 +80,12 @@ jobs:
 
       - name: Generate Android native project
         run: npx expo prebuild --platform android --no-install
+
+      - name: Set up Java 17 for Expo SDK 51 Android Gradle
+        uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165 # v5.0.0
+        with:
+          distribution: temurin
+          java-version: '17'
 
       - name: Assemble Android debug APK
         run: cd android && ./gradlew --no-daemon assembleDebug
