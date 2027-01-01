@@ -55,9 +55,11 @@ export function sanitizeSafeUrl(
   options: { allowRelative?: boolean } = {}
 ): string | null {
   if (typeof raw !== 'string') return null;
+  // Check the original value before trimming; trim() would otherwise erase
+  // leading/trailing newlines and tabs before the control-character guard.
+  if (/[\x00-\x1f\x7f]/.test(raw)) return null;
   const trimmed = raw.trim();
   if (!trimmed || trimmed.length > 2048) return null;
-  if (/[\x00-\x1f\x7f]/.test(trimmed)) return null;
 
   if (options.allowRelative && trimmed.startsWith('/')) {
     if (trimmed.startsWith('//') || trimmed.startsWith('/\\') || trimmed.includes('\\')) {
