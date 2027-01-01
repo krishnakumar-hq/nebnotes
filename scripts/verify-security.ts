@@ -129,16 +129,17 @@ async function runSecurityRegressionSuite() {
     assert.deepEqual(sanitizeCalendarSourceUrl('https://neb.gov.np/exams/notice'), {
       href: 'https://neb.gov.np/exams/notice', external: true,
     });
-    for (const unsafe of [
+    const unsafeCalendarSourceUrls: unknown[] = [
       '//attacker.example/path',
       '///attacker.example/path',
-      '/\\\\attacker.example/path',
+      '/\\attacker.example/path',
       'javascript:alert(1)',
       'data:text/html,unsafe',
       'http://neb.gov.np/exams/notice',
       'https://user:password@neb.gov.np/exams/notice',
-      '\\nhttps://neb.gov.np/exams/notice',
-    ]) {
+      String.fromCharCode(10) + 'https://neb.gov.np/exams/notice',
+    ];
+    for (const unsafe of unsafeCalendarSourceUrls) {
       assert.equal(sanitizeCalendarSourceUrl(unsafe), null, `Unsafe calendar source URL must be rejected: ${unsafe}`);
     }
     const calendarModal = fs.readFileSync(path.resolve(__dirname, '../web/components/calendar/CalendarDayModal.tsx'), 'utf8');
