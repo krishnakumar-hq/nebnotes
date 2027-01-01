@@ -70,7 +70,8 @@ jobs:
           java-version: '25'
 
       - name: Verify Firebase Auth and Firestore using isolated emulators
-        run: npx --yes firebase-tools@16.0.1 emulators:exec --config firebase-emulator.json --project demo-nebnotes-p4-mobile --only auth,firestore "MOBILE_FIREBASE_EMULATOR=1 npm run test:firebase-emulator"
+        working-directory: .
+        run: npx --yes firebase-tools@16.0.1 emulators:exec --config firebase-emulator.json --project demo-nebnotes-p4-mobile --only auth,firestore "MOBILE_FIREBASE_EMULATOR=1 npm --prefix mobile run test:firebase-emulator"
 
       - name: Expo Doctor
         run: npx expo-doctor

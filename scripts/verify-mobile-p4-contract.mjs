@@ -21,10 +21,14 @@ const saved = read('mobile/src/screens/SavedScreen.tsx');
 const authScreens = read('mobile/src/screens/AuthScreens.tsx');
 const mathTest = read('mobile/src/screens/MathTestScreen.tsx');
 const mobileTsconfig = JSON.parse(read('mobile/tsconfig.json'));
+const firebaseEmulatorConfig = JSON.parse(read('firebase-emulator.json'));
 const mobileSources = ['mobile/src/auth/AuthContext.tsx', 'mobile/src/auth/profileCompletion.ts', 'mobile/src/screens/AuthScreens.tsx'].map(read).join('\n');
 
 assert.equal(app.android.package, 'com.nebnotes.nepal', 'Android package identity must remain unchanged');
 assert.equal(mobileTsconfig.include.includes('../shared/**/*.ts'), false, 'Mobile typecheck must follow only imported shared files, not the entire website shared barrel');
+assert.equal(firebaseEmulatorConfig.firestore.rules, 'firestore.rules', 'Emulator tests must use the existing root Firestore rules without duplicating them');
+assert.equal(firebaseEmulatorConfig.emulators.auth.port, 9099);
+assert.equal(firebaseEmulatorConfig.emulators.firestore.port, 8080);
 assert.match(mobilePackage.dependencies.expo, /^~51\./, 'Expo SDK must remain on 51 for this milestone');
 assert.equal(mobilePackage.dependencies['react-native'], '0.74.5', 'React Native must remain on 0.74.5');
 assert.equal(mobilePackage.dependencies.firebase, '13.1.0', 'Mobile must use the website Firebase JS SDK version');
