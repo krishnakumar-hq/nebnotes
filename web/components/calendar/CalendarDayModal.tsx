@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Calendar as CalendarIcon, Clock, Sunrise, Sunset, Sparkles, X, ExternalLink } from 'lucide-react';
 import { CalendarEventItem, CalendarLanguage, DayDetailInfo } from '../../../shared/types/calendar';
 import { getDailyCalendarInfoFromAD, toNepaliDigits } from '../../../shared/utils/calendarEngine';
+import { sanitizeCalendarSourceUrl } from '../../lib/securityUtils';
 
 interface CalendarDayModalProps {
   dayInfo: DayDetailInfo | null;
@@ -247,6 +248,7 @@ export function CalendarDayModal({ dayInfo, language, isOpen, onClose }: Calenda
                   : event.verificationStatus === 'provisional'
                     ? (isEn ? 'Provisional' : 'प्रारम्भिक')
                     : (isEn ? 'Unverified' : 'अपुष्ट');
+              const sourceLink = sanitizeCalendarSourceUrl(event.sourceUrl);
 
               return (
                 <article key={event.id} className="space-y-3 rounded-xl border border-[#E2E8E3] bg-white p-3.5 sm:p-4">
@@ -285,11 +287,11 @@ export function CalendarDayModal({ dayInfo, language, isOpen, onClose }: Calenda
                       {isEn ? 'Official source: ' : 'आधिकारिक स्रोत: '}
                       <strong className="font-semibold text-[#405046]">{event.officialSource}</strong>
                     </span>
-                    {event.sourceUrl && (event.sourceUrl.startsWith('https://') || event.sourceUrl.startsWith('/')) ? (
+                    {sourceLink ? (
                       <a
-                        href={event.sourceUrl}
-                        target={event.sourceUrl.startsWith('https://') ? '_blank' : undefined}
-                        rel={event.sourceUrl.startsWith('https://') ? 'noopener noreferrer' : undefined}
+                        href={sourceLink.href}
+                        target={sourceLink.external ? '_blank' : undefined}
+                        rel={sourceLink.external ? 'noopener noreferrer' : undefined}
                         className="inline-flex min-h-9 items-center gap-1 font-semibold text-[#176B45] underline-offset-2 hover:underline"
                       >
                         {isEn ? 'Open original notice' : 'मूल सूचना खोल्नुहोस्'} <ExternalLink className="h-3.5 w-3.5" />
