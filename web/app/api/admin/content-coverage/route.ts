@@ -27,6 +27,7 @@ import {
 } from '../../../../lib/contentCoverage';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { requirePermission } from '../../../../lib/rbacServer';
+import { getStaticSchoolMcqs } from '../../../../lib/staticSchoolMcqs';
 import { readEnvVar } from '../../../../lib/edgeEnv';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 
@@ -113,7 +114,7 @@ function decodeFirestoreDocument(fields: Record<string, FirestoreValue>): Unknow
 }
 
 function cleanSourceText(value: unknown): string | null {
-  const result = text(value);
+  const result = typeof value === 'number' && Number.isFinite(value) ? String(value) : text(value);
   return result ? result.slice(0, 500) : null;
 }
 
@@ -292,15 +293,19 @@ function buildSchoolStaticCandidates(): CoverageResourceCandidate[] {
   }
   for (const item of FLASHCARDS as unknown as UnknownRecord[]) add(item, 'practice_materials');
 
-  const extraMcqs = publishedMcqs as unknown as UnknownRecord[];
+  const extraMcqs = [
+    ...(publishedMcqs as unknown as UnknownRecord[]),
+    ...(getStaticSchoolMcqs() as unknown as UnknownRecord[]),
+  ];
+  const seenMcqIds = new Set(result.map((item) => item.id));
   for (const item of extraMcqs) {
     const id = text(item.id);
     const subjectId = text(item.subjectId);
     const chapterId = text(item.chapterId) || null;
     const context = chapterContext(subjectId, chapterId);
     const state = classifyCoverageState('school', item.status || 'published');
-    const alreadyIncluded = result.some((entry) => entry.id === id);
-    if (!id || alreadyIncluded) continue;
+    if (!id || seenMcqIds.has(id)) continue;
+    seenMcqIds.add(id);
     result.push(candidate({
       id,
       canonicalId: schoolSourceIdentity(id),
@@ -548,7 +553,6 @@ function summarize(nodes: CoverageResourceCandidate[]) {
 }
 
 function buildHierarchy(allCandidates: CoverageResourceCandidate[], managedSchoolRows: UnknownRecord[]) {
-  const managedSchoolIds = new Set(managedSchoolRows.map((row) => text(row.id)));
   const schoolSubjects = SUBJECTS.map((subject) => {
     const subjectResources = allCandidates.filter((item) => item.programme === 'school' && item.subjectId === subject.id);
     const chapters = CHAPTERS.filter((chapter) => chapter.subjectId === subject.id).map((chapter) => {
@@ -677,7 +681,7 @@ export async function GET(req: NextRequest) {
     const sourceStatuses: Record<string, { status: 'available' | 'unavailable' | 'limited'; count: number; detail?: string }> = {};
     const warnings: string[] = [];
     const schoolStaticCandidates = buildSchoolStaticCandidates();
-    const knownStaticIds = new Set(schoolStaticCandidates.filter((item) => item.source === 'static-school').map((item) => item.id));
+    const knownStaticIds = new Set(schoolStaticCandidates.map((item) => item.id));
 
     const [schoolRows, csitRows] = await Promise.all([
       db.prepare('SELECT * FROM managed_site_content ORDER BY updated_at DESC LIMIT ?1').bind(MAX_MANAGED_ROWS).all<UnknownRecord>() as Promise<D1Rows>,
