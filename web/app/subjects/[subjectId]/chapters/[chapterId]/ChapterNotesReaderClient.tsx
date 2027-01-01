@@ -292,17 +292,25 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
       window.history.pushState(null, '', nextHash);
     }
 
-    // The site-wide scroll-behavior is smooth. Using behavior: 'auto' here
-    // inherits that animation and can leave the scroll spy tracking the clicked
-    // section while a new wheel gesture is already underway. Use the legacy
-    // coordinate overload for an immediate, cross-browser section jump while
-    // preserving the target's scroll-margin offset.
-    const scrollMarginTop = Number.parseFloat(window.getComputedStyle(target).scrollMarginTop) || 0;
-    const targetScrollTop = Math.max(
-      0,
-      window.scrollY + target.getBoundingClientRect().top - scrollMarginTop,
-    );
-    window.scrollTo(window.scrollX, targetScrollTop);
+    // Temporarily disable the root's site-wide smooth-scroll CSS so a fresh
+    // section selection cancels any in-flight animation and lands immediately.
+    // scrollIntoView still honors scroll-margin-top in every supported engine.
+    const scrollingElement = document.documentElement;
+    const previousScrollBehavior = scrollingElement.style.getPropertyValue('scroll-behavior');
+    const previousScrollBehaviorPriority = scrollingElement.style.getPropertyPriority('scroll-behavior');
+    scrollingElement.style.setProperty('scroll-behavior', 'auto', 'important');
+    target.scrollIntoView({ behavior: 'auto', block: 'start' });
+    window.requestAnimationFrame(() => {
+      if (
+        scrollingElement.style.getPropertyValue('scroll-behavior') !== 'auto'
+        || scrollingElement.style.getPropertyPriority('scroll-behavior') !== 'important'
+      ) return;
+      if (previousScrollBehavior) {
+        scrollingElement.style.setProperty('scroll-behavior', previousScrollBehavior, previousScrollBehaviorPriority);
+      } else {
+        scrollingElement.style.removeProperty('scroll-behavior');
+      }
+    });
   };
   const [searchQuery, setSearchQuery] = useState<string>('');
 
@@ -450,52 +458,36 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
       });
     };
 
-    let navigationReleaseRequested = false;
-    let navigationReleaseTimer = 0;
-
-    const finishNavigationOverride = () => {
-      navigationReleaseTimer = 0;
-      navigationReleaseRequested = false;
+    const releaseNavigationOverride = () => {
       if (!sectionNavigationOverrideRef.current) return;
+      // A real user scroll gesture hands control back to the scroll spy. Clear
+      // the override immediately; its next animation frame reads the position
+      // after the browser has applied the wheel, touch or keyboard movement.
       sectionNavigationOverrideRef.current = null;
       updateActiveSection();
     };
 
-    const scheduleNavigationOverrideRelease = () => {
-      if (!sectionNavigationOverrideRef.current) return;
-      navigationReleaseRequested = true;
-      if (navigationReleaseTimer) window.clearTimeout(navigationReleaseTimer);
-      // A tiny wheel/touch gesture can arrive while scrollIntoView is still
-      // animating. Keep the clicked state until the gesture and resulting
-      // smooth-scroll events have been quiet for a short interval.
-      navigationReleaseTimer = window.setTimeout(finishNavigationOverride, 180);
-    };
-
-    const handleReaderScroll = () => {
-      if (navigationReleaseRequested) scheduleNavigationOverrideRelease();
-      updateActiveSection();
-    };
+    const handleReaderScroll = () => updateActiveSection();
 
     const releaseNavigationOverrideOnKeyDown = (event: KeyboardEvent) => {
       if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) {
-        scheduleNavigationOverrideRelease();
+        releaseNavigationOverride();
       }
     };
 
     updateActiveSection();
-    window.addEventListener('wheel', scheduleNavigationOverrideRelease, { passive: true });
-    window.addEventListener('touchstart', scheduleNavigationOverrideRelease, { passive: true });
+    window.addEventListener('wheel', releaseNavigationOverride, { passive: true });
+    window.addEventListener('touchstart', releaseNavigationOverride, { passive: true });
     window.addEventListener('keydown', releaseNavigationOverrideOnKeyDown);
     window.addEventListener('scroll', handleReaderScroll, { passive: true });
     window.addEventListener('resize', updateActiveSection);
 
     return () => {
-      window.removeEventListener('wheel', scheduleNavigationOverrideRelease);
-      window.removeEventListener('touchstart', scheduleNavigationOverrideRelease);
+      window.removeEventListener('wheel', releaseNavigationOverride);
+      window.removeEventListener('touchstart', releaseNavigationOverride);
       window.removeEventListener('keydown', releaseNavigationOverrideOnKeyDown);
       window.removeEventListener('scroll', handleReaderScroll);
       window.removeEventListener('resize', updateActiveSection);
-      if (navigationReleaseTimer) window.clearTimeout(navigationReleaseTimer);
       if (frame) window.cancelAnimationFrame(frame);
     };
   }, [allChapterQuestions.length, chapterImportantQuestions.length, note?.lessonText]);
