@@ -373,13 +373,6 @@ function ProfileContent() {
     }
   };
 
-  const getInitials = (name?: string) => {
-    if (!name) return 'S';
-    const parts = name.trim().split(/\s+/);
-    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-  };
-
   const formatGradeName = (grade?: string) => {
     switch (grade) {
       case '12': return 'Class 12 (NEB Higher Secondary)';
