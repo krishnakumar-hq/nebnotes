@@ -1,8 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FirebaseError, getApp, getApps, initializeApp, type FirebaseOptions } from 'firebase/app';
+import * as FirebaseAuth from 'firebase/auth';
 import {
   getAuth,
-  getReactNativePersistence,
   initializeAuth,
   type Auth,
 } from 'firebase/auth';
@@ -49,12 +49,24 @@ export const googleClientIds = {
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
+// Firebase's React Native runtime bundle exports getReactNativePersistence,
+// but the generic web .d.ts selected by TypeScript does not expose that
+// native-only API. Metro still resolves this namespace import to Firebase's
+// documented React Native entry through the package's "react-native" field.
+type AuthDependencies = NonNullable<Parameters<typeof initializeAuth>[1]>;
+type PersistenceOption = NonNullable<AuthDependencies['persistence']>;
+const getMobilePersistence = (
+  FirebaseAuth as typeof FirebaseAuth & {
+    getReactNativePersistence(storage: typeof AsyncStorage): PersistenceOption;
+  }
+).getReactNativePersistence;
+
 // Firebase is initialized once with React Native persistence. The guarded
 // fallback is for Expo Fast Refresh after the Auth instance already exists.
 let authInstance: Auth;
 try {
   authInstance = initializeAuth(app, {
-    persistence: getReactNativePersistence(AsyncStorage),
+    persistence: getMobilePersistence(AsyncStorage),
   });
 } catch (error) {
   if (error instanceof FirebaseError && error.code === 'auth/already-initialized') {

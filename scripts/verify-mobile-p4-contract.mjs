@@ -28,12 +28,15 @@ assert.equal(mobilePackage.dependencies['expo-sqlite'], '~14.0.6', 'SQLite must 
 assert.equal(mobilePackage.dependencies['expo-auth-session'], '~5.5.2');
 assert.equal(mobilePackage.dependencies['expo-web-browser'], '~13.0.3');
 assert.equal(mobilePackage.dependencies['@react-native-async-storage/async-storage'], '1.23.1');
+assert.equal(mobilePackage.dependencies['nepdate-core'], '^1.0.0-rc.1');
+assert.equal(mobilePackage.dependencies['nepdate-patro'], '^1.0.0-rc.1');
 assert.equal(mobilePackage.dependencies['react-native-webview'], '13.8.6');
 assert.equal('@supabase/supabase-js' in mobilePackage.dependencies, false, 'Mobile must not depend on Supabase Auth');
 assert.equal(existsSync(resolve(root, 'mobile/src/lib/supabase.ts')), false, 'The obsolete mobile Supabase client must be removed');
 
 assert.match(firebase, /initializeAuth\(app/);
-assert.match(firebase, /getReactNativePersistence\(AsyncStorage\)/);
+assert.match(firebase, /getMobilePersistence\(AsyncStorage\)/);
+assert.match(firebase, /FirebaseAuth as typeof FirebaseAuth/);
 assert.match(firebase, /getApps\(\)\.length \? getApp\(\) : initializeApp/);
 assert.match(firebase, /projectId: extra\.firebase\?\.projectId \|\| 'nebnotes-nepal'/);
 assert.match(appConfig, /EXPO_PUBLIC_FIREBASE_API_KEY/);
