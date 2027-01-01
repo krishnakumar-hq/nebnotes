@@ -23,6 +23,7 @@ import { calculateStreakUpdate } from './studyStreak';
 import { validateAndNormalizePhoneNumber, validateProfileImageFile } from './bachelorAuthValidation';
 import { getRegistrationEmailError, getRegistrationPasswordError } from './registrationSecurity';
 import { trackAnalyticsEvent } from './consent';
+import { HIGHER_SECONDARY_STREAMS } from '../../shared/subjectAcademicMetadata';
 
 export interface UserStudyStreak {
   currentStreak: number;
@@ -888,7 +889,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     const userDocRef = doc(db, 'users', currentUser.uid);
     const normalizedStream = (targetGrade === '11' || targetGrade === '12')
-      ? (targetStream === 'management' ? 'management' : 'science')
+      ? (HIGHER_SECONDARY_STREAMS.includes(targetStream as (typeof HIGHER_SECONDARY_STREAMS)[number])
+        ? targetStream
+        : 'science')
       : 'general';
 
     const nowIso = new Date().toISOString();
