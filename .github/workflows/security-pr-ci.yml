@@ -117,6 +117,9 @@ jobs:
       - name: Verify P2 academic authoring, portability and governance workflows
         run: npm run test:p2-academic-workflows
 
+      - name: Verify P3 status-aware school and CSIT content coverage
+        run: npm run test:p3-content-coverage
+
       - name: Verify atomic, audited academic package staging and private draft visibility
         run: npm run test:site-content
 

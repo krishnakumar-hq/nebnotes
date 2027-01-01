@@ -7,6 +7,8 @@
 **Audit Verification Date:** October 23, 2026  
 **Quality Benchmark:** 100% Original Pedagogical Content, Complete Step-by-Step Intermediate Calculations, Zero Mock/Dummy Placeholders, Textbook-Quality KaTeX Typesetting.
 
+> **Historical snapshot only — not current coverage.** This file records a manual audit on October 23, 2026. Its aggregate counts and status labels are not live data and must not be used as today's published or verified coverage. Use Admin → Coverage & Completeness (P3) for the current read-only, status-aware inventory; see the [coverage implementation and rules](docs/academic-content/verified-content-coverage.md).
+
 ---
 
 ## 1. Executive Summary Across Grades 6–12

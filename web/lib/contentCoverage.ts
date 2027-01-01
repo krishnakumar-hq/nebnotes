@@ -96,6 +96,7 @@ export interface CoverageStats {
   availableResources: number;
   publishedResources: number;
   verifiedResources: number;
+  reviewedResources: number;
   draftResources: number;
   awaitingReviewResources: number;
   approvedPendingPublicationResources: number;
@@ -119,6 +120,8 @@ export interface CoverageStats {
 
 const PRACTICE_CATEGORIES = new Set([
   'practice_questions',
+  'short_answer_questions',
+  'long_answer_questions',
   'mcqs',
   'numericals',
   'important_questions',
@@ -289,6 +292,7 @@ export function summarizeCoverageResources(
     availableResources,
     publishedResources: resources.filter((resource) => resource.isPublished).length,
     verifiedResources: resources.filter((resource) => resource.isVerified).length,
+    reviewedResources: resources.filter((resource) => Boolean(resource.reviewedAt)).length,
     draftResources: resources.filter((resource) => resource.hasDraft).length,
     awaitingReviewResources: resources.filter((resource) => resource.isAwaitingReview).length,
     approvedPendingPublicationResources: resources.filter((resource) => resource.isApprovedPendingPublication).length,

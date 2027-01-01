@@ -228,11 +228,9 @@ function chapterContext(subjectId: string, chapterId: string | null | undefined)
 
 function buildSchoolStaticCandidates(): CoverageResourceCandidate[] {
   const result: CoverageResourceCandidate[] = [];
-  const knownIds = new Set<string>();
   const add = (item: UnknownRecord, category: string, isSupportingSource = false) => {
     const id = text(item.id);
     if (!id) return;
-    knownIds.add(id);
     const subjectId = text(item.subjectId);
     const chapterId = text(item.chapterId) || null;
     const context = chapterContext(subjectId, chapterId);
@@ -327,14 +325,6 @@ function buildSchoolStaticCandidates(): CoverageResourceCandidate[] {
     }));
   }
 
-  // Kept as a validation guard: source identifiers may reference a registry item
-  // directly or by its repository-relative JSON filename.
-  for (const item of result) {
-    if (item.source === 'static-school') {
-      const id = idFromSourceIdentifier(item.id, knownIds);
-      if (!id) continue;
-    }
-  }
   return result;
 }
 
@@ -471,6 +461,7 @@ function csitD1Candidate(
   const attachments = parseArray(row.attachments_json);
   const metadata = parseObject(row.metadata_json);
   const verifiedAt = verifiedAtById.get(id) || text(metadata.verifiedAt) || null;
+  const courseProfile = CURRICULUM_PROFILES.find((entry) => entry.id === course?.curriculumProfileId);
   const hasSolution = category === 'solved_questions'
     ? Boolean(text(row.content))
     : questions.some((question) => Boolean(text(question.answer)) || Number.isInteger(question.correctIndex));
@@ -499,9 +490,9 @@ function csitD1Candidate(
     publishedAt: text(row.published_at) || null,
     reviewedAt: verifiedAt,
     verifiedAt,
-    sourceDocument: cleanSourceText(metadata.sourceDocument),
-    sourceEdition: cleanSourceText(metadata.sourceEdition),
-    sourceUrl: cleanSourceText(metadata.sourceUrl),
+    sourceDocument: cleanSourceText(metadata.sourceDocument) || cleanSourceText(courseProfile?.provenance?.sourceDocument),
+    sourceEdition: cleanSourceText(metadata.sourceEdition) || cleanSourceText(courseProfile?.curriculumVersion),
+    sourceUrl: cleanSourceText(metadata.sourceUrl) || cleanSourceText(courseProfile?.provenance?.sourceUrl),
     sourceRetrievedAt: cleanSourceText(metadata.sourceRetrievedAt),
   });
 }

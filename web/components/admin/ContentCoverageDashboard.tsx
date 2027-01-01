@@ -44,7 +44,7 @@ type CsitCourse = CoverageResourceNode & {
   units: CsitUnit[];
   managedResourceIds: string[];
 };
-type CsitSemester = CoverageResourceNode & {
+type CsitSemester = {
   id: string;
   semesterNumber: number;
   title: string;
@@ -93,17 +93,6 @@ type Props = {
   onNavigate: (tab: AdminSectionId) => void;
   onOpenManagedSchoolContent: (id: string) => void;
   onOpenManagedCsitContent: (id: string) => Promise<void>;
-};
-
-const EMPTY_STATS: CoverageStats = {
-  totalResources: 0, availableResources: 0, publishedResources: 0, verifiedResources: 0,
-  draftResources: 0, awaitingReviewResources: 0, approvedPendingPublicationResources: 0,
-  needsCorrectionResources: 0, unpublishedResources: 0, archivedResources: 0,
-  solvedResources: 0, supportingSources: 0, supportingMedia: 0, staleResources: 0,
-  verificationDateMissing: 0, needsVerification: 0, lastUpdatedAt: null,
-  sourceDocumentCount: 0, notesAvailable: false, practiceAvailable: false,
-  solutionsAvailable: false, completeness: 'curriculum_only',
-  missingRequirements: ['Notes', 'Practice questions or materials', 'At least one available solved resource'],
 };
 
 function formatDate(value: string | null | undefined): string {
@@ -277,7 +266,7 @@ export function ContentCoverageDashboard({
       const body = await response.json() as ApiCoverage & { error?: string };
       if (!response.ok) throw new Error(body.error || 'Unable to load verified content coverage.');
       setData(body);
-      setSubjectId((current) => current || body.schoolSubjects.find((subject) => subject.grade === grade)?.id || body.schoolSubjects[0]?.id || '');
+      setSubjectId((current) => current || body.schoolSubjects[0]?.id || '');
       setCourseId((current) => current || body.csitSemesters[0]?.courses[0]?.id || '');
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to load content coverage.');
@@ -299,9 +288,6 @@ export function ContentCoverageDashboard({
   const activeSemester = data?.csitSemesters.find((item) => item.semesterNumber === semester) || null;
   const activeCourse = activeSemester?.courses.find((course) => course.id === courseId) || activeSemester?.courses[0] || null;
   const activeUnit = activeCourse?.units.find((unit) => unit.id === unitId) || activeCourse?.units[0] || null;
-  const activeResources = programme === 'school'
-    ? (activeChapter?.resources || activeSubject?.resources || [])
-    : (activeUnit?.resources || activeCourse?.resources || []);
 
   useEffect(() => {
     if (activeSubject && activeSubject.id !== subjectId) {
@@ -371,12 +357,14 @@ export function ContentCoverageDashboard({
             <SummaryTile title="Student-available resources" value={overall?.availableResources || 0} detail="Published or verified, subject to existing access rules" icon={BookOpen} />
             <SummaryTile title="Published resources" value={overall?.publishedResources || 0} detail="Explicitly published records only" icon={CheckCircle2} />
             <SummaryTile title="Verified resources" value={overall?.verifiedResources || 0} detail="Verification evidence is recorded" icon={ShieldCheck} />
-            <SummaryTile title="Needs review / correction" value={(overall?.awaitingReviewResources || 0) + (overall?.needsCorrectionResources || 0)} detail="Review queue plus returned corrections" icon={FileQuestion} />
+            <SummaryTile title="Reviewed resources" value={overall?.reviewedResources || 0} detail="A real editorial review date is recorded" icon={FileQuestion} />
           </div>
 
-          <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
             <SummaryTile title="Draft resources" value={overall?.draftResources || 0} detail="Private; never counted as public material" icon={ClipboardList} />
+            <SummaryTile title="Awaiting review / correction" value={(overall?.awaitingReviewResources || 0) + (overall?.needsCorrectionResources || 0)} detail="Review queue plus returned corrections" icon={FileQuestion} />
             <SummaryTile title="Approved, not published" value={overall?.approvedPendingPublicationResources || 0} detail="Requires the existing separate publish action" icon={CalendarClock} />
+            <SummaryTile title="Available, not verified" value={overall?.needsVerification || 0} detail="Published material still needs verification" icon={AlertTriangle} />
             <SummaryTile title="Stale verification" value={overall?.staleResources || 0} detail={'Verified more than ' + data.staleAfterDays + ' days ago'} icon={AlertTriangle} />
             <SummaryTile title="Missing verification date" value={overall?.verificationDateMissing || 0} detail="Evidence exists but has no recorded review date" icon={CalendarClock} />
           </div>
