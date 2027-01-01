@@ -181,7 +181,7 @@ function makeBaselineProfile(user: User): MobileStudentProfile {
     accountStatusUpdatedAt: now,
     createdAt: now,
     updatedAt: now,
-    photoURL: user.photoURL || undefined,
+    ...(user.photoURL ? { photoURL: user.photoURL } : {}),
     preferences: { targetGrade: '12', targetStream: 'science' },
     education: { studyStatus: 'currently_studying' },
   };
@@ -417,7 +417,7 @@ export const AuthProvider: React.FC<React.PropsWithChildren> = ({ children }) =>
       accountStatusUpdatedAt: now,
       createdAt: now,
       updatedAt: now,
-      photoURL: credential.user.photoURL || undefined,
+      ...(credential.user.photoURL ? { photoURL: credential.user.photoURL } : {}),
       preferences: { targetGrade: grade, targetStream: stream },
       education: { studyStatus: 'currently_studying' },
     };
