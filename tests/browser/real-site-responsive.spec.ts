@@ -54,6 +54,35 @@ const pages = [
   { name: 'developer-auth-gate', path: '/developer' },
 ];
 
+function isExpectedRequestCancellation(
+  requestUrl: string,
+  requestHeaders: Record<string, string>,
+  errorText: string,
+): boolean {
+  const knownBrowserCancellation = /(?:net::ERR_ABORTED|NS_BINDING_ABORTED|(?:load\\s+)?request\\s+(?:was\\s+)?cancel(?:led|ed)|^cancel(?:led|ed)$)/i
+    .test(errorText.trim());
+  if (knownBrowserCancellation) return true;
+
+  // Firefox may report NS_BASE_STREAM_CLOSED when Next.js abandons an
+  // in-flight App Router prefetch during navigation. Ignore only an explicit
+  // RSC prefetch; the same error on a document, asset, API, or ordinary RSC
+  // navigation remains a critical network failure.
+  const isRscPrefetch = new URL(requestUrl).searchParams.has('_rsc')
+    && (
+      requestHeaders['next-router-prefetch'] === '1'
+      || requestHeaders.purpose?.toLowerCase() === 'prefetch'
+    );
+  return isRscPrefetch && /NS_BASE_STREAM_CLOSED/i.test(errorText);
+}
+
+test('network failure classification ignores only explicit Next.js RSC prefetch cancellations', () => {
+  const rscPrefetchUrl = 'http://127.0.0.1:3000/privacy?_rsc=flight-token';
+  expect(isExpectedRequestCancellation(rscPrefetchUrl, { 'next-router-prefetch': '1' }, 'NS_BASE_STREAM_CLOSED')).toBe(true);
+  expect(isExpectedRequestCancellation(rscPrefetchUrl, {}, 'NS_BASE_STREAM_CLOSED')).toBe(false);
+  expect(isExpectedRequestCancellation('http://127.0.0.1:3000/privacy', { 'next-router-prefetch': '1' }, 'NS_BASE_STREAM_CLOSED')).toBe(false);
+  expect(isExpectedRequestCancellation(rscPrefetchUrl, { rsc: '1' }, 'NS_BASE_STREAM_CLOSED')).toBe(false);
+  expect(isExpectedRequestCancellation('http://127.0.0.1:3000/api/profile', {}, 'NS_BASE_STREAM_CLOSED')).toBe(false);
+});
 const screenshotDir = path.resolve(__dirname, '../../artifacts/browser-screenshots');
 
 test.beforeAll(() => fs.mkdirSync(screenshotDir, { recursive: true }));
@@ -386,10 +415,13 @@ for (const route of pages) {
     });
     page.on('requestfailed', (request) => {
       const errorText = request.failure()?.errorText || 'unknown request failure';
-      // Chromium, Gecko and WebKit report intentional navigation/prefetch
-      // cancellations with different strings. Those are not failed resources:
-      // the browser has deliberately superseded an in-flight request.
-      const expectedCancellation = /(?:net::ERR_ABORTED|NS_BINDING_ABORTED|(?:load\s+)?request\s+(?:was\s+)?cancel(?:led|ed)|^cancel(?:led|ed)$)/i.test(errorText.trim());
+      // Ignore standard browser cancellations and only the narrowly identified
+      // Firefox App Router prefetch cancellation; real local failures remain fatal.
+      const expectedCancellation = isExpectedRequestCancellation(
+        request.url(),
+        request.headers(),
+        errorText,
+      );
       if (
         request.url().startsWith('http://127.0.0.1:3000/')
         && !expectedCancellation
