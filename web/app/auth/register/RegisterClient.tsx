@@ -148,15 +148,13 @@ function RegisterContent() {
       return;
     }
 
-    let normalizedPhone = phoneNumber.trim();
+    const phoneCheck = validateAndNormalizePhoneNumber(phoneNumber);
+    if (!phoneCheck.valid || !phoneCheck.value) {
+      setError(phoneCheck.error || 'Please provide a complete and valid mobile number.');
+      return;
+    }
+    const normalizedPhone = phoneCheck.value;
     if (effectiveBachelorsFlow) {
-      const phoneCheck = validateAndNormalizePhoneNumber(phoneNumber);
-      if (!phoneCheck.valid || !phoneCheck.value) {
-        setError(phoneCheck.error || 'Please provide a complete and valid mobile number.');
-        return;
-      }
-      normalizedPhone = phoneCheck.value;
-
       const collegeCheck = validateCurrentCollege(currentCollege);
       if (!collegeCheck.valid || !collegeCheck.value) {
         setError(collegeCheck.error || 'Please enter your currently studying college.');
@@ -166,12 +164,6 @@ function RegisterContent() {
       const semCheck = validateSelectedSemester(selectedSemester, availableSemesterNumbers);
       if (!semCheck.valid || !semCheck.value) {
         setError(semCheck.error || 'Please select your current semester.');
-        return;
-      }
-    } else {
-      const digitsOnly = phoneNumber.replace(/\D/g, '');
-      if (digitsOnly.length < 7) {
-        setError('Please provide a complete and valid mobile number.');
         return;
       }
     }
@@ -294,7 +286,7 @@ function RegisterContent() {
     setGoogleLoading(true);
 
     try {
-      await signInWithGoogle();
+      const googleResult = await signInWithGoogle();
       if (typeof window !== 'undefined') {
         try {
           window.localStorage.setItem(
@@ -314,6 +306,8 @@ function RegisterContent() {
         router.push(
           `/auth/complete-profile?track=bachelors&returnUrl=${encodeURIComponent(returnUrl)}`
         );
+      } else if (googleResult.needsPhone) {
+        router.push(`/auth/complete-profile?returnUrl=${encodeURIComponent('/')}`);
       } else {
         router.replace('/');
       }
