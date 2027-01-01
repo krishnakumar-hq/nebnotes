@@ -17,6 +17,12 @@
     "paths": {
       "@shared/*": [
         "../shared/*"
+      ],
+      "nepdate-core": [
+        "node_modules/nepdate-core"
+      ],
+      "nepdate-patro": [
+        "node_modules/nepdate-patro"
       ]
     }
   },

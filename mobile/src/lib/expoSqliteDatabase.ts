@@ -6,8 +6,13 @@
 
 import type { LearningSqlDatabase } from './learningRepository';
 
+type SqlRowList = {
+  length: number;
+  item(index: number): Record<string, unknown>;
+};
+
 type SqlResultSet = {
-  rows: Array<Record<string, unknown>>;
+  rows: SqlRowList;
   rowsAffected: number;
   insertId?: number;
 };
@@ -73,7 +78,13 @@ export class ExpoLegacySqliteDatabase implements LearningSqlDatabase {
     return this.execute(
       sql,
       params,
-      (result) => result.rows as T[],
+      (result) => {
+        const rows: T[] = [];
+        for (let index = 0; index < result.rows.length; index += 1) {
+          rows.push(result.rows.item(index) as T);
+        }
+        return rows;
+      },
       true,
     );
   }
