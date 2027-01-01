@@ -60,7 +60,6 @@ function isExpectedRequestCancellation(
   errorText: string,
 ): boolean {
   const knownBrowserCancellation = /(?:net::ERR_ABORTED|NS_BINDING_ABORTED|request (?:was )?cancel(?:led|ed)|^cancel(?:led|ed)$)/i.test(errorText.trim());
-    .test(errorText.trim());
   if (knownBrowserCancellation) return true;
 
   // Firefox may report NS_BASE_STREAM_CLOSED when Next.js abandons an
