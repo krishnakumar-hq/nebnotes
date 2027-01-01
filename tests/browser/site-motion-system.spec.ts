@@ -241,6 +241,17 @@ test('grade, notice and calendar controls announce their selected state', async 
 
 test('sign-in password visibility is a semantic toggle and does not submit credentials', async ({ page }) => {
   await page.goto('/auth/login');
+
+  // The privacy dialog is a fixed overlay and can intercept the toggle on
+  // Firefox/WebKit when the page auto-scrolls the control into view.
+  const rejectOptionalCookies = page.getByRole('button', { name: 'Reject Optional Cookies' });
+  const consentVisible = await rejectOptionalCookies
+    .waitFor({ state: 'visible', timeout: 5_000 })
+    .then(() => true)
+    .catch(() => false);
+  if (consentVisible) await rejectOptionalCookies.click();
+  await expect(rejectOptionalCookies).toBeHidden();
+
   const password = page.locator('#student-password');
   const showPassword = page.getByRole('button', { name: 'Show password' });
   await expect(password).toHaveAttribute('type', 'password');

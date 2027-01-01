@@ -1,29 +1,36 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { BookOpen, GraduationCap, ArrowRight, Layers, CheckCircle2 } from 'lucide-react';
+import type { User } from 'firebase/auth';
+import { BookOpen, GraduationCap, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { SUBJECTS, CHAPTERS } from '../../../shared/data/curriculum';
 import { filterSubjectsByAcademicScope } from '../../../shared/subjectAcademicMetadata';
-import { dataStore } from '../../lib/dataStore';
 import { bachelorStore } from '../../lib/bachelorStore';
-import { CoverageMatrix } from '../CoverageMatrix';
 import type { AdminSectionId } from './AdminShell';
+import { ContentCoverageDashboard } from './ContentCoverageDashboard';
 
 const GRADES = ['6', '7', '8', '9', '10', '11', '12'] as const;
 const STREAMS = ['general', 'science', 'management', 'humanities', 'education', 'law'] as const;
 
 export function StitchCurriculumManager({
+  user,
   onNavigate,
+  onOpenManagedSchoolContent,
+  onOpenManagedCsitContent,
+  canReadLiveCoverage,
 }: {
+  user: User | null;
   onNavigate: (tab: AdminSectionId) => void;
+  onOpenManagedSchoolContent: (id: string) => void;
+  onOpenManagedCsitContent: (id: string) => Promise<void>;
+  canReadLiveCoverage: boolean;
 }) {
-  const [mode, setMode] = useState<'school' | 'csit' | 'matrix'>('school');
+  const [mode, setMode] = useState<'live' | 'school' | 'csit'>(canReadLiveCoverage ? 'live' : 'school');
   const [selectedGrade, setSelectedGrade] = useState<string>('12');
   const [selectedStream, setSelectedStream] = useState<string>('all');
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>('');
   const [selectedSemester, setSelectedSemester] = useState<number>(1);
 
-  const coverageData = useMemo(() => dataStore.getContentCoverage(), []);
 
   const gradeSubjects = useMemo(
     () => filterSubjectsByAcademicScope(SUBJECTS, selectedGrade, selectedStream),
@@ -55,6 +62,20 @@ export function StitchCurriculumManager({
       {/* Mode Switcher */}
       <div className="bg-white border border-[#E5E5EA] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
+          {canReadLiveCoverage && (
+          <button
+            type="button"
+            onClick={() => setMode('live')}
+            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold ${
+              mode === 'live'
+                ? 'bg-[#2E7D32] text-white'
+                : 'bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E5E5EA]'
+            }`}
+          >
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            Live Content Coverage
+          </button>
+          )}
           <button
             type="button"
             onClick={() => setMode('school')}
@@ -79,24 +100,21 @@ export function StitchCurriculumManager({
             <GraduationCap className="w-3.5 h-3.5" />
             TU B.Sc. CSIT (Semesters 1–8)
           </button>
-          <button
-            type="button"
-            onClick={() => setMode('matrix')}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold ${
-              mode === 'matrix'
-                ? 'bg-[#2E7D32] text-white'
-                : 'bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E5E5EA]'
-            }`}
-          >
-            <Layers className="w-3.5 h-3.5" />
-            Coverage Matrix
-          </button>
         </div>
 
         <div className="text-xs text-[#6E6E73] tabular-nums">
           {SUBJECTS.length} School Subjects • {CHAPTERS.length} Chapters • {totalSchoolTopics} Topics
         </div>
       </div>
+
+      {mode === 'live' && canReadLiveCoverage && (
+        <ContentCoverageDashboard
+          user={user}
+          onNavigate={onNavigate}
+          onOpenManagedSchoolContent={onOpenManagedSchoolContent}
+          onOpenManagedCsitContent={onOpenManagedCsitContent}
+        />
+      )}
 
       {mode === 'school' && (
         <div className="space-y-4">
@@ -166,7 +184,6 @@ export function StitchCurriculumManager({
               ) : (
                 <div className="space-y-2">
                   {gradeSubjects.map((sub) => {
-                    const cov = coverageData.find((c) => c.subjectId === sub.id);
                     const isActive = activeSubject?.id === sub.id;
                     return (
                       <button
@@ -185,10 +202,8 @@ export function StitchCurriculumManager({
                             {sub.stream || 'general'}
                           </span>
                         </div>
-                        <div className="mt-1 text-[11px] text-[#6E6E73] tabular-nums">
-                          {cov
-                            ? `${cov.chaptersWithNotes}/${cov.totalChapters} chapters with notes • ${cov.chaptersWithSolutions} with solutions`
-                            : 'Curriculum mapped'}
+                        <div className="mt-1 text-[11px] text-[#6E6E73]">
+                          Curriculum mapped · use Live Content Coverage for published and verified resource status
                         </div>
                       </button>
                     );
@@ -311,7 +326,6 @@ export function StitchCurriculumManager({
         </div>
       )}
 
-      {mode === 'matrix' && <CoverageMatrix coverageData={coverageData} />}
     </div>
   );
 }

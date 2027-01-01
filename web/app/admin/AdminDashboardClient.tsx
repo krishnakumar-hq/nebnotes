@@ -8,7 +8,6 @@ import type { BachelorResourceQuestion } from '../../../shared/types/bachelors';
 import { CsitCourseDetailClientOnly } from '../../components/bachelors/CsitCourseDetailClientOnly';
 import { useSearchParams } from 'next/navigation';
 import { Breadcrumb } from '../../components/Breadcrumb';
-import { CoverageMatrix } from '../../components/CoverageMatrix';
 import { AdminAnalyticsTab } from '../../components/AdminAnalyticsTab';
 import { SchoolContentManager } from '../../components/admin/SchoolContentManager';
 import { AdminMaintenancePanel } from '../../components/admin/AdminMaintenancePanel';
@@ -167,7 +166,6 @@ function AdminDashboardContent() {
     return () => window.removeEventListener('popstate', handleAdminTabPopState);
   }, []);
 
-  const coverageData = dataStore.getContentCoverage();
   const allNotes = dataStore.getAllNotes();
   const errorReports = dataStore.getErrorReports();
 
@@ -838,6 +836,41 @@ function AdminDashboardContent() {
     );
   }
 
+  const openManagedCsitContent = async (id: string) => {
+    let item = bachelorResources.find((resource) => resource.id === id && resource.source === 'cloudflare-d1');
+    if (!item && user) {
+      try {
+        const refreshed = await bachelorStore.getAllAdminResources(await user.getIdToken());
+        setBachelorResources(refreshed);
+        item = refreshed.find((resource) => resource.id === id && resource.source === 'cloudflare-d1');
+      } catch {
+        // Keep the editor closed if the managed resource cannot be reloaded.
+      }
+    }
+    if (!item) {
+      setBachelorError('The managed CSIT record could not be loaded. Refresh and try again.');
+      setActiveTab('bachelors');
+      return;
+    }
+    setEditingBachelorResource(item);
+    setSelectedProfileId(item.curriculumProfileId);
+    setSelectedSem(item.semesterNumber);
+    setSelectedCourseId(item.courseId);
+    setSelectedUnitNumber(item.unitNumber ? String(item.unitNumber) : 'all');
+    setResType(item.resourceType);
+    setResTitle(item.title);
+    setResSummary(item.summary || '');
+    setResContent(item.blocks?.find((block) => block.type === 'text')?.text || item.content);
+    setResStatus(item.status as 'draft' | 'needs_review' | 'verified' | 'published' | 'archived');
+    setMakePrimaryBachelorOnPublish(false);
+    setBachelorAttachments(item.attachments || []);
+    setBachelorQuestions(item.questions || []);
+    setBachelorBlocks(item.blocks?.length ? item.blocks : legacyManagedContentBlocks(item.content, item.attachments || []));
+    setResAttachLabel('');
+    setResAttachUrl('');
+    setActiveTab('bachelors');
+  };
+
   return (
     <AdminShell
       user={user}
@@ -1077,7 +1110,16 @@ function AdminDashboardContent() {
 
       {activeTab === 'coverage' && hasPerm('content.read') && (
         <div className="space-y-6">
-          <StitchCurriculumManager onNavigate={setActiveTab} />
+          <StitchCurriculumManager
+            user={user}
+            canReadLiveCoverage={isPrimarySuperAdmin}
+            onNavigate={setActiveTab}
+            onOpenManagedSchoolContent={(id) => {
+              setLibraryContentId(id);
+              setActiveTab('schoolContent');
+            }}
+            onOpenManagedCsitContent={openManagedCsitContent}
+          />
           {isPrimarySuperAdmin && user && hasPerm('content.edit') && (
             <AdminCurriculumRegistryManager user={user} canManage />
           )}
@@ -1100,25 +1142,7 @@ function AdminDashboardContent() {
           canCreate={hasPerm('content.create')}
           canPublish={hasPerm('content.publish')}
           canViewPackages={isPrimarySuperAdmin}
-          onOpenManagedCsitContent={async (id) => {
-            let item = bachelorResources.find((resource) => resource.id === id && resource.source === 'cloudflare-d1');
-            if (!item && user) {
-              try {
-                const refreshed = await bachelorStore.getAllAdminResources(await user.getIdToken());
-                setBachelorResources(refreshed);
-                item = refreshed.find((resource) => resource.id === id && resource.source === 'cloudflare-d1');
-              } catch { /* Report the unavailable record below. */ }
-            }
-            if (!item) { setBachelorError('The managed CSIT record could not be loaded. Refresh and try again.'); setActiveTab('bachelors'); return; }
-            setEditingBachelorResource(item); setSelectedProfileId(item.curriculumProfileId); setSelectedSem(item.semesterNumber);
-            setSelectedCourseId(item.courseId); setSelectedUnitNumber(item.unitNumber ? String(item.unitNumber) : 'all');
-            setResType(item.resourceType); setResTitle(item.title); setResSummary(item.summary || '');
-            setResContent(item.blocks?.find((block) => block.type === 'text')?.text || item.content);
-            setResStatus(item.status as 'draft' | 'needs_review' | 'verified' | 'published' | 'archived');
-            setMakePrimaryBachelorOnPublish(false);
-            setBachelorAttachments(item.attachments || []); setBachelorQuestions(item.questions || []); setBachelorBlocks(item.blocks?.length ? item.blocks : legacyManagedContentBlocks(item.content, item.attachments || []));
-            setResAttachLabel(''); setResAttachUrl(''); setActiveTab('bachelors');
-          }}
+          onOpenManagedCsitContent={openManagedCsitContent}
           onOpenManagedSchoolContent={(id) => {
             setLibraryContentId(id);
             setActiveTab('schoolContent');

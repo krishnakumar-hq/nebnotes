@@ -722,6 +722,9 @@ test('every B.Sc. CSIT course uses the full-width lesson reader on desktop, with
 test('site drawer supports keyboard focus, Escape dismissal and focus restoration', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
+  // The privacy dialog is a fixed modal overlay and can consume keyboard focus
+  // in WebKit/Firefox. Resolve consent before testing the navigation drawer.
+  await dismissOptionalCookies(page);
   const menuButton = page.getByRole('button', { name: 'Open navigation menu' });
   await menuButton.focus();
   await expect(menuButton).toBeFocused();

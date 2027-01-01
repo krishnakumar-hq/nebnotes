@@ -9,8 +9,9 @@ export default defineConfig({
     '**/grade11-english-contrast.spec.ts',
     '**/priority4-quality.spec.ts',
     '**/published-mcqs.spec.ts',
+    '**/admin-portal-stitch.spec.ts',
     '**/real-site-responsive.spec.ts',
     '**/redesign-learning.spec.ts',
   ],
-  grep: /(?:responsive|keyboard|contrast|dark[ -]theme|themes|WCAG|MCQ|Escape|layouts fit phone|visible keyboard focus)/i,
+  grep: /(?:responsive|keyboard|contrast|dark[ -]theme|themes|WCAG|MCQ|content coverage|Escape|layouts fit phone|visible keyboard focus)/i,
 });

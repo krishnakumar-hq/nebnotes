@@ -7,18 +7,20 @@ const VIEWPORTS = [
 ];
 
 test.describe('Admin Portal Security, Responsive & Public Isolation', () => {
-  test('unauthenticated admin APIs reject access (401) and /admin never leaks admin UI', async ({ page, request }) => {
+  test('unauthenticated admin APIs reject access (401), including content coverage, and /admin never leaks admin UI', async ({ page, request }) => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
 
-    const [ovRes, cntRes, actRes] = await Promise.all([
+    const [ovRes, cntRes, actRes, coverageRes] = await Promise.all([
       request.get('/api/admin/overview'),
       request.get('/api/admin/contests'),
       request.get('/api/admin/activity'),
+      request.get('/api/admin/content-coverage'),
     ]);
     expect(ovRes.status()).toBe(401);
     expect(cntRes.status()).toBe(401);
     expect(actRes.status()).toBe(401);
+    expect(coverageRes.status()).toBe(401);
 
     await page.goto('/admin', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('body')).not.toContainText('Primary Super Admin');

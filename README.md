@@ -67,7 +67,7 @@ To develop NEB Notes Nepal into a structured learning ecosystem that supports st
 
 **Use evidence, not unsupported claims.** Curriculum structures, question patterns, important-question selections, and official notices should be connected to identifiable sources.
 
-**Be transparent about coverage.** A subject appearing in the curriculum directory does not mean every chapter has complete notes, questions, or verified solutions.
+**Be transparent about coverage.** A subject appearing in the curriculum directory does not mean every chapter has complete notes, questions, or verified solutions. The Admin CMS includes a live, status-aware Coverage & Completeness dashboard for school and CSIT resources; its rules and source map are documented in [Verified Content Coverage](docs/academic-content/verified-content-coverage.md). Historical manual totals in CONTENT_COVERAGE.md are not live coverage figures.
 
 **Respect educational ownership.** Educational explanations and practice material should be independently prepared. Copyrighted textbooks and commercial guidebooks must not be reproduced as if they were original project content.
 
