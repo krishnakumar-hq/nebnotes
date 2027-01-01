@@ -229,18 +229,30 @@ async function fetchFirebasePublicJwks(
     return cachedJwks.keys;
   }
 
-  const res = await fetchImpl(FIREBASE_JWK_URL, { method: 'GET' });
+  let res: Response;
+  try {
+    res = await fetchImpl(FIREBASE_JWK_URL, { method: 'GET' });
+  } catch {
+    // A Google key-service/network failure means token validity cannot be
+    // determined. It must never be misreported as a revoked student session.
+    throw new FirebaseSessionStatusUnavailableError();
+  }
   if (!res.ok) {
-    throw new Error(`Unable to fetch Google public keys (HTTP ${res.status})`);
+    throw new FirebaseSessionStatusUnavailableError();
   }
 
   const cacheControl = res.headers.get('cache-control') || '';
   const maxAgeMatch = cacheControl.match(/max-age=(\d+)/i);
   const maxAgeSec = maxAgeMatch ? Math.max(60, Math.min(86400, Number(maxAgeMatch[1]))) : 3600;
 
-  const data = (await res.json()) as { keys?: JsonWebKeyWithKid[] };
+  let data: { keys?: JsonWebKeyWithKid[] };
+  try {
+    data = await res.json() as { keys?: JsonWebKeyWithKid[] };
+  } catch {
+    throw new FirebaseSessionStatusUnavailableError();
+  }
   if (!data || !Array.isArray(data.keys) || data.keys.length === 0) {
-    throw new Error('Invalid JWK set returned by Google');
+    throw new FirebaseSessionStatusUnavailableError();
   }
 
   cachedJwks = {
