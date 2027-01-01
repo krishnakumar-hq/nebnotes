@@ -77,6 +77,31 @@ export function sanitizeSafeUrl(
   }
 }
 
+
+/**
+ * Restricts published calendar source links to same-site paths or HTTPS pages.
+ * This is repeated at render time because legacy D1 rows may predate the
+ * stricter Admin write validator. Protocol-relative and credential URLs are
+ * deliberately rejected to prevent external-host navigation and phishing.
+ */
+export function sanitizeCalendarSourceUrl(
+  raw: unknown
+): { href: string; external: boolean } | null {
+  const safe = sanitizeSafeUrl(raw, { allowRelative: true });
+  if (!safe) return null;
+  if (safe.startsWith('/')) return { href: safe, external: false };
+
+  try {
+    const parsed = new URL(safe);
+    if (parsed.protocol !== 'https:' || !parsed.hostname || parsed.username || parsed.password) {
+      return null;
+    }
+    return { href: parsed.toString(), external: true };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Validates a profile image URL before it is placed in an HTML image src.
  * Stored/remote images must use HTTPS. Blob URLs are accepted only for the
