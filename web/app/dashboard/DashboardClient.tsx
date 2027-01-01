@@ -498,6 +498,9 @@ function DashboardContent() {
           <h1 className="text-2xl sm:text-3xl font-extrabold text-nepal-navy">
             Welcome back, {profile?.displayName || user?.displayName || 'Student'}
           </h1>
+          <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700" aria-label={`${realStreak} day study streak`}>
+            <NumberOdometer value={realStreak} /> <span>{realStreak === 1 ? 'day' : 'days'} study streak</span>
+          </p>
           <p className="text-xs sm:text-sm text-nepal-slate">
             {activeTab === 'school'
               ? 'School learning activity and saved materials on this dashboard are stored in this browser.'
@@ -633,7 +636,6 @@ function DashboardContent() {
                 <h2 id="learning-progress-heading" className="text-base font-bold text-nepal-navy">My Learning Progress</h2>
                 <p className="text-xs text-nepal-slate">Based on saved activity for your selected curriculum on this browser.</p>
               </div>
-              <span className="text-xs font-semibold text-nepal-slate">{realStreak} day study streak</span>
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               <div className="rounded-xl bg-cream-50 p-3">
