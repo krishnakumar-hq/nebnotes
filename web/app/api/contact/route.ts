@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { checkSharedRateLimit } from '../../../lib/sharedRateLimit';
 import { getAnalyticsDb } from '../../../lib/analytics/d1Client';
 import { readPlatformSettingsGroup } from '../../../lib/platformSettings';
-import { verifyFirebaseIdToken } from '../../../lib/firebaseServerAuth';
+import { FirebaseSessionStatusUnavailableError, verifyFirebaseIdToken } from '../../../lib/firebaseServerAuth';
 import { deriveStudentKey } from '../../../lib/analytics/pseudonym';
 import { getClientIp } from '../../../lib/securityUtils';
 import { readEnvVar } from '../../../lib/edgeEnv';
@@ -251,8 +251,19 @@ export async function POST(req: NextRequest) {
       let identity;
       try {
         identity = await verifyFirebaseIdToken(match[1]);
-      } catch {
-        return NextResponse.json({ success: false, error: 'invalid_session', message: 'Your sign-in session is invalid or expired. Sign in again.' }, { status: 401 });
+      } catch (error) {
+        if (error instanceof FirebaseSessionStatusUnavailableError) {
+          return NextResponse.json({
+            success: false,
+            error: 'auth_status_unavailable',
+            message: 'Sign-in validation is temporarily unavailable. Your session has not been rejected. Please retry.',
+          }, { status: 503 });
+        }
+        return NextResponse.json({
+          success: false,
+          error: 'invalid_token',
+          message: 'Your sign-in session has expired or is no longer valid. Refresh your session and retry.',
+        }, { status: 401 });
       }
       if (!identity.emailVerified) {
         return NextResponse.json({ success: false, error: 'email_not_verified', message: 'Verify your account email before sending an authenticated report.' }, { status: 403 });
