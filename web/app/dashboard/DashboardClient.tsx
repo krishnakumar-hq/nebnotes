@@ -132,15 +132,52 @@ function DashboardContent() {
   const [upcomingCalendarEvents, setUpcomingCalendarEvents] = useState<CalendarEvent[]>([]);
 
   useEffect(() => {
-    const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kathmandu', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+    if (!profile) {
+      setUpcomingCalendarEvents([]);
+      return;
+    }
+
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Kathmandu',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(new Date());
     const part = (name: string) => parts.find((item) => item.type === name)?.value || '';
     const todayIso = `${part('year')}-${part('month')}-${part('day')}`;
+    const isBachelorWorkspace =
+      profile.bachelorProfileCompleted === true ||
+      profile.preferences?.learningTrack === 'bachelors';
+    const grade = profile.preferences?.targetGrade;
+    const applicableSchoolScopes = grade === '10'
+      ? ['Grade 10 / SEE', 'Grades 6–10']
+      : grade === '11'
+        ? ['Grade 11']
+        : grade === '12'
+          ? ['Grade 12']
+          : ['Grades 6–10'];
+
     const upcoming = ACADEMIC_CALENDAR_EVENTS
-      .filter((event) => event.isoDate >= todayIso && event.status !== 'Completed' && event.status !== 'Postponed')
+      .filter((event) => {
+        const verified = event.verificationStatus === 'official' ||
+          event.verificationStatus === 'cross_checked';
+        const appliesToStudent = event.applicableGrade === 'All' ||
+          (!isBachelorWorkspace && applicableSchoolScopes.includes(event.applicableGrade));
+        return verified &&
+          appliesToStudent &&
+          event.isoDate >= todayIso &&
+          event.status !== 'Completed' &&
+          event.status !== 'Postponed';
+      })
       .sort((left, right) => left.isoDate.localeCompare(right.isoDate))
-      .slice(0, 4);
+      .slice(0, 3);
     setUpcomingCalendarEvents(upcoming);
-  }, []);
+  }, [
+    profile,
+    profile?.bachelorProfileCompleted,
+    profile?.preferences?.learningTrack,
+    profile?.preferences?.targetGrade,
+  ]);
 
   const realStreak = getActiveStreakCount(profile?.streak);
 
