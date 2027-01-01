@@ -209,7 +209,7 @@ export function AdminMcqAndImportPanel({
               : 'bg-white border border-[#E5E5EA] text-[#1D1D1F]'
           }`}
         >
-          JSON / Academic Package Import
+          Academic Package Staging
         </button>
       </div>
 
@@ -414,7 +414,7 @@ export function AdminMcqAndImportPanel({
             </h2>
           </div>
           <p className="text-xs text-[#6E6E73]">
-            Paste an Academic Content Studio JSON export or structured content array to validate and ingest.
+            Paste a content record or array, or the Python Studio admin-panel-import.json v2 export. The entire package is validated first, then all records are staged together as private drafts. ZIP archives and manifest.json files are not accepted here.
           </p>
           <textarea
             rows={10}
@@ -430,7 +430,7 @@ export function AdminMcqAndImportPanel({
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2E7D32] text-white text-xs font-semibold"
             >
               <Upload className="w-3.5 h-3.5" />
-              Validate & Import JSON
+              Validate & Stage Private Drafts
             </button>
             {importStatus && <span className="text-xs font-medium text-[#1D1D1F]">{importStatus}</span>}
           </div>
