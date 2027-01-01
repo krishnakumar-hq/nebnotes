@@ -3938,6 +3938,9 @@ html[data-theme="dark"] .lesson-content-callout :is(p, li, strong, span) {
 html[data-theme="dark"] .lesson-content-callout > p:first-child {
   color: #a7ddb9 !important;
 }
+html[data-theme="dark"] .lesson-content-callout .math-content .lesson-paragraph {
+  color: #e6eee8 !important;
+}
 html[data-theme="dark"] .g12-english [class~="text-[#B54708]"] {
   color: #ffd7a8 !important;
 }
