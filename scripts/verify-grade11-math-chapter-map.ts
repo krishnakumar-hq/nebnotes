@@ -248,22 +248,31 @@ assert(chapterPage.includes('isCurrentPythonStudioPairLesson'), 'The student rea
 assert(chapterPage.includes('question.chapterId === chapterId'), 'Legacy question IDs are not mixed into the current student-facing Pair of Straight Lines page.');
 assert(chapterPage.includes("question.status === 'published' || question.status === 'verified'"), 'Only published/verified canonical Python Studio questions are eligible for students.');
 assert(chapterPage.includes("heading: 'Chapter Study Material'"), 'The single PDF attachment is not presented under a generic Introduction placeholder.');
-assert(chapterPage.includes("activateSectionFromNavigation('notes', 'section-lesson-text', event)"), 'Returning to Chapter Notes updates the active section state through the navigation controller.');
-assert(chapterPage.includes("activateSectionFromNavigation('questions', 'section-questions', event)"), 'Opening question sections updates the active section state through the navigation controller.');
+assert(chapterPage.includes("activateSectionFromNavigation('notes')"), 'Returning to Chapter Notes updates the active section state through the navigation controller.');
+assert(chapterPage.includes("activateSectionFromNavigation('questions')"), 'Opening question sections updates the active section state through the navigation controller.');
+const sectionNavHandlerStart = chapterPage.indexOf('const activateSectionFromNavigation =');
+const sectionNavHandlerEnd = chapterPage.indexOf('const [searchQuery', sectionNavHandlerStart);
+const sectionNavHandler = chapterPage.slice(sectionNavHandlerStart, sectionNavHandlerEnd);
 assert(
-  chapterPage.includes('event.preventDefault()')
-    && chapterPage.includes('window.history.pushState')
-    && chapterPage.includes("scrollingElement.style.setProperty('scroll-behavior', 'auto', 'important')")
-    && chapterPage.includes("target.scrollIntoView({ behavior: 'auto', block: 'start' })")
-    && chapterPage.includes('window.requestAnimationFrame(() =>')
-    && chapterPage.includes('sectionNavigationOverrideRef.current = section')
-    && chapterPage.includes('setActiveLearningSection(section)')
+  sectionNavHandlerStart >= 0
+    && sectionNavHandlerEnd > sectionNavHandlerStart
+    && sectionNavHandler.includes('sectionNavigationOverrideRef.current = section')
+    && sectionNavHandler.includes('setActiveLearningSection(section)')
+    && sectionNavHandler.includes("scrollingElement.style.setProperty('scroll-behavior', 'auto', 'important')")
+    && sectionNavHandler.includes('window.requestAnimationFrame(() =>')
+    && sectionNavHandler.includes("scrollingElement.style.removeProperty('scroll-behavior')")
+    && !sectionNavHandler.includes('event.preventDefault()')
+    && !sectionNavHandler.includes('window.history.pushState')
+    && !sectionNavHandler.includes('target.scrollIntoView')
+    && chapterPage.includes('href="#section-lesson-text"')
+    && chapterPage.includes('href="#section-questions"')
+    && chapterPage.includes('href="#section-mcqs"')
     && chapterPage.includes("window.addEventListener('wheel', releaseNavigationOverride, { passive: true })")
     && chapterPage.includes("window.addEventListener('touchstart', releaseNavigationOverride, { passive: true })")
     && chapterPage.includes("window.addEventListener('scroll', handleReaderScroll, { passive: true })")
     && chapterPage.includes('sectionNavigationOverrideRef.current = null')
     && !chapterPage.includes('navigationReleaseTimer'),
-  'Explicit section navigation updates the URL and active state using interoperable scrolling, then yields back to the scroll spy on manual scrolling.',
+  'Native section fragments update the active state, preserve immediate scrolling, and return control to the scroll spy after manual scrolling.',
 );
 assert(chapterPage.includes('data-active={activeLearningSection'), 'The active chapter navigation item is exposed as an explicit UI state.');
 
