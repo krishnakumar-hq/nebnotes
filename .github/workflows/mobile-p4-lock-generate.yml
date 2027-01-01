@@ -42,6 +42,9 @@ jobs:
           cache: npm
           cache-dependency-path: mobile/package.json
 
+      - name: Remove stale SDK 51 mobile lockfile before resolution
+        run: rm -f package-lock.json
+
       - name: Generate reproducible mobile package lockfile
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
 
