@@ -807,7 +807,7 @@ function ProfileContent() {
               <div className="md:col-span-2 rounded-xl border border-[#D7E7D8] bg-[#F4F9F4] p-4">
                 <label className="block text-xs font-semibold text-[#1D1D1F] mb-2">Bachelor&apos;s Programme</label>
                 <select
-                  value={learningTrack === 'bachelors' ? 'csit' : 'school'}
+                  value="school"
                   onChange={(e) => {
                     setIsDirty(true);
                     setLearningTrack(e.target.value === 'csit' ? 'bachelors' : 'school');
