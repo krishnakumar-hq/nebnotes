@@ -305,7 +305,7 @@ export function CalendarContent({ previewEvent }: { previewEvent?: ManagedPublic
         {managedCalendarLoading && <p role="status" aria-label={isEn ? 'Loading published academic events' : 'प्रकाशित शैक्षिक कार्यक्रम लोड हुँदैछ'} className="text-xs text-[#657269]">{isEn ? 'Updating published events…' : 'प्रकाशित कार्यक्रम अद्यावधिक हुँदैछ…'}</p>}
         {managedCalendarError && (
           <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">
-            <p>{isEn ? 'Published events could not be loaded. Built-in calendar dates remain available.' : 'प्रकाशित कार्यक्रम लोड हुन सकेनन्। पात्रोका आधारभूत मितिहरू उपलब्ध छन्।'}</p>
+            <p>{isEn ? 'Published academic events could not be loaded. Built-in calendar dates and observances remain available.' : 'प्रकाशित कार्यक्रम लोड हुन सकेनन्। पात्रोका आधारभूत मितिहरू उपलब्ध छन्।'}</p>
             <button type="button" onClick={() => setManagedCalendarRetry((retry) => retry + 1)} disabled={managedCalendarLoading} className="min-h-9 shrink-0 font-semibold underline underline-offset-2 disabled:opacity-60">{isEn ? 'Retry' : 'पुनः प्रयास'}</button>
           </div>
         )}
