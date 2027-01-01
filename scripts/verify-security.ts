@@ -9,6 +9,7 @@ import {
   escapeHtml,
   sanitizeReturnUrl,
   sanitizeSafeUrl,
+  sanitizeCalendarSourceUrl,
   sanitizeProfileImageSrc,
   isAllowedCorsOrigin,
   BoundedRateLimiter,
@@ -117,6 +118,35 @@ async function runSecurityRegressionSuite() {
 
   const nowSec = Math.floor(Date.now() / 1000);
   const projectId = 'nebnotes-nepal';
+
+  // Published calendar source links are checked again at render time. A legacy
+  // D1 row must never turn a protocol-relative path or unsafe scheme into an
+  // external navigation target.
+  {
+    assert.deepEqual(sanitizeCalendarSourceUrl('/notices/see-timetable'), {
+      href: '/notices/see-timetable', external: false,
+    });
+    assert.deepEqual(sanitizeCalendarSourceUrl('https://neb.gov.np/exams/notice'), {
+      href: 'https://neb.gov.np/exams/notice', external: true,
+    });
+    for (const unsafe of [
+      '//attacker.example/path',
+      '///attacker.example/path',
+      '/\\\\attacker.example/path',
+      'javascript:alert(1)',
+      'data:text/html,unsafe',
+      'http://neb.gov.np/exams/notice',
+      'https://user:password@neb.gov.np/exams/notice',
+      '\\nhttps://neb.gov.np/exams/notice',
+    ]) {
+      assert.equal(sanitizeCalendarSourceUrl(unsafe), null, `Unsafe calendar source URL must be rejected: ${unsafe}`);
+    }
+    const calendarModal = fs.readFileSync(path.resolve(__dirname, '../web/components/calendar/CalendarDayModal.tsx'), 'utf8');
+    assert.match(calendarModal, /sanitizeCalendarSourceUrl\(event\.sourceUrl\)/);
+    assert.match(calendarModal, /href=\{sourceLink\.href\}/);
+    assert.doesNotMatch(calendarModal, /event\.sourceUrl\.startsWith\('\/'\)/);
+    console.log('PASS [calendar]: legacy and published calendar source links are restricted to same-site paths or safe HTTPS URLs.');
+  }
 
   // Isolated dummy accounts: User A (student), User B (student), Admin
   const userAToken = await createSignedTestJwt(keyPair.privateKey, testKid, {
