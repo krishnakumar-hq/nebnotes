@@ -21,6 +21,7 @@ const saved = read('mobile/src/screens/SavedScreen.tsx');
 const authScreens = read('mobile/src/screens/AuthScreens.tsx');
 const mathTest = read('mobile/src/screens/MathTestScreen.tsx');
 const mobileTsconfig = JSON.parse(read('mobile/tsconfig.json'));
+const firebaseEmulatorTest = 'mobile/scripts/mobile-firebase-emulator.test.mjs';
 const firebaseEmulatorConfig = JSON.parse(read('firebase-emulator.json'));
 const mobileSources = ['mobile/src/auth/AuthContext.tsx', 'mobile/src/auth/profileCompletion.ts', 'mobile/src/screens/AuthScreens.tsx'].map(read).join('\n');
 
@@ -33,6 +34,8 @@ assert.match(mobilePackage.dependencies.expo, /^~51\./, 'Expo SDK must remain on
 assert.equal(mobilePackage.dependencies['react-native'], '0.74.5', 'React Native must remain on 0.74.5');
 assert.equal(mobilePackage.dependencies.firebase, '13.1.0', 'Mobile must use the website Firebase JS SDK version');
 assert.equal(mobilePackage.dependencies['expo-sqlite'], '~14.0.6', 'SQLite must match the Expo 51 bundled version');
+assert.ok(existsSync(resolve(root, firebaseEmulatorTest)), 'Firebase integration test must resolve dependencies from mobile/node_modules');
+assert.match(mobilePackage.scripts['test:firebase-emulator'], /scripts\/mobile-firebase-emulator\.test\.mjs/);
 assert.equal(mobilePackage.dependencies['expo-auth-session'], '~5.5.2');
 assert.equal(mobilePackage.dependencies['expo-web-browser'], '~13.0.3');
 assert.equal(mobilePackage.dependencies['@react-native-async-storage/async-storage'], '1.23.1');
