@@ -70,9 +70,10 @@ const supportApi = read('web/app/api/student/support-tickets/route.ts');
 const supportClient = read('web/components/StudentSupportTickets.tsx');
 
 assert.match(profile, /updateUserProfile/, 'profile save flow remains in place');
+assert.match(profile, /required=\{true\}/, 'profile mobile number is mandatory');
 assert.doesNotMatch(
   profile,
-  /dateOfBirth|Date of Birth|preferredSubjects|learningGoals|province|district|municipality|Target Examination|Study Goals/i,
+  /dateOfBirth|Date of Birth|preferredSubjects|learningGoals|province|district|municipality|currentSchool|previousSchool|previousCollege|Target Examination|Study Goals/i,
   'unnecessary personal and preference fields are absent from the student-facing profile',
 );
 assert.match(authContext, /preferredSubjects/, 'legacy subject preferences remain supported by the shared profile data layer');
