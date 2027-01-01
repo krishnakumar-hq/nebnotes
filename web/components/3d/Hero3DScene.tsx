@@ -1,407 +1,391 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import * as THREE from 'three';
+import type * as ThreeTypes from 'three';
 
 export const Hero3DScene: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [webglSupported, setWebglSupported] = useState<boolean>(true);
+  const [renderReady, setRenderReady] = useState(false);
+  const [renderState, setRenderState] = useState<'pending' | 'loading' | 'static' | 'ready'>('pending');
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
-    // Check prefers-reduced-motion
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const isSmallScreen = window.matchMedia('(max-width: 767px)').matches;
+    const supportsHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-    // Check WebGL availability
-    try {
-      const testCanvas = document.createElement('canvas');
-      const gl = testCanvas.getContext('webgl') || testCanvas.getContext('experimental-webgl');
-      if (!gl) {
-        setWebglSupported(false);
-        return;
-      }
-    } catch {
-      setWebglSupported(false);
+    // Touch and reduced-motion clients keep the lightweight static illustration.
+    // Three.js is not downloaded at all for those users.
+    if (motionPreference.matches || isSmallScreen || !supportsHover) {
+      setRenderState('static');
       return;
     }
 
-    const width = container.clientWidth || 600;
-    const height = container.clientHeight || 500;
-    const isMobile = window.innerWidth < 768;
+    setRenderState('loading');
+    let disposed = false;
+    let disposeRenderer: (() => void) | null = null;
 
-    // 1. Scene, Camera, Renderer
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
-    camera.position.set(0, 0.5, 6.2);
+    void import('three')
+      .then((THREE) => {
+        if (disposed) return;
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: true,
-      powerPreference: 'high-performance',
-    });
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
-    container.appendChild(renderer.domElement);
+        // Three.js logs to the browser console before throwing when WebGL2 is
+        // disabled (common on hardened/headless Firefox runners). Probe first so
+        // unsupported clients retain the SVG fallback without an app-console error.
+        const canvas = document.createElement('canvas');
+        let context: WebGL2RenderingContext | null = null;
+        try {
+          context = canvas.getContext('webgl2', {
+            alpha: true,
+            antialias: true,
+            powerPreference: 'low-power',
+          });
+        } catch {
+          context = null;
+        }
+        if (!context) {
+          if (!disposed) setRenderState('static');
+          return;
+        }
 
-    // 2. Lighting - Soft Apple/Samsung studio lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.9);
-    scene.add(ambientLight);
+        let renderer: ThreeTypes.WebGLRenderer;
+        try {
+          renderer = new THREE.WebGLRenderer({
+            canvas,
+            context,
+            alpha: true,
+            antialias: true,
+            powerPreference: 'low-power',
+          });
+        } catch {
+          // WebGL is optional: keep the static illustration visible.
+          try {
+            context.getExtension('WEBGL_lose_context')?.loseContext();
+          } catch {
+            // Ignore a failed best-effort context release.
+          }
+          if (!disposed) setRenderState('static');
+          return;
+        }
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.4);
-    keyLight.position.set(4, 6, 5);
-    scene.add(keyLight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        renderer.setClearColor(0x000000, 0);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.05;
+        renderer.domElement.setAttribute('aria-hidden', 'true');
+        renderer.domElement.style.position = 'absolute';
+        renderer.domElement.style.inset = '0';
+        renderer.domElement.style.zIndex = '1';
+        renderer.domElement.style.width = '100%';
+        renderer.domElement.style.height = '100%';
+        renderer.domElement.style.display = 'block';
+        renderer.domElement.style.pointerEvents = 'none';
 
-    const blueRimLight = new THREE.PointLight(0x0071e3, 2.5, 12);
-    blueRimLight.position.set(-3, 2, 2);
-    scene.add(blueRimLight);
-
-    const warmAccentLight = new THREE.PointLight(0xffaa44, 1.2, 10);
-    warmAccentLight.position.set(3, -2, 2);
-    scene.add(warmAccentLight);
-
-    // 3. Materials
-    const bookCoverMaterial = new THREE.MeshStandardMaterial({
-      color: 0x004b99, // Royal educational navy
-      roughness: 0.35,
-      metalness: 0.15,
-    });
-
-    const pageMaterial = new THREE.MeshStandardMaterial({
-      color: 0xfbfbfe, // Premium soft white paper
-      roughness: 0.65,
-      metalness: 0.05,
-    });
-
-    const goldAccentMaterial = new THREE.MeshStandardMaterial({
-      color: 0xd4af37, // Elegant gold
-      roughness: 0.25,
-      metalness: 0.85,
-    });
-
-    const glassMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0x0071e3,
-      transparent: true,
-      opacity: 0.65,
-      roughness: 0.1,
-      metalness: 0.1,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.1,
-    });
-
-    // 4. Central Hero Object: Floating Open Book
-    const bookGroup = new THREE.Group();
-
-    // Spine
-    const spineGeo = new THREE.CylinderGeometry(0.12, 0.12, 1.8, 16, 1, false, Math.PI * 0.5, Math.PI);
-    const spineMesh = new THREE.Mesh(spineGeo, bookCoverMaterial);
-    spineMesh.rotation.z = Math.PI * 0.5;
-    spineMesh.rotation.y = Math.PI * 0.5;
-    bookGroup.add(spineMesh);
-
-    // Left & Right Book Covers
-    const coverGeo = new THREE.BoxGeometry(1.25, 0.04, 1.8);
-    const leftCover = new THREE.Mesh(coverGeo, bookCoverMaterial);
-    leftCover.position.set(-0.64, -0.08, 0);
-    leftCover.rotation.z = 0.12;
-    bookGroup.add(leftCover);
-
-    const rightCover = new THREE.Mesh(coverGeo, bookCoverMaterial);
-    rightCover.position.set(0.64, -0.08, 0);
-    rightCover.rotation.z = -0.12;
-    bookGroup.add(rightCover);
-
-    // Curved Left and Right Pages Block
-    const createCurvedPageBlock = (isLeft: boolean) => {
-      const pageShape = new THREE.BoxGeometry(1.18, 0.12, 1.72);
-      const pageMesh = new THREE.Mesh(pageShape, pageMaterial);
-      pageMesh.position.set(isLeft ? -0.62 : 0.62, 0.02, 0);
-      pageMesh.rotation.z = isLeft ? 0.09 : -0.09;
-      return pageMesh;
-    };
-    const leftPages = createCurvedPageBlock(true);
-    const rightPages = createCurvedPageBlock(false);
-    bookGroup.add(leftPages);
-    bookGroup.add(rightPages);
-
-    // Ribbon bookmark
-    const ribbonGeo = new THREE.BoxGeometry(0.08, 0.01, 1.2);
-    const ribbonMesh = new THREE.Mesh(ribbonGeo, goldAccentMaterial);
-    ribbonMesh.position.set(0, 0.09, 0.4);
-    ribbonMesh.rotation.x = 0.2;
-    bookGroup.add(ribbonMesh);
-
-    bookGroup.position.set(0, 0.1, 0);
-    bookGroup.rotation.x = 0.35;
-    bookGroup.rotation.y = -0.15;
-    scene.add(bookGroup);
-
-    // 5. Orbiting Educational Objects
-    // A. Graduation Cap (Mortarboard)
-    const capGroup = new THREE.Group();
-    const capTopGeo = new THREE.BoxGeometry(0.7, 0.03, 0.7);
-    const capTopMesh = new THREE.Mesh(capTopGeo, bookCoverMaterial);
-    capGroup.add(capTopMesh);
-
-    const capBaseGeo = new THREE.CylinderGeometry(0.24, 0.28, 0.22, 16);
-    const capBaseMesh = new THREE.Mesh(capBaseGeo, bookCoverMaterial);
-    capBaseMesh.position.y = -0.12;
-    capGroup.add(capBaseMesh);
-
-    const tasselButtonGeo = new THREE.SphereGeometry(0.03, 8, 8);
-    const tasselButton = new THREE.Mesh(tasselButtonGeo, goldAccentMaterial);
-    tasselButton.position.y = 0.025;
-    capGroup.add(tasselButton);
-
-    const tasselCordGeo = new THREE.CylinderGeometry(0.008, 0.008, 0.35, 8);
-    const tasselCord = new THREE.Mesh(tasselCordGeo, goldAccentMaterial);
-    tasselCord.position.set(0.18, -0.12, 0.18);
-    tasselCord.rotation.z = -0.4;
-    capGroup.add(tasselCord);
-
-    capGroup.position.set(-1.8, 1.1, 0.3);
-    capGroup.rotation.set(0.4, 0.3, -0.2);
-    capGroup.scale.setScalar(0.9);
-    scene.add(capGroup);
-
-    // B. Precision 3D Pencil
-    const pencilGroup = new THREE.Group();
-    // Body (hexagonal prism)
-    const bodyGeo = new THREE.CylinderGeometry(0.05, 0.05, 0.9, 6);
-    const pencilBodyMat = new THREE.MeshStandardMaterial({ color: 0xffb800, roughness: 0.3 });
-    const pencilBody = new THREE.Mesh(bodyGeo, pencilBodyMat);
-    pencilGroup.add(pencilBody);
-
-    // Wood cone
-    const coneGeo = new THREE.ConeGeometry(0.05, 0.2, 6);
-    const woodMat = new THREE.MeshStandardMaterial({ color: 0xdfbe99, roughness: 0.6 });
-    const cone = new THREE.Mesh(coneGeo, woodMat);
-    cone.position.y = 0.55;
-    pencilGroup.add(cone);
-
-    // Lead tip
-    const tipGeo = new THREE.ConeGeometry(0.018, 0.07, 6);
-    const tipMat = new THREE.MeshStandardMaterial({ color: 0x222225, roughness: 0.2 });
-    const tip = new THREE.Mesh(tipGeo, tipMat);
-    tip.position.y = 0.63;
-    pencilGroup.add(tip);
-
-    // Metal ferrule
-    const ferruleGeo = new THREE.CylinderGeometry(0.052, 0.052, 0.1, 12);
-    const ferrule = new THREE.Mesh(ferruleGeo, goldAccentMaterial);
-    ferrule.position.y = -0.48;
-    pencilGroup.add(ferrule);
-
-    // Eraser
-    const eraserGeo = new THREE.CylinderGeometry(0.048, 0.048, 0.12, 12);
-    const eraserMat = new THREE.MeshStandardMaterial({ color: 0xe06666, roughness: 0.6 });
-    const eraser = new THREE.Mesh(eraserGeo, eraserMat);
-    eraser.position.y = -0.58;
-    pencilGroup.add(eraser);
-
-    pencilGroup.position.set(1.9, 0.9, 0.4);
-    pencilGroup.rotation.set(0.6, -0.4, -0.7);
-    pencilGroup.scale.setScalar(0.95);
-    scene.add(pencilGroup);
-
-    // C. Mathematical Polyhedron (Icosahedron representing geometry & math)
-    const polyGeo = new THREE.IcosahedronGeometry(0.38, 0);
-    const polyMesh = new THREE.Mesh(polyGeo, glassMaterial);
-    polyMesh.position.set(1.8, -1.1, 0.6);
-    scene.add(polyMesh);
-
-    // Wireframe overlay for math poly
-    const wireframeMat = new THREE.MeshBasicMaterial({ color: 0x0071e3, wireframe: true, transparent: true, opacity: 0.4 });
-    const polyWire = new THREE.Mesh(polyGeo, wireframeMat);
-    polyWire.position.copy(polyMesh.position);
-    scene.add(polyWire);
-
-    // D. Science Orbital Ring (Physics & Chemistry)
-    const orbitGroup = new THREE.Group();
-    const ringGeo = new THREE.TorusGeometry(0.48, 0.016, 12, 48);
-    const ringMat = new THREE.MeshStandardMaterial({ color: 0x0071e3, roughness: 0.2, metalness: 0.7 });
-    const ring1 = new THREE.Mesh(ringGeo, ringMat);
-    ring1.rotation.x = Math.PI * 0.35;
-    orbitGroup.add(ring1);
-
-    const ring2 = new THREE.Mesh(ringGeo, ringMat);
-    ring2.rotation.y = Math.PI * 0.45;
-    orbitGroup.add(ring2);
-
-    const nucleusGeo = new THREE.SphereGeometry(0.09, 16, 16);
-    const nucleus = new THREE.Mesh(nucleusGeo, goldAccentMaterial);
-    orbitGroup.add(nucleus);
-
-    orbitGroup.position.set(-1.9, -1.0, 0.5);
-    scene.add(orbitGroup);
-
-    // 6. Subtle Floating Particles
-    const particleCount = isMobile ? 40 : 80;
-    const particleGeo = new THREE.BufferGeometry();
-    const particlePositions = new Float32Array(particleCount * 3);
-    const particleScales = new Float32Array(particleCount);
-
-    for (let i = 0; i < particleCount; i++) {
-      particlePositions[i * 3] = (Math.random() - 0.5) * 7;
-      particlePositions[i * 3 + 1] = (Math.random() - 0.5) * 5;
-      particlePositions[i * 3 + 2] = (Math.random() - 0.5) * 4;
-      particleScales[i] = Math.random() * 0.035 + 0.015;
-    }
-
-    particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
-    const particleMat = new THREE.PointsMaterial({
-      color: 0x0071e3,
-      size: isMobile ? 0.04 : 0.05,
-      transparent: true,
-      opacity: 0.45,
-      blending: THREE.AdditiveBlending,
-    });
-    const particles = new THREE.Points(particleGeo, particleMat);
-    scene.add(particles);
-
-    // 7. Cursor Parallax Interaction
-    let mouseX = 0;
-    let mouseY = 0;
-    let targetX = 0;
-    let targetY = 0;
-
-    const handleMouseMove = (e: MouseEvent) => {
-      const rect = container.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width;
-      const y = (e.clientY - rect.top) / rect.height;
-      mouseX = (x - 0.5) * 2;
-      mouseY = (y - 0.5) * 2;
-    };
-
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-
-    // Resize Handler
-    const handleResize = () => {
-      if (!container) return;
-      const newW = container.clientWidth;
-      const newH = container.clientHeight;
-      camera.aspect = newW / newH;
-      camera.updateProjectionMatrix();
-      renderer.setSize(newW, newH);
-    };
-
-    window.addEventListener('resize', handleResize);
-
-    // 8. Smooth Animation Loop
-    let animationFrameId: number;
-    let clock = new THREE.Clock();
-
-    const animate = () => {
-      animationFrameId = requestAnimationFrame(animate);
-
-      const elapsedTime = clock.getElapsedTime();
-
-      if (!prefersReducedMotion) {
-        // Smooth mouse damping
-        targetX += (mouseX * 0.35 - targetX) * 0.04;
-        targetY += (-mouseY * 0.25 - targetY) * 0.04;
-
-        camera.position.x = targetX;
-        camera.position.y = 0.5 + targetY;
+        const scene = new THREE.Scene();
+        const width = Math.max(1, container.clientWidth);
+        const height = Math.max(1, container.clientHeight);
+        const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 40);
+        camera.position.set(0, 2.35, 6.8);
         camera.lookAt(0, 0, 0);
 
-        // Gentle floating for central book
-        bookGroup.position.y = 0.1 + Math.sin(elapsedTime * 1.2) * 0.08;
-        bookGroup.rotation.y = -0.15 + Math.sin(elapsedTime * 0.6) * 0.05 + targetX * 0.4;
-        bookGroup.rotation.x = 0.35 + Math.cos(elapsedTime * 0.8) * 0.03 + targetY * 0.3;
+        const geometries = new Set<ThreeTypes.BufferGeometry>();
+        const materials = new Set<ThreeTypes.Material>();
+        const addMesh = (
+          geometry: ThreeTypes.BufferGeometry,
+          material: ThreeTypes.Material,
+          parent: ThreeTypes.Object3D,
+          position: [number, number, number] = [0, 0, 0],
+          rotation: [number, number, number] = [0, 0, 0],
+        ) => {
+          geometries.add(geometry);
+          materials.add(material);
+          const mesh = new THREE.Mesh(geometry, material);
+          mesh.position.set(...position);
+          mesh.rotation.set(...rotation);
+          parent.add(mesh);
+          return mesh;
+        };
 
-        // Cap animation
-        capGroup.position.y = 1.1 + Math.sin(elapsedTime * 1.1 + 1.2) * 0.09;
-        capGroup.rotation.y = 0.3 + Math.sin(elapsedTime * 0.5) * 0.12;
-        capGroup.rotation.z = -0.2 + Math.cos(elapsedTime * 0.7) * 0.06;
+        scene.add(new THREE.AmbientLight(0xffffff, 1.35));
 
-        // Pencil animation
-        pencilGroup.position.y = 0.9 + Math.sin(elapsedTime * 1.4 + 2.0) * 0.07;
-        pencilGroup.rotation.z = -0.7 + Math.sin(elapsedTime * 0.8) * 0.1;
-        pencilGroup.rotation.x = 0.6 + Math.cos(elapsedTime * 0.9) * 0.08;
+        const keyLight = new THREE.DirectionalLight(0xffffff, 2.1);
+        keyLight.position.set(-3.5, 6, 5);
+        scene.add(keyLight);
 
-        // Polyhedron animation
-        polyMesh.rotation.x = elapsedTime * 0.35;
-        polyMesh.rotation.y = elapsedTime * 0.45;
-        polyMesh.position.y = -1.1 + Math.sin(elapsedTime * 1.0 + 3.0) * 0.08;
-        polyWire.rotation.copy(polyMesh.rotation);
-        polyWire.position.copy(polyMesh.position);
+        const greenRimLight = new THREE.PointLight(0x2e7d32, 1.6, 10);
+        greenRimLight.position.set(3.4, 1.2, -1.2);
+        scene.add(greenRimLight);
 
-        // Science orbit animation
-        orbitGroup.rotation.x = elapsedTime * 0.6;
-        orbitGroup.rotation.y = elapsedTime * 0.75;
-        orbitGroup.position.y = -1.0 + Math.sin(elapsedTime * 1.3 + 0.5) * 0.07;
+        const coverMaterial = new THREE.MeshStandardMaterial({
+          color: 0x235f35,
+          roughness: 0.48,
+          metalness: 0.04,
+        });
+        const pageMaterial = new THREE.MeshStandardMaterial({
+          color: 0xfafcf9,
+          roughness: 0.88,
+          metalness: 0,
+        });
+        const spineMaterial = new THREE.MeshStandardMaterial({
+          color: 0x173f27,
+          roughness: 0.55,
+        });
+        const goldMaterial = new THREE.MeshStandardMaterial({
+          color: 0xc5a45a,
+          roughness: 0.38,
+          metalness: 0.38,
+        });
+        const lineMaterial = new THREE.MeshStandardMaterial({
+          color: 0xa9c3ad,
+          roughness: 1,
+          transparent: true,
+          opacity: 0.72,
+        });
+        const glassMaterial = new THREE.MeshPhysicalMaterial({
+          color: 0x8eae96,
+          roughness: 0.18,
+          metalness: 0.12,
+          transparent: true,
+          opacity: 0.68,
+          clearcoat: 0.7,
+          clearcoatRoughness: 0.2,
+        });
 
-        // Particles gentle drift
-        particles.rotation.y = elapsedTime * 0.03;
-        particles.rotation.x = Math.sin(elapsedTime * 0.05) * 0.02;
-      }
+        const bookGroup = new THREE.Group();
+        bookGroup.position.y = -0.12;
+        bookGroup.rotation.x = -0.28;
+        bookGroup.rotation.z = 0.025;
+        bookGroup.scale.setScalar(0.96);
+        scene.add(bookGroup);
 
-      renderer.render(scene, camera);
-    };
+        const coverGeometry = new THREE.BoxGeometry(1.25, 0.075, 1.68);
+        addMesh(coverGeometry, coverMaterial, bookGroup, [-0.64, -0.075, 0], [0, 0, 0.025]);
+        addMesh(coverGeometry, coverMaterial, bookGroup, [0.64, -0.075, 0], [0, 0, -0.025]);
 
-    animate();
+        const spineGeometry = new THREE.BoxGeometry(0.14, 0.12, 1.72);
+        addMesh(spineGeometry, spineMaterial, bookGroup, [0, -0.035, 0]);
 
-    // 9. Cleanup
+        const pageGeometry = new THREE.BoxGeometry(1.19, 0.085, 1.58);
+        const lineGeometry = new THREE.BoxGeometry(0.76, 0.009, 0.012);
+        const leftPage = new THREE.Group();
+        const rightPage = new THREE.Group();
+        leftPage.position.x = -0.63;
+        rightPage.position.x = 0.63;
+        leftPage.rotation.z = 0.018;
+        rightPage.rotation.z = -0.018;
+        bookGroup.add(leftPage, rightPage);
+        addMesh(pageGeometry, pageMaterial, leftPage, [0, 0.015, 0]);
+        addMesh(pageGeometry, pageMaterial, rightPage, [0, 0.015, 0]);
+
+        for (let row = 0; row < 5; row += 1) {
+          const z = -0.42 + row * 0.2;
+          addMesh(lineGeometry, lineMaterial, leftPage, [0, 0.064, z]);
+          addMesh(lineGeometry, lineMaterial, rightPage, [0, 0.064, z]);
+        }
+
+        const ribbonGeometry = new THREE.BoxGeometry(0.075, 0.018, 0.76);
+        addMesh(ribbonGeometry, goldMaterial, bookGroup, [0.11, 0.085, 0.28]);
+
+        const orbitGroup = new THREE.Group();
+        orbitGroup.rotation.set(1.08, 0.18, -0.16);
+        scene.add(orbitGroup);
+        const orbitGeometry = new THREE.TorusGeometry(1.95, 0.012, 8, 88);
+        const orbitMaterial = new THREE.MeshStandardMaterial({
+          color: 0x8eae96,
+          roughness: 0.35,
+          metalness: 0.2,
+          transparent: true,
+          opacity: 0.8,
+        });
+        addMesh(orbitGeometry, orbitMaterial, orbitGroup);
+
+        const studyMarkerGeometry = new THREE.IcosahedronGeometry(0.24, 1);
+        const studyMarker = addMesh(
+          studyMarkerGeometry,
+          glassMaterial,
+          orbitGroup,
+          [1.65, 0.58, 0.16],
+          [0.2, 0.3, 0.1],
+        );
+
+        const goldNodeGeometry = new THREE.SphereGeometry(0.075, 16, 12);
+        addMesh(goldNodeGeometry, goldMaterial, orbitGroup, [-1.55, -0.75, 0.18]);
+
+        container.appendChild(renderer.domElement);
+
+        let pointerX = 0;
+        let pointerY = 0;
+        let targetX = 0;
+        let targetY = 0;
+        let frameId: number | null = null;
+        let inViewport = true;
+        let rendererDisposed = false;
+        const clock = new THREE.Clock();
+
+        const stopAnimation = () => {
+          if (frameId !== null) {
+            window.cancelAnimationFrame(frameId);
+            frameId = null;
+          }
+        };
+
+        const renderFrame = () => {
+          frameId = null;
+          if (disposed || rendererDisposed || document.hidden || !inViewport) return;
+          if (motionPreference.matches) {
+            renderer.render(scene, camera);
+            return;
+          }
+
+          const elapsed = clock.getElapsedTime();
+          targetX += (pointerX * 0.22 - targetX) * 0.055;
+          targetY += (-pointerY * 0.16 - targetY) * 0.055;
+
+          camera.position.x = targetX;
+          camera.position.y = 2.35 + targetY;
+          camera.lookAt(0, 0, 0);
+
+          bookGroup.position.y = -0.12 + Math.sin(elapsed * 0.72) * 0.045;
+          bookGroup.rotation.y = targetX * 0.2 + Math.sin(elapsed * 0.32) * 0.018;
+          bookGroup.rotation.x = -0.28 + targetY * 0.12;
+          orbitGroup.rotation.y = 0.18 + elapsed * 0.055;
+          studyMarker.rotation.x = elapsed * 0.16;
+          studyMarker.rotation.y = elapsed * 0.2;
+
+          renderer.render(scene, camera);
+          frameId = window.requestAnimationFrame(renderFrame);
+        };
+
+        const syncAnimation = () => {
+          if (disposed || rendererDisposed || document.hidden || !inViewport) {
+            stopAnimation();
+          } else if (motionPreference.matches) {
+            stopAnimation();
+            renderer.render(scene, camera);
+          } else if (frameId === null) {
+            frameId = window.requestAnimationFrame(renderFrame);
+          }
+        };
+
+        const handlePointerMove = (event: PointerEvent) => {
+          if (event.pointerType !== 'mouse') return;
+          const rect = container.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          pointerX = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width - 0.5) * 2));
+          pointerY = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height - 0.5) * 2));
+        };
+
+        const handlePointerLeave = () => {
+          pointerX = 0;
+          pointerY = 0;
+        };
+
+        const resize = () => {
+          const nextWidth = Math.max(1, container.clientWidth);
+          const nextHeight = Math.max(1, container.clientHeight);
+          camera.aspect = nextWidth / nextHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(nextWidth, nextHeight, false);
+          if (motionPreference.matches) renderer.render(scene, camera);
+        };
+
+        const handleVisibilityChange = () => syncAnimation();
+        const handleMotionPreferenceChange = () => syncAnimation();
+
+        container.addEventListener('pointermove', handlePointerMove, { passive: true });
+        container.addEventListener('pointerleave', handlePointerLeave, { passive: true });
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+        motionPreference.addEventListener('change', handleMotionPreferenceChange);
+
+        let resizeObserver: ResizeObserver | null = null;
+        if (typeof ResizeObserver !== 'undefined') {
+          resizeObserver = new ResizeObserver(resize);
+          resizeObserver.observe(container);
+        } else {
+          window.addEventListener('resize', resize, { passive: true });
+        }
+
+        let intersectionObserver: IntersectionObserver | null = null;
+        if (typeof IntersectionObserver !== 'undefined') {
+          intersectionObserver = new IntersectionObserver(
+            (entries) => {
+              inViewport = entries.some((entry) => entry.isIntersecting);
+              syncAnimation();
+            },
+            { rootMargin: '80px' },
+          );
+          intersectionObserver.observe(container);
+        }
+
+        const dispose = () => {
+          if (rendererDisposed) return;
+          rendererDisposed = true;
+          stopAnimation();
+          container.removeEventListener('pointermove', handlePointerMove);
+          container.removeEventListener('pointerleave', handlePointerLeave);
+          document.removeEventListener('visibilitychange', handleVisibilityChange);
+          motionPreference.removeEventListener('change', handleMotionPreferenceChange);
+          resizeObserver?.disconnect();
+          intersectionObserver?.disconnect();
+          if (typeof ResizeObserver === 'undefined') {
+            window.removeEventListener('resize', resize);
+          }
+
+          geometries.forEach((geometry) => geometry.dispose());
+          materials.forEach((material) => material.dispose());
+          renderer.dispose();
+          if (renderer.domElement.parentNode === container) {
+            container.removeChild(renderer.domElement);
+          }
+        };
+
+        disposeRenderer = dispose;
+        resize();
+        renderer.render(scene, camera);
+        setRenderReady(true);
+        setRenderState('ready');
+        syncAnimation();
+        if (disposed) dispose();
+      })
+      .catch(() => {
+        // Scroll and 3D effects are progressive enhancement; the static hero remains visible.
+        if (!disposed) setRenderState('static');
+      });
+
     return () => {
-      cancelAnimationFrame(animationFrameId);
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('resize', handleResize);
-
-      // Dispose geometries
-      spineGeo.dispose();
-      coverGeo.dispose();
-      ribbonGeo.dispose();
-      capTopGeo.dispose();
-      capBaseGeo.dispose();
-      tasselButtonGeo.dispose();
-      tasselCordGeo.dispose();
-      bodyGeo.dispose();
-      coneGeo.dispose();
-      tipGeo.dispose();
-      ferruleGeo.dispose();
-      eraserGeo.dispose();
-      polyGeo.dispose();
-      ringGeo.dispose();
-      nucleusGeo.dispose();
-      particleGeo.dispose();
-
-      // Dispose materials
-      bookCoverMaterial.dispose();
-      pageMaterial.dispose();
-      goldAccentMaterial.dispose();
-      glassMaterial.dispose();
-      wireframeMat.dispose();
-      particleMat.dispose();
-
-      // Dispose renderer
-      renderer.dispose();
-      if (container && renderer.domElement.parentNode === container) {
-        container.removeChild(renderer.domElement);
-      }
+      disposed = true;
+      disposeRenderer?.();
     };
   }, []);
 
-  if (!webglSupported) {
-    // Elegant CSS 3D fallback if device doesn't support WebGL
-    return (
-      <div className="w-full h-full flex items-center justify-center pointer-events-none select-none">
-        <div className="relative w-48 h-48 sm:w-64 sm:h-64 flex items-center justify-center">
-          <div className="absolute inset-0 rounded-full bg-[#0071E3]/10 blur-2xl animate-pulse" />
-          <div className="relative text-6xl sm:text-7xl">📖</div>
-        </div>
-      </div>
-    );
-  }
+  const fallbackClass = 'absolute inset-0 z-0 h-full w-full transition-opacity duration-200 ' +
+    (renderReady ? 'opacity-0' : 'opacity-100');
 
   return (
     <div
+      id="homepage-hero-scene"
+      data-hero-render-state={renderState}
       ref={containerRef}
-      className="w-full h-[360px] sm:h-[440px] lg:h-[500px] flex items-center justify-center relative touch-none pointer-events-none select-none"
+      className="relative h-[300px] w-full touch-pan-y sm:h-[380px] lg:h-[440px]"
       aria-hidden="true"
-    />
+    >
+      <svg
+        data-hero-static-fallback
+        className={fallbackClass}
+        viewBox="0 0 320 240"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <ellipse cx="160" cy="121" rx="137" ry="49" stroke="#8EAE96" strokeWidth="1.5" opacity=".7" transform="rotate(-16 160 121)" />
+        <path d="M160 84C124 59 83 54 43 67V158C86 145 125 151 160 174C195 151 234 145 277 158V67C237 54 196 59 160 84Z" fill="#FFFFFF" stroke="#2E7D32" strokeWidth="4" strokeLinejoin="round" />
+        <path d="M160 84V174" stroke="#235F35" strokeWidth="4" strokeLinecap="round" />
+        <path d="M66 88C93 83 119 89 140 101M66 109C94 104 119 110 140 122M66 130C94 125 119 131 140 143M180 101C202 89 227 83 254 88M180 122C201 110 226 104 254 109M180 143C201 131 226 125 254 130" stroke="#A9C3AD" strokeWidth="3" strokeLinecap="round" />
+        <path d="M157 175L169 191L181 175" fill="#C5A45A" />
+        <circle cx="265" cy="62" r="7" fill="#C5A45A" />
+      </svg>
+    </div>
   );
 };
