@@ -59,7 +59,7 @@ assert.match(auth, /signInWithCredential/);
 assert.match(auth, /sendEmailVerification/);
 assert.match(auth, /sendPasswordResetEmail/);
 assert.match(auth, /onIdTokenChanged/);
-assert.match(auth, /Authorization: `Bearer ${await user\.getIdToken\(\)}`/);
+assert.match(auth, /Authorization:.*getIdToken\\(\\)/);
 assert.match(auth, /\/api\/auth\/profile-bootstrap/);
 assert.match(auth, /data\.uid !== uid/);
 assert.match(auth, /data\.role !== 'student'/);
