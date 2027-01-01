@@ -57,31 +57,40 @@ export function StudentIssueReport({
     setSubmitting(true);
     setError(null);
     try {
-      const idToken = await user.getIdToken();
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${idToken}`,
-          'Content-Type': 'application/json',
-        },
-        cache: 'no-store',
-        body: JSON.stringify({
-          name: (displayName || user.displayName || 'Signed-in student').slice(0, 100),
-          ...(wantsResponse && user.email ? { email: user.email } : {}),
-          feedbackType,
-          subject: subject.trim(),
-          message: message.trim(),
-          wantsResponse,
-          turnstileToken,
-          honeypot: '',
-        }),
+      const requestBody = JSON.stringify({
+        name: (displayName || user.displayName || 'Signed-in student').slice(0, 100),
+        ...(wantsResponse && user.email ? { email: user.email } : {}),
+        feedbackType,
+        subject: subject.trim(),
+        message: message.trim(),
+        wantsResponse,
+        turnstileToken,
+        honeypot: '',
       });
-      const result = await response.json().catch(() => null) as {
-        success?: boolean;
-        ticketId?: string;
-        message?: string;
-        error?: string;
-      } | null;
+      const submitWithToken = async (forceRefresh: boolean) => {
+        const idToken = await user.getIdToken(forceRefresh);
+        const response = await fetch('/api/contact', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${idToken}`,
+            'Content-Type': 'application/json',
+          },
+          cache: 'no-store',
+          body: requestBody,
+        });
+        const result = await response.json().catch(() => null) as {
+          success?: boolean;
+          ticketId?: string;
+          message?: string;
+          error?: string;
+        } | null;
+        return { response, result };
+      };
+      let submission = await submitWithToken(false);
+      if (submission.response.status === 401 && submission.result?.error === 'invalid_token') {
+        submission = await submitWithToken(true);
+      }
+      const { response, result } = submission;
       if (!response.ok || !result?.success || typeof result.ticketId !== 'string') {
         throw new Error(result?.message || 'Your report could not be saved. Please retry.');
       }
