@@ -211,7 +211,8 @@ export function mergeCoverageResourceCandidates(
       Number.NEGATIVE_INFINITY,
     );
     const currentAvailableCandidates = availableCandidates.filter((item) => item.sourcePriority === availablePriority);
-    const reviewedAt = latestTimestamp(currentAvailableCandidates.map((item) => item.reviewedAt));
+    // Editorial review is administrative and must remain visible while a resource is pending review or unpublished.
+    const reviewedAt = latestTimestamp(group.map((item: CoverageResourceCandidate) => item.reviewedAt));
     const verifiedAt = latestTimestamp(currentAvailableCandidates.map((item) => item.verifiedAt));
     const isVerified = currentAvailableCandidates.some((item: CoverageResourceCandidate) => item.isVerified || item.state === 'verified');
     const isPublished = currentAvailableCandidates.some((item) => item.state === 'published');
