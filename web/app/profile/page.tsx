@@ -101,7 +101,6 @@ function ProfileContent() {
   // Form inputs
   const [displayName, setDisplayName] = useState('');
   const [phoneInput, setPhoneInput] = useState('+977 ');
-  const [dateOfBirth, setDateOfBirth] = useState('');
 
   // Current education
   const [selectedGrade, setSelectedGrade] = useState('12');
@@ -137,7 +136,6 @@ function ProfileContent() {
     if (profile && !isDirty) {
       setDisplayName(profile.displayName || user?.displayName || '');
       setPhoneInput(profile.phoneNumber || '+977 ');
-      setDateOfBirth(profile.dateOfBirth || '');
       const profileGrade = profile.preferences?.targetGrade || '12';
       const savedStream = profile.preferences?.targetStream || 'science';
       setSelectedGrade(profileGrade);
@@ -254,8 +252,7 @@ function ProfileContent() {
     if (profile) {
       setDisplayName(profile.displayName || user?.displayName || '');
       setPhoneInput(profile.phoneNumber || '+977 ');
-      setDateOfBirth(profile.dateOfBirth || '');
-      const profileGrade = profile.preferences?.targetGrade || '12';
+        const profileGrade = profile.preferences?.targetGrade || '12';
       const savedStream = profile.preferences?.targetStream || 'science';
       setSelectedGrade(profileGrade);
       setSelectedStream(profileGrade === '11' || profileGrade === '12'
@@ -385,40 +382,12 @@ function ProfileContent() {
       return;
     }
 
-    // Validate Date of Birth if entered (optional field for student profile)
-    const dobTrimmed = dateOfBirth.trim();
-    if (dobTrimmed) {
-      const dobRegex = /^\d{4}-\d{2}-\d{2}$/;
-      if (!dobRegex.test(dobTrimmed)) {
-        setSaveError('Please enter a valid Date of Birth in YYYY-MM-DD format (or leave empty).');
-        return;
-      }
-      const [dobYear, dobMonth, dobDay] = dobTrimmed.split('-').map(Number);
-      const parsedDob = new Date(Date.UTC(dobYear, dobMonth - 1, dobDay));
-      if (
-        isNaN(parsedDob.getTime()) ||
-        parsedDob.getUTCFullYear() !== dobYear ||
-        parsedDob.getUTCMonth() !== dobMonth - 1 ||
-        parsedDob.getUTCDate() !== dobDay
-      ) {
-        setSaveError('Please enter a valid calendar Date of Birth.');
-        return;
-      }
-      const todayStr = new Date().toISOString().split('T')[0];
-      if (dobTrimmed > todayStr) {
-        setSaveError('Date of Birth cannot be in the future. Please select a valid birth date.');
-        return;
-      }
-    }
-
-    // Validate phone number if entered
-    const trimmedPhone = phoneInput.trim();
-    const digitsOnly = trimmedPhone.replace(/\D/g, '');
-    if (trimmedPhone && trimmedPhone !== '+977' && digitsOnly.length < 7) {
-      setSaveError('Please enter a valid mobile phone number (at least 7 digits) or leave it empty.');
+    const phoneCheck = validateAndNormalizePhoneNumber(phoneInput);
+    if (!phoneCheck.valid || !phoneCheck.value) {
+      setSaveError(phoneCheck.error || 'Please enter a valid mobile phone number.');
       return;
     }
-    const finalPhone = trimmedPhone === '+977' ? '' : trimmedPhone;
+    const finalPhone = phoneCheck.value;
 
     // Do not allow an empty display name to overwrite a valid name
     const trimmedDisplayName = displayName.trim();
@@ -434,47 +403,25 @@ function ProfileContent() {
           : 'science')
         : 'general';
 
-      // Keep only selected subjects that are valid for the currently chosen grade & stream
-      const validPreferredSubjects = preferredSubjects.filter((sub) =>
-        availableSubjects.some((avail) => avail.name === sub)
-      );
-
       await updateUserProfile({
         displayName: finalDisplayName,
         phoneNumber: finalPhone,
-        dateOfBirth: dobTrimmed,
         preferences: {
           targetGrade: selectedGrade,
           targetStream: normalizedStream,
-          preferredSubjects: validPreferredSubjects,
-          learningGoals: learningGoals.trim(),
-          learningTrack,
-          bachelorProgrammeId: 'csit',
-          bachelorCurriculumProfileId: 'csit-2079-grading',
-          bachelorSemester,
+          learningTrack: 'school',
         },
         education: {
           currentSchool: currentSchool.trim(),
-          academicYear: academicYear.trim(),
           studyStatus,
           previousGrade: previousGrade.trim(),
           previousSchool: previousSchool.trim(),
-          previousStream: previousStream.trim(),
-          previousBoard: previousBoard.trim(),
-          completionYear: completionYear.trim(),
-        },
-        location: {
-          province: province.trim(),
-          district: district.trim(),
-          municipality: municipality.trim(),
         },
       });
 
       // Update state with cleaned up values
       setDisplayName(finalDisplayName);
-      setPhoneInput(finalPhone || '+977 ');
-      setDateOfBirth(dobTrimmed);
-      setPreferredSubjects(validPreferredSubjects);
+      setPhoneInput(finalPhone);
       setSaveSuccess(true);
       toast('Student profile saved successfully.', 'success');
       setIsDirty(false);
@@ -722,31 +669,12 @@ function ProfileContent() {
               />
             </div>
 
-            {learningTrack !== 'bachelors' && (
-              <div>
-                <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
-                  Date of Birth <span className="text-xs font-normal text-[#86868B]">(Optional)</span>
-                </label>
-                <input
-                  type="date"
-                  value={dateOfBirth}
-                  max={new Date().toISOString().split('T')[0]}
-                  onChange={(e) => {
-                    setIsDirty(true);
-                    setDateOfBirth(e.target.value);
-                  }}
-                  className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
-                />
-                <span className="text-[11px] text-[#86868B] block mt-1">
-                  Optional. Used only to personalize your school profile (YYYY-MM-DD).
-                </span>
-              </div>
-            )}
+
 
             <div className="md:col-span-2">
               <PhoneInput
                 value={phoneInput}
-                required={false}
+                required={true}
                 onChange={(val) => {
                   setIsDirty(true);
                   setPhoneInput(val);
@@ -828,21 +756,21 @@ function ProfileContent() {
 
           {learningTrack === 'bachelors' ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div>
-                <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
-                  Primary Learning Track
-                </label>
-                <select
-                  value={learningTrack}
-                  onChange={(e) => {
+              <div className="md:col-span-2 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E5EA] bg-[#F5F7F5] p-3">
+                <div>
+                  <p className="text-xs font-semibold text-[#1D1D1F]">Current Academic Programme</p>
+                  <p className="mt-1 text-xs text-[#6E6E73]">Bachelor&apos;s Degree · B.Sc. CSIT</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
                     setIsDirty(true);
-                    setLearningTrack(e.target.value as 'school' | 'bachelors');
+                    setLearningTrack('school');
                   }}
-                  className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2.5 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#2E7D32]"
+                  className="rounded-lg border border-[#D2D2D7] bg-white px-3 py-2 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
                 >
-                  <option value="school">School Learning (Grades 6–12)</option>
-                  <option value="bachelors">Bachelor&apos;s (B.Sc. CSIT)</option>
-                </select>
+                  Change to School Education
+                </button>
               </div>
 
               <div>
@@ -1011,56 +939,29 @@ function ProfileContent() {
               </select>
             </div>
 
-            <div className="md:col-span-2 p-4 rounded-2xl bg-[#FAF8F8] border border-[#E5E5EA] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <div className="text-xs font-bold text-[#2E7D32] uppercase tracking-wider">
-                  Bachelor&apos;s Programme Preference (B.Sc. CSIT)
-                </div>
-                <p className="text-xs text-[#6E6E73]">
-                  Select your active CSIT semester so the Bachelor&apos;s dashboard opens directly to your courses.
-                </p>
-              </div>
-              <div className="flex items-center gap-2.5 shrink-0">
+            {selectedGrade === '12' && studyStatus === 'completed' ? (
+              <div className="md:col-span-2 rounded-xl border border-[#D7E7D8] bg-[#F4F9F4] p-4">
+                <label className="block text-xs font-semibold text-[#1D1D1F] mb-2">Bachelor&apos;s Programme</label>
                 <select
-                  aria-label="Bachelor's CSIT Semester"
-                  value={bachelorSemester}
+                  value={learningTrack === 'bachelors' ? 'csit' : 'school'}
                   onChange={(e) => {
                     setIsDirty(true);
-                    setBachelorSemester(Number(e.target.value));
+                    setLearningTrack(e.target.value === 'csit' ? 'bachelors' : 'school');
                   }}
-                  className="bg-white border border-[#D2D2D7] rounded-xl px-3 py-2 text-xs font-semibold text-[#1D1D1F] focus:outline-none focus:border-[#2E7D32]"
+                  className="w-full bg-white border border-[#D2D2D7] rounded-xl px-3 py-2.5 text-xs font-semibold text-[#1D1D1F] focus:outline-none focus:border-[#2E7D32]"
                 >
-                  {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => (
-                    <option key={sem} value={sem}>
-                      Semester {sem}
-                    </option>
-                  ))}
+                  <option value="school">Continue with school learning</option>
+                  <option value="csit">B.Sc. CSIT</option>
                 </select>
-                <Link
-                  href={`/bachelors/csit/semester-${bachelorSemester}`}
-                  className="px-3 py-2 rounded-xl bg-[#2E7D32] text-white text-xs font-semibold hover:bg-[#1B5E20] transition-colors"
-                >
-                  Open Sem {bachelorSemester}
-                </Link>
+                <p className="mt-2 text-[11px] text-[#6E6E73]">Choose B.Sc. CSIT only after completing Grade 12. Your selected semester will determine the courses shown in the Bachelor&apos;s workspace.</p>
               </div>
-            </div>
+            ) : selectedGrade === '12' ? (
+              <div className="md:col-span-2 rounded-xl border border-[#E5E5EA] bg-[#F7F7F5] p-3 text-xs text-[#6E6E73]">
+                Studying Grade 12? You can explore the <Link href="/bachelors/csit" className="font-semibold text-[#2E7D32] hover:underline">B.Sc. CSIT programme</Link> without marking yourself as enrolled.
+              </div>
+            ) : null}
 
-            <div>
-              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
-                Academic Year or Batch <span className="text-[#86868B] font-normal">(Optional)</span>
-              </label>
-              <input
-                type="text"
-                value={academicYear}
-                onChange={(e) => {
-                  setIsDirty(true);
-                  setAcademicYear(e.target.value);
-                }}
-                placeholder="e.g. 2081/2082 B.S. or 2024/2025"
-                maxLength={40}
-                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
-              />
-            </div>
+
 
             <div className="md:col-span-2">
               <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
@@ -1130,204 +1031,10 @@ function ProfileContent() {
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
-                Examination Board
-              </label>
-              <input
-                type="text"
-                value={previousBoard}
-                onChange={(e) => {
-                  setIsDirty(true);
-                  setPreviousBoard(e.target.value);
-                }}
-                placeholder="e.g. SEE / SLC, NEB, CBSE"
-                maxLength={60}
-                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
-              />
-            </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
-                Previous Stream / Field
-              </label>
-              <input
-                type="text"
-                value={previousStream}
-                onChange={(e) => {
-                  setIsDirty(true);
-                  setPreviousStream(e.target.value);
-                }}
-                placeholder="e.g. General, Science, Management"
-                maxLength={60}
-                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
-                Year of Completion
-              </label>
-              <input
-                type="text"
-                value={completionYear}
-                onChange={(e) => {
-                  setIsDirty(true);
-                  setCompletionYear(e.target.value);
-                }}
-                placeholder="e.g. 2080 B.S. / 2023"
-                maxLength={40}
-                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
-              />
-            </div>
           </div>
         </div>
 
-        {/* Section 4: Learning Goals & Preferred Subjects (Optional) */}
-        <div className="bg-white rounded-3xl p-6 border border-[#E5E5EA] shadow-apple-sm space-y-5">
-          <div className="flex items-center space-x-2 border-b border-[#E5E5EA] pb-3">
-            <Target className="w-4 h-4 text-[#0071E3]" />
-            <h2 className="text-sm font-bold text-[#1D1D1F]">
-              Study Goals & Preferred Subjects <span className="text-[#86868B] font-normal text-xs">(Optional)</span>
-            </h2>
-          </div>
-
-          <div className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
-                Target Examination / Academic Goal
-              </label>
-              <select
-                value={learningGoals}
-                onChange={(e) => {
-                  setIsDirty(true);
-                  setLearningGoals(e.target.value);
-                }}
-                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2.5 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
-              >
-                <option value="">— Select Primary Goal (Optional) —</option>
-                {LEARNING_GOAL_OPTIONS.map((goal) => (
-                  <option key={goal} value={goal}>{goal}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="block text-xs font-semibold text-[#1D1D1F]">
-                  Preferred Subjects (Class {selectedGrade} • {formatStreamName(selectedGrade, selectedStream)})
-                </label>
-                <span className="text-[11px] text-[#86868B]">
-                  Click pills to select or remove
-                </span>
-              </div>
-
-              {availableSubjects.length > 0 ? (
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {availableSubjects.map((s) => {
-                    const isSelected = preferredSubjects.includes(s.name);
-                    return (
-                      <button
-                        key={s.id}
-                        type="button"
-                        onClick={() => handleToggleSubject(s.name)}
-                        className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all flex items-center space-x-1.5 border ${
-                          isSelected
-                            ? 'bg-[#0071E3] text-white border-[#0071E3] shadow-apple-xs'
-                            : 'bg-[#F5F5F7] text-[#1D1D1F] border-[#E5E5EA] hover:bg-[#E5E5EA]'
-                        }`}
-                      >
-                        {isSelected && <Check className="w-3 h-3 shrink-0" />}
-                        <span className="text-left">{s.name}</span>
-                        <span className={`text-[10px] font-semibold ${isSelected ? 'text-blue-100' : 'text-[#6E6E73]'}`}>
-                          {getSubjectCategoryLabel(s)} · {getSubjectDisplayCode(s)}
-                        </span>
-                        {s.nepaliName && (
-                          <span className={`text-[10px] ${isSelected ? 'text-blue-100' : 'text-[#86868B]'}`}>
-                            ({s.nepaliName})
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className="text-xs text-[#86868B] italic">
-                  No subjects listed for this specific combination.
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Section 5: General Region / Location (Optional) */}
-        <div className="bg-white rounded-3xl p-6 border border-[#E5E5EA] shadow-apple-sm space-y-5">
-          <div className="flex items-center space-x-2 border-b border-[#E5E5EA] pb-3">
-            <MapPin className="w-4 h-4 text-[#0071E3]" />
-            <h2 className="text-sm font-bold text-[#1D1D1F]">
-              General Location <span className="text-[#86868B] font-normal text-xs">(Optional)</span>
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div>
-              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
-                Province
-              </label>
-              <select
-                value={province}
-                onChange={(e) => {
-                  setIsDirty(true);
-                  setProvince(e.target.value);
-                }}
-                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2.5 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
-              >
-                <option value="">— Select Province (Optional) —</option>
-                {NEPAL_PROVINCES.map((p) => (
-                  <option key={p} value={p}>{p}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
-                District Name
-              </label>
-              <input
-                type="text"
-                value={district}
-                onChange={(e) => {
-                  setIsDirty(true);
-                  setDistrict(e.target.value);
-                }}
-                placeholder="e.g. Kathmandu, Kaski, Morang"
-                maxLength={50}
-                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
-                Municipality / City
-              </label>
-              <input
-                type="text"
-                value={municipality}
-                onChange={(e) => {
-                  setIsDirty(true);
-                  setMunicipality(e.target.value);
-                }}
-                placeholder="e.g. Pokhara, Bharatpur, Lalitpur"
-                maxLength={70}
-                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
-              />
-            </div>
-          </div>
-
-          <span className="text-[11px] text-[#86868B] block pt-1">
-            Broad demographic region only. Precise residential addresses or GPS locations are never requested or stored.
-          </span>
-        </div>
           </>
         )}
 
