@@ -66,6 +66,7 @@ assert.match(
 );
 
 const authContext = read('web/lib/authContext.tsx');
+const registration = read('web/app/auth/register/RegisterClient.tsx');
 const supportApi = read('web/app/api/student/support-tickets/route.ts');
 const supportClient = read('web/components/StudentSupportTickets.tsx');
 
@@ -80,6 +81,11 @@ assert.match(authContext, /preferredSubjects/, 'legacy subject preferences remai
 assert.match(authContext, /learningGoals/, 'legacy learning goals remain supported by the shared profile data layer');
 assert.match(authContext, /cleanLocation/, 'legacy location data remains backward-compatible');
 assert.match(profile, /uploadProfilePicture/, 'profile photo workflow remains in place');
+assert.match(registration, /PhoneInput/, 'registration collects the mobile number with the shared country-code control');
+assert.match(registration, /academicLevel, academicStream/, 'registration passes the chosen school grade and stream to profile creation');
+assert.match(registration, /HIGHER_SECONDARY_STREAMS\.map/, 'registration displays stream choices only from the supported stream registry');
+assert.match(authContext, /runTransaction\(db/, 'profile bootstrap creates defaults transactionally without overwriting concurrent registration data');
+assert.match(authContext, /targetGrade = '12'/, 'email registration persists a real education level instead of an unused local-only selection');
 
 assert.match(dashboard, /StudentAnalyticsSection/, 'existing dashboard analytics section remains mounted');
 assert.match(dashboard, /UserBookmark/, 'dashboard bookmark data remains in use');
