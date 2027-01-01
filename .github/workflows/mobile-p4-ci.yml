@@ -1,54 +1,77 @@
-name: P4.1 Mobile Dependency Resolution and Verification (one-time lockfile bootstrap)
+name: P4.1 Mobile CI
 
 on:
-  workflow_dispatch:
-  push:
+  pull_request:
     branches:
-      - feat/p4-mobile-auth-persistence
+      - master
     paths:
-      - "mobile/package.json"
       - "mobile/**"
-      - "shared/**"
+      - "shared/authValidation.ts"
+      - "shared/registrationSecurity.ts"
+      - "shared/subjectAcademicMetadata.ts"
+      - "shared/data/bachelors.ts"
+      - "web/lib/bachelorAuthValidation.ts"
+      - "web/lib/registrationSecurity.ts"
+      - "firestore.rules"
+      - "firebase-emulator.json"
+      - ".env.example"
       - "scripts/mobile-*.mjs"
       - "scripts/mobile-*.test.mjs"
       - "scripts/verify-mobile-p4-contract.mjs"
-      - ".github/workflows/mobile-p4-lock-generate.yml"
+      - "docs/mobile/**"
+      - ".github/workflows/mobile-p4-ci.yml"
+  push:
+    branches:
+      - master
+      - feat/p4-mobile-auth-persistence
+    paths:
+      - "mobile/**"
+      - "shared/authValidation.ts"
+      - "shared/registrationSecurity.ts"
+      - "shared/subjectAcademicMetadata.ts"
+      - "shared/data/bachelors.ts"
+      - "web/lib/bachelorAuthValidation.ts"
+      - "web/lib/registrationSecurity.ts"
+      - "firestore.rules"
+      - "firebase-emulator.json"
+      - ".env.example"
+      - "scripts/mobile-*.mjs"
+      - "scripts/mobile-*.test.mjs"
+      - "scripts/verify-mobile-p4-contract.mjs"
+      - "docs/mobile/**"
+      - ".github/workflows/mobile-p4-ci.yml"
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: nebnotes-p4-mobile-lock-${{ github.ref }}
+  group: nebnotes-p4-mobile-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
-  resolve-and-test:
-    name: Resolve mobile lockfile and run isolated P4.1 verification
+  verify-mobile:
+    name: P4.1 Firebase, SQLite and Android verification
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: mobile
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: true
+          persist-credentials: false
 
       - name: Set up Node.js 24
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '24'
           cache: npm
-          cache-dependency-path: mobile/package.json
+          cache-dependency-path: mobile/package-lock.json
 
-      - name: Remove stale SDK 51 mobile lockfile before resolution
-        run: rm -f package-lock.json
-
-      - name: Generate reproducible mobile package lockfile
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-
-      - name: Install from the resolved dependency graph
+      - name: Install reproducible mobile dependency graph
         run: npm ci --no-audit --no-fund
 
       - name: TypeScript verification
@@ -74,7 +97,7 @@ jobs:
         run: npx --yes firebase-tools@16.0.1 emulators:exec --config firebase-emulator.json --project demo-nebnotes-p4-mobile --only auth,firestore "MOBILE_FIREBASE_EMULATOR=1 npm --prefix mobile run test:firebase-emulator"
 
       - name: Expo Doctor
-        run: npx expo-doctor
+        run: npx --yes expo-doctor@1.21.9
 
       - name: Android JavaScript bundle export
         run: npx expo export --platform android --output-dir ../artifacts/mobile-p4-android-export
@@ -91,33 +114,13 @@ jobs:
       - name: Assemble Android debug APK
         run: cd android && ./gradlew --no-daemon assembleDebug
 
-      - name: Commit validated mobile package lockfile to the feature branch
-        working-directory: .
-        run: |
-          git add -f mobile/package-lock.json
-          if git diff --cached --quiet -- mobile/package-lock.json; then
-            echo "The committed mobile package lockfile is already current."
-          else
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Add reproducible mobile dependency lockfile"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          fi
-
-      - name: Upload generated mobile package lockfile
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: nebnotes-p4-mobile-package-lock
-          path: mobile/package-lock.json
-          if-no-files-found: error
-
       - name: Upload Android debug APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nebnotes-p4-android-debug-apk
           path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 14
 
       - name: Upload Android bundle export
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -125,3 +128,4 @@ jobs:
           name: nebnotes-p4-android-js-export
           path: artifacts/mobile-p4-android-export/
           if-no-files-found: error
+          retention-days: 14
