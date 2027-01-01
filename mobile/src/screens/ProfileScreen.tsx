@@ -11,6 +11,7 @@ import { useRouter } from 'expo-router';
 import { THEME } from '../theme';
 import { mobileStore } from '../store';
 import { useAuth } from '../auth/AuthContext';
+import { isMobileBachelorProfile } from '../auth/profileCompletion';
 
 export const ProfileScreen: React.FC = () => {
   const router = useRouter();
@@ -129,7 +130,7 @@ export const ProfileScreen: React.FC = () => {
         <View style={styles.avatarCircle}>
           <Text style={styles.avatarText}>{signedInStudent ? (profile?.displayName?.trim()?.[0]?.toUpperCase() || 'S') : 'G'}</Text>
         </View>
-        <Text style={styles.title}>{signedInStudent ? (profile?.displayName || 'Student') : 'Guest Student'}</Text>
+        <Text style={styles.title}>{signedInStudent ? (profile?.fullName || profile?.displayName || 'Student') : 'Guest Student'}</Text>
         <Text style={styles.subtitle}>
           {signedInStudent ? (profile?.email || user?.email || '') : 'Browse public learning materials without signing in.'}
         </Text>
@@ -179,12 +180,12 @@ export const ProfileScreen: React.FC = () => {
           <Text style={styles.cardTitle}>Student profile</Text>
           <ProfileRow label="Account status" value={profile?.accountStatus || 'Not confirmed'} />
           <ProfileRow label="Mobile number" value={profile?.phoneNumber || 'Required'} />
-          <ProfileRow label="Learning track" value={profile?.preferences?.learningTrack === 'bachelors' ? 'Bachelor / CSIT' : 'School'} />
+          <ProfileRow label="Learning track" value={isMobileBachelorProfile(profile) ? 'Bachelor / CSIT' : 'School'} />
           {profile?.preferences?.targetGrade && <ProfileRow label="Class" value={profile.preferences.targetGrade} />}
           {profile?.preferences?.targetStream && <ProfileRow label="Stream" value={profile.preferences.targetStream} />}
           {profile?.programme && <ProfileRow label="Programme" value={profile.programme.toUpperCase()} />}
-          {typeof profile?.selectedSemester === 'number' && <ProfileRow label="Current semester" value={String(profile.selectedSemester)} />}
-          {profile?.currentCollege && <ProfileRow label="College" value={profile.currentCollege} />}
+          {typeof (profile?.selectedSemester ?? profile?.preferences?.bachelorSemester) === 'number' && <ProfileRow label="Current semester" value={String(profile.selectedSemester ?? profile.preferences?.bachelorSemester)} />}
+          {(profile?.currentCollege || profile?.education?.currentSchool) && <ProfileRow label="College" value={profile.currentCollege || profile.education?.currentSchool || ''} />}
           {profile?.previousEducation && <ProfileRow label="Previous education" value={profile.previousEducation} />}
           {profile?.previousCollege && <ProfileRow label="Previous college" value={profile.previousCollege} />}
           {needsProfileCompletion && (
