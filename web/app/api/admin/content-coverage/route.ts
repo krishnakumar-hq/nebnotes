@@ -585,7 +585,6 @@ function csitD1Candidate(
     id,
     canonicalId: csitSourceIdentity(sourceLink?.sourceId || id),
     programme: 'csit',
-    sourceIdentifier: sourceLink?.sourceId || id,
     title: text(row.title) || id,
     category,
     state: status,
