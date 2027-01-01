@@ -19,6 +19,27 @@ const SearchModal = dynamic(
   { ssr: false },
 );
 
+const Hero3DScene = dynamic(
+  () => import('../components/3d/Hero3DScene').then((module) => module.Hero3DScene),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-[300px] w-full items-center justify-center sm:h-[380px] lg:h-[440px]" aria-hidden="true">
+        <svg viewBox="0 0 320 220" className="h-full w-full max-w-[25rem]" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M160 78C124 53 83 48 43 61V151C86 138 125 144 160 167C195 144 234 138 277 151V61C237 48 196 53 160 78Z" fill="#FFFFFF" stroke="#2E7D32" strokeWidth="4"/>
+          <path d="M160 78V167" stroke="#235F35" strokeWidth="4"/>
+          <path d="M67 82L138 103M67 105L138 126M182 103L253 82M182 126L253 105" stroke="#A9C3AD" strokeWidth="3" strokeLinecap="round"/>
+        </svg>
+      </div>
+    ),
+  },
+);
+const HomepageScrollStory = dynamic(
+  () => import('../components/motion/HomepageScrollStory').then((module) => module.HomepageScrollStory),
+  { ssr: false },
+);
+
+
 export default function HomePage({ initialToday, gradeExplorer }: { initialToday: HomepageDateLabels; gradeExplorer: React.ReactNode }) {
   const [today, setToday] = useState<HomepageDateLabels>(initialToday);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -73,104 +94,153 @@ export default function HomePage({ initialToday, gradeExplorer }: { initialToday
 
   return (
     <div className="site-home min-h-screen selection:bg-[#2E7D32]/15 selection:text-[#2E7D32]">
-      {/* Hero: Clear value proposition, focused search, and direct curriculum entry */}
-      <section className="relative pt-10 pb-14 sm:pt-16 sm:pb-20 px-4 sm:px-6 lg:px-8 border-b border-[#E5E5EA] bg-gradient-to-b from-white via-[#FCFCFE] to-[#F5F5F7]/50">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-              <h1 className="text-4xl sm:text-5xl lg:text-[58px] font-bold text-[#1D1D1F] tracking-tight leading-[1.08]">
-                <span>Learn Clearly.</span> <br className="hidden sm:inline" />
-                <span className="text-[#2E7D32]">Practice Smartly.</span>
+      <HomepageScrollStory />
+      {/* Hero: same learning pathways, now led by the brand's 3D study object */}
+      <section
+        data-scroll-story="hero"
+        className="relative overflow-hidden border-b border-[#D5E0D7] bg-[var(--surface-canvas)]"
+      >
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+          <div className="absolute -right-28 -top-32 h-[30rem] w-[30rem] rounded-full bg-white/65 blur-3xl" />
+          <div className="absolute -bottom-32 left-[38%] h-72 w-72 rounded-full bg-[#2E7D32]/[0.055] blur-3xl" />
+        </div>
+
+        <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-16">
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+            <div className="space-y-6 text-center lg:col-span-7 lg:text-left">
+              <h1
+                data-scroll-story-item
+                className="mx-auto max-w-[13ch] text-[var(--color-foreground)] [font-size:var(--font-size-hero)] font-bold leading-[1.06] tracking-[-0.045em] lg:mx-0"
+              >
+                <span className="block">Learn Clearly.</span>
+                <span className="block text-[var(--color-primary)]">Practice Smartly.</span>
               </h1>
 
-              <p className="text-[17px] sm:text-lg text-[#51645A] max-w-xl mx-auto lg:mx-0 font-normal leading-relaxed">
+              <p
+                data-scroll-story-item
+                className="mx-auto max-w-xl text-[17px] font-normal leading-relaxed text-[#51645A] sm:text-lg lg:mx-0"
+              >
                 Curriculum-linked notes, worked solutions, and practice questions for Grades 6–12 and TU B.Sc. CSIT.
               </p>
 
-              <div className="pt-1 max-w-xl mx-auto lg:mx-0">
+              <div data-scroll-story-item className="mx-auto max-w-xl pt-2 lg:mx-0">
                 <button
                   type="button"
                   aria-haspopup="dialog"
                   aria-label="Search grades, subjects, chapters, or questions"
                   onClick={() => openSearch()}
-                  className="homepage-search-trigger w-full cursor-pointer bg-white hover:bg-[#F5F5F7] border border-[#D2D2D7] hover:border-[#2E7D32] rounded-full p-2.5 sm:p-3 flex items-center justify-between text-left transition-all duration-200 shadow-apple-sm group"
+                  className="homepage-search-trigger group flex w-full cursor-pointer items-center justify-between rounded-full border border-[#D5E0D7] bg-white p-4 text-left shadow-apple-sm transition-all duration-200 hover:border-[#2E7D32] hover:bg-[#F8FBF8] sm:p-4"
                 >
-                  <div className="flex items-center space-x-3 pl-2">
-                    <Search className="w-4 h-4 text-[#51645A] group-hover:text-[#2E7D32] transition-colors" />
-                    <span className="text-[14px] text-[#51645A] group-hover:text-[#1D1D1F] font-normal">
+                  <span className="flex items-center space-x-4 pl-2">
+                    <Search className="h-4 w-4 text-[#51645A] transition-colors group-hover:text-[#2E7D32]" />
+                    <span className="text-[14px] font-normal text-[#51645A] transition-colors group-hover:text-[#172A20]">
                       Search grades, subjects, chapters, or questions...
                     </span>
-                  </div>
+                  </span>
+                  <span className="mr-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#F1F5F0] text-[#2E7D32] transition-transform group-hover:translate-x-0.5">
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </span>
                 </button>
               </div>
 
-              <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3">
-                <Link prefetch={false}
+              <div data-scroll-story-item className="flex flex-wrap items-center justify-center gap-4 pt-2 lg:justify-start">
+                <Link
+                  prefetch={false}
                   href="/grades"
-                  className="homepage-explore-grades-link inline-flex items-center space-x-2 border border-[#B8DCC6] bg-white hover:bg-[#F1F7F3] hover:border-[#8FBFA0] text-[#246B45] px-6 py-3 rounded-full text-[14px] font-semibold transition-all shadow-apple-sm hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
+                  className="homepage-explore-grades-link inline-flex min-h-12 items-center justify-center space-x-2 rounded-full border border-[#B8DCC6] bg-white hover:bg-[#F1F7F3] px-6 py-4 text-[14px] font-semibold text-[#246B45] shadow-apple-sm transition-all hover:-translate-y-0.5 hover:border-[#8FBFA0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
                 >
                   <span>Explore All Grades (6–12)</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="h-4 w-4" />
                 </Link>
-                <Link prefetch={false}
+                <Link
+                  prefetch={false}
                   href="/bachelors/csit"
-                  className="inline-flex items-center space-x-2 bg-[#2E7D32] hover:bg-[#1B5E20] text-white px-5 py-3 rounded-full text-[14px] font-semibold transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
+                  className="inline-flex min-h-12 items-center justify-center space-x-2 rounded-full bg-[#2E7D32] hover:bg-[#1B5E20] text-white px-6 py-4 text-[14px] font-semibold transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
                 >
                   <span>TU B.Sc. CSIT</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
             </div>
 
-            <div className="lg:col-span-5 flex flex-col items-center justify-center">
-              <section aria-labelledby="quick-start-heading" className="homepage-date-quick-card w-full max-w-md rounded-3xl border border-[#D5E0D7] bg-white p-5 shadow-apple-sm sm:p-6">
-                <div className="flex flex-col items-center gap-1.5 text-center">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/neb-notes-logo-optimized.webp" alt="NEB Notes Nepal official logo" width={32} height={32} className="h-8 w-8 rounded-full object-contain" />
-                  <div className="space-y-0.5">
-                    <h2 id="quick-start-heading" className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#51645A]">
-                      TODAY&apos;S DATE · आजको मिति
-                    </h2>
-                    <p className="text-sm font-semibold leading-5 text-[#172A20]" aria-live="polite">
-                      {today.englishDate}
-                    </p>
-                    <p className="font-nepali text-sm font-semibold leading-5 text-[#172A20]">
-                      {today.nepaliDate}
-                    </p>
-                  </div>
-                </div>
-                <nav aria-label="Quick learning links" className="mt-3 divide-y divide-[#D5E0D7] border-y border-[#D5E0D7]">
-                  <Link prefetch={false} href="/subjects" className="group flex min-h-11 items-center justify-between gap-3 py-2.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]">
-                    <span className="flex items-center gap-3">
-                      <BookOpen className="h-4 w-4 shrink-0 text-[#2E7D32]" aria-hidden="true" />
-                      <span className="text-sm font-semibold text-[#172A20]">Chapter Notes</span>
-                    </span>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-[#2E7D32] transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                  </Link>
-                  <Link prefetch={false} href="/solutions?type=mcq#question-bank-mcq-practice" className="group flex min-h-11 items-center justify-between gap-3 py-2.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]">
-                    <span className="flex items-center gap-3">
-                      <ListChecks className="h-4 w-4 shrink-0 text-[#2E7D32]" aria-hidden="true" />
-                      <span className="text-sm font-semibold text-[#172A20]">Practice Questions</span>
-                    </span>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-[#2E7D32] transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                  </Link>
-                  <Link prefetch={false} href="/contact#contact-neb-notes" className="group flex min-h-11 items-center justify-between gap-3 py-2.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]">
-                    <span className="flex items-center gap-3">
-                      <Mail className="h-4 w-4 shrink-0 text-[#2E7D32]" aria-hidden="true" />
-                      <span className="text-sm font-semibold text-[#172A20]">Contact Us</span>
-                    </span>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-[#2E7D32] transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                  </Link>
-                </nav>
-              </section>
+            <div data-scroll-story-item className="relative isolate mx-auto flex w-full max-w-[34rem] items-center justify-center lg:col-span-5 lg:max-w-none">
+              <div className="pointer-events-none absolute inset-x-4 inset-y-8 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(46,125,50,0.12),rgba(241,245,240,0)_68%)]" aria-hidden="true" />
+              <div className="relative z-10 w-full">
+                <Hero3DScene />
+              </div>
             </div>
           </div>
+
+          <section aria-labelledby="quick-start-heading" data-scroll-story-item className="homepage-date-quick-card mt-8 grid gap-4 lg:grid-cols-[minmax(15rem,0.82fr)_minmax(0,1.8fr)]">
+            <div
+              className="homepage-date-quick-panel flex min-w-0 items-center gap-4 rounded-[24px] border border-[#D5E0D7] bg-white p-4 shadow-apple-sm sm:p-6"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/neb-notes-logo-optimized.webp"
+                alt="NEB Notes Nepal official logo"
+                width={40}
+                height={40}
+                className="h-10 w-10 shrink-0 rounded-full object-contain"
+              />
+              <div className="min-w-0 space-y-2">
+                <h2 id="quick-start-heading" className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#51645A]">
+                  TODAY&apos;S DATE · आजको मिति
+                </h2>
+                <p className="text-sm font-semibold leading-5 text-[#172A20]" aria-live="polite">
+                  {today.englishDate}
+                </p>
+                <p className="font-nepali text-sm font-semibold leading-5 text-[#172A20]">
+                  {today.nepaliDate}
+                </p>
+              </div>
+            </div>
+
+            <nav
+              aria-label="Quick learning links"
+              className="homepage-date-quick-links grid min-w-0 grid-cols-1 gap-2 rounded-[24px] border border-[#D5E0D7] bg-white p-2 shadow-apple-sm sm:grid-cols-3"
+            >
+              <Link
+                prefetch={false}
+                href="/subjects"
+                className="group flex min-h-12 items-center justify-between gap-4 rounded-2xl px-4 py-4 text-left transition-colors hover:bg-[#F1F5F0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
+              >
+                <span className="flex items-center gap-4">
+                  <BookOpen className="h-4 w-4 shrink-0 text-[#2E7D32]" aria-hidden="true" />
+                  <span className="text-sm font-semibold text-[#172A20]">Chapter Notes</span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-[#2E7D32] transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </Link>
+              <Link
+                prefetch={false}
+                href="/solutions?type=mcq#question-bank-mcq-practice"
+                className="group flex min-h-12 items-center justify-between gap-4 rounded-2xl px-4 py-4 text-left transition-colors hover:bg-[#F1F5F0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
+              >
+                <span className="flex items-center gap-4">
+                  <ListChecks className="h-4 w-4 shrink-0 text-[#2E7D32]" aria-hidden="true" />
+                  <span className="text-sm font-semibold text-[#172A20]">Practice Questions</span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-[#2E7D32] transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </Link>
+              <Link
+                prefetch={false}
+                href="/contact#contact-neb-notes"
+                className="group flex min-h-12 items-center justify-between gap-4 rounded-2xl px-4 py-4 text-left transition-colors hover:bg-[#F1F5F0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E7D32]"
+              >
+                <span className="flex items-center gap-4">
+                  <Mail className="h-4 w-4 shrink-0 text-[#2E7D32]" aria-hidden="true" />
+                  <span className="text-sm font-semibold text-[#172A20]">Contact Us</span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-[#2E7D32] transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </Link>
+            </nav>
+          </section>
         </div>
       </section>
 
       {/* Compact Grade 6–12 Entry */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 sm:mb-8 gap-2">
+      <section data-scroll-story="grades" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <div data-scroll-story-item className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 sm:mb-8 gap-2">
           <div>
             <h2 className="text-2xl sm:text-3xl font-bold text-[#1D1D1F] tracking-tight">
               Browse by Grade
@@ -188,14 +258,14 @@ export default function HomePage({ initialToday, gradeExplorer }: { initialToday
           </Link>
         </div>
 
-        {gradeExplorer}
+        <div data-scroll-story-item>{gradeExplorer}</div>
       </section>
 
       {/* Current Notices (excludes archived/expired notices) */}
       {currentNotices.length > 0 && (
-        <section className="border-t border-[#D5E0D7] bg-[#F1F5F0] py-10 sm:py-12">
+        <section data-scroll-story="notices" className="border-t border-[#D5E0D7] bg-[#F1F5F0] py-10 sm:py-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
-            <div className="flex items-center justify-between gap-4">
+            <div data-scroll-story-item className="flex items-center justify-between gap-4">
               <h2 className="text-xl sm:text-2xl font-bold text-[#172A20] tracking-tight">
                 Current Notices
               </h2>
@@ -204,7 +274,7 @@ export default function HomePage({ initialToday, gradeExplorer }: { initialToday
                 <ChevronRight className="w-4 h-4" />
               </Link>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div data-scroll-story-item className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {currentNotices.map((notice) => (
                 <Link prefetch={false}
                   key={notice.id}

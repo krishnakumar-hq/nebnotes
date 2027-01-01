@@ -23,10 +23,11 @@ test('every public sitemap route loads in dark mode and meets text contrast thre
   const routes = [...new Set(sitemapPaths)];
   expect(routes.length, 'The sitemap must contain a substantial public route inventory').toBeGreaterThan(200);
 
+  // Keep at most two live route scanners. The sitemap contains hundreds of
+  // routes with several heavy lesson bundles; four simultaneous tabs can exhaust
+  // Firefox's CI worker memory before the final representative route assertions.
   const scanPages = [
     page,
-    await page.context().newPage(),
-    await page.context().newPage(),
     await page.context().newPage(),
   ];
   const failures: Array<{ route: string; reason: string; contrast?: unknown[] }> = [];
