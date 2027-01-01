@@ -20,7 +20,15 @@ function LoginContent() {
   // Enforce strictly relative URLs starting with a single '/' to prevent open redirect vulnerabilities
   const returnUrl = sanitizeReturnUrl(rawReturnUrl, '/');
 
-  const { user, loading: authLoading, signInWithEmail, signInWithGoogle, isConfigured } = useAuth();
+  const {
+    user,
+    loading: authLoading,
+    profileLoading,
+    needsProfileCompletion,
+    signInWithEmail,
+    signInWithGoogle,
+    isConfigured,
+  } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -38,15 +46,21 @@ function LoginContent() {
   // Existing sessions should not see the sign-in form again. Wait for Firebase
   // to finish restoring the session before choosing the safe destination.
   useEffect(() => {
-    if (authLoading || loading || googleLoading || !user) return;
+    if (authLoading || profileLoading || loading || googleLoading || !user) return;
 
-    // Keep an explicit, safe destination from protected pages. A direct visit to
-    // the student login portal should open the signed-in student's own profile.
+    // Existing sessions are not interrupted while the account is restored. Once
+    // its profile is available, collect a missing or invalid required phone number.
+    if (needsProfileCompletion) {
+      router.replace(`/auth/complete-profile?returnUrl=${encodeURIComponent(returnUrl || '/profile')}`);
+      return;
+    }
+
+    // A direct visit to sign-in opens the signed-in student's own profile.
     const destination = rawReturnUrl && !returnUrl.startsWith('/auth/login')
       ? returnUrl
       : '/profile';
     router.replace(destination);
-  }, [authLoading, loading, googleLoading, user, rawReturnUrl, returnUrl, router]);
+  }, [authLoading, profileLoading, needsProfileCompletion, loading, googleLoading, user, rawReturnUrl, returnUrl, router]);
 
   const completeLoginNavigation = async (targetPath: string, isNewBachelorUser = false) => {
     const currentUser = auth.currentUser;
@@ -110,8 +124,11 @@ function LoginContent() {
 
       // 2. Sign in with Firebase
       setEmailLoginStage('Signing in securely…');
-      await signInWithEmail(email.trim(), password, rememberMe);
-      if (returnUrl.startsWith('/bachelors') && auth.currentUser && !auth.currentUser.emailVerified) {
+      const signInResult = await signInWithEmail(email.trim(), password, rememberMe);
+      if (signInResult.needsPhone) {
+        const track = returnUrl.startsWith('/bachelors') ? '&track=bachelors' : '';
+        router.replace(`/auth/complete-profile?returnUrl=${encodeURIComponent(returnUrl)}${track}`);
+      } else if (returnUrl.startsWith('/bachelors') && auth.currentUser && !auth.currentUser.emailVerified) {
         router.push(`/auth/verify-email?returnUrl=${encodeURIComponent(returnUrl)}`);
       } else {
         await completeLoginNavigation(returnUrl);
@@ -146,7 +163,10 @@ function LoginContent() {
 
     try {
       const result = await signInWithGoogle();
-      if (returnUrl.startsWith('/bachelors') && result.isNewUser) {
+      if (result.needsPhone) {
+        const track = returnUrl.startsWith('/bachelors') ? '&track=bachelors' : '';
+        router.replace(`/auth/complete-profile?returnUrl=${encodeURIComponent(returnUrl)}${track}`);
+      } else if (returnUrl.startsWith('/bachelors') && result.isNewUser) {
         await completeLoginNavigation(
           `/auth/complete-profile?track=bachelors&returnUrl=${encodeURIComponent(returnUrl)}`,
           true
