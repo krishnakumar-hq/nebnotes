@@ -3944,3 +3944,59 @@ html[data-theme="dark"] .lesson-content-callout .math-content .lesson-paragraph 
 html[data-theme="dark"] .g12-english [class~="text-[#B54708]"] {
   color: #ffd7a8 !important;
 }
+
+
+/* Dark-mode completion for standalone Grade 11 Physics Chapter 16. Its legacy
+   sky palette uses text-sky-700/800 over pastel sky surfaces, so scope the
+   semantic foreground and card surfaces instead of changing the light theme. */
+html[data-theme="dark"] .physics-chapter16-hub {
+  background-color: #101a14 !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .physics-chapter16-hub :is(
+  [class~="text-sky-950"], [class~="text-sky-900"], [class~="text-sky-800"],
+  [class~="text-sky-700"], [class~="text-sky-600"]
+) {
+  color: #b7dbef !important;
+}
+html[data-theme="dark"] .physics-chapter16-hub :is(
+  [class~="bg-white"], [class~="bg-white/95"], [class~="bg-[#F8FAFC]"],
+  [class~="bg-slate-50"], [class~="bg-slate-50/60"], [class~="bg-slate-50/70"]
+) {
+  background-color: #18251c !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .physics-chapter16-hub :is(
+  [class~="bg-sky-50"], [class~="bg-sky-50/50"], [class~="bg-sky-50/40"],
+  [class~="bg-sky-50/70"], [class~="bg-sky-50/80"]
+) {
+  background-color: #172f40 !important;
+  border-color: #405b6b !important;
+}
+
+/* Standalone Computer Science unit pages keep a custom violet paper palette.
+   Give the whole hub a dark reading surface so the global breadcrumb text
+   tokens never land on the old light #F8F7FF page background. */
+html[data-theme="dark"] .computer-unit-hub {
+  background-color: #101a14 !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .computer-unit-hub :is(
+  [class~="bg-[#F8F7FF]"], [class~="bg-white"], [class~="bg-white/90"],
+  [class~="bg-slate-100"], [class~="bg-slate-50"]
+) {
+  background-color: #18251c !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .computer-unit-hub :is(
+  [class~="text-[#5B4BCE]"], [class~="text-[#40359B]"],
+  [class~="text-indigo-600"], [class~="text-indigo-700"]
+) {
+  color: #d5c5ff !important;
+}
+html[data-theme="dark"] .computer-unit-hub .site-breadcrumb__link {
+  color: #d2ddd5 !important;
+}
+html[data-theme="dark"] .computer-unit-hub .site-breadcrumb__current {
+  color: #e6eee8 !important;
+}
