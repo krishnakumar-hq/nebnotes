@@ -863,7 +863,11 @@ However, the shared data layer does not automatically mean that every feature is
 | TypeScript | Mobile application and data types. |
 | Expo Router | Mobile route structure. |
 | React Navigation | Tab and screen navigation. |
-| Expo SecureStore | Secure storage integration used by the mobile Supabase client. |
+| Firebase JavaScript SDK 13.1.0 | Shared Firebase Authentication project and Firestore student profiles. |
+| AsyncStorage 1.23.1 | Firebase React Native Auth persistence adapter. |
+| Expo SQLite 14.0.6 (`expo-sqlite/legacy`) | Versioned local bookmark and learning-progress database. |
+| Expo AuthSession / WebBrowser | Optional Google OAuth flow when platform client IDs are configured. |
+| Expo SecureStore | Available for future small secrets; Firebase Auth manages session persistence through its supported adapter. |
 
 The mobile application has its own screens, components, and theme. Its current state and authentication limitations are explained in the Mobile Application section below.
 
@@ -923,68 +927,47 @@ The key must remain on the server or in the appropriate encrypted hosting secret
 
 The curated question database remains useful even when generative AI is not configured.
 
-### G. Supabase: retained integration and migration files
+### G. Supabase: retained web integration and migration files
 
-The repository also contains:
+The repository retains Supabase dependencies, web integration code, and PostgreSQL migration files from earlier work. They are not used as the mobile student identity provider.
 
-- A Supabase JavaScript client.
-- Supabase dependencies.
-- Supabase PostgreSQL migration files.
-- A mobile Supabase client implementation.
-
-These files are part of the codebase, but their presence alone does not prove that Supabase currently powers the primary website authentication, content database, or student synchronisation.
-
-The current web authentication implementation uses Firebase, and the web analytics implementation uses Cloudflare D1.
-
-Supabase-specific functionality should be described as active only after its runtime configuration, data flow, security policies, and end-to-end behaviour have been verified.
+The website and Android application use the existing Firebase project for student authentication and the users/{uid} Firestore profile. Mobile bookmarks and completion records use local SQLite storage; they are not stored in Supabase or D1 analytics.
 
 ---
 
-## 12. Mobile Application: Current Scope and Limitations
+## 12. Mobile Application: P4.1 Authentication and Local Learning State
 
-The repository includes an Android-compatible Expo / React Native application with the package identity:
+The repository includes an Expo / React Native application with the existing Android package identity:
 
-`com.nebnotes.nepal`
+**com.nebnotes.nepal**
 
-The current mobile source contains screens for:
+P4.1 keeps the existing Expo SDK 51 and React Native 0.74.5 application and connects it to the same Firebase identity and student profile used by the website.
 
-- Home.
-- Notes.
-- Quiz and flashcards.
-- Saved resources.
-- Profile.
-- Question solver.
-- Mathematical testing.
+### Authentication and profile
 
-The mobile application is intended to make learning material easier to access on Android devices.
+- Email/password registration and login use the existing Firebase Authentication project.
+- Firebase Auth persistence is initialized with the React Native AsyncStorage adapter; the app does not manually store passwords or refresh tokens.
+- Email verification, resend, password-reset request, logout, session restoration, and Firebase account error handling are implemented.
+- Google sign-in is shown only when an Android, iOS, or web OAuth client ID is supplied to the Expo config.
+- Student profiles are read from **users/{uid}**. The Firebase UID comes from the active Firebase Auth session, and the mobile app fails closed when the profile UID, role, or accountStatus is not valid.
+- Missing legacy profiles are bootstrapped only after the existing **/api/auth/profile-bootstrap** account-status check succeeds.
+- School and CSIT profile completion follow separate forms. Existing CSIT **users/{uid}/bachelor_state/default** data is read and preserved. Profile completion updates only `currentSemester` and `updatedAt` when the document exists; saved course, resource and completed-unit lists are retained.
 
-### What is already represented in the source
+### Local learning storage
 
-- Expo-based application structure.
-- Mobile navigation.
-- Shared curriculum imports.
-- Notes and question access.
-- Quiz and flashcard interfaces.
-- A saved-resource screen.
-- A profile screen.
-- A separate deterministic solver interface.
-- Mobile analytics event integration.
+- Expo SQLite stores bookmarks, chapter/unit completion, last-opened resources, and curriculum context in a versioned database.
+- Guest records and each Firebase UID use separate local ownership partitions.
+- Guest-to-account transfer is explicit, deduplicated, transactional, timestamp-preserving, and marked idempotently.
+- A failed merge rolls back and leaves guest records intact. Sign-out switches to the guest partition without deleting the signed-out account's records.
+- School and CSIT records retain separate academic context.
 
-### What must not be overstated
+### Boundaries and remaining limitations
 
-The current mobile implementation is not yet equivalent to a fully synchronised, production-ready offline learning application.
+P4.1 does **not** implement cross-device synchronization, protected-content downloads, an offline download manager, or P4.2/P4.3 features. SQLite data is local to one installation; it must not be described as cloud-synced.
 
-In particular:
+Google OAuth remains disabled until valid platform client IDs and redirect configuration are supplied. The repository's existing mobile preview workflow also requires an EAS project ID and an Expo token before it can submit an APK build. An Android JavaScript bundle export is not equivalent to a device-tested APK.
 
-- The current mobile store uses in-memory state for bookmarks and completed chapters.
-- That state is not a durable offline database and may be lost when the app restarts.
-- The profile screen displays a guest account and sign-in/register controls, but those controls are not yet connected to functioning authentication actions.
-- The mobile Supabase client exists, but the presence of the client does not establish working account synchronisation.
-- The mobile solver is a separate deterministic implementation, not proof that the website's Gemini-based solver is running on mobile.
-
-These areas need implementation and end-to-end testing before the project claims persistent offline storage or working cross-device student synchronisation.
-
----
+The mobile app continues to allow guest access to public learning materials. Firebase authentication is only required for account-specific profile features and future protected actions.
 
 ## 13. Admin Portal, Developer Area, and Content Governance
 
@@ -1200,11 +1183,13 @@ npm run start
 
 Use an Android emulator or a compatible Expo Go setup to inspect the mobile application.
 
-Run the mobile TypeScript check with:
+Run the mobile TypeScript and local-data tests with:
 
-```bash
+~~~bash
 npm run typecheck
-```
+npm run test:learning
+npm run test:mobile-contract
+~~~
 
 ---
 
@@ -1227,6 +1212,28 @@ NEXT_PUBLIC_FIREBASE_APP_ID=
 ```
 
 Firebase public web configuration values are not substitutes for Firebase security rules or server-side authorisation.
+
+### Mobile Firebase and Google OAuth configuration
+
+The mobile app reads its own Expo build-time values. Use the same Firebase project as the website; do not add a separate Supabase student account:
+
+~~~env
+EXPO_PUBLIC_FIREBASE_API_KEY=
+EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=nebnotes-nepal.firebaseapp.com
+EXPO_PUBLIC_FIREBASE_PROJECT_ID=nebnotes-nepal
+EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=505598000315
+EXPO_PUBLIC_FIREBASE_APP_ID=
+EXPO_PUBLIC_API_BASE_URL=https://nebnotes.pages.dev
+EXPO_PUBLIC_TURNSTILE_SITE_KEY=
+
+# Optional: Google sign-in stays hidden unless an applicable OAuth client ID is supplied.
+EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID=
+EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID=
+EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=
+~~~
+
+Firebase's client API key and OAuth client IDs are application configuration, not server authorisation. Never put a Firebase Admin service-account key, private OAuth secret, Cloudflare token, or server-side secret in an EXPO_PUBLIC_* variable. Configure build-time values in the appropriate local environment or EAS environment.
+
 
 ### Cloudflare Turnstile
 
@@ -1332,14 +1339,12 @@ The following priorities reflect the current repository implementation and the a
 - Distinguish curriculum structure from actual published learning resources.
 - Count verified resources accurately.
 
-### 2. Mobile authentication and persistent storage
+### 2. Mobile P4.1 follow-up work
 
-- Connect the mobile sign-in and registration controls to real authentication actions.
-- Decide on and implement one supported account and synchronisation architecture.
-- Replace temporary in-memory bookmarks and progress with durable local persistence.
-- Provide proper offline resource handling.
-- Test data restoration after app restarts.
-- Verify account synchronisation before advertising it.
+- Configure and verify the Android Google OAuth client ID and redirect URI on a real development build.
+- Link the existing Expo app to an EAS project before producing a signed preview APK.
+- Complete platform-level Firebase emulator/device testing for registration, session restoration, verification, account restriction, and profile completion.
+- Keep P4.2 resource downloads and P4.3 cross-device synchronization separate from the completed local P4.1 store.
 
 ### 3. Content-authoring experience
 

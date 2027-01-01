@@ -1,0 +1,90 @@
+name: P4.1 Mobile Dependency Resolution and Verification (temporary)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/p4-mobile-auth-persistence
+    paths:
+      - "mobile/package.json"
+      - "mobile/**"
+      - "shared/**"
+      - "scripts/mobile-*.mjs"
+      - "scripts/mobile-*.test.mjs"
+      - "scripts/verify-mobile-p4-contract.mjs"
+      - ".github/workflows/mobile-p4-lock-generate.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nebnotes-p4-mobile-lock-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  resolve-and-test:
+    name: Resolve mobile lockfile and run isolated P4.1 verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: mobile/package.json
+
+      - name: Generate reproducible mobile package lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Install from the resolved dependency graph
+        run: npm ci --no-audit --no-fund
+
+      - name: TypeScript verification
+        run: npm run typecheck
+
+      - name: ESLint verification
+        run: npm run lint
+
+      - name: Local SQLite and authentication contract tests
+        run: npm run test:learning
+
+      - name: Static mobile architecture contract
+        run: npm run test:mobile-contract
+
+      - name: Set up Java 21 for Firestore Emulator
+        uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165 # v5.0.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Verify Firebase Auth and Firestore using isolated emulators
+        run: npx --yes firebase-tools@16.0.1 emulators:exec --config firebase-emulator.json --project demo-nebnotes-p4-mobile --only auth,firestore "MOBILE_FIREBASE_EMULATOR=1 npm run test:firebase-emulator"
+
+      - name: Expo Doctor
+        run: npx expo-doctor
+
+      - name: Android JavaScript bundle export
+        run: npx expo export --platform android --output-dir ../artifacts/mobile-p4-android-export
+
+      - name: Upload generated mobile package lockfile
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nebnotes-p4-mobile-package-lock
+          path: mobile/package-lock.json
+          if-no-files-found: error
+
+      - name: Upload Android bundle export
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nebnotes-p4-android-js-export
+          path: artifacts/mobile-p4-android-export/
+          if-no-files-found: error

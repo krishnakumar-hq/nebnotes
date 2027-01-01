@@ -9,7 +9,6 @@ import {
 import { THEME } from '../theme';
 import { useLocalSearchParams } from 'expo-router';
 import { mobileStore } from '../store';
-import { ChapterNote } from '../../../shared';
 import { MathRendererMobile } from '../components/MathRendererMobile';
 import { trackMobileEvent } from '../lib/analytics';
 
@@ -18,82 +17,148 @@ interface NotesScreenProps {
 }
 
 export const NotesScreen: React.FC<NotesScreenProps> = ({ initialSubjectId = 'g12-sci-physics' }) => {
-  // Retrieve navigation params
-  const { gradeId, subjectId } = useLocalSearchParams();
-  // If a specific subjectId is provided via route, override initialSubjectId
-  const effectiveSubjectId = subjectId ?? initialSubjectId;
-
-  const [selectedSubjectId, setSelectedSubjectId] = useState(initialSubjectId);
+  const { subjectId } = useLocalSearchParams();
+  const routeSubjectId = typeof subjectId === 'string' ? subjectId : initialSubjectId;
+  const [selectedSubjectId, setSelectedSubjectId] = useState(routeSubjectId);
   const currentSubject = mobileStore.getSubjectById(selectedSubjectId);
   const activeGrade = currentSubject?.grade || '12';
   const [selectedChapterId, setSelectedChapterId] = useState<string | null>(null);
+  const [savedState, setSavedState] = useState(false);
+  const [doneState, setDoneState] = useState(false);
+  const [actionBusy, setActionBusy] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
-    setSelectedSubjectId(initialSubjectId);
-    const subChapters = mobileStore.getChapters(initialSubjectId);
+    setSelectedSubjectId(routeSubjectId);
+    const subChapters = mobileStore.getChapters(routeSubjectId);
     setSelectedChapterId(subChapters[0]?.id || null);
-  }, [initialSubjectId]);
+  }, [routeSubjectId]);
 
   const subjects = mobileStore.getSubjects(activeGrade);
   const chapters = mobileStore.getChapters(selectedSubjectId);
   const activeChapterNote = selectedChapterId ? mobileStore.getChapterNote(selectedChapterId) : null;
-  const isSaved = activeChapterNote ? mobileStore.isBookmarked(activeChapterNote.id) : false;
-  const isDone = selectedChapterId ? mobileStore.isChapterCompleted(selectedChapterId) : false;
-
-  const [savedState, setSavedState] = useState(isSaved);
-  const [doneState, setDoneState] = useState(isDone);
-
-  const handleToggleBookmark = () => {
-    if (!activeChapterNote) return;
-    const newState = mobileStore.toggleBookmark({
-      resourceId: activeChapterNote.id,
-      title: activeChapterNote.title,
-      type: 'notes',
-    });
-    setSavedState(newState);
+  const noteResourceId = selectedChapterId ? `note-${selectedChapterId}` : null;
+  const academicContext = {
+    track: 'school' as const,
+    grade: activeGrade,
+    stream: currentSubject?.stream,
+    subjectId: selectedSubjectId,
+    chapterId: selectedChapterId || undefined,
+    title: activeChapterNote?.title || (selectedChapterId ? mobileStore.getChapterTitle(selectedChapterId) : ''),
   };
 
-  const handleToggleDone = () => {
-    if (!selectedChapterId) return;
-    const newState = mobileStore.toggleChapterCompleted(selectedChapterId);
-    setDoneState(newState);
-    if (newState) {
-      void trackMobileEvent({
-        eventType: 'lesson_completed',
-        subjectId: selectedSubjectId,
-        unitId: selectedChapterId,
-        lessonId: selectedChapterId,
-        grade: activeGrade,
-        progressPercent: 100,
+  useEffect(() => {
+    let active = true;
+    let unsubscribe: (() => void) | undefined;
+    const refresh = async () => {
+      if (!selectedChapterId || !noteResourceId) {
+        if (active) {
+          setSavedState(false);
+          setDoneState(false);
+        }
+        return;
+      }
+      try {
+        const [saved, done] = await Promise.all([
+          mobileStore.isBookmarked(noteResourceId),
+          mobileStore.isChapterCompleted(selectedChapterId),
+        ]);
+        if (active) {
+          setSavedState(saved);
+          setDoneState(done);
+        }
+      } catch (error) {
+        if (active) setActionError((error as Error).message || 'Learning state could not be loaded.');
+      }
+    };
+    void refresh();
+    void mobileStore.subscribe(() => { void refresh(); }).then((stop) => {
+      if (active) unsubscribe = stop;
+      else stop();
+    }).catch((error) => {
+      if (active) setActionError((error as Error).message || 'Learning storage is unavailable.');
+    });
+    if (selectedChapterId && activeChapterNote && noteResourceId) {
+      void mobileStore.recordLastOpened({
+        resourceId: noteResourceId,
+        resourceType: 'notes',
+        title: activeChapterNote.title,
+        context: academicContext,
+      }).catch((error) => {
+        if (active) setActionError((error as Error).message || 'Could not update last-opened resource.');
       });
+    }
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
+  }, [selectedChapterId, selectedSubjectId, noteResourceId, activeChapterNote?.title]);
+
+  const handleToggleBookmark = async () => {
+    if (!activeChapterNote || !noteResourceId) return;
+    setActionBusy(true);
+    setActionError(null);
+    try {
+      const next = await mobileStore.toggleBookmark({
+        resourceId: noteResourceId,
+        title: activeChapterNote.title,
+        type: 'notes',
+        context: academicContext,
+      });
+      setSavedState(next);
+    } catch (error) {
+      setActionError((error as Error).message || 'Could not update this bookmark.');
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  const handleToggleDone = async () => {
+    if (!selectedChapterId) return;
+    setActionBusy(true);
+    setActionError(null);
+    try {
+      const next = await mobileStore.toggleChapterCompleted(selectedChapterId, academicContext);
+      setDoneState(next);
+      if (next) {
+        void trackMobileEvent({
+          eventType: 'lesson_completed',
+          subjectId: selectedSubjectId,
+          unitId: selectedChapterId,
+          lessonId: selectedChapterId,
+          grade: activeGrade,
+          progressPercent: 100,
+        });
+      }
+    } catch (error) {
+      setActionError((error as Error).message || 'Could not update chapter completion.');
+    } finally {
+      setActionBusy(false);
     }
   };
 
   return (
     <View style={styles.container}>
-      {/* Subject Tab Scroll */}
       <View style={styles.subjectTabs}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.subjectTabsContent}>
-          {subjects.map((s) => (
+          {subjects.map((subject) => (
             <TouchableOpacity
-              key={s.id}
+              key={subject.id}
               onPress={() => {
-                setSelectedSubjectId(s.id);
-                const subChapters = mobileStore.getChapters(s.id);
-                setSelectedChapterId(subChapters[0]?.id || null);
+                setSelectedSubjectId(subject.id);
+                const subjectChapters = mobileStore.getChapters(subject.id);
+                setSelectedChapterId(subjectChapters[0]?.id || null);
               }}
               style={[
                 styles.subjectTabPill,
-                selectedSubjectId === s.id && styles.subjectTabPillActive,
+                selectedSubjectId === subject.id && styles.subjectTabPillActive,
               ]}
             >
-              <Text
-                style={[
-                  styles.subjectTabPillText,
-                  selectedSubjectId === s.id && styles.subjectTabPillTextActive,
-                ]}
-              >
-                {s.name}
+              <Text style={[
+                styles.subjectTabPillText,
+                selectedSubjectId === subject.id && styles.subjectTabPillTextActive,
+              ]}>
+                {subject.name}
               </Text>
             </TouchableOpacity>
           ))}
@@ -101,30 +166,23 @@ export const NotesScreen: React.FC<NotesScreenProps> = ({ initialSubjectId = 'g1
       </View>
 
       <ScrollView style={styles.scrollArea} contentContainerStyle={styles.scrollContent}>
-        {/* Chapter Selector Dropdown / Row */}
         <View style={styles.chapterSelectorRow}>
           <Text style={styles.sectionHeading}>Units & Chapters</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 6 }}>
-            {chapters.map((c) => (
+            {chapters.map((chapter) => (
               <TouchableOpacity
-                key={c.id}
-                onPress={() => {
-                  setSelectedChapterId(c.id);
-                  setSavedState(mobileStore.isBookmarked(`note-${c.id}`));
-                  setDoneState(mobileStore.isChapterCompleted(c.id));
-                }}
+                key={chapter.id}
+                onPress={() => setSelectedChapterId(chapter.id)}
                 style={[
                   styles.chapterPill,
-                  selectedChapterId === c.id && styles.chapterPillActive,
+                  selectedChapterId === chapter.id && styles.chapterPillActive,
                 ]}
               >
-                <Text
-                  style={[
-                    styles.chapterPillText,
-                    selectedChapterId === c.id && styles.chapterPillTextActive,
-                  ]}
-                >
-                  Unit {c.number}: {c.title.split(':')[0]}
+                <Text style={[
+                  styles.chapterPillText,
+                  selectedChapterId === chapter.id && styles.chapterPillTextActive,
+                ]}>
+                  Unit {chapter.number}: {chapter.title.split(':')[0]}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -133,96 +191,83 @@ export const NotesScreen: React.FC<NotesScreenProps> = ({ initialSubjectId = 'g1
 
         {activeChapterNote ? (
           <View style={styles.readerCard}>
-            {/* Action Bar */}
             <View style={styles.actionBar}>
               <TouchableOpacity
                 style={[styles.actionBtn, doneState && styles.actionBtnActive]}
-                onPress={handleToggleDone}
+                onPress={() => { void handleToggleDone(); }}
+                disabled={actionBusy}
               >
                 <Text style={[styles.actionBtnText, doneState && styles.actionBtnTextActive]}>
                   {doneState ? '✓ Completed' : '○ Mark Done'}
                 </Text>
               </TouchableOpacity>
-
               <TouchableOpacity
                 style={[styles.actionBtn, savedState && styles.actionBtnActive]}
-                onPress={handleToggleBookmark}
+                onPress={() => { void handleToggleBookmark(); }}
+                disabled={actionBusy}
               >
                 <Text style={[styles.actionBtnText, savedState && styles.actionBtnTextActive]}>
-                  {savedState ? '★ Saved Offline' : '☆ Save Note'}
+                  {savedState ? '★ Saved' : '☆ Save Note'}
                 </Text>
               </TouchableOpacity>
             </View>
-
-            {/* Title */}
+            {actionError && <Text accessibilityRole="alert" style={{ color: '#9F1239', fontSize: 11, marginBottom: 10 }}>{actionError}</Text>}
             <Text style={styles.noteTitle}>{activeChapterNote.title}</Text>
             <Text style={styles.verifiedTag}>
               Verified Status: {activeChapterNote.status.toUpperCase()} • CDC Curriculum
             </Text>
-
-            {/* Summary */}
             <View style={styles.summaryBox}>
               <Text style={styles.summaryLabel}>CHAPTER SUMMARY</Text>
               <Text style={styles.summaryText}>{activeChapterNote.summary}</Text>
             </View>
-
-            {/* Introduction */}
             <View style={styles.sectionBlock}>
               <Text style={styles.sectionTitle}>1. Introduction</Text>
               <MathRendererMobile content={activeChapterNote.introduction} />
             </View>
-
-            {/* Definitions */}
             {activeChapterNote.definitions.length > 0 && (
               <View style={styles.sectionBlock}>
                 <Text style={styles.sectionTitle}>2. Key Definitions</Text>
-                {activeChapterNote.definitions.map((def, idx) => (
-                  <View key={idx} style={styles.definitionItem}>
+                {activeChapterNote.definitions.map((definition, index) => (
+                  <View key={index} style={styles.definitionItem}>
                     <Text style={styles.defTerm}>
-                      • {def.term} {def.nepaliTerm ? `(${def.nepaliTerm})` : ''}
+                      • {definition.term} {definition.nepaliTerm ? `(${definition.nepaliTerm})` : ''}
                     </Text>
-                    <MathRendererMobile content={def.definition} />
+                    <MathRendererMobile content={definition.definition} />
                   </View>
                 ))}
               </View>
             )}
-
-            {/* Essential Formulas */}
             {activeChapterNote.formulas.length > 0 && (
               <View style={styles.sectionBlock}>
                 <Text style={styles.sectionTitle}>3. Mathematical Relations</Text>
-                {activeChapterNote.formulas.map((f, idx) => (
-                  <View key={idx} style={styles.formulaItem}>
-                    <Text style={styles.formulaName}>[ {f.name} ]</Text>
-                    <MathRendererMobile content={f.latex} isBlock />
-                    <MathRendererMobile content={f.explanation} />
+                {activeChapterNote.formulas.map((formula, index) => (
+                  <View key={index} style={styles.formulaItem}>
+                    <Text style={styles.formulaName}>[ {formula.name} ]</Text>
+                    <MathRendererMobile content={formula.latex} isBlock />
+                    <MathRendererMobile content={formula.explanation} />
                   </View>
                 ))}
               </View>
             )}
-
-            {/* Step-by-Step Example */}
             {activeChapterNote.stepByStepExamples.length > 0 && (
               <View style={styles.sectionBlock}>
                 <Text style={styles.sectionTitle}>4. Model Solved Problem</Text>
-                {activeChapterNote.stepByStepExamples.map((ex, idx) => (
-                  <View key={idx} style={styles.exampleBox}>
-                    <MathRendererMobile content={ex.problemStatement} />
+                {activeChapterNote.stepByStepExamples.map((example, index) => (
+                  <View key={index} style={styles.exampleBox}>
+                    <MathRendererMobile content={example.problemStatement} />
                     <View style={styles.exampleSteps}>
                       <Text style={styles.exampleStepsLabel}>Working Solution Steps:</Text>
-                      {ex.solutionSteps.map((st, sIdx) => (
-                        <MathRendererMobile key={sIdx} content={st} />
+                      {example.solutionSteps.map((step, stepIndex) => (
+                        <MathRendererMobile key={stepIndex} content={step} />
                       ))}
                     </View>
                     <View style={styles.exampleAnswerBox}>
-                      <Text style={styles.exampleAnswerText}>Answer: {ex.finalAnswer}</Text>
+                      <Text style={styles.exampleAnswerText}>Answer: {example.finalAnswer}</Text>
                     </View>
                   </View>
                 ))}
               </View>
             )}
-
-            {/* Attribution / Provenance */}
             <View style={styles.provenanceBox}>
               <Text style={styles.provenanceTitle}>Content Provenance & Verification</Text>
               <Text style={styles.provenanceText}>

@@ -1,3 +1,5 @@
+export * from './authValidation';
+export * from './registrationSecurity';
 export * from './types';
 export * from './data/curriculum';
 export * from './data/resourceDocuments';
