@@ -873,7 +873,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
-  // 4. Complete Profile (Phone Number, Date of Birth, or Grade/Stream)
+  // 4. Complete Profile (required phone number and, when applicable, school grade/stream)
   const completeProfile = async (
     phone: string,
     targetGrade?: string,
@@ -1257,7 +1257,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         if (typeof safeUpdates.preferences.targetGrade === 'string' && allowedGrades.includes(safeUpdates.preferences.targetGrade.trim())) {
           mergedPrefs.targetGrade = safeUpdates.preferences.targetGrade.trim();
         }
-        const allowedStreams = ['science', 'management', 'general'];
+        const allowedStreams = [...HIGHER_SECONDARY_STREAMS, 'general'];
         if (typeof safeUpdates.preferences.targetStream === 'string' && allowedStreams.includes(safeUpdates.preferences.targetStream.trim())) {
           mergedPrefs.targetStream = safeUpdates.preferences.targetStream.trim();
         }
