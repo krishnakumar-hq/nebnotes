@@ -1,7 +1,7 @@
 'use client';
 
 
-import React, { useState, useEffect, useMemo, Suspense } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../lib/authContext';
@@ -9,8 +9,7 @@ import { useToast } from '../../components/ui/motion/ToastProvider';
 import { PhoneInput } from '../../components/PhoneInput';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { ProfilePhotoUploader } from '../../components/ProfilePhotoUploader';
-import { dataStore } from '../../lib/dataStore';
-import { HIGHER_SECONDARY_STREAMS, getSubjectCategoryLabel, getSubjectDisplayCode } from '../../../shared/subjectAcademicMetadata';
+import { HIGHER_SECONDARY_STREAMS } from '../../../shared/subjectAcademicMetadata';
 import {
   NEPAL_BACHELOR_COLLEGES,
   PREVIOUS_EDUCATION_SUGGESTIONS,
@@ -22,16 +21,11 @@ import {
 } from '../../lib/bachelorAuthValidation';
 import {
   User,
-  Mail,
-  Phone,
   LogOut,
   AlertTriangle,
   CheckCircle2,
   BookOpen,
   GraduationCap,
-  MapPin,
-  Target,
-  Sparkles,
   Loader2,
   RefreshCw,
   Save,
@@ -43,30 +37,11 @@ import {
   ArrowRight,
 } from 'lucide-react';
 
-const NEPAL_PROVINCES = [
-  'Koshi Province',
-  'Madhesh Province',
-  'Bagmati Province',
-  'Gandaki Province',
-  'Lumbini Province',
-  'Karnali Province',
-  'Sudurpashchim Province',
-];
-
-const LEARNING_GOAL_OPTIONS = [
-  'NEB Board Examination (A+ Preparation)',
-  'SEE Secondary Board Examination',
-  'Engineering Entrance (IOE / Pulchowk)',
-  'Medical Entrance (CEE / MECEE)',
-  'Management & CMAT / CA Foundation',
-  'Concept Mastery & Homework Practice',
-  'Competitive / Self-Paced Learning',
-];
-
 const PREVIOUS_QUALIFICATION_OPTIONS = [
   'SEE (Class 10 / SLC Passed)',
   'BLE (Class 8 / Basic Level Exam Passed)',
   'Class 11 (NEB First Year Completed)',
+  'Grade 12 (+2 / NEB Completed)',
   'Primary / Basic Level (Class 1-7)',
   'Other / Equivalent Qualification',
 ];
@@ -106,30 +81,17 @@ function ProfileContent() {
   const [selectedGrade, setSelectedGrade] = useState('12');
   const [selectedStream, setSelectedStream] = useState('science');
   const [currentSchool, setCurrentSchool] = useState('');
-  const [academicYear, setAcademicYear] = useState('');
   const [studyStatus, setStudyStatus] = useState<'currently_studying' | 'completed' | 'gap_year' | 'on_break'>('currently_studying');
 
   // Previous education
   const [previousGrade, setPreviousGrade] = useState('');
   const [previousSchool, setPreviousSchool] = useState('');
-  const [previousStream, setPreviousStream] = useState('');
-  const [previousBoard, setPreviousBoard] = useState('');
-  const [completionYear, setCompletionYear] = useState('');
-
-  // Learning preferences
-  const [preferredSubjects, setPreferredSubjects] = useState<string[]>([]);
-  const [learningGoals, setLearningGoals] = useState('');
   const [learningTrack, setLearningTrack] = useState<'school' | 'bachelors'>('school');
   const [bachelorSemester, setBachelorSemester] = useState<number>(1);
   const [currentCollege, setCurrentCollege] = useState('');
   const [previousEducation, setPreviousEducation] = useState('');
   const [previousCollege, setPreviousCollege] = useState('');
   const [photoUploading, setPhotoUploading] = useState(false);
-
-  // Location
-  const [province, setProvince] = useState('');
-  const [district, setDistrict] = useState('');
-  const [municipality, setMunicipality] = useState('');
 
   // Sync inputs when profile loads or updates (only if user hasn't started typing a draft)
   useEffect(() => {
@@ -145,15 +107,9 @@ function ProfileContent() {
           : 'science')
         : 'general');
       setCurrentSchool(profile.education?.currentSchool || '');
-      setAcademicYear(profile.education?.academicYear || '');
       setStudyStatus(profile.education?.studyStatus || 'currently_studying');
       setPreviousGrade(profile.education?.previousGrade || '');
       setPreviousSchool(profile.education?.previousSchool || '');
-      setPreviousStream(profile.education?.previousStream || '');
-      setPreviousBoard(profile.education?.previousBoard || '');
-      setCompletionYear(profile.education?.completionYear || '');
-      setPreferredSubjects(profile.preferences?.preferredSubjects || []);
-      setLearningGoals(profile.preferences?.learningGoals || '');
       setLearningTrack(
         profile.bachelorProfileCompleted
           ? 'bachelors'
@@ -165,18 +121,10 @@ function ProfileContent() {
       setCurrentCollege(profile.currentCollege || '');
       setPreviousEducation(profile.previousEducation || '');
       setPreviousCollege(profile.previousCollege || '');
-      setProvince(profile.location?.province || '');
-      setDistrict(profile.location?.district || '');
-      setMunicipality(profile.location?.municipality || '');
     } else if (user && !profile && !isDirty) {
       setDisplayName(user.displayName || '');
     }
   }, [profile, user, isDirty]);
-
-  // Dynamically filter available subjects by selected grade & stream from actual curriculum
-  const availableSubjects = useMemo(() => {
-    return dataStore.getSubjects(selectedGrade, selectedStream);
-  }, [selectedGrade, selectedStream]);
 
   // Handle grade change
   const handleGradeChange = (newGrade: string) => {
@@ -189,17 +137,6 @@ function ProfileContent() {
     } else {
       setSelectedStream('general');
     }
-  };
-
-  // Toggle preferred subject selection
-  const handleToggleSubject = (subjectName: string) => {
-    setIsDirty(true);
-    setPreferredSubjects((prev) => {
-      if (prev.includes(subjectName)) {
-        return prev.filter((s) => s !== subjectName);
-      }
-      return [...prev, subjectName];
-    });
   };
 
   // Resend verification email
@@ -261,15 +198,9 @@ function ProfileContent() {
           : 'science')
         : 'general');
       setCurrentSchool(profile.education?.currentSchool || '');
-      setAcademicYear(profile.education?.academicYear || '');
       setStudyStatus(profile.education?.studyStatus || 'currently_studying');
       setPreviousGrade(profile.education?.previousGrade || '');
       setPreviousSchool(profile.education?.previousSchool || '');
-      setPreviousStream(profile.education?.previousStream || '');
-      setPreviousBoard(profile.education?.previousBoard || '');
-      setCompletionYear(profile.education?.completionYear || '');
-      setPreferredSubjects(profile.preferences?.preferredSubjects || []);
-      setLearningGoals(profile.preferences?.learningGoals || '');
       setLearningTrack(
         profile.bachelorProfileCompleted
           ? 'bachelors'
@@ -281,9 +212,6 @@ function ProfileContent() {
       setCurrentCollege(profile.currentCollege || '');
       setPreviousEducation(profile.previousEducation || '');
       setPreviousCollege(profile.previousCollege || '');
-      setProvince(profile.location?.province || '');
-      setDistrict(profile.location?.district || '');
-      setMunicipality(profile.location?.municipality || '');
     }
   };
 
@@ -463,20 +391,6 @@ function ProfileContent() {
       case '6': return 'Class 6 (Basic Level)';
       default: return `Class ${grade || '12'}`;
     }
-  };
-
-  const formatStreamName = (grade?: string, stream?: string) => {
-    if (grade === '11' || grade === '12') {
-      const labels: Record<string, string> = {
-        science: 'Science Stream',
-        management: 'Management Stream',
-        humanities: 'Humanities & Social Sciences',
-        education: 'Education Stream',
-        law: 'Law Stream',
-      };
-      return labels[stream || 'science'] || 'Science Stream';
-    }
-    return 'General Curriculum (Single Track)';
   };
 
   const getGradeHref = (grade?: string) => {
@@ -919,23 +833,6 @@ function ProfileContent() {
                 <option value="currently_studying">Currently Enrolled & Studying</option>
                 <option value="completed">Completed / Graduated Grade</option>
                 <option value="gap_year">Gap Year / Exam Preparation / Self Study</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
-                Primary Learning Track
-              </label>
-              <select
-                value={learningTrack}
-                onChange={(e) => {
-                  setIsDirty(true);
-                  setLearningTrack(e.target.value as 'school' | 'bachelors');
-                }}
-                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2.5 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#2E7D32]"
-              >
-                <option value="school">School Learning (Grades 6–12)</option>
-                <option value="bachelors">Bachelor&apos;s (B.Sc. CSIT)</option>
               </select>
             </div>
 
