@@ -1,4 +1,4 @@
-name: P4.1 Mobile Dependency Resolution and Verification (temporary)
+name: P4.1 Mobile Dependency Resolution and Verification (one-time lockfile bootstrap)
 
 on:
   workflow_dispatch:
@@ -15,7 +15,7 @@ on:
       - ".github/workflows/mobile-p4-lock-generate.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: nebnotes-p4-mobile-lock-${{ github.ref }}
@@ -33,7 +33,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: false
+          persist-credentials: true
 
       - name: Set up Node.js 24
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -90,6 +90,19 @@ jobs:
 
       - name: Assemble Android debug APK
         run: cd android && ./gradlew --no-daemon assembleDebug
+
+      - name: Commit validated mobile package lockfile to the feature branch
+        working-directory: .
+        run: |
+          git add -f mobile/package-lock.json
+          if git diff --cached --quiet -- mobile/package-lock.json; then
+            echo "The committed mobile package lockfile is already current."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Add reproducible mobile dependency lockfile"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
 
       - name: Upload generated mobile package lockfile
         if: always()
