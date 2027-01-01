@@ -592,8 +592,10 @@ async function runSecurityRegressionSuite() {
       studentLoginSrc.includes("let destination = sanitizeReturnUrl(targetPath, '/')") &&
         !studentLoginSrc.includes('void targetPath') &&
         studentLoginSrc.includes('if (authLoading || profileLoading || loading || googleLoading || !user) return;') &&
-        studentLoginSrc.includes('if (needsProfileCompletion)'),
-      'login preserves safe return destinations, waits for profile initialization and avoids redirect races during active sign-in'
+        studentLoginSrc.includes('if (needsProfileCompletion)') &&
+        studentLoginSrc.includes('if (isSubmittingRef.current || loading) return;') &&
+        studentLoginSrc.includes('if (isGoogleSigningInRef.current || googleLoading) return;'),
+      'login preserves safe return destinations, waits for profile initialization and prevents redirect/submission races during active sign-in'
     );
 
     // Rate limiting on verify-turnstile
