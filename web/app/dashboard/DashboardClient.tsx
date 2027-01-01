@@ -28,7 +28,6 @@ import {
   GraduationCap,
   Clock,
   BookOpen,
-  Sparkles,
   Loader2,
   GripVertical,
 } from 'lucide-react';
@@ -184,13 +183,23 @@ function DashboardContent() {
     };
   }, [user?.uid]);
 
+  const hasBachelorProgramme = Boolean(
+    profile?.bachelorProfileCompleted ||
+    profile?.preferences?.learningTrack === 'bachelors'
+  );
+  const hasCompletedGrade12 = profile?.preferences?.targetGrade === '12' &&
+    profile?.education?.studyStatus === 'completed';
+  const canOpenBachelorWorkspace = hasBachelorProgramme || hasCompletedGrade12;
+
   useEffect(() => {
-    if (searchParams.get('tab') === 'bachelors') {
+    if (searchParams.get('tab') === 'bachelors' && canOpenBachelorWorkspace) {
       setActiveTab('bachelors');
     } else if (profile?.preferences?.learningTrack === 'bachelors' && !searchParams.get('tab')) {
       setActiveTab('bachelors');
+    } else {
+      setActiveTab('school');
     }
-  }, [searchParams, profile?.preferences?.learningTrack]);
+  }, [searchParams, profile?.preferences?.learningTrack, canOpenBachelorWorkspace]);
 
   const targetGrade = profile?.preferences?.targetGrade;
   const activeSchoolSubjects = targetGrade
@@ -508,19 +517,21 @@ function DashboardContent() {
           <span>School Learning (Grades 6–12)</span>
         </button>
 
-        <button
-          type="button"
-          aria-pressed={activeTab === 'bachelors'}
-          onClick={() => setActiveTab('bachelors')}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
-            activeTab === 'bachelors'
-              ? 'bg-[#2E7D32] text-white'
-              : 'bg-white border border-[#E5E5EA] text-[#1D1D1F] hover:bg-[#F5F5F7]'
-          }`}
-        >
-          <GraduationCap className="w-4 h-4" />
-          <span>Bachelor&apos;s (B.Sc. CSIT)</span>
-        </button>
+        {canOpenBachelorWorkspace ? (
+          <button
+            type="button"
+            aria-pressed={activeTab === 'bachelors'}
+            onClick={() => setActiveTab('bachelors')}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
+              activeTab === 'bachelors'
+                ? 'bg-[#2E7D32] text-white'
+                : 'bg-white border border-[#E5E5EA] text-[#1D1D1F] hover:bg-[#F5F5F7]'
+            }`}
+          >
+            <GraduationCap className="w-4 h-4" />
+            <span>Bachelor&apos;s (B.Sc. CSIT)</span>
+          </button>
+        ) : null}
       </div>
 
       {activeTab === 'school' ? (
@@ -773,29 +784,6 @@ function DashboardContent() {
               </div>
             ) : <p className="rounded-xl bg-white p-4 text-xs text-nepal-slate">No course records are available for this semester.</p>}
           </section>
-
-          {/* Saved CSIT Courses */}
-
-          <div className="bg-white rounded-2xl p-5 sm:p-6 border border-[#E5E5EA] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <span className="text-xs font-bold text-[#2E7D32] uppercase tracking-wider">
-                Active Bachelor&apos;s Programme
-              </span>
-              <h2 className="text-lg font-bold text-[#1D1D1F]">
-                {activeBachelorSem ? `B.Sc. CSIT — Semester ${activeBachelorSem}` : 'B.Sc. CSIT — Choose a semester'}
-              </h2>
-              <p className="text-xs text-[#6E6E73]">
-                {bachelorState.completedUnitIds.length} syllabus units marked studied across CSIT courses.
-              </p>
-            </div>
-            <Link
-              href={activeBachelorSem ? `/bachelors/csit/semester-${activeBachelorSem}` : '/bachelors/csit'}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2E7D32] hover:bg-[#1B5E20] text-white text-xs font-semibold shrink-0"
-            >
-              <span>{activeBachelorSem ? `Open Semester ${activeBachelorSem}` : 'Choose a semester'}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
 
           {/* Saved CSIT Courses */}
           <div className="space-y-3">
