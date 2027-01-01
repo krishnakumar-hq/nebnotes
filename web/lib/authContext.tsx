@@ -8,6 +8,7 @@ import {
   signInWithPopup,
   browserPopupRedirectResolver,
   GoogleAuthProvider,
+  getAdditionalUserInfo,
   signOut,
   sendEmailVerification,
   sendPasswordResetEmail,
@@ -834,6 +835,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     await setPersistence(auth, browserLocalPersistence);
     const cred = await signInWithPopup(auth, provider, browserPopupRedirectResolver);
     const googleUser = cred.user;
+    const isNewGoogleAccount = getAdditionalUserInfo(cred)?.isNewUser === true;
     clearPrivateStudyCache(googleUser.uid);
     setUser(cloneFirebaseUser(googleUser));
     setProfile((prev) =>
@@ -859,12 +861,69 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
 
     if (docSnap.exists()) {
-      const existing = docSnap.data() as UserProfile;
+      let existing = docSnap.data() as UserProfile;
+      if (isNewGoogleAccount) {
+        // The auth-state listener may have transactionally created a default
+        // profile before this registration handler read Firestore. Firebase's
+        // explicit isNewUser result distinguishes that case from a returning
+        // student, so persist the newly selected grade/stream without replacing
+        // a phone number or any other profile fields saved concurrently.
+        existing = await runTransaction(db, async (transaction) => {
+          const latestSnapshot = await transaction.get(userDocRef);
+          if (!latestSnapshot.exists()) {
+            const nowIso = new Date().toISOString();
+            const newProfile: UserProfile = {
+              uid: googleUser.uid,
+              displayName: googleUser.displayName || 'Student',
+              email: googleUser.email || '',
+              phoneNumber: '',
+              phoneVerified: false,
+              role: 'student',
+              accountStatus: 'active',
+              accountStatusUpdatedAt: nowIso,
+              createdAt: nowIso,
+              updatedAt: nowIso,
+              photoURL: googleUser.photoURL || undefined,
+              preferences: {
+                targetGrade: ['6', '7', '8', '9', '10', '11', '12'].includes(targetGrade) ? targetGrade : '12',
+                targetStream: (targetGrade === '11' || targetGrade === '12') &&
+                  HIGHER_SECONDARY_STREAMS.includes(targetStream as (typeof HIGHER_SECONDARY_STREAMS)[number])
+                    ? targetStream
+                    : (targetGrade === '11' || targetGrade === '12') ? 'science' : 'general',
+              },
+              education: { studyStatus: 'currently_studying' },
+            };
+            transaction.set(userDocRef, removeUndefined(newProfile), { merge: true });
+            return newProfile;
+          }
+          const current = latestSnapshot.data() as UserProfile;
+          const grade = ['6', '7', '8', '9', '10', '11', '12'].includes(targetGrade) ? targetGrade : '12';
+          const stream = (grade === '11' || grade === '12') &&
+            HIGHER_SECONDARY_STREAMS.includes(targetStream as (typeof HIGHER_SECONDARY_STREAMS)[number])
+              ? targetStream
+              : (grade === '11' || grade === '12') ? 'science' : 'general';
+          const updated: UserProfile = {
+            ...current,
+            updatedAt: new Date().toISOString(),
+            preferences: {
+              ...(current.preferences || {}),
+              targetGrade: grade,
+              targetStream: stream,
+            },
+            education: {
+              ...(current.education || {}),
+              studyStatus: current.education?.studyStatus || 'currently_studying',
+            },
+          };
+          transaction.set(userDocRef, removeUndefined(updated), { merge: true });
+          return updated;
+        });
+      }
       const phoneCheck = validateAndNormalizePhoneNumber(existing.phoneNumber || '');
       const needsPhone = !phoneCheck.valid || !phoneCheck.value;
       setProfile(existing);
       setNeedsProfileCompletion(needsPhone);
-      return { isNewUser: false, needsPhone };
+      return { isNewUser: isNewGoogleAccount, needsPhone };
     } else {
       // First-time Google user. A timeout or failed read is handled above and
       // must never be treated as proof that this is a new account.
