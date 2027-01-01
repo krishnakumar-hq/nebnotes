@@ -507,8 +507,10 @@ async function runSecurityRegressionSuite() {
       'utf8'
     );
     assert.ok(
-      studentLoginSrc.includes('if (authLoading || loading || googleLoading || !user) return;'),
-      'student login waits for Firebase session initialization before redirecting'
+      studentLoginSrc.includes('if (authLoading || profileLoading || loading || googleLoading || !user) return;') &&
+        studentLoginSrc.includes('if (needsProfileCompletion)') &&
+        studentLoginSrc.includes('/auth/complete-profile?returnUrl='),
+      'student login waits for Firebase and Firestore profile initialization, then routes incomplete accounts through required phone completion'
     );
     assert.ok(
       studentLoginSrc.includes("rawReturnUrl && !returnUrl.startsWith('/auth/login')") &&
@@ -589,8 +591,11 @@ async function runSecurityRegressionSuite() {
     assert.ok(
       studentLoginSrc.includes("let destination = sanitizeReturnUrl(targetPath, '/')") &&
         !studentLoginSrc.includes('void targetPath') &&
-        studentLoginSrc.includes('authLoading || loading || googleLoading || !user'),
-      'login preserves safe return destinations and avoids redirect races during active sign-in'
+        studentLoginSrc.includes('if (authLoading || profileLoading || loading || googleLoading || !user) return;') &&
+        studentLoginSrc.includes('if (needsProfileCompletion)') &&
+        studentLoginSrc.includes('if (isSubmittingRef.current || loading) return;') &&
+        studentLoginSrc.includes('if (isGoogleSigningInRef.current || googleLoading) return;'),
+      'login preserves safe return destinations, waits for profile initialization and prevents redirect/submission races during active sign-in'
     );
 
     // Rate limiting on verify-turnstile

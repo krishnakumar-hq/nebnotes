@@ -277,29 +277,20 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
   const sectionNavigationOverrideRef = useRef<'notes' | 'questions' | 'important' | 'mcqs' | null>(null);
   const activateSectionFromNavigation = (
     section: 'notes' | 'questions' | 'important' | 'mcqs',
-    targetId: string,
-    event: React.MouseEvent<HTMLAnchorElement>,
   ) => {
-    event.preventDefault();
+    // Keep the current-section state in React, but leave fragment updates and
+    // target scrolling to the browser's native anchor behavior. This avoids
+    // competing with Next.js' patched History API in Firefox.
     sectionNavigationOverrideRef.current = section;
     setActiveLearningSection(section);
 
-    const target = document.getElementById(targetId);
-    if (!target) return;
-
-    const nextHash = `#${targetId}`;
-    if (window.location.hash !== nextHash) {
-      window.history.pushState(null, '', nextHash);
-    }
-
-    // Temporarily disable the root's site-wide smooth-scroll CSS so a fresh
-    // section selection cancels any in-flight animation and lands immediately.
-    // scrollIntoView still honors scroll-margin-top in every supported engine.
+    // Preserve the reader's immediate section jumps even when the site-wide
+    // stylesheet enables smooth scrolling. The anchor's native fragment
+    // navigation runs after this click handler and honors scroll-margin-top.
     const scrollingElement = document.documentElement;
     const previousScrollBehavior = scrollingElement.style.getPropertyValue('scroll-behavior');
     const previousScrollBehaviorPriority = scrollingElement.style.getPropertyPriority('scroll-behavior');
     scrollingElement.style.setProperty('scroll-behavior', 'auto', 'important');
-    target.scrollIntoView({ behavior: 'auto', block: 'start' });
     window.requestAnimationFrame(() => {
       if (
         scrollingElement.style.getPropertyValue('scroll-behavior') !== 'auto'
@@ -1228,8 +1219,8 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
               {note?.lessonText && (
                 <a
                   href="#section-lesson-text"
-                  onClick={(event) => {
-                    activateSectionFromNavigation('notes', 'section-lesson-text', event);
+                  onClick={() => {
+                    activateSectionFromNavigation('notes');
                     setSelectedType('all');
                     setSelectedSection('all');
                     setSelectedExercise('all');
@@ -1245,8 +1236,8 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
               {allChapterQuestions.length > 0 && (
                 <a
                   href="#section-questions"
-                  onClick={(event) => {
-                    activateSectionFromNavigation('questions', 'section-questions', event);
+                  onClick={() => {
+                    activateSectionFromNavigation('questions');
                     setSelectedType('all');
                     setSelectedSection('all');
                     setSelectedExercise('all');
@@ -1271,9 +1262,9 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
                     <a
                       key={tab.value}
                       href="#section-questions"
-                      onClick={(event) => {
+                      onClick={() => {
                         setSelectedType(tab.value);
-                        activateSectionFromNavigation('questions', 'section-questions', event);
+                        activateSectionFromNavigation('questions');
                       }}
                       aria-current={active ? 'location' : undefined}
                       data-active={active}
@@ -1286,7 +1277,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
               {chapterImportantQuestions.length > 0 && (
                 <a
                   href="#section-important"
-                  onClick={(event) => activateSectionFromNavigation('important', 'section-important', event)}
+                  onClick={() => activateSectionFromNavigation('important')}
                   aria-current={activeLearningSection === 'important' ? 'location' : undefined}
                   data-active={activeLearningSection === 'important'}
                   className="chapter-section-nav__item shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors"
@@ -1296,7 +1287,7 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
               )}
               <a
                 href="#section-mcqs"
-                onClick={(event) => activateSectionFromNavigation('mcqs', 'section-mcqs', event)}
+                onClick={() => activateSectionFromNavigation('mcqs')}
                 aria-current={activeLearningSection === 'mcqs' ? 'location' : undefined}
                 data-active={activeLearningSection === 'mcqs'}
                 className="chapter-section-nav__item shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors"

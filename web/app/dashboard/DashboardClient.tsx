@@ -3,7 +3,7 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import { AnimatePresence, Reorder, useDragControls, useReducedMotion } from 'framer-motion';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { StudentAnalyticsSection } from '../../components/StudentAnalyticsSection';
 import { StudentIssueReport } from '../../components/StudentIssueReport';
@@ -28,7 +28,6 @@ import {
   GraduationCap,
   Clock,
   BookOpen,
-  Sparkles,
   Loader2,
   GripVertical,
 } from 'lucide-react';
@@ -113,10 +112,11 @@ function SortableSavedCourseCard({
 }
 
 function DashboardContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const initialTab = searchParams.get('tab') === 'bachelors' ? 'bachelors' : 'school';
 
-  const { user, profile, loading: authLoading } = useAuth();
+  const { user, profile, loading: authLoading, profileLoading, needsProfileCompletion } = useAuth();
   const toast = useToast();
   const [activeTab, setActiveTab] = useState<'school' | 'bachelors'>(initialTab);
   const [bookmarks, setBookmarks] = useState<UserBookmark[]>([]);
@@ -132,15 +132,52 @@ function DashboardContent() {
   const [upcomingCalendarEvents, setUpcomingCalendarEvents] = useState<CalendarEvent[]>([]);
 
   useEffect(() => {
-    const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kathmandu', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+    if (!profile) {
+      setUpcomingCalendarEvents([]);
+      return;
+    }
+
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Kathmandu',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(new Date());
     const part = (name: string) => parts.find((item) => item.type === name)?.value || '';
     const todayIso = `${part('year')}-${part('month')}-${part('day')}`;
+    const isBachelorWorkspace =
+      profile.bachelorProfileCompleted === true ||
+      profile.preferences?.learningTrack === 'bachelors';
+    const grade = profile.preferences?.targetGrade;
+    const applicableSchoolScopes = grade === '10'
+      ? ['Grade 10 / SEE', 'Grades 6–10']
+      : grade === '11'
+        ? ['Grade 11']
+        : grade === '12'
+          ? ['Grade 12']
+          : ['Grades 6–10'];
+
     const upcoming = ACADEMIC_CALENDAR_EVENTS
-      .filter((event) => event.isoDate >= todayIso && event.status !== 'Completed' && event.status !== 'Postponed')
+      .filter((event) => {
+        const verified = event.verificationStatus === 'official' ||
+          event.verificationStatus === 'cross_checked';
+        const appliesToStudent = event.applicableGrade === 'All' ||
+          (!isBachelorWorkspace && applicableSchoolScopes.includes(event.applicableGrade));
+        return verified &&
+          appliesToStudent &&
+          event.isoDate >= todayIso &&
+          event.status !== 'Completed' &&
+          event.status !== 'Postponed';
+      })
       .sort((left, right) => left.isoDate.localeCompare(right.isoDate))
-      .slice(0, 4);
+      .slice(0, 3);
     setUpcomingCalendarEvents(upcoming);
-  }, []);
+  }, [
+    profile,
+    profile?.bachelorProfileCompleted,
+    profile?.preferences?.learningTrack,
+    profile?.preferences?.targetGrade,
+  ]);
 
   const realStreak = getActiveStreakCount(profile?.streak);
 
@@ -148,8 +185,12 @@ function DashboardContent() {
     if (!authLoading && !user) {
       const returnUrl = `/dashboard${window.location.search}`;
       window.location.replace(`/auth/login?returnUrl=${encodeURIComponent(returnUrl)}`);
+      return;
     }
-  }, [authLoading, user]);
+    if (!authLoading && !profileLoading && user && needsProfileCompletion) {
+      router.replace(`/auth/complete-profile?returnUrl=${encodeURIComponent('/dashboard' + window.location.search)}`);
+    }
+  }, [authLoading, profileLoading, needsProfileCompletion, user, router]);
 
   useEffect(() => {
     setBookmarks(dataStore.getBookmarks());
@@ -179,16 +220,44 @@ function DashboardContent() {
     };
   }, [user?.uid]);
 
+  const hasBachelorProgramme = Boolean(
+    profile?.bachelorProfileCompleted ||
+    profile?.preferences?.learningTrack === 'bachelors'
+  );
+  const hasCompletedGrade12 = profile?.preferences?.targetGrade === '12' &&
+    profile?.education?.studyStatus === 'completed';
+  const canOpenBachelorWorkspace = hasBachelorProgramme || hasCompletedGrade12;
+
   useEffect(() => {
-    if (searchParams.get('tab') === 'bachelors') {
+    if (searchParams.get('tab') === 'bachelors' && canOpenBachelorWorkspace) {
       setActiveTab('bachelors');
     } else if (profile?.preferences?.learningTrack === 'bachelors' && !searchParams.get('tab')) {
       setActiveTab('bachelors');
+    } else {
+      setActiveTab('school');
     }
-  }, [searchParams, profile?.preferences?.learningTrack]);
+  }, [searchParams, profile?.preferences?.learningTrack, canOpenBachelorWorkspace]);
 
-  const completedChaptersCount = Object.values(progress).filter((p) => p.notesRead).length;
-  const recentStudyChapters = Object.values(progress)
+  const targetGrade = profile?.preferences?.targetGrade;
+  const activeSchoolSubjects = targetGrade
+    ? dataStore.getSubjects(
+        targetGrade,
+        profile?.preferences?.targetStream === 'general'
+          ? undefined
+          : profile?.preferences?.targetStream
+      )
+    : [];
+  const activeSubjectIds = new Set(activeSchoolSubjects.map((subject) => subject.id));
+  const activeSchoolProgress = Object.values(progress).filter((item) => activeSubjectIds.has(item.subjectId));
+  const completedChaptersCount = activeSchoolProgress.filter((item) => item.notesRead).length;
+  const inProgressLessonsCount = activeSchoolProgress.filter((item) => !item.notesRead && Boolean(item.lastStudiedAt)).length;
+  const recordedQuizScores = activeSchoolProgress
+    .map((item) => item.quizScorePercent)
+    .filter((score): score is number => typeof score === 'number' && Number.isFinite(score));
+  const averageQuizScore = recordedQuizScores.length
+    ? Math.round(recordedQuizScores.reduce((total, score) => total + score, 0) / recordedQuizScores.length)
+    : null;
+  const recentStudyChapters = activeSchoolProgress
     .filter((item) => item.lastStudiedAt)
     .sort((left, right) => Date.parse(right.lastStudiedAt) - Date.parse(left.lastStudiedAt))
     .slice(0, 4)
@@ -198,15 +267,28 @@ function DashboardContent() {
       subject: dataStore.getSubjectById(item.subjectId),
     }))
     .filter((item) => item.chapter && item.subject);
-  const targetGrade = profile?.preferences?.targetGrade;
-  const recommendedSubjects = targetGrade
-    ? dataStore.getSubjects(
-        targetGrade,
-        profile?.preferences?.targetStream === 'general'
-          ? undefined
-          : profile?.preferences?.targetStream
-      ).slice(0, 3)
-    : [];
+  const curriculumChapters = activeSchoolSubjects.flatMap((subject) =>
+    dataStore.getChaptersBySubject(subject.id).map((chapter) => ({ chapter, subject }))
+  );
+  const mostRecentlyStartedIncompleteChapter = activeSchoolProgress
+    .filter((item) => !item.notesRead && Boolean(item.lastStudiedAt))
+    .sort((left, right) => Date.parse(right.lastStudiedAt) - Date.parse(left.lastStudiedAt))
+    .map((item) => ({
+      progress: item,
+      chapter: dataStore.getChapterById(item.chapterId, item.subjectId),
+      subject: dataStore.getSubjectById(item.subjectId),
+    }))
+    .find((item) => item.chapter && item.subject);
+  const nextUnfinishedCurriculumChapter = curriculumChapters.find(
+    ({ chapter }) => !progress[chapter.id]?.notesRead
+  );
+  const recommendedSchoolChapter = mostRecentlyStartedIncompleteChapter || nextUnfinishedCurriculumChapter || curriculumChapters[0];
+  const recommendedSchoolReason = mostRecentlyStartedIncompleteChapter
+    ? 'You have already started this chapter. Continue it before moving on.'
+    : nextUnfinishedCurriculumChapter
+      ? `This is the next unfinished chapter in your Class ${targetGrade || ''} curriculum.`
+      : 'Your recorded chapters are complete. Choose a topic to revise or open another subject.';
+
   const savedBachelorCourses = bachelorState.savedCourseIds.flatMap((id) => {
     const course = bachelorStore.getCourseById(id);
     return course ? [course] : [];
@@ -220,7 +302,16 @@ function DashboardContent() {
     (left, right) => (orderIndex.get(left.id) ?? Number.MAX_SAFE_INTEGER) - (orderIndex.get(right.id) ?? Number.MAX_SAFE_INTEGER)
   );
   const activitySemester = recentBachelorCourses[0]?.semesterNumber || savedBachelorCourses[0]?.semesterNumber;
-  const activeBachelorSem = profile?.preferences?.bachelorSemester || activitySemester || (bachelorState.completedUnitIds.length ? bachelorState.currentSemester : undefined);
+  const activeBachelorSem = profile?.selectedSemester || profile?.preferences?.bachelorSemester || activitySemester || bachelorState.currentSemester || 1;
+  const activeSemesterCourses = bachelorStore.getCoursesForSemester(activeBachelorSem);
+  const recentlyOpenedActiveSemesterCourse = recentBachelorCourses.find((course) => course.semesterNumber === activeBachelorSem);
+  const recommendedBachelorCourse = recentlyOpenedActiveSemesterCourse || activeSemesterCourses[0];
+  const bachelorRecommendationReason = recentlyOpenedActiveSemesterCourse
+    ? 'Resume a course you opened recently in your selected semester.'
+    : `Suggested from the existing B.Sc. CSIT Semester ${activeBachelorSem} course list.`;
+  const activeAcademicLabel = activeTab === 'bachelors'
+    ? `${profile?.preferences?.learningTrack === 'bachelors' ? 'B.Sc. CSIT' : 'Exploring B.Sc. CSIT'} · Semester ${activeBachelorSem}`
+    : `${targetGrade ? `Class ${targetGrade}` : 'School Learning'}${profile?.preferences?.targetStream && profile.preferences.targetStream !== 'general' ? ` · ${profile.preferences.targetStream.charAt(0).toUpperCase() + profile.preferences.targetStream.slice(1)}` : ''}`;
 
   useEffect(() => {
     if (!user?.uid) {
@@ -336,10 +427,10 @@ function DashboardContent() {
     }
   };
 
-  if (authLoading || !user) {
+  if (authLoading || profileLoading || !user || needsProfileCompletion) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8" aria-live="polite">
-        <SkeletonDashboard label={authLoading ? 'Loading your study workspace' : 'Redirecting to sign in'} />
+        <SkeletonDashboard label={authLoading || profileLoading ? 'Loading your student profile' : needsProfileCompletion ? 'Opening required profile completion' : 'Redirecting to sign in'} />
       </div>
     );
   }
@@ -364,11 +455,6 @@ function DashboardContent() {
         </div>
       ) : null}
 
-      <StudentIssueReport
-        user={user}
-        displayName={profile?.displayName || user.displayName || undefined}
-      />
-
       {/* Unverified Email Warning Banner */}
       {user && !user.emailVerified && (
         <div className="bg-amber-50 border border-amber-200 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-900 shadow-soft">
@@ -390,7 +476,7 @@ function DashboardContent() {
       )}
 
       {/* Profile & Streak Overview */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-soft flex flex-col md:flex-row md:items-center gap-6">
         <div className="flex min-w-0 items-center gap-4">
           {(profile?.photoURL || user?.photoURL) ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -406,52 +492,23 @@ function DashboardContent() {
               Student Workspace
             </span>
             <span className="text-xs text-gray-500 font-medium">
-              {profile?.preferences?.targetGrade ? `School: Class ${profile.preferences.targetGrade}` : 'School learning'}
-              {profile?.preferences?.targetStream && profile.preferences.targetStream !== 'general'
-                ? ` (${profile.preferences.targetStream.charAt(0).toUpperCase() + profile.preferences.targetStream.slice(1)})`
-                : ''}
-              {activeBachelorSem ? ` • Bachelor’s: B.Sc. CSIT Sem ${activeBachelorSem}` : ''}
+              {activeAcademicLabel}
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-nepal-navy">
             Welcome back, {profile?.displayName || user?.displayName || 'Student'}
           </h1>
+          <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700" aria-label={`${realStreak} day study streak`}>
+            <NumberOdometer value={realStreak} /> <span>{realStreak === 1 ? 'day' : 'days'} study streak</span>
+          </p>
           <p className="text-xs sm:text-sm text-nepal-slate">
-            School bookmarks and progress are stored in this browser. CSIT learning records use a separate account workspace and retain a local copy for offline access.
+            {activeTab === 'school'
+              ? 'School learning activity and saved materials on this dashboard are stored in this browser.'
+              : 'B.Sc. CSIT course activity syncs with your student account and keeps a local copy for offline access.'}
           </p>
           </div>
         </div>
 
-        {/* Stats Pill */}
-        <div className="flex items-center gap-4 bg-cream-50 p-4 rounded-2xl border border-cream-200 shrink-0">
-          <div className="text-center">
-            <div className="flex items-center justify-center space-x-1 text-amber-500 font-bold text-lg">
-              <Flame className="w-5 h-5 fill-amber-500" />
-              <NumberOdometer value={realStreak} />
-            </div>
-            <span className="text-[10px] text-gray-400 uppercase font-semibold">
-              {realStreak === 0 ? 'Start Streak' : `${realStreak}-Day Streak`}
-            </span>
-          </div>
-          <div className="w-px h-8 bg-cream-300" />
-          <div className="text-center">
-            <div className="text-nepal-teal font-bold text-lg">
-              <NumberOdometer value={activeTab === 'bachelors' ? bachelorState.completedUnitIds.length : completedChaptersCount} />
-            </div>
-            <span className="text-[10px] text-gray-400 uppercase font-semibold">
-              {activeTab === 'bachelors' ? 'CSIT Units' : 'Units Mastered'}
-            </span>
-          </div>
-          <div className="w-px h-8 bg-cream-300" />
-          <div className="text-center">
-            <div className="text-nepal-navy font-bold text-lg">
-              <NumberOdometer value={activeTab === 'bachelors' ? savedBachelorCourses.length : bookmarks.length} />
-            </div>
-            <span className="text-[10px] text-gray-400 uppercase font-semibold">
-              {activeTab === 'bachelors' ? 'Saved Courses' : 'Saved Items'}
-            </span>
-          </div>
-        </div>
       </div>
 
       {/* Separated Workspace Switcher: School vs Bachelor's */}
@@ -462,7 +519,7 @@ function DashboardContent() {
           onClick={() => setActiveTab('school')}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
             activeTab === 'school'
-              ? 'bg-[#0071E3] text-white'
+              ? 'bg-[#2E7D32] text-white'
               : 'bg-white border border-[#E5E5EA] text-[#1D1D1F] hover:bg-[#F5F5F7]'
           }`}
         >
@@ -470,261 +527,290 @@ function DashboardContent() {
           <span>School Learning (Grades 6–12)</span>
         </button>
 
-        <button
-          type="button"
-          aria-pressed={activeTab === 'bachelors'}
-          onClick={() => setActiveTab('bachelors')}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
-            activeTab === 'bachelors'
-              ? 'bg-[#2E7D32] text-white'
-              : 'bg-white border border-[#E5E5EA] text-[#1D1D1F] hover:bg-[#F5F5F7]'
-          }`}
-        >
-          <GraduationCap className="w-4 h-4" />
-          <span>Bachelor&apos;s (B.Sc. CSIT)</span>
-        </button>
+        {canOpenBachelorWorkspace ? (
+          <button
+            type="button"
+            aria-pressed={activeTab === 'bachelors'}
+            onClick={() => setActiveTab('bachelors')}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
+              activeTab === 'bachelors'
+                ? 'bg-[#2E7D32] text-white'
+                : 'bg-white border border-[#E5E5EA] text-[#1D1D1F] hover:bg-[#F5F5F7]'
+            }`}
+          >
+            <GraduationCap className="w-4 h-4" />
+            <span>Bachelor&apos;s (B.Sc. CSIT)</span>
+          </button>
+        ) : null}
       </div>
 
       {activeTab === 'school' ? (
-        <>
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.4fr_1fr]">
-            <section className="rounded-2xl border border-[#D5E0D7] bg-white p-5 shadow-soft" aria-labelledby="recent-chapters-heading">
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <section className="rounded-2xl border border-[#D5E0D7] bg-white p-5" aria-labelledby="continue-learning-heading">
               <div className="mb-3 flex items-center justify-between gap-3">
-                <h2 id="recent-chapters-heading" className="flex items-center gap-2 text-sm font-bold text-nepal-navy">
-                  <Clock className="h-4 w-4 text-nepal-teal" />
-                  Recently viewed chapters
-                </h2>
+                <h2 id="continue-learning-heading" className="text-sm font-bold text-nepal-navy">Continue Learning</h2>
                 <span className="text-[11px] text-nepal-slate">This browser</span>
               </div>
               {recentStudyChapters.length ? (
-                <ul className="divide-y divide-cream-200">
-                  {recentStudyChapters.map(({ progress: item, chapter, subject }) => (
-                    <li key={item.chapterId}>
-                      <Link
-                        href={`/subjects/${item.subjectId}/chapters/${item.chapterId}`}
-                        className="flex min-h-12 items-center justify-between gap-3 py-3 text-sm hover:text-nepal-teal"
-                      >
-                        <span className="min-w-0">
-                          <span className="block truncate font-semibold text-nepal-navy">{chapter?.title}</span>
-                          <span className="block text-xs text-nepal-slate">{subject?.name} · {new Date(item.lastStudiedAt).toLocaleDateString()}</span>
-                        </span>
-                        <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      </Link>
-                    </li>
+                <div className="space-y-2">
+                  {recentStudyChapters.slice(0, 3).map(({ progress: item, chapter, subject }) => (
+                    <Link
+                      key={item.chapterId}
+                      href={`/subjects/${item.subjectId}/chapters/${item.chapterId}`}
+                      className="flex min-h-12 items-center justify-between gap-3 rounded-xl bg-cream-50 px-3 py-2.5 text-sm transition-colors hover:bg-cream-100"
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate font-semibold text-nepal-navy">{chapter?.title}</span>
+                        <span className="block text-xs text-nepal-slate">{subject?.name} · {item.notesRead ? 'Completed' : 'In progress'}</span>
+                      </span>
+                      <ArrowRight className="h-4 w-4 shrink-0 text-nepal-teal" aria-hidden="true" />
+                    </Link>
                   ))}
-                </ul>
+                </div>
               ) : (
                 <div className="rounded-xl bg-cream-50 p-4 text-xs text-nepal-slate">
-                  Chapters you open will appear here for quick return.
-                  <Link href="/grades" className="ml-1 font-semibold text-nepal-teal hover:underline">Browse grades</Link>
+                  No chapter activity is recorded for your selected school curriculum yet.
+                  <Link href={targetGrade ? `/grades/${targetGrade}` : '/grades'} className="ml-1 font-semibold text-nepal-teal hover:underline">Browse your curriculum</Link>
                 </div>
               )}
             </section>
 
-            <section className="rounded-2xl border border-[#D5E0D7] bg-[#EAF3EC] p-5" aria-labelledby="study-tip-heading">
-              <div className="mb-3 flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-nepal-teal" />
-                <h2 id="study-tip-heading" className="text-sm font-bold text-nepal-navy">A useful study habit</h2>
+            <section className="rounded-2xl border border-[#D5E0D7] bg-[#EAF3EC] p-5" aria-labelledby="recommended-next-heading">
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <h2 id="recommended-next-heading" className="text-sm font-bold text-nepal-navy">Recommended Next</h2>
+                <span className="text-[11px] text-nepal-slate">From your curriculum</span>
               </div>
-              <p className="text-sm leading-relaxed text-nepal-slate">
-                After a section, close your notes and explain the main idea from memory. Then use the chapter questions to check what you understood.
-              </p>
-              <Link href="/solutions" className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-nepal-teal hover:underline">
-                Open Question Bank &amp; Solutions <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
+              {recommendedSchoolChapter?.chapter && recommendedSchoolChapter?.subject ? (
+                <>
+                  <p className="text-xs font-semibold text-nepal-teal">{recommendedSchoolChapter.subject.name}</p>
+                  <h3 className="mt-1 text-base font-bold text-nepal-navy">{recommendedSchoolChapter.chapter.title}</h3>
+                  <p className="mt-2 text-xs leading-relaxed text-nepal-slate">{recommendedSchoolReason}</p>
+                  <Link
+                    href={`/subjects/${recommendedSchoolChapter.subject.id}/chapters/${recommendedSchoolChapter.chapter.id}`}
+                    className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#2E7D32] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1B5E20]"
+                  >
+                    {mostRecentlyStartedIncompleteChapter ? 'Continue Learning' : 'Open Chapter'}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </>
+              ) : (
+                <p className="text-xs leading-relaxed text-nepal-slate">
+                  No chapter is currently available for this profile selection. Review your education settings or browse all subjects.
+                  <Link href="/profile" className="ml-1 font-semibold text-nepal-teal hover:underline">Update profile</Link>
+                </p>
+              )}
             </section>
           </div>
 
-          <section className="rounded-2xl border border-[#D5E0D7] bg-white p-5 shadow-soft" aria-labelledby="upcoming-academic-events-heading">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 id="upcoming-academic-events-heading" className="text-sm font-bold text-nepal-navy">Upcoming academic dates</h2>
-                <p className="text-xs text-nepal-slate">Verified and scheduled dates from the published academic calendar.</p>
-              </div>
-              <Link href="/calendar" className="text-xs font-semibold text-nepal-teal hover:underline">Open calendar <ArrowRight className="inline h-3.5 w-3.5" /></Link>
-            </div>
-            {upcomingCalendarEvents.length ? (
-              <ul className="divide-y divide-cream-200">
-                {upcomingCalendarEvents.map((event) => (
-                  <li key={event.id} className="py-3 first:pt-0 last:pb-0">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <p className="text-sm font-semibold text-nepal-navy">{event.title}</p>
-                      <span className="rounded-full bg-cream-50 px-2 py-0.5 text-[10px] font-semibold text-nepal-slate">{event.status}</span>
-                    </div>
-                    <p className="mt-1 text-xs text-nepal-slate">{event.dateBS} (B.S.) · {event.dateAD} · {event.applicableGrade}</p>
-                    {event.sourceUrl ? <a href={event.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-xs font-semibold text-nepal-teal hover:underline">Check source</a> : null}
-                  </li>
-                ))}
-              </ul>
-            ) : <p className="rounded-xl bg-cream-50 p-4 text-xs text-nepal-slate">No upcoming dates are currently listed in the published calendar.</p>}
-            <div className="mt-4 flex flex-wrap gap-3 border-t border-cream-200 pt-3 text-xs font-semibold">
-              <Link href="/model-papers" className="text-nepal-teal hover:underline">Model papers</Link>
-              <Link href="/important-questions" className="text-nepal-teal hover:underline">Important questions</Link>
-              <Link href="/notices" className="text-nepal-teal hover:underline">Notices</Link>
-            </div>
-          </section>
-
-          <section className="space-y-3" aria-labelledby="recommended-subjects-heading">
+          <section className="space-y-3" aria-labelledby="my-school-subjects-heading">
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div>
-                <h2 id="recommended-subjects-heading" className="text-lg font-bold text-nepal-navy">Recommended for your study track</h2>
+                <h2 id="my-school-subjects-heading" className="text-base font-bold text-nepal-navy">My Subjects</h2>
                 <p className="text-xs text-nepal-slate">
-                  {targetGrade ? `Based on your saved Grade ${targetGrade} preference.` : 'Set a grade preference to personalize these links.'}
+                  {targetGrade ? `Subjects from Class ${targetGrade} and your saved stream.` : 'Choose your grade to show the matching curriculum.'}
                 </p>
               </div>
-              {!targetGrade && <Link href="/profile" className="text-xs font-semibold text-nepal-teal hover:underline">Update profile</Link>}
+              <Link href={targetGrade ? `/grades/${targetGrade}` : '/grades'} className="text-xs font-semibold text-nepal-teal hover:underline">View curriculum</Link>
             </div>
-            {recommendedSubjects.length ? (
+            {activeSchoolSubjects.length ? (
               <DepthCarousel
-                label="Recommended subjects for your study track"
-                items={recommendedSubjects.map((subject) => ({
+                label="Subjects in your selected school curriculum"
+                items={activeSchoolSubjects.map((subject) => ({
                   id: subject.id,
                   title: subject.name,
-                  description: `Grade ${subject.grade} · Open verified subject materials`,
+                  description: `Class ${subject.grade} · Open curriculum and learning materials`,
                   href: `/subjects/${subject.id}`,
                 }))}
               />
             ) : (
-              <Link href="/grades" className="inline-flex items-center gap-2 rounded-xl border border-[#D5E0D7] bg-white px-4 py-3 text-sm font-semibold text-nepal-teal hover:bg-cream-50">
+              <Link href="/grades" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#D5E0D7] bg-white px-4 py-3 text-sm font-semibold text-nepal-teal hover:bg-cream-50">
                 Browse the curriculum <ArrowRight className="h-4 w-4" />
               </Link>
             )}
           </section>
 
-          {/* Bookmarked Questions & Resources */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-nepal-navy flex items-center gap-2">
-                <Bookmark className="w-4 h-4 text-nepal-teal fill-nepal-teal" />
-                <span>Saved School Questions &amp; Notes ({bookmarks.length})</span>
-              </h2>
-              <span className="text-xs text-gray-400">Click to reopen saved item</span>
+          <section className="rounded-2xl border border-[#D5E0D7] bg-white p-5" aria-labelledby="learning-progress-heading">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 id="learning-progress-heading" className="text-base font-bold text-nepal-navy">My Learning Progress</h2>
+                <p className="text-xs text-nepal-slate">Based on saved activity for your selected curriculum on this browser.</p>
+              </div>
             </div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div className="rounded-xl bg-cream-50 p-3">
+                <p className="text-xl font-bold text-nepal-navy">{completedChaptersCount}</p>
+                <p className="text-xs text-nepal-slate">Lessons completed</p>
+              </div>
+              <div className="rounded-xl bg-cream-50 p-3">
+                <p className="text-xl font-bold text-nepal-navy">{inProgressLessonsCount}</p>
+                <p className="text-xs text-nepal-slate">Lessons in progress</p>
+              </div>
+              <div className="rounded-xl bg-cream-50 p-3 col-span-2 sm:col-span-1">
+                <p className="text-xl font-bold text-nepal-navy">{averageQuizScore === null ? '—' : `${averageQuizScore}%`}</p>
+                <p className="text-xs text-nepal-slate">{averageQuizScore === null ? 'No quiz score recorded' : `Average of ${recordedQuizScores.length} recorded quiz scores`}</p>
+              </div>
+            </div>
+            {completedChaptersCount > 0 ? (
+              <details className="mt-4 border-t border-cream-200 pt-3">
+                <summary className="cursor-pointer text-xs font-semibold text-nepal-teal">View completed chapter history ({completedChaptersCount})</summary>
+                <div className="mt-3 max-h-72 space-y-2 overflow-y-auto">
+                  {activeSchoolProgress.filter((item) => item.notesRead).map((item) => {
+                    const chapter = dataStore.getChapterById(item.chapterId, item.subjectId);
+                    const subject = dataStore.getSubjectById(item.subjectId);
+                    return (
+                      <Link key={item.chapterId} href={`/subjects/${item.subjectId}/chapters/${item.chapterId}`} className="flex items-center justify-between gap-3 rounded-lg bg-cream-50 px-3 py-2 text-xs hover:bg-cream-100">
+                        <span className="min-w-0">
+                          <span className="block truncate font-semibold text-nepal-navy">{chapter?.title || item.chapterId}</span>
+                          <span className="text-nepal-slate">{subject?.name || 'School subject'}</span>
+                        </span>
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
+                      </Link>
+                    );
+                  })}
+                </div>
+              </details>
+            ) : (
+              <p className="mt-3 text-xs text-nepal-slate">Completed lessons will appear here when you mark a chapter as completed.</p>
+            )}
+          </section>
 
+          <section className="rounded-2xl border border-[#D5E0D7] bg-white p-5" aria-labelledby="upcoming-academic-events-heading">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 id="upcoming-academic-events-heading" className="text-sm font-bold text-nepal-navy">Upcoming Academic Dates</h2>
+                <p className="text-xs text-nepal-slate">Dates currently listed in the published academic calendar.</p>
+              </div>
+              <Link href="/calendar" className="text-xs font-semibold text-nepal-teal hover:underline">Open calendar <ArrowRight className="inline h-3.5 w-3.5" /></Link>
+            </div>
+            {upcomingCalendarEvents.length ? (
+              <ul className="divide-y divide-cream-200">
+                {upcomingCalendarEvents.slice(0, 3).map((event) => (
+                  <li key={event.id} className="py-2.5 first:pt-0 last:pb-0">
+                    <p className="text-sm font-semibold text-nepal-navy">{event.title}</p>
+                    <p className="mt-1 text-xs text-nepal-slate">{event.dateBS} (B.S.) · {event.dateAD} · {event.applicableGrade}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="rounded-xl bg-cream-50 p-3 text-xs text-nepal-slate">No upcoming dates are currently listed in the published calendar.</p>}
+          </section>
+
+          <section className="rounded-2xl border border-[#D5E0D7] bg-white p-5" aria-labelledby="exam-preparation-heading">
+            <div className="mb-3">
+              <h2 id="exam-preparation-heading" className="text-sm font-bold text-nepal-navy">Exam Preparation</h2>
+              <p className="mt-1 text-xs text-nepal-slate">Open the published practice and school update collections.</p>
+            </div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <Link href="/model-papers" className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-cream-50 px-3 py-2.5 text-xs font-semibold text-nepal-navy hover:bg-cream-100">
+                Model Papers <ArrowRight className="h-3.5 w-3.5 shrink-0 text-nepal-teal" />
+              </Link>
+              <Link href="/important-questions" className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-cream-50 px-3 py-2.5 text-xs font-semibold text-nepal-navy hover:bg-cream-100">
+                Important Questions <ArrowRight className="h-3.5 w-3.5 shrink-0 text-nepal-teal" />
+              </Link>
+              <Link href="/notices" className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-cream-50 px-3 py-2.5 text-xs font-semibold text-nepal-navy hover:bg-cream-100">
+                School Notices <ArrowRight className="h-3.5 w-3.5 shrink-0 text-nepal-teal" />
+              </Link>
+            </div>
+          </section>
+
+          <section className="space-y-3" aria-labelledby="saved-school-materials-heading">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="saved-school-materials-heading" className="flex items-center gap-2 text-base font-bold text-nepal-navy">
+                <Bookmark className="h-4 w-4 fill-nepal-teal text-nepal-teal" />
+                Saved Materials ({bookmarks.length})
+              </h2>
+              <Link href="/subjects" className="text-xs font-semibold text-nepal-teal hover:underline">Browse materials</Link>
+            </div>
             {bookmarks.length === 0 ? (
               <EmptyState
                 variant="card"
                 icon={<Bookmark className="h-5 w-5" />}
-                title="No learning activity saved yet"
-                description="Tap the Bookmark button while studying any chapter note, numerical solution, or assignment to save it for quick pre-exam review."
+                title="No saved materials yet"
+                description="Bookmark a note, question or other study resource to keep it here."
                 actionLabel="Explore Study Materials"
                 actionHref="/subjects"
                 secondaryLabel="Browse Grades (6–12)"
                 secondaryHref="/grades"
               />
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid max-h-[34rem] grid-cols-1 gap-3 overflow-y-auto pr-1 sm:grid-cols-2">
                 {bookmarks.map((bm) => (
                   <SwipeActionRow key={bm.id} actionLabel="Remove" onAction={() => handleRemoveBookmark(bm.resourceId)}>
-                  <div
-                    className="bg-white rounded-2xl p-4 border border-cream-200 shadow-soft hover:shadow-card transition-all flex flex-col justify-between"
-                  >
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-cream-100 text-nepal-slate uppercase">
-                          {bm.resourceType.replace('_', ' ')}
-                        </span>
-                        <button
-                          onClick={(e) => handleRemoveBookmark(bm.resourceId, e)}
-                          className="text-gray-400 hover:text-rose-500 p-1"
-                          title="Remove Bookmark"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                    <div className="flex h-full flex-col justify-between rounded-xl border border-cream-200 bg-white p-3">
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="rounded bg-cream-100 px-2 py-0.5 text-[10px] font-bold uppercase text-nepal-slate">{bm.resourceType.replace('_', ' ')}</span>
+                          <button type="button" onClick={(event) => handleRemoveBookmark(bm.resourceId, event)} className="rounded p-1 text-gray-400 hover:text-rose-500" title="Remove saved material" aria-label={`Remove ${bm.title} from saved materials`}>
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                        <h3 className="line-clamp-2 text-sm font-semibold text-nepal-navy">{bm.title}</h3>
+                        <p className="text-[10px] text-gray-400">Saved {new Date(bm.savedAt).toLocaleDateString()}</p>
                       </div>
-                      <h4 className="text-xs sm:text-sm font-bold text-nepal-navy line-clamp-2">
-                        {bm.title}
-                      </h4>
-                      <span className="text-[10px] text-gray-400 block">
-                        Saved on {new Date(bm.savedAt).toLocaleDateString()}
-                      </span>
+                      <div className="mt-3 flex justify-end border-t border-cream-100 pt-2">
+                        <Link href={bm.resourceType === 'notes' && bm.chapterId ? `/subjects/${bm.subjectId}/chapters/${bm.chapterId}` : `/${bm.resourceType.replace('_', '-')}`} className="inline-flex items-center gap-1 text-xs font-bold text-nepal-teal hover:underline">
+                          Open resource <ArrowRight className="h-3 w-3" />
+                        </Link>
+                      </div>
                     </div>
-
-                    <div className="pt-3 mt-3 border-t border-cream-100 flex justify-end">
-                      <Link
-                        href={
-                          bm.resourceType === 'notes' && bm.chapterId
-                            ? `/subjects/${bm.subjectId}/chapters/${bm.chapterId}`
-                            : `/${bm.resourceType.replace('_', '-')}`
-                        }
-                        className="text-xs font-bold text-nepal-teal hover:underline flex items-center gap-1"
-                      >
-                        <span>Open Resource</span>
-                        <ArrowRight className="w-3 h-3" />
-                      </Link>
-                    </div>
-                  </div>
                   </SwipeActionRow>
                 ))}
               </div>
             )}
-          </div>
-
-          {/* Completed Chapters Matrix */}
-          <div className="space-y-4">
-            <h2 className="text-lg font-bold text-nepal-navy flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              <span>School Chapter Progress Checklist</span>
-            </h2>
-
-            {completedChaptersCount === 0 ? (
-              <div className="p-6 bg-cream-50 rounded-2xl border border-cream-200 text-xs text-nepal-slate">
-                You haven&apos;t marked any chapters as completed yet. As you finish reading units, toggle the &apos;Mark Completed&apos; badge at the top of the note to see your progress here!
-              </div>
-            ) : (
-              <div className="bg-white rounded-2xl p-5 border border-cream-200 shadow-soft space-y-2">
-                {Object.entries(progress)
-                  .filter(([_, p]) => p.notesRead)
-                  .map(([chapId, p]) => {
-                    const chap = dataStore.getChapterById(chapId);
-                    const sub = dataStore.getSubjectById(p.subjectId);
-                    return (
-                      <div
-                        key={chapId}
-                        className="flex items-center justify-between p-3 rounded-xl bg-cream-50/70 border border-cream-200 text-xs"
-                      >
-                        <div>
-                          <span className="font-bold text-nepal-navy block">
-                            {chap?.title || chapId}
-                          </span>
-                          <span className="text-gray-400 text-[11px]">
-                            {sub?.name} • Unit {chap?.number || 1}
-                          </span>
-                        </div>
-                        <span className="text-emerald-700 font-bold flex items-center gap-1 text-[11px]">
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          Completed
-                        </span>
-                      </div>
-                    );
-                  })}
-              </div>
-            )}
-          </div>
-        </>
+          </section>
+        </div>
       ) : (
-        <div className="space-y-6">
-          {/* Bachelor's Active Semester Banner */}
-          <div className="bg-white rounded-2xl p-5 sm:p-6 border border-[#E5E5EA] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <span className="text-xs font-bold text-[#2E7D32] uppercase tracking-wider">
-                Active Bachelor&apos;s Programme
-              </span>
-              <h2 className="text-lg font-bold text-[#1D1D1F]">
-                {activeBachelorSem ? `B.Sc. CSIT — Semester ${activeBachelorSem}` : 'B.Sc. CSIT — Choose a semester'}
-              </h2>
-              <p className="text-xs text-[#6E6E73]">
-                {bachelorState.completedUnitIds.length} syllabus units marked studied across CSIT courses.
-              </p>
+        <div className="space-y-5">
+          <div className="rounded-2xl border border-[#D5E0D7] bg-white p-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-1">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#2E7D32]">Active Bachelor&apos;s Programme</span>
+                <h2 className="text-lg font-bold text-[#1D1D1F]">B.Sc. CSIT — Semester {activeBachelorSem}</h2>
+                <p className="text-xs text-[#6E6E73]">{bachelorState.completedUnitIds.length} syllabus units marked studied in this account workspace.</p>
+              </div>
+              <Link href={`/bachelors/csit/semester-${activeBachelorSem}`} className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#2E7D32] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1B5E20]">
+                Open Semester {activeBachelorSem} <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
-            <Link
-              href={activeBachelorSem ? `/bachelors/csit/semester-${activeBachelorSem}` : '/bachelors/csit'}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2E7D32] hover:bg-[#1B5E20] text-white text-xs font-semibold shrink-0"
-            >
-              <span>{activeBachelorSem ? `Open Semester ${activeBachelorSem}` : 'Choose a semester'}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
           </div>
+
+          <section className="rounded-2xl border border-[#D5E0D7] bg-[#EAF3EC] p-5" aria-labelledby="recommended-csit-course-heading">
+            <p className="text-xs font-semibold text-nepal-teal">Recommended for Semester {activeBachelorSem}</p>
+            {recommendedBachelorCourse ? (
+              <>
+                <h3 id="recommended-csit-course-heading" className="mt-1 text-base font-bold text-nepal-navy">{recommendedBachelorCourse.courseCode} — {recommendedBachelorCourse.title}</h3>
+                <p className="mt-2 text-xs leading-relaxed text-nepal-slate">{bachelorRecommendationReason}</p>
+                <Link href={`/bachelors/csit/semester-${activeBachelorSem}/${recommendedBachelorCourse.slug}`} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#2E7D32] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1B5E20]">
+                  {recentlyOpenedActiveSemesterCourse ? 'Resume Course' : 'Open Course'} <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </>
+            ) : (
+              <p id="recommended-csit-course-heading" className="mt-1 text-xs text-nepal-slate">No course data is currently available for this semester. Open the CSIT programme to review the semester index.</p>
+            )}
+          </section>
+
+          <section className="space-y-3" aria-labelledby="my-csit-courses-heading">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 id="my-csit-courses-heading" className="text-base font-bold text-nepal-navy">My Semester Courses</h2>
+                <p className="text-xs text-nepal-slate">Courses from the existing CSIT Semester {activeBachelorSem} curriculum.</p>
+              </div>
+              <Link href={`/bachelors/csit/semester-${activeBachelorSem}`} className="text-xs font-semibold text-nepal-teal hover:underline">View semester</Link>
+            </div>
+            {activeSemesterCourses.length ? (
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {activeSemesterCourses.map((course) => (
+                  <Link key={course.id} href={`/bachelors/csit/semester-${activeBachelorSem}/${course.slug}`} className="flex min-h-14 items-center justify-between gap-3 rounded-xl border border-[#E5E5EA] bg-white px-3.5 py-3 text-sm hover:border-[#BFD3C2] hover:bg-[#F7FAF7]">
+                    <span className="min-w-0">
+                      <span className="block font-mono text-[11px] font-bold text-nepal-teal">{course.courseCode}</span>
+                      <span className="block truncate font-semibold text-nepal-navy">{course.title}</span>
+                    </span>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-nepal-teal" />
+                  </Link>
+                ))}
+              </div>
+            ) : <p className="rounded-xl bg-white p-4 text-xs text-nepal-slate">No course records are available for this semester.</p>}
+          </section>
 
           {/* Saved CSIT Courses */}
           <div className="space-y-3">
@@ -775,37 +861,26 @@ function DashboardContent() {
             )}
           </div>
 
-          {/* Recently Viewed Courses */}
-          {recentBachelorCourses.length > 0 && (
-            <div className="space-y-3">
-              <h3 className="text-base font-bold text-[#1D1D1F] flex items-center gap-2">
-                <Clock className="w-4 h-4 text-[#0071E3]" />
-                <span>Recently Opened CSIT Courses</span>
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {recentBachelorCourses.map((course) =>
-                  course ? (
-                    <Link
-                      key={course.id}
-                      href={`/bachelors/csit/semester-${course.semesterNumber}/${course.slug}`}
-                      className="bg-white hover:bg-[#FAF8F8] rounded-xl p-3.5 border border-[#E5E5EA] flex items-center justify-between text-xs transition-colors"
-                    >
-                      <div className="min-w-0">
-                        <span className="font-mono font-bold text-[#1D1D1F] mr-2">{course.courseCode}</span>
-                        <span className="font-semibold text-[#1D1D1F] truncate">{course.title}</span>
-                      </div>
-                      <span className="text-[#6E6E73] shrink-0 ml-2">Sem {course.semesterNumber}</span>
-                    </Link>
-                  ) : null
-                )}
-              </div>
-            </div>
-          )}
+
         </div>
       )}
 
-      {/* Universal Cloud Learning Analytics, Study Streaks & MCQ History */}
-      <StudentAnalyticsSection />
+      <details className="rounded-2xl border border-[#E5E5EA] bg-white p-4">
+        <summary className="cursor-pointer text-sm font-semibold text-nepal-navy">Detailed learning analytics</summary>
+        <div className="mt-4 border-t border-cream-200 pt-4">
+          <StudentAnalyticsSection />
+        </div>
+      </details>
+
+      <details className="rounded-2xl border border-[#E5E5EA] bg-white p-4">
+        <summary className="cursor-pointer text-sm font-semibold text-nepal-navy">Support Centre & Ticket History</summary>
+        <div className="mt-4 border-t border-cream-200 pt-4">
+          <StudentIssueReport
+            user={user}
+            displayName={profile?.displayName || user.displayName || undefined}
+          />
+        </div>
+      </details>
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth, isBachelorProfileComplete } from '../../../lib/authContext';
 import { sanitizeProfileImageSrc, sanitizeReturnUrl } from '../../../lib/securityUtils';
 import { bachelorStore } from '../../../lib/bachelorStore';
+import { HIGHER_SECONDARY_STREAMS } from '../../../../shared/subjectAcademicMetadata';
 import {
   NEPAL_BACHELOR_COLLEGES,
   PREVIOUS_EDUCATION_SUGGESTIONS,
@@ -27,7 +28,7 @@ function CompleteProfileContent() {
   const returnUrl = sanitizeReturnUrl(searchParams.get('returnUrl'), '/profile');
   const trackParam = searchParams.get('track');
 
-  const { user, profile, completeProfile, completeBachelorProfile, loading } = useAuth();
+  const { user, profile, completeProfile, completeBachelorProfile, loading, profileLoading } = useAuth();
 
   const isBachelorsFlow =
     trackParam === 'bachelors' ||
@@ -45,7 +46,6 @@ function CompleteProfileContent() {
 
   // Common + School state
   const [phoneNumber, setPhoneNumber] = useState('+977 ');
-  const [dateOfBirth, setDateOfBirth] = useState('');
   const [targetGrade, setTargetGrade] = useState('12');
   const [targetStream, setTargetStream] = useState('science');
 
@@ -68,6 +68,17 @@ function CompleteProfileContent() {
       }
       if (profile.phoneNumber && phoneNumber.trim() === '+977') {
         setPhoneNumber(profile.phoneNumber);
+      }
+      // Preserve the education level and stream already saved on older accounts;
+      // phone-only completion must not silently reset them to Grade 12 Science.
+      if (profile.preferences?.targetGrade) {
+        setTargetGrade(profile.preferences.targetGrade);
+        const savedStream = profile.preferences.targetStream || 'science';
+        setTargetStream(
+          profile.preferences.targetGrade === '11' || profile.preferences.targetGrade === '12'
+            ? (HIGHER_SECONDARY_STREAMS.includes(savedStream as (typeof HIGHER_SECONDARY_STREAMS)[number]) ? savedStream : 'science')
+            : 'general'
+        );
       }
       if (profile.currentCollege && !currentCollege) {
         setCurrentCollege(profile.currentCollege);
@@ -96,11 +107,12 @@ function CompleteProfileContent() {
             router.push(returnUrl);
           }
         }
-      } else if (profile?.phoneNumber && profile?.dateOfBirth) {
-        router.push(returnUrl);
+      } else {
+        const phoneCheck = validateAndNormalizePhoneNumber(profile?.phoneNumber || '');
+        if (phoneCheck.valid && phoneCheck.value) router.push(returnUrl);
       }
     }
-  }, [user, profile, loading, router, returnUrl, isBachelorsFlow]);
+  }, [user, profile, loading, profileLoading, router, returnUrl, isBachelorsFlow]);
 
   const handlePictureSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     setError(null);
@@ -194,36 +206,9 @@ function CompleteProfileContent() {
     e.preventDefault();
     setError(null);
 
-    const dobTrimmed = dateOfBirth.trim();
-    if (!dobTrimmed) {
-      setError('Date of Birth is required to complete your student profile.');
-      return;
-    }
-    const dobRegex = /^\d{4}-\d{2}-\d{2}$/;
-    if (!dobRegex.test(dobTrimmed)) {
-      setError('Please enter a valid Date of Birth in YYYY-MM-DD format.');
-      return;
-    }
-    const [dobYear, dobMonth, dobDay] = dobTrimmed.split('-').map(Number);
-    const parsedDob = new Date(Date.UTC(dobYear, dobMonth - 1, dobDay));
-    if (
-      isNaN(parsedDob.getTime()) ||
-      parsedDob.getUTCFullYear() !== dobYear ||
-      parsedDob.getUTCMonth() !== dobMonth - 1 ||
-      parsedDob.getUTCDate() !== dobDay
-    ) {
-      setError('Please enter a valid calendar Date of Birth.');
-      return;
-    }
-    const todayStr = new Date().toISOString().split('T')[0];
-    if (dobTrimmed > todayStr) {
-      setError('Date of Birth cannot be in the future.');
-      return;
-    }
-
-    const digitsOnly = phoneNumber.replace(/\D/g, '');
-    if (digitsOnly.length < 7) {
-      setError('Please provide a complete and valid mobile phone number.');
+    const phoneCheck = validateAndNormalizePhoneNumber(phoneNumber);
+    if (!phoneCheck.valid || !phoneCheck.value) {
+      setError(phoneCheck.error || 'Please provide a valid mobile phone number.');
       return;
     }
 
@@ -232,11 +217,11 @@ function CompleteProfileContent() {
     try {
       const streamToSave =
         targetGrade === '11' || targetGrade === '12'
-          ? targetStream === 'management'
-            ? 'management'
-            : 'science'
+          ? (HIGHER_SECONDARY_STREAMS.includes(targetStream as (typeof HIGHER_SECONDARY_STREAMS)[number])
+            ? targetStream
+            : 'science')
           : 'general';
-      await completeProfile(phoneNumber.trim(), targetGrade, streamToSave, dobTrimmed);
+      await completeProfile(phoneCheck.value, targetGrade, streamToSave);
       router.push(returnUrl);
     } catch (err: unknown) {
       const eObj = err as { message?: string };
@@ -250,7 +235,7 @@ function CompleteProfileContent() {
     sanitizeProfileImageSrc(profilePicturePreview, true) ||
     sanitizeProfileImageSrc(profile?.photoURL);
 
-  if (loading) {
+  if (loading || profileLoading) {
     return <SkeletonProfileForm label="Checking your student session and preparing the profile form" />;
   }
 
@@ -279,7 +264,7 @@ function CompleteProfileContent() {
             <p className="text-xs sm:text-sm text-[#6E6E73] leading-relaxed">
               {isBachelorsFlow
                 ? 'Provide your required Bachelor\'s details so we can remember your semester and personalize your workspace.'
-                : 'Add your mobile number, date of birth, and current grade so we can tailor your learning workspace.'}
+                : 'Add your mobile number and current grade so we can tailor your learning workspace.'}
             </p>
           </div>
 
@@ -456,20 +441,6 @@ function CompleteProfileContent() {
                 required
               />
 
-              <div>
-                <label className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
-                  Date of Birth <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="date"
-                  required
-                  max={new Date().toISOString().split('T')[0]}
-                  value={dateOfBirth}
-                  onChange={(e) => setDateOfBirth(e.target.value)}
-                  className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-[#1D1D1F] focus:outline-none focus:border-[#0071E3] transition-colors"
-                />
-              </div>
-
               <div className="space-y-3 pt-2 border-t border-[#E5E5EA]">
                 <label className="block text-xs font-semibold text-[#1D1D1F]">
                   Academic Grade / Stream
@@ -502,8 +473,11 @@ function CompleteProfileContent() {
                       onChange={(e) => setTargetStream(e.target.value)}
                       className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3 py-2 text-xs font-medium text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
                     >
-                      <option value="science">Science Stream</option>
-                      <option value="management">Management Stream</option>
+                      {HIGHER_SECONDARY_STREAMS.map((stream) => (
+                        <option key={stream} value={stream}>
+                          {stream.charAt(0).toUpperCase() + stream.slice(1)} Stream
+                        </option>
+                      ))}
                     </select>
                   </div>
                 ) : (
@@ -534,14 +508,6 @@ function CompleteProfileContent() {
                 )}
               </button>
 
-              <div className="text-center pt-2">
-                <Link
-                  href={returnUrl}
-                  className="text-xs text-[#6E6E73] hover:text-[#0071E3] font-medium"
-                >
-                  Skip for now & go to Profile →
-                </Link>
-              </div>
             </form>
           )}
         </div>

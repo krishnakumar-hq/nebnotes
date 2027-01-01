@@ -65,11 +65,42 @@ assert.match(
   'stream filter is unavailable for grades without streams',
 );
 
+const authContext = read('web/lib/authContext.tsx');
+const registration = read('web/app/auth/register/RegisterClient.tsx');
+const supportApi = read('web/app/api/student/support-tickets/route.ts');
+const supportClient = read('web/components/StudentSupportTickets.tsx');
+const contactApi = read('web/app/api/contact/route.ts');
+const reportClient = read('web/components/StudentIssueReport.tsx');
+
 assert.match(profile, /updateUserProfile/, 'profile save flow remains in place');
-assert.match(profile, /preferredSubjects/, 'profile subject preferences remain in place');
+assert.match(profile, /required=\{true\}/, 'profile mobile number is mandatory');
+assert.doesNotMatch(
+  profile,
+  /dateOfBirth|Date of Birth|preferredSubjects|learningGoals|province|district|municipality|currentSchool|previousSchool|previousCollege|Target Examination|Study Goals/i,
+  'unnecessary personal and preference fields are absent from the student-facing profile',
+);
+assert.match(authContext, /preferredSubjects/, 'legacy subject preferences remain supported by the shared profile data layer');
+assert.match(authContext, /learningGoals/, 'legacy learning goals remain supported by the shared profile data layer');
+assert.match(authContext, /cleanLocation/, 'legacy location data remains backward-compatible');
 assert.match(profile, /uploadProfilePicture/, 'profile photo workflow remains in place');
+assert.match(registration, /PhoneInput/, 'registration collects the mobile number with the shared country-code control');
+assert.match(registration, /academicLevel, academicStream/, 'registration passes the chosen school grade and stream to profile creation');
+assert.match(registration, /HIGHER_SECONDARY_STREAMS\.map/, 'registration displays stream choices only from the supported stream registry');
+assert.match(authContext, /runTransaction\(db/, 'profile bootstrap creates defaults transactionally without overwriting concurrent registration data');
+assert.match(authContext, /targetGrade = '12'/, 'email registration persists a real education level instead of an unused local-only selection');
+
 assert.match(dashboard, /StudentAnalyticsSection/, 'existing dashboard analytics section remains mounted');
 assert.match(dashboard, /UserBookmark/, 'dashboard bookmark data remains in use');
+assert.match(dashboard, /recommendedSchoolChapter/, 'school recommendations use the selected curriculum and existing chapter progress');
+assert.match(dashboard, /activeSemesterCourses/, 'Bachelor\'s recommendations use the selected CSIT semester course registry');
+assert.match(dashboard, /upcomingCalendarEvents/, 'published academic calendar dates remain connected');
+
+assert.match(supportApi, /FirebaseSessionStatusUnavailableError/, 'support API distinguishes unavailable Firebase verification from invalid tokens');
+assert.match(supportApi, /ACCOUNT_REFERENCE_UNAVAILABLE/, 'support API reports student identity-reference outages as service errors');
+assert.match(supportClient, /getIdToken\(true\)/, 'support client refreshes a Firebase token once after an explicit invalid-token response');
+assert.match(contactApi, /FirebaseSessionStatusUnavailableError/, 'ticket submission distinguishes unavailable Firebase verification from invalid tokens');
+assert.match(contactApi, /auth_status_unavailable/, 'ticket submission does not reject valid students during Firebase key-service outages');
+assert.match(reportClient, /submitWithToken\(true\)/, 'ticket submission refreshes an expired Firebase token once');
 
 assert.match(admin, /admin-portal-root/, 'Admin CMS styling remains isolated');
 assert.match(admin, /hasPerm/, 'CMS permission filtering remains present');

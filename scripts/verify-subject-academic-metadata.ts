@@ -220,7 +220,7 @@ for (const stream of ['science', 'management', 'humanities', 'education', 'law']
   check(profile.includes(`<option value="${stream}">`), `Student profile allows the ${stream} pathway`);
 }
 check(profile.includes('HIGHER_SECONDARY_STREAMS.includes'), 'Profile hydration and saving preserve all higher-secondary streams');
-check(profile.includes('getSubjectCategoryLabel(s)') && profile.includes('getSubjectDisplayCode(s)'), 'Preferred subject choices show category and curriculum code');
+check(!profile.includes('preferredSubjects') && !profile.includes('getSubjectCategoryLabel(s)') && !profile.includes('getSubjectDisplayCode(s)'), 'Student profile no longer asks for preferred-subject selections; curriculum metadata remains verified in the subject and material pickers above');
 
 check(assignments.includes('dataStore.getSubjects(') && assignments.includes('getSubjectCategoryLabel(s)'), 'Assignment picker scopes subjects by grade and shows category metadata');
 check(assignments.includes("setSelectedSubject('all')"), 'Changing assignment grade resets the stale subject selection');

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { deriveStudentKey } from '../../../../lib/analytics/pseudonym';
-import { verifyFirebaseIdToken } from '../../../../lib/firebaseServerAuth';
+import { FirebaseSessionStatusUnavailableError, verifyFirebaseIdToken } from '../../../../lib/firebaseServerAuth';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 
 const limiter = new BoundedRateLimiter(60_000, 30);
@@ -9,15 +9,40 @@ const HEADERS = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private
 
 async function authenticate(req: NextRequest) {
   const match = (req.headers.get('authorization') || '').match(/^Bearer\s+([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/);
-  if (!match) return { ok: false as const, response: NextResponse.json({ error: 'Sign in to view your support tickets.' }, { status: 401, headers: HEADERS }) };
+  if (!match) return { ok: false as const, response: NextResponse.json({ code: 'UNAUTHENTICATED', error: 'Sign in to view your support tickets.' }, { status: 401, headers: HEADERS }) };
+  let verified;
   try {
-    const verified = await verifyFirebaseIdToken(match[1]);
-    if (!verified.emailVerified) return { ok: false as const, response: NextResponse.json({ error: 'Verify your account email before accessing support tickets.' }, { status: 403, headers: HEADERS }) };
-    // Suspended students still need the support and appeal channel; do not gate this route on study access.
+    verified = await verifyFirebaseIdToken(match[1]);
+  } catch (error) {
+    if (error instanceof FirebaseSessionStatusUnavailableError) {
+      return { ok: false as const, response: NextResponse.json({
+        code: 'AUTH_STATUS_UNAVAILABLE',
+        error: 'Sign-in validation is temporarily unavailable. Your session has not been rejected. Please retry.',
+      }, { status: 503, headers: HEADERS }) };
+    }
+    return { ok: false as const, response: NextResponse.json({
+      code: 'INVALID_TOKEN',
+      error: 'Your sign-in session has expired or is no longer valid. Refresh your session and retry.',
+    }, { status: 401, headers: HEADERS }) };
+  }
+  if (!verified.emailVerified) {
+    return { ok: false as const, response: NextResponse.json({
+      code: 'EMAIL_NOT_VERIFIED',
+      error: 'Verify your account email before accessing support tickets.',
+    }, { status: 403, headers: HEADERS }) };
+  }
+  // Suspended students still need the support and appeal channel; do not gate this route on study access.
+  // Keep identity derivation separate from Firebase verification: a missing D1 pseudonym secret
+  // is a service/configuration failure, not evidence that the student's session is invalid.
+  try {
     const studentKey = await deriveStudentKey(verified.uid, req.headers, req.url);
     return { ok: true as const, uid: verified.uid, studentKey };
-  } catch {
-    return { ok: false as const, response: NextResponse.json({ error: 'Your session could not be verified. Sign in again.' }, { status: 401, headers: HEADERS }) };
+  } catch (error) {
+    console.error('Student support identity derivation failed:', error instanceof Error ? error.name : 'unknown');
+    return { ok: false as const, response: NextResponse.json({
+      code: 'ACCOUNT_REFERENCE_UNAVAILABLE',
+      error: 'Your support account reference is temporarily unavailable. Please retry shortly.',
+    }, { status: 503, headers: HEADERS }) };
   }
 }
 
@@ -26,7 +51,7 @@ export async function GET(req: NextRequest) {
   const auth = await authenticate(req);
   if (!auth.ok) return auth.response;
   const db = getAnalyticsDb();
-  if (!db) return NextResponse.json({ error: 'Support storage is unavailable.' }, { status: 503, headers: HEADERS });
+  if (!db) return NextResponse.json({ code: 'SUPPORT_STORAGE_UNAVAILABLE', error: 'Support storage is temporarily unavailable. Please retry.' }, { status: 503, headers: HEADERS });
   const ticketId = (req.nextUrl.searchParams.get('ticketId') || '').trim();
   try {
     if (ticketId) {
@@ -47,8 +72,9 @@ export async function GET(req: NextRequest) {
       'FROM student_support_tickets t WHERE t.student_key=?1 ORDER BY t.updated_at DESC LIMIT 50'
     ).bind(auth.studentKey).all<Record<string, unknown>>();
     return NextResponse.json({ tickets: rows.results || [] }, { headers: HEADERS });
-  } catch {
-    return NextResponse.json({ error: 'Support ticket history is temporarily unavailable.' }, { status: 503, headers: HEADERS });
+  } catch (error) {
+    console.error('Student support ticket read failed:', error instanceof Error ? error.name : 'unknown');
+    return NextResponse.json({ code: 'TICKET_LOAD_FAILED', error: 'Your support ticket history could not be loaded. Please retry.' }, { status: 503, headers: HEADERS });
   }
 }
 
@@ -57,7 +83,7 @@ export async function POST(req: NextRequest) {
   const auth = await authenticate(req);
   if (!auth.ok) return auth.response;
   const db = getAnalyticsDb();
-  if (!db) return NextResponse.json({ error: 'Support storage is unavailable.' }, { status: 503, headers: HEADERS });
+  if (!db) return NextResponse.json({ code: 'SUPPORT_STORAGE_UNAVAILABLE', error: 'Support storage is temporarily unavailable. Please retry.' }, { status: 503, headers: HEADERS });
 
   const raw = await req.json().catch(() => null) as Record<string, unknown> | null;
   if (!raw || Array.isArray(raw)) return NextResponse.json({ error: 'Invalid request body.' }, { status: 400, headers: HEADERS });
@@ -99,7 +125,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, status: 'open' }, { headers: HEADERS });
     }
     return NextResponse.json({ error: 'Unsupported support ticket action.' }, { status: 400, headers: HEADERS });
-  } catch {
-    return NextResponse.json({ error: 'Your reply could not be safely saved. Please retry.' }, { status: 503, headers: HEADERS });
+  } catch (error) {
+    console.error('Student support ticket update failed:', error instanceof Error ? error.name : 'unknown');
+    return NextResponse.json({ code: 'TICKET_UPDATE_FAILED', error: 'Your reply could not be safely saved. Please retry.' }, { status: 503, headers: HEADERS });
   }
 }

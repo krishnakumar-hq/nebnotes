@@ -8,6 +8,7 @@ import {
   signInWithPopup,
   browserPopupRedirectResolver,
   GoogleAuthProvider,
+  getAdditionalUserInfo,
   signOut,
   sendEmailVerification,
   sendPasswordResetEmail,
@@ -17,12 +18,13 @@ import {
   browserLocalPersistence,
   browserSessionPersistence,
 } from 'firebase/auth';
-import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore/lite';
+import { doc, getDoc, runTransaction, setDoc, updateDoc } from 'firebase/firestore/lite';
 import { auth, db, isFirebaseConfigured } from './firebase';
 import { calculateStreakUpdate } from './studyStreak';
-import { validateProfileImageFile } from './bachelorAuthValidation';
+import { validateAndNormalizePhoneNumber, validateProfileImageFile } from './bachelorAuthValidation';
 import { getRegistrationEmailError, getRegistrationPasswordError } from './registrationSecurity';
 import { trackAnalyticsEvent } from './consent';
+import { HIGHER_SECONDARY_STREAMS } from '../../shared/subjectAcademicMetadata';
 
 export interface UserStudyStreak {
   currentStreak: number;
@@ -197,14 +199,15 @@ interface AuthContextType {
     pass: string,
     name: string,
     phone: string,
-    dateOfBirth?: string
+    targetGrade?: string,
+    targetStream?: string
   ) => Promise<{ verificationEmailSent: boolean; verificationEmailError?: string }>;
   signUpBachelorWithEmail: (
     input: BachelorRegistrationInput
   ) => Promise<{ verificationEmailSent: boolean; verificationEmailError?: string }>;
-  signInWithEmail: (email: string, pass: string, rememberMe?: boolean) => Promise<void>;
-  signInWithGoogle: () => Promise<{ isNewUser: boolean; needsPhone: boolean }>;
-  completeProfile: (phone: string, targetGrade?: string, targetStream?: string, dateOfBirth?: string) => Promise<void>;
+  signInWithEmail: (email: string, pass: string, rememberMe?: boolean) => Promise<{ needsPhone: boolean }>;
+  signInWithGoogle: (targetGrade?: string, targetStream?: string) => Promise<{ isNewUser: boolean; needsPhone: boolean }>;
+  completeProfile: (phone: string, targetGrade?: string, targetStream?: string) => Promise<void>;
   completeBachelorProfile: (input: BachelorProfileCompletionInput) => Promise<void>;
   uploadProfilePicture: (
     file: File,
@@ -345,7 +348,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   // Load and enrich user profile from Firestore. The account-status field is
   // server-controlled: only the immutable primary owner may run the legacy
   // account-control reconciliation; ordinary students can never self-promote.
-  const loadProfile = async (firebaseUser: User) => {
+  const loadProfile = async (firebaseUser: User): Promise<boolean> => {
     setProfileLoading(true);
     try {
       // The owner-only scan repairs legacy profiles across the whole student
@@ -367,19 +370,41 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         }
 
         setProfile(data);
-        setNeedsProfileCompletion(false);
+        const phoneCheck = validateAndNormalizePhoneNumber(data.phoneNumber || '');
+        const needsPhone = !phoneCheck.valid || !phoneCheck.value;
+        setNeedsProfileCompletion(needsPhone);
+        return needsPhone;
       } else {
         // Older Firebase Auth users may predate the Firestore profile flow.
         // Persist the same validated baseline used by new registrations;
         // local React state alone is insufficient for server-side access checks.
         const fallbackProfile = createBaselineProfile(firebaseUser);
         await assertStudentProfileBootstrapAllowed(firebaseUser);
-        await setDoc(userDocRef, removeUndefined(fallbackProfile), { merge: true });
-        setProfile(fallbackProfile);
-        setNeedsProfileCompletion(false);
+        // Create a baseline only when the document is still absent. A concurrent
+        // email/Google signup or phone-completion write must win over this read.
+        const persistedProfile = await runTransaction(db, async (transaction) => {
+          const latestSnapshot = await transaction.get(userDocRef);
+          if (latestSnapshot.exists()) return latestSnapshot.data() as UserProfile;
+          transaction.set(userDocRef, removeUndefined(fallbackProfile), { merge: true });
+          return fallbackProfile;
+        });
+        setProfile(persistedProfile);
+        const phoneCheck = validateAndNormalizePhoneNumber(persistedProfile.phoneNumber || '');
+        const needsPhone = !phoneCheck.valid || !phoneCheck.value;
+        setNeedsProfileCompletion(needsPhone);
+        return needsPhone;
       }
     } catch (err) {
       console.warn('Could not load or initialise the Firestore student profile:', err);
+      // Do not treat an inconclusive read as proof that the required phone is
+      // present. A completion attempt reads/merges the existing document and
+      // will surface a retryable Firestore error rather than replacing it.
+      const knownPhone = profile?.uid === firebaseUser.uid
+        ? profile.phoneNumber || ''
+        : firebaseUser.phoneNumber || '';
+      const needsPhone = !validateAndNormalizePhoneNumber(knownPhone).valid;
+      setNeedsProfileCompletion(needsPhone);
+      return needsPhone;
     } finally {
       setProfileLoading(false);
     }
@@ -391,8 +416,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     fields: Record<string, unknown>
   ): Promise<void> => {
     const userDocRef = doc(db, 'users', targetUser.uid);
-    const snap = await getDoc(userDocRef).catch(() => null);
-    if (snap && snap.exists()) {
+    // A failed read is not proof that an account document is missing. Propagate
+    // Firestore errors instead of replacing an existing profile with a baseline.
+    const snap = await getDoc(userDocRef);
+    if (snap.exists()) {
       const {
         uid: _u,
         role: _r,
@@ -497,12 +524,19 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     email: string,
     pass: string,
     name: string,
-    phone: string
+    phone: string,
+    targetGrade = '12',
+    targetStream = 'science'
   ) => {
     const emailError = getRegistrationEmailError(email);
     if (emailError) throw new Error(emailError);
     const passwordError = getRegistrationPasswordError(pass);
     if (passwordError) throw new Error(passwordError);
+    const phoneCheck = validateAndNormalizePhoneNumber(phone);
+    if (!phoneCheck.valid || !phoneCheck.value) {
+      throw new Error(phoneCheck.error || 'Please provide a valid mobile phone number.');
+    }
+    const cleanPhone = phoneCheck.value;
 
     // Keep newly registered students signed in across page navigation and browser restarts.
     await setPersistence(auth, browserLocalPersistence);
@@ -532,17 +566,21 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       uid: newUser.uid,
       displayName: name,
       email: newUser.email || email,
-      phoneNumber: phone,
-      phoneVerified: false, // Per prompt: phone is required profile info, not SMS-verified
+      phoneNumber: cleanPhone,
+      phoneVerified: false, // Phone is required profile information; it is not SMS-verified
       role: 'student',
       accountStatus: 'active',
       accountStatusUpdatedAt: new Date().toISOString(),
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       preferences: {
-        targetGrade: '12',
-        targetStream: 'science',
+        targetGrade: ['6', '7', '8', '9', '10', '11', '12'].includes(targetGrade) ? targetGrade : '12',
+        targetStream: (targetGrade === '11' || targetGrade === '12') &&
+          HIGHER_SECONDARY_STREAMS.includes(targetStream as (typeof HIGHER_SECONDARY_STREAMS)[number])
+            ? targetStream
+            : (targetGrade === '11' || targetGrade === '12') ? 'science' : 'general',
       },
+      education: { studyStatus: 'currently_studying' },
     };
 
     await setDoc(doc(db, 'users', newUser.uid), newProfile, { merge: true });
@@ -672,7 +710,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const signUpBachelorWithEmail = async (input: BachelorRegistrationInput) => {
     const cleanName = input.fullName.trim().replace(/\s+/g, ' ');
     const cleanEmail = input.email.trim();
-    const cleanPhone = input.phoneNumber.trim();
+    const phoneCheck = validateAndNormalizePhoneNumber(input.phoneNumber);
+    if (!phoneCheck.valid || !phoneCheck.value) {
+      throw new Error(phoneCheck.error || 'Please provide a valid mobile phone number.');
+    }
+    const cleanPhone = phoneCheck.value;
     const cleanCollege = input.currentCollege.trim().replace(/\s+/g, ' ');
     const cleanPrevEdu = input.previousEducation?.trim().replace(/\s+/g, ' ') || undefined;
     const cleanPrevCollege = input.previousCollege?.trim().replace(/\s+/g, ' ') || undefined;
@@ -765,7 +807,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   // 2. Email & Password Login
-  const signInWithEmail = async (email: string, pass: string, rememberMe = true) => {
+  const signInWithEmail = async (
+    email: string,
+    pass: string,
+    rememberMe = true
+  ): Promise<{ needsPhone: boolean }> => {
     await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
     const cred = await signInWithEmailAndPassword(auth, email, pass);
     clearPrivateStudyCache(cred.user.uid);
@@ -774,17 +820,22 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       prev && prev.uid === cred.user.uid ? prev : createBaselineProfile(cred.user)
     );
     setLoading(false);
-    await loadProfile(cred.user);
+    const needsPhone = await loadProfile(cred.user);
     trackAnalyticsEvent('login_success', { provider: 'email' });
+    return { needsPhone };
   };
 
   // 3. Google Sign-In
-  const signInWithGoogle = async (): Promise<{ isNewUser: boolean; needsPhone: boolean }> => {
+  const signInWithGoogle = async (
+    targetGrade = '12',
+    targetStream = 'science'
+  ): Promise<{ isNewUser: boolean; needsPhone: boolean }> => {
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
     await setPersistence(auth, browserLocalPersistence);
     const cred = await signInWithPopup(auth, provider, browserPopupRedirectResolver);
     const googleUser = cred.user;
+    const isNewGoogleAccount = getAdditionalUserInfo(cred)?.isNewUser === true;
     clearPrivateStudyCache(googleUser.uid);
     setUser(cloneFirebaseUser(googleUser));
     setProfile((prev) =>
@@ -796,22 +847,86 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const userDocRef = doc(db, 'users', googleUser.uid);
 
     // Timeout race guard (3.5s) to prevent indefinite hanging on slow/blocked Firestore queries
-    let docSnap: any = null;
+    let docSnap;
     try {
       const docPromise = getDoc(userDocRef);
       const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 3500));
       docSnap = await Promise.race([docPromise, timeoutPromise]);
-    } catch (e) {
-      console.warn('Firestore doc read error during Google sign-in:', e);
+    } catch (error) {
+      console.warn('Firestore doc read error during Google sign-in:', error);
+      throw new Error('Your Google account is signed in, but its student profile could not be loaded. No profile data was changed. Please retry.');
+    }
+    if (!docSnap) {
+      throw new Error('Your Google account is signed in, but its student profile is taking too long to load. No profile data was changed. Please retry.');
     }
 
-    if (docSnap && docSnap.exists()) {
-      const existing = docSnap.data() as UserProfile;
+    if (docSnap.exists()) {
+      let existing = docSnap.data() as UserProfile;
+      if (isNewGoogleAccount) {
+        // The auth-state listener may have transactionally created a default
+        // profile before this registration handler read Firestore. Firebase's
+        // explicit isNewUser result distinguishes that case from a returning
+        // student, so persist the newly selected grade/stream without replacing
+        // a phone number or any other profile fields saved concurrently.
+        existing = await runTransaction(db, async (transaction) => {
+          const latestSnapshot = await transaction.get(userDocRef);
+          if (!latestSnapshot.exists()) {
+            const nowIso = new Date().toISOString();
+            const newProfile: UserProfile = {
+              uid: googleUser.uid,
+              displayName: googleUser.displayName || 'Student',
+              email: googleUser.email || '',
+              phoneNumber: '',
+              phoneVerified: false,
+              role: 'student',
+              accountStatus: 'active',
+              accountStatusUpdatedAt: nowIso,
+              createdAt: nowIso,
+              updatedAt: nowIso,
+              photoURL: googleUser.photoURL || undefined,
+              preferences: {
+                targetGrade: ['6', '7', '8', '9', '10', '11', '12'].includes(targetGrade) ? targetGrade : '12',
+                targetStream: (targetGrade === '11' || targetGrade === '12') &&
+                  HIGHER_SECONDARY_STREAMS.includes(targetStream as (typeof HIGHER_SECONDARY_STREAMS)[number])
+                    ? targetStream
+                    : (targetGrade === '11' || targetGrade === '12') ? 'science' : 'general',
+              },
+              education: { studyStatus: 'currently_studying' },
+            };
+            transaction.set(userDocRef, removeUndefined(newProfile), { merge: true });
+            return newProfile;
+          }
+          const current = latestSnapshot.data() as UserProfile;
+          const grade = ['6', '7', '8', '9', '10', '11', '12'].includes(targetGrade) ? targetGrade : '12';
+          const stream = (grade === '11' || grade === '12') &&
+            HIGHER_SECONDARY_STREAMS.includes(targetStream as (typeof HIGHER_SECONDARY_STREAMS)[number])
+              ? targetStream
+              : (grade === '11' || grade === '12') ? 'science' : 'general';
+          const updated: UserProfile = {
+            ...current,
+            updatedAt: new Date().toISOString(),
+            preferences: {
+              ...(current.preferences || {}),
+              targetGrade: grade,
+              targetStream: stream,
+            },
+            education: {
+              ...(current.education || {}),
+              studyStatus: current.education?.studyStatus || 'currently_studying',
+            },
+          };
+          transaction.set(userDocRef, removeUndefined(updated), { merge: true });
+          return updated;
+        });
+      }
+      const phoneCheck = validateAndNormalizePhoneNumber(existing.phoneNumber || '');
+      const needsPhone = !phoneCheck.valid || !phoneCheck.value;
       setProfile(existing);
-      setNeedsProfileCompletion(false);
-      return { isNewUser: false, needsPhone: false };
+      setNeedsProfileCompletion(needsPhone);
+      return { isNewUser: isNewGoogleAccount, needsPhone };
     } else {
-      // First-time Google user or Firestore timeout fallback
+      // First-time Google user. A timeout or failed read is handled above and
+      // must never be treated as proof that this is a new account.
       const newProfile: UserProfile = {
         uid: googleUser.uid,
         displayName: googleUser.displayName || 'Student',
@@ -825,50 +940,72 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         updatedAt: new Date().toISOString(),
         photoURL: googleUser.photoURL || undefined,
         preferences: {
-          targetGrade: '12',
-          targetStream: 'science',
+          targetGrade: ['6', '7', '8', '9', '10', '11', '12'].includes(targetGrade) ? targetGrade : '12',
+          targetStream: (targetGrade === '11' || targetGrade === '12') &&
+            HIGHER_SECONDARY_STREAMS.includes(targetStream as (typeof HIGHER_SECONDARY_STREAMS)[number])
+              ? targetStream
+              : (targetGrade === '11' || targetGrade === '12') ? 'science' : 'general',
         },
+        education: { studyStatus: 'currently_studying' },
       };
 
-      setProfile(newProfile);
-      setNeedsProfileCompletion(false);
+      // A profile may have been created by the auth-state listener while the
+      // initial read above was in flight. Re-check transactionally so the
+      // empty-phone baseline can never overwrite that student's completed data.
+      await assertStudentProfileBootstrapAllowed(googleUser);
+      const result = await runTransaction(db, async (transaction) => {
+        const latestSnapshot = await transaction.get(userDocRef);
+        if (latestSnapshot.exists()) {
+          return {
+            profile: latestSnapshot.data() as UserProfile,
+            isNewUser: false,
+          };
+        }
+        transaction.set(userDocRef, removeUndefined(newProfile), { merge: true });
+        return { profile: newProfile, isNewUser: true };
+      });
+      const phoneCheck = validateAndNormalizePhoneNumber(result.profile.phoneNumber || '');
+      const needsPhone = !phoneCheck.valid || !phoneCheck.value;
+      setProfile(result.profile);
+      setNeedsProfileCompletion(needsPhone);
 
-      // Persist through the same D1 account-status guard used by email sign-in.
-      assertStudentProfileBootstrapAllowed(googleUser)
-        .then(() => setDoc(userDocRef, removeUndefined(newProfile), { merge: true }))
-        .catch((err) => {
-          console.warn('Could not safely bootstrap Google user profile in Firestore:', err);
-        });
-
-      return { isNewUser: true, needsPhone: false };
+      return { isNewUser: result.isNewUser, needsPhone };
     }
   };
 
-  // 4. Complete Profile (Phone Number, Date of Birth, or Grade/Stream)
+  // 4. Complete Profile (required phone number and, when applicable, school grade/stream)
   const completeProfile = async (
     phone: string,
     targetGrade?: string,
-    targetStream?: string,
-    dateOfBirth?: string
+    targetStream?: string
   ) => {
-    if (!user) throw new Error('You must be signed in to complete your profile.');
+    const currentUser = auth.currentUser || user;
+    if (!currentUser) throw new Error('You must be signed in to complete your profile.');
+    const phoneCheck = validateAndNormalizePhoneNumber(phone);
+    if (!phoneCheck.valid || !phoneCheck.value) {
+      throw new Error(phoneCheck.error || 'Please provide a valid mobile phone number.');
+    }
+    const cleanPhone = phoneCheck.value;
 
-    const userDocRef = doc(db, 'users', user.uid);
+    const userDocRef = doc(db, 'users', currentUser.uid);
     const normalizedStream = (targetGrade === '11' || targetGrade === '12')
-      ? (targetStream === 'management' ? 'management' : 'science')
+      ? (HIGHER_SECONDARY_STREAMS.includes(targetStream as (typeof HIGHER_SECONDARY_STREAMS)[number])
+        ? targetStream
+        : 'science')
       : 'general';
 
-    const cleanPhone = phone.trim();
-    const cleanDob = dateOfBirth?.trim();
     const nowIso = new Date().toISOString();
+    const existingProfileSnapshot = await getDoc(userDocRef);
+    const savedPreferences = existingProfileSnapshot.exists()
+      ? (existingProfileSnapshot.data() as UserProfile).preferences
+      : profile?.preferences;
     const preferences = targetGrade
-      ? { targetGrade, targetStream: normalizedStream }
+      ? { ...(savedPreferences || {}), targetGrade, targetStream: normalizedStream }
       : undefined;
 
-    await upsertProfileFields(user, {
+    await upsertProfileFields(currentUser, {
       phoneNumber: cleanPhone,
       updatedAt: nowIso,
-      ...(cleanDob ? { dateOfBirth: cleanDob } : {}),
       ...(preferences ? { preferences } : {}),
     });
 
@@ -879,14 +1016,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           phoneNumber: cleanPhone,
           phoneVerified: false,
           updatedAt: nowIso,
-          ...(cleanDob ? { dateOfBirth: cleanDob } : {}),
           ...(preferences ? { preferences } : {}),
         };
       }
       return {
-        uid: user.uid,
-        displayName: user.displayName || 'Student',
-        email: user.email || '',
+        uid: currentUser.uid,
+        displayName: currentUser.displayName || 'Student',
+        email: currentUser.email || '',
         phoneNumber: cleanPhone,
         phoneVerified: false,
         role: 'student',
@@ -894,7 +1030,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         accountStatusUpdatedAt: new Date().toISOString(),
         createdAt: nowIso,
         updatedAt: nowIso,
-        ...(cleanDob ? { dateOfBirth: cleanDob } : {}),
         preferences: preferences || { targetGrade: '12', targetStream: 'science' },
       };
     });
@@ -907,7 +1042,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (!currentUser) throw new Error('You must be signed in to complete your profile.');
 
     const cleanName = input.fullName.trim().replace(/\s+/g, ' ');
-    const cleanPhone = input.phoneNumber.trim();
+    const phoneCheck = validateAndNormalizePhoneNumber(input.phoneNumber);
+    if (!phoneCheck.valid || !phoneCheck.value) {
+      throw new Error(phoneCheck.error || 'Please provide a valid mobile phone number.');
+    }
+    const cleanPhone = phoneCheck.value;
     const cleanCollege = input.currentCollege.trim().replace(/\s+/g, ' ');
     const cleanPrevEdu = input.previousEducation?.trim().replace(/\s+/g, ' ') || undefined;
     const cleanPrevCollege = input.previousCollege?.trim().replace(/\s+/g, ' ') || undefined;
@@ -988,7 +1127,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const updatePhoneNumber = async (phone: string) => {
     const currentUser = auth.currentUser || user;
     if (!currentUser) throw new Error('You must be signed in to update your phone number.');
-    const cleanPhone = phone.trim().slice(0, 25);
+    const phoneCheck = validateAndNormalizePhoneNumber(phone);
+    if (!phoneCheck.valid || !phoneCheck.value) {
+      throw new Error(phoneCheck.error || 'Please provide a valid mobile phone number.');
+    }
+    const cleanPhone = phoneCheck.value;
     const nowIso = new Date().toISOString();
 
     await upsertProfileFields(currentUser, {
@@ -1030,7 +1173,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     // Single-track general curriculum for Grades 6-10; streams apply to Grades 11-12
     const normalizedStream = (safeGrade === '11' || safeGrade === '12')
-      ? (targetStream === 'management' ? 'management' : 'science')
+      ? (HIGHER_SECONDARY_STREAMS.includes(targetStream as (typeof HIGHER_SECONDARY_STREAMS)[number])
+        ? targetStream
+        : 'science')
       : 'general';
 
     const preferences: UserPreferences = {
@@ -1135,7 +1280,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     });
   };
 
-  // 7. Update Student Profile (Name, Phone, Education, Preferences, Location)
+  // 7. Update Student Profile (Name, Phone, and Education)
   const updateUserProfile = async (updates: Partial<UserProfile>) => {
     const currentUser = auth.currentUser || user;
     if (!currentUser) throw new Error('You must be signed in to update your profile.');
@@ -1174,8 +1319,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     // Preserve existing phone-number validation and behavior
     let cleanPhone: string | undefined = undefined;
     if (typeof safeUpdates.phoneNumber === 'string') {
-      const trimmed = safeUpdates.phoneNumber.trim();
-      cleanPhone = trimmed === '+977' ? '' : trimmed.slice(0, 25);
+      const phoneCheck = validateAndNormalizePhoneNumber(safeUpdates.phoneNumber);
+      if (!phoneCheck.valid || !phoneCheck.value) {
+        throw new Error(phoneCheck.error || 'Please provide a valid mobile phone number.');
+      }
+      cleanPhone = phoneCheck.value;
     }
 
     // Validate and sanitize required Date of Birth (YYYY-MM-DD, non-future calendar date)
@@ -1211,7 +1359,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         if (typeof safeUpdates.preferences.targetGrade === 'string' && allowedGrades.includes(safeUpdates.preferences.targetGrade.trim())) {
           mergedPrefs.targetGrade = safeUpdates.preferences.targetGrade.trim();
         }
-        const allowedStreams = ['science', 'management', 'general'];
+        const allowedStreams = [...HIGHER_SECONDARY_STREAMS, 'general'];
         if (typeof safeUpdates.preferences.targetStream === 'string' && allowedStreams.includes(safeUpdates.preferences.targetStream.trim())) {
           mergedPrefs.targetStream = safeUpdates.preferences.targetStream.trim();
         }
@@ -1335,7 +1483,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
     }
 
-    if (cleanDob || profile?.dateOfBirth) {
+    if (cleanPhone) {
       setNeedsProfileCompletion(false);
     }
 
