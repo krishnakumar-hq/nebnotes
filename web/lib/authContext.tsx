@@ -17,7 +17,7 @@ import {
   browserLocalPersistence,
   browserSessionPersistence,
 } from 'firebase/auth';
-import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore/lite';
+import { doc, getDoc, runTransaction, setDoc, updateDoc } from 'firebase/firestore/lite';
 import { auth, db, isFirebaseConfigured } from './firebase';
 import { calculateStreakUpdate } from './studyStreak';
 import { validateAndNormalizePhoneNumber, validateProfileImageFile } from './bachelorAuthValidation';
@@ -378,9 +378,16 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         // local React state alone is insufficient for server-side access checks.
         const fallbackProfile = createBaselineProfile(firebaseUser);
         await assertStudentProfileBootstrapAllowed(firebaseUser);
-        await setDoc(userDocRef, removeUndefined(fallbackProfile), { merge: true });
-        setProfile(fallbackProfile);
-        const phoneCheck = validateAndNormalizePhoneNumber(fallbackProfile.phoneNumber || '');
+        // Create a baseline only when the document is still absent. A concurrent
+        // email/Google signup or phone-completion write must win over this read.
+        const persistedProfile = await runTransaction(db, async (transaction) => {
+          const latestSnapshot = await transaction.get(userDocRef);
+          if (latestSnapshot.exists()) return latestSnapshot.data() as UserProfile;
+          transaction.set(userDocRef, removeUndefined(fallbackProfile), { merge: true });
+          return fallbackProfile;
+        });
+        setProfile(persistedProfile);
+        const phoneCheck = validateAndNormalizePhoneNumber(persistedProfile.phoneNumber || '');
         const needsPhone = !phoneCheck.valid || !phoneCheck.value;
         setNeedsProfileCompletion(needsPhone);
         return needsPhone;
@@ -869,15 +876,27 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         },
       };
 
-      setProfile(newProfile);
-      setNeedsProfileCompletion(true);
-
-      // Persist the baseline before navigating to required profile completion.
-      // This prevents the phone update from racing an empty-phone bootstrap write.
+      // A profile may have been created by the auth-state listener while the
+      // initial read above was in flight. Re-check transactionally so the
+      // empty-phone baseline can never overwrite that student's completed data.
       await assertStudentProfileBootstrapAllowed(googleUser);
-      await setDoc(userDocRef, removeUndefined(newProfile), { merge: true });
+      const result = await runTransaction(db, async (transaction) => {
+        const latestSnapshot = await transaction.get(userDocRef);
+        if (latestSnapshot.exists()) {
+          return {
+            profile: latestSnapshot.data() as UserProfile,
+            isNewUser: false,
+          };
+        }
+        transaction.set(userDocRef, removeUndefined(newProfile), { merge: true });
+        return { profile: newProfile, isNewUser: true };
+      });
+      const phoneCheck = validateAndNormalizePhoneNumber(result.profile.phoneNumber || '');
+      const needsPhone = !phoneCheck.valid || !phoneCheck.value;
+      setProfile(result.profile);
+      setNeedsProfileCompletion(needsPhone);
 
-      return { isNewUser: true, needsPhone: true };
+      return { isNewUser: result.isNewUser, needsPhone };
     }
   };
 
