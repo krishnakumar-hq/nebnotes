@@ -81,17 +81,14 @@ function ProfileContent() {
   // Current education
   const [selectedGrade, setSelectedGrade] = useState('12');
   const [selectedStream, setSelectedStream] = useState('science');
-  const [currentSchool, setCurrentSchool] = useState('');
   const [studyStatus, setStudyStatus] = useState<'currently_studying' | 'completed' | 'gap_year' | 'on_break'>('currently_studying');
 
   // Previous education
   const [previousGrade, setPreviousGrade] = useState('');
-  const [previousSchool, setPreviousSchool] = useState('');
   const [learningTrack, setLearningTrack] = useState<'school' | 'bachelors'>('school');
   const [bachelorSemester, setBachelorSemester] = useState<number>(1);
   const [currentCollege, setCurrentCollege] = useState('');
   const [previousEducation, setPreviousEducation] = useState('');
-  const [previousCollege, setPreviousCollege] = useState('');
   const [photoUploading, setPhotoUploading] = useState(false);
 
   // Sync inputs when profile loads or updates (only if user hasn't started typing a draft)
@@ -107,10 +104,8 @@ function ProfileContent() {
           ? savedStream
           : 'science')
         : 'general');
-      setCurrentSchool(profile.education?.currentSchool || '');
       setStudyStatus(profile.education?.studyStatus || 'currently_studying');
       setPreviousGrade(profile.education?.previousGrade || '');
-      setPreviousSchool(profile.education?.previousSchool || '');
       setLearningTrack(
         profile.bachelorProfileCompleted
           ? 'bachelors'
@@ -121,7 +116,6 @@ function ProfileContent() {
       );
       setCurrentCollege(profile.currentCollege || '');
       setPreviousEducation(profile.previousEducation || '');
-      setPreviousCollege(profile.previousCollege || '');
     } else if (user && !profile && !isDirty) {
       setDisplayName(user.displayName || '');
     }
@@ -198,10 +192,8 @@ function ProfileContent() {
           ? savedStream
           : 'science')
         : 'general');
-      setCurrentSchool(profile.education?.currentSchool || '');
       setStudyStatus(profile.education?.studyStatus || 'currently_studying');
       setPreviousGrade(profile.education?.previousGrade || '');
-      setPreviousSchool(profile.education?.previousSchool || '');
       setLearningTrack(
         profile.bachelorProfileCompleted
           ? 'bachelors'
@@ -212,7 +204,6 @@ function ProfileContent() {
       );
       setCurrentCollege(profile.currentCollege || '');
       setPreviousEducation(profile.previousEducation || '');
-      setPreviousCollege(profile.previousCollege || '');
     }
   };
 
@@ -285,7 +276,6 @@ function ProfileContent() {
           phoneNumber: phoneCheck.value,
           currentCollege: collegeCheck.value,
           previousEducation: previousEducation.trim() || undefined,
-          previousCollege: previousCollege.trim() || undefined,
           selectedSemester: bachelorSemester,
           programme: 'csit',
           bachelorProfileCompleted: true,
@@ -341,11 +331,9 @@ function ProfileContent() {
           learningTrack: 'school',
         },
         education: {
-          currentSchool: currentSchool.trim(),
-          studyStatus,
+            studyStatus,
           previousGrade: previousGrade.trim(),
-          previousSchool: previousSchool.trim(),
-        },
+          },
       });
 
       // Update state with cleaned up values
@@ -748,22 +736,7 @@ function ProfileContent() {
                 </datalist>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
-                  Previous College <span className="text-[#86868B] font-normal">(Optional)</span>
-                </label>
-                <input
-                  type="text"
-                  value={previousCollege}
-                  onChange={(e) => {
-                    setIsDirty(true);
-                    setPreviousCollege(e.target.value);
-                  }}
-                  placeholder="e.g. St. Xavier's College"
-                  maxLength={160}
-                  className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#2E7D32]"
-                />
-              </div>
+
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -854,22 +827,7 @@ function ProfileContent() {
 
 
 
-            <div className="md:col-span-2">
-              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
-                Current School or College Name <span className="text-[#86868B] font-normal">(Optional)</span>
-              </label>
-              <input
-                type="text"
-                value={currentSchool}
-                onChange={(e) => {
-                  setIsDirty(true);
-                  setCurrentSchool(e.target.value);
-                }}
-                placeholder="e.g. St. Xavier's, Prasadi, KMC, Budhanilkantha"
-                maxLength={100}
-                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
-              />
-            </div>
+
             </div>
           )}
         </div>
@@ -905,22 +863,7 @@ function ProfileContent() {
               </select>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-[#1D1D1F] mb-1">
-                Previous School / College
-              </label>
-              <input
-                type="text"
-                value={previousSchool}
-                onChange={(e) => {
-                  setIsDirty(true);
-                  setPreviousSchool(e.target.value);
-                }}
-                placeholder="Previous School Name"
-                maxLength={100}
-                className="w-full bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
-              />
-            </div>
+
 
 
           </div>
