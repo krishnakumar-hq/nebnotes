@@ -18,14 +18,18 @@ test('fresh English entry starts at the first lesson while Back restores the pre
 
   const lessonLinks = page.locator('a[href^="/subjects/g11-eng/chapters/"]');
   await expect(lessonLinks.first()).toBeVisible({ timeout: 20_000 });
+  const firstDefaultLessonHref = '/subjects/g11-eng/chapters/g11-eng-u01-l01';
+  await expect(lessonLinks.first()).toHaveAttribute('href', firstDefaultLessonHref);
   const firstDefaultLesson = await lessonLinks.first().getAttribute('href');
-  expect(firstDefaultLesson).toBeTruthy();
+  expect(firstDefaultLesson).toBe(firstDefaultLessonHref);
 
   await page.getByRole('button', { name: /Short Stories/ }).click();
-  await expect(lessonLinks.first()).toBeVisible();
+  // The existing first card remains visible while React commits the filter
+  // update. Wait for the actual first story destination, not visibility alone.
+  const firstStoryLessonHref = '/subjects/g11-eng/chapters/g11-eng-ss-01';
+  await expect(lessonLinks.first()).toHaveAttribute('href', firstStoryLessonHref);
   const firstStoryLesson = await lessonLinks.first().getAttribute('href');
-  expect(firstStoryLesson).toBeTruthy();
-  expect(firstStoryLesson).not.toBe(firstDefaultLesson);
+  expect(firstStoryLesson).toBe(firstStoryLessonHref);
 
   const secondStory = lessonLinks.nth(1);
   // Create a real, non-zero history position before navigating. The second
