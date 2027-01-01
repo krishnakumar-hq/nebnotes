@@ -3852,6 +3852,12 @@ html[data-theme="dark"] .calendar-page [class~="bg-[#F8FAF8]"] {
   background-color: #22342a !important;
   border-color: #3a5041 !important;
 }
+html[data-theme="dark"] .calendar-page .calendar-month-grid [class~="bg-[#FBFCFB]"],
+html[data-theme="dark"] .calendar-page [class~="bg-[#F1F5F1]"] {
+  background-color: #22342a !important;
+  border-color: #3a5041 !important;
+  color: #d2ddd5 !important;
+}
 html[data-theme="dark"] .calendar-page :is(
   [class~="text-[#17231B]"], [class~="text-[#1D1D1F]"],
   [class~="text-[#405046]"], [class~="text-[#526057]"],
