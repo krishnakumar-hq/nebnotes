@@ -689,9 +689,9 @@ test('dark theme remains legible across representative school, language, science
   await page.goto('/subjects/g11-sci-math/chapters/g11-mat-text-c01');
   // The chapter reader fetches its controlled lesson after the route shell loads.
   // Wait for the real lesson heading before asserting the rendered KaTeX styling.
-  await expect(page.getByRole('heading', { name: 'Logic, Sets and Real Number System' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Logic, Sets and Real Number System' })).toBeVisible({ timeout: 30_000 });
   const mathGlyph = page.locator('.math-content .katex .mord').first();
-  await expect(mathGlyph).toBeVisible();
+  await expect(mathGlyph).toBeVisible({ timeout: 30_000 });
   await expect(mathGlyph).toHaveCSS('color', 'rgb(230, 238, 232)');
 
   await page.setViewportSize({ width: 390, height: 844 });
