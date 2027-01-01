@@ -507,8 +507,10 @@ async function runSecurityRegressionSuite() {
       'utf8'
     );
     assert.ok(
-      studentLoginSrc.includes('if (authLoading || loading || googleLoading || !user) return;'),
-      'student login waits for Firebase session initialization before redirecting'
+      studentLoginSrc.includes('if (authLoading || profileLoading || loading || googleLoading || !user) return;') &&
+        studentLoginSrc.includes('if (needsProfileCompletion)') &&
+        studentLoginSrc.includes('/auth/complete-profile?returnUrl='),
+      'student login waits for Firebase and Firestore profile initialization, then routes incomplete accounts through required phone completion'
     );
     assert.ok(
       studentLoginSrc.includes("rawReturnUrl && !returnUrl.startsWith('/auth/login')") &&
