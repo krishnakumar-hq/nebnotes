@@ -695,8 +695,10 @@ test('dark theme remains legible across representative school, language, science
   const mathContent = page.locator('.math-content').first();
   await expect(mathContent).toBeVisible({ timeout: 30_000 });
   await expect(mathContent).not.toBeEmpty();
-  const mathGlyph = mathContent.locator('.katex .mord').first();
-  await expect(mathGlyph).toBeVisible({ timeout: 20_000 });
+  // The first MathRenderer block can be a prose-only exercise prompt. Find
+  // the first real KaTeX glyph across the chapter, not only inside that block.
+  const mathGlyph = page.locator('.math-content .katex .mord').first();
+  await expect(mathGlyph).toBeVisible({ timeout: 30_000 });
   await expect(mathGlyph).toHaveCSS('color', 'rgb(230, 238, 232)');
 
   await page.setViewportSize({ width: 390, height: 844 });
