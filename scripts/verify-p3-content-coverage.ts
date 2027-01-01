@@ -157,7 +157,8 @@ test('static and managed copies with the same canonical source identity count on
 
 test('an unpublished managed draft does not hide an older still-visible static copy', () => {
   const staticCopy = make({
-    id: 'static-note',
+    id: 'static-numerical',
+    category: 'numericals',
     canonicalId: 'school:adopted-note',
     source: 'static-school',
     sourcePriority: 1,
@@ -169,6 +170,7 @@ test('an unpublished managed draft does not hide an older still-visible static c
   });
   const managedDraft = make({
     id: 'managed-draft',
+    category: 'numericals',
     canonicalId: 'school:adopted-note',
     source: 'managed-school-d1',
     sourcePriority: 3,
