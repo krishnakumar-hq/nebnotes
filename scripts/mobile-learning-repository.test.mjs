@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import {
   LearningRepository,
@@ -7,8 +10,12 @@ import {
 } from '../mobile/src/lib/learningRepository.ts';
 
 class NodeSqliteDatabase {
-  database = new DatabaseSync(':memory:');
+  database;
   failOnSql = null;
+
+  constructor(databasePath = ':memory:') {
+    this.database = new DatabaseSync(databasePath);
+  }
 
   async execAsync(source) {
     this.database.exec(source);
@@ -57,28 +64,48 @@ async function createRepository(database = new NodeSqliteDatabase()) {
   return { repository, database };
 }
 
-test('SQLite migration creates versioned tables and survives repository restart', async () => {
-  const { repository, database } = await createRepository();
-  repository.setOwnerScope('guest');
+test('SQLite migration and bookmark survive closing the database and opening it from a fresh connection', async () => {
+  const directory = mkdtempSync(join(tmpdir(), 'nebnotes-p4-sqlite-'));
+  const databasePath = join(directory, 'learning.sqlite');
+  let firstDatabase;
+  let reopenedDatabase;
 
-  assert.equal(await repository.toggleBookmark({
-    resourceId: 'note-g12-phy-c01',
-    title: 'Rotational Dynamics',
-    type: 'notes',
-    context: { track: 'school', grade: '12', stream: 'science', subjectId: 'g12-sci-physics' },
-  }), true);
+  try {
+    firstDatabase = new NodeSqliteDatabase(databasePath);
+    const firstRepository = new LearningRepository(firstDatabase);
+    await firstRepository.initialize();
+    firstRepository.setOwnerScope('guest');
 
-  assert.equal(await repository.isBookmarked('note-g12-phy-c01'), true);
-  assert.equal(await database.getFirstAsync('PRAGMA user_version').then((row) => row?.user_version), 1);
+    assert.equal(await firstRepository.toggleBookmark({
+      resourceId: 'note-g12-phy-c01',
+      title: 'Rotational Dynamics',
+      type: 'notes',
+      context: { track: 'school', grade: '12', stream: 'science', subjectId: 'g12-sci-physics' },
+    }), true);
 
-  const reopened = new LearningRepository(database);
-  await reopened.initialize();
-  reopened.setOwnerScope('guest');
-  const saved = await reopened.getBookmarks();
-  assert.equal(saved.length, 1);
-  assert.equal(saved[0].title, 'Rotational Dynamics');
-  assert.equal(saved[0].context.track, 'school');
-  database.close();
+    assert.equal(await firstRepository.isBookmarked('note-g12-phy-c01'), true);
+    assert.equal(await firstDatabase.getFirstAsync('PRAGMA user_version').then((row) => row?.user_version), 1);
+    firstDatabase.close();
+    firstDatabase = null;
+
+    // Simulate a new application process with a new native SQLite connection.
+    reopenedDatabase = new NodeSqliteDatabase(databasePath);
+    const reopenedRepository = new LearningRepository(reopenedDatabase);
+    await reopenedRepository.initialize();
+    reopenedRepository.setOwnerScope('guest');
+
+    const saved = await reopenedRepository.getBookmarks();
+    assert.equal(saved.length, 1);
+    assert.equal(saved[0].title, 'Rotational Dynamics');
+    assert.equal(saved[0].context.track, 'school');
+    assert.equal(saved[0].context.grade, '12');
+    assert.equal(await reopenedRepository.isBookmarked('note-g12-phy-c01'), true);
+    assert.equal(await reopenedDatabase.getFirstAsync('PRAGMA user_version').then((row) => row?.user_version), 1);
+  } finally {
+    firstDatabase?.close();
+    reopenedDatabase?.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
 
 test('bookmark toggle adds and removes one stable resource ID without duplicate rows', async () => {
