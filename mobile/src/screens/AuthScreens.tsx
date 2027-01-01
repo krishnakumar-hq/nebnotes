@@ -357,7 +357,7 @@ export function RegisterScreen() {
           </View>
         </>
       )}
-      <TurnstileChallenge key={turnstileResetKey} siteKey={turnstileSiteKey} action="register" onToken={setTurnstileToken} onError={setError} />
+      <TurnstileChallenge key={turnstileResetKey} baseUrl={mobileApiBaseUrl} siteKey={turnstileSiteKey} action="register" onToken={setTurnstileToken} onError={setError} />
       {notice && <Text style={styles.successText}>{notice}</Text>}
       <PrimaryButton label="Create account" onPress={handleRegister} loading={busy} disabled={!isConfigured || !fullName.trim() || !email.trim() || !password || !confirmPassword || !turnstileToken} />
       <TextAction label="Already have an account? Sign in" onPress={() => router.replace('/auth/login')} />
@@ -401,7 +401,7 @@ export function ForgotPasswordScreen() {
       <ErrorMessage value={error} />
       {sent && <Text style={styles.successText}>If the address belongs to an account, Firebase will send password-reset instructions.</Text>}
       <Field label="Email address" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" placeholder="you@example.com" />
-      <TurnstileChallenge key={turnstileResetKey} siteKey={turnstileSiteKey} action="forgot-password" onToken={setTurnstileToken} onError={setError} />
+      <TurnstileChallenge key={turnstileResetKey} baseUrl={mobileApiBaseUrl} siteKey={turnstileSiteKey} action="forgot-password" onToken={setTurnstileToken} onError={setError} />
       <PrimaryButton label="Send reset email" onPress={submit} loading={busy} disabled={!email.trim() || !turnstileToken} />
       <TextAction label="Back to sign in" onPress={() => router.replace('/auth/login')} />
     </AuthPage>

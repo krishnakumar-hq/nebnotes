@@ -25,6 +25,7 @@ export const ProfileScreen: React.FC = () => {
   const [mergeStatus, setMergeStatus] = useState<'none' | 'pending' | 'declined' | 'merged'>('none');
   const [busy, setBusy] = useState(false);
   const [storageMessage, setStorageMessage] = useState<string | null>(null);
+  const activeUid = user?.uid;
 
   useEffect(() => {
     let active = true;
@@ -39,8 +40,8 @@ export const ProfileScreen: React.FC = () => {
         setCompletedCount(own.completed);
         setGuestBookmarkCount(guest.bookmarks);
         setGuestCompletedCount(guest.completed);
-        if (user && profile?.accountStatus === 'active') {
-          setMergeStatus(await mobileStore.getGuestMergeStatus(user.uid));
+        if (activeUid && profile?.accountStatus === 'active') {
+          setMergeStatus(await mobileStore.getGuestMergeStatus(activeUid));
         } else {
           setMergeStatus('none');
         }
@@ -59,9 +60,9 @@ export const ProfileScreen: React.FC = () => {
       active = false;
       unsubscribe?.();
     };
-  }, [user?.uid, profile?.accountStatus, loading, profileLoading]);
+  }, [activeUid, profile?.accountStatus, loading, profileLoading]);
 
-  const signedInStudent = Boolean(user && profile && profile.role === 'student' && profile.accountStatus === 'active');
+  const signedInStudent = Boolean(activeUid && profile && profile.role === 'student' && profile.accountStatus === 'active');
   const accountRestricted = Boolean(user && !profile && !loading && !profileLoading);
 
   // Route existing school/CSIT accounts with missing required profile fields

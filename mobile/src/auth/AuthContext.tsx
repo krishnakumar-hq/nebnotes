@@ -40,7 +40,6 @@ import {
 import { HIGHER_SECONDARY_STREAMS } from '../../../shared/subjectAcademicMetadata';
 import { auth, db, isFirebaseConfigured, mobileApiBaseUrl } from '../lib/firebase';
 import { mobileStore } from '../store';
-import type { OwnerScope } from '../lib/learningRepository';
 import { isMobileBachelorProfile, mobileProfileNeedsCompletion } from './profileCompletion';
 
 export interface MobileStudentProfile {
@@ -512,7 +511,7 @@ export const AuthProvider: React.FC<React.PropsWithChildren> = ({ children }) =>
     setProfile(nextProfile);
     setNeedsProfileCompletion(false);
     setAccountError(null);
-  }, [user]);
+  }, [profile, user]);
 
   const completeBachelorProfile = useCallback(async (input: BachelorProfileCompletionInput) => {
     const currentUser = auth.currentUser || user;
@@ -613,7 +612,7 @@ export const AuthProvider: React.FC<React.PropsWithChildren> = ({ children }) =>
     setProfile(nextProfile);
     setNeedsProfileCompletion(false);
     setAccountError(null);
-  }, [profile, user]);
+  }, [user]);
 
   const resendVerificationEmail = useCallback(async () => {
     const currentUser = auth.currentUser || user;

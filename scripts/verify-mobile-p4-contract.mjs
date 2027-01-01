@@ -8,6 +8,7 @@ const read = (path) => readFileSync(resolve(root, path), 'utf8');
 const mobilePackage = JSON.parse(read('mobile/package.json'));
 const app = JSON.parse(read('mobile/app.json')).expo;
 const appConfig = read('mobile/app.config.js');
+const appPlugins = JSON.parse(read('mobile/app.json')).expo.plugins;
 const firebase = read('mobile/src/lib/firebase.ts');
 const auth = read('mobile/src/auth/AuthContext.tsx');
 const completion = read('mobile/src/auth/profileCompletion.ts');
@@ -45,8 +46,9 @@ assert.match(firebase, /projectId: extra\.firebase\?\.projectId \|\| 'nebnotes-n
 assert.match(appConfig, /EXPO_PUBLIC_FIREBASE_API_KEY/);
 assert.match(appConfig, /EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID/);
 assert.match(appConfig, /scheme: 'nebnotes'/);
+assert.ok(appPlugins.includes('expo-router'), 'Native Expo Router deep-link plugin must be enabled');
 assert.match(appConfig, /EXPO_PUBLIC_TURNSTILE_SITE_KEY/);
-assert.match(authScreens, /baseUrl={mobileApiBaseUrl}/);
+assert.equal((authScreens.match(/baseUrl={mobileApiBaseUrl}/g) || []).length, 3, 'Login, registration, and password reset use the configured API origin for Turnstile');
 assert.doesNotMatch(mobileSources, /from ['\"]\.\.\/\.\.\/\.\.\/web\//, 'Metro must not import web-only modules outside its watch scope');
 assert.match(mobileSources, /from ['\"]\.\.\/\.\.\/\.\.\/shared\//, 'Mobile validation must come from the platform-neutral shared package');
 assert.match(firebase, /export const turnstileSiteKey/);
@@ -86,6 +88,8 @@ assert.match(repository, /assertCurrentUser\(uid\)/);
 assert.doesNotMatch(repository, /DROP TABLE/i, 'Migrations must not erase student learning data');
 assert.match(sqliteAdapter, /Expo SDK 51/);
 assert.match(sqliteAdapter, /transactionAsync/);
+assert.match(sqliteAdapter, /rows: Record<string, unknown>\[\]/);
+assert.doesNotMatch(sqliteAdapter, /rows\.item\(/, 'SDK 51 legacy SQLite async results expose rows as an array');
 assert.match(sqliteAdapter, /await task\(scopedDatabase\)/);
 
 assert.match(profile, /useAuth\(\)/);

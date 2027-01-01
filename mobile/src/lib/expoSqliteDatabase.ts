@@ -7,7 +7,7 @@
 import type { LearningSqlDatabase } from './learningRepository';
 
 type SqlResultSet = {
-  rows: Array<Record<string, unknown>>;
+  rows: Record<string, unknown>[];
   rowsAffected: number;
   insertId?: number;
 };
