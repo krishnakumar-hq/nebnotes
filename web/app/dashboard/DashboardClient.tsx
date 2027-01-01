@@ -439,7 +439,7 @@ function DashboardContent() {
       )}
 
       {/* Profile & Streak Overview */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-soft flex flex-col md:flex-row md:items-center gap-6">
         <div className="flex min-w-0 items-center gap-4">
           {(profile?.photoURL || user?.photoURL) ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -469,36 +469,6 @@ function DashboardContent() {
           </div>
         </div>
 
-        {/* Stats Pill */}
-        <div className="flex items-center gap-4 bg-cream-50 p-4 rounded-2xl border border-cream-200 shrink-0">
-          <div className="text-center">
-            <div className="flex items-center justify-center space-x-1 text-amber-500 font-bold text-lg">
-              <Flame className="w-5 h-5 fill-amber-500" />
-              <NumberOdometer value={realStreak} />
-            </div>
-            <span className="text-[10px] text-gray-400 uppercase font-semibold">
-              {realStreak === 0 ? 'Start Streak' : `${realStreak}-Day Streak`}
-            </span>
-          </div>
-          <div className="w-px h-8 bg-cream-300" />
-          <div className="text-center">
-            <div className="text-nepal-teal font-bold text-lg">
-              <NumberOdometer value={activeTab === 'bachelors' ? bachelorState.completedUnitIds.length : completedChaptersCount} />
-            </div>
-            <span className="text-[10px] text-gray-400 uppercase font-semibold">
-              {activeTab === 'bachelors' ? 'CSIT Units' : 'Units Mastered'}
-            </span>
-          </div>
-          <div className="w-px h-8 bg-cream-300" />
-          <div className="text-center">
-            <div className="text-nepal-navy font-bold text-lg">
-              <NumberOdometer value={activeTab === 'bachelors' ? savedBachelorCourses.length : bookmarks.length} />
-            </div>
-            <span className="text-[10px] text-gray-400 uppercase font-semibold">
-              {activeTab === 'bachelors' ? 'Saved Courses' : 'Saved Items'}
-            </span>
-          </div>
-        </div>
       </div>
 
       {/* Separated Workspace Switcher: School vs Bachelor's */}
@@ -509,7 +479,7 @@ function DashboardContent() {
           onClick={() => setActiveTab('school')}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
             activeTab === 'school'
-              ? 'bg-[#0071E3] text-white'
+              ? 'bg-[#2E7D32] text-white'
               : 'bg-white border border-[#E5E5EA] text-[#1D1D1F] hover:bg-[#F5F5F7]'
           }`}
         >
@@ -834,32 +804,7 @@ function DashboardContent() {
             )}
           </div>
 
-          {/* Recently Viewed Courses */}
-          {recentBachelorCourses.filter((course) => course.semesterNumber === activeBachelorSem).length > 0 && (
-            <div className="space-y-3">
-              <h3 className="text-base font-bold text-[#1D1D1F] flex items-center gap-2">
-                <Clock className="w-4 h-4 text-[#0071E3]" />
-                <span>Recently Opened CSIT Courses</span>
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {recentBachelorCourses.filter((course) => course.semesterNumber === activeBachelorSem).slice(0, 4).map((course) =>
-                  course ? (
-                    <Link
-                      key={course.id}
-                      href={`/bachelors/csit/semester-${course.semesterNumber}/${course.slug}`}
-                      className="bg-white hover:bg-[#FAF8F8] rounded-xl p-3.5 border border-[#E5E5EA] flex items-center justify-between text-xs transition-colors"
-                    >
-                      <div className="min-w-0">
-                        <span className="font-mono font-bold text-[#1D1D1F] mr-2">{course.courseCode}</span>
-                        <span className="font-semibold text-[#1D1D1F] truncate">{course.title}</span>
-                      </div>
-                      <span className="text-[#6E6E73] shrink-0 ml-2">Sem {course.semesterNumber}</span>
-                    </Link>
-                  ) : null
-                )}
-              </div>
-            </div>
-          )}
+
         </div>
       )}
 
