@@ -265,7 +265,7 @@ function DashboardContent() {
     (left, right) => (orderIndex.get(left.id) ?? Number.MAX_SAFE_INTEGER) - (orderIndex.get(right.id) ?? Number.MAX_SAFE_INTEGER)
   );
   const activitySemester = recentBachelorCourses[0]?.semesterNumber || savedBachelorCourses[0]?.semesterNumber;
-  const activeBachelorSem = profile?.preferences?.bachelorSemester || activitySemester || bachelorState.currentSemester || 1;
+  const activeBachelorSem = profile?.selectedSemester || profile?.preferences?.bachelorSemester || activitySemester || bachelorState.currentSemester || 1;
   const activeSemesterCourses = bachelorStore.getCoursesForSemester(activeBachelorSem);
   const recentlyOpenedActiveSemesterCourse = recentBachelorCourses.find((course) => course.semesterNumber === activeBachelorSem);
   const recommendedBachelorCourse = recentlyOpenedActiveSemesterCourse || activeSemesterCourses[0];
