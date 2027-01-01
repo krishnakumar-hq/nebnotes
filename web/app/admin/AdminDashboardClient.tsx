@@ -1112,6 +1112,7 @@ function AdminDashboardContent() {
         <div className="space-y-6">
           <StitchCurriculumManager
             user={user}
+            canReadLiveCoverage={isPrimarySuperAdmin}
             onNavigate={setActiveTab}
             onOpenManagedSchoolContent={(id) => {
               setLibraryContentId(id);

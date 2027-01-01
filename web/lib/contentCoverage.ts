@@ -22,6 +22,7 @@ export interface CoverageResourceCandidate {
   category: string;
   state: CoverageState;
   source: string;
+  sourceIdentifier?: string | null;
   sourcePriority: number;
   subjectId?: string | null;
   chapterId?: string | null;
@@ -58,6 +59,7 @@ export interface CoverageResource {
   states: CoverageState[];
   sources: string[];
   primarySource: string;
+  sourceIdentifier: string | null;
   subjectId: string | null;
   chapterId: string | null;
   grade: string | null;
@@ -177,7 +179,7 @@ export function mergeCoverageResourceCandidates(
   now: number = Date.now(),
   staleAfterDays: number = 365,
 ): CoverageResource[] {
-  const groups = new Map<string, CoverageResourceCandidate[]>();
+  const groups: Map<string, CoverageResourceCandidate[]> = new Map<string, CoverageResourceCandidate[]>();
 
   for (const candidate of candidates) {
     if (!candidate.id || !candidate.canonicalId || !candidate.programme) continue;
@@ -189,28 +191,37 @@ export function mergeCoverageResourceCandidates(
   const staleWindowMs = Math.max(1, staleAfterDays) * 24 * 60 * 60 * 1000;
   const resources: CoverageResource[] = [];
 
-  for (const [canonicalId, group] of groups) {
-    const ordered = [...group].sort((left, right) =>
+  const groupedEntries: Array<[string, CoverageResourceCandidate[]]> = Array.from(groups.entries());
+  for (const [canonicalId, group] of groupedEntries) {
+    const ordered: CoverageResourceCandidate[] = [...group].sort((left: CoverageResourceCandidate, right: CoverageResourceCandidate) =>
       right.sourcePriority - left.sourcePriority ||
       Date.parse(normalizeCoverageTimestamp(right.updatedAt) || '1970-01-01T00:00:00.000Z') -
         Date.parse(normalizeCoverageTimestamp(left.updatedAt) || '1970-01-01T00:00:00.000Z'),
     );
     const primary = ordered[0];
-    const availableCandidates = group.filter((item) => item.isAvailableToStudents);
-    const states = Array.from(new Set(group.map((item) => item.state)));
-    const reviewedAt = latestTimestamp(group.map((item) => item.reviewedAt));
-    const verifiedAt = latestTimestamp(group.map((item) => item.verifiedAt));
-    const effectiveVerificationDate = latestTimestamp([reviewedAt, verifiedAt]);
+    const availableCandidates: CoverageResourceCandidate[] = group.filter((item: CoverageResourceCandidate) => item.isAvailableToStudents);
+    const states: CoverageState[] = Array.from(new Set<CoverageState>(group.map((item: CoverageResourceCandidate) => item.state))) as CoverageState[];
     const isAvailableToStudents = availableCandidates.length > 0;
-    const isVerified = availableCandidates.some((item) => item.isVerified || item.state === 'verified');
-    const isPublished = availableCandidates.some((item) => item.state === 'published');
+    // An older static copy may keep a resource available while its managed
+    // replacement is a draft. Once the managed replacement is published,
+    // however, old verification/solution metadata must not bless that newer
+    // revision. Use evidence from the highest-priority student-visible copy.
+    const availablePriority = availableCandidates.reduce(
+      (highest, item) => Math.max(highest, item.sourcePriority),
+      Number.NEGATIVE_INFINITY,
+    );
+    const currentAvailableCandidates = availableCandidates.filter((item) => item.sourcePriority === availablePriority);
+    const reviewedAt = latestTimestamp(currentAvailableCandidates.map((item) => item.reviewedAt));
+    const verifiedAt = latestTimestamp(currentAvailableCandidates.map((item) => item.verifiedAt));
+    const isVerified = currentAvailableCandidates.some((item: CoverageResourceCandidate) => item.isVerified || item.state === 'verified');
+    const isPublished = currentAvailableCandidates.some((item) => item.state === 'published');
     const needsVerification = isAvailableToStudents && !isVerified;
-    const verificationDateMissing = isAvailableToStudents && isVerified && !effectiveVerificationDate;
+    const verificationDateMissing = isAvailableToStudents && isVerified && !verifiedAt;
     const isStale = Boolean(
       isAvailableToStudents &&
       isVerified &&
-      effectiveVerificationDate &&
-      now - Date.parse(effectiveVerificationDate) > staleWindowMs,
+      verifiedAt &&
+      now - Date.parse(verifiedAt) > staleWindowMs,
     );
 
     resources.push({
@@ -221,8 +232,9 @@ export function mergeCoverageResourceCandidates(
       category: primary.category,
       currentState: primary.state,
       states,
-      sources: Array.from(new Set(group.map((item) => item.source))),
+      sources: Array.from(new Set(group.map((item: CoverageResourceCandidate) => item.source))),
       primarySource: primary.source,
+      sourceIdentifier: primary.sourceIdentifier || group.find((item: CoverageResourceCandidate) => Boolean(item.sourceIdentifier))?.sourceIdentifier || null,
       subjectId: primary.subjectId || null,
       chapterId: primary.chapterId || null,
       grade: primary.grade || null,
@@ -235,22 +247,22 @@ export function mergeCoverageResourceCandidates(
       isAvailableToStudents,
       isPublished,
       isVerified,
-      hasDraft: group.some((item) => item.state === 'draft'),
-      isAwaitingReview: group.some((item) => item.state === 'awaiting_review'),
-      isApprovedPendingPublication: group.some((item) => item.state === 'approved_pending_publication'),
-      needsCorrection: group.some((item) => item.state === 'needs_correction'),
-      hasSolution: availableCandidates.some((item) => item.hasSolution),
+      hasDraft: group.some((item: CoverageResourceCandidate) => item.state === 'draft'),
+      isAwaitingReview: group.some((item: CoverageResourceCandidate) => item.state === 'awaiting_review'),
+      isApprovedPendingPublication: group.some((item: CoverageResourceCandidate) => item.state === 'approved_pending_publication'),
+      needsCorrection: group.some((item: CoverageResourceCandidate) => item.state === 'needs_correction'),
+      hasSolution: primary.category !== 'notes' && currentAvailableCandidates.some((item: CoverageResourceCandidate) => item.hasSolution),
       isSupportingSource: Boolean(primary.isSupportingSource),
-      mediaCount: Math.max(0, ...group.map((item) => Number(item.mediaCount) || 0)),
+      mediaCount: Math.max(0, ...group.map((item: CoverageResourceCandidate) => Number(item.mediaCount) || 0)),
       version: primary.version ?? null,
-      updatedAt: latestTimestamp(group.map((item) => item.updatedAt)),
-      publishedAt: latestTimestamp(group.map((item) => item.publishedAt)),
+      updatedAt: latestTimestamp(group.map((item: CoverageResourceCandidate) => item.updatedAt)),
+      publishedAt: latestTimestamp(currentAvailableCandidates.map((item: CoverageResourceCandidate) => item.publishedAt)),
       reviewedAt,
       verifiedAt,
-      sourceDocument: primary.sourceDocument || group.find((item) => item.sourceDocument)?.sourceDocument || null,
-      sourceEdition: primary.sourceEdition || group.find((item) => item.sourceEdition)?.sourceEdition || null,
-      sourceUrl: primary.sourceUrl || group.find((item) => item.sourceUrl)?.sourceUrl || null,
-      sourceRetrievedAt: latestTimestamp(group.map((item) => item.sourceRetrievedAt)),
+      sourceDocument: primary.sourceDocument || group.find((item: CoverageResourceCandidate) => item.sourceDocument)?.sourceDocument || null,
+      sourceEdition: primary.sourceEdition || group.find((item: CoverageResourceCandidate) => item.sourceEdition)?.sourceEdition || null,
+      sourceUrl: primary.sourceUrl || group.find((item: CoverageResourceCandidate) => item.sourceUrl)?.sourceUrl || null,
+      sourceRetrievedAt: latestTimestamp(group.map((item: CoverageResourceCandidate) => item.sourceRetrievedAt)),
       isStale,
       verificationDateMissing,
       needsVerification,

@@ -24,17 +24,17 @@ Question records without a complete answer may count as practice, but they do no
 |---|---|---|
 | School | SUBJECTS, CHAPTERS | Curriculum denominator only. |
 | School | CHAPTER_NOTES, SOLVED_QUESTIONS, ASSIGNMENTS, IMPORTANT_QUESTIONS, MODEL_PAPERS, FLASHCARDS, published MCQ registry and static MCQ banks | Static learning-resource candidates with their own status, provenance and timestamps. |
-| School | managed_site_content | Managed school resource records; only published rows are publicly available. Existing editorial state is read from review metadata. |
+| School | STATIC_EDITOR_CONTENT_RECORDS (note, question) | Python Studio/editor-generated JSON resources and drafts; their stored publication state and source identifiers are used. |\n| School | managed_site_content | Managed school resource records; only published rows are publicly available. Existing editorial state is read from review metadata. |
 | School | managed_static_content_visibility | Suppresses an adopted static copy when the existing visibility workflow says it is hidden. |
 | CSIT | ALL_BACHELOR_COURSES, BACHELOR_SEMESTERS, CURRICULUM_PROFILES | Semester/course/unit structure and source references only. |
-| CSIT | BACHELOR_RESOURCES, SERVER_PROTECTED_BACHELOR_RESOURCES | Existing public and server-only static resource catalogues. Unit 2+ retains verified-student access. |
+| CSIT | STATIC_EDITOR_CONTENT_RECORDS (csit-resource) | Python Studio/editor-generated CSIT JSON resources and drafts; normalized by existing course/unit and source IDs. |\n| CSIT | BACHELOR_RESOURCES, SERVER_PROTECTED_BACHELOR_RESOURCES | Existing public and server-only static resource catalogues. Unit 2+ retains verified-student access. |
 | CSIT | managed_bachelor_content and managed_bachelor_content_history | Existing managed resources, publication state and verification history. |
 | CSIT | managed_csit_source_links | Connects managed copies to their static source IDs and carries static visibility state. |
 | CSIT | Firestore bachelor_content | Legacy resource source already read by the existing Admin and student CSIT resource pipeline. |
 | Both | managed_curriculum_registry | Published curriculum overrides; never counted as learning resources. |
 | Both | academic_package_imports | Import audit metadata only; package/manifest record counts never become resource counts. |
 
-The engine uses a canonical source identity when existing adoption metadata or a CSIT source-link row provides one. It prefers managed D1 for the current administrative record, while retaining real source states and student availability so an existing static copy is not lost while a managed draft is edited. Unmatched source IDs remain separate rather than being guessed to be duplicates.
+The engine retains the generated editor catalogue's original sourceIdentifier on the resource row and uses a canonical source identity when existing adoption metadata or a CSIT source-link row provides one. It prefers managed D1 for the current administrative record, while retaining real source states and student availability so an existing static copy is not lost while a managed draft is edited. Unmatched source IDs remain separate rather than being guessed to be duplicates.
 
 The API reports each source's read status. A missing optional table, unavailable Firestore query or safety-cap hit creates a warning and marks the snapshot **partial**; unavailable data is not silently represented as zero.
 
@@ -47,7 +47,7 @@ The API reports each source's read status. A missing optional table, unavailable
 - **Verified:** retained as its own state. For CSIT, the current student API also exposes verified resources, with protected-unit access only to verified students.
 - **Needs correction / rejected / archived / unpublished:** tracked as editorial or lifecycle states and not treated as available content.
 
-The engine does not create new status fields. It reads school editorial markers, CSIT publication/verification status, history, version and existing visibility rows.
+The engine does not create new status fields. It reads school editorial markers, CSIT publication/verification status, history, version and existing visibility rows. In the current school D1 schema, approval and a review timestamp are recorded, but there is no separate server-controlled verified-answer transition; therefore a reviewed/published school D1 record is not counted as verified. CSIT verification is counted only from the existing server-controlled `verified` state or its corresponding history event. A later CSIT save/restore invalidates an older verification event for the current revision.
 
 ## Dates and provenance
 

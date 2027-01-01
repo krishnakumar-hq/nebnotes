@@ -68,6 +68,7 @@ type ApiCoverage = {
     courseCount: number;
     unitCount: number;
     unitsWithAvailableMaterials: number;
+    coursesWithAvailableMaterials: number;
     unitsComplete: number;
   } };
   sourceMap: Array<{ id: string; label: string; data: string[]; precedence: string }>;
@@ -158,11 +159,13 @@ function ResourceList({
   programme,
   onOpenSchool,
   onOpenCsit,
+  onNavigate,
 }: {
   resources: CoverageResource[];
   programme: 'school' | 'csit';
   onOpenSchool: (id: string) => void;
   onOpenCsit: (id: string) => Promise<void>;
+  onNavigate: (tab: AdminSectionId) => void;
 }) {
   if (!resources.length) {
     return <div className="rounded-xl border border-dashed border-[#D7D7DC] bg-[#FAFAF9] p-5 text-sm text-[#6E6E73]">No learning resources are registered at this level yet. Curriculum structure alone is not counted as available material.</div>;
@@ -182,10 +185,17 @@ function ResourceList({
               <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[#6E6E73]">
                 <span>{label(resource.category)}</span>
                 <span>{resource.primarySource}</span>
+                <span>ID: {resource.id}</span>
+                {resource.sourceIdentifier && <span>Source record: {resource.sourceIdentifier}</span>}
                 <span>Updated: {formatDate(resource.updatedAt)}</span>
                 {resource.version !== null && <span>Version {resource.version}</span>}
               </div>
             </div>
+            {resource.sources.some((source) => source === 'static-editor-catalog' || source === 'static-csit-editor-json') ? (
+              <button type="button" onClick={() => onNavigate('academicStudio')} className="shrink-0 rounded-lg border border-[#D6E6D9] bg-[#F0F7F2] px-3 py-2 text-xs font-semibold text-[#245C32] hover:bg-[#E5F1E8]">
+                Open Academic Studio
+              </button>
+            ) : null}
             {resource.primarySource === 'managed-school-d1' && programme === 'school' && (
               <button type="button" onClick={() => onOpenSchool(resource.id)} className="shrink-0 rounded-lg border border-[#D6E6D9] bg-[#F0F7F2] px-3 py-2 text-xs font-semibold text-[#245C32] hover:bg-[#E5F1E8]">
                 Open editor
@@ -369,6 +379,22 @@ export function ContentCoverageDashboard({
             <SummaryTile title="Missing verification date" value={overall?.verificationDateMissing || 0} detail="Evidence exists but has no recorded review date" icon={CalendarClock} />
           </div>
 
+          <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
+            {programme === 'school' ? (
+              <>
+                <SummaryTile title="Chapters with material" value={`${data.summary.school.chaptersWithAvailableMaterials}/${data.summary.school.chapterCount}`} detail="Mapped chapters with at least one student-available resource" icon={BookOpen} />
+                <SummaryTile title="Content-complete chapters" value={`${data.summary.school.chaptersComplete}/${data.summary.school.chapterCount}`} detail="Notes, practice questions and a solved resource are all available" icon={CheckCircle2} />
+                <SummaryTile title="Unmapped curriculum chapters" value={data.summary.school.unmappedChapterCount} detail="Expected by the subject total but without a chapter registry record" icon={AlertTriangle} />
+              </>
+            ) : (
+              <>
+                <SummaryTile title="Units with material" value={`${data.summary.csit.unitsWithAvailableMaterials}/${data.summary.csit.unitCount}`} detail="Units with student-available learning resources" icon={BookOpen} />
+                <SummaryTile title="Content-complete units" value={`${data.summary.csit.unitsComplete}/${data.summary.csit.unitCount}`} detail="Notes, practice questions and a solved resource are all available" icon={CheckCircle2} />
+                <SummaryTile title="Courses with material" value={`${data.summary.csit.coursesWithAvailableMaterials}/${data.summary.csit.courseCount}`} detail="Courses with at least one student-available resource" icon={GraduationCap} />
+              </>
+            )}
+          </div>
+
           {programme === 'school' ? (
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(250px,0.8fr)_minmax(0,1.6fr)]">
               <div className="space-y-3">
@@ -412,6 +438,12 @@ export function ContentCoverageDashboard({
                       </div>
                       {activeSubject.unmappedChapterCount > 0 && <p className="mt-2 text-[11px] text-amber-800">The subject summary indicates {activeSubject.expectedChapterCount} curriculum chapters, but only {activeSubject.chapterCount} have detailed chapter records. The remaining {activeSubject.unmappedChapterCount} are shown as an unmapped curriculum gap, not invented chapter records.</p>}
                     </div>
+                    {activeSubject.resources.length > 0 && (
+                      <div className="rounded-2xl border border-[#E5E5EA] bg-[#FAFAF9] p-4">
+                        <h3 className="mb-3 text-xs font-bold text-[#333338]">Subject-level resources</h3>
+                        <ResourceList resources={activeSubject.resources} programme="school" onOpenSchool={onOpenManagedSchoolContent} onOpenCsit={onOpenManagedCsitContent} onNavigate={onNavigate} />
+                      </div>
+                    )}
                     <div className="rounded-2xl border border-[#E5E5EA] bg-white p-4">
                       <h3 className="mb-3 text-xs font-bold text-[#333338]">Chapters and lessons</h3>
                       <div className="max-h-[340px] space-y-1 overflow-y-auto">
@@ -429,7 +461,10 @@ export function ContentCoverageDashboard({
                           <div><h3 className="text-sm font-bold text-[#1D1D1F]">{activeChapter.title}</h3><p className="mt-1 text-[11px] text-[#6E6E73]">Chapter resource inventory · curriculum reference: {activeChapter.curriculumRef || 'Not recorded'}</p></div>
                           <CompletenessTag completeness={activeChapter.summary.completeness} />
                         </div>
-                        <ResourceList resources={activeChapter.resources} programme="school" onOpenSchool={onOpenManagedSchoolContent} onOpenCsit={onOpenManagedCsitContent} />
+                        {activeChapter.summary.missingRequirements.length > 0 && (
+                          <p className="mb-3 text-[11px] text-amber-900">Missing: {activeChapter.summary.missingRequirements.join(', ')}.</p>
+                        )}
+                        <ResourceList resources={activeChapter.resources} programme="school" onOpenSchool={onOpenManagedSchoolContent} onOpenCsit={onOpenManagedCsitContent} onNavigate={onNavigate} />
                       </div>
                     )}
                   </>
@@ -475,7 +510,7 @@ export function ContentCoverageDashboard({
                     {activeCourse.resources.length > 0 && (
                       <div className="rounded-2xl border border-[#E5E5EA] bg-[#FAFAF9] p-4">
                         <h3 className="mb-3 text-xs font-bold text-[#333338]">Course-level resources</h3>
-                        <ResourceList resources={activeCourse.resources} programme="csit" onOpenSchool={onOpenManagedSchoolContent} onOpenCsit={onOpenManagedCsitContent} />
+                        <ResourceList resources={activeCourse.resources} programme="csit" onOpenSchool={onOpenManagedSchoolContent} onOpenCsit={onOpenManagedCsitContent} onNavigate={onNavigate} />
                       </div>
                     )}
                     <div className="rounded-2xl border border-[#E5E5EA] bg-white p-4">
@@ -495,7 +530,10 @@ export function ContentCoverageDashboard({
                           <div><h3 className="text-sm font-bold text-[#1D1D1F]">Unit {activeUnit.unitNumber}: {activeUnit.title}</h3><p className="mt-1 text-[11px] text-[#6E6E73]">CSIT resource inventory · access follows the existing Unit 1 / verified-student boundary</p></div>
                           <CompletenessTag completeness={activeUnit.summary.completeness} />
                         </div>
-                        <ResourceList resources={activeUnit.resources} programme="csit" onOpenSchool={onOpenManagedSchoolContent} onOpenCsit={onOpenManagedCsitContent} />
+                        {activeUnit.summary.missingRequirements.length > 0 && (
+                          <p className="mb-3 text-[11px] text-amber-900">Missing: {activeUnit.summary.missingRequirements.join(', ')}.</p>
+                        )}
+                        <ResourceList resources={activeUnit.resources} programme="csit" onOpenSchool={onOpenManagedSchoolContent} onOpenCsit={onOpenManagedCsitContent} onNavigate={onNavigate} />
                       </div>
                     )}
                   </>
@@ -526,6 +564,8 @@ export function ContentCoverageDashboard({
               {data.sourceMap.map((source) => {
                 const status = data.sourceStatuses[source.id === 'school-static' ? 'static-school'
                   : source.id === 'csit-static' ? 'static-csit'
+                    : source.id === 'editor-catalog-school' ? 'editor-catalog-school'
+                      : source.id === 'editor-catalog-csit' ? 'editor-catalog-csit'
                     : source.id === 'school-d1' ? 'managed-school-d1'
                       : source.id === 'csit-d1' ? 'managed-csit-d1'
                         : source.id === 'csit-firestore' ? 'legacy-firestore-csit'

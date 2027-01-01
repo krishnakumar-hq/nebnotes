@@ -89,13 +89,23 @@ test('published but unverified material is available without being called verifi
   assert.equal(stats.needsVerification, 1);
 });
 
+test('reviewed resources are counted from an actual review timestamp', () => {
+  const stats = summarizeCoverageResources(mergeCoverageResourceCandidates([make({
+    id: 'reviewed',
+    state: 'awaiting_review',
+    reviewedAt: '2026-12-15T00:00:00.000Z',
+  })]));
+  assert.equal(stats.reviewedResources, 1);
+  assert.equal(stats.verifiedResources, 0);
+});
+
 test('verified records without a real verification date are flagged without a fabricated date', () => {
   const stats = summarizeCoverageResources(mergeCoverageResourceCandidates([make({
     state: 'verified',
     isAvailableToStudents: true,
     isVerified: true,
     verifiedAt: null,
-    reviewedAt: null,
+    reviewedAt: '2026-12-31T00:00:00.000Z',
     updatedAt: '2026-12-20T00:00:00.000Z',
   })]));
   assert.equal(stats.verifiedResources, 1);
@@ -141,7 +151,38 @@ test('static and managed copies with the same canonical source identity count on
   assert.equal(merged[0].sources.length, 2);
   assert.equal(stats.availableResources, 1);
   assert.equal(stats.publishedResources, 1);
-  assert.equal(stats.verifiedResources, 1);
+  assert.equal(stats.verifiedResources, 0);
+  assert.equal(stats.needsVerification, 1);
+});
+
+test('an unpublished managed draft does not hide an older still-visible static copy', () => {
+  const staticCopy = make({
+    id: 'static-note',
+    canonicalId: 'school:adopted-note',
+    source: 'static-school',
+    sourcePriority: 1,
+    state: 'verified',
+    isAvailableToStudents: true,
+    isVerified: true,
+    verifiedAt: '2026-11-01T00:00:00.000Z',
+    hasSolution: true,
+  });
+  const managedDraft = make({
+    id: 'managed-draft',
+    canonicalId: 'school:adopted-note',
+    source: 'managed-school-d1',
+    sourcePriority: 3,
+    state: 'draft',
+    isAvailableToStudents: false,
+    isVerified: false,
+    hasSolution: false,
+  });
+  const merged = mergeCoverageResourceCandidates([staticCopy, managedDraft]);
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].currentState, 'draft');
+  assert.equal(merged[0].isAvailableToStudents, true);
+  assert.equal(merged[0].isVerified, true);
+  assert.equal(merged[0].hasSolution, true);
 });
 
 test('school and CSIT source namespaces do not merge across programmes', () => {
@@ -151,6 +192,18 @@ test('school and CSIT source namespaces do not merge across programmes', () => {
   assert.equal(merged.length, 2);
   assert.equal(merged.filter((item) => item.programme === 'school').length, 1);
   assert.equal(merged.filter((item) => item.programme === 'csit').length, 1);
+});
+
+test('notes do not satisfy the solved-resource requirement even if notes metadata contains an answer', () => {
+  const stats = summarizeCoverageResources(mergeCoverageResourceCandidates([make({
+    id: 'notes-with-answer',
+    category: 'notes',
+    state: 'published',
+    isAvailableToStudents: true,
+    hasSolution: true,
+  })]));
+  assert.equal(stats.solvedResources, 0);
+  assert.equal(stats.solutionsAvailable, false);
 });
 
 test('a question without a complete answer is not counted as solved', () => {
@@ -196,6 +249,11 @@ test('CSIT Unit 2+ resources preserve the verified-student access label', () => 
   })]);
   assert.equal(merged[0].accessLevel, 'verified_student');
   assert.equal(merged[0].isAvailableToStudents, true);
+});
+
+test('source identifiers survive consolidation for editor traceability', () => {
+  const merged = mergeCoverageResourceCandidates([make({ sourceIdentifier: 'shared/data/editor-content/school/example.note.json' })]);
+  assert.equal(merged[0].sourceIdentifier, 'shared/data/editor-content/school/example.note.json');
 });
 
 test('missing and invalid timestamps remain missing', () => {

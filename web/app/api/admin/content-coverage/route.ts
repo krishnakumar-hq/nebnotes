@@ -1,15 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
-import {
-  ASSIGNMENTS,
-  CHAPTER_NOTES,
-  CHAPTERS,
-  FLASHCARDS,
-  IMPORTANT_QUESTIONS,
-  MODEL_PAPERS,
-  SUBJECTS,
-  SOLVED_QUESTIONS,
-} from '../../../../../shared';
+import { CHAPTERS, SUBJECTS } from '../../../../../shared/data/curriculum';
+import { CHAPTER_NOTES } from '../../../../../shared/data/notes';
+import { SOLVED_QUESTIONS } from '../../../../../shared/data/questions';
+import { ASSIGNMENTS } from '../../../../../shared/data/assignments';
+import { IMPORTANT_QUESTIONS } from '../../../../../shared/data/importantQuestions';
+import { MODEL_PAPERS } from '../../../../../shared/data/modelPapers';
+import { FLASHCARDS } from '../../../../../shared/data/flashcards';
 import publishedMcqs from '../../../../../shared/data/publishedMcqs.json';
+import { STATIC_EDITOR_CONTENT_RECORDS } from '../../../../../shared/data/editorContentCatalog.generated';
 import {
   ALL_BACHELOR_COURSES,
   BACHELOR_SEMESTERS,
@@ -37,6 +35,7 @@ const limiter = new BoundedRateLimiter(60_000, 20);
 const HEADERS = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private' };
 const MAX_MANAGED_ROWS = 5_000;
 const MAX_HISTORY_ROWS = 5_000;
+const MAX_LEGACY_FIRESTORE_ROWS = 5_000;
 const STALE_AFTER_DAYS = 365;
 
 type UnknownRecord = Record<string, unknown>;
@@ -47,6 +46,7 @@ type FirestoreValue = {
   doubleValue?: number;
   booleanValue?: boolean;
   nullValue?: null;
+  timestampValue?: string;
   arrayValue?: { values?: FirestoreValue[] };
   mapValue?: { fields?: Record<string, FirestoreValue> };
 };
@@ -98,6 +98,7 @@ function decodeFirestoreValue(value: FirestoreValue | undefined): unknown {
   if (value.doubleValue !== undefined) return value.doubleValue;
   if (value.booleanValue !== undefined) return value.booleanValue;
   if (value.nullValue !== undefined) return null;
+  if (value.timestampValue !== undefined) return value.timestampValue;
   if (value.arrayValue) return (value.arrayValue.values || []).map(decodeFirestoreValue);
   if (value.mapValue) {
     return Object.fromEntries(
@@ -141,13 +142,15 @@ function courseCategory(resourceType: unknown): string {
   if (type === 'assignments') return 'assignments';
   if (type === 'important_questions') return 'important_questions';
   if (type === 'textbook_questions' || type === 'past_questions') return 'practice_questions';
+  if (type === 'numerical' || type === 'numericals') return 'numericals';
+  if (type === 'short_answer_questions' || type === 'long_answer_questions') return type;
   if (type === 'practical_lab') return 'practical_lab';
   return 'supporting_sources';
 }
 
 function schoolCategory(contentType: unknown, subtype: unknown, metadata: UnknownRecord): string | null {
   const type = text(contentType);
-  const subtypeValue = text(subtype).toLowerCase();
+  const subtypeValue = text(subtype).toLowerCase().replace(/[\s-]+/g, '_');
   const metaType = text(metadata.resourceType || metadata.category || metadata.kind).toLowerCase();
 
   if (type === 'note') return 'notes';
@@ -182,11 +185,11 @@ function idFromSourceIdentifier(identifier: string, knownIds: Set<string>): stri
   if (!identifier) return null;
   const candidates = [identifier];
   const leaf = identifier.split('/').filter(Boolean).pop() || '';
-  candidates.push(leaf, leaf.replace(/\.(json|md|tsx?)$/i, ''));
+  candidates.push(leaf, leaf.replace(/\.(?:note|question)\.json$|\.(?:json|md|tsx?)$/i, ''));
   for (const candidate of candidates) {
     if (knownIds.has(candidate)) return candidate;
   }
-  for (const knownId of knownIds) {
+  for (const knownId of Array.from(knownIds)) {
     if (identifier.endsWith('/' + knownId) || identifier.endsWith('/' + knownId + '.json')) return knownId;
   }
   return null;
@@ -211,7 +214,7 @@ function candidate(params: Omit<CoverageResourceCandidate, 'id' | 'canonicalId' 
 }
 
 function resourceHasSolution(resource: UnknownRecord): boolean {
-  const finalAnswer = text(resource.finalAnswer || resource.fullVerifiedAnswer || resource.fullSolution);
+  const finalAnswer = text(resource.finalAnswer || resource.fullVerifiedAnswer || resource.fullSolution || resource.solution || resource.answer);
   return Boolean(finalAnswer);
 }
 
@@ -249,16 +252,17 @@ function buildSchoolStaticCandidates(): CoverageResourceCandidate[] {
       category,
       state,
       source: 'static-school',
+      sourceIdentifier: text(item.sourceIdentifier) || null,
       sourcePriority: 1,
       ...context,
       accessLevel: 'public',
       isAvailableToStudents: isSupportingSource ? Boolean(item.isVerified && text(item.sourceUrl)) : isAvailable,
-      isVerified: state === 'verified' || item.isVerified === true,
+      isVerified: state === 'verified' || item.isVerified === true || Boolean(text(item.verifiedAt)),
       hasSolution,
       isSupportingSource,
       mediaCount: array(item.attachments).length,
       version: number(item.version),
-      updatedAt: text(item.lastUpdated || item.updatedAt || item.createdAt) || null,
+      updatedAt: text(item.lastUpdated || item.updatedAt) || null,
       publishedAt: text(item.publishedAt) || null,
       reviewedAt: text(item.reviewedAt || item.reviewedAtUtc) || null,
       verifiedAt: text(item.verifiedAt) || null,
@@ -273,7 +277,7 @@ function buildSchoolStaticCandidates(): CoverageResourceCandidate[] {
   }
   for (const item of ASSIGNMENTS as unknown as UnknownRecord[]) {
     const subQuestions = array(item.subQuestions).map(record);
-    const allSolved = subQuestions.length > 0 && subQuestions.every((part) => Boolean(text(part.fullSolution)));
+    const allSolved = subQuestions.length > 0 && subQuestions.every((part) => resourceHasSolution(part));
     add({ ...item, finalAnswer: allSolved ? 'complete assignment solutions' : '' }, 'assignments');
   }
   for (const item of IMPORTANT_QUESTIONS as unknown as UnknownRecord[]) add(item, 'important_questions');
@@ -282,7 +286,7 @@ function buildSchoolStaticCandidates(): CoverageResourceCandidate[] {
     const isSourceOnly = coverageStatus === 'source_only' || array(item.sections).length === 0;
     const sections = array(item.sections).map(record);
     const paperQuestions = sections.flatMap((section) => array(section.questions).map(record));
-    const allSolved = paperQuestions.length > 0 && paperQuestions.every((question) => Boolean(text(question.fullSolution)));
+    const allSolved = paperQuestions.length > 0 && paperQuestions.every((question) => resourceHasSolution(question));
     add({
       ...item,
       status: item.status || 'published',
@@ -316,16 +320,121 @@ function buildSchoolStaticCandidates(): CoverageResourceCandidate[] {
       ...context,
       accessLevel: 'public',
       isAvailableToStudents: isStudentVisible(state, 'school'),
-      isVerified: state === 'verified',
+      isVerified: state === 'verified' || item.isVerified === true || Boolean(text(item.verifiedAt)),
       hasSolution: Boolean(text(item.correctOptionKey) && text(item.mcqExplanation || item.finalAnswer)),
       isSupportingSource: false,
-      updatedAt: text(item.updatedAt || item.createdAt) || null,
+      updatedAt: text(item.updatedAt) || null,
       publishedAt: text(item.publishedAt) || null,
       ...sourceFields(item.sourceReferences),
     }));
   }
 
   return result;
+}
+
+
+function buildEditorCatalogCandidates(): {
+  school: CoverageResourceCandidate[];
+  csit: CoverageResourceCandidate[];
+} {
+  const school: CoverageResourceCandidate[] = [];
+  const csit: CoverageResourceCandidate[] = [];
+
+  for (const entry of STATIC_EDITOR_CONTENT_RECORDS) {
+    const item = record(entry.record);
+    const id = text(item.id) || text(entry.sourceIdentifier);
+    if (!id) continue;
+
+    if (entry.type === 'note' || entry.type === 'question') {
+      const subjectId = text(item.subjectId);
+      const chapterId = text(item.chapterId) || null;
+      const context = chapterContext(subjectId, chapterId);
+      const subtype = item.subtype || item.questionType || item.type;
+      const category = schoolCategory(entry.type, subtype, {
+        ...item,
+        resourceType: item.resourceType || item.category || item.kind || item.type,
+      });
+      if (!category) continue;
+      const state = classifyCoverageState('school', item.status);
+      const isMcq = category === 'mcqs';
+      const attachments = array(item.attachments);
+      const blocks = array(item.blocks);
+      school.push(candidate({
+        id,
+        canonicalId: schoolSourceIdentity(id),
+        programme: 'school',
+        title: text(item.title || item.questionText || item.name) || id,
+        category,
+        state,
+        source: 'static-editor-catalog',
+        sourceIdentifier: text(entry.sourceIdentifier) || null,
+        sourcePriority: 1,
+        ...context,
+        grade: context.grade || text(item.grade) || null,
+        stream: context.stream || text(item.stream) || null,
+        accessLevel: 'public',
+        isAvailableToStudents: isStudentVisible(state, 'school'),
+        isVerified: state === 'verified' || item.isVerified === true || Boolean(text(item.verifiedAt || item._editorialVerifiedAt)),
+        hasSolution: isMcq
+          ? Boolean(text(item.correctOptionKey) && text(item.mcqExplanation || item.explanation))
+          : resourceHasSolution(item),
+        isSupportingSource: false,
+        mediaCount: attachments.length + blocks.filter((block) => text(record(block).type) === 'attachment').length,
+        version: number(item.version),
+        updatedAt: text(item.lastUpdated || item.updatedAt) || null,
+        publishedAt: text(item.publishedAt) || null,
+        reviewedAt: text(item.reviewedAt || item._editorialReviewedAt) || null,
+        verifiedAt: text(item.verifiedAt || item._editorialVerifiedAt) || null,
+        ...sourceFields(item.sourceReferences),
+      }));
+      continue;
+    }
+
+    if (entry.type !== 'csit-resource') continue;
+    const courseId = text(item.courseId);
+    const course = ALL_BACHELOR_COURSES.find((entryCourse) => entryCourse.id === courseId);
+    if (!courseId || !course) continue;
+    const profile = CURRICULUM_PROFILES.find((profileItem) => profileItem.id === course.curriculumProfileId);
+    const unitNumber = number(item.unitNumber);
+    const state = classifyCoverageState('csit', item.status);
+    const category = courseCategory(item.resourceType);
+    const questions = array(item.questions).map(record);
+    const attachments = array(item.attachments);
+    const blocks = array(item.blocks);
+    csit.push(candidate({
+      id,
+      canonicalId: csitSourceIdentity(id),
+      programme: 'csit',
+      title: text(item.title) || id,
+      category,
+      state,
+      source: 'static-csit-editor-json',
+      sourcePriority: 1,
+      semesterNumber: number(item.semesterNumber) ?? course.semesterNumber,
+      courseId,
+      unitId: text(item.unitId) || null,
+      unitNumber,
+      accessLevel: unitNumber !== null && unitNumber >= 2 ? 'verified_student' : 'public',
+      isAvailableToStudents: isStudentVisible(state, 'csit'),
+      isVerified: state === 'verified' || item.isVerified === true || Boolean(text(item.verifiedAt)),
+      hasSolution: category === 'solved_questions'
+        ? Boolean(text(item.content))
+        : questions.some((question) => Boolean(text(question.answer)) || Number.isInteger(question.correctIndex)),
+      isSupportingSource: category === 'supporting_sources',
+      mediaCount: attachments.length + blocks.filter((block) => text(record(block).type) === 'attachment').length,
+      version: number(item.version),
+      updatedAt: text(item.updatedAt || item.lastUpdated) || null,
+      publishedAt: text(item.publishedAt) || null,
+      reviewedAt: text(item.reviewedAt) || null,
+      verifiedAt: text(item.verifiedAt) || null,
+      sourceDocument: cleanSourceText(item.sourceDocument) || sourceFields(item.sourceReferences).sourceDocument || cleanSourceText(profile?.provenance?.sourceDocument),
+      sourceEdition: cleanSourceText(item.sourceEdition) || sourceFields(item.sourceReferences).sourceEdition || cleanSourceText(profile?.curriculumVersion),
+      sourceUrl: cleanSourceText(item.sourceUrl) || sourceFields(item.sourceReferences).sourceUrl || cleanSourceText(profile?.provenance?.sourceUrl),
+      sourceRetrievedAt: cleanSourceText(item.sourceRetrievedAt) || sourceFields(item.sourceReferences).sourceRetrievedAt,
+    }));
+  }
+
+  return { school, csit };
 }
 
 function schoolD1Candidate(
@@ -347,16 +456,20 @@ function schoolD1Candidate(
   const reviewMarker = metadata._editorialReviewStatus;
   const state = classifyCoverageState('school', row.status, reviewMarker);
   const sourceIdentifier = text(metadata.sourceIdentifier);
-  const staticId = idFromSourceIdentifier(sourceIdentifier, knownStaticIds);
+  const isStaticAdoption = metadata.sourceType === 'static-json';
+  const staticId = isStaticAdoption ? idFromSourceIdentifier(sourceIdentifier, knownStaticIds) : null;
   const canonicalId = staticId
     ? schoolSourceIdentity(staticId)
-    : sourceIdentifier && metadata.sourceType === 'static-json'
+    : sourceIdentifier && isStaticAdoption
       ? schoolSourceIdentity('source:' + sourceIdentifier)
       : schoolSourceIdentity('d1:' + id);
   const isHidden = hiddenSources.has(sourceIdentifier) || hiddenSources.has(text(row.source_content_id)) ||
     (staticId ? hiddenSources.has(staticId) : false);
   const reviewDate = text(metadata._editorialReviewedAt || metadata.reviewedAt) || null;
-  const verifiedDate = text(metadata.verifiedAt || metadata._editorialVerifiedAt) || null;
+  // School D1's existing P2 workflow provides reviewed/approved metadata, not
+  // an independent server-controlled verified-answer state. Do not trust an
+  // author-supplied metadata flag as proof of verification.
+  const verifiedDate: string | null = null;
   const attachments = parseArray(row.attachments_json);
   const blocks = parseArray(row.blocks_json);
   const mediaCount = attachments.length + blocks.filter((block) => {
@@ -374,11 +487,12 @@ function schoolD1Candidate(
     category,
     state,
     source: 'managed-school-d1',
+    sourceIdentifier: sourceIdentifier || null,
     sourcePriority: 3,
     ...context,
     accessLevel: 'public',
     isAvailableToStudents: state === 'published' && !isHidden,
-    isVerified: metadata.isVerified === true || Boolean(verifiedDate),
+    isVerified: false,
     hasSolution,
     isSupportingSource: category === 'supporting_sources',
     mediaCount,
@@ -421,6 +535,7 @@ function csitStaticCandidates(): CoverageResourceCandidate[] {
       category,
       state,
       source: text(item.source),
+      sourceIdentifier: text(item.sourceIdentifier) || id,
       sourcePriority: 1,
       semesterNumber: number(item.semesterNumber) ?? course?.semesterNumber ?? null,
       courseId: courseId || null,
@@ -428,7 +543,7 @@ function csitStaticCandidates(): CoverageResourceCandidate[] {
       unitNumber,
       accessLevel: unitNumber !== null && unitNumber >= 2 ? 'verified_student' : 'public',
       isAvailableToStudents: isStudentVisible(state, 'csit'),
-      isVerified: state === 'verified',
+      isVerified: state === 'verified' || item.isVerified === true || Boolean(text(item.verifiedAt)),
       hasSolution,
       isSupportingSource: category === 'supporting_sources',
       mediaCount: array(item.attachments).length,
@@ -460,7 +575,7 @@ function csitD1Candidate(
   const blocks = parseArray(row.blocks_json);
   const attachments = parseArray(row.attachments_json);
   const metadata = parseObject(row.metadata_json);
-  const verifiedAt = verifiedAtById.get(id) || text(metadata.verifiedAt) || null;
+  const verifiedAt = verifiedAtById.get(id) || null;
   const courseProfile = CURRICULUM_PROFILES.find((entry) => entry.id === course?.curriculumProfileId);
   const hasSolution = category === 'solved_questions'
     ? Boolean(text(row.content))
@@ -470,10 +585,12 @@ function csitD1Candidate(
     id,
     canonicalId: csitSourceIdentity(sourceLink?.sourceId || id),
     programme: 'csit',
+    sourceIdentifier: sourceLink?.sourceId || id,
     title: text(row.title) || id,
     category,
     state: status,
     source: 'managed-csit-d1',
+    sourceIdentifier: sourceLink?.sourceId || id,
     sourcePriority: 3,
     semesterNumber: number(row.semester_number) ?? course?.semesterNumber ?? null,
     courseId,
@@ -488,12 +605,12 @@ function csitD1Candidate(
     version: number(row.version),
     updatedAt: text(row.updated_at) || null,
     publishedAt: text(row.published_at) || null,
-    reviewedAt: verifiedAt,
+    reviewedAt: text(metadata.reviewedAt) || verifiedAt,
     verifiedAt,
-    sourceDocument: cleanSourceText(metadata.sourceDocument) || cleanSourceText(courseProfile?.provenance?.sourceDocument),
-    sourceEdition: cleanSourceText(metadata.sourceEdition) || cleanSourceText(courseProfile?.curriculumVersion),
-    sourceUrl: cleanSourceText(metadata.sourceUrl) || cleanSourceText(courseProfile?.provenance?.sourceUrl),
-    sourceRetrievedAt: cleanSourceText(metadata.sourceRetrievedAt),
+    sourceDocument: cleanSourceText(metadata.sourceDocument) || sourceFields(metadata.sourceReferences).sourceDocument || cleanSourceText(courseProfile?.provenance?.sourceDocument),
+    sourceEdition: cleanSourceText(metadata.sourceEdition) || sourceFields(metadata.sourceReferences).sourceEdition || cleanSourceText(courseProfile?.curriculumVersion),
+    sourceUrl: cleanSourceText(metadata.sourceUrl) || sourceFields(metadata.sourceReferences).sourceUrl || cleanSourceText(courseProfile?.provenance?.sourceUrl),
+    sourceRetrievedAt: cleanSourceText(metadata.sourceRetrievedAt) || sourceFields(metadata.sourceReferences).sourceRetrievedAt,
   });
 }
 
@@ -514,6 +631,7 @@ function csitFirestoreCandidate(item: UnknownRecord): CoverageResourceCandidate 
     category,
     state: status,
     source: 'legacy-firestore',
+    sourceIdentifier: text(item.sourceIdentifier) || id,
     sourcePriority: 2,
     semesterNumber: number(item.semesterNumber) ?? course?.semesterNumber ?? null,
     courseId,
@@ -532,10 +650,10 @@ function csitFirestoreCandidate(item: UnknownRecord): CoverageResourceCandidate 
     publishedAt: text(item.publishedAt) || null,
     reviewedAt: text(item.reviewedAt) || null,
     verifiedAt: text(item.verifiedAt) || null,
-    sourceDocument: cleanSourceText(item.sourceDocument),
-    sourceEdition: cleanSourceText(item.sourceEdition),
-    sourceUrl: cleanSourceText(item.sourceUrl),
-    sourceRetrievedAt: cleanSourceText(item.sourceRetrievedAt),
+    sourceDocument: cleanSourceText(item.sourceDocument) || sourceFields(item.sourceReferences).sourceDocument,
+    sourceEdition: cleanSourceText(item.sourceEdition) || sourceFields(item.sourceReferences).sourceEdition,
+    sourceUrl: cleanSourceText(item.sourceUrl) || sourceFields(item.sourceReferences).sourceUrl,
+    sourceRetrievedAt: cleanSourceText(item.sourceRetrievedAt) || sourceFields(item.sourceReferences).sourceRetrievedAt,
   });
 }
 
@@ -543,7 +661,7 @@ function summarize(nodes: CoverageResourceCandidate[]) {
   return summarizeCoverageResources(mergeCoverageResourceCandidates(nodes, Date.now(), STALE_AFTER_DAYS));
 }
 
-function buildHierarchy(allCandidates: CoverageResourceCandidate[], managedSchoolRows: UnknownRecord[]) {
+function buildHierarchy(allCandidates: CoverageResourceCandidate[]) {
   const schoolSubjects = SUBJECTS.map((subject) => {
     const subjectResources = allCandidates.filter((item) => item.programme === 'school' && item.subjectId === subject.id);
     const chapters = CHAPTERS.filter((chapter) => chapter.subjectId === subject.id).map((chapter) => {
@@ -572,6 +690,7 @@ function buildHierarchy(allCandidates: CoverageResourceCandidate[], managedSchoo
       expectedChapterCount: Math.max(chapters.length, expected),
       unmappedChapterCount: Math.max(0, expected - chapters.length),
       summary: summarize(subjectResources),
+      resources: mergeCoverageResourceCandidates(subjectResources.filter((item) => !item.chapterId)),
       chapters,
     };
   });
@@ -626,21 +745,23 @@ function buildHierarchy(allCandidates: CoverageResourceCandidate[], managedSchoo
   return { schoolSubjects, csitSemesters: semesters };
 }
 
-async function readFirestoreResources(idToken: string): Promise<{ resources: UnknownRecord[]; error?: string }> {
+async function readFirestoreResources(idToken: string): Promise<{ resources: UnknownRecord[]; limited?: boolean; error?: string }> {
   const projectId = readEnvVar('NEXT_PUBLIC_FIREBASE_PROJECT_ID') || 'nebnotes-nepal';
   const response = await fetch(
     'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(projectId) + '/databases/(default)/documents:runQuery',
     {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + idToken, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'bachelor_content' }] } }),
+      body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'bachelor_content' }], limit: MAX_LEGACY_FIRESTORE_ROWS + 1 } }),
       signal: AbortSignal.timeout(8_000),
     },
   );
   if (!response.ok) return { resources: [], error: 'Firestore legacy CSIT resource source returned HTTP ' + response.status + '.' };
   const rows = await response.json() as Array<{ document?: { fields?: Record<string, FirestoreValue> } }>;
+  const resources = rows.flatMap((row) => row.document?.fields ? [decodeFirestoreDocument(row.document.fields)] : []);
   return {
-    resources: rows.flatMap((row) => row.document?.fields ? [decodeFirestoreDocument(row.document.fields)] : []),
+    resources: resources.slice(0, MAX_LEGACY_FIRESTORE_ROWS),
+    limited: resources.length > MAX_LEGACY_FIRESTORE_ROWS,
   };
 }
 
@@ -672,7 +793,11 @@ export async function GET(req: NextRequest) {
     const sourceStatuses: Record<string, { status: 'available' | 'unavailable' | 'limited'; count: number; detail?: string }> = {};
     const warnings: string[] = [];
     const schoolStaticCandidates = buildSchoolStaticCandidates();
-    const knownStaticIds = new Set(schoolStaticCandidates.map((item) => item.id));
+    const editorCatalog = buildEditorCatalogCandidates();
+    const knownStaticIds = new Set([
+      ...schoolStaticCandidates.map((item) => item.id),
+      ...editorCatalog.school.map((item) => item.id),
+    ]);
 
     const [schoolRows, csitRows] = await Promise.all([
       db.prepare('SELECT * FROM managed_site_content ORDER BY updated_at DESC LIMIT ?1').bind(MAX_MANAGED_ROWS).all<UnknownRecord>() as Promise<D1Rows>,
@@ -697,9 +822,9 @@ export async function GET(req: NextRequest) {
     const optionalSources: Array<{ key: string; sql: string; warning: string }> = [
       { key: 'school-visibility', sql: 'SELECT source_identifier,source_content_id,is_visible FROM managed_static_content_visibility', warning: 'School static-source visibility overrides could not be read.' },
       { key: 'csit-source-links', sql: 'SELECT source_id,managed_id,is_visible FROM managed_csit_source_links', warning: 'CSIT static-source adoption and visibility links could not be read.' },
-      { key: 'csit-history', sql: 'SELECT content_id,action,created_at FROM managed_bachelor_content_history ORDER BY created_at DESC LIMIT ' + MAX_HISTORY_ROWS, warning: 'CSIT verification history could not be read; some verified dates may be missing.' },
+      { key: 'csit-history', sql: 'SELECT content_id,action,created_at FROM managed_bachelor_content_history ORDER BY created_at DESC LIMIT ' + (MAX_HISTORY_ROWS + 1), warning: 'CSIT verification history could not be read; some verified dates may be missing.' },
       { key: 'package-audit', sql: 'SELECT id,package_sha256,schema_version,record_count,asset_count,status,actor_uid,created_at,updated_at,manifest_json FROM academic_package_imports ORDER BY created_at DESC LIMIT 50', warning: 'Academic package audit records could not be read.' },
-      { key: 'curriculum-overrides', sql: 'SELECT id,programme,entry_type,status,title,updated_at FROM managed_curriculum_registry WHERE status = \'published\' LIMIT 1000', warning: 'Published curriculum override titles could not be read.' },
+      { key: 'curriculum-overrides', sql: 'SELECT id,programme,entry_type,status,title,updated_at FROM managed_curriculum_registry WHERE status = \'published\' LIMIT 1001', warning: 'Published curriculum override titles could not be read.' },
     ];
     const optionalResults = await Promise.all(optionalSources.map(async (source) => {
       try {
@@ -711,10 +836,16 @@ export async function GET(req: NextRequest) {
     }));
     const optionalByKey = new Map(optionalResults.map((item) => [item.key, item]));
     for (const result of optionalResults) {
+      const cap = result.key === 'csit-history' ? MAX_HISTORY_ROWS
+        : result.key === 'curriculum-overrides' ? 1_000 : null;
+      const limited = result.ok && cap !== null && result.rows.length > cap;
       sourceStatuses[result.key] = {
-        status: result.ok ? 'available' : 'unavailable',
-        count: result.rows.length,
+        status: !result.ok ? 'unavailable' : limited ? 'limited' : 'available',
+        count: limited && cap !== null ? cap : result.rows.length,
+        ...(limited ? { detail: 'Result safety cap reached.' } : {}),
       };
+      if (limited && result.key === 'csit-history') warnings.push('CSIT verification history reached the ' + MAX_HISTORY_ROWS + ' record safety cap; some verification dates may be missing.');
+      if (limited && result.key === 'curriculum-overrides') warnings.push('Published curriculum overrides reached the 1,000 record safety cap; the curriculum override count is partial.');
       if (!result.ok) warnings.push(optionalSources.find((item) => item.key === result.key)?.warning || 'An optional source is unavailable.');
     }
 
@@ -730,7 +861,11 @@ export async function GET(req: NextRequest) {
       const isHidden = hiddenSchoolSources.has(item.id) ||
         hiddenSchoolSources.has(item.canonicalId.replace(/^school:/, ''));
       return isHidden ? { ...item, isAvailableToStudents: false } : item;
-    }).concat(
+    }).concat(editorCatalog.school.map((item) => {
+      const isHidden = hiddenSchoolSources.has(item.id) ||
+        hiddenSchoolSources.has(item.canonicalId.replace(/^school:/, ''));
+      return isHidden ? { ...item, isAvailableToStudents: false } : item;
+    })).concat(
       managedSchoolRows.map((row) => schoolD1Candidate(row, hiddenSchoolSources, knownStaticIds))
         .filter((item): item is CoverageResourceCandidate => item !== null),
     );
@@ -746,14 +881,26 @@ export async function GET(req: NextRequest) {
       if (sourceId && !link.isVisible) hiddenCsitIds.add(sourceId);
     }
     const verifiedAtById = new Map<string, string>();
+    const latestContentEditAtById = new Map<string, string>();
     for (const row of optionalByKey.get('csit-history')?.rows || []) {
       const id = text(row.content_id);
-      if (id && text(row.action) === 'verified' && !verifiedAtById.has(id)) {
-        verifiedAtById.set(id, text(row.created_at));
+      const action = text(row.action);
+      if (!id) continue;
+      if (action === 'verified' && !verifiedAtById.has(id)) verifiedAtById.set(id, text(row.created_at));
+      if ((action === 'saved' || action === 'restored') && !latestContentEditAtById.has(id)) {
+        latestContentEditAtById.set(id, text(row.created_at));
       }
     }
+    for (const [id, editAt] of Array.from(latestContentEditAtById.entries())) {
+      const verifiedAt = verifiedAtById.get(id);
+      if (verifiedAt && Date.parse(editAt) > Date.parse(verifiedAt)) verifiedAtById.delete(id);
+    }
 
-    const staticCsit = csitStaticCandidates().map((item) =>
+    sourceStatuses['editor-catalog-school'] = { status: 'available', count: editorCatalog.school.length };
+    sourceStatuses['editor-catalog-csit'] = { status: 'available', count: editorCatalog.csit.length };
+    const csitRegistryCandidates = csitStaticCandidates();
+    sourceStatuses['static-csit'].count = csitRegistryCandidates.length;
+    const staticCsit = [...csitRegistryCandidates, ...editorCatalog.csit].map((item) =>
       hiddenCsitIds.has(item.id) ? { ...item, isAvailableToStudents: false } : item,
     );
     const managedCsit = managedCsitRows.map((row) => csitD1Candidate(row, visibilityByManagedId, verifiedAtById))
@@ -764,23 +911,28 @@ export async function GET(req: NextRequest) {
       const firestore = await readFirestoreResources(auth.idToken);
       firestoreRows = firestore.resources;
       sourceStatuses['legacy-firestore-csit'] = {
-        status: firestore.error ? 'unavailable' : 'available',
+        status: firestore.error ? 'unavailable' : firestore.limited ? 'limited' : 'available',
         count: firestoreRows.length,
-        ...(firestore.error ? { detail: firestore.error } : {}),
+        ...(firestore.error ? { detail: firestore.error } : firestore.limited ? { detail: 'Firestore result cap reached.' } : {}),
       };
       if (firestore.error) warnings.push(firestore.error);
+      if (firestore.limited) warnings.push('Legacy Firestore CSIT resources reached the ' + MAX_LEGACY_FIRESTORE_ROWS + ' record safety cap; CSIT coverage is partial.');
     } catch (error) {
       const message = error instanceof Error ? error.message.slice(0, 180) : 'Unknown Firestore read error.';
       sourceStatuses['legacy-firestore-csit'] = { status: 'unavailable', count: 0, detail: message };
       warnings.push('Legacy Firestore CSIT resources could not be read. CSIT coverage is partial.');
     }
+    const managedCsitCanonicalIds = new Set(managedCsit.map((item) => item.canonicalId));
     const firestoreCsit = firestoreRows.map(csitFirestoreCandidate)
-      .filter((item): item is CoverageResourceCandidate => item !== null);
+      .filter((item): item is CoverageResourceCandidate => item !== null)
+      // The existing CSIT student API gives a managed D1 record precedence even
+      // while it is a draft, so an older published Firestore copy cannot reappear.
+      .filter((item) => !managedCsitCanonicalIds.has(item.canonicalId));
 
     const candidates = [...schoolCandidates, ...staticCsit, ...managedCsit, ...firestoreCsit];
     const mergedSchool = mergeCoverageResourceCandidates(candidates.filter((item) => item.programme === 'school'));
     const mergedCsit = mergeCoverageResourceCandidates(candidates.filter((item) => item.programme === 'csit'));
-    const hierarchy = buildHierarchy(candidates, managedSchoolRows);
+    const hierarchy = buildHierarchy(candidates);
 
     const packages = optionalByKey.get('package-audit')?.rows || [];
     const packageSummary = {
@@ -832,11 +984,15 @@ export async function GET(req: NextRequest) {
           unitsComplete: hierarchy.csitSemesters.reduce((sum, semester) =>
             sum + semester.courses.reduce((courseSum, course) =>
               courseSum + course.units.filter((unit) => unit.summary.completeness === 'complete').length, 0), 0),
+          coursesWithAvailableMaterials: hierarchy.csitSemesters.reduce((sum, semester) =>
+            sum + semester.courses.filter((course) => course.summary.availableResources > 0).length, 0),
         },
       },
       sourceMap: [
-        { id: 'school-static', label: 'School static content registries', data: ['CHAPTER_NOTES', 'SOLVED_QUESTIONS', 'ASSIGNMENTS', 'IMPORTANT_QUESTIONS', 'MODEL_PAPERS', 'FLASHCARDS', 'publishedMcqs.json'], precedence: 'Deduplicated against managed D1 using source identity where the existing adoption metadata provides a match.' },
-        { id: 'school-d1', label: 'Managed school D1', data: ['managed_site_content', 'managed_site_content_history'], precedence: 'Managed revisions are preferred for the same static source; only published records are student-available.' },
+        { id: 'school-static', label: 'School static content registries', data: ['CHAPTER_NOTES', 'SOLVED_QUESTIONS', 'ASSIGNMENTS', 'IMPORTANT_QUESTIONS', 'MODEL_PAPERS', 'FLASHCARDS', 'publishedMcqs.json', 'getStaticSchoolMcqs()'], precedence: 'Deduplicated against managed D1 using source identity where the existing adoption metadata provides a match.' },
+        { id: 'editor-catalog-school', label: 'Python Studio school JSON catalogue', data: ['STATIC_EDITOR_CONTENT_RECORDS (note, question)'], precedence: 'Existing JSON records and drafts use their stored status; D1 adoption links use the same source identifier.' },
+        { id: 'editor-catalog-csit', label: 'Python Studio CSIT JSON catalogue', data: ['STATIC_EDITOR_CONTENT_RECORDS (csit-resource)'], precedence: 'Static JSON source IDs are consolidated with the existing CSIT resource registries and managed source links.' },
+        { id: 'school-d1', label: 'Managed school D1', data: ['managed_site_content'], precedence: 'Managed revisions are preferred for the same static source; only published records are student-available.' },
         { id: 'school-visibility', label: 'School static visibility overlay', data: ['managed_static_content_visibility'], precedence: 'A hidden static copy is excluded from student availability while its managed replacement is active.' },
         { id: 'csit-static', label: 'CSIT static registries', data: ['BACHELOR_RESOURCES', 'SERVER_PROTECTED_BACHELOR_RESOURCES'], precedence: 'Public Unit 1 and server-only Unit 2+ collections remain separate; protected resources are never returned to students by this admin-only API.' },
         { id: 'csit-d1', label: 'Managed CSIT D1', data: ['managed_bachelor_content', 'managed_bachelor_content_history'], precedence: 'D1 revision wins over a linked static source; published and verified statuses remain distinct.' },
