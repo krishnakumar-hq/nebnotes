@@ -687,6 +687,9 @@ test('dark theme remains legible across representative school, language, science
   await expect(page.locator('.g12-nepali')).toHaveCSS('background-color', 'rgb(16, 26, 20)');
 
   await page.goto('/subjects/g11-sci-math/chapters/g11-mat-text-c01');
+  // The chapter reader fetches its controlled lesson after the route shell loads.
+  // Wait for the real lesson heading before asserting the rendered KaTeX styling.
+  await expect(page.getByRole('heading', { name: 'Logic, Sets and Real Number System' })).toBeVisible();
   const mathGlyph = page.locator('.math-content .katex .mord').first();
   await expect(mathGlyph).toBeVisible();
   await expect(mathGlyph).toHaveCSS('color', 'rgb(230, 238, 232)');
