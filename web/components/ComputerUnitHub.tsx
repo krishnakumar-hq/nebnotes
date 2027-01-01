@@ -345,7 +345,7 @@ export function ComputerUnitHub({ unitNumber, previewItem }: ComputerUnitHubProp
   ];
 
   return (
-    <div className={`min-h-screen bg-[#F8F7FF] pb-20 ${fontSize === 'large' ? 'text-lg' : 'text-base'}`}>
+    <div className={`computer-unit-hub min-h-screen bg-[#F8F7FF] pb-20 ${fontSize === 'large' ? 'text-lg' : 'text-base'}`}>
       {/* Top Header & Breadcrumb */}
       <div className="border-b border-[#E5E1EF] bg-white">
         <div className="mx-auto w-full px-3.5 sm:px-6 lg:px-8 py-4">

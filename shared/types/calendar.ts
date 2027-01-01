@@ -3,11 +3,11 @@
  * Comprehensive Bilingual Nepali–English Calendar System
  */
 
-export type CalendarLanguage = 'en' | 'ne' | 'both';
+export type CalendarLanguage = 'en' | 'ne';
 
 export type CalendarSystemMode = 'BS' | 'AD';
 
-export type CalendarViewType = 'month' | 'week' | 'agenda' | 'year';
+export type CalendarViewType = 'month' | 'week' | 'day' | 'agenda' | 'year';
 
 export type CalendarHolidayScope =
   | 'Nationwide'

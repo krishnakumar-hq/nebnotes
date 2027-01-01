@@ -655,8 +655,9 @@ test('dark theme remains legible across representative school, language, science
     ).toEqual([]);
   }
 
-  // Keep the two Grade 12 English amber accents readable on their actual dark
-  // surfaces. The route is also covered by the full-site WCAG contrast sweep.
+  // Pin the actual dark-mode colors of the Grade 12 English warm badges.
+  // The page-wide route audit above checks WCAG contrast; these assertions
+  // guard against the original hard-coded foreground regressions returning.
   await page.goto('/subjects/g12-eng/chapters/g12-eng-u02-l01');
   const writingTaskBadge = page.locator('.g12-english-question-badge[data-badge-theme="amber"]').first();
   await expect(writingTaskBadge).toBeVisible();
@@ -698,10 +699,17 @@ test('dark theme remains legible across representative school, language, science
   await expect(page.locator('.g12-nepali')).toBeVisible();
   await expect(page.locator('.g12-nepali')).toHaveCSS('background-color', 'rgb(16, 26, 20)');
 
-  await page.goto('/subjects/g11-sci-math/chapters/g11-mat-text-c01');
-  // The chapter reader fetches its controlled lesson after the route shell loads.
-  // Wait for the real lesson heading before asserting the rendered KaTeX styling.
-  await expect(page.getByRole('heading', { name: 'Logic, Sets and Real Number System' })).toBeVisible({ timeout: 30_000 });
+  await page.goto('/subjects/g11-sci-math/chapters/g11-mat-text-c01', { waitUntil: 'domcontentloaded' });
+  // The dedicated Maths hub is client-hydrated in the Worker preview. Wait for
+  // the authored lesson heading and rendered lesson content before asserting
+  // KaTeX output, rather than treating WebKit's slower chunk hydration as a UI failure.
+  await expect(page.getByRole('heading', { name: 'Logic, Sets and Real Number System' }))
+    .toBeVisible({ timeout: 30_000 });
+  const mathContent = page.locator('.math-content').first();
+  await expect(mathContent).toBeVisible({ timeout: 30_000 });
+  await expect(mathContent).not.toBeEmpty();
+  // The first MathRenderer block can be a prose-only exercise prompt. Find
+  // the first real KaTeX glyph across the chapter, not only inside that block.
   const mathGlyph = page.locator('.math-content .katex .mord').first();
   await expect(mathGlyph).toBeVisible({ timeout: 30_000 });
   await expect(mathGlyph).toHaveCSS('color', 'rgb(230, 238, 232)');

@@ -1009,7 +1009,7 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
         {importantQs.length > 0 && (
           <section id="sec-important" className="space-y-4 scroll-mt-28">
             <div className="flex items-center gap-3 border-b border-[#DCE5E4] pb-3">
-              <span className="g12-english-section-index flex items-center justify-center w-7 h-7 rounded-lg bg-[#B88746] text-[#17231B] text-xs font-bold">
+              <span className="g12-english-section-index flex items-center justify-center w-7 h-7 rounded-lg bg-[#8C6329] text-white text-xs font-bold">
                 {getSectionIndex('sec-important')}
               </span>
               <div>
