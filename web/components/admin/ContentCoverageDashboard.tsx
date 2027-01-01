@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { User } from 'firebase/auth';
-import { AlertTriangle, BookOpen, CalendarClock, CheckCircle2, ChevronRight, ClipboardList, GraduationCap, RefreshCw, ShieldCheck, FileQuestion, BookMarked } from 'lucide-react';
+import { AlertTriangle, BookOpen, CalendarClock, CheckCircle2, ChevronRight, ClipboardList, GraduationCap, RefreshCw, ShieldCheck, FileQuestion } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import type { CoverageResource, CoverageStats } from '../../lib/contentCoverage';
 import type { AdminSectionId } from './AdminShell';
 
@@ -149,7 +150,7 @@ function CompletenessTag({ completeness }: { completeness: CoverageStats['comple
 }
 
 function SummaryTile({ title, value, detail, icon: Icon }: {
-  title: string; value: number | string; detail: string; icon: typeof BookOpen;
+  title: string; value: number | string; detail: string; icon: LucideIcon;
 }) {
   return (
     <div className="rounded-2xl border border-[#E5E5EA] bg-white p-4">
@@ -284,7 +285,7 @@ export function ContentCoverageDashboard({
       setLoading(false);
       setRefreshing(false);
     }
-  }, [grade, user]);
+  }, [user]);
 
   useEffect(() => {
     void load();
@@ -298,9 +299,6 @@ export function ContentCoverageDashboard({
   const activeSemester = data?.csitSemesters.find((item) => item.semesterNumber === semester) || null;
   const activeCourse = activeSemester?.courses.find((course) => course.id === courseId) || activeSemester?.courses[0] || null;
   const activeUnit = activeCourse?.units.find((unit) => unit.id === unitId) || activeCourse?.units[0] || null;
-  const activeStats = programme === 'school'
-    ? (activeChapter?.summary || activeSubject?.summary || data?.summary.school || EMPTY_STATS)
-    : (activeUnit?.summary || activeCourse?.summary || data?.summary.csit || EMPTY_STATS);
   const activeResources = programme === 'school'
     ? (activeChapter?.resources || activeSubject?.resources || [])
     : (activeUnit?.resources || activeCourse?.resources || []);
@@ -322,7 +320,7 @@ export function ContentCoverageDashboard({
   const overall = programme === 'school' ? data?.summary.school : data?.summary.csit;
   const filteredStreams = Array.from(new Set((data?.schoolSubjects || [])
     .filter((subject) => subject.grade === grade)
-    .map((subject) => subject.stream))).sort();
+    .map((subject) => subject.stream || 'general'))).sort();
 
   if (loading && !data) {
     return <div className="rounded-2xl border border-[#E5E5EA] bg-white p-8 text-center text-sm text-[#6E6E73]" role="status">Loading live school and CSIT resource coverage…</div>;
@@ -486,6 +484,12 @@ export function ContentCoverageDashboard({
                       </div>
                       {activeCourse.syllabusStatus === 'verified_structure_only' && <p className="mt-2 text-[11px] text-amber-800">The course syllabus is mapped as a verified structure only. This does not establish that course learning materials exist.</p>}
                     </div>
+                    {activeCourse.resources.length > 0 && (
+                      <div className="rounded-2xl border border-[#E5E5EA] bg-[#FAFAF9] p-4">
+                        <h3 className="mb-3 text-xs font-bold text-[#333338]">Course-level resources</h3>
+                        <ResourceList resources={activeCourse.resources} programme="csit" onOpenSchool={onOpenManagedSchoolContent} onOpenCsit={onOpenManagedCsitContent} />
+                      </div>
+                    )}
                     <div className="rounded-2xl border border-[#E5E5EA] bg-white p-4">
                       <h3 className="mb-3 text-xs font-bold text-[#333338]">Units</h3>
                       <div className="max-h-[340px] space-y-1 overflow-y-auto">
