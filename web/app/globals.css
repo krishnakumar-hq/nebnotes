@@ -3857,3 +3857,248 @@ html[data-theme="dark"] .lesson-reader-page [class~="bg-sky-600"] {
   border-color: #287fa8 !important;
   color: #ffffff !important;
 }
+
+
+/* Unified academic calendar: semantic dark surfaces and readable controls. */
+html[data-theme="dark"] .calendar-page :is(.calendar-month-grid, [class~="bg-white"]) ,
+html[data-theme="dark"] .calendar-day-modal-panel {
+  border-color: #3a5041 !important;
+  background-color: #18251c !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .calendar-page [class~="bg-[#FBFBFD]"],
+html[data-theme="dark"] .calendar-day-modal-panel [class~="bg-[#F7FAF7]"],
+html[data-theme="dark"] .calendar-page [class~="bg-[#F7FAF7]"],
+html[data-theme="dark"] .calendar-page [class~="bg-[#F8FAF8]"] {
+  background-color: #22342a !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .calendar-page .calendar-month-grid [class~="bg-[#FBFCFB]"],
+html[data-theme="dark"] .calendar-page [class~="bg-[#F1F5F1]"] {
+  background-color: #22342a !important;
+  border-color: #3a5041 !important;
+  color: #d2ddd5 !important;
+}
+html[data-theme="dark"] .calendar-page :is(
+  [class~="text-[#17231B]"], [class~="text-[#1D1D1F]"],
+  [class~="text-[#405046]"], [class~="text-[#526057]"],
+  [class~="text-[#59665D]"], [class~="text-[#657269]"],
+  [class~="text-[#4F5E54]"]
+),
+html[data-theme="dark"] .calendar-day-modal-panel :is(
+  [class~="text-[#17231B]"], [class~="text-[#405046]"],
+  [class~="text-[#526057]"], [class~="text-[#657269]"]
+) {
+  color: #d2ddd5 !important;
+}
+html[data-theme="dark"] .calendar-page [class~="bg-[#FCE9E8]"],
+html[data-theme="dark"] .calendar-day-modal-panel [class~="bg-[#FCE9E8]"] {
+  background-color: #3b2328 !important;
+  color: #ffb4b4 !important;
+}
+html[data-theme="dark"] .calendar-page [class~="bg-[#EAF1FB]"],
+html[data-theme="dark"] .calendar-day-modal-panel [class~="bg-[#EAF1FB]"] {
+  background-color: #1b3447 !important;
+  color: #b7d9f5 !important;
+}
+html[data-theme="dark"] .calendar-page [class~="bg-[#F4F0E5]"],
+html[data-theme="dark"] .calendar-day-modal-panel [class~="bg-[#F4F0E5]"] {
+  background-color: #382f1d !important;
+  color: #f3d69a !important;
+}
+html[data-theme="dark"] .calendar-page :is(input, select),
+html[data-theme="dark"] .calendar-day-modal-panel :is(input, select) {
+  border-color: #557060 !important;
+  background-color: #18251c !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .calendar-page :is(button, a):focus-visible,
+html[data-theme="dark"] .calendar-day-modal-panel :is(button, a):focus-visible {
+  outline-color: #8acb9b !important;
+}
+@media (max-width: 639px) {
+  .calendar-page {
+    padding-inline: .75rem;
+  }
+  .calendar-page .calendar-month-grid button {
+    min-height: 4.5rem;
+  }
+  .calendar-page .calendar-month-grid .calendar-day-secondary {
+    min-height: 1.5rem;
+  }
+}
+
+
+/* Calendar dark-theme contrast and native-control accessibility. */
+html[data-theme="dark"] .calendar-page .calendar-month-grid .calendar-weekday-label {
+  color: #d2ddd5 !important;
+}
+html[data-theme="dark"] .calendar-page .calendar-month-grid .calendar-weekday-label[class~="text-[#B42318]"] {
+  color: #ff9b95 !important;
+}
+html[data-theme="dark"] .calendar-page .calendar-month-grid .calendar-day-number--holiday {
+  color: #ff9b95 !important;
+}
+html[data-theme="dark"] .calendar-page :is(a, strong, [class~="text-[#176B45]"]) {
+  color: #8ed1a2 !important;
+}
+html[data-theme="dark"] .calendar-page .calendar-day-modal-panel :is(a, strong) {
+  color: #8ed1a2 !important;
+}
+
+
+/* Dark-mode contrast fixes confirmed by the full public sitemap browser audit. */
+html[data-theme="dark"] .lesson-content-callout {
+  border-color: #3a5041 !important;
+  background-color: #22342a !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .lesson-content-callout :is(p, li, strong, span) {
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .lesson-content-callout > p:first-child {
+  color: #a7ddb9 !important;
+}
+html[data-theme="dark"] .lesson-content-callout .math-content .lesson-paragraph {
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .g12-english [class~="text-[#B54708]"] {
+  color: #ffd7a8 !important;
+}
+
+
+/* Dark-mode completion for standalone Grade 11 Physics Chapter 16. Its legacy
+   sky palette uses text-sky-700/800 over pastel sky surfaces, so scope the
+   semantic foreground and card surfaces instead of changing the light theme. */
+html[data-theme="dark"] .physics-chapter16-hub {
+  background-color: #101a14 !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .physics-chapter16-hub :is(
+  [class~="text-sky-950"], [class~="text-sky-900"], [class~="text-sky-800"],
+  [class~="text-sky-700"], [class~="text-sky-600"]
+) {
+  color: #b7dbef !important;
+}
+html[data-theme="dark"] .physics-chapter16-hub :is(
+  [class~="bg-white"], [class~="bg-white/95"], [class~="bg-[#F8FAFC]"],
+  [class~="bg-slate-50"], [class~="bg-slate-50/60"], [class~="bg-slate-50/70"]
+) {
+  background-color: #18251c !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .physics-chapter16-hub :is(
+  [class~="bg-sky-50"], [class~="bg-sky-50/50"], [class~="bg-sky-50/40"],
+  [class~="bg-sky-50/70"], [class~="bg-sky-50/80"]
+) {
+  background-color: #172f40 !important;
+  border-color: #405b6b !important;
+}
+
+/* Standalone Computer Science unit pages keep a custom violet paper palette.
+   Give the whole hub a dark reading surface so the global breadcrumb text
+   tokens never land on the old light #F8F7FF page background. */
+html[data-theme="dark"] .computer-unit-hub {
+  background-color: #101a14 !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .computer-unit-hub :is(
+  [class~="bg-[#F8F7FF]"], [class~="bg-white"], [class~="bg-white/90"],
+  [class~="bg-slate-100"], [class~="bg-slate-50"]
+) {
+  background-color: #18251c !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .computer-unit-hub :is(
+  [class~="text-[#5B4BCE]"], [class~="text-[#40359B]"],
+  [class~="text-indigo-600"], [class~="text-indigo-700"]
+) {
+  color: #d5c5ff !important;
+}
+html[data-theme="dark"] .computer-unit-hub .site-breadcrumb__link {
+  color: #d2ddd5 !important;
+}
+html[data-theme="dark"] .computer-unit-hub .site-breadcrumb__current {
+  color: #e6eee8 !important;
+}
+
+
+/* Full-sitemap Firefox contrast fixes for the Grade 11 learning hubs. These
+   scopes keep the intended light palettes in light mode and switch the actual
+   page surfaces—not only their text tokens—in dark mode. */
+html[data-theme="dark"] .chemistry-unit17-hub {
+  background-color: #101a14 !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .chemistry-unit17-hub .chemistry-unit17-hero {
+  border-color: #3a5041 !important;
+  background: linear-gradient(118deg, #183529 0%, #18251c 58%, #332b1d 100%) !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .chemistry-unit17-hero h1 {
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .chemistry-unit17-hero p {
+  color: #d2ddd5 !important;
+}
+html[data-theme="dark"] .chemistry-unit17-hero > div:first-child > span:first-child {
+  border-color: #557060 !important;
+  background-color: #22342a !important;
+  color: #d2ddd5 !important;
+}
+html[data-theme="dark"] .chemistry-unit17-hero .chemistry-unit17-complete-badge {
+  border: 1px solid #477b54 !important;
+  background-color: #204e36 !important;
+  color: #b7e7c4 !important;
+}
+html[data-theme="dark"] .chemistry-unit17-meta {
+  color: #d2ddd5 !important;
+}
+html[data-theme="dark"] .chemistry-unit17-meta svg {
+  color: #a7ddb9 !important;
+}
+
+/* Krishishala farming visual contains intentionally warm paper cards. Switch
+   those cards and its gradient diagram surface together so the Nepali body and
+   crimson labels do not inherit pale dark-mode foregrounds on cream surfaces. */
+html[data-theme="dark"] .krishishala-visual {
+  border-color: #3a5041 !important;
+  background-color: #101a14 !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .krishishala-visual [class~="bg-[#FFFBF5]"],
+html[data-theme="dark"] .krishishala-visual [class~="bg-[#FFFDFC]"],
+html[data-theme="dark"] .krishishala-visual [class~="bg-white"],
+html[data-theme="dark"] .krishishala-visual [class~="bg-[#FFF6EA]"] {
+  border-color: #3a5041 !important;
+  background-color: #22342a !important;
+}
+html[data-theme="dark"] .krishishala-visual [class~="bg-gradient-to-b"] {
+  border-color: #3a5041 !important;
+  background-color: #18251c !important;
+  background-image: linear-gradient(180deg, #18251c 0%, #22342a 100%) !important;
+}
+html[data-theme="dark"] .krishishala-visual [class~="bg-[#FFF0F1]"] {
+  border-color: #68434b !important;
+  background-color: #3b2328 !important;
+}
+html[data-theme="dark"] .krishishala-visual [class~="bg-emerald-50"] {
+  border-color: #3d6548 !important;
+  background-color: #204e36 !important;
+}
+html[data-theme="dark"] .krishishala-visual :is(
+  [class~="text-[#29252A]"], [class~="text-[#625A5D]"], [class~="text-[#B42332]"],
+  [class~="text-[#891C2B]"], [class~="text-emerald-800"]
+) {
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .krishishala-visual :is(
+  [class~="text-[#891C2B]"], [class~="text-[#B42332]"]
+) {
+  color: #ffc2ca !important;
+}
+html[data-theme="dark"] .krishishala-visual :is(
+  [class~="text-[#625A5D]"], [class~="text-emerald-800"]
+) {
+  color: #b7e7c4 !important;
+}

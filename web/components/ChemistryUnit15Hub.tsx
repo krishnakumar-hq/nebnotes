@@ -118,7 +118,7 @@ export function ChemistryUnit15Hub({ previewItem }: SchoolLessonHubProps) {
   );
 
   return <ChemistryPreviewContext.Provider value={Boolean(previewItem)}><ChemistryQuestionContext.Provider value={{ unit: 15, positions: chemistryBank.positions }}>{chemistryBank.error && <p role="alert" className="text-red-700">{chemistryBank.error}</p>}{((
-    <main className="min-h-screen overflow-x-clip bg-[#fbfaf5] pb-16 text-slate-800">
+    <main className="chemistry-unit17-hub min-h-screen overflow-x-clip bg-[#fbfaf5] pb-16 text-slate-800">
       <div className="mx-auto w-full px-3.5 py-7 sm:px-6 lg:px-8">
         <Link
           href="/subjects/g11-sci-chem"
@@ -129,12 +129,12 @@ export function ChemistryUnit15Hub({ previewItem }: SchoolLessonHubProps) {
         </Link>
 
         {/* Hero Header */}
-        <header className="mt-5 rounded-[2rem] border border-sky-100 bg-[linear-gradient(118deg,#f0f9ff_0%,#f8fafc_58%,#fefce8_100%)] p-6 shadow-sm sm:p-9">
+        <header className="chemistry-unit17-hero mt-5 rounded-[2rem] border border-sky-100 bg-[linear-gradient(118deg,#f0f9ff_0%,#f8fafc_58%,#fefce8_100%)] p-6 shadow-sm sm:p-9">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full border border-sky-200 bg-white px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-sky-900 shadow-xs">
               Grade 11 Chemistry · Unit 15
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+            <span className="chemistry-unit17-complete-badge inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">
               <Sparkles className="h-3 w-3" /> Complete Master Lesson
             </span>
           </div>
@@ -150,7 +150,7 @@ export function ChemistryUnit15Hub({ previewItem }: SchoolLessonHubProps) {
             Complete curriculum mastery of aromatic hydrocarbons and arenes: benzene structure and Kekulé proposal, resonance hybrid and 150.6 kJ/mol stabilization energy, Hückel’s (4n+2)π rule of aromaticity, laboratory and industrial syntheses, 3-stage electrophilic aromatic substitution (SEAr) mechanism, activating ortho/para vs deactivating meta directive influences, halogen directing anomaly, addition/oxidation reactions, and petrochemical applications.
           </p>
 
-          <div className="mt-5 flex flex-wrap gap-4 text-sm text-slate-600">
+          <div className="chemistry-unit17-meta mt-5 flex flex-wrap gap-4 text-sm text-slate-600">
             <span className="inline-flex items-center gap-2">
               <BookOpen className="h-4 w-4 text-sky-700" aria-hidden="true" />
               {CHEMISTRY_UNIT15_NOTES.length} Theoretical Sections

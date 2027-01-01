@@ -1023,7 +1023,7 @@ export function KrishishalaVisual() {
   const activeTier = TIERS[tierStep];
 
   return (
-    <div className="rounded-2xl border border-[#E9DDDF] bg-[#FFFDFC] p-5 sm:p-6 shadow-xs transition-all font-nepali">
+    <div className="krishishala-visual rounded-2xl border border-[#E9DDDF] bg-[#FFFDFC] p-5 sm:p-6 shadow-xs transition-all font-nepali">
       {/* Visual Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E9DDDF] pb-4">
         <div>

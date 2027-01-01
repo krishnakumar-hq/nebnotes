@@ -1,16 +1,11 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
-import {
-  Calendar as CalendarIcon,
-  Clock,
-  Sunrise,
-  Sunset,
-  Sparkles,
-  X,
-} from 'lucide-react';
-import { CalendarLanguage, DayDetailInfo } from '../../../shared/types/calendar';
+import { Calendar as CalendarIcon, Clock, Sunrise, Sunset, Sparkles, X, ExternalLink } from 'lucide-react';
+import { CalendarEventItem, CalendarLanguage, DayDetailInfo } from '../../../shared/types/calendar';
+import { getDailyCalendarInfoFromAD, toNepaliDigits } from '../../../shared/utils/calendarEngine';
+import { sanitizeCalendarSourceUrl } from '../../lib/securityUtils';
 
 interface CalendarDayModalProps {
   dayInfo: DayDetailInfo | null;
@@ -19,347 +14,318 @@ interface CalendarDayModalProps {
   onClose: () => void;
 }
 
-export function CalendarDayModal({
-  dayInfo,
-  language,
-  isOpen,
-  onClose,
-}: CalendarDayModalProps) {
-  // Lock background body scroll and listen for Escape key when modal is open
+function categoryName(event: CalendarEventItem, isEn: boolean) {
+  if (isEn) return event.category;
+  const labels: Record<string, string> = {
+    'Public Holidays': 'सार्वजनिक बिदा',
+    'Religious Festivals': 'धार्मिक पर्व',
+    'National Observances': 'राष्ट्रिय दिवस',
+    'Board Examinations': 'बोर्ड परीक्षा',
+    'Academic Deadlines': 'शैक्षिक समयसीमा',
+    'Cultural Events': 'सांस्कृतिक कार्यक्रम',
+    'Results': 'नतिजा',
+  };
+  return labels[event.category] || event.category;
+}
+
+function scopeName(scope: string, isEn: boolean) {
+  if (isEn) return scope;
+  const labels: Record<string, string> = {
+    Nationwide: 'देशव्यापी',
+    'Kathmandu Valley': 'काठमाडौं उपत्यका',
+    'Community Specific': 'समुदाय विशेष',
+    Regional: 'क्षेत्रीय',
+    'Women Only': 'महिला कर्मचारीका लागि',
+    'Government Offices Only': 'सरकारी कार्यालय',
+    'Nationwide Public Holiday': 'देशव्यापी सार्वजनिक बिदा',
+    'Provincial / Community': 'प्रदेश / समुदाय विशेष',
+    'Religious Community Specific': 'धार्मिक समुदाय विशेष',
+    'Government Office Holiday': 'सरकारी कार्यालय बिदा',
+    'Kathmandu Valley Only': 'काठमाडौं उपत्यका मात्र',
+    'Community-Specific Holiday': 'समुदाय विशेष बिदा',
+    'Women-Specific Holiday': 'महिला कर्मचारीका लागि बिदा',
+  };
+  return labels[scope] || scope;
+}
+
+function audienceName(value: string, isEn: boolean) {
+  if (isEn) return value;
+  const labels: Record<string, string> = {
+    'Grade 6': 'कक्षा ६', 'Grade 7': 'कक्षा ७', 'Grade 8': 'कक्षा ८',
+    'Grade 9': 'कक्षा ९', 'Grade 10 / SEE': 'कक्षा १० / एसईई',
+    'Grade 11': 'कक्षा ११', 'Grade 12': 'कक्षा १२',
+    'All': 'सबै तह', 'All Grades': 'सबै कक्षा',
+  };
+  return labels[value] || value;
+}
+
+function eventDateLabel(event: CalendarEventItem, isEn: boolean): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(event.isoDate);
+  if (!match) return isEn ? event.dateAD : event.dateBS;
+  try {
+    const info = getDailyCalendarInfoFromAD(Number(match[1]), Number(match[2]), Number(match[3]));
+    return isEn ? info.formattedAD_EN + ' · ' + info.formattedBS_EN
+      : info.formattedBS_NE + ' · ' + info.formattedAD_NE;
+  } catch {
+    return isEn ? event.dateAD : event.dateBS;
+  }
+}
+
+function statusName(value: string, isEn: boolean) {
+  if (isEn) return value;
+  const labels: Record<string, string> = {
+    published: 'प्रकाशित', active: 'सक्रिय', completed: 'सम्पन्न',
+    upcoming: 'आगामी', cancelled: 'रद्द', draft: 'मस्यौदा',
+    official: 'आधिकारिक', provisional: 'प्रारम्भिक',
+  };
+  return labels[value.toLowerCase()] || value;
+}
+
+export function CalendarDayModal({ dayInfo, language, isOpen, onClose }: CalendarDayModalProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const isEn = language === 'en';
+
   useEffect(() => {
     if (!isOpen) return;
-    const originalOverflow = document.body.style.overflow;
+    const previousOverflow = document.body.style.overflow;
+    const previousFocus = document.activeElement as HTMLElement | null;
     document.body.style.overflow = 'hidden';
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
+    let ownsHistoryEntry = false;
+    try {
+      const currentState = window.history.state && typeof window.history.state === 'object'
+        ? window.history.state : {};
+      window.history.pushState({ ...currentState, calendarDayModal: true }, '', window.location.href);
+      ownsHistoryEntry = true;
+    } catch {
+      // The dialog still works when history state cannot be changed.
+    }
+
+    const handlePopState = () => {
+      ownsHistoryEntry = false;
+      onClose();
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        if (ownsHistoryEntry && window.history.state?.calendarDayModal) window.history.back();
+        else onClose();
+        return;
+      }
+      if (event.key !== 'Tab' || !panelRef.current) return;
+      const focusable = Array.from(panelRef.current.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )).filter((element) => element.offsetParent !== null);
+      if (!focusable.length) {
+        event.preventDefault();
+        panelRef.current.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
       }
     };
+
+    window.addEventListener('popstate', handlePopState);
     window.addEventListener('keydown', handleKeyDown);
+    window.requestAnimationFrame(() => closeRef.current?.focus());
 
     return () => {
-      document.body.style.overflow = originalOverflow;
+      window.removeEventListener('popstate', handlePopState);
       window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (ownsHistoryEntry && window.history.state?.calendarDayModal) window.history.back();
+      previousFocus?.focus?.();
     };
   }, [isOpen, onClose]);
 
   if (!isOpen || !dayInfo) return null;
 
-  const isEn = language === 'en';
-  const isNe = language === 'ne';
+  const primaryDateLabel = isEn ? dayInfo.formattedAD_EN : dayInfo.formattedBS_NE;
+  const secondaryDateLabel = isEn ? dayInfo.formattedBS_EN : dayInfo.formattedAD_NE;
+
+  const closeDialog = () => {
+    if (window.history.state?.calendarDayModal) window.history.back();
+    else onClose();
+  };
 
   return (
     <div
-      role="dialog"
-      aria-modal="true"
-      className="calendar-day-modal fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 md:p-6 animate-in fade-in duration-200"
-      onClick={onClose}
+      className="calendar-day-modal fixed inset-0 z-[100] flex items-end justify-center bg-black/45 p-0 sm:items-center sm:p-4"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) closeDialog();
+      }}
     >
-      <div
-        className="calendar-day-modal-panel bg-white rounded-2xl sm:rounded-3xl w-full max-w-lg sm:max-w-xl max-h-[85dvh] sm:max-h-[88dvh] flex flex-col min-h-0 border border-[#E5E5EA] shadow-apple-2xl overflow-hidden transition-all transform scale-100 select-text"
-        onClick={(e) => e.stopPropagation()}
+      <section
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="calendar-day-modal-title"
+        aria-describedby="calendar-day-modal-description"
+        tabIndex={-1}
+        className="calendar-day-modal-panel flex max-h-[94dvh] min-h-0 w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-[#DCE5DE] bg-white shadow-2xl outline-none sm:max-h-[88dvh] sm:rounded-2xl"
       >
-        {/* Header Bar - Fixed, Non-scrolling */}
-        <div className="shrink-0 px-4 sm:px-6 py-3.5 sm:py-4 bg-[#FBFBFD] border-b border-[#E5E5EA] flex items-start justify-between gap-3">
-          <div className="space-y-1 min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#0071E3]/10 text-[#0071E3] border border-[#0071E3]/20 shrink-0">
-                <CalendarIcon className="w-3 h-3" />
-                <span>{isEn ? 'Daily Details' : isNe ? 'दैनिक विवरण' : 'Daily Details / विवरण'}</span>
-              </span>
-
-              {dayInfo.isToday && (
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#2E7D32]/10 text-[#2E7D32] border border-[#2E7D32]/20 shrink-0">
-                  {isEn ? 'Today' : 'आज'}
-                </span>
-              )}
-
-              {dayInfo.isPublicHoliday && (
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#D32F2F]/10 text-[#D32F2F] border border-[#D32F2F]/20 shrink-0">
-                  {isEn ? 'Public Holiday' : 'सार्वजनिक बिदा'}
-                </span>
-              )}
-
-              {dayInfo.isWeeklyHoliday && !dayInfo.isPublicHoliday && (
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#D32F2F]/10 text-[#D32F2F] border border-[#D32F2F]/20 shrink-0">
-                  {isEn ? 'Weekly Holiday (Saturday)' : 'साप्ताहिक बिदा (शनिबार)'}
-                </span>
-              )}
+        <header className="flex shrink-0 items-start justify-between gap-3 border-b border-[#E2E8E3] bg-[#F7FAF7] px-4 py-3.5 sm:px-6 sm:py-4">
+          <div className="min-w-0">
+            <div className="mb-1 flex flex-wrap items-center gap-2 text-xs font-semibold text-[#176B45]">
+              <CalendarIcon className="h-4 w-4" />
+              <span>{isEn ? 'Day details' : 'दिनको विवरण'}</span>
+              {dayInfo.isToday && <span className="rounded-md bg-[#E7F2EA] px-2 py-0.5 text-[#176B45]">{isEn ? 'Today' : 'आज'}</span>}
+              {dayInfo.isPublicHoliday && <span className="rounded-md bg-[#FCE9E8] px-2 py-0.5 text-[#922018]">{isEn ? 'Public holiday' : 'सार्वजनिक बिदा'}</span>}
+              {!dayInfo.isPublicHoliday && dayInfo.isWeeklyHoliday && <span className="rounded-md bg-[#FCE9E8] px-2 py-0.5 text-[#922018]">{isEn ? 'Weekly holiday' : 'साप्ताहिक बिदा'}</span>}
             </div>
-
-            <h3 className="text-xl sm:text-2xl font-extrabold text-[#1D1D1F] tracking-tight leading-snug truncate">
-              {isEn ? dayInfo.formattedBS_EN : isNe ? dayInfo.formattedBS_NE : `${dayInfo.formattedBS_NE}`}
-            </h3>
-            <p className="text-xs font-medium text-[#6E6E73] truncate">
-              {isNe ? dayInfo.formattedAD_NE : dayInfo.formattedAD_EN}
-            </p>
+            <h2 id="calendar-day-modal-title" className="break-words text-lg font-extrabold leading-snug tracking-tight text-[#17231B] sm:text-2xl">
+              {primaryDateLabel}
+            </h2>
+            <p className="mt-1 break-words text-xs text-[#526057]">{secondaryDateLabel}</p>
+            <p id="calendar-day-modal-description" className="mt-1 text-xs text-[#657269]">{isEn ? 'Both A.D. and B.S. dates · Asia/Kathmandu (UTC+05:45)' : 'ई.सं. र वि.सं. दुवै मिति · नेपाल समय (UTC+०५:४५)'}</p>
           </div>
-
           <button
-            onClick={onClose}
-            className="p-1.5 rounded-full text-[#86868B] hover:text-[#1D1D1F] hover:bg-[#E5E5EA]/60 transition-colors shrink-0 focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
-            aria-label="Close dialog"
+            ref={closeRef}
+            type="button"
+            onClick={closeDialog}
+            aria-label={isEn ? 'Close day details' : 'दिनको विवरण बन्द गर्नुहोस्'}
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#D6E0D8] bg-white text-[#405046] hover:bg-[#EDF5EF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B45]"
           >
-            <X className="w-5 h-5" />
+            <X className="h-5 w-5" />
           </button>
-        </div>
+        </header>
 
-        {/* Modal Body - Scrollable with Controlled Height */}
-        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-3.5 sm:space-y-4 overscroll-contain">
-          {/* Dual Calendar Conversion Card */}
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-            {/* Bikram Sambat Box */}
-            <div className="bg-[#FAF8F8] p-3 sm:p-3.5 rounded-xl sm:rounded-2xl border border-[#E5E5EA] space-y-0.5">
-              <span className="text-[10px] font-bold text-[#D97706] uppercase tracking-wider block">
-                Bikram Sambat (वि.सं.)
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 sm:p-6">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <section className="rounded-xl border border-[#E2E8E3] bg-[#FBFCFB] p-3">
+              <p className="text-xs text-[#657269]">{isEn ? 'Tithi' : 'तिथि'}</p>
+              <p className="mt-1 font-bold text-[#17231B]">{isEn ? dayInfo.tithi.nameEn : dayInfo.tithi.nameNe}</p>
+              <p className="mt-1 text-xs text-[#657269]">{isEn ? dayInfo.tithi.pakshaEn : dayInfo.tithi.pakshaNe}</p>
+              <span className="mt-2 inline-flex text-[11px] font-medium text-[#176B45]">
+                {dayInfo.tithi.status === 'official'
+                  ? (isEn ? 'Verified Panchanga' : 'प्रमाणित पञ्चाङ्ग')
+                  : (isEn ? 'Provisional data' : 'प्रारम्भिक विवरण')}
               </span>
-              <div className="text-sm sm:text-base font-bold text-[#1D1D1F] truncate">
-                {dayInfo.formattedBS_NE}
-              </div>
-              <div className="text-[11px] text-[#6E6E73] truncate">
-                {dayInfo.formattedBS_EN}
-              </div>
-            </div>
-
-            {/* Gregorian Box */}
-            <div className="bg-[#FAF8F8] p-3 sm:p-3.5 rounded-xl sm:rounded-2xl border border-[#E5E5EA] space-y-0.5">
-              <span className="text-[10px] font-bold text-[#0071E3] uppercase tracking-wider block">
-                Gregorian (A.D. / ई.सं.)
-              </span>
-              <div className="text-sm sm:text-base font-bold text-[#1D1D1F] truncate">
-                {dayInfo.formattedAD_EN}
-              </div>
-              <div className="text-[11px] text-[#6E6E73] truncate">
-                {dayInfo.formattedAD_NE}
-              </div>
-            </div>
+            </section>
+            <section className="rounded-xl border border-[#E2E8E3] bg-[#FBFCFB] p-3">
+              <p className="inline-flex items-center gap-1 text-xs text-[#657269]"><Sunrise className="h-3.5 w-3.5" />{isEn ? 'Sunrise' : 'सूर्योदय'}</p>
+              <p className="mt-1 font-bold text-[#17231B]">{isEn ? dayInfo.solarTimes.sunriseEn : dayInfo.solarTimes.sunriseNe}</p>
+            </section>
+            <section className="rounded-xl border border-[#E2E8E3] bg-[#FBFCFB] p-3">
+              <p className="inline-flex items-center gap-1 text-xs text-[#657269]"><Sunset className="h-3.5 w-3.5" />{isEn ? 'Sunset' : 'सूर्यास्त'}</p>
+              <p className="mt-1 font-bold text-[#17231B]">{isEn ? dayInfo.solarTimes.sunsetEn : dayInfo.solarTimes.sunsetNe}</p>
+            </section>
           </div>
 
-          {/* Tithi & Astrology Card */}
-          <div className="bg-gradient-to-br from-[#F5F5F7] to-[#FAF8F8] p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-[#E5E5EA] space-y-2.5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#D97706]" />
-                <span className="text-xs font-bold uppercase tracking-wider text-[#1D1D1F]">
-                  {isEn ? 'Tithi & Panchanga' : 'तिथि तथा पञ्चाङ्ग'}
-                </span>
-              </div>
-              <span className="text-[10px] sm:text-[11px] font-medium text-[#2E7D32] bg-[#2E7D32]/10 px-2 py-0.5 rounded-full border border-[#2E7D32]/20">
-                {dayInfo.tithi.status === 'official' ? 'Official Panchanga' : 'Provisional'}
-              </span>
+          {dayInfo.nepalSambat && (
+            <p className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E2E8E3] px-3 py-2 text-xs">
+              <span className="text-[#657269]">{isEn ? 'Nepal Sambat' : 'नेपाल संवत्'}</span>
+              <strong className="text-[#17231B]">{isEn ? String(dayInfo.nepalSambat.year) : dayInfo.nepalSambat.yearNe}</strong>
+            </p>
+          )}
+
+          <section className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="inline-flex items-center gap-2 text-sm font-bold text-[#17231B]">
+                <Sparkles className="h-4 w-4 text-[#9B6A13]" />
+                {isEn ? 'Events and observances' : 'चाडपर्व तथा कार्यक्रम'}
+              </h3>
+              <span className="text-xs text-[#657269]">{dayInfo.events.length}</span>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 pt-0.5">
-              <div>
-                <span className="text-[10px] text-[#86868B] block font-medium">
-                  {isEn ? 'Tithi' : 'तिथि'}:
-                </span>
-                <span className="text-base sm:text-lg font-bold text-[#1D1D1F] block leading-tight">
-                  {dayInfo.tithi.nameNe}
-                </span>
-                <span className="text-[11px] text-[#6E6E73] block truncate">
-                  {dayInfo.tithi.nameEn}
-                </span>
-              </div>
+            {dayInfo.events.length ? dayInfo.events.map((event) => {
+              const title = isEn ? event.title : (event.nepaliTitle?.trim() || event.title);
+              const academic = event.category === 'Board Examinations' ||
+                event.category === 'Academic Deadlines' || event.category === 'Results';
+              const verificationLabel = event.verificationStatus === 'official'
+                ? (isEn ? 'Official' : 'आधिकारिक')
+                : event.verificationStatus === 'cross_checked'
+                  ? (isEn ? 'Cross-checked' : 'दोहोर्‍याएर जाँच')
+                  : event.verificationStatus === 'provisional'
+                    ? (isEn ? 'Provisional' : 'प्रारम्भिक')
+                    : (isEn ? 'Unverified' : 'अपुष्ट');
+              const sourceLink = sanitizeCalendarSourceUrl(event.sourceUrl);
 
-              <div>
-                <span className="text-[10px] text-[#86868B] block font-medium">
-                  {isEn ? 'Paksha' : 'पक्ष'}:
-                </span>
-                <span className="text-sm sm:text-base font-bold text-[#1D1D1F] block leading-tight">
-                  {dayInfo.tithi.pakshaNe}
-                </span>
-                <span className="text-[11px] text-[#6E6E73] block truncate">
-                  {dayInfo.tithi.pakshaEn} (Day {dayInfo.tithi.lunarDay})
-                </span>
-              </div>
-            </div>
+              return (
+                <article key={event.id} className="space-y-3 rounded-xl border border-[#E2E8E3] bg-white p-3.5 sm:p-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={[
+                      'rounded-md px-2 py-1 text-[11px] font-semibold',
+                      event.isPublicHoliday ? 'bg-[#FCE9E8] text-[#922018]' :
+                        academic ? 'bg-[#EAF1FB] text-[#174A83]' : 'bg-[#F4F0E5] text-[#76520E]',
+                    ].join(' ')}>
+                      {categoryName(event, isEn)}
+                    </span>
+                    <span className="text-[11px] text-[#657269]">{scopeName(event.scope, isEn)}</span>
+                    <span className="rounded-md bg-[#F1F5F1] px-2 py-1 text-[11px] font-semibold text-[#405046]">{verificationLabel}</span>
+                  </div>
 
-            {dayInfo.nepalSambat && (
-              <div className="text-xs text-[#1D1D1F] pt-2 border-t border-[#E5E5EA]/70 flex items-center justify-between">
-                <span className="text-[#86868B]">Nepal Sambat:</span>
-                <span className="font-semibold">{dayInfo.nepalSambat.label}</span>
+                  <h4 className="break-words text-base font-bold leading-snug text-[#17231B]">{title}</h4>
+                  <p className="break-words text-xs text-[#657269]">{isEn ? 'Event date: ' : 'कार्यक्रम मिति: '}{eventDateLabel(event, isEn)}</p>
+                  <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
+                    {event.applicableGrade && (
+                      <p><span className="text-[#657269]">{isEn ? 'Audience: ' : 'लक्षित समूह: '}</span><strong className="font-semibold text-[#405046]">{audienceName(event.applicableGrade, isEn)}</strong></p>
+                    )}
+                    {event.status && (
+                      <p><span className="text-[#657269]">{isEn ? 'Event status: ' : 'कार्यक्रम स्थिति: '}</span><strong className="font-semibold text-[#405046]">{statusName(event.status, isEn)}</strong></p>
+                    )}
+                    {event.lastVerifiedDate && (
+                      <p><span className="text-[#657269]">{isEn ? 'Last checked: ' : 'अन्तिम जाँच: '}</span><strong className="font-semibold text-[#405046]">{isEn ? event.lastVerifiedDate : toNepaliDigits(event.lastVerifiedDate)}</strong></p>
+                    )}
+                  </div>
+
+                  {isEn && event.description && (
+                    <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-[#526057]">{event.description}</p>
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E8EEE9] pt-2 text-xs">
+                    <span className="break-words text-[#657269]">
+                      {isEn ? 'Official source: ' : 'आधिकारिक स्रोत: '}
+                      <strong className="font-semibold text-[#405046]">{event.officialSource}</strong>
+                    </span>
+                    {sourceLink ? (
+                      <a
+                        href={sourceLink.href}
+                        target={sourceLink.external ? '_blank' : undefined}
+                        rel={sourceLink.external ? 'noopener noreferrer' : undefined}
+                        className="inline-flex min-h-9 items-center gap-1 font-semibold text-[#176B45] underline-offset-2 hover:underline"
+                      >
+                        {isEn ? 'Open original notice' : 'मूल सूचना खोल्नुहोस्'} <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    ) : (academic ? (
+                      <Link href="/notices" className="inline-flex min-h-9 items-center gap-1 font-semibold text-[#176B45] underline-offset-2 hover:underline">
+                        {isEn ? 'Open notice board' : 'सूचना पाटी खोल्नुहोस्'} <ExternalLink className="h-3.5 w-3.5" />
+                      </Link>
+                    ) : null)}
+                  </div>
+                </article>
+              );
+            }) : (
+              <div className="rounded-xl border border-dashed border-[#D6E0D8] p-6 text-center text-sm text-[#657269]">
+                {isEn ? 'No events are recorded for this date.' : 'यस मितिका लागि कुनै कार्यक्रम अभिलेख गरिएको छैन।'}
               </div>
             )}
-          </div>
-
-          {/* Kathmandu Solar Times */}
-          <div className="bg-[#FAF8F8] p-3 sm:p-3.5 rounded-xl sm:rounded-2xl border border-[#E5E5EA] space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-1.5 text-xs font-bold text-[#1D1D1F]">
-                <Clock className="w-3.5 h-3.5 text-[#0071E3]" />
-                <span>{isEn ? 'Kathmandu Solar Times' : 'काठमाडौं सूर्योदय र सूर्यास्त'}</span>
-              </div>
-              <span className="text-[10px] text-[#86868B]">Asia/Kathmandu (UTC+05:45)</span>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-              <div className="flex items-center space-x-2.5 bg-white p-2.5 rounded-xl border border-[#E5E5EA]">
-                <Sunrise className="w-4 h-4 text-[#D97706] shrink-0" />
-                <div>
-                  <span className="text-[9px] text-[#86868B] block uppercase tracking-wider font-semibold leading-none mb-0.5">
-                    {isEn ? 'Sunrise' : 'सूर्योदय'}
-                  </span>
-                  <span className="text-xs sm:text-sm font-bold text-[#1D1D1F]">
-                    {isEn ? dayInfo.solarTimes.sunriseEn : dayInfo.solarTimes.sunriseNe}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center space-x-2.5 bg-white p-2.5 rounded-xl border border-[#E5E5EA]">
-                <Sunset className="w-4 h-4 text-[#D32F2F] shrink-0" />
-                <div>
-                  <span className="text-[9px] text-[#86868B] block uppercase tracking-wider font-semibold leading-none mb-0.5">
-                    {isEn ? 'Sunset' : 'सूर्यास्त'}
-                  </span>
-                  <span className="text-xs sm:text-sm font-bold text-[#1D1D1F]">
-                    {isEn ? dayInfo.solarTimes.sunsetEn : dayInfo.solarTimes.sunsetNe}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Events and Holidays Section */}
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold text-[#1D1D1F] uppercase tracking-wider">
-                {isEn ? 'Events & Observances' : 'चाडपर्व तथा विशेष कार्यक्रमहरू'} ({dayInfo.events.length})
-              </h4>
-            </div>
-
-            {dayInfo.events.length > 0 ? (
-              <div className="space-y-2">
-                {dayInfo.events.map((event) => {
-                  const isHoliday = event.isPublicHoliday;
-                  const isExam = event.category === 'Board Examinations' || event.category === 'Academic Deadlines' || event.category === 'Results';
-
-                  return (
-                    <div
-                      key={event.id}
-                      className={`p-3 rounded-xl sm:rounded-2xl border transition-all space-y-1 ${
-                        isHoliday
-                          ? 'bg-[#FEF2F2] border-[#FCA5A5]/50'
-                          : isExam
-                          ? 'bg-[#EFF6FF] border-[#BFDBFE]'
-                          : 'bg-[#F9FAFB] border-[#E5E5EA]'
-                      }`}
-                    >
-                      <div className="flex flex-wrap items-center gap-1 mb-1">
-                        <span
-                          className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full border ${
-                            isHoliday
-                              ? 'bg-[#D32F2F] text-white border-[#D32F2F]'
-                              : isExam
-                              ? 'bg-[#0071E3] text-white border-[#0071E3]'
-                              : 'bg-white text-[#1D1D1F] border-[#E5E5EA]'
-                          }`}
-                        >
-                          {event.holidayClassification}
-                        </span>
-
-                        <span className="text-[9px] font-medium px-1.5 py-0.5 rounded-full bg-white/80 text-[#6E6E73] border border-[#E5E5EA]">
-                          {event.scope}
-                        </span>
-
-                        {event.applicableGrade && (
-                          <span className="text-[9px] font-medium px-1.5 py-0.5 rounded-full bg-white text-[#0071E3] border border-[#0071E3]/20">
-                            {event.applicableGrade}
-                          </span>
-                        )}
-                        <span
-                          className={`text-[9px] font-semibold px-1.5 py-0.5 rounded-full border ${
-                            event.verificationStatus === 'official'
-                              ? 'bg-[#2E7D32]/10 text-[#2E7D32] border-[#2E7D32]/20'
-                              : event.verificationStatus === 'cross_checked'
-                              ? 'bg-[#0071E3]/10 text-[#0071E3] border-[#0071E3]/20'
-                              : event.verificationStatus === 'provisional'
-                              ? 'bg-[#D97706]/10 text-[#B45309] border-[#D97706]/20'
-                              : 'bg-white text-[#6E6E73] border-[#E5E5EA]'
-                          }`}
-                        >
-                          {event.verificationStatus === 'official'
-                            ? 'Official'
-                            : event.verificationStatus === 'cross_checked'
-                            ? 'Cross-checked'
-                            : event.verificationStatus === 'provisional'
-                            ? 'Provisional'
-                            : 'Unverified'}
-                        </span>
-                        {event.status && (
-                          <span className="text-[9px] font-medium px-1.5 py-0.5 rounded-full bg-white text-[#1D1D1F] border border-[#E5E5EA]">
-                            {event.status}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="font-bold text-[#1D1D1F] text-sm leading-snug">
-                        {event.nepaliTitle && event.nepaliTitle !== event.title ? (
-                          <>
-                            <span>{event.nepaliTitle}</span>
-                            <span className="text-[11px] font-normal text-[#6E6E73] block mt-0.5">
-                              {event.title}
-                            </span>
-                          </>
-                        ) : (
-                          <span>{event.title}</span>
-                        )}
-                      </div>
-
-                      {event.description && (
-                        <p className="text-xs text-[#3A3A3C] leading-relaxed">
-                          {event.description}
-                        </p>
-                      )}
-
-                      <div className="text-[10px] text-[#86868B] pt-1.5 border-t border-black/5 flex flex-wrap items-center justify-between gap-2">
-                        <span className="truncate pr-2">Source: {event.officialSource}</span>
-                        <div className="flex items-center gap-3 shrink-0">
-                          {event.sourceUrl && (event.sourceUrl.startsWith('/') || event.sourceUrl.startsWith('https://')) ? (
-                            <a
-                              href={event.sourceUrl}
-                              target={event.sourceUrl.startsWith('https://') ? '_blank' : undefined}
-                              rel={event.sourceUrl.startsWith('https://') ? 'noopener noreferrer' : undefined}
-                              className="font-semibold text-[#0071E3] hover:underline"
-                            >
-                              {isEn ? 'View Notice / Source →' : 'सूचना हेर्नुहोस् →'}
-                            </a>
-                          ) : (isExam || String(event.category) === 'Results' || event.category === 'Academic Deadlines') ? (
-                            <Link href="/notices" className="font-semibold text-[#0071E3] hover:underline">
-                              {isEn ? 'Open Notice Board →' : 'सूचना पाटी →'}
-                            </Link>
-                          ) : null}
-                          <span>Last checked: {event.lastVerifiedDate}</span>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="p-4 text-center rounded-xl border border-dashed border-[#E5E5EA] text-xs text-[#86868B]">
-                {isEn
-                  ? 'No special public holiday or scheduled exam on this day.'
-                  : 'यस दिन कुनै सार्वजनिक बिदा वा परीक्षा तालिका निर्धारित छैन।'}
-              </div>
-            )}
-          </div>
+          </section>
         </div>
 
-        {/* Footer Bar - Fixed, Always Accessible */}
-        <div className="shrink-0 px-4 sm:px-6 py-2.5 sm:py-3 bg-[#FBFBFD] border-t border-[#E5E5EA] flex items-center justify-between gap-3">
-          <div className="text-[10px] sm:text-[11px] text-[#86868B] truncate">
-            NEB Notes Nepal Bilingual Calendar • NST UTC+05:45
-          </div>
+        <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-[#E2E8E3] bg-[#F7FAF7] px-4 py-3 sm:px-6">
+          <span className="inline-flex min-w-0 items-center gap-1.5 text-[11px] text-[#657269]">
+            <Clock className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{isEn ? 'NEB Notes Nepal · Asia/Kathmandu' : 'NEB Notes Nepal · नेपाल समय'}</span>
+          </span>
           <button
-            onClick={onClose}
-            className="px-4 sm:px-5 py-1.5 sm:py-2 rounded-xl bg-[#1D1D1F] text-white hover:bg-black text-xs font-semibold shadow-apple-sm transition-all focus:outline-none focus:ring-2 focus:ring-black shrink-0"
+            type="button"
+            onClick={closeDialog}
+            className="min-h-10 shrink-0 rounded-lg bg-[#176B45] px-4 text-sm font-semibold text-white hover:bg-[#125638] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B45]"
           >
             {isEn ? 'Close' : 'बन्द गर्नुहोस्'}
           </button>
-        </div>
-      </div>
+        </footer>
+      </section>
     </div>
   );
 }

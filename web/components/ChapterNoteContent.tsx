@@ -32,7 +32,7 @@ function StructuredSections({ note }: { note: ChapterNote }) {
             </div>
           ) : null}
           {section.callout ? (
-            <aside className="rounded-xl border border-[#D8E4DA] bg-[#F5F9F5] p-4">
+            <aside className="lesson-content-callout rounded-xl border border-[#D8E4DA] bg-[#F5F9F5] p-4">
               <p className="font-semibold text-[#176B36]">{section.callout.title}</p>
               <MathRenderer content={section.callout.text} />
             </aside>

@@ -132,7 +132,7 @@ export function PhysicsChapter16Hub({ previewItem }: { previewItem?: ManagedSite
   }, [checkedMcqs, selectedAnswers, PHYSICS_CHAPTER16_MCQS]);
 
   return (
-    <div className={`min-h-screen bg-[#F8FAFC] text-slate-800 ${fontSize === 'large' ? 'text-lg' : 'text-base'}`}>
+    <div className={`physics-chapter16-hub min-h-screen bg-[#F8FAFC] text-slate-800 ${fontSize === 'large' ? 'text-lg' : 'text-base'}`}>
       <header className="sticky top-0 z-40 border-b border-sky-100 bg-white/95 backdrop-blur-md">
         <div className="mx-auto w-full px-3.5 py-3 sm:px-6">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">

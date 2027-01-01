@@ -9,6 +9,7 @@ import {
   escapeHtml,
   sanitizeReturnUrl,
   sanitizeSafeUrl,
+  sanitizeCalendarSourceUrl,
   sanitizeProfileImageSrc,
   isAllowedCorsOrigin,
   BoundedRateLimiter,
@@ -117,6 +118,36 @@ async function runSecurityRegressionSuite() {
 
   const nowSec = Math.floor(Date.now() / 1000);
   const projectId = 'nebnotes-nepal';
+
+  // Published calendar source links are checked again at render time. A legacy
+  // D1 row must never turn a protocol-relative path or unsafe scheme into an
+  // external navigation target.
+  {
+    assert.deepEqual(sanitizeCalendarSourceUrl('/notices/see-timetable'), {
+      href: '/notices/see-timetable', external: false,
+    });
+    assert.deepEqual(sanitizeCalendarSourceUrl('https://neb.gov.np/exams/notice'), {
+      href: 'https://neb.gov.np/exams/notice', external: true,
+    });
+    const unsafeCalendarSourceUrls: unknown[] = [
+      '//attacker.example/path',
+      '///attacker.example/path',
+      '/\\attacker.example/path',
+      'javascript:alert(1)',
+      'data:text/html,unsafe',
+      'http://neb.gov.np/exams/notice',
+      'https://user:password@neb.gov.np/exams/notice',
+      String.fromCharCode(10) + 'https://neb.gov.np/exams/notice',
+    ];
+    for (const unsafe of unsafeCalendarSourceUrls) {
+      assert.equal(sanitizeCalendarSourceUrl(unsafe), null, `Unsafe calendar source URL must be rejected: ${unsafe}`);
+    }
+    const calendarModal = fs.readFileSync(path.resolve(__dirname, '../web/components/calendar/CalendarDayModal.tsx'), 'utf8');
+    assert.match(calendarModal, /sanitizeCalendarSourceUrl\(event\.sourceUrl\)/);
+    assert.match(calendarModal, /href=\{sourceLink\.href\}/);
+    assert.doesNotMatch(calendarModal, /event\.sourceUrl\.startsWith\('\/'\)/);
+    console.log('PASS [calendar]: legacy and published calendar source links are restricted to same-site paths or safe HTTPS URLs.');
+  }
 
   // Isolated dummy accounts: User A (student), User B (student), Admin
   const userAToken = await createSignedTestJwt(keyPair.privateKey, testKid, {
@@ -976,6 +1007,8 @@ async function runSecurityRegressionSuite() {
     }
     assert.equal(sanitizeSafeUrl('javascript:alert(1)', { allowRelative: true }), null);
     assert.equal(sanitizeSafeUrl('data:text/html,<script>alert(1)</script>', { allowRelative: true }), null);
+    assert.equal(sanitizeSafeUrl(String.fromCharCode(10) + 'https://neb.gov.np/notice', { allowRelative: true }), null);
+    assert.equal(sanitizeSafeUrl('https://neb.gov.np/notice' + String.fromCharCode(9), { allowRelative: true }), null);
     assert.equal(sanitizeSafeUrl('//evil.com/payload', { allowRelative: true }), null);
     assert.equal(sanitizeSafeUrl('/assets/notes.pdf', { allowRelative: true }), '/assets/notes.pdf');
     assert.equal(sanitizeSafeUrl('https://nebnotes.pages.dev/notes', { allowRelative: true }), 'https://nebnotes.pages.dev/notes');

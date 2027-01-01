@@ -55,9 +55,11 @@ export function sanitizeSafeUrl(
   options: { allowRelative?: boolean } = {}
 ): string | null {
   if (typeof raw !== 'string') return null;
+  // Check the original value before trimming; trim() would otherwise erase
+  // leading/trailing newlines and tabs before the control-character guard.
+  if (/[\x00-\x1f\x7f]/.test(raw)) return null;
   const trimmed = raw.trim();
   if (!trimmed || trimmed.length > 2048) return null;
-  if (/[\x00-\x1f\x7f]/.test(trimmed)) return null;
 
   if (options.allowRelative && trimmed.startsWith('/')) {
     if (trimmed.startsWith('//') || trimmed.startsWith('/\\') || trimmed.includes('\\')) {
@@ -72,6 +74,31 @@ export function sanitizeSafeUrl(
       return null;
     }
     return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+
+/**
+ * Restricts published calendar source links to same-site paths or HTTPS pages.
+ * This is repeated at render time because legacy D1 rows may predate the
+ * stricter Admin write validator. Protocol-relative and credential URLs are
+ * deliberately rejected to prevent external-host navigation and phishing.
+ */
+export function sanitizeCalendarSourceUrl(
+  raw: unknown
+): { href: string; external: boolean } | null {
+  const safe = sanitizeSafeUrl(raw, { allowRelative: true });
+  if (!safe) return null;
+  if (safe.startsWith('/')) return { href: safe, external: false };
+
+  try {
+    const parsed = new URL(safe);
+    if (parsed.protocol !== 'https:' || !parsed.hostname || parsed.username || parsed.password) {
+      return null;
+    }
+    return { href: parsed.toString(), external: true };
   } catch {
     return null;
   }
