@@ -292,10 +292,17 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
       window.history.pushState(null, '', nextHash);
     }
 
-    // Use the interoperable ScrollBehavior value. Firefox does not reliably
-    // apply the non-standard "instant" value here; a failed scroll can leave the
-    // selected navigation state out of sync with the clicked section.
-    target.scrollIntoView({ behavior: 'auto', block: 'start' });
+    // The site-wide scroll-behavior is smooth. Using behavior: 'auto' here
+    // inherits that animation and can leave the scroll spy tracking the clicked
+    // section while a new wheel gesture is already underway. Use the legacy
+    // coordinate overload for an immediate, cross-browser section jump while
+    // preserving the target's scroll-margin offset.
+    const scrollMarginTop = Number.parseFloat(window.getComputedStyle(target).scrollMarginTop) || 0;
+    const targetScrollTop = Math.max(
+      0,
+      window.scrollY + target.getBoundingClientRect().top - scrollMarginTop,
+    );
+    window.scrollTo(window.scrollX, targetScrollTop);
   };
   const [searchQuery, setSearchQuery] = useState<string>('');
 
