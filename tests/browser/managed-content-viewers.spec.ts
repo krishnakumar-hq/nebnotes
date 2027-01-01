@@ -110,10 +110,13 @@ test('public calendar page displays events from administrator calendar publishin
   const eventDateCell = page.getByRole('button', { name: /Synthetic Calendar Event Check/ });
   await expect(eventDateCell).toBeVisible({ timeout: 15000 });
   await eventDateCell.click();
-  await expect(page.getByText('Synthetic Calendar Event Check', { exact: true })).toBeVisible({ timeout: 15000 });
+  const selectedDate = page.locator('section[aria-labelledby="calendar-selected-day-title"]');
+  await expect(selectedDate.getByText('Synthetic Calendar Event Check', { exact: true })).toBeVisible({ timeout: 15000 });
   await page.getByRole('button', { name: 'Full date details' }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page.getByText('A synthetic public-calendar integration event.')).toBeVisible();
+  const eventDialog = page.getByRole('dialog');
+  await expect(eventDialog).toBeVisible();
+  await expect(eventDialog.getByText('Synthetic Calendar Event Check', { exact: true })).toBeVisible();
+  await expect(eventDialog.getByText('A synthetic public-calendar integration event.')).toBeVisible();
   await page.screenshot({ path: path.join(screenshotDir, 'managed-calendar-month-desktop.png'), fullPage: true, animations: 'disabled' });
 });
 
