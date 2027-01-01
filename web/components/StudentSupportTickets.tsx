@@ -9,6 +9,37 @@ type Ticket = {
 };
 type Message = { id: string; sender_type: 'student' | 'admin'; sender_label: string; body: string; created_at: string };
 
+type SupportPayload = { tickets?: Ticket[]; messages?: Message[]; error?: string; code?: string };
+
+async function requestSupportApi(
+  user: User,
+  url: string,
+  init: RequestInit = {}
+): Promise<{ response: Response; data: SupportPayload }> {
+  const send = async (token: string) => {
+    const headers = new Headers(init.headers);
+    headers.set('Authorization', 'Bearer ' + token);
+    const response = await fetch(url, { ...init, headers, cache: 'no-store' });
+    const data = await response.json().catch(() => ({})) as SupportPayload;
+    return { response, data };
+  };
+
+  let result = await send(await user.getIdToken());
+  // A Firebase ID token can expire between the browser render and API request.
+  // Refresh it once only when the server explicitly identifies an invalid token.
+  if (result.response.status === 401 && result.data.code === 'INVALID_TOKEN') {
+    result = await send(await user.getIdToken(true));
+  }
+  return result;
+}
+
+function supportErrorMessage(cause: unknown, fallback: string): string {
+  if (cause instanceof TypeError) {
+    return 'The support server could not be reached. Check your connection and retry.';
+  }
+  return cause instanceof Error ? cause.message : fallback;
+}
+
 export function StudentSupportTickets({ user }: { user: User }) {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [selected, setSelected] = useState<Ticket | null>(null);
@@ -20,15 +51,13 @@ export function StudentSupportTickets({ user }: { user: User }) {
 
   const loadTickets = useCallback(async () => {
     try {
-      const token = await user.getIdToken();
-      const response = await fetch('/api/student/support-tickets', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' });
-      const data = await response.json() as { tickets?: Ticket[]; error?: string };
+      const { response, data } = await requestSupportApi(user, '/api/student/support-tickets');
       if (!response.ok) throw new Error(data.error || 'Support history is unavailable.');
       setTickets(data.tickets || []);
       setSelected((current) => current ? (data.tickets || []).find((item) => item.id === current.id) || current : current);
       setError('');
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Support history is unavailable.');
+      setError(supportErrorMessage(cause, 'Support history is unavailable.'));
     } finally { setLoading(false); }
   }, [user]);
 
@@ -37,12 +66,10 @@ export function StudentSupportTickets({ user }: { user: User }) {
     setMessages([]);
     setError('');
     try {
-      const token = await user.getIdToken();
-      const response = await fetch('/api/student/support-tickets?ticketId=' + encodeURIComponent(ticket.id), { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' });
-      const data = await response.json() as { messages?: Message[]; error?: string };
+      const { response, data } = await requestSupportApi(user, '/api/student/support-tickets?ticketId=' + encodeURIComponent(ticket.id));
       if (!response.ok) throw new Error(data.error || 'This conversation could not be opened.');
       setMessages(data.messages || []);
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'This conversation could not be opened.'); }
+    } catch (cause) { setError(supportErrorMessage(cause, 'This conversation could not be opened.')); }
   }, [user]);
 
   useEffect(() => { void loadTickets(); }, [loadTickets]);
@@ -52,15 +79,13 @@ export function StudentSupportTickets({ user }: { user: User }) {
     if (!selected || sending || reply.trim().length < 2) return;
     setSending(true); setError('');
     try {
-      const token = await user.getIdToken();
-      const response = await fetch('/api/student/support-tickets', {
-        method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-        cache: 'no-store', body: JSON.stringify({ action: 'reply', ticketId: selected.id, message: reply.trim() }),
+      const { response, data } = await requestSupportApi(user, '/api/student/support-tickets', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'reply', ticketId: selected.id, message: reply.trim() }),
       });
-      const data = await response.json() as { error?: string };
       if (!response.ok) throw new Error(data.error || 'Your reply could not be saved.');
       setReply(''); await loadThread(selected); await loadTickets();
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Your reply could not be saved.'); }
+    } catch (cause) { setError(supportErrorMessage(cause, 'Your reply could not be saved.')); }
     finally { setSending(false); }
   };
 
@@ -68,15 +93,13 @@ export function StudentSupportTickets({ user }: { user: User }) {
     if (!selected) return;
     setSending(true); setError('');
     try {
-      const token = await user.getIdToken();
-      const response = await fetch('/api/student/support-tickets', {
-        method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-        cache: 'no-store', body: JSON.stringify({ action: 'reopen', ticketId: selected.id }),
+      const { response, data } = await requestSupportApi(user, '/api/student/support-tickets', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'reopen', ticketId: selected.id }),
       });
-      const data = await response.json() as { error?: string };
       if (!response.ok) throw new Error(data.error || 'The ticket could not be reopened.');
       await loadTickets(); await loadThread({ ...selected, status: 'open' });
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'The ticket could not be reopened.'); }
+    } catch (cause) { setError(supportErrorMessage(cause, 'The ticket could not be reopened.')); }
     finally { setSending(false); }
   };
 
