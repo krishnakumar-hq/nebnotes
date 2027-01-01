@@ -198,13 +198,14 @@ interface AuthContextType {
     pass: string,
     name: string,
     phone: string,
-    dateOfBirth?: string
+    targetGrade?: string,
+    targetStream?: string
   ) => Promise<{ verificationEmailSent: boolean; verificationEmailError?: string }>;
   signUpBachelorWithEmail: (
     input: BachelorRegistrationInput
   ) => Promise<{ verificationEmailSent: boolean; verificationEmailError?: string }>;
   signInWithEmail: (email: string, pass: string, rememberMe?: boolean) => Promise<{ needsPhone: boolean }>;
-  signInWithGoogle: () => Promise<{ isNewUser: boolean; needsPhone: boolean }>;
+  signInWithGoogle: (targetGrade?: string, targetStream?: string) => Promise<{ isNewUser: boolean; needsPhone: boolean }>;
   completeProfile: (phone: string, targetGrade?: string, targetStream?: string) => Promise<void>;
   completeBachelorProfile: (input: BachelorProfileCompletionInput) => Promise<void>;
   uploadProfilePicture: (
@@ -522,7 +523,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     email: string,
     pass: string,
     name: string,
-    phone: string
+    phone: string,
+    targetGrade = '12',
+    targetStream = 'science'
   ) => {
     const emailError = getRegistrationEmailError(email);
     if (emailError) throw new Error(emailError);
@@ -570,9 +573,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       preferences: {
-        targetGrade: '12',
-        targetStream: 'science',
+        targetGrade: ['6', '7', '8', '9', '10', '11', '12'].includes(targetGrade) ? targetGrade : '12',
+        targetStream: (targetGrade === '11' || targetGrade === '12') &&
+          HIGHER_SECONDARY_STREAMS.includes(targetStream as (typeof HIGHER_SECONDARY_STREAMS)[number])
+            ? targetStream
+            : (targetGrade === '11' || targetGrade === '12') ? 'science' : 'general',
       },
+      education: { studyStatus: 'currently_studying' },
     };
 
     await setDoc(doc(db, 'users', newUser.uid), newProfile, { merge: true });
@@ -818,7 +825,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   // 3. Google Sign-In
-  const signInWithGoogle = async (): Promise<{ isNewUser: boolean; needsPhone: boolean }> => {
+  const signInWithGoogle = async (
+    targetGrade = '12',
+    targetStream = 'science'
+  ): Promise<{ isNewUser: boolean; needsPhone: boolean }> => {
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
     await setPersistence(auth, browserLocalPersistence);
@@ -871,9 +881,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         updatedAt: new Date().toISOString(),
         photoURL: googleUser.photoURL || undefined,
         preferences: {
-          targetGrade: '12',
-          targetStream: 'science',
+          targetGrade: ['6', '7', '8', '9', '10', '11', '12'].includes(targetGrade) ? targetGrade : '12',
+          targetStream: (targetGrade === '11' || targetGrade === '12') &&
+            HIGHER_SECONDARY_STREAMS.includes(targetStream as (typeof HIGHER_SECONDARY_STREAMS)[number])
+              ? targetStream
+              : (targetGrade === '11' || targetGrade === '12') ? 'science' : 'general',
         },
+        education: { studyStatus: 'currently_studying' },
       };
 
       // A profile may have been created by the auth-state listener while the
@@ -1100,7 +1114,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     // Single-track general curriculum for Grades 6-10; streams apply to Grades 11-12
     const normalizedStream = (safeGrade === '11' || safeGrade === '12')
-      ? (targetStream === 'management' ? 'management' : 'science')
+      ? (HIGHER_SECONDARY_STREAMS.includes(targetStream as (typeof HIGHER_SECONDARY_STREAMS)[number])
+        ? targetStream
+        : 'science')
       : 'general';
 
     const preferences: UserPreferences = {
