@@ -11,6 +11,7 @@ import {
   getRegistrationPasswordError,
 } from '../../../lib/registrationSecurity';
 import { bachelorStore } from '../../../lib/bachelorStore';
+import { HIGHER_SECONDARY_STREAMS } from '../../../../shared/subjectAcademicMetadata';
 import {
   NEPAL_BACHELOR_COLLEGES,
   PREVIOUS_EDUCATION_SUGGESTIONS,
@@ -66,6 +67,7 @@ function RegisterContent() {
 
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [academicLevel, setAcademicLevel] = useState<string>(isBachelorsFlow ? 'csit' : '12');
+  const [academicStream, setAcademicStream] = useState<string>('science');
   const effectiveBachelorsFlow = isBachelorsFlow || academicLevel === 'csit';
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -206,10 +208,6 @@ function RegisterContent() {
               policyVersion: '2026-12-13',
             })
           );
-          window.localStorage.setItem(
-            'nebnotes_pending_academic_level',
-            academicLevel
-          );
         } catch {
           // Ignore storage unavailability
         }
@@ -238,7 +236,7 @@ function RegisterContent() {
           }
         }
       } else {
-        const regResult = await signUpWithEmail(emailCheck.value, password, nameCheck.value, normalizedPhone);
+        const regResult = await signUpWithEmail(emailCheck.value, password, nameCheck.value, normalizedPhone, academicLevel, academicStream);
         if (!regResult.verificationEmailSent && typeof window !== 'undefined') {
           try {
             window.sessionStorage.setItem(
@@ -286,7 +284,8 @@ function RegisterContent() {
     setGoogleLoading(true);
 
     try {
-      const googleResult = await signInWithGoogle();
+      const selectedGrade = academicLevel === 'csit' ? '12' : academicLevel;
+      const googleResult = await signInWithGoogle(selectedGrade, academicStream);
       if (typeof window !== 'undefined') {
         try {
           window.localStorage.setItem(
@@ -302,7 +301,7 @@ function RegisterContent() {
           // Ignore storage unavailability
         }
       }
-      if (isBachelorsFlow) {
+      if (effectiveBachelorsFlow) {
         router.push(
           `/auth/complete-profile?track=bachelors&returnUrl=${encodeURIComponent(returnUrl)}`
         );
@@ -549,6 +548,26 @@ function RegisterContent() {
                     <option value="csit">TU B.Sc. CSIT</option>
                   </select>
                 </div>
+                {(academicLevel === '11' || academicLevel === '12') && (
+                  <div>
+                    <label htmlFor="academic-stream" className="block text-xs font-semibold text-[#1D1D1F] mb-1.5">
+                      Stream <span className="text-rose-500">*</span>
+                    </label>
+                    <select
+                      id="academic-stream"
+                      required
+                      value={academicStream}
+                      onChange={(e) => setAcademicStream(e.target.value)}
+                      className="w-full min-h-[44px] bg-[#F5F5F7] border border-[#D2D2D7] rounded-xl px-3.5 py-2.5 text-sm text-[#1D1D1F] focus:outline-none focus:border-[#2E7D32] transition-colors"
+                    >
+                      {HIGHER_SECONDARY_STREAMS.map((stream) => (
+                        <option key={stream} value={stream}>
+                          {stream.charAt(0).toUpperCase() + stream.slice(1)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
