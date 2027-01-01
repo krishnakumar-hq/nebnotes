@@ -109,7 +109,10 @@ function QuestionCard({
       {/* Question Header & Meta */}
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-2">
-          <span className={`px-2.5 py-0.5 rounded-md text-xs font-bold border ${badgeStyles}`}>
+          <span
+            data-badge-theme={badgeTheme}
+            className={`g12-english-question-badge px-2.5 py-0.5 rounded-md text-xs font-bold border ${badgeStyles}`}
+          >
             {categoryLabel} {index + 1}
           </span>
           {question.sectionName && (
@@ -1006,7 +1009,7 @@ export function EnglishLessonHub({ chapterId }: EnglishLessonHubProps) {
         {importantQs.length > 0 && (
           <section id="sec-important" className="space-y-4 scroll-mt-28">
             <div className="flex items-center gap-3 border-b border-[#DCE5E4] pb-3">
-              <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#8C6329] text-white text-xs font-bold">
+              <span className="g12-english-section-index flex items-center justify-center w-7 h-7 rounded-lg bg-[#8C6329] text-white text-xs font-bold">
                 {getSectionIndex('sec-important')}
               </span>
               <div>

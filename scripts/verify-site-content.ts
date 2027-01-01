@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
 import type { D1DatabaseLike, D1PreparedStatementLike } from '../web/lib/analytics/types';
 import { GET as getManaged, POST as saveManaged } from '../web/app/api/admin/site-content/route';
-import { POST as stageAcademicPackage } from '../web/app/api/admin/academic-packages/route';
+import { GET as readAcademicPackages, POST as stageAcademicPackage } from '../web/app/api/admin/academic-packages/route';
+import { POST as reviewAcademicContent } from '../web/app/api/admin/content-reviews/route';
 import { createReauthChallenge, exchangeReauthChallengeForProof } from '../web/lib/adminReauth';
 import { GET as getPublic } from '../web/app/api/public-content/route';
 import { isManagedDestination } from '../shared/data/managedSiteContent';
@@ -16,6 +17,9 @@ class Statement implements D1PreparedStatementLike {
   async first<T>(): Promise<T | null> {
     if (this.sql.includes('FROM managed_site_content WHERE id')) return (this.db.items.get(String(this.values[0])) as T) || null;
     if (this.sql.includes('FROM admin_reauth_challenges WHERE id = ?1')) return (this.db.reauth.get(String(this.values[0])) as T) || null;
+    if (this.sql.includes('FROM academic_package_imports WHERE id = ?1')) {
+      return (this.db.imports.get(String(this.values[0])) as T) || null;
+    }
     if (this.sql.includes('FROM academic_package_imports WHERE package_sha256')) {
       for (const row of this.db.imports.values()) {
         if (row.package_sha256 === this.values[0] && ['staged', 'restored'].includes(row.status)) return row as T;
@@ -33,6 +37,14 @@ class Statement implements D1PreparedStatementLike {
   }
   async all<T>(): Promise<{ success: boolean; results: T[] }> {
     if (this.db.legacySchema && this.sql.includes('blocks_json AS blocksJson')) throw new Error('no such column: managed_site_content.blocks_json');
+    if (this.sql.includes('FROM academic_package_imports')) {
+      const rows = [...this.db.imports.values()].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, 25);
+      return { success: true, results: rows as T[] };
+    }
+    if (this.sql.includes('FROM managed_site_content WHERE id IN')) {
+      const ids = new Set(this.values.map(String));
+      return { success: true, results: [...this.db.items.values()].filter((row) => ids.has(String(row.id))).map((row) => row as T) };
+    }
     if (this.sql.includes('managed_site_content_history')) return { success: true, results: this.db.history.filter((row) => row.content_id === this.values[0]).sort((a,b) => b.version-a.version).map((row) => row as T) };
     if (this.sql.includes('managed_site_content')) return { success: true, results: [...this.db.items.values()].filter((row) => row.status === 'published' && row.destination_type === this.values[0] && row.destination_id === this.values[1]).map((row) => ({ id: row.id, contentType: row.content_type, destinationType: row.destination_type, destinationId: row.destination_id, title: row.title, summary: row.summary, body: row.body, status: row.status, version: row.version, updatedAt: row.updated_at, publishedAt: row.published_at }) as T) };
     return { success: true, results: [] };
@@ -117,6 +129,19 @@ class MockDatabase implements D1DatabaseLike {
           stagedItems.set(String(id), { id, content_type: type, destination_type: destinationType, destination_id: destinationId, title, summary, body, status, version: 1, created_by_uid: actorUid, created_by_email: actorEmail, updated_by_uid: actorUid, updated_by_email: actorEmail, created_at: now, updated_at: now, published_at: publishedAt, subtype: subtype || '', metadata_json: metadataJson || '{}', attachments_json: attachmentsJson || '[]', blocks_json: blocksJson || '[]' });
           results.push({ success: true, meta: { changes: 1 } });
         }
+      } else if (statement.sql.includes('SET status = ?1, version = version + 1') && statement.sql.includes("status = 'needs_review'")) {
+        const [uStatus, uUid, uEmail, uNow, uPublishedAt, uMetadataJson, uId, expectedVersion] = statement.values as any[];
+        const existing = stagedItems.get(String(uId));
+        if (!existing || existing.version !== expectedVersion || existing.status !== 'needs_review') {
+          results.push({ success: true, meta: { changes: 0 } });
+          continue;
+        }
+        Object.assign(existing, {
+          status: uStatus, version: expectedVersion + 1, updated_by_uid: uUid,
+          updated_by_email: uEmail, updated_at: uNow, published_at: uPublishedAt,
+          metadata_json: uMetadataJson,
+        });
+        results.push({ success: true, meta: { changes: 1 } });
       } else if (statement.sql.startsWith('UPDATE managed_site_content SET')) {
         const [uType, uDestType, uDestId, uTitle, uSummary, uBody, uStatus, uUid, uEmail, uNow, uPublishedAt, uSubtype, uMetadataJson, uAttachmentsJson, uBlocksJson, uId, expectedVersion] = statement.values as any[];
         const existing = stagedItems.get(uId);
@@ -339,8 +364,88 @@ async function run() {
   assert.equal(db.items.get(stagedResult.items[0].id)?.status, 'draft', 'package-provided publication status cannot publish imported content');
   assert.equal(db.imports.get(stagedResult.import.id)?.status, 'staged', 'the existing P2 package audit table records the import');
   assert.equal(db.history.filter((entry) => entry.content_id === stagedResult.items[0].id && entry.action === 'created').length, 1, 'each imported record receives a version-one history snapshot');
+  const unauthenticatedPackages = await readAcademicPackages(request('/api/admin/academic-packages'));
+  assert.equal(unauthenticatedPackages.status, 401, 'private package listings require verified administrator identity');
+  const unauthenticatedPackageDetail = await readAcademicPackages(request('/api/admin/academic-packages?id=' + stagedResult.import.id));
+  assert.equal(unauthenticatedPackageDetail.status, 401, 'private package details require verified administrator identity');
+
+  const packageList = await readAcademicPackages(request('/api/admin/academic-packages', adminToken));
+  const packageListResult = await packageList.json() as any;
+  assert.equal(packageList.status, 200, 'authorized primary owner can list staged academic packages');
+  assert.equal(packageListResult.items.length, 1);
+  assert.equal(packageListResult.items[0].id, stagedResult.import.id, 'package index uses the existing package audit ID');
+  assert.equal(packageListResult.items[0].recordCount, 1);
+  assert.equal(packageListResult.items[0].progress.draft, 1, 'package progress is derived from its private managed-content records');
+  assert.equal(packageListResult.items[0].workflowLabel, 'Staged · private drafts');
+
+  const packageDetail = await readAcademicPackages(request('/api/admin/academic-packages?id=' + stagedResult.import.id, adminToken));
+  const packageDetailResult = await packageDetail.json() as any;
+  assert.equal(packageDetail.status, 200, 'authorized primary owner can inspect one staged package');
+  assert.equal(packageDetailResult.item.records.length, 1);
+  assert.equal(packageDetailResult.item.records[0].id, stagedResult.items[0].id, 'manifest record IDs resolve to the imported managed-content record');
+  assert.equal(packageDetailResult.item.records[0].title, 'Python Studio v2 imported draft');
+  assert.equal(packageDetailResult.item.records[0].destinationId, 'g12-sci-physics');
+  assert.equal(packageDetailResult.item.records[0].editorialState, 'draft');
+  assert.equal(packageDetailResult.item.stagedAs, 'private-drafts');
+
+  const invalidPackageId = await readAcademicPackages(request('/api/admin/academic-packages?id=bad%2Fid', adminToken));
+  assert.equal(invalidPackageId.status, 400, 'package detail lookup validates untrusted package IDs');
+
+  const importedRecord = db.items.get(stagedResult.items[0].id)!;
+  const submitImported = await saveManaged(request('/api/admin/site-content', adminToken, {
+    method: 'POST',
+    body: JSON.stringify({
+      id: importedRecord.id,
+      version: importedRecord.version,
+      contentType: importedRecord.content_type,
+      destinationType: importedRecord.destination_type,
+      destinationId: importedRecord.destination_id,
+      title: importedRecord.title,
+      summary: importedRecord.summary,
+      body: importedRecord.body,
+      status: 'needs_review',
+      subtype: importedRecord.subtype,
+      metadata: JSON.parse(importedRecord.metadata_json),
+      attachments: JSON.parse(importedRecord.attachments_json),
+      blocks: JSON.parse(importedRecord.blocks_json),
+    }),
+  }));
+  assert.equal(submitImported.status, 200, 'an imported draft can be submitted through the established School Content editor API');
+  assert.equal(db.items.get(importedRecord.id)?.status, 'needs_review');
+
+  const publishBeforeApproval = await reviewAcademicContent(request('/api/admin/content-reviews', adminToken, {
+    method: 'POST',
+    body: JSON.stringify({ action: 'review', source: 'school', id: importedRecord.id, version: 2, status: 'published' }),
+  }));
+  assert.equal(publishBeforeApproval.status, 409, 'the existing editorial API rejects publication before approval');
+
+  const approveImported = await reviewAcademicContent(request('/api/admin/content-reviews', adminToken, {
+    method: 'POST',
+    body: JSON.stringify({ action: 'review', source: 'school', id: importedRecord.id, version: 2, status: 'approved', comment: 'Package integration review test' }),
+  }));
+  assert.equal(approveImported.status, 200, 'an imported record can be approved individually in the existing editorial review workflow');
+
+  const approvedPackage = await readAcademicPackages(request('/api/admin/academic-packages?id=' + stagedResult.import.id, adminToken));
+  const approvedPackageItem = (await approvedPackage.json() as any).item;
+  assert.equal(approvedPackageItem.progress.approved, 1, 'package progress recognizes the established server-owned approval marker');
+  assert.equal(approvedPackageItem.records[0].editorialState, 'approved', 'approved records remain awaiting separate publication');
+  const privateAfterApproval = await getPublic(request('/api/public-content?destinationType=subject&destinationId=g12-sci-physics'));
+  assert.deepEqual((await privateAfterApproval.json() as any).items, [], 'approval alone does not make an imported record public');
+
+  const publishImported = await reviewAcademicContent(request('/api/admin/content-reviews', adminToken, {
+    method: 'POST',
+    body: JSON.stringify({ action: 'review', source: 'school', id: importedRecord.id, version: 3, status: 'published', comment: 'Explicit package record publication test' }),
+  }));
+  assert.equal(publishImported.status, 200, 'explicit publication succeeds only after approval');
+
+  const publishedPackage = await readAcademicPackages(request('/api/admin/academic-packages?id=' + stagedResult.import.id, adminToken));
+  const publishedPackageItem = (await publishedPackage.json() as any).item;
+  assert.equal(publishedPackageItem.progress.published, 1, 'package progress reflects the single published record');
+  assert.equal(publishedPackageItem.records[0].status, 'published');
   const packagePublicRead = await getPublic(request('/api/public-content?destinationType=subject&destinationId=g12-sci-physics'));
-  assert.deepEqual((await packagePublicRead.json() as any).items, [], 'imported package drafts never appear in student-facing reads');
+  const packagePublicItems = (await packagePublicRead.json() as any).items;
+  assert.equal(packagePublicItems.length, 1, 'publishing one package record exposes only that managed record');
+  assert.equal(packagePublicItems[0].id, importedRecord.id, 'public content is the one explicitly published package record');
 
   const duplicateProof = await issueImportProof(db, v2Package);
   const duplicateImport = await stageAcademicPackage(request('/api/admin/academic-packages', adminToken, {

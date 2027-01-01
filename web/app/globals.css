@@ -4102,3 +4102,17 @@ html[data-theme="dark"] .krishishala-visual :is(
 ) {
   color: #b7e7c4 !important;
 }
+
+
+/* PR232: Grade 12 English semantic badge contrast overrides. */
+html[data-theme="dark"] .g12-english .g12-english-question-badge[data-badge-theme="amber"] {
+  background-color: #30291f !important;
+  border-color: #8f6a2e !important;
+  color: #ffd7a8 !important;
+}
+
+html[data-theme="dark"] .g12-english .g12-english-section-index {
+  background-color: #8f6a2e !important;
+  border: 1px solid #d0a75f !important;
+  color: #ffffff !important;
+}

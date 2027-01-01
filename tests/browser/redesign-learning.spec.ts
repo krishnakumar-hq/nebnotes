@@ -655,6 +655,19 @@ test('dark theme remains legible across representative school, language, science
     ).toEqual([]);
   }
 
+  // Pin the actual dark-mode colors of the Grade 12 English warm badges.
+  // The page-wide route audit above checks WCAG contrast; these assertions
+  // guard against the original hard-coded foreground regressions returning.
+  await page.goto('/subjects/g12-eng/chapters/g12-eng-u02-l01');
+  const writingTaskBadge = page.locator('.g12-english-question-badge[data-badge-theme="amber"]').first();
+  await expect(writingTaskBadge).toBeVisible();
+  await expect(writingTaskBadge).toHaveCSS('background-color', 'rgb(48, 41, 31)');
+  await expect(writingTaskBadge).toHaveCSS('color', 'rgb(255, 215, 168)');
+  const importantSectionIndex = page.locator('.g12-english-section-index').first();
+  await expect(importantSectionIndex).toBeVisible();
+  await expect(importantSectionIndex).toHaveCSS('background-color', 'rgb(143, 106, 46)');
+  await expect(importantSectionIndex).toHaveCSS('color', 'rgb(255, 255, 255)');
+
   await page.goto('/subjects/g11-eng/chapters/g11-eng-u01-l01');
   const grade11EnglishRoot = page.locator('.g11-english');
   await expect(grade11EnglishRoot).toBeVisible();
