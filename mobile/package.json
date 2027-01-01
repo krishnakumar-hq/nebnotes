@@ -11,7 +11,7 @@
     "test:learning": "node --import tsx --test ../scripts/mobile-learning-repository.test.mjs ../scripts/mobile-auth-contract.test.mjs",
     "test:mobile-contract": "node ../scripts/verify-mobile-p4-contract.mjs",
     "test:firebase-emulator": "node --import tsx --test ../scripts/mobile-firebase-emulator.test.mjs",
-    "lint": "eslint --config .eslintrc.json ."
+    "lint": "eslint --no-eslintrc --config .eslintrc.json ."
   },
   "dependencies": {
     "@expo/vector-icons": "^14.0.2",
