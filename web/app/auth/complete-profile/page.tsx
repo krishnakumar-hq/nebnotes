@@ -28,7 +28,7 @@ function CompleteProfileContent() {
   const returnUrl = sanitizeReturnUrl(searchParams.get('returnUrl'), '/profile');
   const trackParam = searchParams.get('track');
 
-  const { user, profile, completeProfile, completeBachelorProfile, loading } = useAuth();
+  const { user, profile, completeProfile, completeBachelorProfile, loading, profileLoading } = useAuth();
 
   const isBachelorsFlow =
     trackParam === 'bachelors' ||
@@ -112,7 +112,7 @@ function CompleteProfileContent() {
         if (phoneCheck.valid && phoneCheck.value) router.push(returnUrl);
       }
     }
-  }, [user, profile, loading, router, returnUrl, isBachelorsFlow]);
+  }, [user, profile, loading, profileLoading, router, returnUrl, isBachelorsFlow]);
 
   const handlePictureSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     setError(null);
@@ -235,7 +235,7 @@ function CompleteProfileContent() {
     sanitizeProfileImageSrc(profilePicturePreview, true) ||
     sanitizeProfileImageSrc(profile?.photoURL);
 
-  if (loading) {
+  if (loading || profileLoading) {
     return <SkeletonProfileForm label="Checking your student session and preparing the profile form" />;
   }
 
