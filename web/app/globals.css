@@ -3924,3 +3924,20 @@ html[data-theme="dark"] .calendar-page :is(a, strong, [class~="text-[#176B45]"])
 html[data-theme="dark"] .calendar-page .calendar-day-modal-panel :is(a, strong) {
   color: #8ed1a2 !important;
 }
+
+
+/* Dark-mode contrast fixes confirmed by the full public sitemap browser audit. */
+html[data-theme="dark"] .lesson-content-callout {
+  border-color: #3a5041 !important;
+  background-color: #22342a !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .lesson-content-callout :is(p, li, strong, span) {
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .lesson-content-callout > p:first-child {
+  color: #a7ddb9 !important;
+}
+html[data-theme="dark"] .g12-english [class~="text-[#B54708]"] {
+  color: #ffd7a8 !important;
+}
