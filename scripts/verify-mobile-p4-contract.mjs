@@ -18,6 +18,7 @@ const turnstile = read('mobile/src/components/TurnstileChallenge.tsx');
 const profile = read('mobile/src/screens/ProfileScreen.tsx');
 const saved = read('mobile/src/screens/SavedScreen.tsx');
 const authScreens = read('mobile/src/screens/AuthScreens.tsx');
+const mathTest = read('mobile/src/screens/MathTestScreen.tsx');
 const mobileSources = ['mobile/src/auth/AuthContext.tsx', 'mobile/src/auth/profileCompletion.ts', 'mobile/src/screens/AuthScreens.tsx'].map(read).join('\n');
 
 assert.equal(app.android.package, 'com.nebnotes.nepal', 'Android package identity must remain unchanged');
@@ -28,8 +29,8 @@ assert.equal(mobilePackage.dependencies['expo-sqlite'], '~14.0.6', 'SQLite must 
 assert.equal(mobilePackage.dependencies['expo-auth-session'], '~5.5.2');
 assert.equal(mobilePackage.dependencies['expo-web-browser'], '~13.0.3');
 assert.equal(mobilePackage.dependencies['@react-native-async-storage/async-storage'], '1.23.1');
-assert.equal(mobilePackage.dependencies['nepdate-core'], '^1.0.0-rc.1');
-assert.equal(mobilePackage.dependencies['nepdate-patro'], '^1.0.0-rc.1');
+assert.equal('nepdate-core' in mobilePackage.dependencies, false, 'Mobile must not load the website calendar through the shared barrel');
+assert.equal('nepdate-patro' in mobilePackage.dependencies, false);
 assert.equal(mobilePackage.dependencies['react-native-webview'], '13.8.6');
 assert.equal('@supabase/supabase-js' in mobilePackage.dependencies, false, 'Mobile must not depend on Supabase Auth');
 assert.equal(existsSync(resolve(root, 'mobile/src/lib/supabase.ts')), false, 'The obsolete mobile Supabase client must be removed');
@@ -67,6 +68,10 @@ assert.doesNotMatch(auth.slice(auth.indexOf('transaction.update(bachelorStateRef
 assert.match(completion, /validateAndNormalizePhoneNumber/);
 assert.match(completion, /semester <= 8/);
 
+assert.match(store, /from ['\"]\.\.\/\.\.\/shared\/data\/curriculum['\"]/);
+assert.match(store, /from ['\"]\.\.\/\.\.\/shared\/data\/notes['\"]/);
+assert.doesNotMatch(store, /from ['\"]\.\.\/\.\.\/shared['\"]/);
+assert.match(mathTest, /from ['\"]\.\.\/\.\.\/\.\.\/shared\/utils\/preetiToUnicode['\"]/);
 assert.match(store, /SQLite\.openDatabase\('nebnotes-learning\.db'\)/);
 assert.match(store, /new ExpoLegacySqliteDatabase/);
 assert.match(repository, /learning_bookmarks/);

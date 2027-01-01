@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { THEME } from '../theme';
 import { MathRendererMobile, formatLatexToUnicode } from '../components/MathRendererMobile';
-import { preetiToUnicode } from '../../../shared';
+import { preetiToUnicode } from '../../../shared/utils/preetiToUnicode';
 
 export const MathTestScreen: React.FC = () => {
   const [preetiText, setPreetiText] = useState('s]Gb| g]kfn sIff !@');

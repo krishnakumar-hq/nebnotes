@@ -1,17 +1,11 @@
-import {
-  GRADES,
-  STREAMS,
-  SUBJECTS,
-  CHAPTERS,
-  CHAPTER_NOTES,
-  SOLVED_QUESTIONS,
-  ASSIGNMENTS,
-  IMPORTANT_QUESTIONS,
-  MODEL_PAPERS,
-  FLASHCARDS,
-  GradeId,
-  StreamId,
-} from '../../shared';
+import { GRADES, STREAMS, SUBJECTS, CHAPTERS } from '../../shared/data/curriculum';
+import { CHAPTER_NOTES } from '../../shared/data/notes';
+import { SOLVED_QUESTIONS } from '../../shared/data/questions';
+import { ASSIGNMENTS } from '../../shared/data/assignments';
+import { IMPORTANT_QUESTIONS } from '../../shared/data/importantQuestions';
+import { MODEL_PAPERS } from '../../shared/data/modelPapers';
+import { FLASHCARDS } from '../../shared/data/flashcards';
+import type { GradeId, StreamId } from '../../shared/types';
 import {
   filterSubjectsByAcademicScope,
   findSubjectForAcademicScope,
