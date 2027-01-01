@@ -3857,3 +3857,19 @@ html[data-theme="dark"] .lesson-reader-page [class~="bg-sky-600"] {
   border-color: #287fa8 !important;
   color: #ffffff !important;
 }
+
+
+/* Grade 12 English's amber badges need a dark foreground/surface pairing in
+   dark mode. Scope by semantic component classes so arbitrary Tailwind color
+   tokens cannot override the accessibility treatment. */
+html[data-theme="dark"] .g12-english .g12-english-question-badge[data-badge-theme="amber"] {
+  background-color: #30291f !important;
+  border-color: #8f6a2e !important;
+  color: #ffd7a8 !important;
+}
+
+html[data-theme="dark"] .g12-english .g12-english-section-index {
+  background-color: #8f6a2e !important;
+  border: 1px solid #d0a75f !important;
+  color: #ffffff !important;
+}
