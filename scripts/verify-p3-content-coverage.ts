@@ -28,7 +28,13 @@ const base: CoverageResourceCandidate = {
 };
 
 function make(overrides: Partial<CoverageResourceCandidate> = {}): CoverageResourceCandidate {
-  return { ...base, ...overrides };
+  const id = overrides.id || base.id;
+  const programme = overrides.programme || base.programme;
+  return {
+    ...base,
+    ...overrides,
+    canonicalId: overrides.canonicalId || (programme === 'school' ? 'school:' : 'csit:') + id,
+  };
 }
 
 function test(name: string, run: () => void) {
@@ -225,6 +231,7 @@ test('notes, practice and a genuinely solved resource are all required for compl
   const stats = summarizeCoverageResources(mergeCoverageResourceCandidates([
     make({ id: 'notes', category: 'notes', state: 'published', isAvailableToStudents: true }),
     make({ id: 'practice', category: 'short_answer_questions', state: 'published', isAvailableToStudents: true }),
+    make({ id: 'long-practice', category: 'long_answer_questions', state: 'published', isAvailableToStudents: true }),
     make({ id: 'solved', category: 'numericals', state: 'published', isAvailableToStudents: true, hasSolution: true }),
   ]));
   assert.equal(stats.completeness, 'complete');
