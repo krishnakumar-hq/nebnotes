@@ -59,7 +59,7 @@ function isExpectedRequestCancellation(
   requestHeaders: Record<string, string>,
   errorText: string,
 ): boolean {
-  const knownBrowserCancellation = /(?:net::ERR_ABORTED|NS_BINDING_ABORTED|(?:load\\s+)?request\\s+(?:was\\s+)?cancel(?:led|ed)|^cancel(?:led|ed)$)/i
+  const knownBrowserCancellation = /(?:net::ERR_ABORTED|NS_BINDING_ABORTED|request (?:was )?cancel(?:led|ed)|^cancel(?:led|ed)$)/i.test(errorText.trim());
     .test(errorText.trim());
   if (knownBrowserCancellation) return true;
 
