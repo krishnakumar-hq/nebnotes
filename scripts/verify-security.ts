@@ -1007,6 +1007,8 @@ async function runSecurityRegressionSuite() {
     }
     assert.equal(sanitizeSafeUrl('javascript:alert(1)', { allowRelative: true }), null);
     assert.equal(sanitizeSafeUrl('data:text/html,<script>alert(1)</script>', { allowRelative: true }), null);
+    assert.equal(sanitizeSafeUrl(String.fromCharCode(10) + 'https://neb.gov.np/notice', { allowRelative: true }), null);
+    assert.equal(sanitizeSafeUrl('https://neb.gov.np/notice' + String.fromCharCode(9), { allowRelative: true }), null);
     assert.equal(sanitizeSafeUrl('//evil.com/payload', { allowRelative: true }), null);
     assert.equal(sanitizeSafeUrl('/assets/notes.pdf', { allowRelative: true }), '/assets/notes.pdf');
     assert.equal(sanitizeSafeUrl('https://nebnotes.pages.dev/notes', { allowRelative: true }), 'https://nebnotes.pages.dev/notes');
