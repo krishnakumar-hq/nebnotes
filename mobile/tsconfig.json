@@ -24,7 +24,8 @@
       "nepdate-patro": [
         "node_modules/nepdate-patro"
       ]
-    }
+    },
+    "baseUrl": "."
   },
   "include": [
     "**/*.ts",

@@ -15,7 +15,7 @@ on:
       - ".github/workflows/mobile-p4-lock-generate.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: nebnotes-p4-mobile-lock-${{ github.ref }}
@@ -33,7 +33,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: false
+          persist-credentials: true
 
       - name: Set up Node.js 24
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -77,6 +77,17 @@ jobs:
 
       - name: Android JavaScript bundle export
         run: npx expo export --platform android --output-dir ../artifacts/mobile-p4-android-export
+
+      - name: Commit verified mobile dependency lockfile to the P4 branch
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(mobile): add verified P4.1 dependency lockfile"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
 
       - name: Upload generated mobile package lockfile
         if: always()
