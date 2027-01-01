@@ -398,8 +398,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     fields: Record<string, unknown>
   ): Promise<void> => {
     const userDocRef = doc(db, 'users', targetUser.uid);
-    const snap = await getDoc(userDocRef).catch(() => null);
-    if (snap && snap.exists()) {
+    // A failed read is not proof that an account document is missing. Propagate
+    // Firestore errors instead of replacing an existing profile with a baseline.
+    const snap = await getDoc(userDocRef);
+    if (snap.exists()) {
       const {
         uid: _u,
         role: _r,
@@ -817,16 +819,20 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const userDocRef = doc(db, 'users', googleUser.uid);
 
     // Timeout race guard (3.5s) to prevent indefinite hanging on slow/blocked Firestore queries
-    let docSnap: any = null;
+    let docSnap;
     try {
       const docPromise = getDoc(userDocRef);
       const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 3500));
       docSnap = await Promise.race([docPromise, timeoutPromise]);
-    } catch (e) {
-      console.warn('Firestore doc read error during Google sign-in:', e);
+    } catch (error) {
+      console.warn('Firestore doc read error during Google sign-in:', error);
+      throw new Error('Your Google account is signed in, but its student profile could not be loaded. No profile data was changed. Please retry.');
+    }
+    if (!docSnap) {
+      throw new Error('Your Google account is signed in, but its student profile is taking too long to load. No profile data was changed. Please retry.');
     }
 
-    if (docSnap && docSnap.exists()) {
+    if (docSnap.exists()) {
       const existing = docSnap.data() as UserProfile;
       const phoneCheck = validateAndNormalizePhoneNumber(existing.phoneNumber || '');
       const needsPhone = !phoneCheck.valid || !phoneCheck.value;
@@ -834,7 +840,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       setNeedsProfileCompletion(needsPhone);
       return { isNewUser: false, needsPhone };
     } else {
-      // First-time Google user or Firestore timeout fallback
+      // First-time Google user. A timeout or failed read is handled above and
+      // must never be treated as proof that this is a new account.
       const newProfile: UserProfile = {
         uid: googleUser.uid,
         displayName: googleUser.displayName || 'Student',
@@ -856,12 +863,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       setProfile(newProfile);
       setNeedsProfileCompletion(true);
 
-      // Persist through the same D1 account-status guard used by email sign-in.
-      assertStudentProfileBootstrapAllowed(googleUser)
-        .then(() => setDoc(userDocRef, removeUndefined(newProfile), { merge: true }))
-        .catch((err) => {
-          console.warn('Could not safely bootstrap Google user profile in Firestore:', err);
-        });
+      // Persist the baseline before navigating to required profile completion.
+      // This prevents the phone update from racing an empty-phone bootstrap write.
+      await assertStudentProfileBootstrapAllowed(googleUser);
+      await setDoc(userDocRef, removeUndefined(newProfile), { merge: true });
 
       return { isNewUser: true, needsPhone: true };
     }
@@ -887,8 +892,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       : 'general';
 
     const nowIso = new Date().toISOString();
+    const existingProfileSnapshot = await getDoc(userDocRef);
+    const savedPreferences = existingProfileSnapshot.exists()
+      ? (existingProfileSnapshot.data() as UserProfile).preferences
+      : profile?.preferences;
     const preferences = targetGrade
-      ? { ...(profile?.preferences || {}), targetGrade, targetStream: normalizedStream }
+      ? { ...(savedPreferences || {}), targetGrade, targetStream: normalizedStream }
       : undefined;
 
     await upsertProfileFields(currentUser, {
@@ -908,9 +917,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         };
       }
       return {
-        uid: user.uid,
-        displayName: user.displayName || 'Student',
-        email: user.email || '',
+        uid: currentUser.uid,
+        displayName: currentUser.displayName || 'Student',
+        email: currentUser.email || '',
         phoneNumber: cleanPhone,
         phoneVerified: false,
         role: 'student',
