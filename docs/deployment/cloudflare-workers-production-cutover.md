@@ -2,7 +2,7 @@
 
 ## Deployment model
 
-NEB Notes is an existing Next.js 16 application using `@opennextjs/cloudflare`. Keep that adapter for this deployment. Do not migrate to vinext as part of this cutover, and do not use the legacy `@cloudflare/next-on-pages` adapter. The application uses the Node.js runtime and the canonical Worker configuration is `web/wrangler.toml` (`name = "nebnotes"`, `.open-next/worker.js`, static assets, and D1 bindings).
+NEB Notes is an existing Next.js 16 application using `@opennextjs/cloudflare`. Keep that adapter for this deployment. Do not migrate to vinext as part of this cutover, and do not use the legacy `@cloudflare/next-on-pages` adapter. The application Worker uses the Node.js runtime and its canonical Wrangler configuration is `web/wrangler.worker.toml` (`name = "nebnotes"`, `main = "maintenance-worker.ts"`, the generated `.open-next/worker.js` import, static assets, and D1 bindings). The separate `web/wrangler.toml` is the Cloudflare Pages gateway configuration; it is not the application Worker configuration.
 
 The current Cloudflare Pages project still runs `@cloudflare/next-on-pages@1.13.16`, which is incompatible with the application's current Worker/Node.js route setup. This is a Pages project build-setting problem, not a reason to add `runtime = "edge"` across the application.
 
@@ -24,13 +24,20 @@ Connect the GitHub repository through Cloudflare's **Workers Builds** integratio
 
 **Important: use the repository root, not `web`.** The repository uses npm workspaces: the root `package.json` declares the `web` workspace and the root `package-lock.json` locks the full dependency tree. The `web` folder has no independent lockfile. The root scripts already delegate the OpenNext build and deployment to the `web` workspace.
 
-The Worker name must match `name = "nebnotes"` in `web/wrangler.toml`. If a Worker named `nebnotes` already exists, connect that Worker under **Settings → Builds** rather than creating a second Worker. The Pages project named `nebnotes` is a separate product and must not be deleted or overwritten during this step.
+The Worker name must match `name = "nebnotes"` in `web/wrangler.worker.toml`. If a Worker named `nebnotes` already exists, connect that Worker under **Settings → Builds** rather than creating a second Worker. The Pages project named `nebnotes` is a separate product and must not be deleted or overwritten during this step.
+
+The repository keeps the two Wrangler files separate:
+
+- `web/wrangler.worker.toml` is the application Worker configuration used by the root `cloudflare:build`, `cloudflare:preview`, and `cloudflare:deploy` scripts. It selects `maintenance-worker.ts`, which imports the OpenNext-generated Worker, and declares the application assets and D1 bindings.
+- `web/wrangler.toml` is the Pages gateway configuration. It declares `pages_build_output_dir` and the `NEB_NOTES_WORKER` service binding, forwarding production Pages traffic to `nebnotes` and Pages preview traffic to `nebnotes-preview`. Do not use it as the application Worker's build configuration.
+
+The root `package.json` scripts delegate to the `web` workspace, and the `web/package.json` Cloudflare scripts explicitly pass `--config wrangler.worker.toml`. Keep the Workers Builds root directory at the repository root (`.`) so npm uses the single root `package-lock.json` and those root scripts.
 
 ### Preview builds: isolated resources are configured
 
-The root `web/wrangler.toml` now contains a dedicated `[previews]` configuration. Worker previews receive their own `ANALYTICS_DB` binding to `nebnotes-analytics-preview` and `MEDIA_DB` binding to `nebnotes-media-preview`; they do not write to either production D1 database. Public Firebase client values and the Turnstile site key are present in `[previews.vars]`.
+The application Worker configuration, `web/wrangler.worker.toml`, contains a dedicated top-level `[previews]` configuration. Worker previews receive their own `ANALYTICS_DB` binding to `nebnotes-analytics-preview` and `MEDIA_DB` binding to `nebnotes-media-preview`; they do not write to either production D1 database. Public Firebase client values and the Turnstile site key are present in `[previews.vars]`.
 
-The separate `[env.preview]` block is a named Wrangler environment used by local contract/E2E testing. It is not a replacement for the top-level `[previews]` configuration. Both preview database IDs are deliberately distinct from the production database IDs.
+The separate `[env.preview]` block in `web/wrangler.worker.toml` is a named Wrangler environment used by local contract/E2E testing. It is not a replacement for the top-level `[previews]` configuration. Both preview database IDs are deliberately distinct from the production database IDs.
 
 Cloudflare Workers Builds has already reported a successful preview deployment for PR #84's commit `84437be7907e42ac18fe9fa271f8c95ded1c28de` at:
 
@@ -44,7 +51,7 @@ Worker Previews use the Cloudflare Workers Builds preview flow (or `wrangler pre
 
 Workers Builds configuration and Worker runtime configuration are separate. Build variables are available only while Cloudflare is building/deploying; runtime variables and secrets are what the deployed Worker reads when handling requests. A value required by both stages must be configured in both places.
 
-The production D1 bindings and public Firebase client settings are already declared in `web/wrangler.toml`:
+The production D1 bindings and public Firebase client settings are already declared in the application Worker configuration, `web/wrangler.worker.toml`:
 
 - `ANALYTICS_DB` → existing `nebnotes-analytics` production database.
 - `MEDIA_DB` → existing `nebnotes-media-prod` production database.
