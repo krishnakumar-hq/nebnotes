@@ -133,7 +133,11 @@ async function run() {
   assert.match(profileBootstrapSource, /row\.account_status !== 'active'/, 'profile bootstrap blocks every non-active D1 account');
   assert.match(pagesGatewaySource, /\/api\/auth\/profile-bootstrap/, 'Pages gateway forwards the trusted pepper to the bootstrap route');
   assert.match(gatewayVerificationSource, /\/api\/auth\/profile-bootstrap/, 'gateway secret-forwarding test covers profile bootstrap');
-    assert.match(authContextSource, /await setDoc\(userDocRef, removeUndefined\(fallbackProfile\)/, 'missing Auth-only profiles are persisted to Firestore on sign-in');
+    assert.match(
+    authContextSource,
+    /runTransaction\(db, async \(transaction\) => \{[\s\S]*?const latestSnapshot = await transaction\.get\(userDocRef\);[\s\S]*?if \(latestSnapshot\.exists\(\)\) return latestSnapshot\.data\(\) as UserProfile;[\s\S]*?transaction\.set\(userDocRef, removeUndefined\(fallbackProfile\), \{ merge: true \}\)/,
+    'missing Auth-only profiles are transactionally persisted on sign-in without overwriting a concurrent profile'
+  );
   assert.match(authContextSource, /firebaseUser\.uid === PRIMARY_SUPER_ADMIN_UID/, 'only the immutable primary owner can trigger legacy status reconciliation');
   assert.match(authContextSource, /ensurePrimaryOwnerAccountControlsReconciled/, 'owner login initiates the versioned one-time account-control migration');
   assert.match(authContextSource, /ownerAccountControlsReconciled && data\.accountStatus === undefined/, 'the owner profile is refreshed after server reconciliation');
