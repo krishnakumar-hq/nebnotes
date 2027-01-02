@@ -35,7 +35,9 @@ const EXCLUDED_PATHS = [
 
 function isManagedAdminMutation(request: Request): boolean {
   const url = new URL(request.url);
-  if (url.origin !== window.location.origin || !url.pathname.startsWith('/api/admin/')) return false;
+  const isAdminApi = url.pathname.startsWith('/api/admin/');
+  const isAdminAnalyticsApi = url.pathname === '/api/analytics/admin';
+  if (url.origin !== window.location.origin || (!isAdminApi && !isAdminAnalyticsApi)) return false;
   if (['GET', 'HEAD', 'OPTIONS'].includes(request.method.toUpperCase())) return false;
   if (url.pathname === '/api/admin/media' && request.method.toUpperCase() === 'DELETE') return false;
   return !EXCLUDED_PATHS.some((path) => url.pathname === path || url.pathname.startsWith(path));
