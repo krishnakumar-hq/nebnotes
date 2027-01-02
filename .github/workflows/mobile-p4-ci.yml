@@ -117,11 +117,11 @@ jobs:
           if grep -q '^org.gradle.jvmargs=' android/gradle.properties; then
             sed -i 's|^org.gradle.jvmargs=.*|org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8|' android/gradle.properties
           else
-            printf '%s\\n' 'org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8' >> android/gradle.properties
+            printf '%s\n' 'org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8' >> android/gradle.properties
           fi
           sed -i '/^org.gradle.workers.max=/d' android/gradle.properties
-          printf '\\n%s\\n' 'org.gradle.workers.max=2' >> android/gradle.properties
-          grep -E '^org.gradle\\.(jvmargs|workers.max)=' android/gradle.properties
+          printf '\n%s\n' 'org.gradle.workers.max=2' >> android/gradle.properties
+          grep -E '^org.gradle\.(jvmargs|workers.max)=' android/gradle.properties
 
       - name: Assemble Android debug APK
         run: cd android && ./gradlew --no-daemon --max-workers=2 --stacktrace assembleDebug
