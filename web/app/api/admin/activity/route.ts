@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
-import { requirePermission } from '../../../../lib/rbacServer';
+import { requirePermission, requireAdminMutation } from '../../../../lib/rbacServer';
 import {
   describeRepoFilePath,
   detectGitHubSourceTool,
@@ -471,9 +471,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true }, { status: 200, headers: NO_STORE_HEADERS });
   }
 
-  const auth = await requirePermission(req.headers, 'security.audit.read', {
+  const auth = await requireAdminMutation(req, 'security.audit.read', {
     primaryOwnerOnly: true,
-    requireReauth: true,
     auditAction: 'admin_activity_log',
     auditTarget: '/api/admin/activity',
   });
