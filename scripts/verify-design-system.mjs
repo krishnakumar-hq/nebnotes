@@ -72,7 +72,7 @@ assert.match(master,/bundled Devanagari/, 'design-system documentation records l
 
 assert.match(master, /accessible dark theme/i, 'design-system guidance preserves the shipped accessible dark theme');
 assert.doesNotMatch(master, /❌ Dark modes/, 'design-system guidance does not contradict the shipped dark theme');
-assert.match(adminProfilePage, /<AdminProfileThemeShell><AdminProfileClient \/><\/AdminProfileThemeShell>/, 'standalone administrator profile is wrapped in its isolated theme shell');
+assert.match(adminProfilePage, /<AdminPortalThemeShell><AdminProfileClient \/><\/AdminPortalThemeShell>/, 'standalone administrator profile is wrapped in the shared admin theme shell');
 assert.match(adminLoginPage, /<AdminPortalThemeShell><AdminLoginClientOnly \/><\/AdminPortalThemeShell>/, 'administrator sign-in uses the isolated admin theme shell');
 assert.match(adminPortalThemeShell, /nebnotes-admin-theme/, 'standalone admin routes reuse the existing admin theme preference');
 assert.match(adminPortalThemeShell, /data-admin-theme=\{theme\}/, 'standalone admin routes expose a scoped theme state');
@@ -80,11 +80,6 @@ assert.match(adminPortalThemeShell, /aria-pressed=\{theme === 'dark'\}/, 'standa
 assert.match(adminPortalThemeCss, /\.root\[data-admin-theme='dark'\]/, 'standalone admin routes have an isolated dark theme');
 assert.match(adminPortalThemeCss, /input:not\(\[type='checkbox'\]\)/, 'standalone admin dark theme covers form controls');
 
-assert.match(adminPortalThemeShell, /nebnotes-admin-theme/, 'administrator profile reuses the existing admin theme preference');
-assert.match(adminPortalThemeShell, /data-admin-theme=\{theme\}/, 'administrator profile exposes a scoped theme state');
-assert.match(adminPortalThemeShell, /aria-pressed=\{theme === 'dark'\}/, 'administrator profile theme control exposes its pressed state');
-assert.match(adminPortalThemeCss, /\.root\[data-admin-theme='dark'\]/, 'administrator profile has an isolated dark theme');
-assert.match(adminPortalThemeCss, /input:not\(\[type='checkbox'\]\)/, 'administrator profile dark theme covers form controls');
 assert.match(developerLayout, /<DeveloperPortalShell>/, 'developer routes share the isolated portal theme shell');
 assert.match(developerThemeShell, /nebnotes-developer-theme/, 'developer portal theme preference is persisted independently');
 assert.match(developerThemeShell, /data-developer-theme=\{theme\}/, 'developer portal exposes a scoped theme state');
