@@ -2,14 +2,16 @@ import Link from 'next/link';
 import { requirePrimaryAdminPage } from '../../../lib/adminPageAuth';
 import { AdminAccessGate } from '../../../components/admin/AdminAccessGate';
 import { ArrowLeft, FileQuestion } from 'lucide-react';
+import { AdminPortalThemeShell } from '../../../components/admin/AdminPortalThemeShell';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminUnknownRoutePage() {
   const hasOwnerSession = await requirePrimaryAdminPage();
-  if (!hasOwnerSession) return <AdminAccessGate returnUrl="/admin" />;
+  if (!hasOwnerSession) return <AdminPortalThemeShell><AdminAccessGate returnUrl="/admin" /></AdminPortalThemeShell>;
 
   return (
+    <AdminPortalThemeShell>
     <div className="min-h-screen bg-[#F5F7F5] flex items-center justify-center px-4 py-16">
       <div className="max-w-md w-full rounded-3xl border border-[#DCE5DC] bg-white p-8 text-center space-y-5 shadow-sm">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F0F7F2] text-[#2E7D32]">
@@ -37,5 +39,6 @@ export default async function AdminUnknownRoutePage() {
         </div>
       </div>
     </div>
+    </AdminPortalThemeShell>
   );
 }
