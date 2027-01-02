@@ -278,7 +278,7 @@ export async function POST(req: NextRequest) {
   }
   if (existing && (existing.status === 'published' || existing.status === 'verified') && status !== 'published' && status !== 'verified') {
     const transitionAuth = await requirePermission(req.headers, 'content.publish', {
-      primaryOwnerOnly: true, requireReauth: true,
+      primaryOwnerOnly: true,
       auditAction: 'bachelor_content_unpublish', auditTarget: '/api/admin/bachelor-resources',
     });
     if (!transitionAuth.authorized || !transitionAuth.idToken) return NextResponse.json(
@@ -395,9 +395,8 @@ export async function DELETE(req: NextRequest) {
     );
   }
 
-  const auth = await requirePermission(req.headers, 'content.delete', {
+  const auth = await requireAdminMutation(req, 'content.delete', {
     primaryOwnerOnly: true,
-    requireReauth: true,
     auditAction: 'bachelor_resources_delete',
     auditTarget: '/api/admin/bachelor-resources',
   });
