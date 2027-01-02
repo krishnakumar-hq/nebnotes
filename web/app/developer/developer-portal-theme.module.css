@@ -163,6 +163,10 @@
   color: #EDF5EF !important;
 }
 
+.root[data-developer-theme='dark'] :global([class~="hover:text-[#1D1D1F]"]) {
+  color: #EDF5EF !important;
+}
+
 .root[data-developer-theme='dark'] :global([class~="bg-[#F5F5F7]"]),
 .root[data-developer-theme='dark'] :global([class~="bg-[#F5F5F7]/60"]),
 .root[data-developer-theme='dark'] :global([class~="bg-[#F5F7F5]"]),
