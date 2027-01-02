@@ -43,7 +43,7 @@ function assertEveryAdminApiIsOwnerOnly() {
   const routeFiles = visit(root);
   for (const file of routeFiles) {
     const source = fs.readFileSync(file, 'utf8');
-    const checks = source.match(/requirePermission\(/g)?.length ?? 0;
+    const checks = source.match(/(?:requirePermission|requireAdminMutation)\(/g)?.length ?? 0;
     const ownerOnly = source.match(/primaryOwnerOnly:\s*true/g)?.length ?? 0;
     assert.equal(ownerOnly, checks, `${path.relative(root, file)} must enforce primary owner on every permission check`);
   }
