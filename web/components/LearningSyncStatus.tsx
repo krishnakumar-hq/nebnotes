@@ -59,7 +59,7 @@ export default function LearningSyncStatusCard() {
             }}
             className="rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white"
           >
-            Import this browser's history
+            Import this browser&apos;s history
           </button>
         </div>
       </div>
