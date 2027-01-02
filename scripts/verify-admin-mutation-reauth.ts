@@ -148,7 +148,7 @@ function verifyRouteCoverage() {
   const supportApi = fs.readFileSync(path.join(repoRoot, 'web/app/api/admin/support-tickets/route.ts'), 'utf8');
   assert.match(supportUi, /createAdminMutationBinding/);
   assert.match(supportUi, /reauthBinding=\{pendingAction\?\.reauthBinding\}/);
-  assert.doesNotMatch(supportUi, /resourceId:\s*'\\*'/);
+  assert.equal(supportUi.includes("resourceId: '*'"), false, 'Support proof must not use a wildcard resource binding.');
   assert.match(supportApi, /requireAdminMutation\(reauthRequest/);
   assert.doesNotMatch(supportApi, /reauthBindingFallbacks/);
 
