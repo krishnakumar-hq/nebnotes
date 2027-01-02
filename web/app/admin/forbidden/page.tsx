@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ShieldAlert, ArrowLeft } from 'lucide-react';
+import { AdminPortalThemeShell } from '../../../components/admin/AdminPortalThemeShell';
 
 export const metadata: Metadata = {
   title: 'Access Denied | NEB Notes Nepal',
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
 
 export default function AdminForbiddenPage() {
   return (
+    <AdminPortalThemeShell>
     <div className="min-h-screen bg-[#F5F7F5] flex items-center justify-center px-4 py-16">
       <div className="max-w-md w-full rounded-3xl border border-[#DCE5DC] bg-white p-8 text-center space-y-5 shadow-sm">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-700 border border-amber-200">
@@ -36,5 +38,6 @@ export default function AdminForbiddenPage() {
         </div>
       </div>
     </div>
+    </AdminPortalThemeShell>
   );
 }
