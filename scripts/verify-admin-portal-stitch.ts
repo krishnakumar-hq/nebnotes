@@ -145,9 +145,7 @@ async function run() {
     /runTransaction\(db, async \(transaction\) => \{[\s\S]*?const latestSnapshot = await transaction\.get\(userDocRef\);[\s\S]*?if \(latestSnapshot\.exists\(\)\) return latestSnapshot\.data\(\) as UserProfile;[\s\S]*?transaction\.set\(userDocRef, removeUndefined\(fallbackProfile\), \{ merge: true \}\)/,
     'missing Auth-only profiles are transactionally persisted on sign-in without overwriting a concurrent profile'
   );
-  assert.match(authContextSource, /firebaseUser\.uid === PRIMARY_SUPER_ADMIN_UID/, 'only the immutable primary owner can trigger legacy status reconciliation');
-  assert.match(authContextSource, /ensurePrimaryOwnerAccountControlsReconciled/, 'owner login initiates the versioned one-time account-control migration');
-  assert.match(authContextSource, /ownerAccountControlsReconciled && data\.accountStatus === undefined/, 'the owner profile is refreshed after server reconciliation');
+  assert.doesNotMatch(authContextSource, /ensurePrimaryOwnerAccountControlsReconciled|primaryOwnerAccountControlsReconciled/, 'student sign-in does not trigger a directory scan or cross-store account reconciliation');
   assert.match(authContextSource, /accountStatus: 'active'/, 'new student profiles explicitly initialize active status');
   assert.doesNotMatch(authContextSource, /data\.accountStatus === undefined[\s\S]{0,500}accountStatus:\s*'active'/, 'legacy accounts are not client-promoted to active');
   // Status changes use a fail-closed order and verify both stores after each operation.

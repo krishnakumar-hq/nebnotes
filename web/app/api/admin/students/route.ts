@@ -247,7 +247,7 @@ export async function POST(req: NextRequest) {
       const diagnostic = error instanceof Error ? error.message : '';
       return NextResponse.json({
         error: 'The Firebase student identity could not be verified. No account state was changed.',
-        code: /could not be reached|HTTP \\d{3}/i.test(diagnostic) ? 'FIREBASE_IDENTITY_LOOKUP_FAILED' : 'FIREBASE_IDENTITY_UNAVAILABLE',
+        code: /could not be reached|HTTP \d{3}/i.test(diagnostic) ? 'FIREBASE_IDENTITY_LOOKUP_FAILED' : 'FIREBASE_IDENTITY_UNAVAILABLE',
       }, { status: 503, headers: NO_STORE_HEADERS });
     }
 

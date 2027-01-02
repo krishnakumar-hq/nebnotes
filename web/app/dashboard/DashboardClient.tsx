@@ -15,7 +15,7 @@ import { bachelorStore } from '../../lib/bachelorStore';
 import type { BachelorCourse } from '../../../shared/types/bachelors';
 import { ACADEMIC_CALENDAR_EVENTS } from '../../../shared/data/academicCalendar';
 import type { CalendarEvent } from '../../../shared/data/academicCalendar';
-import { NumberOdometer, DepthCarousel, SwipeActionRow } from '../../components/ui/motion/AnimatedPrimitives';
+import { DepthCarousel, SwipeActionRow } from '../../components/ui/motion/AnimatedPrimitives';
 import { useToast } from '../../components/ui/motion/ToastProvider';
 import { UserBookmark, UserStudyProgress, StudentBachelorState } from '../../../shared';
 import {
@@ -503,10 +503,10 @@ function DashboardContent() {
                 <p className="mt-0.5 break-words text-xs font-semibold text-nepal-navy">{activeTab === 'school' ? profile?.education?.currentSchool : profile?.currentCollege || profile?.education?.currentSchool}</p>
               </div>
             )}
-            {(activeTab === 'school' ? profile?.preferences?.targetGrade : profile?.programme || profile?.preferences?.bachelorProgrammeId || profile?.preferences?.learningTrack === 'bachelors') && (
+            {(activeTab === 'school' ? profile?.preferences?.targetGrade : profile?.preferences?.bachelorProgrammeId || profile?.preferences?.learningTrack === 'bachelors') && (
               <div className="rounded-xl bg-cream-50 px-3 py-2">
                 <p className="text-[10px] font-semibold uppercase tracking-wide text-nepal-slate">{activeTab === 'school' ? 'Learning Grade' : 'Programme'}</p>
-                <p className="mt-0.5 break-words text-xs font-semibold text-nepal-navy">{activeTab === 'school' ? `Grade ${profile?.preferences?.targetGrade}` : profile?.programme || 'B.Sc. CSIT'}</p>
+                <p className="mt-0.5 break-words text-xs font-semibold text-nepal-navy">{activeTab === 'school' ? `Grade ${profile?.preferences?.targetGrade}` : activeAcademicLabel}</p>
               </div>
             )}
             {activeTab === 'school' && profile?.education?.academicYear && (
