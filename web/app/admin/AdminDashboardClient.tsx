@@ -16,6 +16,7 @@ import type { ReauthOperationBinding } from '../../lib/adminReauthClient';
 import { PythonStudioWorkspace } from '../../components/admin/PythonStudioWorkspace';
 import { ModelPaperManager } from '../../components/admin/ModelPaperManager';
 import { FlashcardManager } from '../../components/admin/FlashcardManager';
+import { AdminWebsitePagesManager } from '../../components/admin/AdminWebsitePagesManager';
 import { AdminCalendarManager } from '../../components/admin/AdminCalendarManager';
 import { AdminAuthEventsPanel } from '../../components/admin/AdminAuthEventsPanel';
 import {
@@ -79,7 +80,7 @@ import {
 const ADMIN_SECTION_IDS: readonly AdminSectionId[] = [
   'overview', 'analytics', 'students', 'schoolContent', 'modelPapers', 'flashcards', 'library', 'calendar',
   'coverage', 'health', 'bachelors', 'academicStudio', 'reviews', 'reports', 'import', 'roles',
-  'audit', 'notifications', 'settings', 'media', 'contests',
+  'audit', 'notifications', 'settings', 'media', 'contests', 'pages',
 ];
 
 function isAdminSectionId(value: unknown): value is AdminSectionId {
@@ -996,6 +997,21 @@ function AdminDashboardContent() {
 
       {activeTab === 'contests' && hasPerm('content.read') && (
         <AdminContestManager user={user} />
+      )}
+
+      {activeTab === 'pages' && hasPerm('content.read') && user && (
+        <AdminWebsitePagesManager
+          user={user}
+          canCreate={hasPerm('content.create')}
+          canEdit={hasPerm('content.edit')}
+          canPublish={hasPerm('content.publish')}
+          onRequireReauth={(label, binding, retry) => {
+            setReauthActionLabel(label);
+            setPendingReauthBinding(binding);
+            setPendingReauthAction(() => retry);
+            setReauthOpen(true);
+          }}
+        />
       )}
 
       {activeTab === 'settings' && hasPerm('settings.manage') && (
