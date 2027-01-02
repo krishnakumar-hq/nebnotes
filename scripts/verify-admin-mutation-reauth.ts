@@ -143,6 +143,14 @@ function verifyRouteCoverage() {
   const firestoreRules = fs.readFileSync(path.join(repoRoot, 'firestore.rules'), 'utf8');
   assert.match(firestoreRules, /match \/bachelor_content\/\{contentId\}[\s\S]*?allow create, update, delete: if false;/);
 
+  const supportUi = fs.readFileSync(path.join(repoRoot, 'web/components/admin/StudentSupportCentre.tsx'), 'utf8');
+  const supportApi = fs.readFileSync(path.join(repoRoot, 'web/app/api/admin/support-tickets/route.ts'), 'utf8');
+  assert.match(supportUi, /createAdminMutationBinding/);
+  assert.match(supportUi, /reauthBinding=\{pendingAction\?\.reauthBinding\}/);
+  assert.doesNotMatch(supportUi, /resourceId:\s*'\\*'/);
+  assert.match(supportApi, /requireAdminMutation\(reauthRequest/);
+  assert.doesNotMatch(supportApi, /reauthBindingFallbacks/);
+
   const studioSession = fs.readFileSync(path.join(repoRoot, 'web/app/admin/python-studio/api/session/route.ts'), 'utf8');
   assert.match(studioSession, /requireReauthProof:\s*true/);
   assert.match(studioSession, /python_studio_unlock/);
