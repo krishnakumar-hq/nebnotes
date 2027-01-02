@@ -210,6 +210,26 @@
   color: #A7D8B1 !important;
 }
 
+/* Keep the developer login/navigation text readable throughout theme changes.
+   The explicit foregrounds also avoid low-contrast intermediate frames from
+   inherited/global link-colour transitions during the light-to-dark switch. */
+.root[data-developer-theme='dark'] .brand {
+  color: #EDF5EF !important;
+  transition: none !important;
+}
+
+.root[data-developer-theme='dark'] .brand span {
+  color: #BFE8C8 !important;
+  transition: none !important;
+}
+
+.root[data-developer-theme='dark'] .navLink,
+.root[data-developer-theme='dark'] :global(a[href$="login"] > span),
+.root[data-developer-theme='dark'] :global(.font-medium) {
+  color: #EDF5EF !important;
+  transition: none !important;
+}
+
 .root[data-developer-theme='dark'] :global(.border-slate-100),
 .root[data-developer-theme='dark'] :global(.border-slate-200),
 .root[data-developer-theme='dark'] :global(.border-slate-300),
