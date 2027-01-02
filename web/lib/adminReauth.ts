@@ -55,13 +55,22 @@ export function hasEmailPasswordIdentity(verified: VerifiedFirebaseToken): boole
     | undefined;
   if (!fb || typeof fb !== 'object') return false;
   if (fb.sign_in_provider === 'password') return true;
-  // When a user originally signed in with Google and linked a password provider,
-  // reauthenticateWithCredential updates auth_time and preserves email identity.
-  // Reject explicit Google-only reauth when sign_in_provider is google.com and
-  // no password-linked email identity exists; client also enforces providerId === 'password'.
   const identities = fb.identities;
-  if (identities && typeof identities === 'object' && Array.isArray(identities.email) && identities.email.length > 0) {
-    return true;
+  return Boolean(identities && typeof identities === 'object' &&
+    Array.isArray(identities.email) && identities.email.length > 0);
+}
+
+/** Only accept provider identities the Admin UI can reauthenticate natively. */
+export function hasSupportedReauthIdentity(verified: VerifiedFirebaseToken): boolean {
+  const fb = verified.claims.firebase as
+    | { sign_in_provider?: unknown; identities?: Record<string, unknown> }
+    | undefined;
+  if (!fb || typeof fb !== 'object') return false;
+  if (fb.sign_in_provider === 'password') return hasEmailPasswordIdentity(verified);
+  if (fb.sign_in_provider === 'google.com') {
+    const identities = fb.identities;
+    return Boolean(identities && typeof identities === 'object' &&
+      Array.isArray(identities['google.com']) && (identities['google.com'] as unknown[]).length > 0);
   }
   return false;
 }
@@ -176,12 +185,12 @@ export async function exchangeReauthChallengeForProof(params: {
     };
   }
 
-  if (!hasEmailPasswordIdentity(params.verified)) {
+  if (!hasSupportedReauthIdentity(params.verified)) {
     return {
       ok: false,
       status: 403,
       code: 'PASSWORD_CREDENTIAL_REQUIRED',
-      error: 'A password credential is required for administrative mutations. Provision a password in Admin Profile first.',
+      error: 'A fresh reauthentication with a supported linked sign-in provider is required.',
     };
   }
 
