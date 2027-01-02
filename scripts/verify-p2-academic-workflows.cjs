@@ -213,9 +213,15 @@ includes(bachelorApi, /status === 'verified' && existing\?\.status !== 'needs_re
 includes(bachelorApi, /status === 'published' && existing\?\.status !== 'verified'/, 'CSIT publication must require prior approval.');
 
 const studentAccountApi = read('web/app/api/admin/students/route.ts');
-includes(studentAccountApi, /STUDENT_DIRECTORY_SECRET_UNAVAILABLE/, 'Student Directory must identify a missing pseudonym pepper secret.');
-includes(studentAccountApi, /FIREBASE_RECONCILIATION_UNAVAILABLE/, 'Student Directory must distinguish Firebase reconciliation failures.');
-assert.ok(studentAccountApi.includes('HTTP (\\d{3})'), 'Student Directory must preserve and parse the Firestore HTTP status.');
+includes(studentAccountApi, /STUDENT_ACCOUNT_IDENTITY_SECRET_UNAVAILABLE/, 'Explicit account-status actions must fail closed when the internal pseudonym secret is unavailable.');
+includes(studentAccountApi, /FIREBASE_IDENTITY_LOOKUP_FAILED|FIREBASE_IDENTITY_UNAVAILABLE/, 'Explicit account actions must distinguish Firebase identity lookup failures.');
+const directoryRead = studentAccountApi.slice(
+  studentAccountApi.indexOf('export async function GET'),
+  studentAccountApi.indexOf('export async function POST')
+);
+assert.doesNotMatch(directoryRead, /deriveStudentKey|ANALYTICS_PSEUDONYM_PEPPER|listFirebaseStudentAccounts/,
+  'Directory refresh is D1-only and does not require the private pseudonym secret or trigger Firestore enumeration.');
+assert.ok(studentAccountApi.includes('HTTP \\d{3}'), 'Student account actions must preserve and parse Firestore HTTP status codes.');
 const firebaseAccountApi = read('web/lib/firebaseAccountControls.ts');
 includes(firebaseAccountApi, /Firebase student directory request failed with HTTP/, 'Firebase student reconciliation errors must retain the HTTP status.');
 

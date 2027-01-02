@@ -256,6 +256,12 @@ export async function POST(req: NextRequest) {
         }, { status: 409, headers: NO_STORE_HEADERS });
       }
       const diagnostic = error instanceof Error ? error.message : '';
+      if (/ANALYTICS_PSEUDONYM_PEPPER secret is not configured/i.test(diagnostic)) {
+        return NextResponse.json({
+          error: 'The internal analytics pseudonym secret is not configured. Student identity could not be mapped; no account state was changed.',
+          code: 'STUDENT_ACCOUNT_IDENTITY_SECRET_UNAVAILABLE',
+        }, { status: 503, headers: NO_STORE_HEADERS });
+      }
       return NextResponse.json({
         error: 'The Firebase student identity could not be verified. No account state was changed.',
         code: /could not be reached|HTTP \d{3}/i.test(diagnostic) ? 'FIREBASE_IDENTITY_LOOKUP_FAILED' : 'FIREBASE_IDENTITY_UNAVAILABLE',
