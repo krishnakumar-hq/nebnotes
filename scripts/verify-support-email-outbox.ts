@@ -55,7 +55,7 @@ async function main() {
 
   const adminSupportRoute = readFileSync(new URL('../web/app/api/admin/support-tickets/route.ts', import.meta.url), 'utf8');
   const adminSupportUi = readFileSync(new URL('../web/components/admin/StudentSupportCentre.tsx', import.meta.url), 'utf8');
-  const studentEmailGuardLines = adminSupportRoute.split('\\n').filter((line) =>
+  const studentEmailGuardLines = adminSupportRoute.split('\n').filter((line) =>
     line.includes('ticket.student_email && ') && line.includes('.test(ticket.student_email)')
   );
   assert.equal(studentEmailGuardLines.length, 2, 'staff reply and resolution each validate the stored verified student email');
