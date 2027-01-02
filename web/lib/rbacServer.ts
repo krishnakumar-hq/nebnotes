@@ -268,17 +268,15 @@ export async function resolveStaffRole(
     return { role: 'DEVELOPER', isPrimarySuperAdmin: false };
   }
 
-  // When the authoritative registry exists, a missing staff record means the
-  // role was not assigned (or was removed). Do not resurrect access from stale
-  // Firebase custom claims, legacy allowlists, or Firestore profile fields.
-  if (d1Lookup.unavailable) {
-    return { role: null, isPrimarySuperAdmin: false };
-  }
-  if (db && !d1Lookup.tableMissing && !d1Lookup.found) {
+  // Non-owner staff authorization fails closed when the authoritative D1
+  // registry is unavailable, unmigrated, or has no UID record. Never revive a
+  // deleted/revoked role from stale Firebase claims or legacy email allowlists.
+  if (!db || d1Lookup.tableMissing || d1Lookup.unavailable || !d1Lookup.found) {
     return { role: null, isPrimarySuperAdmin: false };
   }
 
-  // 3. Trusted Firebase Custom Claims (signed inside JWT by Firebase Admin SDK)
+  // D1 is the authoritative source for all non-owner staff roles. The dedicated
+  // Developer allowlist above is the only intentionally separate server grant.
   if (verified.roleClaim && isValidStaffRole(verified.roleClaim)) {
     return { role: verified.roleClaim, isPrimarySuperAdmin: false };
   }
