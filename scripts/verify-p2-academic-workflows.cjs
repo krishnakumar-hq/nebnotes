@@ -116,12 +116,19 @@ assert.ok(migrationGate.includes('migrations/0018_contest_submissions.sql ' + sl
 assert.ok(migrationGate.includes('0018_contest_submissions.sql ' + slash + '\n'), 'Remote migration history list must use one valid shell continuation before migration 0019.');
 assert.equal(migrationGate.includes('0018_contest_submissions.sql ' + slash + slash + '\n'), false, 'Migration lists must not contain doubled shell continuations.');
 const studentsApi = read('web/app/api/admin/students/route.ts');
-assert.ok(studentsApi.includes('STUDENT_DIRECTORY_MIGRATION_REQUIRED'), 'Student directory must identify missing migration 0017.');
-assert.ok(studentsApi.includes('platform_settings'), 'Student reconciliation must retain its migration-0017 marker check.');
+assert.ok(studentsApi.includes('STUDENT_ACCOUNT_CONTROL_SCHEMA_UNAVAILABLE'), 'Student directory must identify a missing migration-0020 account-control schema.');
+assert.ok(studentsApi.includes('0020_student_support_reliability.sql'), 'Directory failures must name the account-control migration required by the read-only operation.');
 assert.ok(studentsApi.includes('STUDENT_ANALYTICS_SCHEMA_UNAVAILABLE'), 'Student account read/write actions must identify a missing analytics schema.');
-assert.ok(studentsApi.includes('confirmedFirebaseStatusWrites') && studentsApi.includes('confirmedAnalyticsStatusWrites'), 'Student reconciliation diagnostics must report confirmed writes before failure.');
-assert.ok(studentsApi.includes('reconciliationStage'), 'Student reconciliation diagnostics must identify the failing stage.');
-assert.ok(!studentsApi.includes('No student account status was changed.'), 'Student reconciliation errors must not falsely promise cross-store rollback.');
+const studentDirectoryGet = studentsApi.slice(
+  studentsApi.indexOf('export async function GET'),
+  studentsApi.indexOf('export async function POST')
+);
+assert.doesNotMatch(studentDirectoryGet, /setFirebaseStudentAccountStatus|listFirebaseStudentAccounts|UPDATE analytics_users/i,
+  'Student Directory GET must not perform Firestore reconciliation or D1 account-status writes.');
+assert.ok(studentsApi.includes('student_account_control_operations') && studentsApi.includes('student_account_control_conflicts'),
+  'Explicit account-status actions must use persisted operation progress and UID conflict records.');
+assert.ok(studentsApi.includes('ACCOUNT_STATUS_PARTIAL') && studentsApi.includes('FIREBASE_UID_DOCUMENT_PATH_CONFLICT'),
+  'Partial cross-store failures and conflicting Firebase identities must remain explicit.');
 const firebaseControls = read('web/lib/firebaseAccountControls.ts');
 assert.ok(firebaseControls.includes('Firebase student account status request failed with HTTP') && firebaseControls.includes('Firebase student access control update failed with HTTP'), 'Firestore account-control errors must retain HTTP status for diagnosis.');
 const permissionProfilesApi = read('web/app/api/admin/permission-profiles/route.ts');

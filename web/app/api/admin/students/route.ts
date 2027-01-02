@@ -113,6 +113,16 @@ export async function GET(req: NextRequest) {
         code: 'STUDENT_ANALYTICS_SCHEMA_UNAVAILABLE',
       }, { status: 503, headers: NO_STORE_HEADERS });
     }
+    if (
+      isMissingD1Table(error, 'student_account_control_operations') ||
+      isMissingD1Table(error, 'student_account_control_conflicts')
+    ) {
+      return NextResponse.json({
+        error: 'Student account-control metadata is missing from ANALYTICS_DB. Apply migrations/0020_student_support_reliability.sql before loading the directory or changing account status.',
+        code: 'STUDENT_ACCOUNT_CONTROL_SCHEMA_UNAVAILABLE',
+        migrationRequired: '0020_student_support_reliability.sql',
+      }, { status: 503, headers: NO_STORE_HEADERS });
+    }
     console.error('[admin/students] Directory read failed.', {
       reason: error instanceof Error ? error.message.slice(0, 160) : 'unknown',
     });
