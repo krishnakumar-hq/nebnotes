@@ -16,6 +16,20 @@ export interface FirebaseStudentAccount {
   uidBackfillRequired: boolean;
 }
 
+export class FirebaseStudentUidConflictError extends Error {
+  readonly studentKey: string;
+  readonly documentPathUid: string;
+  readonly storedUid: string;
+
+  constructor(studentKey: string, documentPathUid: string, storedUid: string) {
+    super('Firebase student profile UID does not match its document path; account status writes were blocked.');
+    this.name = 'FirebaseStudentUidConflictError';
+    this.studentKey = studentKey;
+    this.documentPathUid = documentPathUid;
+    this.storedUid = storedUid;
+  }
+}
+
 export function needsFirebaseStudentAccountControlWrite(
   account: FirebaseStudentAccount,
   effectiveStatus: FirebaseStudentAccountStatus
@@ -67,11 +81,11 @@ function documentUid(document: FirestoreDocument): string | null {
  * Reads the account status on the authenticated user's own Firestore profile.
  * Missing documents/fields are uninitialized, never implicitly active.
  */
-export async function getFirebaseStudentAccountStatus(
+export async function getFirebaseStudentAccountControl(
   uid: string,
   idToken: string,
   fetchImpl: typeof fetch = fetch
-): Promise<FirebaseStudentAccountState> {
+): Promise<FirebaseStudentAccount> {
   const documentUrl = `${getFirestoreDocumentsUrl()}/users/${encodeURIComponent(uid)}`;
   let response: Response;
   try {
@@ -84,14 +98,30 @@ export async function getFirebaseStudentAccountStatus(
     throw new Error('Firebase student account status request could not reach Firestore.');
   }
 
-  if (response.status === 404) return 'uninitialized';
+  if (response.status === 404) return { uid, status: 'uninitialized', uidBackfillRequired: false };
   if (!response.ok) throw new Error(`Firebase student account status request failed with HTTP ${response.status}.`);
 
   const document = await response.json().catch(() => null) as FirestoreDocument | null;
   if (!document || typeof document !== 'object' || Array.isArray(document) || documentUid(document) !== uid) {
     throw new Error('Firebase student account-control document is invalid.');
   }
-  return parseStatus(document);
+  const hasStoredUid = Object.prototype.hasOwnProperty.call(document.fields ?? {}, 'uid');
+  const storedUid = document.fields?.uid;
+  if (hasStoredUid && (!storedUid || typeof storedUid.stringValue !== 'string' || !storedUid.stringValue.trim())) {
+    throw new Error('Firebase student profile UID field is malformed; account status writes were blocked.');
+  }
+  if (hasStoredUid && storedUid?.stringValue !== uid) {
+    throw new FirebaseStudentUidConflictError('', uid, storedUid?.stringValue || '');
+  }
+  return { uid, status: parseStatus(document), uidBackfillRequired: !hasStoredUid };
+}
+
+export async function getFirebaseStudentAccountStatus(
+  uid: string,
+  idToken: string,
+  fetchImpl: typeof fetch = fetch
+): Promise<FirebaseStudentAccountState> {
+  return (await getFirebaseStudentAccountControl(uid, idToken, fetchImpl)).status;
 }
 
 /**
@@ -176,6 +206,7 @@ export async function listFirebaseStudentAccounts(
     for (const document of pageData.documents) {
       const uid = documentUid(document);
       if (!uid) continue;
+      const studentKey = await deriveStudentKey(uid, headers, requestUrl);
       const hasStoredUid = Object.prototype.hasOwnProperty.call(document.fields ?? {}, 'uid');
       const storedUidField = document.fields?.uid;
       if (hasStoredUid && (
@@ -183,13 +214,12 @@ export async function listFirebaseStudentAccounts(
         typeof storedUidField.stringValue !== 'string' ||
         storedUidField.stringValue.trim().length === 0
       )) {
-        throw new Error('Firebase student profile UID field is malformed; account reconciliation was stopped before writing changes.');
+        throw new Error('Firebase student profile UID field is malformed; account status writes were blocked.');
       }
       const storedUid = storedUidField?.stringValue;
       if (storedUid !== undefined && storedUid !== uid) {
-        throw new Error('Firebase student profile UID does not match its document path; account reconciliation was stopped before writing changes.');
+        throw new FirebaseStudentUidConflictError(studentKey, uid, storedUid);
       }
-      const studentKey = await deriveStudentKey(uid, headers, requestUrl);
       if (matches.has(studentKey)) {
         throw new Error('Multiple Firebase identities match one student analytics record.');
       }

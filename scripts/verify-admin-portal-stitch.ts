@@ -76,7 +76,11 @@ async function run() {
     new NextRequest('http://localhost/api/admin/students', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ studentKey: 'stu_aaaaaaaaaaaaaaaaaaaaaaaaaaaa', action: 'deactivate' }),
+      body: JSON.stringify({
+        studentKey: 'stu_aaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+        action: 'deactivate',
+        operationId: 'f1ca0723-5e1d-4f27-bde3-b58e62b49b72',
+      }),
     })
   );
   assert.equal(unauthStudentsPost.status, 401);
@@ -123,8 +127,15 @@ async function run() {
   assert.match(accountManagementSource, /reauthBinding/, 'Admin UI binds confirmation to the selected student and action');
   assert.match(analyticsServiceSource, /UPDATE analytics_users[\s\S]*current_streak = 0/, 'learning-data deletion preserves the account-control row');
   assert.doesNotMatch(analyticsServiceSource, /DELETE FROM analytics_users WHERE student_key/, 'learning-data deletion must not erase account status');
-  assert.match(studentRouteSource, /student_account_controls_initialized_v2/, 'versioned legacy profile reconciliation reruns once for the new account-control rollout');
-  assert.match(studentRouteSource, /listFirebaseStudentAccounts/, 'primary-owner reconciliation includes existing Firestore profiles');
+  const directoryGetSource = studentRouteSource.slice(
+    studentRouteSource.indexOf('export async function GET'),
+    studentRouteSource.indexOf('export async function POST')
+  );
+  assert.doesNotMatch(directoryGetSource, /setFirebaseStudentAccountStatus|listFirebaseStudentAccounts|UPDATE analytics_users/i, 'refreshing the directory performs no Firestore or D1 account-status writes');
+  assert.match(studentRouteSource, /student_account_control_operations/, 'explicit account actions persist retryable cross-store progress');
+  assert.match(studentRouteSource, /ACCOUNT_STATUS_PARTIAL/, 'partial account updates are never reported as complete');
+  assert.match(studentRouteSource, /getFirebaseStudentAccountControl/, 'account changes re-read Firestore account state before and after writes');
+  assert.match(studentRouteSource, /student_account_control_conflicts/, 'UID conflicts are recorded for owner investigation');
   assert.match(firebaseAccountControlsSource, /'uninitialized'/, 'missing Firestore status is a distinct fail-closed state');
   assert.match(authContextSource, /assertStudentProfileBootstrapAllowed\(firebaseUser\)/, 'missing profiles pass the server-side bootstrap guard before Firestore creation');
   assert.match(authContextSource, /assertStudentProfileBootstrapAllowed\(googleUser\)/, 'Google bootstrap uses the same D1 account-status guard');
@@ -138,24 +149,33 @@ async function run() {
     /runTransaction\(db, async \(transaction\) => \{[\s\S]*?const latestSnapshot = await transaction\.get\(userDocRef\);[\s\S]*?if \(latestSnapshot\.exists\(\)\) return latestSnapshot\.data\(\) as UserProfile;[\s\S]*?transaction\.set\(userDocRef, removeUndefined\(fallbackProfile\), \{ merge: true \}\)/,
     'missing Auth-only profiles are transactionally persisted on sign-in without overwriting a concurrent profile'
   );
-  assert.match(authContextSource, /firebaseUser\.uid === PRIMARY_SUPER_ADMIN_UID/, 'only the immutable primary owner can trigger legacy status reconciliation');
-  assert.match(authContextSource, /ensurePrimaryOwnerAccountControlsReconciled/, 'owner login initiates the versioned one-time account-control migration');
-  assert.match(authContextSource, /ownerAccountControlsReconciled && data\.accountStatus === undefined/, 'the owner profile is refreshed after server reconciliation');
+  assert.doesNotMatch(authContextSource, /ensurePrimaryOwnerAccountControlsReconciled|primaryOwnerAccountControlsReconciled/, 'student sign-in does not trigger a directory scan or cross-store account reconciliation');
   assert.match(authContextSource, /accountStatus: 'active'/, 'new student profiles explicitly initialize active status');
   assert.doesNotMatch(authContextSource, /data\.accountStatus === undefined[\s\S]{0,500}accountStatus:\s*'active'/, 'legacy accounts are not client-promoted to active');
-  // Existing legacy status is repaired only through the primary-owner API, never by the student client.
-  const deactivateAt = studentRouteSource.indexOf("await setFirebaseStudentAccountStatus(firebaseUid, 'deactivated'");
-  const deactivateD1At = studentRouteSource.indexOf("UPDATE analytics_users SET account_status = 'deactivated'");
-  assert.ok(deactivateAt >= 0 && deactivateD1At > deactivateAt, 'suspension applies the restrictive Firebase rule before the D1 account update');
-  const reactivateBlock = studentRouteSource.slice(
-    studentRouteSource.indexOf("else if (action === 'reactivate')"),
-    studentRouteSource.indexOf("else if (action === 'delete_analytics')")
+  // Status changes use a fail-closed order and verify both stores after each operation.
+  const accountStatusWorkflowStart = studentRouteSource.indexOf('if (accountStatusAction)');
+  const accountStatusInnerNow = studentRouteSource.indexOf("const nowIso = new Date().toISOString();", accountStatusWorkflowStart);
+  const accountStatusWorkflowEnd = studentRouteSource.indexOf(
+    "const nowIso = new Date().toISOString();",
+    accountStatusInnerNow + 1
   );
-  assert.ok(
-    reactivateBlock.indexOf("UPDATE analytics_users SET account_status = 'active'") >= 0
-      && reactivateBlock.indexOf("setFirebaseStudentAccountStatus(firebaseUid, 'active'") > reactivateBlock.indexOf("UPDATE analytics_users SET account_status = 'active'"),
-    'reactivation updates D1 before clearing the restrictive Firebase rule'
+  assert.ok(accountStatusWorkflowStart >= 0 && accountStatusInnerNow > accountStatusWorkflowStart &&
+    accountStatusWorkflowEnd > accountStatusInnerNow,
+    'the explicit account-status workflow must be present and have a clear end boundary');
+  const statusWorkflow = studentRouteSource.slice(accountStatusWorkflowStart, accountStatusWorkflowEnd);
+  const activationBlock = statusWorkflow.slice(
+    statusWorkflow.indexOf("if (desiredStatus === 'active')"),
+    statusWorkflow.indexOf("} else {", statusWorkflow.indexOf("if (desiredStatus === 'active')"))
   );
+  const restrictionBlock = statusWorkflow.slice(
+    statusWorkflow.indexOf("} else {", statusWorkflow.indexOf("if (desiredStatus === 'active')"))
+  );
+  assert.ok(activationBlock.indexOf('await syncD1();') < activationBlock.indexOf('await syncFirestore();'),
+    'reactivation keeps Firestore rules restrictive until D1 is active; both server API gates must agree');
+  assert.ok(restrictionBlock.indexOf('await syncFirestore();') < restrictionBlock.indexOf('await syncD1();'),
+    'deactivation blocks direct Firestore access before updating D1 server API access');
+  assert.match(statusWorkflow, /operationId/, 'account updates are bound to a stable client idempotency key');
+  assert.match(statusWorkflow, /recordProgress\('partial'/, 'a partial failure is recorded for safe reconciliation');
   console.log('PASS: proof-bound account actions reconcile D1 and Firebase without client-side reactivation.');
 
   const unauthReviewsPost = await postReviews(

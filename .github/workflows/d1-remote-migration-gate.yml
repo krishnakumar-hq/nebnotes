@@ -91,7 +91,8 @@ jobs:
             migrations/0016_managed_school_mcq_identity.sql \
             migrations/0017_admin_reauth_and_governance.sql \
             migrations/0018_contest_submissions.sql \
-            migrations/0019_p2_academic_workflows.sql; do
+            migrations/0019_p2_academic_workflows.sql \
+            migrations/0020_student_support_reliability.sql; do
             test -s "$file" || { echo "::error::Missing required migration: $file"; exit 1; }
           done
 
@@ -145,7 +146,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          SQL="SELECT name FROM d1_migrations WHERE name IN ('0014_static_content_visibility_overrides.sql','0015_csit_static_source_links.sql','0016_managed_school_mcq_identity.sql','0017_admin_reauth_and_governance.sql','0018_contest_submissions.sql','0019_p2_academic_workflows.sql') ORDER BY name"
+          SQL="SELECT name FROM d1_migrations WHERE name IN ('0014_static_content_visibility_overrides.sql','0015_csit_static_source_links.sql','0016_managed_school_mcq_identity.sql','0017_admin_reauth_and_governance.sql','0018_contest_submissions.sql','0019_p2_academic_workflows.sql','0020_student_support_reliability.sql') ORDER BY name"
           if [[ "$TARGET" == "preview" ]]; then
             RESULT="$(npx wrangler d1 execute ANALYTICS_DB --remote --config wrangler.worker.toml --env preview --command "$SQL" --json)"
           else
@@ -158,7 +159,8 @@ jobs:
             0016_managed_school_mcq_identity.sql \
             0017_admin_reauth_and_governance.sql \
             0018_contest_submissions.sql \
-            0019_p2_academic_workflows.sql; do
+            0019_p2_academic_workflows.sql \
+            0020_student_support_reliability.sql; do
             if ! grep -Fq "$migration" <<<"$RESULT"; then
               echo "::error::Remote D1 migration history is missing $migration"
               exit 1

@@ -232,45 +232,6 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const PRIMARY_SUPER_ADMIN_UID = 'EOEsG9lRroa5NjqAnGLSOU8VWi93';
-let primaryOwnerAccountControlsReconciled = false;
-let primaryOwnerAccountControlsReconciliation: Promise<boolean> | null = null;
-
-async function ensurePrimaryOwnerAccountControlsReconciled(firebaseUser: User): Promise<boolean> {
-  if (primaryOwnerAccountControlsReconciled) return true;
-
-  if (!primaryOwnerAccountControlsReconciliation) {
-    primaryOwnerAccountControlsReconciliation = (async () => {
-      try {
-        const idToken = await firebaseUser.getIdToken();
-        const response = await fetch('/api/admin/students', {
-          method: 'GET',
-          headers: { Authorization: `Bearer ${idToken}` },
-          credentials: 'same-origin',
-          cache: 'no-store',
-          signal: AbortSignal.timeout(12000),
-        });
-        if (!response.ok) {
-          console.warn('Primary-owner student account reconciliation was not confirmed.');
-          return false;
-        }
-        return true;
-      } catch (error) {
-        console.warn('Primary-owner student account reconciliation failed:', error);
-        return false;
-      }
-    })();
-  }
-
-  const pending = primaryOwnerAccountControlsReconciliation;
-  const completed = await pending;
-  if (completed) primaryOwnerAccountControlsReconciled = true;
-  if (primaryOwnerAccountControlsReconciliation === pending) {
-    primaryOwnerAccountControlsReconciliation = null;
-  }
-  return completed;
-}
-
 const ACTIVE_UID_KEY = 'neb_notes_active_uid';
 const USER_SCOPED_STORAGE_KEYS = [
   'neb_notes_user_bookmarks',
@@ -351,23 +312,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const loadProfile = async (firebaseUser: User): Promise<boolean> => {
     setProfileLoading(true);
     try {
-      // The owner-only scan repairs legacy profiles across the whole student
-      // population once per browser session; the server marker prevents repeat scans.
-      const ownerAccountControlsReconciled = firebaseUser.uid === PRIMARY_SUPER_ADMIN_UID
-        ? await ensurePrimaryOwnerAccountControlsReconciled(firebaseUser)
-        : false;
       const userDocRef = doc(db, 'users', firebaseUser.uid);
       const docSnap = await getDoc(userDocRef);
 
       if (docSnap.exists()) {
-        let data = docSnap.data() as UserProfile;
-
-        // Re-read this profile after the owner-only migration. D1's existing
-        // restrictive status wins, so suspended/deleted accounts stay blocked.
-        if (ownerAccountControlsReconciled && data.accountStatus === undefined) {
-          const refreshedDoc = await getDoc(userDocRef);
-          if (refreshedDoc.exists()) data = refreshedDoc.data() as UserProfile;
-        }
+        const data = docSnap.data() as UserProfile;
 
         setProfile(data);
         const phoneCheck = validateAndNormalizePhoneNumber(data.phoneNumber || '');

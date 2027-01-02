@@ -1,0 +1,6 @@
+# Exact historical Gitleaks false positives verified as non-credentials.
+# The Firebase Auth UID assertion uses the server-side source of truth.
+1907775bcaeafc3e56f7053df2a5ea02e8396111:scripts/verify-firebase-account-controls.ts:generic-api-key:136
+# These are synthetic support idempotency UUIDs in isolated tests, not provider tokens.
+654023b8b9c94a197dccb5f2cde99d2defd4dc00:scripts/verify-p0-support-reporting.ts:generic-api-key:178
+654023b8b9c94a197dccb5f2cde99d2defd4dc00:scripts/verify-p0-support-reporting.ts:generic-api-key:221

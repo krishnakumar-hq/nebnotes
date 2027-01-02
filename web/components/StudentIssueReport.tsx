@@ -1,6 +1,6 @@
 'use client';
 
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { TurnstileWidget } from './TurnstileWidget';
 import { StudentSupportTickets } from './StudentSupportTickets';
@@ -33,6 +33,16 @@ export function StudentIssueReport({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ticketId, setTicketId] = useState<string | null>(null);
+  const [idempotencyKey, setIdempotencyKey] = useState('');
+  const [ticketRefreshVersion, setTicketRefreshVersion] = useState(0);
+
+  useEffect(() => {
+    const storageKey = `nebnotes:support:create:${user.uid}`;
+    const existing = sessionStorage.getItem(storageKey);
+    const key = existing || crypto.randomUUID();
+    if (!existing) sessionStorage.setItem(storageKey, key);
+    setIdempotencyKey(key);
+  }, [user.uid]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -64,6 +74,7 @@ export function StudentIssueReport({
         subject: subject.trim(),
         message: message.trim(),
         wantsResponse,
+        idempotencyKey,
         turnstileToken,
         honeypot: '',
       });
@@ -95,6 +106,11 @@ export function StudentIssueReport({
         throw new Error(result?.message || 'Your report could not be saved. Please retry.');
       }
       setTicketId(result.ticketId);
+      setTicketRefreshVersion((version) => version + 1);
+      sessionStorage.removeItem(`nebnotes:support:create:${user.uid}`);
+      const nextKey = crypto.randomUUID();
+      sessionStorage.setItem(`nebnotes:support:create:${user.uid}`, nextKey);
+      setIdempotencyKey(nextKey);
       setSubject('');
       setMessage('');
       setTurnstileToken('');
@@ -110,6 +126,7 @@ export function StudentIssueReport({
 
   return (
     <div className="space-y-4">
+    <div><h2 className="text-base font-bold text-nepal-navy">Student Support Centre</h2><p className="mt-1 text-xs text-nepal-slate">Contact the team, follow ticket updates, and continue your support conversations.</p></div>
     <section className="rounded-2xl border border-[#DCE8DE] bg-white p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
@@ -124,7 +141,7 @@ export function StudentIssueReport({
           aria-expanded={open}
           className="shrink-0 rounded-xl bg-[#2E7D32] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1B5E20]"
         >
-          {open ? 'Close report form' : 'Report a problem'}
+          {open ? 'Close contact form' : 'Contact Support'}
         </button>
       </div>
 
@@ -190,7 +207,7 @@ export function StudentIssueReport({
             <p className="text-[10px] leading-4 text-[#86868B]">Your report is stored for staff review. Email is only used if you request a reply.</p>
             <button
               type="submit"
-              disabled={submitting || !turnstileToken || subject.trim().length < 3 || message.trim().length < 10}
+              disabled={submitting || !idempotencyKey || !turnstileToken || subject.trim().length < 3 || message.trim().length < 10}
               className="rounded-xl bg-[#2E7D32] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1B5E20] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting ? 'Sending…' : 'Send private report'}
@@ -199,7 +216,7 @@ export function StudentIssueReport({
         </form>
       )}
     </section>
-    <StudentSupportTickets user={user} />
+    <StudentSupportTickets user={user} refreshNonce={ticketRefreshVersion} />
     </div>
   );
 }

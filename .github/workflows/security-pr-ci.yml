@@ -128,6 +128,8 @@ jobs:
 
       - name: Verify Firebase-backed student account status and identity mapping
         run: npm run test:firebase-account-controls
+      - name: Verify durable support email outbox and migration
+        run: npm run test:support-outbox
 
       - name: Syntax-check read-only production D1/media acceptance gate
         run: node --check scripts/verify-p0-production-acceptance.mjs
@@ -211,7 +213,13 @@ jobs:
         run: npm run test:e2e:preview
 
       - name: Upload real-site browser screenshots and report
-        if: always()
+        # Upload genuine browser output on browser failure, but skip this step when a
+        # prior check prevented Worker setup and the browser suites from running.
+        if: >-
+          always() &&
+          steps.worker-build.outcome == 'success' &&
+          steps.analytics-db.outcome == 'success' &&
+          steps.media-db.outcome == 'success'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nebnotes-pr61-browser-screenshots

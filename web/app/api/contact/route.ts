@@ -7,6 +7,7 @@ import { deriveStudentKey } from '../../../lib/analytics/pseudonym';
 import { getClientIp } from '../../../lib/securityUtils';
 import { readEnvVar } from '../../../lib/edgeEnv';
 import { verifyTurnstileToken } from '../../../lib/turnstileServer';
+import { deliverSupportEmail } from '../../../lib/supportEmail';
 
 
 const ALLOWED_FEEDBACK_TYPES = [
@@ -122,7 +123,8 @@ export async function POST(req: NextRequest) {
       typeof raw.subject !== 'string' ||
       typeof raw.message !== 'string' ||
       (raw.wantsResponse !== undefined && typeof raw.wantsResponse !== 'boolean') ||
-      (raw.honeypot !== undefined && typeof raw.honeypot !== 'string')
+      (raw.honeypot !== undefined && typeof raw.honeypot !== 'string') ||
+      (raw.idempotencyKey !== undefined && typeof raw.idempotencyKey !== 'string')
     ) {
       return NextResponse.json(
         { success: false, error: 'invalid_fields', message: 'Please check the submitted form fields.' },
@@ -137,6 +139,11 @@ export async function POST(req: NextRequest) {
     const wantsResponse = raw.wantsResponse === true;
     const honeypot = typeof raw.honeypot === 'string' ? raw.honeypot : '';
     const turnstileToken = raw.turnstileToken;
+    const suppliedRequestKey = typeof raw.idempotencyKey === 'string' ? raw.idempotencyKey.trim() : '';
+    if (suppliedRequestKey && !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(suppliedRequestKey)) {
+      return NextResponse.json({ success: false, error: 'invalid_idempotency_key', message: 'The support request could not be safely identified. Please retry.' }, { status: 400 });
+    }
+    const createRequestKey = suppliedRequestKey || crypto.randomUUID();
 
     // 1. Honeypot check (Spam bots automatically fill hidden fields)
     if (typeof honeypot === 'string' && honeypot.trim().length > 0) {
@@ -240,8 +247,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    let studentKey = `guest_${crypto.randomUUID().replace(/-/g, '')}`;
+    let studentKey = `guest_${createRequestKey.replace(/-/g, '').toLowerCase()}`;
     let studentLabel = cleanName || 'Website visitor';
+    let studentUid: string | null = null;
+    let verifiedStudentEmail: string | null = null;
     const authorization = req.headers.get('authorization') || '';
     if (authorization.trim()) {
       const match = authorization.match(/^Bearer\s+([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/);
@@ -272,15 +281,22 @@ export async function POST(req: NextRequest) {
       // This endpoint records a report; it does not grant access to study APIs.
       try {
         studentKey = await deriveStudentKey(identity.uid, req.headers, req.url);
+        studentUid = identity.uid;
+        verifiedStudentEmail = identity.emailVerified && typeof identity.email === 'string' && emailRegex.test(identity.email.trim())
+          ? identity.email.trim().toLowerCase()
+          : null;
       } catch {
         return NextResponse.json({ success: false, error: 'account_reference_unavailable', message: 'Your report could not be linked to your account right now. Please retry or submit without signing in.' }, { status: 503 });
       }
       studentLabel = cleanName || 'Signed-in student';
     }
 
-    const ticketId = `tkt_${crypto.randomUUID().replace(/-/g, '')}`;
-    const messageId = `msg_${crypto.randomUUID().replace(/-/g, '')}`;
-    const notificationId = `ntf_${crypto.randomUUID().replace(/-/g, '')}`;
+    const requestSuffix = createRequestKey.replace(/-/g, '').toLowerCase();
+    const ticketId = `tkt_${requestSuffix}`;
+    const messageId = `msg_${requestSuffix}`;
+    const notificationId = `ntf_${requestSuffix}`;
+    const studentNotificationId = `sntf_${requestSuffix}`;
+    const emailOutboxId = `semail_${requestSuffix}`;
     const now = new Date().toISOString();
     const category = ({
       'Website suggestion': 'website_suggestion',
@@ -295,36 +311,76 @@ export async function POST(req: NextRequest) {
       : 'info';
 
     try {
-      await db.batch([
+      const statements = [
         db.prepare(
-          `INSERT INTO student_support_tickets(
-             id, student_key, student_label, subject, category, priority, status,
-             assigned_to_uid, assigned_to_email, created_at, updated_at
-           ) VALUES(?1, ?2, ?3, ?4, ?5, 'normal', 'open', NULL, NULL, ?6, ?6)`
-        ).bind(ticketId, studentKey, studentLabel.slice(0, 120), cleanSubject, category, now),
+          `INSERT OR IGNORE INTO student_support_tickets(
+             id,student_key,student_label,subject,category,priority,status,
+             assigned_to_uid,assigned_to_email,created_at,updated_at,
+             student_email,create_request_key
+           ) VALUES(?1,?2,?3,?4,?5,'normal','open',NULL,NULL,?6,?6,?7,?8)`
+        ).bind(ticketId, studentKey, studentLabel.slice(0, 120), cleanSubject, category, now, verifiedStudentEmail, createRequestKey),
         db.prepare(
-          `INSERT INTO student_support_messages(id, ticket_id, sender_type, sender_uid, sender_label, body, created_at)
-           VALUES(?1, ?2, 'student', NULL, ?3, ?4, ?5)`
-        ).bind(messageId, ticketId, studentLabel.slice(0, 120), cleanMessage, now),
+          `INSERT OR IGNORE INTO student_support_messages(
+             id,ticket_id,sender_type,sender_uid,sender_label,body,created_at,idempotency_key
+           ) VALUES(?1,?2,'student',?3,?4,?5,?6,?7)`
+        ).bind(messageId, ticketId, studentUid, studentLabel.slice(0, 120), cleanMessage, now, createRequestKey),
         db.prepare(
-          `INSERT INTO admin_notifications(
-             id, category, severity, title, message, target_section, target_id, is_read, created_at
-           ) VALUES(?1, 'support', ?2, ?3, ?4, 'students', ?5, 0, ?6)`
+          `INSERT OR IGNORE INTO student_support_ticket_history(
+             id,ticket_id,actor_uid,actor_type,action,from_status,to_status,message_id,created_at
+           ) VALUES(?1,?2,?3,'system','created',NULL,'open',?4,?5)`
+        ).bind(`hist_${requestSuffix}`,ticketId,studentUid,messageId,now),
+        db.prepare(
+          `INSERT OR IGNORE INTO admin_notifications(
+             id,category,severity,title,message,target_section,target_id,is_read,created_at
+           ) VALUES(?1,'support',?2,?3,?4,'students',?5,0,?6)`
         ).bind(
           notificationId,
           severity,
           `New student report: ${cleanSubject.slice(0, 120)}`,
-          `Category: ${cleanFeedbackType}\nTicket: ${ticketId}\nFrom: ${studentLabel.slice(0, 120)}\nOpen Students → Support to read the full report.`,
+          `Category: ${cleanFeedbackType}\\nTicket: ${ticketId}\\nFrom: ${studentLabel.slice(0, 120)}\\nOpen Students → Support to read the full report.`,
           ticketId,
           now
         ),
-      ]);
+      ];
+      if (studentUid) {
+        statements.push(db.prepare(
+          `INSERT OR IGNORE INTO student_support_notifications(
+             id,student_key,ticket_id,event_type,title,message,read_at,created_at
+           ) VALUES(?1,?2,?3,'ticket_created','Support request received',?4,NULL,?5)`
+        ).bind(studentNotificationId, studentKey, ticketId, `Your support request “${cleanSubject.slice(0, 120)}” was saved. Reference: ${ticketId}.`, now));
+      }
+      if (verifiedStudentEmail) {
+        statements.push(db.prepare(
+          `INSERT OR IGNORE INTO support_email_outbox(
+             id,event_key,event_type,ticket_id,recipient_email,ticket_status_snapshot,status,attempt_count,created_at,updated_at
+           ) VALUES(?1,?2,'ticket_created',?3,?4,'open','pending',0,?5,?5)`
+        ).bind(emailOutboxId, `ticket-created/${ticketId}`, ticketId, verifiedStudentEmail, now));
+      }
+      await db.batch(statements);
+
+      const persistedTicket = await db.prepare(
+        'SELECT student_key,subject,category FROM student_support_tickets WHERE id=?1 LIMIT 1'
+      ).bind(ticketId).first<{ student_key: string; subject: string; category: string }>();
+      const persistedMessage = await db.prepare(
+        'SELECT body,ticket_id,sender_type,sender_uid,idempotency_key FROM student_support_messages WHERE id=?1 AND ticket_id=?2 LIMIT 1'
+      ).bind(messageId, ticketId).first<{body:string;ticket_id:string;sender_type:string;sender_uid:string|null;idempotency_key:string|null}>();
+      if (!persistedTicket || persistedTicket.student_key !== studentKey ||
+          persistedTicket.subject !== cleanSubject || persistedTicket.category !== category ||
+          !persistedMessage || persistedMessage.body !== cleanMessage ||
+          persistedMessage.ticket_id !== ticketId || persistedMessage.sender_type !== 'student' ||
+          persistedMessage.sender_uid !== studentUid || persistedMessage.idempotency_key !== createRequestKey) {
+        return NextResponse.json({ success: false, error: 'idempotency_conflict', message: 'This support request key was already used for different content or a different account. Start a new request.' }, { status: 409 });
+      }
     } catch {
       return NextResponse.json(
         { success: false, error: 'support_persistence_failed', message: 'Your report could not be safely saved. Please retry.' },
         { status: 503 }
       );
     }
+
+    const studentEmailStatus = verifiedStudentEmail
+      ? await deliverSupportEmail(db, emailOutboxId)
+      : 'not_available';
 
     // Resolve API secret from process.env (nodejs_compat) or globalThis (worker binding)
     const resendApiKey =
@@ -451,6 +507,7 @@ Delivered by ${platformName} feedback system (https://nebnotes.pages.dev)`;
           headers: {
             Authorization: `Bearer ${resendApiKey}`,
             'Content-Type': 'application/json',
+            'Idempotency-Key': `nebnotes-support-admin/${ticketId}`,
           },
           body: JSON.stringify(emailPayload),
         });
@@ -468,6 +525,7 @@ Delivered by ${platformName} feedback system (https://nebnotes.pages.dev)`;
       success: true,
       ticketId,
       notificationEmailSent,
+      studentEmailStatus,
       message: notificationEmailSent
         ? 'Your report has been saved and staff have also received an email alert.'
         : 'Your report has been saved and is visible to staff in the Admin Student Support Centre.',

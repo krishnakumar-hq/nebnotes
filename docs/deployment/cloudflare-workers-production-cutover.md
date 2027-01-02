@@ -71,6 +71,8 @@ Add these as Worker secrets, not plaintext variables:
 - `TURNSTILE_SECRET_KEY`
 - `ANALYTICS_PSEUDONYM_PEPPER`
 - `RESEND_API_KEY`
+
+Resend's email idempotency cache is limited to 24 hours. The outbox automatically retries ambiguous network/5xx outcomes for a conservative 23-hour window. Older ambiguous sends are left failed for manual provider reconciliation; do not blindly retry them, as the provider may already have accepted the message. Pending events that have never been attempted may still be sent.
 - `GITHUB_WEBHOOK_SECRET` (only if the GitHub webhook integration is used)
 
 Do not send secret values in chat, put them in Git, or place them in build logs. Public Firebase values and `NEXT_PUBLIC_TURNSTILE_SITE_KEY` are intentionally public and are already in Wrangler configuration.
