@@ -40,7 +40,7 @@ export function StudentStudyStats() {
   useEffect(() => { void load(); }, [load]);
 
   if (loading) return (
-    <section className="grid grid-cols-1 gap-3 sm:grid-cols-3" aria-label="Study activity" aria-busy="true">
+    <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Study activity" aria-busy="true">
       {[0,1,2].map((item) => <div key={item} className="h-24 animate-pulse rounded-2xl border border-cream-200 bg-white" />)}
     </section>
   );
@@ -61,6 +61,7 @@ export function StudentStudyStats() {
     { label: 'Current Streak', value: overview.currentStreak, suffix: 'days', icon: Flame },
     { label: 'Longest Streak', value: overview.longestStreak, suffix: 'days', icon: CalendarDays },
     { label: 'Meaningful Study Days', value: overview.totalActiveDays, suffix: 'days', icon: BookOpenCheck },
+    { label: 'Lessons Completed', value: overview.lessonsCompleted, suffix: 'lessons', icon: BookOpenCheck },
   ];
 
   return (
