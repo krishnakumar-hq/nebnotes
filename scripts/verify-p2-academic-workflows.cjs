@@ -48,7 +48,7 @@ const curriculumApi = read('web/app/api/admin/curriculum-registry/route.ts');
 includes(curriculumApi, /resolveStaticSource/, 'Registry writes must be anchored to known static curriculum IDs.');
 includes(curriculumApi, /CURRICULUM_VERSION_CONFLICT/, 'Registry updates must use optimistic version checks.');
 includes(curriculumApi, /managed_curriculum_registry_history/, 'Curriculum updates must retain immutable history.');
-includes(curriculumApi, /requireReauthProof:\s*publishOrArchive/, 'Publishing/archiving registry overrides must require fresh reauthentication.');
+includes(curriculumApi, /requireAdminMutation\(reauthRequest, publishOrArchive \? 'content\.publish' : 'content\.edit'/, 'Every curriculum registry mutation must require fresh password proof.');
 const publicRegistry = read('web/app/api/curriculum/registry/route.ts');
 includes(publicRegistry, /WHERE status = 'published'/, 'Only published curriculum overrides may be public.');
 const registryReader = read('web/lib/usePublishedCurriculumOverrides.ts');
