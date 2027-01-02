@@ -95,6 +95,7 @@ assert.match(adminPortalThemeCss, /input:not\(\[type='checkbox'\]\)/, 'standalon
 assert.match(adminPortalThemeCss, /bg-\[#F5F7F5\]/, 'standalone admin dark theme maps access-page canvas surfaces');
 assert.match(adminPortalThemeCss, /bg-\[#F0F7F2\]/, 'standalone admin dark theme maps success icon surfaces');
 assert.match(adminPortalThemeCss, /text-\[#53645A\]/, 'standalone admin dark theme maps secondary admin text');
+assert.match(adminPortalThemeCss, /text-\[#4A4A4F\]/, 'administrator sign-in supporting text remains readable in dark mode');
 assert.match(adminPortalThemeCss, /text-amber-700/, 'standalone admin dark theme maps access-denied status labels');
 
 assert.match(adminPortalThemeCss, /bg-\[#0F172A\]/, 'standalone admin dark theme maps deep navy action surfaces');
