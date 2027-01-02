@@ -76,7 +76,7 @@ assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
 
 const studyStats = read('web/components/StudentStudyStats.tsx');
 assert.match(dashboard, /<StudentStudyStats\s*\/>/, 'dashboard mounts the authoritative study statistics section');
-assert.match(studyStats, /Authorization: \{ Bearer: `${token}` \}/, 'personal study statistics are requested with the authenticated Firebase token');
+assert.match(studyStats, /Authorization: `Bearer \$\{token\}`/, 'personal study statistics are requested with the authenticated Firebase token');
 assert.match(studyStats, /fetch\('\/api\/analytics\/student'/, 'study statistics come from the existing authenticated analytics API');
 assert.match(studyStats, /overview\.currentStreak/);
 assert.match(studyStats, /overview\.longestStreak/);
