@@ -31,11 +31,14 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  // Preserve the original request bytes for server-side operation binding;
+  // the handler may parse req.json()/req.text() before the authorization step.
+  const reauthRequest = req.clone();
   const ip = getClientIp(req.headers);
   if (!limiter.check(ip)) return reply({ error: 'Too many requests.' }, 429);
   const body = await req.json().catch(() => null) as Record<string, unknown> | null;
   if (!body || !['adopt', 'visibility'].includes(String(body.action))) return reply({ error: 'Invalid action.' }, 400);
-  const auth = await requireAdminMutation(req, body.action === 'adopt' ? 'content.create' : 'content.publish', {
+  const auth = await requireAdminMutation(reauthRequest, body.action === 'adopt' ? 'content.create' : 'content.publish', {
     primaryOwnerOnly: true,
     auditAction: 'csit_static_' + body.action, auditTarget: '/api/admin/csit-static-content',
   });
