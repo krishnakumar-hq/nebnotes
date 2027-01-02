@@ -196,6 +196,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  // Preserve the original request bytes for server-side operation binding;
+  // the handler may parse req.json()/req.text() before the authorization step.
+  const reauthRequest = req.clone();
   if (!limiter.check(getClientIp(req.headers))) return jsonError('Too many curriculum registry changes.', 429);
   const raw = await req.json().catch(() => null) as Record<string, unknown> | null;
   if (!raw || Array.isArray(raw)) return jsonError('A valid curriculum registry payload is required.', 400);
@@ -227,7 +230,7 @@ export async function POST(req: NextRequest) {
     version: Number(version ?? 0),
   };
   const publishOrArchive = normalized.status === 'published' || normalized.status === 'archived';
-  const auth = await requireAdminMutation(req, publishOrArchive ? 'content.publish' : 'content.edit', {
+  const auth = await requireAdminMutation(reauthRequest, publishOrArchive ? 'content.publish' : 'content.edit', {
     primaryOwnerOnly: true,
     auditAction: publishOrArchive ? 'curriculum_registry_status_change' : 'curriculum_registry_save',
     auditTarget: '/api/admin/curriculum-registry',
