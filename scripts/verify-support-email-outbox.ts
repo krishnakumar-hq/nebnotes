@@ -191,6 +191,38 @@ async function main() {
     seedOutbox('outbox-expired','ticket-created/ticket-expired','ticket-expired','processing','2000-01-01T00:00:00.000Z');
     assert.deepEqual(await deliverSupportEmailsForTicket(db,'ticket-expired',async () => Response.json({id:'email_expired_001'})),['sent']);
 
+    seedTicket('ticket-ambiguous-expired');
+    seedOutbox('outbox-ambiguous-expired','staff-reply/ticket-ambiguous-expired/msg-expired','ticket-ambiguous-expired','processing','2000-01-01T00:00:00.000Z');
+    sqlite.prepare("UPDATE support_email_outbox SET updated_at='2000-01-01T00:00:00.000Z' WHERE id='outbox-ambiguous-expired'").run();
+    let expiredAmbiguousCalls = 0;
+    assert.equal(await deliverSupportEmail(db,'outbox-ambiguous-expired',async () => {
+      expiredAmbiguousCalls += 1;
+      return Response.json({id:'must-not-send'});
+    }),'failed');
+    assert.equal(expiredAmbiguousCalls,0,'an ambiguous send is not repeated after the provider idempotency window');
+    assert.equal(sqlite.prepare('SELECT last_error_code FROM support_email_outbox WHERE id=?').get('outbox-ambiguous-expired')?.last_error_code,'idempotency_window_expired');
+    assert.equal(await deliverSupportEmail(db,'outbox-ambiguous-expired',async () => {
+      expiredAmbiguousCalls += 1;
+      return Response.json({id:'must-not-send-again'});
+    }),'failed');
+    assert.equal(expiredAmbiguousCalls,0,'a manual-review event remains blocked from automatic resend');
+
+    seedTicket('ticket-network-expired');
+    seedOutbox('outbox-network-expired','staff-reply/ticket-network-expired/msg-expired','ticket-network-expired','failed');
+    sqlite.prepare("UPDATE support_email_outbox SET last_error_code='provider_network_failure',updated_at='2000-01-01T00:00:00.000Z' WHERE id='outbox-network-expired'").run();
+    let expiredNetworkCalls = 0;
+    assert.equal(await deliverSupportEmail(db,'outbox-network-expired',async () => {
+      expiredNetworkCalls += 1;
+      return Response.json({id:'must-not-send'});
+    }),'failed');
+    assert.equal(expiredNetworkCalls,0,'an old ambiguous network failure requires manual reconciliation');
+
+    seedTicket('ticket-pending-old');
+    seedOutbox('outbox-pending-old','ticket-created/ticket-pending-old','ticket-pending-old','pending');
+    sqlite.prepare("UPDATE support_email_outbox SET created_at='2000-01-01T00:00:00.000Z',updated_at='2000-01-01T00:00:00.000Z' WHERE id='outbox-pending-old'").run();
+    assert.equal(await deliverSupportEmail(db,'outbox-pending-old',async () => Response.json({id:'email-first-send'})),'sent',
+      'an old pending event with no previous provider attempt remains safe to send');
+
     seedTicket('ticket-missing');
     seedOutbox('outbox-missing','ticket-created/ticket-missing','ticket-missing');
     sqlite.prepare('DELETE FROM student_support_tickets WHERE id=?').run('ticket-missing');

@@ -58,6 +58,35 @@ export async function deliverSupportEmail(
 ): Promise<SupportEmailStatus> {
   const now = new Date();
   const nowIso = now.toISOString();
+  const automaticRetryWindowMs = 23 * 60 * 60 * 1000; // Resend retains idempotency keys for 24 hours.
+  const previousAttempt = await db.prepare(
+    'SELECT status,updated_at,last_error_code,lease_until FROM support_email_outbox WHERE id=?1 LIMIT 1'
+  ).bind(outboxId).first<{status:string;updated_at:string;last_error_code:string|null;lease_until:string|null}>();
+  if (!previousAttempt) return 'not_available';
+  if (previousAttempt.status === 'failed' && previousAttempt.last_error_code === 'idempotency_window_expired') {
+    return 'failed';
+  }
+  const lastAttemptAt = Date.parse(previousAttempt.updated_at);
+  const leaseUntilAt = previousAttempt.lease_until ? Date.parse(previousAttempt.lease_until) : 0;
+  if (previousAttempt.status === 'processing' && Number.isFinite(leaseUntilAt) && leaseUntilAt > now.getTime()) {
+    return 'pending';
+  }
+  const ambiguousPreviousAttempt =
+    previousAttempt.status === 'processing' ||
+    (previousAttempt.status === 'failed' && (
+      previousAttempt.last_error_code === 'provider_network_failure' ||
+      /^provider_http_5\d{2}$/.test(previousAttempt.last_error_code || '')
+    ));
+  const retryWindowExpired = !Number.isFinite(lastAttemptAt) ||
+    now.getTime() - lastAttemptAt >= automaticRetryWindowMs;
+  if (ambiguousPreviousAttempt && retryWindowExpired) {
+    await db.prepare(
+      `UPDATE support_email_outbox
+          SET status='failed',lease_until=NULL,last_error_code='idempotency_window_expired',updated_at=?1
+        WHERE id=?2 AND status IN ('processing','failed')`
+    ).bind(nowIso,outboxId).run();
+    return 'failed';
+  }
   const leaseUntil = new Date(now.getTime() + 120_000).toISOString();
   const claimed = await db.prepare(
     `UPDATE support_email_outbox
