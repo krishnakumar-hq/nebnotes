@@ -45,7 +45,11 @@ function notifyLearningSyncMutation(input: {
   payload: Record<string, unknown>;
   deleted?: boolean;
 }) {
-  if (typeof window === 'undefined') return;
+  if (
+    typeof window === 'undefined' ||
+    typeof window.dispatchEvent !== 'function' ||
+    typeof CustomEvent === 'undefined'
+  ) return;
   window.dispatchEvent(new CustomEvent('nebnotes:learning-mutation', {
     detail: { ...input, deleted: input.deleted === true },
   }));
