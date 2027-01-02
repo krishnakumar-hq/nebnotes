@@ -153,10 +153,14 @@ async function run() {
   assert.match(authContextSource, /accountStatus: 'active'/, 'new student profiles explicitly initialize active status');
   assert.doesNotMatch(authContextSource, /data\.accountStatus === undefined[\s\S]{0,500}accountStatus:\s*'active'/, 'legacy accounts are not client-promoted to active');
   // Status changes use a fail-closed order and verify both stores after each operation.
-  const statusWorkflow = studentRouteSource.slice(
-    studentRouteSource.indexOf('if (accountStatusAction)'),
-    studentRouteSource.indexOf("  const nowIso = new Date().toISOString();", studentRouteSource.indexOf('if (accountStatusAction)'))
+  const accountStatusWorkflowStart = studentRouteSource.indexOf('if (accountStatusAction)');
+  const accountStatusWorkflowEnd = studentRouteSource.indexOf(
+    '\\n  }\\n\\n  const nowIso = new Date().toISOString();',
+    accountStatusWorkflowStart
   );
+  assert.ok(accountStatusWorkflowStart >= 0 && accountStatusWorkflowEnd > accountStatusWorkflowStart,
+    'the explicit account-status workflow must be present and have a clear end boundary');
+  const statusWorkflow = studentRouteSource.slice(accountStatusWorkflowStart, accountStatusWorkflowEnd);
   const activationBlock = statusWorkflow.slice(
     statusWorkflow.indexOf("if (desiredStatus === 'active')"),
     statusWorkflow.indexOf("} else {", statusWorkflow.indexOf("if (desiredStatus === 'active')"))
