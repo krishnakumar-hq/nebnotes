@@ -390,6 +390,8 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  // Preserve the raw method, query and body for the exact one-use proof binding.
+  const reauthRequest = req.clone();
   const ip = getClientIp(req.headers);
   if (!adminWriteLimiter.check(ip)) {
     return NextResponse.json(

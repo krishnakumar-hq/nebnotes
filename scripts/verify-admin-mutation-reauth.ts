@@ -132,6 +132,10 @@ function verifyRouteCoverage() {
     const permissionChecks = source.match(/\b(?:requirePermission|requireAdminMutation)\s*\(/g)?.length ?? 0;
     const ownerOnlyChecks = source.match(/primaryOwnerOnly:\s*true/g)?.length ?? 0;
     assert.equal(ownerOnlyChecks, permissionChecks, `${relative}: every permission guard must bind to the server-authoritative primary owner`);
+    if (source.includes('requireAdminMutation(reauthRequest')) {
+      assert.match(source, /const\s+reauthRequest\s*=\s*req\.clone\(\)/,
+        `${relative}: proof binding must clone the untouched Request before parsing its body`);
+    }
 
     const hasMutationMethod = /export\s+async\s+function\s+(?:POST|PUT|PATCH|DELETE)\s*\(/.test(source);
     if (hasMutationMethod && !protocolExceptions.has(relative)) {
