@@ -128,14 +128,19 @@ const representativeResponsiveRoutes = Array.from(new Set([
 
 const responsiveWidths = [
   { name: 'small-mobile', width: 320 },
+  { name: 'mobile-360', width: 360 },
   { name: 'mobile-375', width: 375 },
   { name: 'mobile-390', width: 390 },
+  { name: 'mobile-430', width: 430 },
+  { name: 'mobile-480', width: 480 },
   { name: 'mobile-boundary', width: 481 },
+  { name: 'tablet-boundary-640', width: 640 },
   { name: 'tablet', width: 768 },
   { name: 'small-laptop', width: 1024 },
   { name: 'laptop-boundary', width: 1199 },
   { name: 'desktop', width: 1280 },
   { name: 'wide-desktop', width: 1440 },
+  { name: 'ultra-wide', width: 1920 },
 ];
 
 async function expectNoPageOverflow(page: Page, route: string, width: number) {
@@ -237,7 +242,7 @@ test('the compact site header uses the accessible drawer below desktop width', a
   const primaryNavigation = page.getByRole('navigation', { name: 'Primary navigation' });
   const tabletNavigation = page.getByRole('navigation', { name: 'Tablet primary navigation' });
 
-  for (const width of [320, 360, 375, 430, 480, 481, 767, 768, 1023, 1024, 1199]) {
+  for (const width of [320, 360, 375, 430, 480, 481, 640, 767, 768, 1023, 1024, 1199]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(drawerButton, `Drawer trigger should be available at ${width}px`).toBeVisible();
     await expect(primaryNavigation).toBeHidden();
@@ -271,7 +276,7 @@ test('the compact site header uses the accessible drawer below desktop width', a
     await expectNoPageOverflow(page, '/', width);
   }
 
-  for (const width of [1280, 1440]) {
+  for (const width of [1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(primaryNavigation, `Desktop navigation should be visible at ${width}px`).toBeVisible();
     await expect(drawerButton).toBeHidden();
