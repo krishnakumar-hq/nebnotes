@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ContactPage() {
   const page = await getPublishedManagedWebsitePage('contact');
   return <>
-    {page && <main className="min-h-0 bg-white px-4 py-8 sm:px-6 lg:px-8">
+    {page && <main className="neb-page-shell min-h-0 bg-white px-4 py-8 sm:px-6 lg:px-8">
       <WebsitePageRenderer page={page} />
     </main>}
     <ContactPageFallback />
