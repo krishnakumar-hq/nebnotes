@@ -511,6 +511,9 @@ export class D1MediaStorageAdapter implements MediaStorageAdapter {
     if (session.status !== 'open') {
       throw new MediaStorageError('Upload session is already closed.', 409, 'UPLOAD_SESSION_CLOSED');
     }
+    if (new Date(session.expires_at).getTime() < Date.now()) {
+      throw new MediaStorageError('Upload session has expired.', 410, 'UPLOAD_SESSION_EXPIRED');
+    }
 
     const stats = await this.db
       .prepare(
