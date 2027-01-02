@@ -311,6 +311,11 @@ html[data-theme="dark"] [class~="text-[#2E7D32]"],
 html[data-theme="dark"] [class~="text-[#21652A]"] { color: #91d392 !important; }
 html[data-theme="dark"] [class~="text-[#0071E3]"],
 html[data-theme="dark"] [class~="text-[#005A96]"] { color: #83c2ff !important; }
+/* Tailwind sky text also needs a light foreground on custom dark chapter surfaces. */
+html[data-theme="dark"] [class~="text-sky-600"],
+html[data-theme="dark"] [class~="text-sky-700"],
+html[data-theme="dark"] [class~="text-sky-800"],
+html[data-theme="dark"] [class~="text-sky-900"] { color: #BFE4FF !important; }
 html[data-theme="dark"] [class~="border-[#E5E5EA]"],
 html[data-theme="dark"] [class~="border-[#D2D2D7]"],
 html[data-theme="dark"] [class~="border-[#D5E0D7]"],
