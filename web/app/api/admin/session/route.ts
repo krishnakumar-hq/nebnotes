@@ -32,12 +32,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const expiresAt = typeof auth.authTime === 'number'
-      ? undefined
-      : undefined;
-    void expiresAt;
     const tokenParts = match[1].split('.');
-    const claims = JSON.parse(Buffer.from(tokenParts[1], 'base64url').toString('utf8')) as { exp?: number };
+    const base64Payload = tokenParts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const claims = JSON.parse(atob(base64Payload)) as { exp?: number };
     const maxAge = Math.min(3600, (typeof claims.exp === 'number' ? claims.exp : 0) - Math.floor(Date.now() / 1000));
     if (maxAge < 1) {
       return NextResponse.json({ error: 'The Firebase session has expired.' }, { status: 401, headers: NO_STORE });
