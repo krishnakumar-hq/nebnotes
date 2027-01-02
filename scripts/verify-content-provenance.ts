@@ -63,11 +63,15 @@ assert.doesNotMatch(getPaperTypeLabel('neb_official_sample'), /official/i);
 
 const modelPage = read('web/app/model-papers/page.tsx');
 const subjectPage = read('web/app/subjects/page.tsx');
-const aboutPage = read('web/app/about/page.tsx');
-const termsPage = read('web/app/terms/page.tsx');
+const aboutPage = read('web/app/about/AboutPageFallback.tsx');
+const aboutRoute = read('web/app/about/page.tsx');
+const termsPage = read('web/app/terms/TermsPageFallback.tsx');
+const termsRoute = read('web/app/terms/page.tsx');
 const footer = read('web/components/Footer.tsx');
-const contactPage = read('web/app/contact/page.tsx');
-const contributePage = read('web/app/contribute-notes/page.tsx');
+const contactPage = read('web/app/contact/ContactPageFallback.tsx');
+const contactRoute = read('web/app/contact/page.tsx');
+const contributePage = read('web/app/contribute-notes/ContributeNotesPageFallback.tsx');
+const contributeRoute = read('web/app/contribute-notes/page.tsx');
 const provenanceCard = read('web/components/ProvenanceCard.tsx');
 
 assert.doesNotMatch(modelPage, /Official Source/);
@@ -91,6 +95,8 @@ assert.doesNotMatch(termsPage, /CollegeNP|Hupen|ReadersNepal/i, 'Public terms do
 assert.match(termsPage, /Sending a file does not transfer copyright ownership/i);
 assert.match(termsPage, /confirm publication permission and preferred public credit with the contributor in writing/i);
 assert.match(termsPage, /Copyright and source-correction requests/i);
+assert.match(aboutRoute, /AboutPageFallback/);
+assert.match(termsRoute, /TermsPageFallback/);
 assert.doesNotMatch(footer, /Original code, notes, and design belong to NEB Notes Nepal/i);
 assert.ok(footer.includes('href="/contribute-notes"'), 'Footer contribution CTA opens the dedicated contribution page');
 assert.ok(footer.includes('href="/contact#contact-neb-notes"'), 'Footer Contact links target only the Contact page');
@@ -113,6 +119,8 @@ assert.match(contactPage, /Student Feedback & Suggestions/);
 assert.match(contactPage, /id="contact-form"/);
 assert.doesNotMatch(contactPage, /Email Your Contribution|Community Contributions/i, 'Contact page contains no contribution content');
 assert.match(contributePage, /Nothing is published automatically/);
+assert.match(contactRoute, /ContactPageFallback/);
+assert.match(contributeRoute, /ContributeNotesPageFallback/);
 assert.doesNotMatch(contributePage, /type="file"/i, 'Contribution workflow does not add direct file uploads');
 assert.match(termsPage, /Prepared by \[Name\]/);
 assert.match(termsPage, /Submitted by \[Name\]/);

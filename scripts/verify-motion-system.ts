@@ -29,7 +29,8 @@ const community = read('web/app/community/page.tsx');
 const profile = read('web/app/profile/page.tsx');
 const register = read('web/app/auth/register/RegisterClient.tsx');
 const verifyEmail = read('web/app/auth/verify-email/page.tsx');
-const contact = read('web/app/contact/page.tsx');
+const contact = read('web/app/contact/ContactPageFallback.tsx');
+const contactRoute = read('web/app/contact/page.tsx');
 
 assert.match(primitives, /export function NumberOdometer/);
 assert.match(primitives, /export function DurationOdometer/);
@@ -145,6 +146,7 @@ assert.match(verifyEmail, /emailVerified/);
 assert.match(contact, /TurnstileWidget/);
 assert.match(contact, /if \(!turnstileToken\)/);
 assert.match(contact, /disabled=\{isSubmitting \|\| !turnstileToken\}/);
+assert.match(contactRoute, /ContactPageFallback/, 'Contact route continues to render the verified form and Turnstile fallback');
 assert.match(analytics, /Authorization: `Bearer \$\{token\}`/);
 assert.match(analytics, /NumberOdometer/);
 assert.match(analytics, /DurationOdometer seconds=\{kpiStudySeconds\}/);

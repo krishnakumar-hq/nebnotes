@@ -154,10 +154,14 @@ function runVerification() {
   assert(footerCode.includes('href="/contact#contact-neb-notes"'), 'Footer Contact links target the Contact page');
   assert(footerCode.includes('href="/contribute-notes"'), 'Footer contribution link opens its own page');
   assert(footerCode.includes('<SocialLinks variant="footer" showLabels />'), 'Footer visibly renders labelled social links');
-  const contactPageCode = fs.readFileSync(path.join(__dirname, '../web/app/contact/page.tsx'), 'utf8');
-  const contributePageCode = fs.readFileSync(path.join(__dirname, '../web/app/contribute-notes/page.tsx'), 'utf8');
+  const contactPageCode = fs.readFileSync(path.join(__dirname, '../web/app/contact/ContactPageFallback.tsx'), 'utf8');
+  const contactRouteCode = fs.readFileSync(path.join(__dirname, '../web/app/contact/page.tsx'), 'utf8');
+  const contributePageCode = fs.readFileSync(path.join(__dirname, '../web/app/contribute-notes/ContributeNotesPageFallback.tsx'), 'utf8');
+  const contributeRouteCode = fs.readFileSync(path.join(__dirname, '../web/app/contribute-notes/page.tsx'), 'utf8');
   const homeClientCode = fs.readFileSync(path.join(__dirname, '../web/app/HomeClient.tsx'), 'utf8');
   const navbarCode = fs.readFileSync(path.join(__dirname, '../web/components/Navbar.tsx'), 'utf8');
+  assert(contactRouteCode.includes('ContactPageFallback'), 'Contact route retains its verified fallback');
+  assert(contributeRouteCode.includes('FallbackPage'), 'Contribute route retains its verified fallback');
   assert(contactPageCode.includes('Contact NEB Notes Nepal'), 'Contact page retains its own heading');
   assert(contactPageCode.includes('Student Feedback & Suggestions') && contactPageCode.includes('id="contact-form"'), 'Contact page retains the feedback form');
   assert(contactPageCode.includes('<SocialLinks variant="contact" />'), 'Contact page retains official social accounts');

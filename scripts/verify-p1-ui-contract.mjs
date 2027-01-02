@@ -14,7 +14,7 @@ const profile = read('web/app/profile/page.tsx');
 const dashboard = read('web/app/dashboard/DashboardClient.tsx');
 
 const pageFiles = [
-  'web/app/about/page.tsx',
+  'web/app/about/AboutPageFallback.tsx',
   'web/app/community/page.tsx',
   'web/app/guides/page.tsx',
   'web/app/study-tools/page.tsx',
@@ -47,6 +47,10 @@ for (const selector of [
 for (const file of pageFiles) {
   assert.match(read(file), /neb-page-shell/, file + ' uses the shared responsive page shell');
 }
+
+const aboutRoute = read('web/app/about/page.tsx');
+assert.match(aboutRoute, /FallbackPage/, 'About route preserves the original responsive fallback');
+assert.match(aboutRoute, /WebsitePageRenderer/, 'About route supports approved managed page content through the shared renderer');
 
 assert.match(gradeDirectory, /neb-grade-page/, 'Grades 6–12 directory keeps the shared grade template');
 assert.match(gradeDetail, /HIGHER_SECONDARY_STREAMS/, 'academic pathways remain data-defined');

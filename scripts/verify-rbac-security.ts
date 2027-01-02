@@ -66,6 +66,22 @@ function assertEveryAdminApiIsOwnerOnly() {
       continue;
     }
 
+    if (relative === 'website-pages/route.ts') {
+      // Website Pages delegates content tasks without bypassing server RBAC or reauthentication.
+      assert.equal(source.match(/requirePermission\(/g)?.length ?? 0, 1,
+        'Website Pages GET must require content.read');
+      assert.equal(source.match(/requireAdminMutation\(/g)?.length ?? 0, 3,
+        'Website Pages POST/PUT/PATCH must require fresh reauthentication');
+      assert.match(source, /requirePermission\(req\.headers, 'content\.read'/);
+      assert.match(source, /'content\.create'/);
+      assert.match(source, /'content\.edit'/);
+      assert.match(source, /'content\.review'/);
+      assert.match(source, /'content\.publish'/);
+      assert.doesNotMatch(source, /primaryOwnerOnly:\s*true/,
+        'Delegated CMS permissions must not be converted to owner-only access');
+      continue;
+    }
+
     const checks = source.match(/(?:requirePermission|requireAdminMutation)\(/g)?.length ?? 0;
     const ownerOnly = source.match(/primaryOwnerOnly:\s*true/g)?.length ?? 0;
     assert.equal(ownerOnly, checks, `${relative} must enforce primary owner on every permission check`);
