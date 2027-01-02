@@ -424,7 +424,12 @@ async function run() {
   assert.match(schoolMgr, /userHasGoogleCredential/);
   assert.match(calMgr, /userHasGoogleCredential/);
   assert.match(mutationProvider, /userHasGoogleCredential/);
-  assert.match(reauthClient, /reauthenticateWithPopup\\(user, new GoogleAuthProvider\\(\\)\\)/);
+  assert.match(reauthClient, /const googleReauthPromise = hasPassword\\s*\\?\\s*null\\s*:\\s*reauthenticateWithPopup\\(user, new GoogleAuthProvider\\(\\)\\)/);
+  assert.ok(
+    reauthClient.indexOf('const googleReauthPromise') < reauthClient.indexOf("const challengeRes = await fetch('/api/admin/reauth/challenge'"),
+    'Google provider reauthentication must begin before awaiting the challenge request so browser user activation is preserved.'
+  );
+  assert.match(reauthClient, /await googleReauthPromise/);
 
   console.log('PASS: Operation-bound Firebase provider proofs, replay/expiry/cross-operation checks, RBAC, and UI checks passed.');
 }
