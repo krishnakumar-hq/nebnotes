@@ -76,9 +76,9 @@ export async function GET(req: NextRequest) {
         .bind(ticketId).first<{ id: string }>();
       if (!ticketExists) return NextResponse.json({ error: 'Support ticket was not found.' }, { status: 404, headers: HEADERS });
       const [messages, history] = await Promise.all([
-        db.prepare('SELECT id, ticket_id, sender_type, sender_uid, sender_label, body, created_at FROM student_support_messages WHERE ticket_id=?1 ORDER BY created_at ASC LIMIT 500')
+        db.prepare('SELECT id, ticket_id, sender_type, sender_uid, sender_label, body, created_at FROM student_support_messages WHERE ticket_id=?1 ORDER BY created_at ASC')
           .bind(ticketId).all<Record<string, unknown>>(),
-        db.prepare('SELECT id,actor_type,action,from_status,to_status,created_at FROM student_support_ticket_history WHERE ticket_id=?1 ORDER BY created_at ASC LIMIT 500')
+        db.prepare('SELECT id,actor_type,action,from_status,to_status,created_at FROM student_support_ticket_history WHERE ticket_id=?1 ORDER BY created_at ASC')
           .bind(ticketId).all<Record<string, unknown>>(),
       ]);
       return NextResponse.json({ configured: true, messages: messages.results ?? [], history: history.results ?? [] }, { headers: HEADERS });

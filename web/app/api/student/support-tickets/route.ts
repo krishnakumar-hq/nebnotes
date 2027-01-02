@@ -66,11 +66,11 @@ export async function GET(req: NextRequest) {
       const [messages, history] = await Promise.all([
         db.prepare(
           "SELECT id,sender_type,sender_label,body,created_at FROM student_support_messages " +
-          "WHERE ticket_id=?1 AND sender_type IN ('student','admin') ORDER BY created_at ASC LIMIT 500"
+          "WHERE ticket_id=?1 AND sender_type IN ('student','admin') ORDER BY created_at ASC"
         ).bind(ticketId).all<Record<string, unknown>>(),
         db.prepare(
           "SELECT id,actor_type,action,from_status,to_status,created_at FROM student_support_ticket_history " +
-          "WHERE ticket_id=?1 ORDER BY created_at ASC LIMIT 500"
+          "WHERE ticket_id=?1 ORDER BY created_at ASC"
         ).bind(ticketId).all<Record<string, unknown>>(),
       ]);
       return NextResponse.json({ ticket, messages: messages.results || [], history: history.results || [] }, { headers: HEADERS });
@@ -79,7 +79,7 @@ export async function GET(req: NextRequest) {
       'SELECT t.id,t.subject,t.category,t.priority,t.status,t.created_at,t.updated_at,t.resolved_at,' +
       "(SELECT COUNT(*) FROM student_support_messages m WHERE m.ticket_id=t.id AND m.sender_type IN ('student','admin')) AS message_count, " +
       "(SELECT COUNT(*) FROM student_support_notifications n WHERE n.ticket_id=t.id AND n.student_key=t.student_key AND n.read_at IS NULL AND n.event_type IN ('staff_reply','ticket_resolved')) AS has_new_reply " +
-      'FROM student_support_tickets t WHERE t.student_key=?1 ORDER BY t.updated_at DESC LIMIT 50'
+      'FROM student_support_tickets t WHERE t.student_key=?1 ORDER BY t.updated_at DESC'
     ).bind(auth.studentKey).all<Record<string, unknown>>();
     return NextResponse.json({ tickets: rows.results || [] }, { headers: HEADERS });
   } catch (error) {
