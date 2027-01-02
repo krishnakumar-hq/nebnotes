@@ -132,6 +132,7 @@ assert.match(adminPortalThemeShell, /aria-pressed=\{theme === 'dark'\}/, 'standa
 assert.match(adminPortalThemeCss, /\.root\[data-admin-theme='dark'\]/, 'standalone admin routes have an isolated dark theme');
 assert.match(adminPortalThemeCss, /input:not\(\[type='checkbox'\]\)/, 'standalone admin dark theme covers form controls');
 assert.match(adminPortalThemeCss, /bg-\[#F5F7F5\]/, 'standalone admin dark theme maps access-page canvas surfaces');
+assert.match(adminPortalThemeCss, /bg-\\\[#F5F5F7\\\]\\/70/, 'standalone admin dark theme maps the translucent Turnstile surface');
 assert.match(adminPortalThemeCss, /bg-\[#F0F7F2\]/, 'standalone admin dark theme maps success icon surfaces');
 assert.match(adminPortalThemeCss, /text-\[#53645A\]/, 'standalone admin dark theme maps secondary admin text');
 assert.match(adminPortalThemeCss, /text-\[#4A4A4F\]/, 'administrator sign-in supporting text remains readable in dark mode');
@@ -161,6 +162,7 @@ assert.match(developerThemeShell, /data-developer-theme=\{theme\}/, 'developer p
 assert.match(developerThemeShell, /aria-pressed=\{theme === 'dark'\}/, 'developer theme control exposes its pressed state');
 assert.match(developerThemeCss, /\.root\[data-developer-theme='dark'\]/, 'developer portal includes a dark theme');
 assert.match(developerThemeCss, /prefers-reduced-motion:\s*reduce/, 'developer portal respects reduced-motion preferences');
+assert.match(developerThemeCss, /bg-\\\[#F5F5F7\\\]\\/70/, 'developer dark theme maps the translucent Turnstile surface');
 assert.match(developerThemeCss, /site-breadcrumb__current/, 'developer dark theme maps shared breadcrumb labels');
 assert.match(developerThemeCss, /outline: 3px solid var\(--developer-focus\)/, 'developer controls keep visible keyboard focus in both themes');
 for (const width of [320, 360, 375, 390, 430, 480, 481, 640, 768, 1024, 1199, 1280, 1440, 1920]) {
