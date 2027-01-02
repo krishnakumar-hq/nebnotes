@@ -143,6 +143,7 @@ assert.match(adminPortalThemeCss, /site-breadcrumb__current/, 'standalone admin 
 assert.match(adminPortalThemeCss, /outline: 3px solid var\(--admin-portal-focus\)/, 'standalone admin controls keep visible keyboard focus in both themes');
 
 assert.match(adminPortalThemeCss, /bg-\[#0F172A\]/, 'standalone admin dark theme maps deep navy action surfaces');
+assert.match(adminPortalThemeCss, /\.bg-slate-900/, 'administrator profile primary action surfaces use the dark green palette');
 assert.match(adminPortalThemeCss, /text-amber-950/, 'standalone admin dark theme preserves credential warning readability');
 assert.match(adminPortalThemeCss, /text-emerald-600/, 'standalone admin dark theme maps success indicators');
 assert.match(developerThemeCss, /text-rose-900/, 'developer dark theme maps high-severity diagnostic text');
