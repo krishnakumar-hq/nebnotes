@@ -7,6 +7,9 @@
  */
 export const ADMIN_SECTION_ROUTE_ALIASES = {
   overview: 'overview',
+  'website-pages': 'pages',
+  'page-manager': 'pages',
+  pages: 'pages',
   'command-centre': 'overview',
   analytics: 'analytics',
   'learning-analytics': 'analytics',
