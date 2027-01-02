@@ -1,31 +1,28 @@
 import type { Metadata } from 'next';
-import { Breadcrumb } from '../../components/Breadcrumb';
+import { WebsitePageRenderer } from '../../components/website/WebsitePageRenderer';
+import { getPublishedManagedWebsitePage } from '../../lib/managedWebsitePagesServer';
+import FallbackPage from './TermsPageFallback';
 
-export const metadata: Metadata = {
-  title: 'Terms and Conditions | NEB Notes Nepal',
-  description: 'Terms for using NEB Notes Nepal school and TU B.Sc. CSIT learning resources.',
-  alternates: { canonical: '/terms' },
-};
+export const dynamic = 'force-dynamic';
 
-const terms = [
-  ['1. Platform and educational purpose', 'NEB Notes Nepal provides school learning resources for Grades 6–12 and a TU B.Sc. CSIT portal, together with account features and study tools. Materials support learning and do not replace official curriculum documents, instructor guidance, examination notices or professional advice.'],
-  ['2. Accounts and responsibilities', 'You must provide information you are permitted to use, keep your sign-in details private, and promptly report suspected account misuse. Parents or guardians should supervise younger students where appropriate. You are responsible for activity performed through your account, subject to applicable law and provider security controls.'],
-  ['3. Permitted use', 'You may access and use the service for personal, educational and classroom study. You may quote or share materials only where the relevant rights and attribution permit it. Respect copyrights, privacy, access controls and the terms of external providers.'],
-  ['4. Prohibited activity', 'Do not attempt to bypass authentication or rate limits, access another person’s records, scrape or overload the service, upload malware, interfere with security controls, impersonate another person, or use the service to harass, defraud or infringe others’ rights.'],
-  ['5. Content origins, ownership and attribution', 'NEB Notes Nepal contains mixed-origin educational material. Depending on the resource, material may be independently prepared, adapted, compiled, re-edited, reorganised, translated, supplemented or linked using textbooks, examination papers, school materials, TU / CDCSIT materials, CDC / NEB documents and third-party publications or websites. Not all published text, questions, explanations, images or documents are original to NEB Notes Nepal or owned by the platform operator. Original authors, publishers, schools, universities, examination bodies and other applicable rights holders retain rights in their respective underlying works. Editing, formatting, compiling, adding explanations or preparing solutions does not by itself transfer copyright in the underlying material. NEB Notes Nepal claims rights only in original contributions for which it actually holds the applicable rights. A source label is an attribution aid; it is not a licence, permission grant, endorsement or proof that a document is official.'],
-  ['6. Official and third-party sources', 'A document is described as official only where its issuing institution and the relevant document source have been checked. A file or page hosted on an external website is identified as a third-party source unless its issuing institution and official origin are independently established. The hosting website is not automatically the original author, publisher or issuing authority. NEB, CDC, TU and CDCSIT attribution is retained where the relevant document or source supports it. A general NEB, CDC, TU, CDCSIT or government homepage is a portal link, not direct evidence for a particular paper or textbook. File names and page titles alone do not establish the issuer, accuracy, licence or permission to republish. Where the exact source cannot be confirmed, the source status may be described as unverified.'],
-  ['7. Source code, design and reuse', 'The NEB Notes Nepal GitHub repository is publicly viewable, but the original project source code and design are marked UNLICENSED and are not released under an open-source licence. Public visibility is not a permission grant. Do not copy, adapt, redistribute, rehost or commercially use project code, design or original editorial contributions without permission from the applicable rights holder. Third-party packages, curriculum materials, images, fonts, textbooks, examination papers and other external works remain subject to their own licences and rights.'],
-  ['8. Accuracy, review and availability', 'Educational material may contain errors, adaptations or outdated references. The presence of an editorial label does not mean that every resource has been independently reviewed by a teacher or subject specialist. A named author or reviewer is identified only where the contribution or review can be substantiated and public attribution is appropriate. Students should verify important academic requirements and examination information with the issuing institution. Features, resources and external services may change or be temporarily unavailable.'],
-  ['9. External providers and links', 'Sign-in, hosting, databases, CAPTCHA, email and optional analytics may rely on external providers. External websites and services have their own terms and privacy practices. NEB Notes Nepal does not control their availability or content.'],
-  ['10. Copyright and source-correction requests', 'A copyright owner or authorised representative who believes material on this platform is used without permission may contact nebnotes1@gmail.com. Include the exact NEB Notes Nepal page or resource URL; identify the work concerned; explain your relationship to the rights holder and provide reasonable supporting information; identify the material you believe is affected; and provide a contact address for follow-up. Source corrections may also be requested where a document is incorrectly labelled official, attributed to the wrong institution, or linked to an unrelated homepage. We review requests and may seek clarification, correct attribution or source labels, restrict access while a concern is assessed, or remove material where appropriate. Sending a request does not guarantee a particular outcome, and this notice does not replace any rights or remedies available under applicable law.'],
-  ['11. Community contributions, publication and account actions', 'To contribute study notes or other learning material, use the dedicated Contribute Notes page to send the files or links directly by email; the website does not automatically publish submissions. Every contribution is reviewed before it is considered for publication. We may check accuracy, originality, source attribution and permission, and may make careful formatting or presentation edits while preserving the contributor’s meaning. We will confirm publication permission and preferred public credit with the contributor in writing before publishing. Sending a file does not transfer copyright ownership and does not, by itself, give NEB Notes Nepal permission to publish it. Contributors retain the rights they hold. Any permission to reproduce, format, edit for presentation, display or distribute an accepted contribution will be limited to what the contributor expressly confirms and only to material they own or are authorised to license; a contributor cannot grant rights in someone else’s textbook, paper, image or other work. Public credit is shown only in an agreed form and reflects the contributor’s actual role: for example, “Prepared by [Name]” only for a verified creator, “Submitted by [Name]” for a person who only submits material, a preferred display name or anonymous community credit. Private email addresses, phone numbers and personal identifiers are not published as contributor credits. We may decline material that is inaccurate, unauthorised, incomplete or unsuitable for the platform. Access may be restricted when reasonably needed to address abuse, security risks, legal obligations or material violations of these terms. Account deletion requests can be submitted through available profile controls or by contacting support.'],
-  ['12. Contact, effective date and review', 'Questions about these terms, attribution or copyright concerns can be sent to nebnotes1@gmail.com. Effective and reviewed: 27 December 2026. This page is a service notice, not a legal opinion or a guarantee of copyright compliance. It has not received jurisdiction-specific legal review; obtain qualified local legal advice where that review is required.'],
-];
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getPublishedManagedWebsitePage('terms');
+  if (!page) return {
+    title: 'Terms and Conditions | NEB Notes Nepal',
+    description: 'Terms for using NEB Notes Nepal school and TU B.Sc. CSIT learning resources.',
+    alternates: { canonical: '/terms' },
+  };
+  return {
+    title: page.title + ' | NEB Notes Nepal',
+    description: page.description || undefined,
+    alternates: { canonical: '/terms' },
+  };
+}
 
-export default function TermsPage() {
-  return <main className="mx-auto min-h-screen max-w-4xl space-y-7 bg-white px-4 py-10 sm:px-6 lg:px-8">
-    <Breadcrumb items={[{ label: 'Terms and Conditions' }]} />
-    <header className="border-b border-[#E5E5EA] pb-6"><p className="text-xs font-bold uppercase tracking-wider text-[#2E7D32]">Using the learning platform</p><h1 className="mt-2 text-3xl font-bold tracking-tight text-[#1D1D1F] sm:text-4xl">Terms and Conditions</h1><p className="mt-3 text-sm leading-relaxed text-[#555]">These terms describe basic expectations when using NEB Notes Nepal, including how mixed-origin learning materials and third-party sources are represented.</p></header>
-    <div className="space-y-6 text-sm leading-7 text-[#303038]">{terms.map(([title, body]) => <section key={title}><h2 className="text-lg font-bold text-[#1D1D1F]">{title}</h2><p className="mt-2">{body}</p></section>)}</div>
+export default async function ManagedInformationalPage() {
+  const page = await getPublishedManagedWebsitePage('terms');
+  if (!page) return <FallbackPage />;
+  return <main className="neb-page-shell min-h-[60vh] bg-white px-4 py-10 sm:px-6 lg:px-8">
+    <WebsitePageRenderer page={page} />
   </main>;
 }

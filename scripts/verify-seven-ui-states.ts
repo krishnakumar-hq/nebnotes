@@ -24,7 +24,9 @@ const profile = read('web/app/auth/complete-profile/page.tsx');
 const login = read('web/app/auth/login/LoginClient.tsx');
 const register = read('web/app/auth/register/RegisterClient.tsx');
 const signInCard = read('web/components/ui/sign-in-card-2.tsx');
-const contact = read('web/app/contact/page.tsx');
+const contact = read('web/app/contact/ContactPageFallback.tsx');
+const contactRoute = read('web/app/contact/page.tsx');
+assert.match(contactRoute, /ContactPageFallback/);
 const verifyEmail = read('web/app/auth/verify-email/page.tsx');
 
 assert.match(empty, /export function EmptyState/);

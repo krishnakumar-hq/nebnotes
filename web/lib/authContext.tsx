@@ -402,35 +402,56 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     fields: Record<string, unknown>
   ): Promise<void> => {
     const userDocRef = doc(db, 'users', targetUser.uid);
+    // Account-control fields are server-owned even when a profile is being
+    // created. Never accept them from a client-supplied profile update.
+    const {
+      uid: _u,
+      role: _r,
+      phoneVerified: _pv,
+      createdAt: _ca,
+      email: _em,
+      accountStatus: _accountStatus,
+      accountStatusUpdatedAt: _accountStatusUpdatedAt,
+      ...safeFields
+    } = fields;
+
     // A failed read is not proof that an account document is missing. Propagate
     // Firestore errors instead of replacing an existing profile with a baseline.
     const snap = await getDoc(userDocRef);
     if (snap.exists()) {
-      const {
-        uid: _u,
-        role: _r,
-        phoneVerified: _pv,
-        createdAt: _ca,
-        email: _em,
-        ...safeFields
-      } = fields;
       await updateDoc(userDocRef, removeUndefined(safeFields));
-    } else {
-      const baseline = createBaselineProfile(targetUser);
-      await setDoc(
+      return;
+    }
+
+    // A missing profile is not permission to recreate an active Firestore
+    // account. Check the authoritative D1 account-control row before every
+    // create path, including profile edits and study-activity writes.
+    await assertStudentProfileBootstrapAllowed(targetUser);
+
+    const baseline = createBaselineProfile(targetUser);
+    await runTransaction(db, async (transaction) => {
+      const latestSnapshot = await transaction.get(userDocRef);
+      if (latestSnapshot.exists()) {
+        // Another profile flow may have won the race. Apply only user-editable
+        // fields and preserve the server-controlled account state.
+        transaction.update(userDocRef, removeUndefined(safeFields));
+        return;
+      }
+      transaction.set(
         userDocRef,
         removeUndefined({
           ...baseline,
-          ...fields,
+          ...safeFields,
           uid: targetUser.uid,
           role: 'student' as const,
           accountStatus: 'active',
           accountStatusUpdatedAt: new Date().toISOString(),
           phoneVerified: false,
           createdAt: baseline.createdAt,
-        })
+        }),
+        { merge: true }
       );
-    }
+    });
   };
 
   useEffect(() => {

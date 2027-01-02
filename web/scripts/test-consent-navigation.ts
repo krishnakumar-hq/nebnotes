@@ -51,8 +51,10 @@ const gradeExplorer = read('web/components/3d/GradeExplorer3D.tsx');
 const gradesIndex = read('web/app/grades/page.tsx');
 
 const contact = read('web/app/api/contact/route.ts');
-const contactPage = read('web/app/contact/page.tsx');
-const contributePage = read('web/app/contribute-notes/page.tsx');
+const contactPage = read('web/app/contact/ContactPageFallback.tsx');
+const contactRoute = read('web/app/contact/page.tsx');
+const contributePage = read('web/app/contribute-notes/ContributeNotesPageFallback.tsx');
+const contributeRoute = read('web/app/contribute-notes/page.tsx');
 const solver = read('web/app/api/solver/route.ts');
 const pdfProxy = read('web/app/api/proxy-pdf/route.ts');
 const sitemap = read('web/app/sitemap.ts');
@@ -109,6 +111,8 @@ assert.ok(contactPage.includes('id="contact-neb-notes"'), 'Contact page has its 
 assert.ok(contactPage.includes('Contact NEB Notes Nepal') && contactPage.includes('Student Feedback & Suggestions'), 'Contact page keeps only the Contact heading and feedback experience');
 assert.ok(contactPage.includes('<SocialLinks variant="contact" />') && contactPage.includes('id="contact-form"'), 'Contact page retains official accounts and the feedback form');
 assert.ok(!/contribut/i.test(contactPage), 'Contact page contains no contribution section, wording or action');
+assert.ok(contactRoute.includes('ContactPageFallback'), 'Contact route preserves the verified form fallback');
+assert.ok(contributeRoute.includes('ContributeNotesPageFallback'), 'Contribute route preserves its original content fallback');
 assert.ok(contributePage.includes('Contribute Notes') && contributePage.includes('Email Your Contribution'), 'Contribution page contains its contribution options');
 assert.ok(!/Contact NEB Notes Nepal|Student Feedback & Suggestions|SocialLinks|contact-form|Contact Us/i.test(contributePage), 'Contribution page contains no contact or feedback UI');
 assert.ok(home.includes('href="/contact#contact-neb-notes"'), 'homepage Contact Us points to the Contact page');
