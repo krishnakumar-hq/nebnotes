@@ -189,7 +189,7 @@ export async function exchangeReauthChallengeForProof(params: {
     return {
       ok: false,
       status: 403,
-      code: 'PASSWORD_CREDENTIAL_REQUIRED',
+      code: 'REAUTH_PROVIDER_REQUIRED',
       error: 'A fresh reauthentication with a supported linked sign-in provider is required.',
     };
   }
