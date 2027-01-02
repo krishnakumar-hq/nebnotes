@@ -92,6 +92,11 @@ assert.match(adminPortalThemeShell, /data-admin-theme=\{theme\}/, 'standalone ad
 assert.match(adminPortalThemeShell, /aria-pressed=\{theme === 'dark'\}/, 'standalone admin theme control exposes its pressed state');
 assert.match(adminPortalThemeCss, /\.root\[data-admin-theme='dark'\]/, 'standalone admin routes have an isolated dark theme');
 assert.match(adminPortalThemeCss, /input:not\(\[type='checkbox'\]\)/, 'standalone admin dark theme covers form controls');
+assert.match(adminPortalThemeCss, /bg-\[#F5F7F5\]/, 'standalone admin dark theme maps access-page canvas surfaces');
+assert.match(adminPortalThemeCss, /bg-\[#F0F7F2\]/, 'standalone admin dark theme maps success icon surfaces');
+assert.match(adminPortalThemeCss, /text-\[#53645A\]/, 'standalone admin dark theme maps secondary admin text');
+assert.match(adminPortalThemeCss, /text-amber-700/, 'standalone admin dark theme maps access-denied status labels');
+
 assert.match(adminPortalThemeCss, /bg-\[#0F172A\]/, 'standalone admin dark theme maps deep navy action surfaces');
 assert.match(adminPortalThemeCss, /text-amber-950/, 'standalone admin dark theme preserves credential warning readability');
 assert.match(adminPortalThemeCss, /text-emerald-600/, 'standalone admin dark theme maps success indicators');
