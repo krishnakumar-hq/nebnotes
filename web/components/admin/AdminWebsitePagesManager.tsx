@@ -38,7 +38,7 @@ function makeBlock(type: BlockTemplate, index: number): ManagedWebsitePageBlock 
     case 'quote': return { id, type, text: 'Enter the quotation and attribution.' };
     case 'divider': return { id, type };
     case 'button': return { id, type, text: 'Open resource', url: '/contact' };
-    case 'image': return { id, type, url: 'https://nebnotes.pages.dev/brand/logo.webp', alt: 'Describe this image' };
+    case 'image': return { id, type, url: '/logo.png', alt: 'NEB Notes Nepal logo' };
     case 'faq': return { id, type, items: [{ question: 'Enter a question', answer: 'Enter an accurate answer.' }] };
     case 'information_card': return { id, type, title: 'Information', text: 'Enter the information.' };
     case 'table': return { id, type, headers: ['Column 1', 'Column 2'], rows: [['Value 1', 'Value 2']] };
