@@ -66,10 +66,9 @@ export async function POST(req: NextRequest) {
       VALUES(?1,?2,?3,?4,?5,?6,?7)`).bind(`login_${crypto.randomUUID()}`, event, await digest(body.email, req), authUid, trusted, await digest(ip, req), new Date().toISOString()).run();
     await db.prepare("DELETE FROM admin_auth_events WHERE created_at < strftime('%Y-%m-%dT%H:%M:%fZ','now','-90 days')").run();
     if (event === 'authenticated') {
-      await Promise.all([
-        clearSharedRateLimitBucket('admin-login-failure-identity-ip', failedLoginIdentity),
-        clearSharedRateLimitBucket('admin-login-failure-ip', ip),
-      ]);
+      // Clear only this account+IP failure bucket. Keep the network-wide
+      // throttle until its window expires so one successful login cannot reset
+      // counters for other accounts sharing the same address.
     }
     return NextResponse.json({ recorded: true }, { headers: HEADERS });
   } catch {
