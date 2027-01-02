@@ -267,6 +267,23 @@
   border-color: #36493D !important;
 }
 
+.root[data-developer-theme='dark'] :global(.site-breadcrumb) {
+  color: #B5C7BA !important;
+}
+
+.root[data-developer-theme='dark'] :global(.site-breadcrumb__link) {
+  color: #B5C7BA !important;
+}
+
+.root[data-developer-theme='dark'] :global(.site-breadcrumb__link:hover),
+.root[data-developer-theme='dark'] :global(.site-breadcrumb__current) {
+  color: #E6EEE8 !important;
+}
+
+.root[data-developer-theme='dark'] :global(.site-breadcrumb__separator) {
+  color: #718777 !important;
+}
+
 .root[data-developer-theme='dark'] :global(button:focus-visible),
 .root[data-developer-theme='dark'] :global(a:focus-visible),
 .root[data-developer-theme='dark'] :global(input:focus-visible),
