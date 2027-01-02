@@ -318,11 +318,6 @@ export async function POST(req: NextRequest) {
            ) VALUES(?1,?2,?3,'system','created',NULL,'open',?4,?5)`
         ).bind(`hist_${requestSuffix}`,ticketId,studentUid,messageId,now),
         db.prepare(
-          `INSERT OR IGNORE INTO student_support_notifications(
-             id,student_key,ticket_id,event_type,title,message,read_at,created_at
-           ) VALUES(?1,?2,?3,'ticket_created','Support request received',?4,NULL,?5)`
-        ).bind(studentNotificationId, studentKey, ticketId, `Your support request “${cleanSubject.slice(0, 120)}” was saved. Reference: ${ticketId}.`, now),
-        db.prepare(
           `INSERT OR IGNORE INTO student_support_tickets(
              id,student_key,student_label,subject,category,priority,status,
              assigned_to_uid,assigned_to_email,created_at,updated_at,
@@ -347,6 +342,13 @@ export async function POST(req: NextRequest) {
           now
         ),
       ];
+      if (studentUid) {
+        statements.push(db.prepare(
+          `INSERT OR IGNORE INTO student_support_notifications(
+             id,student_key,ticket_id,event_type,title,message,read_at,created_at
+           ) VALUES(?1,?2,?3,'ticket_created','Support request received',?4,NULL,?5)`
+        ).bind(studentNotificationId, studentKey, ticketId, `Your support request “${cleanSubject.slice(0, 120)}” was saved. Reference: ${ticketId}.`, now));
+      }
       if (verifiedStudentEmail) {
         statements.push(db.prepare(
           `INSERT OR IGNORE INTO support_email_outbox(
