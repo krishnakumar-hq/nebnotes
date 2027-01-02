@@ -37,6 +37,8 @@ function createD1(sqlite: DatabaseSync): D1DatabaseLike {
 
 async function main() {
   const sqlite = new DatabaseSync(':memory:');
+  const oldKey = process.env.RESEND_API_KEY;
+  const oldFrom = process.env.CONTACT_FROM_EMAIL;
   sqlite.exec('PRAGMA foreign_keys=ON');
   sqlite.exec(`
     CREATE TABLE student_support_tickets (
