@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
       action: 'admin_password_reauthentication_failed',
       targetResource: action,
       result: 'denied',
-      context: { accountAttemptCount: Math.min(6, account.limit - (account.allowed ? 1 : 0)), rateLimited: limited },
+      context: { rateLimited: limited },
       ip,
     });
 
