@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import type { DimensionValue } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Platform } from 'react-native';
 import { THEME } from '../theme';
@@ -120,6 +121,7 @@ export const DownloadResourceCard: React.FC<DownloadResourceCardProps> = ({
   const bytes = record?.totalBytes && record.totalBytes > 0
     ? Math.min(100, Math.round((record.downloadedBytes / record.totalBytes) * 100))
     : null;
+  const progressWidth = ((bytes == null ? 8 : bytes) + '%') as DimensionValue;
 
   return (
     <View style={[styles.card, compact && styles.compactCard]}>
@@ -145,7 +147,7 @@ export const DownloadResourceCard: React.FC<DownloadResourceCardProps> = ({
       {inProgress && (
         <View style={styles.progressWrap}>
           <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: bytes ?? undefined }} style={styles.progressTrack}>
-            <View style={[styles.progressFill, { width: bytes == null ? '8%' : bytes + '%' }]} />
+            <View style={[styles.progressFill, { width: progressWidth }]} />
           </View>
           <Text style={styles.meta}>
             {bytes == null ? 'Downloading · ' + formatBytes(record?.downloadedBytes || 0) : 'Downloading · ' + bytes + '%'}

@@ -1,5 +1,5 @@
 import * as SQLite from 'expo-sqlite/legacy';
-import * as FileSystem from 'expo-file-system/legacy';
+import * as FileSystem from 'expo-file-system';
 import * as IntentLauncher from 'expo-intent-launcher';
 import { Platform } from 'react-native';
 import { ExpoLegacySqliteDatabase } from './expoSqliteDatabase';
