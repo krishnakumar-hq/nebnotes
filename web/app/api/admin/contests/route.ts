@@ -141,6 +141,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  // Preserve the original request bytes for server-side operation binding;
+  // the handler may parse req.json()/req.text() before the authorization step.
+  const reauthRequest = req.clone();
   const ip = getClientIp(req.headers);
   if (!limiter.check(ip)) {
     return NextResponse.json({ error: 'Too many requests.' }, { status: 429, headers: NO_STORE_HEADERS });
@@ -154,7 +157,7 @@ export async function POST(req: NextRequest) {
   }
 
   const action = sanitizeText(body.action, 40) || 'upsert_contest';
-  const auth = await requireAdminMutation(req, action === 'upsert_contest' ? 'content.publish' : 'content.edit', {
+  const auth = await requireAdminMutation(reauthRequest, action === 'upsert_contest' ? 'content.publish' : 'content.edit', {
     primaryOwnerOnly: true,
     auditAction: `admin_contests_${action}`,
     auditTarget: '/api/admin/contests',
