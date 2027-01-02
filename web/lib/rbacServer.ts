@@ -630,7 +630,7 @@ export async function requirePermission(
         isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
         authTime,
         idToken,
-        error: 'Fresh current-password verification is required before committing this change.',
+        error: 'Fresh provider reauthentication is required before committing this change.',
       };
     }
   }
