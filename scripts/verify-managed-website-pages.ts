@@ -333,7 +333,7 @@ async function run() {
   const oversized = await POST(makeRequest(API_PATH, undefined, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '198.51.100.250' },
-    body: ' '.repeat(128 * 1024 + 1),
+    body: ' '.repeat(256 * 1024 + 1),
   }));
   assert.equal(oversized.status, 413, 'oversized JSON bodies are rejected before parsing or authentication');
 
