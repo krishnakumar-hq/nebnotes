@@ -670,7 +670,15 @@ export async function requireAdminMutation(
   const requestUrl = new URL(request.url);
   const origin = request.headers.get('origin');
   const fetchSite = (request.headers.get('sec-fetch-site') || '').toLowerCase();
-  if ((origin && new URL(origin).origin !== requestUrl.origin) || fetchSite === 'cross-site') {
+  let invalidOrigin = false;
+  if (origin) {
+    try {
+      invalidOrigin = new URL(origin).origin !== requestUrl.origin;
+    } catch {
+      invalidOrigin = true;
+    }
+  }
+  if (invalidOrigin || fetchSite === 'cross-site') {
     return {
       authorized: false,
       status: 403,
