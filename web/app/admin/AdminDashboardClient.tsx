@@ -645,10 +645,10 @@ function AdminDashboardContent() {
       ...(editingBachelorResource?.restoreVersion ? { restoreVersion: true } : {}),
     };
 
-    const commitSave = async (proofToken?: string) => {
+    const commitSave = async () => {
       try {
-        const idToken = await user.getIdToken(true);
-        const { resource: savedItem } = await bachelorStore.saveAdminResource(newItem, isAdmin, idToken, proofToken);
+        const idToken = await user.getIdToken();
+        const { resource: savedItem } = await bachelorStore.saveAdminResource(newItem, isAdmin, idToken);
         const finalItem = savedItem || newItem;
         setBachelorResources((prev) => [finalItem, ...prev.filter((r) => r.id !== finalItem.id)]);
         setResTitle('');
@@ -671,46 +671,22 @@ function AdminDashboardContent() {
       }
     };
 
-    const requiresStepUp = resStatus === 'published' || resStatus === 'verified' || resStatus === 'archived' ||
-      Boolean(editingBachelorResource &&
-        (editingBachelorResource.status === 'published' || editingBachelorResource.status === 'verified'));
-    if (!requiresStepUp) {
-      void commitSave();
-      return;
-    }
-    setReauthActionLabel(`Save B.Sc. CSIT resource "${newItem.title}" (${resStatus})`);
-    setPendingReauthBinding({ action: 'bachelor_resources_upsert', resourceType: 'bachelor_content', resourceId: newItem.id });
-    setPendingReauthAction(() => (proofToken?: string) => {
-      if (!proofToken) {
-        setBachelorError('Password verification did not return a confirmation proof. No changes were saved. Please retry.');
-        return;
-      }
-      void commitSave(proofToken);
-    });
-    setReauthOpen(true);
+    // Every D1 save, including drafts and review transitions, is protected by
+    // requireAdminMutation on the server and the Admin-wide exact-request prompt.
+    void commitSave();
   };
 
   const handleDeleteBachelorResource = async (id: string) => {
     if (!isAdmin || !user) return;
-    setReauthActionLabel(`Unpublish / delete B.Sc. CSIT resource "${id}"`);
-    setPendingReauthBinding({ action: 'bachelor_resources_delete', resourceType: 'bachelor_content', resourceId: id });
-    setPendingReauthAction(() => (proofToken?: string) => {
-      if (!proofToken) {
-        setBachelorError('Password verification did not return a confirmation proof. No changes were made. Please retry.');
-        return;
-      }
-      void (async () => {
-        try {
-          const idToken = await user.getIdToken(true);
-          await bachelorStore.deleteAdminResource(id, isAdmin, idToken, proofToken);
-          setBachelorResources((prev) => prev.filter((r) => r.id !== id));
-        } catch (err: unknown) {
-          const eObj = err as { message?: string };
-          setBachelorError(eObj.message || 'Could not delete Bachelor\'s content item.');
-        }
-      })();
-    });
-    setReauthOpen(true);
+    try {
+      const idToken = await user.getIdToken();
+      await bachelorStore.deleteAdminResource(id, isAdmin, idToken);
+      setBachelorResources((prev) => prev.filter((resource) => resource.id !== id));
+      setBachelorNotice(`Removed B.Sc. CSIT resource "${id}" from the managed library.`);
+    } catch (err: unknown) {
+      const errorObject = err as { message?: string };
+      setBachelorError(errorObject.message || 'Could not delete Bachelor\'s content item.');
+    }
   };
 
   const handleRetryVerification = async () => {
