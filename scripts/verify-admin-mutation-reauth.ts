@@ -131,6 +131,16 @@ function verifyRouteCoverage() {
     const relative = path.relative(apiRoot, file).split(path.sep).join('/');
     const permissionChecks = source.match(/\b(?:requirePermission|requireAdminMutation)\s*\(/g)?.length ?? 0;
     const ownerOnlyChecks = source.match(/primaryOwnerOnly:\s*true/g)?.length ?? 0;
+
+    if (relative === 'session/route.ts' || relative === 'verify/route.ts') {
+      assert.equal(permissionChecks, 1, `${relative}: portal bootstrap must have one server-side permission gate`);
+      assert.equal(ownerOnlyChecks, 0, `${relative}: portal bootstrap must support dashboard.view delegated staff`);
+      assert.match(source, /requirePermission\s*\(/);
+      assert.match(source, /'dashboard\.view'/);
+      assert.match(source, /isAdminPortalRole/);
+      continue;
+    }
+
     assert.equal(ownerOnlyChecks, permissionChecks, `${relative}: every permission guard must bind to the server-authoritative primary owner`);
     if (source.includes('requireAdminMutation(reauthRequest')) {
       assert.match(source, /const\s+reauthRequest\s*=\s*req\.clone\(\)/,
