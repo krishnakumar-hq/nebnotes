@@ -1,6 +1,6 @@
 import { BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors/csitResources';
 import { NextRequest, NextResponse } from 'next/server';
-import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
+import { logSecurityAudit, requirePermission, requireAdminMutation } from '../../../../lib/rbacServer';
 import { recordAdminActivity } from '../../../../lib/adminActivity';
 import { readEnvVar } from '../../../../lib/edgeEnv';
 import { BoundedRateLimiter, getClientIp, sanitizeSafeUrl } from '../../../../lib/securityUtils';
@@ -132,9 +132,8 @@ export async function POST(req: NextRequest) {
         ? 'content.review'
         : requestedId ? 'content.edit' : 'content.create';
 
-  const auth = await requirePermission(req.headers, requiredPerm, {
+  const auth = await requireAdminMutation(req, requiredPerm, {
     primaryOwnerOnly: true,
-    requireReauth: requestedStatus === 'published' || requestedStatus === 'verified' || requestedStatus === 'unpublished' || requestedStatus === 'archived',
     auditAction: 'bachelor_resources_upsert',
     auditTarget: '/api/admin/bachelor-resources',
   });
