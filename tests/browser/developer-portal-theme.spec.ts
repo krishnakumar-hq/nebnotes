@@ -40,7 +40,7 @@ test('administrator login theme toggles and persists without changing authentica
   await expect(toDark).toBeVisible();
   await toDark.click();
   await expect(portal).toHaveAttribute('data-admin-theme', 'dark');
-  await expect(toDark).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Switch admin portal to light theme' })).toHaveAttribute('aria-pressed', 'true');
 
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(portal).toHaveAttribute('data-admin-theme', 'dark');
