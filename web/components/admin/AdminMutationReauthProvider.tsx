@@ -27,12 +27,16 @@ const EXCLUDED_PATHS = [
   '/api/admin/students',
   '/api/admin/support-tickets',
   '/api/admin/calendar-events',
+  // Media deletion uses the media manager's resource-bound confirmation modal.
+  // Upload session initialization still uses the central prompt.
+
 ];
 
 function isManagedAdminMutation(request: Request): boolean {
   const url = new URL(request.url);
   if (url.origin !== window.location.origin || !url.pathname.startsWith('/api/admin/')) return false;
   if (['GET', 'HEAD', 'OPTIONS'].includes(request.method.toUpperCase())) return false;
+  if (url.pathname === '/api/admin/media' && request.method.toUpperCase() === 'DELETE') return false;
   return !EXCLUDED_PATHS.some((path) => url.pathname === path || url.pathname.startsWith(path));
 }
 
