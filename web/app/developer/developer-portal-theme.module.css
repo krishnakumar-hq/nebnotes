@@ -1,4 +1,5 @@
 .root {
+  --developer-focus: #2E7D32;
   min-height: 100svh;
   background: #F1F5F0;
   color: #172A20;
@@ -104,6 +105,7 @@
 
 .root[data-developer-theme='dark'] {
   color-scheme: dark;
+  --developer-focus: #8FCF9B;
   background: #101A14;
   color: #EDF5EF;
 }
@@ -284,12 +286,14 @@
   color: #718777 !important;
 }
 
-.root[data-developer-theme='dark'] :global(button:focus-visible),
-.root[data-developer-theme='dark'] :global(a:focus-visible),
-.root[data-developer-theme='dark'] :global(input:focus-visible),
-.root[data-developer-theme='dark'] :global(select:focus-visible),
-.root[data-developer-theme='dark'] :global(textarea:focus-visible) {
-  outline-color: #8FCF9B !important;
+.root :global(button:focus-visible),
+.root :global(a:focus-visible),
+.root :global(input:focus-visible),
+.root :global(select:focus-visible),
+.root :global(textarea:focus-visible),
+.root :global([tabindex]:focus-visible) {
+  outline: 3px solid var(--developer-focus) !important;
+  outline-offset: 2px !important;
 }
 
 @media (max-width: 480px) {
