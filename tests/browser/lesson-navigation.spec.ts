@@ -23,9 +23,12 @@ test('fresh English entry starts at the first lesson while Back restores the pre
   const firstDefaultLesson = await lessonLinks.first().getAttribute('href');
   expect(firstDefaultLesson).toBe(firstDefaultLessonHref);
 
-  await page.getByRole('button', { name: /Short Stories/ }).click();
-  // The existing first card remains visible while React commits the filter
-  // update. Wait for the actual first story destination, not visibility alone.
+  const shortStoriesFilter = page.locator('[data-category-filter="stories"]');
+  await expect(shortStoriesFilter).toHaveAttribute('aria-pressed', 'false');
+  await shortStoriesFilter.click();
+  // Confirm the filter state changed before checking the first resulting card.
+  // This makes the WebKit assertion distinguish a missed click from a stale list.
+  await expect(shortStoriesFilter).toHaveAttribute('aria-pressed', 'true');
   const firstStoryLessonHref = '/subjects/g11-eng/chapters/g11-eng-ss-01';
   await expect(lessonLinks.first()).toHaveAttribute('href', firstStoryLessonHref);
   const firstStoryLesson = await lessonLinks.first().getAttribute('href');
@@ -61,11 +64,7 @@ test('fresh English entry starts at the first lesson while Back restores the pre
     () => page.evaluate((expectedTop) => Math.abs(window.scrollY - expectedTop), listScrollY),
     { message: 'Back navigation should restore the subject-list scroll position within the documented 2-pixel tolerance' },
   ).toBeLessThanOrEqual(2);
-  const shortStoriesFilter = page.getByRole('button', { name: /Short Stories/ });
-  await expect.poll(
-    async () => (await shortStoriesFilter.getAttribute('class'))?.split(/\s+/).includes('bg-[#554052]') ?? false,
-    { message: 'Back navigation should preserve the active Short Stories filter' },
-  ).toBe(true);
+  await expect(shortStoriesFilter).toHaveAttribute('aria-pressed', 'true');
   await expect(lessonLinks.first()).toHaveAttribute('href', firstStoryLesson!);
 
   // Leaving the subject and entering it again is a fresh visit: restore the
