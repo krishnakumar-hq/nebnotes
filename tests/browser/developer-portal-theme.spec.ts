@@ -110,3 +110,35 @@ test('standalone administrator access-denied page honors the persisted admin the
   expect(dimensions.document, JSON.stringify(dimensions)).toBeLessThanOrEqual(dimensions.viewport + 1);
   expect(dimensions.body, JSON.stringify(dimensions)).toBeLessThanOrEqual(dimensions.viewport + 1);
 });
+
+
+test('admin and developer theme preferences never overwrite the public-site theme', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem('nebnotes-theme', 'dark');
+  });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/admin/login', { waitUntil: 'domcontentloaded' });
+
+  const adminPortal = page.locator('[data-admin-theme]');
+  await expect(adminPortal).toHaveAttribute('data-admin-theme', 'light');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.getByRole('button', { name: 'Switch admin portal to dark theme' }).click();
+  await expect(adminPortal).toHaveAttribute('data-admin-theme', 'dark');
+  expect(await page.evaluate(() => window.localStorage.getItem('nebnotes-theme'))).toBe('dark');
+  expect(await page.evaluate(() => window.localStorage.getItem('nebnotes-admin-theme'))).toBe('dark');
+
+  await page.goto('/developer/login', { waitUntil: 'domcontentloaded' });
+  const developerPortal = page.locator('[data-developer-theme]');
+  await expect(developerPortal).toHaveAttribute('data-developer-theme', 'light');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.getByRole('button', { name: 'Switch developer portal to dark theme' }).click();
+  await expect(developerPortal).toHaveAttribute('data-developer-theme', 'dark');
+  expect(await page.evaluate(() => window.localStorage.getItem('nebnotes-theme'))).toBe('dark');
+  expect(await page.evaluate(() => window.localStorage.getItem('nebnotes-admin-theme'))).toBe('dark');
+  expect(await page.evaluate(() => window.localStorage.getItem('nebnotes-developer-theme'))).toBe('dark');
+
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('button', { name: 'Switch to light theme' })).toBeVisible();
+});
