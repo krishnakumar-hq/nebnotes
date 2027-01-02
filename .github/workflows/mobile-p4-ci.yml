@@ -1,4 +1,4 @@
-name: P4.2 Mobile Offline Library CI
+name: P4.3 Cross-Device Learning Sync CI
 
 on:
   pull_request:
@@ -6,6 +6,12 @@ on:
       - master
     paths:
       - "mobile/**"
+      - "web/lib/learningSync.ts"
+      - "web/lib/dataStore.ts"
+      - "web/lib/authContext.tsx"
+      - "web/lib/bachelorStore.ts"
+      - "web/components/LearningSyncStatus.tsx"
+      - "web/app/dashboard/DashboardClient.tsx"
       - "shared/authValidation.ts"
       - "shared/registrationSecurity.ts"
       - "shared/subjectAcademicMetadata.ts"
@@ -51,7 +57,7 @@ concurrency:
 
 jobs:
   verify-mobile:
-    name: P4.2 offline library, P4.1 regression and Android verification
+    name: P4.3 website/mobile sync, P4.1/P4.2 regression and Android verification
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     defaults:
@@ -80,7 +86,7 @@ jobs:
       - name: ESLint verification
         run: npm run lint
 
-      - name: P4.1 learning, offline SQLite and download-manager tests
+      - name: P4.3 sync outbox, P4.1 learning and P4.2 offline-library tests
         run: npm run test:learning
 
       - name: Static mobile architecture contract

@@ -20,6 +20,7 @@ import {
   getFirestore,
   setDoc,
   updateDoc,
+  serverTimestamp,
 } from 'firebase/firestore';
 
 const enabled = process.env.MOBILE_FIREBASE_EMULATOR === '1';
@@ -176,3 +177,212 @@ test('Firestore emulator enforces owner-only student profiles and prevents self 
   await signOut(auth);
 });
 
+
+
+test('Firestore emulator secures school and CSIT synchronization records by UID and validates record contracts', {
+  skip: !enabled && 'Run inside the isolated Firebase Auth and Firestore emulator workflow.',
+}, async () => {
+  const first = newStudent();
+  const firstCredential = await createUserWithEmailAndPassword(auth, first.email, first.password);
+  await createStudentProfile(firstCredential.user, first.email, first.displayName);
+  const uidA = firstCredential.user.uid;
+
+  const schoolRefA = doc(db, 'users', uidA, 'school_learning_state', 'bookmark__note-g12-phy-c01');
+  const validSchoolRecord = {
+    schemaVersion: 1,
+    domain: 'school',
+    entityType: 'bookmark',
+    entityId: 'note-g12-phy-c01',
+    payload: {
+      resourceId: 'note-g12-phy-c01',
+      resourceType: 'notes',
+      title: 'Rotational Dynamics',
+      subjectId: 'g12-sci-physics',
+      chapterId: 'g12-phy-c01',
+      savedAt: new Date().toISOString(),
+    },
+    revision: 1,
+    mutationId: 'test-mutation-school-001',
+    deviceId: 'test-device-a',
+    deleted: false,
+    updatedAt: serverTimestamp(),
+  };
+  await setDoc(schoolRefA, validSchoolRecord);
+  assert.equal((await getDoc(schoolRefA)).data().entityType, 'bookmark');
+
+  await assert.rejects(
+    setDoc(doc(db, 'users', uidA, 'school_learning_state', 'invalid__record'), {
+      ...validSchoolRecord,
+      domain: 'csit',
+      entityId: 'invalid',
+      updatedAt: serverTimestamp(),
+    }),
+    /permission|denied|insufficient/i,
+  );
+  await assert.rejects(
+    setDoc(doc(db, 'users', uidA, 'school_learning_state', 'invalid__admin'), {
+      ...validSchoolRecord,
+      entityType: 'admin_role',
+      entityId: 'invalid',
+      updatedAt: serverTimestamp(),
+    }),
+    /permission|denied|insufficient/i,
+  );
+  await assert.rejects(
+    setDoc(doc(db, 'users', uidA, 'school_learning_state', 'invalid__payload'), {
+      ...validSchoolRecord,
+      entityId: 'invalid',
+      payload: { ...validSchoolRecord.payload, injectedRole: 'admin' },
+      updatedAt: serverTimestamp(),
+    }),
+    /permission|denied|insufficient/i,
+  );
+
+  await updateDoc(schoolRefA, {
+    revision: 2,
+    mutationId: 'test-mutation-school-delete-002',
+    deleted: true,
+    updatedAt: serverTimestamp(),
+  });
+  const tombstone = await getDoc(schoolRefA);
+  assert.equal(tombstone.data().deleted, true);
+  assert.equal(tombstone.data().revision, 2);
+  await assert.rejects(
+    updateDoc(schoolRefA, {
+      revision: 2,
+      mutationId: 'stale-replay-001',
+      deleted: false,
+      updatedAt: serverTimestamp(),
+    }),
+    /permission|denied|insufficient/i,
+  );
+  await assert.rejects(
+    updateDoc(schoolRefA, { role: 'admin' }),
+    /permission|denied|insufficient/i,
+  );
+
+  const bachelorRefA = doc(db, 'users', uidA, 'bachelor_state', 'default');
+  await setDoc(bachelorRefA, {
+    programmeId: 'csit',
+    curriculumProfileId: 'csit-2079-grading',
+    currentSemester: 1,
+    savedCourseIds: [],
+    savedResourceIds: [],
+    completedUnitIds: [],
+    recentCourseIds: [],
+    updatedAt: new Date().toISOString(),
+  });
+  const csitRecordA = doc(db, 'users', uidA, 'bachelor_state', 'default', 'records', 'completed_unit__csit-s1-csc114-u1');
+  await setDoc(csitRecordA, {
+    schemaVersion: 1,
+    domain: 'csit',
+    entityType: 'completed_unit',
+    entityId: 'csit-s1-csc114-u1',
+    payload: {
+      id: 'csit-s1-csc114-u1',
+      programmeId: 'csit',
+      curriculumProfileId: 'csit-2079-grading',
+      semesterNumber: 1,
+    },
+    revision: 1,
+    mutationId: 'test-mutation-csit-001',
+    deviceId: 'test-device-a',
+    deleted: false,
+    updatedAt: serverTimestamp(),
+  });
+  assert.equal((await getDoc(csitRecordA)).exists(), true);
+
+  await assert.rejects(
+    setDoc(doc(db, 'users', uidA, 'school_learning_state', 'bookmark__invalid id'), {
+      ...validSchoolRecord,
+      entityId: 'invalid id',
+      payload: { ...validSchoolRecord.payload, resourceId: 'invalid id' },
+      updatedAt: serverTimestamp(),
+    }),
+    /permission|denied|insufficient/i,
+  );
+
+  await assert.rejects(
+    setDoc(doc(db, 'users', uidA, 'bachelor_state', 'default', 'records', 'completed_unit__invalid id'), {
+      schemaVersion: 1,
+      domain: 'csit',
+      entityType: 'completed_unit',
+      entityId: 'invalid id',
+      payload: {
+        id: 'invalid id',
+        programmeId: 'csit',
+        curriculumProfileId: 'csit-2079-grading',
+        semesterNumber: 1,
+      },
+      revision: 1,
+      mutationId: 'invalid-csit-id-001',
+      deviceId: 'test-device-a',
+      deleted: false,
+      updatedAt: serverTimestamp(),
+    }),
+    /permission|denied|insufficient/i,
+  );
+
+  await signOut(auth);
+  const second = newStudent();
+  const secondCredential = await createUserWithEmailAndPassword(auth, second.email, second.password);
+  await createStudentProfile(secondCredential.user, second.email, second.displayName);
+  await assert.rejects(getDoc(schoolRefA), /permission|denied|insufficient/i);
+  await assert.rejects(getDoc(csitRecordA), /permission|denied|insufficient/i);
+  await assert.rejects(
+    updateDoc(bachelorRefA, { currentSemester: 2, updatedAt: new Date().toISOString() }),
+    /permission|denied|insufficient/i,
+  );
+  await assert.rejects(
+    setDoc(doc(db, 'users', uidA, 'school_learning_state', 'user-b-write'), {
+      ...validSchoolRecord,
+      entityId: 'user-b-write',
+      updatedAt: serverTimestamp(),
+    }),
+    /permission|denied|insufficient/i,
+  );
+  await assert.rejects(
+    setDoc(doc(db, 'users', uidA, 'bachelor_state', 'default', 'records', 'bad__role'), {
+      schemaVersion: 1,
+      domain: 'csit',
+      entityType: 'completed_unit',
+      entityId: 'bad',
+      payload: { id: 'bad', programmeId: 'csit', curriculumProfileId: 'csit-2079-grading', semesterNumber: 1 },
+      revision: 1,
+      mutationId: 'bad-mutation-001',
+      deviceId: 'test-device-b',
+      deleted: false,
+      role: 'admin',
+      updatedAt: serverTimestamp(),
+    }),
+    /permission|denied|insufficient/i,
+  );
+
+  await assert.rejects(
+    setDoc(doc(db, 'users', uidA, 'bachelor_state', 'default', 'records', 'other-user-write'), {
+      schemaVersion: 1,
+      domain: 'csit',
+      entityType: 'completed_unit',
+      entityId: 'other-user-write',
+      payload: { id: 'other-user-write', programmeId: 'csit', curriculumProfileId: 'csit-2079-grading', semesterNumber: 1 },
+      revision: 1,
+      mutationId: 'other-user-write-001',
+      deviceId: 'test-device-b',
+      deleted: false,
+      updatedAt: serverTimestamp(),
+    }),
+    /permission|denied|insufficient/i,
+  );
+
+  await signOut(auth);
+  await assert.rejects(getDoc(schoolRefA), /permission|denied|insufficient/i);
+  await assert.rejects(getDoc(csitRecordA), /permission|denied|insufficient/i);
+  await assert.rejects(
+    setDoc(doc(db, 'users', uidA, 'school_learning_state', 'unauthenticated-write'), {
+      ...validSchoolRecord,
+      entityId: 'unauthenticated-write',
+      updatedAt: serverTimestamp(),
+    }),
+    /permission|denied|insufficient/i,
+  );
+});

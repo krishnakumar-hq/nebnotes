@@ -576,9 +576,7 @@ export class LearningRepository {
         uid,
         nowIso(),
       );
-      await transaction.runAsync(`DELETE FROM learning_bookmarks WHERE owner_scope = 'guest'`);
-      await transaction.runAsync(`DELETE FROM learning_progress WHERE owner_scope = 'guest'`);
-      await transaction.runAsync(`DELETE FROM learning_last_opened WHERE owner_scope = 'guest'`);
+      // P4.3 keeps the guest partition as a recovery copy until the copied UID-owned outbox operations are acknowledged by Firestore. The sync service performs post-acceptance cleanup.
     });
 
     if (!alreadyMerged) this.emit();

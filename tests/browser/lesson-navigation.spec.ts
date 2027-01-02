@@ -45,12 +45,57 @@ test('fresh English entry starts at the first lesson while Back restores the pre
     scrollingElement.scrollTop = Math.min(320, maxTop);
   });
   await secondStory.scrollIntoViewIfNeeded();
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+
+  // Firefox may still be completing its scroll-into-view adjustment after the
+  // locator becomes visible. Wait for both the page coordinate and target box
+  // to remain stable for three animation frames before recording the origin.
+  // A Locator.click() performs another implicit scroll during actionability;
+  // that can change the coordinate after it was captured. Use a real pointer
+  // click at the stable, measured card center instead.
+  const stableStoryTarget = await secondStory.evaluate(async (element) => {
+    const readPosition = () => {
+      const rect = element.getBoundingClientRect();
+      return {
+        x: rect.left,
+        y: rect.top,
+        width: rect.width,
+        height: rect.height,
+        scrollY: window.scrollY,
+        viewportHeight: window.innerHeight,
+      };
+    };
+
+    let previous = readPosition();
+    let stableFrames = 0;
+    for (let frame = 0; frame < 120 && stableFrames < 3; frame += 1) {
+      await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
+      const current = readPosition();
+      const stable = Math.abs(current.x - previous.x) <= 0.5
+        && Math.abs(current.y - previous.y) <= 0.5
+        && Math.abs(current.width - previous.width) <= 0.5
+        && Math.abs(current.height - previous.height) <= 0.5
+        && Math.abs(current.scrollY - previous.scrollY) <= 0.5;
+      stableFrames = stable ? stableFrames + 1 : 0;
+      previous = current;
+    }
+    return { ...previous, stableFrames };
+  });
+
+  expect(stableStoryTarget.stableFrames).toBeGreaterThanOrEqual(3);
+  expect(stableStoryTarget.y).toBeGreaterThanOrEqual(0);
+  expect(stableStoryTarget.y + stableStoryTarget.height).toBeLessThanOrEqual(stableStoryTarget.viewportHeight);
+  expect(stableStoryTarget.scrollY).toBeGreaterThan(0);
+
+  // Use a locator click, not saved screen coordinates. Firefox can move the
+  // page between a geometry read and a later mouse action; a coordinate captured
+  // before that scroll can land on a different card. The trial click performs
+  // Playwright's normal scrolling/actionability checks first, and the real click
+  // then re-resolves the anchor's current center and uses a genuine pointer event.
+  await secondStory.click({ trial: true });
+  // Capture the history position after Playwright has completed its scrolling
+  // and actionability preflight, so Back is compared with the actual click origin.
   const listScrollY = await page.evaluate(() => window.scrollY);
   expect(listScrollY).toBeGreaterThan(0);
-
-  // The card is already in view and the consent overlay is gone. Keep the
-  // real pointer click; it should not move the list before the route changes.
   await secondStory.click();
   await expect(page).toHaveURL(/\/subjects\/g11-eng\/chapters\//);
   await expect(page.locator('h1').first()).toBeVisible({ timeout: 20_000 });

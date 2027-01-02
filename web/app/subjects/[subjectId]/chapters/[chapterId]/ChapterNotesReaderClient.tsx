@@ -408,6 +408,17 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
 
     if (!targets.length) return;
 
+    // Keep the selected section in sync with native fragment navigation.
+    // Browser anchor clicks and Back/Forward can update the hash independently
+    // of React's scroll spy (notably in Firefox), so the hash is the durable
+    // source of truth for explicit section navigation.
+    const syncActiveSectionFromLocation = () => {
+      const section = sectionMap[window.location.hash.slice(1)];
+      if (!section) return;
+      sectionNavigationOverrideRef.current = section;
+      setActiveLearningSection(section);
+    };
+
     let frame = 0;
     const updateActiveSection = () => {
       if (frame) return;
@@ -466,7 +477,10 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
       }
     };
 
+    syncActiveSectionFromLocation();
     updateActiveSection();
+    window.addEventListener('hashchange', syncActiveSectionFromLocation);
+    window.addEventListener('popstate', syncActiveSectionFromLocation);
     window.addEventListener('wheel', releaseNavigationOverride, { passive: true });
     window.addEventListener('touchstart', releaseNavigationOverride, { passive: true });
     window.addEventListener('keydown', releaseNavigationOverrideOnKeyDown);
@@ -474,6 +488,8 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
     window.addEventListener('resize', updateActiveSection);
 
     return () => {
+      window.removeEventListener('hashchange', syncActiveSectionFromLocation);
+      window.removeEventListener('popstate', syncActiveSectionFromLocation);
       window.removeEventListener('wheel', releaseNavigationOverride);
       window.removeEventListener('touchstart', releaseNavigationOverride);
       window.removeEventListener('keydown', releaseNavigationOverrideOnKeyDown);

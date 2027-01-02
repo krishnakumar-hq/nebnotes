@@ -2175,6 +2175,13 @@ html[data-theme="dark"] .font-nepali :is(
 html[data-theme="dark"] .font-nepali :is(
   [class~="bg-[#FFF0F1]"], [class~="bg-[#F3EAEA]"]
 ) { background-color: #3b2328 !important; }
+/* Translucent parchment panels must also switch surfaces in dark mode.
+   Otherwise their text is correctly lightened but the semi-transparent
+   light background still composites to a mid-tone surface with poor contrast. */
+html[data-theme="dark"] .font-nepali [class~="bg-[#FFF6EA]/70"] {
+  background-color: #332b1d !important;
+  border-color: #6b5730 !important;
+}
 html[data-theme="dark"] .font-nepali :is(
   [class~="text-[#B42332]"], [class~="text-[#891C2B]"]
 ) { color: #ffc2ca !important; }

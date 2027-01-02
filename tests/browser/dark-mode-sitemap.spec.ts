@@ -133,6 +133,9 @@ test('every public sitemap route loads in dark mode and meets text contrast thre
           failures.push({ route, reason: 'HTTP ' + (response?.status() ?? 'no response') });
           continue;
         }
+        // A 1,162-route scan can leave Firefox's streamed App Router shell
+        // behind the DOMContentLoaded event under Worker CI load. Keep a
+        // bounded readiness check without weakening the required landmark.
         await scanPage.locator('#main-content').waitFor({ state: 'visible', timeout: 30_000 });
         const theme = await scanPage.locator('html').getAttribute('data-theme');
         if (theme !== 'dark') {
@@ -170,3 +173,55 @@ test('every public sitemap route loads in dark mode and meets text contrast thre
     routes.length + ' public sitemap routes were audited; failures: ' + JSON.stringify(failures.slice(0, 15)),
   ).toEqual([]);
 });
+
+test('Grade 11 Nepali lesson summary panels maintain WCAG AA contrast in dark mode', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const ensureDarkTheme = async () => {
+    const html = page.locator('html');
+    // Playwright repeatEach can reuse browser storage between repetitions.
+    // Do not toggle a preference that is already dark.
+    if (await html.getAttribute('data-theme') !== 'dark') {
+      await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+    }
+    await expect(html).toHaveAttribute('data-theme', 'dark');
+  };
+
+  await page.goto('/');
+  await ensureDarkTheme();
+
+  for (const route of [
+    '/subjects/g11-nep/chapters/g11-nep-p08',
+    '/subjects/g11-nep/chapters/g11-nep-p10',
+  ]) {
+    await page.goto(route);
+    await ensureDarkTheme();
+
+    const summaryPanel = page.locator('#sec-summary > div').nth(1);
+    const summaryText = summaryPanel.locator('p');
+    await expect(summaryPanel).toBeVisible();
+    await expect(summaryPanel).toHaveCSS('background-color', 'rgb(51, 43, 29)');
+    await expect(summaryText).toHaveCSS('color', 'rgb(230, 238, 232)');
+
+    const contrastRatio = await summaryText.evaluate((element) => {
+      const parseRgb = (value: string) => {
+        const parts = value.match(/[\d.]+/g)?.map(Number) || [];
+        if (parts.length < 3) throw new Error('Expected an opaque RGB colour.');
+        return parts.slice(0, 3);
+      };
+      const luminance = (rgb: number[]) => {
+        const channels = rgb.map((value) => {
+          const channel = value / 255;
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+        });
+        return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+      };
+      const foreground = luminance(parseRgb(getComputedStyle(element).color));
+      const background = luminance(parseRgb(getComputedStyle(element.parentElement!).backgroundColor));
+      const lighter = Math.max(foreground, background);
+      const darker = Math.min(foreground, background);
+      return (lighter + 0.05) / (darker + 0.05);
+    });
+    expect(contrastRatio).toBeGreaterThanOrEqual(4.5);
+  }
+});
+

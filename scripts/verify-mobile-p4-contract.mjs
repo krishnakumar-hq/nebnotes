@@ -34,6 +34,20 @@ const mathTest = read('mobile/src/screens/MathTestScreen.tsx');
 const mobileTsconfig = JSON.parse(read('mobile/tsconfig.json'));
 const firebaseEmulatorTest = 'mobile/scripts/mobile-firebase-emulator.test.mjs';
 const firebaseEmulatorConfig = JSON.parse(read('firebase-emulator.json'));
+const mobileSyncSchema = read('mobile/src/lib/mobileSyncSchema.ts');
+const mobileSyncDefinition = read('mobile/src/lib/mobileSyncSchemaDefinition.ts');
+const mobileSyncService = read('mobile/src/lib/mobileLearningSync.ts');
+const mobileSyncCoordinator = read('mobile/src/components/MobileSyncCoordinator.tsx');
+const mobileSyncStatus = read('mobile/src/components/MobileSyncStatusCard.tsx');
+const mobileSyncTests = read('scripts/mobile-learning-sync.test.mjs');
+const mobileFirebaseEmulatorTests = read('mobile/scripts/mobile-firebase-emulator.test.mjs');
+const firestoreRules = read('firestore.rules');
+const webSync = read('web/lib/learningSync.ts');
+const webDataStore = read('web/lib/dataStore.ts');
+const webAuth = read('web/lib/authContext.tsx');
+const webBachelorStore = read('web/lib/bachelorStore.ts');
+const webSyncStatus = read('web/components/LearningSyncStatus.tsx');
+
 const mobileSources = ['mobile/src/auth/AuthContext.tsx', 'mobile/src/auth/profileCompletion.ts', 'mobile/src/screens/AuthScreens.tsx'].map(read).join('\n');
 
 assert.equal(app.android.package, 'com.nebnotes.nepal', 'Android package identity must remain unchanged');
@@ -168,9 +182,66 @@ assert.match(offlineTests, /switching Firebase learning accounts/);
 assert.match(offlineTests, /CSIT catalogue contains only public/);
 const pullRequestTrigger = mobileWorkflow.split(/\n\s{2}pull_request:\s*\n/)[1]?.split(/\n\s{2}push:/)[0] ?? '';
 const pushTrigger = mobileWorkflow.split(/\n\s{2}push:\s*\n/)[1]?.split(/\n\s{2}workflow_dispatch:/)[0] ?? '';
-assert.match(pullRequestTrigger, /branches:\s*\n\s*- master/, 'P4.2 CI must run for pull requests targeting master');
+assert.match(pullRequestTrigger, /branches:\s*\n\s*- master/, 'P4.3 CI must run for pull requests targeting master');
 assert.doesNotMatch(pushTrigger, /feat\/p4-mobile-offline-library/, 'The feature branch must not trigger a duplicate push build; its PR already runs the full CI');
 
-console.log('P4.2 offline library, data separation, resource access and P4.1 regression contracts verified.');
+console.log('P4.2 offline library, P4.3 cross-device sync, data separation, resource access and regression contracts verified.');
+
+
+assert.match(mobilePackage.scripts['test:learning'], /mobile-learning-sync\.test\.mjs/);
+for (const path of [
+  'docs/mobile/p4.3-cross-device-learning-sync.md',
+  'mobile/src/lib/mobileSyncSchema.ts',
+  'mobile/src/lib/mobileSyncSchemaDefinition.ts',
+  'mobile/src/lib/mobileLearningSync.ts',
+  'mobile/src/components/MobileSyncCoordinator.tsx',
+  'mobile/src/components/MobileSyncStatusCard.tsx',
+  'web/lib/learningSync.ts',
+  'web/components/LearningSyncStatus.tsx',
+  'scripts/mobile-learning-sync.test.mjs',
+]) assert.ok(existsSync(resolve(root, path)), path + ' must exist');
+assert.match(mobileSyncSchema, /initializeMobileSyncSchema/);
+assert.match(mobileSyncDefinition, /learning_sync_outbox/);
+assert.match(mobileSyncDefinition, /local_sequence/);
+assert.match(mobileSyncDefinition, /learning_sync_conflicts/);
+assert.match(mobileSyncDefinition, /bookmarkTrigger\('learning_sync_bookmarks_update', 'UPDATE'\)/);
+assert.match(mobileSyncService, /users', uid, 'school_learning_state'/);
+assert.match(mobileSyncService, /'bachelor_state', 'default', 'records'/);
+assert.match(mobileSyncService, /assertActiveStudent/);
+assert.match(mobileSyncService, /cleanupGuestSourceAfterCloudAcceptance/);
+assert.match(mobileSyncService, /retryFailed/);
+assert.match(mobileSyncCoordinator, /AppState\.addEventListener/);
+assert.match(mobileSyncCoordinator, /mobileLearningSync\.start\(uid\)/);
+assert.match(mobileSyncStatus, /retryFailed/);
+assert.match(profile, /MobileSyncStatusCard/);
+assert.match(mobileSyncService, /learning_sync_outbox/);
+assert.match(repository, /recovery copy/);
+assert.doesNotMatch(
+  repository.slice(repository.indexOf('mergeGuestIntoAccount(uid: string)'), repository.indexOf('\n  }\n}', repository.indexOf('mergeGuestIntoAccount(uid: string)'))),
+  /DELETE FROM learning_(bookmarks|progress|last_opened) WHERE owner_scope = 'guest'/,
+  'Guest source rows remain until cloud acknowledgement.'
+);
+assert.match(mobileSyncTests, /deletion tombstones/);
+assert.match(mobileSyncTests, /retry\/ack state is durable across restart/);
+assert.match(mobileSyncTests, /outbox roll back atomically/);
+assert.match(mobileSyncTests, /partitioned by Firebase UID/);
+assert.match(mobileFirebaseEmulatorTests, /secures school and CSIT synchronization records/);
+assert.match(firestoreRules, /match \/school_learning_state\/{recordId}/);
+assert.match(firestoreRules, /match \/bachelor_state\/{stateId}\/records\/{recordId}/);
+assert.match(firestoreRules, /data\.updatedAt == request\.time/);
+assert.match(firestoreRules, /allow delete: if false;/);
+assert.match(webSync, /school_learning_state/);
+assert.match(webSync, /migrateExistingWebsiteLearning/);
+assert.match(webSync, /startWebsiteLearningSync/);
+assert.match(webDataStore, /nebnotes:learning-mutation/);
+assert.match(webAuth, /startWebsiteLearningSync\(user\.uid\)/);
+assert.match(webAuth, /startCsitStudentStateSync\(user\.uid\)/);
+assert.match(webBachelorStore, /bachelor_state', 'default', 'records'/);
+assert.match(webBachelorStore, /CSIT_OUTBOX_PREFIX/);
+assert.match(webBachelorStore, /retryCsitStudentStateSync/);
+assert.match(webSyncStatus, /Import this browser(?:'|&apos;)s history/);
+assert.match(webSyncStatus, /CSIT change/);
+assert.match(mobileWorkflow, /P4\.3 Cross-Device Learning Sync CI/);
+assert.match(pullRequestTrigger, /web\/lib\/learningSync\.ts/);
 
 console.log('P4.1 mobile configuration, Firebase contract, CSIT preservation, and SQLite boundaries verified.');

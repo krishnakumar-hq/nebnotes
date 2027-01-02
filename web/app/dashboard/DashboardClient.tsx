@@ -10,6 +10,7 @@ import { StudentStudyStats } from '../../components/StudentStudyStats';
 import { StudentIssueReport } from '../../components/StudentIssueReport';
 import { EmptyState, SkeletonDashboard, SkeletonGrid } from '../../components/ui/states';
 import { useAuth } from '../../lib/authContext';
+import LearningSyncStatusCard from '../../components/LearningSyncStatus';
 import { dataStore } from '../../lib/dataStore';
 import { bachelorStore } from '../../lib/bachelorStore';
 import type { BachelorCourse } from '../../../shared/types/bachelors';
@@ -437,6 +438,7 @@ function DashboardContent() {
   return (
     <div className="student-dashboard-page neb-page-shell neb-page-shell--wide min-h-screen">
       <Breadcrumb items={[{ label: 'Personal Study Dashboard' }]} />
+      <LearningSyncStatusCard />
 
       {undoAction ? (
         <div className="dashboard-undo-banner mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#BFD3C2] bg-[#F1F8F2] px-4 py-3" role="status" aria-live="polite">

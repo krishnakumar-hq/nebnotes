@@ -39,6 +39,22 @@ const QUIZ_HISTORY_KEY = 'neb_notes_quiz_history';
 const ERROR_REPORTS_KEY = 'neb_notes_error_reports';
 const REVIEWS_STORAGE_KEY = 'neb_notes_admin_reviews';
 
+function notifyLearningSyncMutation(input: {
+  entityType: 'bookmark' | 'chapter_progress';
+  entityId: string;
+  payload: Record<string, unknown>;
+  deleted?: boolean;
+}) {
+  if (
+    typeof window === 'undefined' ||
+    typeof window.dispatchEvent !== 'function' ||
+    typeof CustomEvent === 'undefined'
+  ) return;
+  window.dispatchEvent(new CustomEvent('nebnotes:learning-mutation', {
+    detail: { ...input, deleted: input.deleted === true },
+  }));
+}
+
 const matchesChapterFilter = (
   record: { chapterId?: string; id?: string; exerciseNumber?: string; sectionName?: string; curriculumRef?: string },
   chapterId: string,
@@ -755,6 +771,19 @@ export const dataStore = {
       }
 
       localStorage.setItem(BOOKMARKS_STORAGE_KEY, JSON.stringify(current));
+      notifyLearningSyncMutation({
+        entityType: 'bookmark',
+        entityId: item.resourceId,
+        deleted: !isSaved,
+        payload: {
+          resourceId: item.resourceId,
+          resourceType: item.resourceType,
+          title: item.title,
+          subjectId: item.subjectId,
+          ...(item.chapterId ? { chapterId: item.chapterId } : {}),
+          savedAt: new Date().toISOString(),
+        },
+      });
       return isSaved;
     } catch {
       return false;
@@ -794,6 +823,19 @@ export const dataStore = {
     current.lastStudiedAt = new Date().toISOString();
     progress[chapterId] = current;
     localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progress));
+    notifyLearningSyncMutation({
+      entityType: 'chapter_progress',
+      entityId: chapterId,
+      payload: {
+        chapterId,
+        subjectId,
+        notesRead: current.notesRead === true,
+        questionsAttempted: Number(current.questionsAttempted || 0),
+        flashcardsMastered: Number(current.flashcardsMastered || 0),
+        ...(typeof current.quizScorePercent === 'number' ? { quizScorePercent: current.quizScorePercent } : {}),
+        lastStudiedAt: current.lastStudiedAt,
+      },
+    });
     return true;
   },
 
@@ -816,6 +858,19 @@ export const dataStore = {
       progress[chapterId] = current;
 
       localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progress));
+      notifyLearningSyncMutation({
+        entityType: 'chapter_progress',
+        entityId: chapterId,
+        payload: {
+          chapterId,
+          subjectId,
+          notesRead: current.notesRead === true,
+          questionsAttempted: Number(current.questionsAttempted || 0),
+          flashcardsMastered: Number(current.flashcardsMastered || 0),
+          ...(typeof current.quizScorePercent === 'number' ? { quizScorePercent: current.quizScorePercent } : {}),
+          lastStudiedAt: current.lastStudiedAt,
+        },
+      });
       return current.notesRead;
     } catch {
       return false;

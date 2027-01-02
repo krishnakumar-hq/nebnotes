@@ -8,7 +8,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "test:learning": "node --import tsx --test ../scripts/mobile-learning-repository.test.mjs ../scripts/mobile-auth-contract.test.mjs ../scripts/mobile-offline-library.test.mjs",
+    "test:learning": "node --import tsx --test ../scripts/mobile-learning-repository.test.mjs ../scripts/mobile-auth-contract.test.mjs ../scripts/mobile-offline-library.test.mjs ../scripts/mobile-learning-sync.test.mjs",
     "test:mobile-contract": "node ../scripts/verify-mobile-p4-contract.mjs",
     "test:firebase-emulator": "node --test scripts/mobile-firebase-emulator.test.mjs",
     "lint": "eslint --no-eslintrc --config .eslintrc.json ."

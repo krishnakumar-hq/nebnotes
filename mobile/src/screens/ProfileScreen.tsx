@@ -12,6 +12,7 @@ import { THEME } from '../theme';
 import { mobileStore } from '../store';
 import { useAuth } from '../auth/AuthContext';
 import { isMobileBachelorProfile } from '../auth/profileCompletion';
+import { MobileSyncStatusCard } from '../components/MobileSyncStatusCard';
 
 export const ProfileScreen: React.FC = () => {
   const router = useRouter();
@@ -204,6 +205,10 @@ export const ProfileScreen: React.FC = () => {
         </View>
       )}
 
+      {signedInStudent && <MobileSyncStatusCard />}
+
+      {signedInStudent && <MobileSyncStatusCard />}
+
       {signedInStudent && mergeStatus === 'pending' && (
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Guest learning data found</Text>
@@ -243,7 +248,7 @@ export const ProfileScreen: React.FC = () => {
             <Text style={styles.statLabel}>Saved resources</Text>
           </View>
         </View>
-        <Text style={styles.note}>Local learning records are partitioned by guest or Firebase UID. Cross-device synchronization is not part of P4.1.</Text>
+        <Text style={styles.note}>Local learning records are partitioned by guest or Firebase UID. Signed-in records synchronize with your other devices when a connection is available.</Text>
       </View>
 
       {(storageMessage || storageError) && (
