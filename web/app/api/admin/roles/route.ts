@@ -6,6 +6,7 @@ import {
   PRIMARY_SUPER_ADMIN_EMAIL,
   PRIMARY_SUPER_ADMIN_UID,
   requirePermission,
+  requireAdminMutation,
   type StaffRoleRecord,
 } from '../../../../lib/rbacServer';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
