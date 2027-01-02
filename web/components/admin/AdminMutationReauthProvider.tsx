@@ -15,6 +15,7 @@ const EXCLUDED_PATHS = [
   '/api/admin/reauth/',
   '/api/admin/session',
   '/api/admin/auth-events',
+  '/api/admin/verify',
   '/api/admin/verify-turnstile',
   '/api/admin/python-studio/api/session',
   // These endpoints already have operation-specific, server-verified proof
