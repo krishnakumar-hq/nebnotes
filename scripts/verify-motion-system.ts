@@ -74,7 +74,14 @@ assert.match(css, /\.motion-toast-stack/);
 assert.match(css, /\.csit-course-nature-badge--warm[\s\S]*color: #FFDDAA/);
 assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
 
-assert.match(dashboard, /<NumberOdometer value=\{realStreak\}/);
+const studyStats = read('web/components/StudentStudyStats.tsx');
+assert.match(dashboard, /<StudentStudyStats\s*\/>/, 'dashboard mounts the authoritative study statistics section');
+assert.match(studyStats, /Authorization: \{ Bearer: `${token}` \}/, 'personal study statistics are requested with the authenticated Firebase token');
+assert.match(studyStats, /fetch\('\/api\/analytics\/student'/, 'study statistics come from the existing authenticated analytics API');
+assert.match(studyStats, /overview\.currentStreak/);
+assert.match(studyStats, /overview\.longestStreak/);
+assert.match(studyStats, /overview\.totalActiveDays/);
+
 assert.match(dashboard, /<DepthCarousel/);
 assert.match(dashboard, /<SwipeActionRow/);
 assert.match(dashboard, /actionLabel="Remove course"/);

@@ -185,8 +185,9 @@ export async function POST(req: NextRequest) {
     }, { status: 503, headers: NO_STORE_HEADERS });
   }
 
+  let existing: { account_status: string; deleted_at: string | null } | null = null;
   try {
-    const existing = await db
+    existing = await db
       .prepare('SELECT account_status, deleted_at FROM analytics_users WHERE student_key = ?1 LIMIT 1')
       .bind(studentKey)
       .first<{ account_status: string; deleted_at: string | null }>();
