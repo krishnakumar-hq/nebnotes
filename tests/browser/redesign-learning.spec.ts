@@ -327,15 +327,47 @@ test('Pair of Straight Lines has one current Python lesson and readable dark-mod
   await expect(page).toHaveURL(/#section-lesson-text$/);
   await expect(chapterNotes).toHaveCSS('background-color', 'rgb(29, 29, 31)');
 
-  // Verify the scroll spy resumes after a real wheel gesture, rather than only
-  // reflecting explicit navigation clicks. The final MCQ section wins at the
-  // document boundary; scrolling back to the start restores Chapter Notes.
+  // Verify the scroll spy resumes after real wheel gestures, rather than
+  // only reflecting explicit navigation clicks. WebKit limits the distance
+  // travelled by a single large wheel event, so keep issuing genuine wheel
+  // input until the browser reports that the document boundary was reached.
   await page.mouse.move(1_000, 700);
-  const pageScrollDistance = await page.evaluate(() => document.documentElement.scrollHeight);
-  await page.mouse.wheel(0, pageScrollDistance);
+  const readDocumentScrollPosition = () => page.evaluate(() => {
+    const scrollRoot = document.scrollingElement || document.documentElement;
+    const scrollTop = Math.max(window.scrollY, scrollRoot.scrollTop, document.body.scrollTop);
+    const scrollHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+    return {
+      scrollTop,
+      scrollHeight,
+      viewportHeight: window.innerHeight,
+      atTop: scrollTop <= 2,
+      atBottom: scrollTop + window.innerHeight >= scrollHeight - 2,
+    };
+  });
+
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const current = await readDocumentScrollPosition();
+    if (current.atBottom) break;
+    await page.mouse.wheel(0, current.scrollHeight);
+    await expect.poll(async () => {
+      const next = await readDocumentScrollPosition();
+      return next.scrollTop > current.scrollTop || next.atBottom;
+    }, { timeout: 2_000 }).toBe(true);
+  }
+  await expect.poll(async () => (await readDocumentScrollPosition()).atBottom, { timeout: 5_000 }).toBe(true);
   await expect(mcqPractice).toHaveAttribute('data-active', 'true');
   await expect(mcqPractice).toHaveAttribute('aria-current', 'location');
-  await page.mouse.wheel(0, -pageScrollDistance);
+
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const current = await readDocumentScrollPosition();
+    if (current.atTop) break;
+    await page.mouse.wheel(0, -current.scrollHeight);
+    await expect.poll(async () => {
+      const next = await readDocumentScrollPosition();
+      return next.scrollTop < current.scrollTop || next.atTop;
+    }, { timeout: 2_000 }).toBe(true);
+  }
+  await expect.poll(async () => (await readDocumentScrollPosition()).atTop, { timeout: 5_000 }).toBe(true);
   await expect(chapterNotes).toHaveAttribute('data-active', 'true');
   await expect(chapterNotes).toHaveAttribute('aria-current', 'location');
 
