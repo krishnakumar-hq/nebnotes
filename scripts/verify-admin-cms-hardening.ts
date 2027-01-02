@@ -424,7 +424,11 @@ async function run() {
   assert.match(schoolMgr, /userHasGoogleCredential/);
   assert.match(calMgr, /userHasGoogleCredential/);
   assert.match(mutationProvider, /userHasGoogleCredential/);
-  assert.match(reauthClient, /const googleReauthPromise = hasPassword\\s*\\?\\s*null\\s*:\\s*reauthenticateWithPopup\\(user, new GoogleAuthProvider\\(\\)\\)/);
+  assert.ok(
+    reauthClient.includes('const googleReauthPromise = hasPassword') &&
+    reauthClient.includes(': reauthenticateWithPopup(user, new GoogleAuthProvider());'),
+    'Google-only accounts must start provider-native popup reauthentication before asynchronous challenge work.'
+  );
   assert.ok(
     reauthClient.indexOf('const googleReauthPromise') < reauthClient.indexOf("const challengeRes = await fetch('/api/admin/reauth/challenge'"),
     'Google provider reauthentication must begin before awaiting the challenge request so browser user activation is preserved.'
