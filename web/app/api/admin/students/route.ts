@@ -5,6 +5,9 @@ import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer'
 import { sha256Hex } from '../../../../lib/adminReauth';
 import {
   findFirebaseUidForStudentKey,
+  getFirebaseStudentAccountControl,
+  FirebaseStudentUidConflictError,
+  needsFirebaseStudentAccountControlWrite,
   setFirebaseStudentAccountStatus,
 } from '../../../../lib/firebaseAccountControls';
 import { recordAdminActivity } from '../../../../lib/adminActivity';
@@ -117,6 +120,11 @@ export async function POST(req: NextRequest) {
   const studentKey = typeof raw.studentKey === 'string' ? raw.studentKey.trim() : '';
   const action = typeof raw.action === 'string' ? raw.action.trim() : '';
   const deleteAction = action === 'delete_analytics' || action === 'delete_account';
+  const accountStatusAction = action === 'deactivate' || action === 'reactivate' || action === 'delete_account';
+  const operationId = typeof raw.operationId === 'string' ? raw.operationId.trim() : '';
+  if (accountStatusAction && !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(operationId)) {
+    return NextResponse.json({ error: 'A valid account-operation identifier is required.' }, { status: 400, headers: NO_STORE_HEADERS });
+  }
 
   if (!/^stu_[a-f0-9]{28}$/.test(studentKey)) {
     return NextResponse.json({ error: 'Invalid studentKey format.' }, { status: 400, headers: NO_STORE_HEADERS });
@@ -128,6 +136,7 @@ export async function POST(req: NextRequest) {
   const operationPayload = {
     studentKey,
     action,
+    ...(accountStatusAction ? { operationId } : {}),
     ...(deleteAction ? { confirmDelete: true } : {}),
   };
   const payloadHash = await sha256Hex(JSON.stringify(operationPayload));
@@ -160,9 +169,9 @@ export async function POST(req: NextRequest) {
 
   try {
     const existing = await db
-      .prepare('SELECT account_status FROM analytics_users WHERE student_key = ?1 LIMIT 1')
+      .prepare('SELECT account_status, deleted_at FROM analytics_users WHERE student_key = ?1 LIMIT 1')
       .bind(studentKey)
-      .first<{ account_status: string }>();
+      .first<{ account_status: string; deleted_at: string | null }>();
     if (!existing) {
       return NextResponse.json({ error: 'Student record was not found.' }, { status: 404, headers: NO_STORE_HEADERS });
     }
@@ -179,20 +188,208 @@ export async function POST(req: NextRequest) {
     }, { status: 503, headers: NO_STORE_HEADERS });
   }
 
-  const requiresFirebaseControl = action === 'deactivate' || action === 'reactivate' || action === 'delete_account';
-  let firebaseUid: string | null = null;
-  if (requiresFirebaseControl) {
+  if (accountStatusAction) {
     if (!auth.idToken) {
-      return NextResponse.json({ error: 'Verified owner token is unavailable for Firebase account control.' }, { status: 503, headers: NO_STORE_HEADERS });
+      return NextResponse.json({ error: 'A verified primary-owner Firebase token is required.', code: 'OWNER_FIREBASE_TOKEN_UNAVAILABLE' }, { status: 503, headers: NO_STORE_HEADERS });
     }
+    const desiredStatus = action === 'deactivate' ? 'deactivated' : action === 'reactivate' ? 'active' : 'deleted';
+    const d1StatusBefore = existing.deleted_at ? 'deleted' : existing.account_status;
+    if (d1StatusBefore === 'deleted' && desiredStatus === 'deactivated') {
+      return NextResponse.json({ error: 'A deleted account cannot be changed to deactivated. Use an explicit Reactivate action or leave it deleted.', code: 'ACCOUNT_STATUS_TRANSITION_DENIED' }, { status: 409, headers: NO_STORE_HEADERS });
+    }
+
+    let firebaseUid: string;
     try {
-      firebaseUid = await findFirebaseUidForStudentKey(studentKey, auth.idToken, req.headers, req.url);
-    } catch {
-      return NextResponse.json({ error: 'The Firebase student identity could not be verified. No account state was changed.' }, { status: 503, headers: NO_STORE_HEADERS });
+      const matchedUid = await findFirebaseUidForStudentKey(studentKey, auth.idToken, req.headers, req.url);
+      if (!matchedUid) {
+        return NextResponse.json({ error: 'The Firebase profile for this student could not be matched. No account state was changed.', code: 'FIREBASE_STUDENT_PROFILE_NOT_FOUND' }, { status: 409, headers: NO_STORE_HEADERS });
+      }
+      firebaseUid = matchedUid;
+    } catch (error) {
+      if (error instanceof FirebaseStudentUidConflictError) {
+        await db.prepare(
+          `INSERT OR IGNORE INTO student_account_control_conflicts(
+             id,requested_student_key,conflicting_student_key,document_path_uid,stored_uid,actor_uid,operation_id,detected_at,resolution_status
+           ) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,'open')`
+        ).bind(
+          `uidconflict_${operationId.replace(/-/g, '')}`,
+          studentKey,
+          error.studentKey || studentKey,
+          error.documentPathUid,
+          error.storedUid,
+          auth.uid,
+          operationId,
+          new Date().toISOString()
+        ).run();
+        return NextResponse.json({
+          error: 'A stored Firebase UID conflicts with its /users document path. The account was not changed; the conflict was recorded for primary-owner investigation.',
+          code: 'FIREBASE_UID_DOCUMENT_PATH_CONFLICT',
+        }, { status: 409, headers: NO_STORE_HEADERS });
+      }
+      const diagnostic = error instanceof Error ? error.message : '';
+      return NextResponse.json({
+        error: 'The Firebase student identity could not be verified. No account state was changed.',
+        code: /could not be reached|HTTP \\d{3}/i.test(diagnostic) ? 'FIREBASE_IDENTITY_LOOKUP_FAILED' : 'FIREBASE_IDENTITY_UNAVAILABLE',
+      }, { status: 503, headers: NO_STORE_HEADERS });
     }
-    if (!firebaseUid) {
-      return NextResponse.json({ error: 'The Firebase profile for this student could not be matched. No account state was changed.' }, { status: 409, headers: NO_STORE_HEADERS });
+
+    let firestoreBefore;
+    try {
+      firestoreBefore = await getFirebaseStudentAccountControl(firebaseUid, auth.idToken);
+    } catch (error) {
+      if (error instanceof FirebaseStudentUidConflictError) {
+        await db.prepare(
+          `INSERT OR IGNORE INTO student_account_control_conflicts(
+             id,requested_student_key,conflicting_student_key,document_path_uid,stored_uid,actor_uid,operation_id,detected_at,resolution_status
+           ) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,'open')`
+        ).bind(
+          `uidconflict_${operationId.replace(/-/g, '')}`,studentKey,error.studentKey || studentKey,
+          error.documentPathUid,error.storedUid,auth.uid,operationId,new Date().toISOString()
+        ).run();
+        return NextResponse.json({ error: 'A stored Firebase UID conflicts with its document path. The account was not changed and the conflict was recorded.', code: 'FIREBASE_UID_DOCUMENT_PATH_CONFLICT' }, { status: 409, headers: NO_STORE_HEADERS });
+      }
+      return NextResponse.json({
+        error: 'The target Firestore account state could not be read. No update was attempted.',
+        code: 'FIRESTORE_ACCOUNT_STATUS_READ_FAILED',
+      }, { status: 503, headers: NO_STORE_HEADERS });
     }
+
+    const priorOperation = await db.prepare(
+      `SELECT student_key,student_uid,desired_status,actor_uid,phase,firestore_status,d1_status
+         FROM student_account_control_operations WHERE idempotency_key=?1 LIMIT 1`
+    ).bind(operationId).first<{
+      student_key: string; student_uid: string; desired_status: string; actor_uid: string;
+      phase: string; firestore_status: string; d1_status: string;
+    }>();
+    if (priorOperation && (
+      priorOperation.student_key !== studentKey ||
+      priorOperation.student_uid !== firebaseUid ||
+      priorOperation.desired_status !== desiredStatus ||
+      priorOperation.actor_uid !== auth.uid
+    )) {
+      return NextResponse.json({ error: 'This operation identifier is already bound to a different student or action.', code: 'ACCOUNT_OPERATION_IDEMPOTENCY_CONFLICT' }, { status: 409, headers: NO_STORE_HEADERS });
+    }
+
+    const nowIso = new Date().toISOString();
+    if (!priorOperation) {
+      await db.prepare(
+        `INSERT INTO student_account_control_operations(
+           idempotency_key,student_key,student_uid,desired_status,actor_uid,
+           firestore_status,d1_status,phase,last_error_code,created_at,updated_at
+         ) VALUES(?1,?2,?3,?4,?5,?6,?7,'prepared',NULL,?8,?8)`
+      ).bind(operationId,studentKey,firebaseUid,desiredStatus,auth.uid,firestoreBefore.status,d1StatusBefore,nowIso).run();
+    }
+
+    const recordProgress = async (
+      phase: 'prepared' | 'firestore_written' | 'analytics_written' | 'complete' | 'partial' | 'conflict',
+      firestoreStatus: string,
+      d1Status: string,
+      errorCode: string | null = null
+    ) => db.prepare(
+      `UPDATE student_account_control_operations
+          SET phase=?1,firestore_status=?2,d1_status=?3,last_error_code=?4,updated_at=?5
+        WHERE idempotency_key=?6`
+    ).bind(phase,firestoreStatus,d1Status,errorCode,new Date().toISOString(),operationId).run();
+
+    let firestoreStatus = firestoreBefore.status;
+    let d1Status = d1StatusBefore;
+    try {
+      const syncFirestore = async () => {
+        if (needsFirebaseStudentAccountControlWrite(firestoreBefore, desiredStatus)) {
+          await setFirebaseStudentAccountStatus(firebaseUid, desiredStatus, auth.idToken!, nowIso);
+        }
+        const verified = await getFirebaseStudentAccountControl(firebaseUid, auth.idToken!);
+        firestoreStatus = verified.status;
+        if (firestoreStatus !== desiredStatus || verified.uidBackfillRequired) {
+          throw new Error('Firestore account status did not reach the requested state.');
+        }
+      };
+      const syncD1 = async () => {
+        if (d1Status !== desiredStatus || (desiredStatus === 'active' && existing.deleted_at !== null)) {
+          await db.prepare(
+            `UPDATE analytics_users
+                SET account_status=?1,
+                    deleted_at=CASE WHEN ?1='deleted' THEN COALESCE(deleted_at,?2) ELSE NULL END,
+                    leaderboard_opt_in=CASE WHEN ?1='deleted' THEN 0 ELSE leaderboard_opt_in END,
+                    updated_at=?2
+              WHERE student_key=?3`
+          ).bind(desiredStatus,nowIso,studentKey).run();
+        }
+        const refreshed = await db.prepare(
+          'SELECT account_status,deleted_at FROM analytics_users WHERE student_key=?1 LIMIT 1'
+        ).bind(studentKey).first<{account_status:string;deleted_at:string|null}>();
+        d1Status = refreshed?.deleted_at ? 'deleted' : refreshed?.account_status || 'unknown';
+        if (d1Status !== desiredStatus) throw new Error('ANALYTICS_DB account status did not reach the requested state.');
+      };
+
+      if (desiredStatus === 'active') {
+        await syncD1();
+        await recordProgress('analytics_written',firestoreStatus,d1Status);
+        await syncFirestore();
+        await recordProgress('firestore_written',firestoreStatus,d1Status);
+      } else {
+        await syncFirestore();
+        await recordProgress('firestore_written',firestoreStatus,d1Status);
+        await syncD1();
+        await recordProgress('analytics_written',firestoreStatus,d1Status);
+      }
+
+      const firestoreFinal = await getFirebaseStudentAccountControl(firebaseUid,auth.idToken);
+      const d1Final = await db.prepare(
+        'SELECT account_status,deleted_at FROM analytics_users WHERE student_key=?1 LIMIT 1'
+      ).bind(studentKey).first<{account_status:string;deleted_at:string|null}>();
+      firestoreStatus = firestoreFinal.status;
+      d1Status = d1Final?.deleted_at ? 'deleted' : d1Final?.account_status || 'unknown';
+      if (firestoreStatus !== desiredStatus || firestoreFinal.uidBackfillRequired || d1Status !== desiredStatus) {
+        await recordProgress('partial',firestoreStatus,d1Status,'post_write_verification_mismatch');
+        return NextResponse.json({
+          error: 'The two account stores have not reached the same requested status. The operation is recorded for safe retry.',
+          code: 'ACCOUNT_STATUS_PARTIAL',
+          operationId,
+          firestoreStatus,
+          d1Status,
+        }, { status: 503, headers: NO_STORE_HEADERS });
+      }
+      await recordProgress('complete',firestoreStatus,d1Status);
+    } catch (error) {
+      const diagnostic = error instanceof Error ? error.message : '';
+      const httpMatch = diagnostic.match(/HTTP (\\d{3})/i);
+      const errorCode = httpMatch ? `firestore_http_${httpMatch[1]}` : 'account_control_partial_failure';
+      try {
+        const [firestoreNow,d1Now] = await Promise.all([
+          getFirebaseStudentAccountControl(firebaseUid,auth.idToken!),
+          db.prepare('SELECT account_status,deleted_at FROM analytics_users WHERE student_key=?1 LIMIT 1')
+            .bind(studentKey).first<{account_status:string;deleted_at:string|null}>(),
+        ]);
+        firestoreStatus = firestoreNow.status;
+        d1Status = d1Now?.deleted_at ? 'deleted' : d1Now?.account_status || 'unknown';
+      } catch {
+        // Preserve the last verified progress values; never infer that either write failed.
+      }
+      await recordProgress('partial',firestoreStatus,d1Status,errorCode);
+      return NextResponse.json({
+        error: 'The account-status operation did not complete in both stores. Its verified progress has been recorded; retry this same operation safely.',
+        code: 'ACCOUNT_STATUS_PARTIAL',
+        operationId,
+        firestoreStatus,
+        d1Status,
+      }, { status: 503, headers: NO_STORE_HEADERS });
+    }
+
+    await logSecurityAudit({
+      actorUid: auth.uid, actorRole: auth.role, action: `student_support_${action}`,
+      targetResource: `analytics_users/${studentKey}`, result: 'success',
+      context: { operationId, status: desiredStatus }, ip,
+    });
+    await recordAdminActivity({
+      sourceTool: 'admin-portal', actorUid: auth.uid, actorLabel: auth.email || auth.uid,
+      actionType: 'user_updated', description: `Student account status set to ${desiredStatus}`,
+      recordId: studentKey, recordType: 'student_account',
+    });
+    return NextResponse.json({
+      ok: true, studentKey, action, operationId, status: desiredStatus,
+      firestoreStatus, d1Status, phase: 'complete',
+    }, { status: 200, headers: NO_STORE_HEADERS });
   }
 
   const nowIso = new Date().toISOString();
