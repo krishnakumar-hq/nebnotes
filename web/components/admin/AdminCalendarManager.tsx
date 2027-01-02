@@ -6,7 +6,7 @@ import { type User } from 'firebase/auth';
 import dynamic from 'next/dynamic';
 import { StudentPreviewFrame } from './StudentPreviewFrame';
 import { CalendarDays, Loader2, Plus, RefreshCw, Save, ShieldCheck, ArchiveRestore, History } from 'lucide-react';
-import { obtainOperationReauthProof, userHasPasswordCredential } from '../../lib/adminReauthClient';
+import { obtainOperationReauthProof, userHasPasswordCredential, userHasGoogleCredential } from '../../lib/adminReauthClient';
 import { createAdminMutationBinding, type AdminMutationBinding } from '../../lib/adminMutationBinding';
 
 const CalendarContent = dynamic(() => import('../../app/calendar/CalendarClient').then((module) => module.CalendarContent), { ssr: false });
@@ -66,6 +66,7 @@ export function AdminCalendarManager({ user, canCreate, canEdit, canPublish }: {
   const pendingAction = useRef<PendingAction | null>(null);
 
   const isPasswordAccount = userHasPasswordCredential(user);
+  const isGoogleAccount = userHasGoogleCredential(user);
 
   const loadEvents = useCallback(async () => {
     setLoading(true);
@@ -285,9 +286,18 @@ export function AdminCalendarManager({ user, canCreate, canEdit, canPublish }: {
       </div>
 
       {reauthOpen ? <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="calendar-reauth-title">
-        <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl"><h3 id="calendar-reauth-title" className="text-lg font-bold text-[#1D1D1F]">Confirm administrator identity</h3><p className="mt-2 text-sm text-[#6E6E73]">Confirm your current password before saving, publishing, archiving or changing calendar information.</p>
+        <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl"><h3 id="calendar-reauth-title" className="text-lg font-bold text-[#1D1D1F]">Confirm administrator identity</h3><p className="mt-2 text-sm text-[#6E6E73]">Reauthenticate with your linked password or Google account before saving, publishing, archiving or changing calendar information.</p>
           {reauthError ? <p role="alert" className="mt-3 text-sm text-rose-800">{reauthError}</p> : null}
-          {isPasswordAccount ? <form onSubmit={(event) => { event.preventDefault(); void reauthenticate(); }} className="mt-4 space-y-3"><input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" placeholder="Current account password" className={field} /><button type="submit" disabled={reauthBusy || !password} className="w-full rounded-xl bg-[#2E7D32] px-4 py-3 text-sm font-semibold text-white disabled:opacity-40">{reauthBusy ? 'Verifying…' : 'Verify password'}</button></form> : <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">Google-only accounts must provision a password credential in <Link href="/admin/profile#password-security" className="font-semibold underline">Admin Profile</Link> before committing changes.</div>}
+          {isPasswordAccount ? (
+            <form onSubmit={(event) => { event.preventDefault(); void reauthenticate(); }} className="mt-4 space-y-3">
+              <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" placeholder="Current account password" className={field} />
+              <button type="submit" disabled={reauthBusy || !password} className="w-full rounded-xl bg-[#2E7D32] px-4 py-3 text-sm font-semibold text-white disabled:opacity-40">{reauthBusy ? 'Verifying…' : 'Verify password'}</button>
+            </form>
+          ) : isGoogleAccount ? (
+            <button type="button" onClick={() => { void reauthenticate(); }} disabled={reauthBusy} className="mt-4 w-full rounded-xl border border-[#D2D2D7] bg-white px-4 py-3 text-sm font-semibold text-[#1D1D1F] disabled:opacity-40">{reauthBusy ? 'Verifying…' : 'Continue with Google'}</button>
+          ) : (
+            <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">Link an Email/Password or Google sign-in method in <Link href="/admin/profile#password-security" className="font-semibold underline">Admin Profile</Link> before committing changes.</div>
+          )}
           <button type="button" onClick={() => { setReauthOpen(false); pendingAction.current = null; pendingBinding.current = null; setPassword(''); }} disabled={reauthBusy} className="mt-2 w-full rounded-xl px-4 py-2 text-sm text-[#6E6E73]">Cancel</button>
         </div>
       </div> : null}
