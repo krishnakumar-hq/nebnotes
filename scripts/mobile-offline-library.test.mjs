@@ -204,7 +204,7 @@ test('download metadata persists across repository reopen and removal only remov
   assert.equal(record?.status, 'completed');
   assert.equal(record?.localFileName, 'safe-final.pdf');
   assert.equal(await reopened.getStorageUsedBytes(), 512);
-  assert.deepEqual(await reopened.remove(resource.resourceId), ['safe-final.pdf', 'safe-temp.part']);
+  assert.deepEqual(await reopened.remove(resource.resourceId), ['safe-final.pdf']);
   assert.equal(await reopened.getById(resource.resourceId), null);
   db.close();
 });

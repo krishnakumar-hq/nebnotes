@@ -91,6 +91,7 @@ export class OfflineLibraryStorageError extends Error {
 
 export class OfflineLibraryRepository implements OfflineLibraryStore {
   private initialized = false;
+  private transactionTail: Promise<void> = Promise.resolve();
   private listeners = new Set<() => void>();
   private readonly db: LearningSqlDatabase;
 
@@ -109,7 +110,7 @@ export class OfflineLibraryRepository implements OfflineLibraryStore {
       const installed = Number(current?.user_version ?? 0);
       for (const migration of OFFLINE_LIBRARY_MIGRATIONS) {
         if (migration.version <= installed) continue;
-        await this.db.withTransactionAsync(async (transaction) => {
+        await this.runSerializedTransaction(async (transaction) => {
           await transaction.execAsync(migration.sql);
           await transaction.execAsync('PRAGMA user_version = ' + migration.version);
         });
@@ -125,6 +126,12 @@ export class OfflineLibraryRepository implements OfflineLibraryStore {
         error,
       );
     }
+  }
+
+  private runSerializedTransaction(task: (transaction: LearningSqlDatabase) => Promise<void>): Promise<void> {
+    const next = this.transactionTail.then(() => this.db.withTransactionAsync(task));
+    this.transactionTail = next.then(() => undefined, () => undefined);
+    return next;
   }
 
   private ready(): void {
@@ -238,7 +245,7 @@ export class OfflineLibraryRepository implements OfflineLibraryStore {
     this.ready();
     const existing = await this.getById(resourceId);
     if (!existing) throw new OfflineLibraryStorageError('Download metadata disappeared before commit.');
-    await this.db.withTransactionAsync(async (transaction) => {
+    await this.runSerializedTransaction(async (transaction) => {
       await transaction.runAsync(
         "UPDATE offline_downloads SET status='completed', local_file_name=?, local_version=?, downloaded_bytes=?, total_bytes=?, file_size=?, checksum_md5=?, downloaded_at=?, validated_at=?, last_error=NULL, temp_file_name=NULL, updated_at=? WHERE resource_id=?",
         input.fileName,
