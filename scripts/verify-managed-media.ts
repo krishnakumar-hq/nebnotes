@@ -468,7 +468,8 @@ assert.match(workerConfig, /\[env\.preview\]/);
 assert.match(workerConfig, /nebnotes-media-preview/);
 
 assert.match(adminMedia, /primaryOwnerOnly:\s*true/);
-assert.match(adminMedia, /needsFreshPassword\s*=\s*action === 'init'/);\nassert.match(adminMedia, /mutation\s*\?\s*await requireAdminMutation/);
+assert.match(adminMedia, /needsFreshPassword\s*=\s*action === 'init'/);
+assert.match(adminMedia, /mutation\s*\?\s*await requireAdminMutation/);
 assert.match(adminMedia, /typeof body\?\.fileName === 'string'/);
 assert.match(adminMedia, /inferredContentType/);
 assert.equal((adminMedia.match(/const inferredContentType = Object\.entries\(FILE_TYPES\)/g) || []).length, 2,
