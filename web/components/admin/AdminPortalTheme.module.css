@@ -1,29 +1,29 @@
 .root {
   --admin-portal-canvas: #F8FAFC;
-  --profile-surface: #FFFFFF;
-  --profile-surface-muted: #F1F5F9;
-  --profile-text: #0F172A;
-  --profile-text-secondary: #475569;
-  --profile-text-muted: #64748B;
-  --profile-border: #E2E8F0;
-  --profile-input: #FFFFFF;
+  --admin-portal-surface: #FFFFFF;
+  --admin-portal-surface-muted: #F1F5F9;
+  --admin-portal-text: #0F172A;
+  --admin-portal-text-secondary: #475569;
+  --admin-portal-text-muted: #64748B;
+  --admin-portal-border: #E2E8F0;
+  --admin-portal-input: #FFFFFF;
   min-height: 100svh;
-  background: var(--profile-canvas);
-  color: var(--profile-text);
+  background: var(--admin-portal-canvas);
+  color: var(--admin-portal-text);
 }
 
 .root[data-admin-theme='dark'] {
   color-scheme: dark;
-  --profile-canvas: #101A14;
-  --profile-surface: #17231B;
-  --profile-surface-muted: #22342A;
-  --profile-text: #EDF5EF;
-  --profile-text-secondary: #C3D2C7;
-  --profile-text-muted: #B5C7BA;
-  --profile-border: #36493D;
-  --profile-input: #1D2D22;
-  background: var(--profile-canvas);
-  color: var(--profile-text);
+  --admin-portal-canvas: #101A14;
+  --admin-portal-surface: #17231B;
+  --admin-portal-surface-muted: #22342A;
+  --admin-portal-text: #EDF5EF;
+  --admin-portal-text-secondary: #C3D2C7;
+  --admin-portal-text-muted: #B5C7BA;
+  --admin-portal-border: #36493D;
+  --admin-portal-input: #1D2D22;
+  background: var(--admin-portal-canvas);
+  color: var(--admin-portal-text);
 }
 
 .toolbar {
@@ -40,10 +40,10 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border: 1px solid var(--profile-border);
+  border: 1px solid var(--admin-portal-border);
   border-radius: 0.75rem;
-  background: var(--profile-surface);
-  color: var(--profile-text);
+  background: var(--admin-portal-surface);
+  color: var(--admin-portal-text);
   padding: 0.625rem 0.875rem;
   font-size: 0.8125rem;
   font-weight: 650;
@@ -51,7 +51,7 @@
 }
 
 .themeButton:hover {
-  background: var(--profile-surface-muted);
+  background: var(--admin-portal-surface-muted);
 }
 
 .themeButton:focus-visible {
@@ -59,10 +59,8 @@
   outline-offset: 3px;
 }
 
-.root[data-admin-theme='dark'] :global(.bg-white),
-.root[data-admin-theme='dark'] :global([class~="bg-[#F5F5F7]"]),
-.root[data-admin-theme='dark'] :global([class~="bg-[#F5F5F7]/60"]) {
-  background-color: var(--profile-surface) !important;
+.root[data-admin-theme='dark'] :global(.bg-white) {
+  background-color: var(--admin-portal-surface) !important;
 }
 
 .root[data-admin-theme='dark'] :global([class~="bg-[#F5F5F7]"]),
@@ -70,7 +68,7 @@
 .root[data-admin-theme='dark'] :global(.bg-slate-50),
 .root[data-admin-theme='dark'] :global(.bg-slate-100),
 .root[data-admin-theme='dark'] :global([class~="bg-[#F8FAFC]"]) {
-  background-color: var(--profile-surface-muted) !important;
+  background-color: var(--admin-portal-surface-muted) !important;
 }
 
 .root[data-admin-theme='dark'] :global(.bg-rose-50),
@@ -88,22 +86,28 @@
 }
 
 .root[data-admin-theme='dark'] :global([class~="text-[#1D1D1F]"]),
-.root[data-admin-theme='dark'] :global([class~="text-[#6E6E73]"]),
-.root[data-admin-theme='dark'] :global([class~="text-[#86868B]"]),
 .root[data-admin-theme='dark'] :global(.text-slate-900),
-.root[data-admin-theme='dark'] :global(.text-slate-800),
-.root[data-admin-theme='dark'] :global([class~="text-[#1D1D1F]"]) {
-  color: var(--profile-text) !important;
+.root[data-admin-theme='dark'] :global(.text-slate-800) {
+  color: var(--admin-portal-text) !important;
+}
+
+.root[data-admin-theme='dark'] :global([class~="text-[#6E6E73]"]),
+.root[data-admin-theme='dark'] :global([class~="text-[#86868B]"]) {
+  color: var(--admin-portal-text-muted) !important;
+}
+
+.root[data-admin-theme='dark'] :global([class~="text-[#0071E3]"]) {
+  color: #8FC7FF !important;
 }
 
 .root[data-admin-theme='dark'] :global(.text-slate-700),
 .root[data-admin-theme='dark'] :global(.text-slate-600) {
-  color: var(--profile-text-secondary) !important;
+  color: var(--admin-portal-text-secondary) !important;
 }
 
 .root[data-admin-theme='dark'] :global(.text-slate-500),
 .root[data-admin-theme='dark'] :global(.text-slate-400) {
-  color: var(--profile-text-muted) !important;
+  color: var(--admin-portal-text-muted) !important;
 }
 
 .root[data-admin-theme='dark'] :global(.text-rose-700),
@@ -128,9 +132,8 @@
 .root[data-admin-theme='dark'] :global(.border-slate-100),
 .root[data-admin-theme='dark'] :global(.border-slate-200),
 .root[data-admin-theme='dark'] :global(.border-slate-300),
-.root[data-admin-theme='dark'] :global([class~="border-[#E5E5EA]"]),
 .root[data-admin-theme='dark'] :global([class~="border-[#DCE5DC]"]) {
-  border-color: var(--profile-border) !important;
+  border-color: var(--admin-portal-border) !important;
 }
 
 .root[data-admin-theme='dark'] :global(.border-rose-200) {
@@ -148,9 +151,9 @@
 .root[data-admin-theme='dark'] :global(input:not([type='checkbox']):not([type='radio'])),
 .root[data-admin-theme='dark'] :global(textarea),
 .root[data-admin-theme='dark'] :global(select) {
-  color: var(--profile-text) !important;
-  background-color: var(--profile-input) !important;
-  border-color: var(--profile-border) !important;
+  color: var(--admin-portal-text) !important;
+  background-color: var(--admin-portal-input) !important;
+  border-color: var(--admin-portal-border) !important;
 }
 
 .root[data-admin-theme='dark'] :global(input::placeholder),
