@@ -317,10 +317,30 @@ test('Pair of Straight Lines has one current Python lesson and readable dark-mod
   // The selected anchor must remain current while the browser scrolls to its
   // native fragment, and returning to notes must restore the notes state.
   const mcqPractice = page.getByRole('link', { name: 'MCQ Practice', exact: true });
-  await mcqPractice.click();
+
+  // The chapter navigation is sticky and the page uses smooth scrolling.
+  // Let Playwright complete its visibility preflight, then use the measured
+  // visible pointer target so Firefox does not re-scroll between hit-testing
+  // and dispatching the click on repeated runs.
+  await mcqPractice.scrollIntoViewIfNeeded();
+  await mcqPractice.click({ trial: true });
+  const mcqClickPoint = await mcqPractice.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const hit = document.elementFromPoint(x, y);
+    if (
+      rect.width <= 0 || rect.height <= 0 ||
+      x < 0 || x > window.innerWidth || y < 0 || y > window.innerHeight ||
+      !hit || (hit !== element && !element.contains(hit))
+    ) return null;
+    return { x, y };
+  });
+  if (!mcqClickPoint) throw new Error('MCQ Practice has no unobstructed visible pointer target after scroll preflight.');
+  await page.mouse.click(mcqClickPoint.x, mcqClickPoint.y);
+  await expect(page).toHaveURL(/#section-mcqs$/, { timeout: 10_000 });
   await expect(mcqPractice).toHaveAttribute('aria-current', 'location');
   await expect(mcqPractice).toHaveAttribute('data-active', 'true');
-  await expect(page).toHaveURL(/#section-mcqs$/);
   await chapterNotes.click();
   await expect(chapterNotes).toHaveAttribute('aria-current', 'location');
   await expect(chapterNotes).toHaveAttribute('data-active', 'true');
