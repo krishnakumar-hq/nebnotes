@@ -138,12 +138,12 @@ function verifyRouteCoverage() {
       // must still require the existing single-use, payload-bound proof.
       assert.equal(permissionChecks, 4, 'Website Pages has one read guard and three mutation guards');
       assert.equal(ownerOnlyChecks, 0, 'Website Pages must use delegated roles rather than owner-only access');
-      assert.equal(source.match(/requireAdminMutation\\(/g)?.length ?? 0, 3,
+      assert.equal(source.match(/requireAdminMutation\(/g)?.length ?? 0, 3,
         'every Website Pages mutation must pass through requireAdminMutation');
-      assert.match(source, /'content\\.create' as const/);
-      assert.match(source, /'content\\.edit'/);
-      assert.match(source, /'content\\.review' as const/);
-      assert.match(source, /'content\\.publish' as const/);
+      assert.match(source, /'content\.create' as const/);
+      assert.match(source, /'content\.edit'/);
+      assert.match(source, /'content\.review' as const/);
+      assert.match(source, /'content\.publish' as const/);
     } else {
       assert.equal(ownerOnlyChecks, permissionChecks, `${relative}: every permission guard must bind to the server-authoritative primary owner`);
     }
