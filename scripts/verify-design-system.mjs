@@ -60,6 +60,9 @@ for (const [name, foreground, background] of portalThemeContrastPairs) {
     contrastRatio(foreground, background) >= 4.5,
     name + ' must meet the WCAG AA 4.5:1 text contrast threshold',
   );
+  const stylesheet = name.startsWith('Admin') ? adminPortalThemeCss : developerThemeCss;
+  assert.ok(stylesheet.toLowerCase().includes(foreground.toLowerCase()), name + ' foreground must remain present in its portal stylesheet');
+  assert.ok(stylesheet.toLowerCase().includes(background.toLowerCase()), name + ' background must remain present in its portal stylesheet');
 }
 
 for (const name of ['primary','secondary','background','foreground','card','border','primary-hover','secondary-hover']) assert.ok(hasToken('color',name), 'colour token: '+name);
