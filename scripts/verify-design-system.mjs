@@ -70,8 +70,9 @@ assert.match(gradeRoute,/GRADES\.map\(\(grade\) => \(\{ grade: grade\.id \}\)\)/
 assert.match(master,/Shared Component Tokens/, 'design-system documentation records shared primitives');
 assert.match(master,/bundled Devanagari/, 'design-system documentation records local Nepali typography');
 
-assert.match(master, /accessible dark theme/i, 'design-system guidance preserves the shipped accessible dark theme');
+assert.match(master, /existing light\/dark rendering rules/i, 'design-system guidance documents the supported light and dark themes');
 assert.doesNotMatch(master, /❌ Dark modes/, 'design-system guidance does not contradict the shipped dark theme');
+assert.match(master, /## Theme and Portal Boundaries/, 'design-system guidance documents isolated portal theme scopes');
 assert.match(adminProfilePage, /<AdminPortalThemeShell><AdminProfileClient \/><\/AdminPortalThemeShell>/, 'standalone administrator profile is wrapped in the shared admin theme shell');
 assert.match(adminLoginPage, /<AdminPortalThemeShell><AdminLoginClientOnly \/><\/AdminPortalThemeShell>/, 'administrator sign-in uses the isolated admin theme shell');
 assert.match(adminPortalThemeShell, /nebnotes-admin-theme/, 'standalone admin routes reuse the existing admin theme preference');
