@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { verifyFirebaseIdToken } from './firebaseServerAuth';
-import { hasEmailPasswordIdentity } from './adminReauth';
+import { hasSupportedReauthIdentity } from './adminReauth';
 import { PRIMARY_SUPER_ADMIN_UID } from './rbacServer';
 
 export const PYTHON_STUDIO_SESSION_COOKIE = 'neb_python_studio_session';
@@ -29,7 +29,7 @@ export async function readPythonStudioSession(): Promise<PythonStudioSession | n
     if (
       verified.uid !== PRIMARY_SUPER_ADMIN_UID ||
       !verified.emailVerified ||
-      !hasEmailPasswordIdentity(verified) ||
+      !hasSupportedReauthIdentity(verified) ||
       !authTime ||
       now - authTime > PYTHON_STUDIO_SESSION_TTL_SECONDS ||
       expiresAt <= now
