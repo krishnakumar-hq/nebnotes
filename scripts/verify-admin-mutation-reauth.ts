@@ -131,6 +131,16 @@ function verifyRouteCoverage() {
     const relative = path.relative(apiRoot, file).split(path.sep).join('/');
     const permissionChecks = source.match(/\b(?:requirePermission|requireAdminMutation)\s*\(/g)?.length ?? 0;
     const ownerOnlyChecks = source.match(/primaryOwnerOnly:\s*true/g)?.length ?? 0;
+
+    if (relative === 'session/route.ts' || relative === 'verify/route.ts') {
+      assert.equal(permissionChecks, 1, `${relative}: portal bootstrap must have one server-side permission gate`);
+      assert.equal(ownerOnlyChecks, 0, `${relative}: portal bootstrap must support dashboard.view delegated staff`);
+      assert.match(source, /requirePermission\s*\(/);
+      assert.match(source, /'dashboard\.view'/);
+      assert.match(source, /isAdminPortalRole/);
+      continue;
+    }
+
     assert.equal(ownerOnlyChecks, permissionChecks, `${relative}: every permission guard must bind to the server-authoritative primary owner`);
     if (source.includes('requireAdminMutation(reauthRequest')) {
       assert.match(source, /const\s+reauthRequest\s*=\s*req\.clone\(\)/,
@@ -154,7 +164,13 @@ function verifyRouteCoverage() {
   const appRoot = path.join(repoRoot, 'web/app/admin');
   for (const relative of ['page.tsx', 'profile/page.tsx', '[...slug]/page.tsx', 'python-studio/page.tsx']) {
     const source = fs.readFileSync(path.join(appRoot, relative), 'utf8');
-    assert.match(source, /requirePrimaryAdminPage\s*\(/, `${relative}: server page must verify the admin session`);
+    if (relative === 'page.tsx' || relative === '[...slug]/page.tsx') {
+      assert.match(source, /requireAdminPortalPage\s*\(/,
+        `${relative}: shared Admin Portal route must verify an active portal role server-side`);
+    } else {
+      assert.match(source, /requirePrimaryAdminPage\s*\(/,
+        `${relative}: privileged owner-only page must verify the primary administrator server-side`);
+    }
   }
 
   const rbac = fs.readFileSync(path.join(repoRoot, 'web/lib/rbacServer.ts'), 'utf8');
