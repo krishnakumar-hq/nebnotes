@@ -27,6 +27,7 @@ interface SupportTicket {
   created_at: string;
   updated_at: string;
   email_status?: 'pending' | 'processing' | 'sent' | 'failed' | null;
+  email_error_code?: string | null;
 }
 
 interface SupportHistoryItem {
@@ -436,7 +437,9 @@ export function StudentSupportCentre({ user }: { user: User }) {
 
               <section className="rounded-xl border border-[#E5E5EA] bg-[#FAFAF8] px-3 py-2 text-[11px] text-[#424245]">
                 <span>Email notification status: <strong>{selectedTicket.email_status || 'not configured for this ticket'}</strong></span>
-                {['pending','failed','processing'].includes(selectedTicket.email_status || '') && (
+                {selectedTicket.email_error_code === 'idempotency_window_expired' ? (
+                  <p className="mt-1 text-[10px] text-amber-800">Automatic resend is blocked because the provider idempotency window expired after an ambiguous attempt. Check the Resend activity log before authorizing a new message.</p>
+                ) : ['pending','failed','processing'].includes(selectedTicket.email_status || '') && (
                   <button type="button" className="ml-2 font-semibold text-[#2E7D32] underline" onClick={() => setPendingAction({
                     label: 'Retry support email notification',
                     run: async (proofToken) => {

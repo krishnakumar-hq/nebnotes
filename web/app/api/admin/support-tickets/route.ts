@@ -103,7 +103,7 @@ export async function GET(req: NextRequest) {
     const where = clauses.length ? ' WHERE ' + clauses.join(' AND ') : '';
     const stmt = db.prepare(
       `SELECT t.*,
-              (SELECT o.status FROM support_email_outbox o WHERE o.ticket_id=t.id ORDER BY o.created_at DESC LIMIT 1) AS email_status
+              (SELECT o.status FROM support_email_outbox o WHERE o.ticket_id=t.id ORDER BY o.created_at DESC LIMIT 1) AS email_status,\n              (SELECT o.last_error_code FROM support_email_outbox o WHERE o.ticket_id=t.id ORDER BY o.created_at DESC LIMIT 1) AS email_error_code
          FROM student_support_tickets t${where} ORDER BY t.updated_at DESC LIMIT 100`
     );
     const res = await (binds.length ? stmt.bind(...binds) : stmt).all<Record<string, unknown>>();
