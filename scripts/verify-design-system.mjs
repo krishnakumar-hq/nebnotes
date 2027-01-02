@@ -14,6 +14,10 @@ const gradeDirectory = read('web/app/grades/page.tsx');
 const gradeRoute = read('web/app/grades/[grade]/page.tsx');
 const master = read('design-system/neb-notes-nepal/MASTER.md');
 const adminProfilePage = read('web/app/admin/profile/page.tsx');
+const adminPage = read('web/app/admin/page.tsx');
+const adminForbiddenPage = read('web/app/admin/forbidden/page.tsx');
+const adminUnknownRoutePage = read('web/app/admin/[...slug]/page.tsx');
+const adminPythonStudioPage = read('web/app/admin/python-studio/page.tsx');
 const adminLoginPage = read('web/app/admin/login/page.tsx');
 const adminPortalThemeShell = read('web/components/admin/AdminPortalThemeShell.tsx');
 const adminPortalThemeCss = read('web/components/admin/AdminPortalTheme.module.css');
@@ -75,6 +79,13 @@ assert.match(master, /existing light\/dark rendering rules/i, 'design-system gui
 assert.doesNotMatch(master, /❌ Dark modes/, 'design-system guidance does not contradict the shipped dark theme');
 assert.match(master, /## Theme and Portal Boundaries/, 'design-system guidance documents isolated portal theme scopes');
 assert.match(adminProfilePage, /<AdminPortalThemeShell><AdminProfileClient \/><\/AdminPortalThemeShell>/, 'standalone administrator profile is wrapped in the shared admin theme shell');
+assert.match(adminProfilePage, /if \(!hasOwnerSession\) return <AdminPortalThemeShell><AdminAccessGate/, 'unauthenticated administrator profile gate shares the admin theme');
+assert.match(adminPage, /if \(!hasOwnerSession\) return <AdminPortalThemeShell><AdminAccessGate/, 'unauthenticated admin dashboard gate shares the admin theme');
+assert.match(adminForbiddenPage, /<AdminPortalThemeShell>/, 'standalone forbidden page shares the admin theme');
+assert.match(adminUnknownRoutePage, /<AdminPortalThemeShell>/, 'authenticated unknown admin route shares the admin theme');
+assert.match(adminUnknownRoutePage, /if \(!hasOwnerSession\) return <AdminPortalThemeShell><AdminAccessGate/, 'unknown admin route access gate shares the admin theme');
+assert.match(adminPythonStudioPage, /if \(!hasOwnerSession\) return <AdminPortalThemeShell><AdminAccessGate/, 'Python Studio access gate shares the admin theme');
+
 assert.match(adminLoginPage, /<AdminPortalThemeShell><AdminLoginClientOnly \/><\/AdminPortalThemeShell>/, 'administrator sign-in uses the isolated admin theme shell');
 assert.match(adminPortalThemeShell, /nebnotes-admin-theme/, 'standalone admin routes reuse the existing admin theme preference');
 assert.match(adminPortalThemeShell, /data-admin-theme=\{theme\}/, 'standalone admin routes expose a scoped theme state');
