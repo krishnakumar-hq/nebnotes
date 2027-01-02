@@ -25,7 +25,7 @@ const API = '/api/admin/website-pages';
 const field = 'mt-1.5 min-h-10 w-full rounded-xl border border-[#D2D8D2] bg-white px-3 py-2 text-sm text-[#1D1D1F] outline-none focus:border-[#2E7D32] focus:ring-2 focus:ring-[#2E7D32]/10';
 const label = 'block text-xs font-semibold text-[#425047]';
 const statusLabel: Record<ManagedWebsitePageStatus, string> = {
-  draft: 'Draft', needs_review: 'Needs review', published: 'Published', unpublished: 'Unpublished', archived: 'Archived',
+  draft: 'Draft', needs_review: 'Needs review', approved: 'Approved for publication', published: 'Published', unpublished: 'Unpublished', archived: 'Archived',
 };
 
 function makeBlock(type: BlockTemplate, index: number): ManagedWebsitePageBlock {
@@ -60,7 +60,7 @@ function safeParseBlocks(value: string): ManagedWebsitePageBlock[] | null {
   }
 }
 
-export function AdminWebsitePagesManager({ user, canCreate, canEdit, canPublish, onRequireReauth }: {
+export function AdminWebsitePagesManager({ user, canCreate, canEdit, canPublish, canReview, onRequireReauth }: {
   user: User;
   canCreate: boolean;
   canEdit: boolean;
