@@ -1,4 +1,4 @@
-name: P4.1 Mobile CI
+name: P4.2 Mobile Offline Library CI
 
 on:
   pull_request:
@@ -24,6 +24,7 @@ on:
     branches:
       - master
       - feat/p4-mobile-auth-persistence
+      - feat/p4-mobile-offline-library
     paths:
       - "mobile/**"
       - "shared/authValidation.ts"
@@ -51,7 +52,7 @@ concurrency:
 
 jobs:
   verify-mobile:
-    name: P4.1 Firebase, SQLite and Android verification
+    name: P4.2 offline library, P4.1 regression and Android verification
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     defaults:
@@ -80,7 +81,7 @@ jobs:
       - name: ESLint verification
         run: npm run lint
 
-      - name: Local SQLite and authentication contract tests
+      - name: P4.1 learning, offline SQLite and download-manager tests
         run: npm run test:learning
 
       - name: Static mobile architecture contract

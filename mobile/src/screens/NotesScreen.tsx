@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   StyleSheet,
   View,
@@ -11,6 +11,8 @@ import { useLocalSearchParams } from 'expo-router';
 import { mobileStore } from '../store';
 import { MathRendererMobile } from '../components/MathRendererMobile';
 import { trackMobileEvent } from '../lib/analytics';
+import { getSchoolResourcesForSubject } from '../lib/offlineLibraryCatalog';
+import { DownloadResourceCard } from '../components/DownloadResourceCard';
 
 interface NotesScreenProps {
   initialSubjectId?: string;
@@ -36,6 +38,7 @@ export const NotesScreen: React.FC<NotesScreenProps> = ({ initialSubjectId = 'g1
 
   const subjects = mobileStore.getSubjects(activeGrade);
   const chapters = mobileStore.getChapters(selectedSubjectId);
+  const downloadableResources = useMemo(() => getSchoolResourcesForSubject(selectedSubjectId), [selectedSubjectId]);
   const activeChapterNote = selectedChapterId ? mobileStore.getChapterNote(selectedChapterId) : null;
   const noteResourceId = selectedChapterId ? `note-${selectedChapterId}` : null;
   const academicContext = {
@@ -282,6 +285,16 @@ export const NotesScreen: React.FC<NotesScreenProps> = ({ initialSubjectId = 'g1
             <Text style={styles.emptyStateText}>
               Notes for this chapter are currently in editorial verification queue.
             </Text>
+          </View>
+        )}
+
+        {downloadableResources.length > 0 && (
+          <View style={styles.sectionBlock}>
+            <Text style={styles.sectionTitle}>Offline subject materials</Text>
+            <Text style={styles.bodyText}>Save trusted PDF documents to this device for offline access.</Text>
+            {downloadableResources.map((resource) => (
+              <DownloadResourceCard key={resource.resourceId} resource={resource} compact />
+            ))}
           </View>
         )}
       </ScrollView>
