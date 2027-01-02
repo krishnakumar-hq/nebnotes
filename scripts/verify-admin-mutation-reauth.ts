@@ -156,6 +156,10 @@ function verifyRouteCoverage() {
 
   const firestoreRules = fs.readFileSync(path.join(repoRoot, 'firestore.rules'), 'utf8');
   assert.match(firestoreRules, /match \/bachelor_content\/\{contentId\}[\s\S]*?allow create, update, delete: if false;/);
+  assert.match(firestoreRules, /function isAdmin\(\) \{\s*return isPrimarySuperAdmin\(\);/);
+  const storageRules = fs.readFileSync(path.join(repoRoot, 'storage.rules'), 'utf8');
+  assert.match(storageRules, /request\.auth\.uid == 'EOEsG9lRroa5NjqAnGLSOU8VWi93'/);
+  assert.match(storageRules, /allow write: if false;/);
 
   const supportUi = fs.readFileSync(path.join(repoRoot, 'web/components/admin/StudentSupportCentre.tsx'), 'utf8');
   const supportApi = fs.readFileSync(path.join(repoRoot, 'web/app/api/admin/support-tickets/route.ts'), 'utf8');
