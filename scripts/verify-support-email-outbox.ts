@@ -65,6 +65,46 @@ async function main() {
   }
 
   sqlite.exec(migration);
+
+  const contactRoute = readFileSync(new URL('../web/app/api/contact/route.ts', import.meta.url), 'utf8');
+  const studentSupportRoute = readFileSync(new URL('../web/app/api/student/support-tickets/route.ts', import.meta.url), 'utf8');
+  const adminSupportRoute = readFileSync(new URL('../web/app/api/admin/support-tickets/route.ts', import.meta.url), 'utf8');
+  const studentDirectoryRoute = readFileSync(new URL('../web/app/api/admin/students/route.ts', import.meta.url), 'utf8');
+
+  assert.match(contactRoute, /identity\.emailVerified/);
+  assert.match(contactRoute, /verifiedStudentEmail/);
+  assert.match(contactRoute, /INSERT OR IGNORE INTO support_email_outbox/);
+  assert.match(studentSupportRoute, /WHERE t\.student_key=\?1/);
+  assert.match(studentSupportRoute, /auth\.studentKey/);
+  assert.match(studentSupportRoute, /student_support_ticket_history/);
+  assert.match(studentSupportRoute, /idempotencyKey/);
+  assert.match(studentSupportRoute, /action === 'reopen'/);
+  assert.match(adminSupportRoute, /primaryOwnerOnly: true/);
+  assert.match(adminSupportRoute, /requireReauthProof: true/);
+  assert.match(adminSupportRoute, /A student-visible resolution message/);
+  assert.match(adminSupportRoute, /resolution message and status could not be confirmed together/);
+  assert.match(adminSupportRoute, /INSERT OR IGNORE INTO support_email_outbox/);
+  assert.match(adminSupportRoute, /student_support_notifications/);
+  const expectedStudentEmailGuard = String.raw`ticket.student_email && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/`;
+  assert.equal(adminSupportRoute.split(expectedStudentEmailGuard).length - 1, 2,
+    'staff replies and resolutions only queue messages to the stored verified student email using a valid address pattern');
+
+  const directoryGet = studentDirectoryRoute.slice(
+    studentDirectoryRoute.indexOf('export async function GET'),
+    studentDirectoryRoute.indexOf('export async function POST')
+  );
+  assert.doesNotMatch(directoryGet, /setFirebaseStudentAccountStatus|listFirebaseStudentAccounts|UPDATE analytics_users/i,
+    'directory GET is read-only and cannot reconcile or reactivate accounts');
+
+  const accountStatusRoute = studentDirectoryRoute.slice(studentDirectoryRoute.indexOf('if (accountStatusAction)'));
+  const activationStart = accountStatusRoute.indexOf("if (desiredStatus === 'active')");
+  const activationEnd = accountStatusRoute.indexOf('} else {', activationStart);
+  const activationBlock = accountStatusRoute.slice(activationStart, activationEnd);
+  const deactivationBlock = accountStatusRoute.slice(activationEnd);
+  assert.ok(activationBlock.indexOf('await syncD1();') < activationBlock.indexOf('await syncFirestore();'),
+    'reactivation leaves the Firestore rule restrictive until D1 is active');
+  assert.ok(deactivationBlock.indexOf('await syncFirestore();') < deactivationBlock.indexOf('await syncD1();'),
+    'deactivation restricts Firestore before D1');
   const db = createD1(sqlite);
   const oldKey = process.env.RESEND_API_KEY;
   const oldFrom = process.env.CONTACT_FROM_EMAIL;
