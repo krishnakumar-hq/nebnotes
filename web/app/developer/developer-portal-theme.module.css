@@ -150,6 +150,19 @@
   background-color: #17231B !important;
 }
 
+.root[data-developer-theme='dark'] :global([class~="hover:bg-slate-50"]),
+.root[data-developer-theme='dark'] :global([class~="hover:bg-slate-200"]) {
+  background-color: #263A2D !important;
+}
+
+.root[data-developer-theme='dark'] :global([class~="hover:bg-slate-800"]) {
+  background-color: #355D40 !important;
+}
+
+.root[data-developer-theme='dark'] :global([class~="hover:text-slate-900"]) {
+  color: #EDF5EF !important;
+}
+
 .root[data-developer-theme='dark'] :global([class~="bg-[#F5F5F7]"]),
 .root[data-developer-theme='dark'] :global([class~="bg-[#F5F5F7]/60"]),
 .root[data-developer-theme='dark'] :global([class~="bg-[#F5F7F5]"]),
