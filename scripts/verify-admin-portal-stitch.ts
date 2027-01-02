@@ -154,11 +154,13 @@ async function run() {
   assert.doesNotMatch(authContextSource, /data\.accountStatus === undefined[\s\S]{0,500}accountStatus:\s*'active'/, 'legacy accounts are not client-promoted to active');
   // Status changes use a fail-closed order and verify both stores after each operation.
   const accountStatusWorkflowStart = studentRouteSource.indexOf('if (accountStatusAction)');
+  const accountStatusInnerNow = studentRouteSource.indexOf("const nowIso = new Date().toISOString();", accountStatusWorkflowStart);
   const accountStatusWorkflowEnd = studentRouteSource.indexOf(
-    '\\n  }\\n\\n  const nowIso = new Date().toISOString();',
-    accountStatusWorkflowStart
+    "const nowIso = new Date().toISOString();",
+    accountStatusInnerNow + 1
   );
-  assert.ok(accountStatusWorkflowStart >= 0 && accountStatusWorkflowEnd > accountStatusWorkflowStart,
+  assert.ok(accountStatusWorkflowStart >= 0 && accountStatusInnerNow > accountStatusWorkflowStart &&
+    accountStatusWorkflowEnd > accountStatusInnerNow,
     'the explicit account-status workflow must be present and have a clear end boundary');
   const statusWorkflow = studentRouteSource.slice(accountStatusWorkflowStart, accountStatusWorkflowEnd);
   const activationBlock = statusWorkflow.slice(
