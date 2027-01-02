@@ -17,7 +17,6 @@ import {
 } from './rbac';
 import {
   consumeReauthProof,
-  hasEmailPasswordIdentity,
   type ReauthProofDiagnosticCode,
 } from './adminReauth';
 import { createAdminMutationBinding } from './adminMutationBinding';
