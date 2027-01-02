@@ -76,6 +76,8 @@ assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
 
 const studyStats = read('web/components/StudentStudyStats.tsx');
 assert.match(dashboard, /<StudentStudyStats\s*\/>/, 'dashboard mounts the authoritative study statistics section');
+assert.match(dashboard, /showDetailedAnalytics \? \([\s\S]*?<StudentAnalyticsSection \/>/, 'detailed analytics are mounted only when the disclosure is opened');
+assert.match(dashboard, /onToggle=\{\(event\) => setShowDetailedAnalytics\(event\.currentTarget\.open\)\}/, 'closing the disclosure unmounts detailed analytics and avoids a duplicate background request');
 assert.match(studyStats, /Authorization: `Bearer \$\{token\}`/, 'personal study statistics are requested with the authenticated Firebase token');
 assert.match(studyStats, /fetch\('\/api\/analytics\/student'/, 'study statistics come from the existing authenticated analytics API');
 assert.match(studyStats, /overview\.currentStreak/);

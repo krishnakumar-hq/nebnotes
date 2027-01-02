@@ -54,6 +54,7 @@ async function main() {
   const migration = readFileSync(new URL('../migrations/0020_student_support_reliability.sql', import.meta.url), 'utf8');
 
   const adminSupportRoute = readFileSync(new URL('../web/app/api/admin/support-tickets/route.ts', import.meta.url), 'utf8');
+  const adminSupportUi = readFileSync(new URL('../web/components/admin/StudentSupportCentre.tsx', import.meta.url), 'utf8');
   const studentEmailRegexSources = [...adminSupportRoute.matchAll(/ticket\\.student_email && (\\/.*?\\/)\\.test/g)];
   assert.equal(studentEmailRegexSources.length, 2, 'staff reply and resolution each validate the stored verified student email');
   for (const match of studentEmailRegexSources) {
@@ -90,6 +91,9 @@ async function main() {
   assert.match(adminSupportRoute, /resolution message and status could not be confirmed together/);
   assert.match(adminSupportRoute, /INSERT OR IGNORE INTO support_email_outbox/);
   assert.match(adminSupportRoute, /student_support_notifications/);
+  assert.match(adminSupportRoute, /AS email_error_code/);
+  assert.match(adminSupportUi, /idempotency_window_expired/);
+  assert.match(adminSupportUi, /Manual review/);
   const studentEmailGuards = adminSupportRoute.split('\n').filter((line) =>
     line.includes('ticket.student_email && ') && line.includes('.test(ticket.student_email)')
   );

@@ -119,6 +119,7 @@ function DashboardContent() {
   const { user, profile, loading: authLoading, profileLoading, needsProfileCompletion } = useAuth();
   const toast = useToast();
   const [activeTab, setActiveTab] = useState<'school' | 'bachelors'>(initialTab);
+  const [showDetailedAnalytics, setShowDetailedAnalytics] = useState(false);
   const [bookmarks, setBookmarks] = useState<UserBookmark[]>([]);
   const [progress, setProgress] = useState<Record<string, UserStudyProgress>>({});
   const [bachelorState, setBachelorState] = useState<StudentBachelorState>(() =>
@@ -879,11 +880,16 @@ function DashboardContent() {
         </div>
       )}
 
-      <details className="rounded-2xl border border-[#E5E5EA] bg-white p-4">
+      <details
+        className="rounded-2xl border border-[#E5E5EA] bg-white p-4"
+        onToggle={(event) => setShowDetailedAnalytics(event.currentTarget.open)}
+      >
         <summary className="cursor-pointer text-sm font-semibold text-nepal-navy">Detailed learning analytics</summary>
-        <div className="mt-4 border-t border-cream-200 pt-4">
-          <StudentAnalyticsSection />
-        </div>
+        {showDetailedAnalytics ? (
+          <div className="mt-4 border-t border-cream-200 pt-4">
+            <StudentAnalyticsSection />
+          </div>
+        ) : null}
       </details>
 
     </div>
