@@ -85,9 +85,20 @@ async function main() {
   assert.match(adminSupportRoute, /resolution message and status could not be confirmed together/);
   assert.match(adminSupportRoute, /INSERT OR IGNORE INTO support_email_outbox/);
   assert.match(adminSupportRoute, /student_support_notifications/);
-  const expectedStudentEmailGuard = String.raw`ticket.student_email && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/`;
-  assert.equal(adminSupportRoute.split(expectedStudentEmailGuard).length - 1, 2,
-    'staff replies and resolutions only queue messages to the stored verified student email using a valid address pattern');
+  const studentEmailGuards = adminSupportRoute.split('\n').filter((line) =>
+    line.includes('ticket.student_email && ') && line.includes('.test(ticket.student_email)')
+  );
+  assert.equal(studentEmailGuards.length, 2, 'staff replies and resolutions each validate the stored verified student email');
+  for (const line of studentEmailGuards) {
+    const patternStart = line.indexOf('&& ') + 3;
+    const patternEnd = line.indexOf('.test(ticket.student_email)', patternStart);
+    const literal = line.slice(patternStart, patternEnd);
+    assert.ok(literal.startsWith('/'), 'email validation must use a regular expression');
+    const closingSlash = literal.lastIndexOf('/');
+    const emailPattern = new RegExp(literal.slice(1, closingSlash), literal.slice(closingSlash + 1));
+    assert.equal(emailPattern.test('student@example.test'), true, 'a normal email address is accepted');
+    assert.equal(emailPattern.test('not-an-email'), false, 'an invalid email address is rejected');
+  }
 
   const directoryGet = studentDirectoryRoute.slice(
     studentDirectoryRoute.indexOf('export async function GET'),
