@@ -663,6 +663,22 @@ export async function requireAdminMutation(
   permission: Permission,
   options?: Parameters<typeof requirePermission>[2]
 ): Promise<StaffAuthResult> {
+  // Bearer authentication is the primary API credential, but reject explicit
+  // cross-origin browser writes as defense in depth. Missing Origin is allowed
+  // for trusted non-browser service/test clients that still need a valid token
+  // and single-use password proof.
+  const requestUrl = new URL(request.url);
+  const origin = request.headers.get('origin');
+  const fetchSite = (request.headers.get('sec-fetch-site') || '').toLowerCase();
+  if ((origin && new URL(origin).origin !== requestUrl.origin) || fetchSite === 'cross-site') {
+    return {
+      authorized: false,
+      status: 403,
+      code: 'FORBIDDEN',
+      error: 'Cross-origin administrative changes are not permitted.',
+    };
+  }
+
   const reauthBinding = await createAdminMutationBinding(request);
   return requirePermission(request.headers, permission, {
     ...options,
