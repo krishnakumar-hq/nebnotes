@@ -169,6 +169,7 @@
 
 .root[data-developer-theme='dark'] :global([class~="bg-[#F5F5F7]"]),
 .root[data-developer-theme='dark'] :global([class~="bg-[#F5F5F7]/60"]),
+.root[data-developer-theme='dark'] :global([class~="bg-[#F5F5F7]/70"]),
 .root[data-developer-theme='dark'] :global([class~="bg-[#F5F7F5]"]),
 .root[data-developer-theme='dark'] :global(.bg-slate-50),
 .root[data-developer-theme='dark'] :global(.bg-slate-100),
