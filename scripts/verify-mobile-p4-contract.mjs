@@ -166,7 +166,10 @@ assert.match(saved, /onOpenDownloads/);
 assert.match(offlineTests, /failed update keeps the previously validated file/);
 assert.match(offlineTests, /switching Firebase learning accounts/);
 assert.match(offlineTests, /CSIT catalogue contains only public/);
-assert.match(mobileWorkflow, /feat\/p4-mobile-offline-library/);
+const pullRequestTrigger = mobileWorkflow.split(/\n\s{2}pull_request:\s*\n/)[1]?.split(/\n\s{2}push:/)[0] ?? '';
+const pushTrigger = mobileWorkflow.split(/\n\s{2}push:\s*\n/)[1]?.split(/\n\s{2}workflow_dispatch:/)[0] ?? '';
+assert.match(pullRequestTrigger, /branches:\s*\n\s*- master/, 'P4.2 CI must run for pull requests targeting master');
+assert.doesNotMatch(pushTrigger, /feat\/p4-mobile-offline-library/, 'The feature branch must not trigger a duplicate push build; its PR already runs the full CI');
 
 console.log('P4.2 offline library, data separation, resource access and P4.1 regression contracts verified.');
 
