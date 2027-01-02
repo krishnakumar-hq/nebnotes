@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS support_email_outbox (
   event_type TEXT NOT NULL CHECK (event_type IN ('ticket_created', 'staff_reply', 'ticket_resolved')),
   ticket_id TEXT NOT NULL,
   recipient_email TEXT NOT NULL,
+  ticket_status_snapshot TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'processing', 'sent', 'failed')),
   attempt_count INTEGER NOT NULL DEFAULT 0 CHECK (attempt_count >= 0),
   lease_until TEXT,

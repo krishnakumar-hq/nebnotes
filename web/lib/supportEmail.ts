@@ -9,6 +9,7 @@ interface OutboxRecord {
   event_type: 'ticket_created' | 'staff_reply' | 'ticket_resolved';
   ticket_id: string;
   recipient_email: string;
+  ticket_status: string;
   status: SupportEmailStatus | 'processing';
   attempt_count: number;
   subject: string;
@@ -105,7 +106,7 @@ export async function deliverSupportEmail(
 
   const record = await db.prepare(
     `SELECT o.id,o.event_key,o.event_type,o.ticket_id,o.recipient_email,o.status,o.attempt_count,
-            t.subject,t.status AS ticket_status
+            t.subject,o.ticket_status_snapshot AS ticket_status
        FROM support_email_outbox o
        JOIN student_support_tickets t ON t.id=o.ticket_id
       WHERE o.id=?1 LIMIT 1`

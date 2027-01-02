@@ -233,9 +233,9 @@ export async function POST(req: NextRequest) {
         if (ticket.student_email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ticket.student_email)) {
           statements.push(db.prepare(
             `INSERT OR IGNORE INTO support_email_outbox(
-               id,event_key,event_type,ticket_id,recipient_email,status,attempt_count,created_at,updated_at
-             ) VALUES(?1,?2,'staff_reply',?3,?4,'pending',0,?5,?5)`
-          ).bind(emailOutboxId,`staff-reply/${ticketId}/${msgId}`,ticketId,ticket.student_email,now));
+               id,event_key,event_type,ticket_id,recipient_email,ticket_status_snapshot,status,attempt_count,created_at,updated_at
+             ) VALUES(?1,?2,'staff_reply',?3,?4,?5,'pending',0,?6,?6)`
+          ).bind(emailOutboxId,`staff-reply/${ticketId}/${msgId}`,ticketId,ticket.student_email,ticket.status,now));
         }
       }
       await db.batch(statements);
@@ -320,8 +320,8 @@ export async function POST(req: NextRequest) {
         if (ticket.student_email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ticket.student_email)) {
           statements.push(db.prepare(
             `INSERT OR IGNORE INTO support_email_outbox(
-               id,event_key,event_type,ticket_id,recipient_email,status,attempt_count,created_at,updated_at
-             ) VALUES(?1,?2,'ticket_resolved',?3,?4,'pending',0,?5,?5)`
+               id,event_key,event_type,ticket_id,recipient_email,ticket_status_snapshot,status,attempt_count,created_at,updated_at
+             ) VALUES(?1,?2,'ticket_resolved',?3,?4,'resolved','pending',0,?5,?5)`
           ).bind(emailOutboxId,`ticket-resolved/${ticketId}/${resolutionMessageId}`,ticketId,ticket.student_email,now));
         }
       } else {

@@ -352,8 +352,8 @@ export async function POST(req: NextRequest) {
       if (verifiedStudentEmail) {
         statements.push(db.prepare(
           `INSERT OR IGNORE INTO support_email_outbox(
-             id,event_key,event_type,ticket_id,recipient_email,status,attempt_count,created_at,updated_at
-           ) VALUES(?1,?2,'ticket_created',?3,?4,'pending',0,?5,?5)`
+             id,event_key,event_type,ticket_id,recipient_email,ticket_status_snapshot,status,attempt_count,created_at,updated_at
+           ) VALUES(?1,?2,'ticket_created',?3,?4,'open','pending',0,?5,?5)`
         ).bind(emailOutboxId, `ticket-created/${ticketId}`, ticketId, verifiedStudentEmail, now));
       }
       await db.batch(statements);

@@ -75,6 +75,7 @@ async function main() {
   assert.match(contactRoute, /identity\.emailVerified/);
   assert.match(contactRoute, /verifiedStudentEmail/);
   assert.match(contactRoute, /INSERT OR IGNORE INTO support_email_outbox/);
+  assert.match(contactRoute, /ticket_status_snapshot/);
   assert.match(studentSupportRoute, /WHERE t\.student_key=\?1/);
   assert.match(studentSupportRoute, /auth\.studentKey/);
   assert.match(studentSupportRoute, /student_support_ticket_history/);
@@ -93,6 +94,7 @@ async function main() {
   assert.match(studentSupportRoute, /persistedReply\.sender_uid !== auth\.uid/);
   assert.match(adminSupportRoute, /resolution message and status could not be confirmed together/);
   assert.match(adminSupportRoute, /INSERT OR IGNORE INTO support_email_outbox/);
+  assert.match(adminSupportRoute, /ticket_status_snapshot/);
   assert.match(adminSupportRoute, /student_support_notifications/);
   assert.match(adminSupportRoute, /AS email_error_code/);
   assert.match(adminSupportUi, /idempotency_window_expired/);
@@ -143,8 +145,8 @@ async function main() {
   }
   function seedOutbox(id: string, eventKey: string, ticketId: string, status = 'pending', leaseUntil: string | null = null) {
     sqlite.prepare(`INSERT INTO support_email_outbox(
-      id,event_key,event_type,ticket_id,recipient_email,status,attempt_count,lease_until,created_at,updated_at
-    ) VALUES(?,?,'ticket_created',?,'student@example.test',?,0,?,?,?)`)
+      id,event_key,event_type,ticket_id,recipient_email,ticket_status_snapshot,status,attempt_count,lease_until,created_at,updated_at
+    ) VALUES(?,?,'ticket_created',?,'student@example.test','open',?,0,?,?,?)`)
       .run(id,eventKey,ticketId,status,leaseUntil,now,now);
   }
 
@@ -174,11 +176,16 @@ async function main() {
     assert.equal(await deliverSupportEmail(db,'outbox-retry',async () => new Response('provider rejected',{status:422})),'failed');
     assert.equal(sqlite.prepare('SELECT last_error_code FROM support_email_outbox WHERE id=?').get('outbox-retry')?.last_error_code,'provider_http_422');
     let retryKey = '';
+    sqlite.prepare("UPDATE student_support_tickets SET status='resolved' WHERE id='ticket-retry'").run();
+    let retryStatusText = '';
     assert.equal(await deliverSupportEmail(db,'outbox-retry',async (_input,init) => {
       retryKey = new Headers(init?.headers).get('Idempotency-Key') || '';
+      retryStatusText = String((JSON.parse(String(init?.body || '{}')) as {text?:string}).text || '');
       return Response.json({id:'email_retry_001'});
     }),'sent');
     assert.equal(retryKey,'nebnotes-support/staff-reply/ticket-retry/msg-1');
+    assert.match(retryStatusText,/Current status: open/,
+      'retry payload keeps the immutable status captured when the outbox event was created');
 
     seedTicket('ticket-network');
     seedOutbox('outbox-network','staff-reply/ticket-network/msg-2','ticket-network');
