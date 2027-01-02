@@ -147,9 +147,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Too many requests.' }, { status: 429, headers: NO_STORE_HEADERS });
   }
 
-  const auth = await requirePermission(req.headers, 'admins.manage', {
+  const auth = await requireAdminMutation(req, 'admins.manage', {
     primaryOwnerOnly: true,
-    requireReauth: true,
     auditAction: 'staff_role_assign',
     auditTarget: '/api/admin/roles',
   });
