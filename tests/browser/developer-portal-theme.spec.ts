@@ -32,7 +32,7 @@ test('developer portal theme toggles and persists across developer routes', asyn
 });
 
 test('administrator login theme toggles and persists without changing authentication behaviour', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
+  await page.setViewportSize({ width: 320, height: 740 });
   await page.goto('/admin/login', { waitUntil: 'domcontentloaded' });
 
   const portal = page.locator('[data-admin-theme]');
@@ -40,10 +40,12 @@ test('administrator login theme toggles and persists without changing authentica
   await expect(toDark).toBeVisible();
   await toDark.click();
   await expect(portal).toHaveAttribute('data-admin-theme', 'dark');
+  await expect(toDark).toHaveAttribute('aria-pressed', 'true');
 
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(portal).toHaveAttribute('data-admin-theme', 'dark');
   await expect(page.getByRole('button', { name: 'Switch admin portal to light theme' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Switch admin portal to light theme' })).toHaveAttribute('aria-pressed', 'true');
 
   const dimensions = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
