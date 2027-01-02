@@ -277,46 +277,9 @@ export async function resolveStaffRole(
 
   // D1 is the authoritative source for all non-owner staff roles. The dedicated
   // Developer allowlist above is the only intentionally separate server grant.
-  if (verified.roleClaim && isValidStaffRole(verified.roleClaim)) {
-    return { role: verified.roleClaim, isPrimarySuperAdmin: false };
-  }
-
-  // 4. Legacy admin fallback (migration bridge) -> maps to CONTENT_ADMIN, never SUPER_ADMIN
-  if (verified.adminClaim || verified.roleClaim === 'admin') {
-    return { role: 'CONTENT_ADMIN', isPrimarySuperAdmin: false };
-  }
-
-  const adminUids = parseCsvEnv(options?.adminUidsEnv ?? readEnvVar('ADMIN_UIDS'));
-  if (adminUids.includes(verified.uid)) {
-    return { role: 'CONTENT_ADMIN', isPrimarySuperAdmin: false };
-  }
-
-  const adminEmails = parseCsvEnv(options?.adminEmailsEnv ?? readEnvVar('ADMIN_EMAILS')).map((e) =>
-    e.toLowerCase()
-  );
-  if (verified.email && adminEmails.includes(verified.email.toLowerCase())) {
-    return { role: 'CONTENT_ADMIN', isPrimarySuperAdmin: false };
-  }
-
-  // 6. Locked Firestore users/{uid}.role === 'admin' fallback -> maps to CONTENT_ADMIN
-  if (!options?.skipFirestoreFallback) {
-    try {
-      const fsRole = await fetchAuthoritativeFirestoreRole(
-        verified.uid,
-        idToken,
-        projectId,
-        fetchImpl
-      );
-      if (fsRole === 'admin') {
-        return { role: 'CONTENT_ADMIN', isPrimarySuperAdmin: false };
-      }
-    } catch {
-      // Ignore network errors and fall through to deny
-    }
-  }
-
   return { role: null, isPrimarySuperAdmin: false };
 }
+
 
 /**
  * Resolve an optional per-staff permission profile. Profiles can only narrow the
