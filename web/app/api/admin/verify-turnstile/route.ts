@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { readEnvVar } from '../../../../lib/edgeEnv';
 import { getClientIp } from '../../../../lib/securityUtils';
-import { checkSharedRateLimit } from '../../../../lib/sharedRateLimit';
+import { checkSharedRateLimit, getSharedRateLimitStatus } from '../../../../lib/sharedRateLimit';
 import { verifyTurnstileToken } from '../../../../lib/turnstileServer';
 
 const RATE_WINDOW_MS = 60_000;
@@ -76,6 +76,39 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { success: false, error: 'A valid Admin Login security challenge is required.' },
         { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const email = typeof bodyObj.email === 'string' ? bodyObj.email.trim().toLowerCase() : '';
+    if (email && (email.length > 254 || !email.includes('@'))) {
+      return NextResponse.json({ success: false, error: 'Invalid security verification request.' }, { status: 400, headers: NO_STORE_HEADERS });
+    }
+    try {
+      const ipFailures = await getSharedRateLimitStatus({
+        scope: 'admin-login-failure-ip',
+        identity: clientIp,
+        limit: 20,
+        windowMs: 15 * 60_000,
+      });
+      const identityFailures = email
+        ? await getSharedRateLimitStatus({
+            scope: 'admin-login-failure-identity-ip',
+            identity: `${clientIp}:${email}`,
+            limit: 5,
+            windowMs: 15 * 60_000,
+          })
+        : null;
+      if (!ipFailures.allowed || (identityFailures && !identityFailures.allowed)) {
+        const retryAfter = Math.max(ipFailures.retryAfterSeconds, identityFailures?.retryAfterSeconds || 0);
+        return NextResponse.json(
+          { success: false, error: 'Authentication is temporarily restricted. Please wait before trying again.' },
+          { status: 429, headers: { ...NO_STORE_HEADERS, 'Retry-After': String(retryAfter) } }
+        );
+      }
+    } catch {
+      return NextResponse.json(
+        { success: false, error: 'Security verification is temporarily unavailable.' },
+        { status: 503, headers: NO_STORE_HEADERS }
       );
     }
 
