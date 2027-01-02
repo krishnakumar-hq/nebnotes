@@ -55,86 +55,21 @@ async function main() {
 
   const adminSupportRoute = readFileSync(new URL('../web/app/api/admin/support-tickets/route.ts', import.meta.url), 'utf8');
   const adminSupportUi = readFileSync(new URL('../web/components/admin/StudentSupportCentre.tsx', import.meta.url), 'utf8');
-  const studentEmailRegexSources = [...adminSupportRoute.matchAll(/ticket\\.student_email && (\\/.*?\\/)\\.test/g)];
-  assert.equal(studentEmailRegexSources.length, 2, 'staff reply and resolution each validate the stored verified student email');
-  for (const match of studentEmailRegexSources) {
-    const regexLiteral = match[1];
-    const closingSlash = regexLiteral.lastIndexOf('/');
-    const emailPattern = new RegExp(regexLiteral.slice(1, closingSlash), regexLiteral.slice(closingSlash + 1));
-    assert.equal(emailPattern.test('student@example.test'), true, 'a normal email address is accepted');
-    assert.equal(emailPattern.test('not-an-email'), false, 'an invalid email address is rejected');
-  }
-
-  sqlite.exec(migration);
-
-  const contactRoute = readFileSync(new URL('../web/app/api/contact/route.ts', import.meta.url), 'utf8');
-  const studentSupportRoute = readFileSync(new URL('../web/app/api/student/support-tickets/route.ts', import.meta.url), 'utf8');
-  const adminSupportRoute = readFileSync(new URL('../web/app/api/admin/support-tickets/route.ts', import.meta.url), 'utf8');
-  const studentDirectoryRoute = readFileSync(new URL('../web/app/api/admin/students/route.ts', import.meta.url), 'utf8');
-
-  assert.match(contactRoute, /identity\.emailVerified/);
-  assert.match(contactRoute, /verifiedStudentEmail/);
-  assert.match(contactRoute, /INSERT OR IGNORE INTO support_email_outbox/);
-  assert.match(contactRoute, /ticket_status_snapshot/);
-  assert.match(studentSupportRoute, /WHERE t\.student_key=\?1/);
-  assert.match(studentSupportRoute, /auth\.studentKey/);
-  assert.match(studentSupportRoute, /student_support_ticket_history/);
-  assert.doesNotMatch(studentSupportRoute, /ORDER BY t\.updated_at DESC LIMIT 50/, 'student ticket list does not hide older tickets');
-  assert.doesNotMatch(studentSupportRoute, /ORDER BY created_at ASC LIMIT 500/, 'student conversations and history are not truncated');
-  assert.doesNotMatch(adminSupportRoute, /ORDER BY created_at ASC LIMIT 500/, 'admin conversations and history are not truncated');
-  assert.match(studentSupportRoute, /idempotencyKey/);
-  assert.match(studentSupportRoute, /action === 'reopen'/);
-  assert.match(adminSupportRoute, /primaryOwnerOnly: true/);
-  assert.match(adminSupportRoute, /requireReauthProof: true/);
-  assert.match(adminSupportRoute, /A student-visible resolution message/);
-  assert.match(adminSupportRoute, /existingResolutionHistory/);
-  assert.match(adminSupportRoute, /existing\.sender_type !== 'admin'/);
-  assert.match(adminSupportRoute, /resolutionHistory/);
-  assert.match(studentSupportRoute, /existingReply\.sender_type !== 'student'/);
-  assert.match(studentSupportRoute, /persistedReply\.sender_uid !== auth\.uid/);
-  assert.match(adminSupportRoute, /resolution message and status could not be confirmed together/);
-  assert.match(adminSupportRoute, /INSERT OR IGNORE INTO support_email_outbox/);
-  assert.match(adminSupportRoute, /ticket_status_snapshot/);
-  assert.match(adminSupportRoute, /student_support_notifications/);
-  assert.match(adminSupportRoute, /AS email_error_code/);
-  assert.match(adminSupportUi, /idempotency_window_expired/);
-  assert.match(adminSupportUi, /Manual review/);
-  const studentEmailGuards = adminSupportRoute.split('\n').filter((line) =>
+  const studentEmailGuardLines = adminSupportRoute.split('\\n').filter((line) =>
     line.includes('ticket.student_email && ') && line.includes('.test(ticket.student_email)')
   );
-  assert.equal(studentEmailGuards.length, 2, 'staff replies and resolutions each validate the stored verified student email');
-  for (const line of studentEmailGuards) {
+  assert.equal(studentEmailGuardLines.length, 2, 'staff reply and resolution each validate the stored verified student email');
+  for (const line of studentEmailGuardLines) {
     const patternStart = line.indexOf('&& ') + 3;
     const patternEnd = line.indexOf('.test(ticket.student_email)', patternStart);
-    const literal = line.slice(patternStart, patternEnd);
-    assert.ok(literal.startsWith('/'), 'email validation must use a regular expression');
+    const literal = line.slice(patternStart, patternEnd).trim();
+    assert.ok(literal.startsWith('/'), 'student notification recipient must be validated by a regular expression');
     const closingSlash = literal.lastIndexOf('/');
     const emailPattern = new RegExp(literal.slice(1, closingSlash), literal.slice(closingSlash + 1));
     assert.equal(emailPattern.test('student@example.test'), true, 'a normal email address is accepted');
-    assert.equal(emailPattern.test('not-an-email'), false, 'an invalid email address is rejected');
+    assert.equal(emailPattern.test('not-an-email'), false, 'a malformed email address is rejected');
   }
 
-  const directoryGet = studentDirectoryRoute.slice(
-    studentDirectoryRoute.indexOf('export async function GET'),
-    studentDirectoryRoute.indexOf('export async function POST')
-  );
-  assert.doesNotMatch(directoryGet, /setFirebaseStudentAccountStatus|listFirebaseStudentAccounts|UPDATE analytics_users/i,
-    'directory GET is read-only and cannot reconcile or reactivate accounts');
-
-  const accountStatusRoute = studentDirectoryRoute.slice(studentDirectoryRoute.indexOf('if (accountStatusAction)'));
-  const activationStart = accountStatusRoute.indexOf("if (desiredStatus === 'active')");
-  const activationEnd = accountStatusRoute.indexOf('} else {', activationStart);
-  const activationBlock = accountStatusRoute.slice(activationStart, activationEnd);
-  const deactivationBlock = accountStatusRoute.slice(activationEnd);
-  assert.ok(activationBlock.indexOf('await syncD1();') < activationBlock.indexOf('await syncFirestore();'),
-    'reactivation leaves the Firestore rule restrictive until D1 is active');
-  assert.ok(deactivationBlock.indexOf('await syncFirestore();') < deactivationBlock.indexOf('await syncD1();'),
-    'deactivation restricts Firestore before D1');
-  const db = createD1(sqlite);
-  const oldKey = process.env.RESEND_API_KEY;
-  const oldFrom = process.env.CONTACT_FROM_EMAIL;
-  process.env.RESEND_API_KEY = 're_test_only_not_a_real_secret';
-  process.env.CONTACT_FROM_EMAIL = 'NEB Notes Nepal <support@example.test>';
   const now = new Date().toISOString();
 
   function seedTicket(id: string, status = 'open') {
