@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS managed_website_pages (
     CHECK (category IN ('general','about','contact','legal','help','resources')),
   blocks_json TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(blocks_json)),
   status TEXT NOT NULL DEFAULT 'draft'
-    CHECK (status IN ('draft','needs_review','published','unpublished','archived')),
+    CHECK (status IN ('draft','needs_review','approved','published','unpublished','archived')),
   version INTEGER NOT NULL DEFAULT 1 CHECK (version >= 1),
   created_by_uid TEXT NOT NULL,
   created_by_email TEXT,
@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS managed_website_page_history (
   page_id TEXT NOT NULL,
   version INTEGER NOT NULL CHECK (version >= 1),
   action TEXT NOT NULL
-    CHECK (action IN ('created','saved','submitted_for_review','published','unpublished','archived','restored')),
+    CHECK (action IN ('created','saved','submitted_for_review','approved','published','unpublished','archived','restored')),
   snapshot_json TEXT NOT NULL CHECK (json_valid(snapshot_json)),
   actor_uid TEXT NOT NULL,
   actor_email TEXT,
