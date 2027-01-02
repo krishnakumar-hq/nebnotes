@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { D1DatabaseLike, D1PreparedStatementLike } from '../web/lib/analytics/types';
-import { checkSharedRateLimit } from '../web/lib/sharedRateLimit';
+import { checkSharedRateLimit, getSharedRateLimitStatus, clearSharedRateLimitBucket } from '../web/lib/sharedRateLimit';
 
 function createD1Adapter(sqlite: DatabaseSync): D1DatabaseLike {
   const makeStatement = (query: string, values: unknown[] = []): D1PreparedStatementLike => ({
@@ -87,6 +87,38 @@ async function runTests() {
     });
     assert.equal(nextWindow.allowed, true);
     assert.equal(separateScope.allowed, true);
+
+    // Authentication failure counters are read without incrementing and can
+    // be cleared after successful Firebase reauthentication.
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const failure = await checkSharedRateLimit({
+        scope: 'reauth-failure-test',
+        identity: 'primary-admin:203.0.113.25',
+        limit: 5,
+        windowMs: 15 * 60_000,
+        now: 1_000,
+      });
+      assert.equal(failure.allowed, true, 'the first five failed attempts should be counted');
+    }
+    const blockedStatus = await getSharedRateLimitStatus({
+      scope: 'reauth-failure-test',
+      identity: 'primary-admin:203.0.113.25',
+      limit: 5,
+      windowMs: 15 * 60_000,
+      now: 1_001,
+    });
+    assert.equal(blockedStatus.allowed, false, 'the sixth attempt must be blocked after five failures');
+    assert.equal(blockedStatus.requestCount, 5);
+    await clearSharedRateLimitBucket('reauth-failure-test', 'primary-admin:203.0.113.25');
+    const resetStatus = await getSharedRateLimitStatus({
+      scope: 'reauth-failure-test',
+      identity: 'primary-admin:203.0.113.25',
+      limit: 5,
+      windowMs: 15 * 60_000,
+      now: 1_002,
+    });
+    assert.equal(resetStatus.allowed, true, 'successful reauthentication should clear the failure bucket');
+    assert.equal(resetStatus.requestCount, 0);
 
     const storedKeys = firstSqlite
       .prepare('SELECT bucket_key FROM api_rate_limit_windows')
