@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import Link from 'next/link';
 import { ShieldCheck, Chrome } from 'lucide-react';
 import { useAuth } from '../../lib/authContext';
 import { createAdminMutationBinding, type AdminMutationBinding } from '../../lib/adminMutationBinding';
@@ -46,7 +45,7 @@ function isManagedAdminMutation(request: Request): boolean {
 /**
  * Central Admin Portal UX: every mutation route protected by
  * requireAdminMutation returns REAUTH_REQUIRED before writing. This wrapper
- * asks for the password, obtains the server-verifiable one-use proof, and
+ * asks for provider reauthentication, obtains the server-verifiable one-use proof, and
  * retries the exact same request once. It is convenience UX only; the server
  * route remains authoritative and rejects direct calls without the proof.
  */
@@ -150,7 +149,7 @@ export function AdminMutationReauthProvider({ children }: { children: ReactNode 
         const proof = await requestProof(binding);
         if (!proof) {
           return new Response(JSON.stringify({
-            error: 'The administrator cancelled password confirmation. No change was made.',
+            error: 'The administrator cancelled reauthentication. No change was made.',
             code: 'REAUTH_CANCELLED',
           }), {
             status: 403,
@@ -164,7 +163,7 @@ export function AdminMutationReauthProvider({ children }: { children: ReactNode 
         return nativeFetch(new Request(request, { headers }));
       } catch {
         return new Response(JSON.stringify({
-          error: 'Password reauthentication could not be completed. No change was made.',
+          error: 'Provider reauthentication could not be completed. No change was made.',
           code: 'REAUTH_FAILED',
         }), {
           status: 403,
