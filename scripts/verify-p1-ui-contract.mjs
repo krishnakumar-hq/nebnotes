@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -108,5 +109,11 @@ assert.match(admin, /requiredPerm/, 'CMS permission declarations remain present'
 assert.match(admin, /data-admin-theme/, 'Admin CMS retains independent light/dark theme support');
 assert.match(admin, /aria-modal="true"/, 'accessible CMS mobile drawer remains in place');
 assert.match(admin, /P1: consistent responsive workspace surfaces/, 'shared CMS UI styles are installed');
+
+execFileSync(
+  process.execPath,
+  ['scripts/run-tsx.cjs', 'scripts/verify-admin-navigation.ts'],
+  { cwd: process.cwd(), stdio: 'inherit' },
+);
 
 console.log('P1 shared UI contract and P0 preservation checks passed.');
