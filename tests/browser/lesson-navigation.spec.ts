@@ -87,13 +87,15 @@ test('fresh English entry starts at the first lesson while Back restores the pre
   const listScrollY = stableStoryTarget.scrollY;
   expect(listScrollY).toBeGreaterThan(0);
 
-  // Dispatch a normal pointer click at the settled target. This avoids a second
-  // Playwright auto-scroll after capturing listScrollY; it does not navigate
-  // with script or bypass the application's click/history handlers.
-  await page.mouse.click(
-    stableStoryTarget.x + stableStoryTarget.width / 2,
-    stableStoryTarget.y + stableStoryTarget.height / 2,
-  );
+  // Use a locator click, not saved screen coordinates. Firefox can move the
+  // page between a geometry read and a later mouse action; a coordinate captured
+  // before that scroll can land on a different card. The trial click performs
+  // Playwright's normal scrolling/actionability checks first, and the real click
+  // then re-resolves the anchor's current center and uses a genuine pointer event.
+  await secondStory.click({ trial: true });
+  const settledScrollY = await page.evaluate(() => window.scrollY);
+  expect(settledScrollY).toBeGreaterThan(0);
+  await secondStory.click();
   await expect(page).toHaveURL(/\/subjects\/g11-eng\/chapters\//);
   await expect(page.locator('h1').first()).toBeVisible({ timeout: 20_000 });
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
