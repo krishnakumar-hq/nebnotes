@@ -13,7 +13,7 @@ import {
 
 const limiter = new BoundedRateLimiter(60_000, 40);
 const HEADERS = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private' };
-const MAX_MUTATION_BODY_BYTES = 128 * 1024;
+const MAX_MUTATION_BODY_BYTES = 256 * 1024;
 
 async function readJsonBody(req: Request): Promise<
   | { ok: true; value: unknown }
