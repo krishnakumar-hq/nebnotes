@@ -4,7 +4,7 @@ export const MANAGED_WEBSITE_PAGE_CATEGORIES = [
 export type ManagedWebsitePageCategory = (typeof MANAGED_WEBSITE_PAGE_CATEGORIES)[number];
 
 export const MANAGED_WEBSITE_PAGE_STATUSES = [
-  'draft', 'needs_review', 'published', 'unpublished', 'archived',
+  'draft', 'needs_review', 'approved', 'published', 'unpublished', 'archived',
 ] as const;
 export type ManagedWebsitePageStatus = (typeof MANAGED_WEBSITE_PAGE_STATUSES)[number];
 
