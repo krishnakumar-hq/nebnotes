@@ -92,6 +92,19 @@ function verifiedOwner(authTime: number): VerifiedFirebaseToken {
   };
 }
 
+function verifiedGoogleOwner(authTime: number): VerifiedFirebaseToken {
+  return {
+    uid: PRIMARY_SUPER_ADMIN_UID,
+    email: 'owner@nebnotes.example',
+    emailVerified: true,
+    adminClaim: false,
+    claims: {
+      auth_time: authTime,
+      firebase: { sign_in_provider: 'google.com', identities: { 'google.com': ['google-subject'] } },
+    },
+  };
+}
+
 function walk(directory: string): string[] {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const target = path.join(directory, entry.name);
@@ -161,6 +174,11 @@ function verifyRouteCoverage() {
   assert.match(provider, /obtainOperationReauthProof/);
   assert.match(provider, /setPassword\(''\)/);
   assert.match(provider, /REAUTH_REQUIRED/);
+  assert.match(provider, /userHasGoogleCredential/);
+  const reauthClient = fs.readFileSync(path.join(repoRoot, 'web/lib/adminReauthClient.ts'), 'utf8');
+  const reauthServer = fs.readFileSync(path.join(repoRoot, 'web/lib/adminReauth.ts'), 'utf8');
+  assert.match(reauthClient, /reauthenticateWithPopup/);
+  assert.match(reauthServer, /hasSupportedReauthIdentity/);
 }
 
 async function verifyOperationBindingAndServerEnforcement() {
@@ -262,6 +280,26 @@ async function verifyOperationBindingAndServerEnforcement() {
   assert.equal(replay.authorized, false);
   assert.equal(replay.code, 'REAUTH_REQUIRED');
   assert.equal(replay.diagnosticCode, 'REAUTH_PROOF_REPLAYED');
+
+  // Provider-native Google reauthentication produces the same strictly
+  // bound, short-lived proof as Email/Password reauthentication.
+  const googleDb = createProofD1();
+  const googleChallenge = await createReauthChallenge({
+    db: googleDb,
+    uid: PRIMARY_SUPER_ADMIN_UID,
+    ...binding,
+    baselineAuthTime: now - 10,
+    nowSeconds: now,
+  });
+  const googleExchange = await exchangeReauthChallengeForProof({
+    db: googleDb,
+    verified: verifiedGoogleOwner(now + 1),
+    challengeId: googleChallenge.challengeId,
+    ...binding,
+    nowSeconds: now + 2,
+  });
+  assert.equal(googleExchange.ok, true, 'Fresh linked Google authentication must authorize one operation proof.');
+  if (!googleExchange.ok) throw new Error(googleExchange.error);
 
   const expiredChallenge = await createReauthChallenge({
     db,
