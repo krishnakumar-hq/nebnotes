@@ -8,6 +8,7 @@ type SearchResult = { id: string; type: string; title: string; description: stri
 type SearchResponse = { results?: SearchResult[]; error?: string };
 const NAVIGATION: Array<{ id: AdminSectionId; label: string; description: string }> = [
   { id: 'overview', label: 'Overview', description: 'Administration command centre' },
+  { id: 'pages', label: 'Website Pages', description: 'Homepage and informational website page content' },
   { id: 'health', label: 'System Health & Verifications', description: 'Platform reliability and service checks' },
   { id: 'analytics', label: 'Learning Analytics', description: 'Student engagement and learning records' },
   { id: 'students', label: 'Student Management', description: 'Student directory, accounts and support' },
