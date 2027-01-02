@@ -17,7 +17,7 @@ export function AdminPortalThemeShell({ children }: { children: React.ReactNode 
         setTheme(storedTheme);
       }
     } catch {
-      // The profile remains usable with the default light theme when storage is unavailable.
+      // The admin portal remains usable with the default light theme when storage is unavailable.
     } finally {
       setThemeReady(true);
     }
