@@ -63,8 +63,10 @@ assert.doesNotMatch(getPaperTypeLabel('neb_official_sample'), /official/i);
 
 const modelPage = read('web/app/model-papers/page.tsx');
 const subjectPage = read('web/app/subjects/page.tsx');
-const aboutPage = read('web/app/about/page.tsx');
-const termsPage = read('web/app/terms/page.tsx');
+const aboutPage = read('web/app/about/AboutPageFallback.tsx');
+const aboutRoute = read('web/app/about/page.tsx');
+const termsPage = read('web/app/terms/TermsPageFallback.tsx');
+const termsRoute = read('web/app/terms/page.tsx');
 const footer = read('web/components/Footer.tsx');
 const contactPage = read('web/app/contact/page.tsx');
 const contributePage = read('web/app/contribute-notes/page.tsx');
@@ -91,6 +93,8 @@ assert.doesNotMatch(termsPage, /CollegeNP|Hupen|ReadersNepal/i, 'Public terms do
 assert.match(termsPage, /Sending a file does not transfer copyright ownership/i);
 assert.match(termsPage, /confirm publication permission and preferred public credit with the contributor in writing/i);
 assert.match(termsPage, /Copyright and source-correction requests/i);
+assert.match(aboutRoute, /AboutPageFallback/);
+assert.match(termsRoute, /TermsPageFallback/);
 assert.doesNotMatch(footer, /Original code, notes, and design belong to NEB Notes Nepal/i);
 assert.ok(footer.includes('href="/contribute-notes"'), 'Footer contribution CTA opens the dedicated contribution page');
 assert.ok(footer.includes('href="/contact#contact-neb-notes"'), 'Footer Contact links target only the Contact page');
