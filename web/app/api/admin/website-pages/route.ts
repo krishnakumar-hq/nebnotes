@@ -323,7 +323,7 @@ export async function PATCH(req: NextRequest) {
     return jsonError('A page ID, current version and supported status are required. Archiving needs explicit confirmation.', 400, 'INVALID_WEBSITE_PAGE_STATUS');
   }
 
-  const permission = status === 'needs_review' ? 'content.create' as const : 'content.publish' as const;
+  const permission = status === 'needs_review' ? 'content.create' as const : status === 'approved' ? 'content.review' as const : 'content.publish' as const;
   const auth = await requireAdminMutation(reauthRequest, permission, {
     auditAction: `managed_website_page_${status}`,
     auditTarget: '/api/admin/website-pages',
@@ -342,7 +342,8 @@ export async function PATCH(req: NextRequest) {
 
     const allowedTransition =
       (status === 'needs_review' && previous.status === 'draft') ||
-      (status === 'published' && previous.status === 'needs_review') ||
+      (status === 'approved' && previous.status === 'needs_review') ||
+      (status === 'published' && previous.status === 'approved') ||
       (status === 'unpublished' && previous.status === 'published') ||
       (status === 'archived' && previous.status !== 'archived') ||
       (status === 'draft' && previous.status === 'archived');
