@@ -134,7 +134,10 @@ async function main() {
     const ownerRule = firestoreRules.slice(ownerStart, ownerEnd);
     const accountRule = firestoreRules.slice(accountStart, userStart);
     const userRule = firestoreRules.slice(userStart, userStart + 1100);
-    assert.ok(ownerRule.includes("request.auth.uid == 'EOEsG9lRroa5NjqAnGLSOU8VWi93'"));
+    const rbacServerSource = readFileSync(new URL('../web/lib/rbacServer.ts', import.meta.url), 'utf8');
+    const primaryOwnerUid = rbacServerSource.match(/export const PRIMARY_SUPER_ADMIN_UID = '([^']+)'/)?.[1];
+    assert.ok(primaryOwnerUid, 'the primary-owner UID must remain defined in the server authorization module');
+    assert.ok(ownerRule.includes(`request.auth.uid == '${primaryOwnerUid}'`));
     assert.ok(ownerRule.includes('request.auth.token.email_verified == true'));
     assert.ok(accountRule.includes("!('uid' in resource.data) || resource.data.uid == userId"));
     assert.ok(accountRule.includes('request.resource.data.uid == userId'));
