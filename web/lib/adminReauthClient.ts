@@ -11,6 +11,7 @@ export interface ReauthOperationBinding {
   resourceType: string;
   resourceId?: string;
   payload?: unknown;
+  payloadHash?: string;
 }
 
 export async function computeReauthPayloadHash(payload: unknown): Promise<string> {
@@ -54,7 +55,7 @@ export async function obtainOperationReauthProof(
     throw new Error('Enter your current password to continue.');
   }
 
-  const payloadHash = await computeReauthPayloadHash(binding.payload);
+  const payloadHash = binding.payloadHash || await computeReauthPayloadHash(binding.payload);
   const resourceId = binding.resourceId || '*';
   const initialToken = await user.getIdToken();
 
