@@ -88,5 +88,5 @@ export default function Saved() {
     // If unresolvable, tab stays — no crash, no silent failure
   };
 
-  return <SavedScreen onOpenResource={handleOpenResource} />;
+  return <SavedScreen onOpenResource={handleOpenResource} onOpenDownloads={() => router.push('/downloads')} />;
 }

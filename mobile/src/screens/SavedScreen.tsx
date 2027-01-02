@@ -12,9 +12,10 @@ import { mobileStore, type MobileBookmark, type CompletedLearningItem } from '..
 
 interface SavedScreenProps {
   onOpenResource: (resourceId: string, type: string) => void;
+  onOpenDownloads: () => void;
 }
 
-export const SavedScreen: React.FC<SavedScreenProps> = ({ onOpenResource }) => {
+export const SavedScreen: React.FC<SavedScreenProps> = ({ onOpenResource, onOpenDownloads }) => {
   const [bookmarks, setBookmarks] = useState<MobileBookmark[]>([]);
   const [completed, setCompleted] = useState<CompletedLearningItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -90,6 +91,9 @@ export const SavedScreen: React.FC<SavedScreenProps> = ({ onOpenResource }) => {
         <Text style={styles.eyebrow}>YOUR LEARNING</Text>
         <Text style={styles.title}>Saved items & progress</Text>
         <Text style={styles.subtitle}>Bookmarks and completion records are stored on this device. They are kept separate for guest sessions and each Firebase account.</Text>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open offline Downloads library" style={styles.downloadsButton} onPress={onOpenDownloads}>
+          <Text style={styles.downloadsButtonText}>Open Downloads</Text>
+        </TouchableOpacity>
       </View>
 
       {error && <View style={styles.errorCard}><Text style={styles.errorText}>{error}</Text></View>}
@@ -178,6 +182,8 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: THEME.colors.background },
   content: { padding: 16, paddingBottom: 40 },
   header: { marginBottom: 16 },
+  downloadsButton: { alignSelf: 'flex-start', backgroundColor: THEME.colors.accent, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 9, marginTop: 10 },
+  downloadsButtonText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
   eyebrow: { color: THEME.colors.accent, fontSize: 10, fontWeight: '800', letterSpacing: 1, marginBottom: 5 },
   title: { fontSize: THEME.typography.sizes.xl, fontWeight: '800', color: THEME.colors.textPrimary },
   subtitle: { fontSize: THEME.typography.sizes.xs, color: THEME.colors.textSecondary, marginTop: 4, lineHeight: 17 },
