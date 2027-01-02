@@ -1,0 +1,23 @@
+title = "NEB Notes Nepal Gitleaks configuration"
+
+[extend]
+useDefault = true
+
+# Firebase Auth UIDs are account identifiers, not authentication credentials.
+# The following exception is deliberately constrained by AND: the exact
+# primary-owner UID is allowed only when it appears in the Firebase rules
+# source files where the rules engine requires a literal UID comparison.
+# All other values, files and Gitleaks rules remain covered by the defaults.
+[[rules]]
+id = "generic-api-key"
+
+  [[rules.allowlists]]
+  description = "Exact Firebase Auth UID in Firebase rules is a public identifier, not a secret"
+  condition = "AND"
+  regexTarget = "secret"
+  regexes = [
+    '''^EOEsG9lRroa5NjqAnGLSOU8VWi93$''',
+  ]
+  paths = [
+    '''(^|/)(firestore|storage)\.rules$''',
+  ]
