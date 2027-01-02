@@ -46,7 +46,8 @@ service firebase.storage {
     // Unit 2 and onward protected Bachelor's learning resources
     match /bachelors/protected/{allPaths=**} {
       allow read: if (isEmailVerified() && isStudentAccountActive()) || isAdmin();
-      allow write: if isAdmin();
+      // Managed resources are served/uploaded through the proof-protected D1 API.
+      allow write: if false;
     }
 
     // Student profile pictures: strict owner-only upload, replace, delete, and SDK read
