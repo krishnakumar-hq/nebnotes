@@ -583,23 +583,35 @@ export class D1MediaStorageAdapter implements MediaStorageAdapter {
 
     const now = new Date().toISOString();
 
-    await this.db
+    const objectClaim = await this.db
       .prepare(
         `UPDATE media_objects
          SET upload_status = 'completed', sha256 = ?1, updated_at = ?2
-         WHERE id = ?3 AND creator_uid = ?4`
+         WHERE id = ?3 AND creator_uid = ?4 AND upload_status = 'pending'`
       )
       .bind(etag, now, input.sessionId, input.creatorUid)
       .run();
+    if (Number(objectClaim.meta?.changes ?? 0) !== 1) {
+      throw new MediaStorageError('Upload has already been finalized or is no longer pending.', 409, 'UPLOAD_SESSION_CLOSED');
+    }
 
-    await this.db
+    const sessionClaim = await this.db
       .prepare(
         `UPDATE media_upload_sessions
          SET status = 'finalized', updated_at = ?1
-         WHERE id = ?2`
+         WHERE id = ?2 AND creator_uid = ?3 AND status = 'open' AND expires_at > ?4`
       )
-      .bind(now, input.sessionId)
+      .bind(now, input.sessionId, input.creatorUid, now)
       .run();
+    if (Number(sessionClaim.meta?.changes ?? 0) !== 1) {
+      // Restore the pending object if the session could not be claimed (for
+      // example, it expired or another request finalized it concurrently).
+      await this.db.prepare(
+        `UPDATE media_objects SET upload_status = 'pending', sha256 = '', updated_at = ?1
+         WHERE id = ?2 AND creator_uid = ?3 AND upload_status = 'completed' AND sha256 = ?4`
+      ).bind(now, input.sessionId, input.creatorUid, etag).run();
+      throw new MediaStorageError('Upload session expired or was already finalized.', 409, 'UPLOAD_SESSION_CLOSED');
+    }
 
     await this.db
       .prepare(
