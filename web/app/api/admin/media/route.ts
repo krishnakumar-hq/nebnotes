@@ -159,7 +159,13 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const ip = getClientIp(req.headers);
   if (!limiter.check(ip)) return jsonError('Too many uploads. Please wait and retry.', 429);
-  const result = await authorize(req, 'content.create', true);
+  const action = (req.headers.get('x-media-action') || '').trim().toLowerCase();
+  // "init" creates the server-owned, short-lived upload session and is the
+  // single logical authorization point for a multi-part upload. Every chunk,
+  // finalize and abort request remains bound to that session's creator UID,
+  // random session ID, expiry, size limit and chunk hashes in D1.
+  const needsFreshPassword = action === 'init' || !['chunk', 'finalize', 'abort'].includes(action);
+  const result = await authorize(req, 'content.create', needsFreshPassword);
   if (!result.ok) return result.response;
   const actorUid = result.auth.uid;
   const actorRole = result.auth.role;
@@ -169,8 +175,6 @@ export async function POST(req: NextRequest) {
   if (!storage) {
     return jsonError('Media database is not configured. Bind MEDIA_DB to the D1 media database.', 503, 'MEDIA_DB_UNAVAILABLE');
   }
-
-  const action = (req.headers.get('x-media-action') || '').trim().toLowerCase();
 
   if (action === 'init') {
     const body = (await req.json().catch(() => null)) as {
