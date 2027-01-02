@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
+import { ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../lib/authContext';
 import { createAdminMutationBinding, type AdminMutationBinding } from '../../lib/adminMutationBinding';
 import { obtainOperationReauthProof } from '../../lib/adminReauthClient';
@@ -16,6 +17,15 @@ const EXCLUDED_PATHS = [
   '/api/admin/auth-events',
   '/api/admin/verify-turnstile',
   '/api/admin/python-studio/api/session',
+  // These endpoints already have operation-specific, server-verified proof
+  // flows. Their existing editor dialogs must supply the matching action,
+  // resource and payload intent rather than the generic route hash.
+  '/api/admin/academic-packages',
+  '/api/admin/content-visibility',
+  '/api/admin/permission-profiles',
+  '/api/admin/settings',
+  '/api/admin/students',
+  '/api/admin/support-tickets',
 ];
 
 function isManagedAdminMutation(request: Request): boolean {
@@ -158,7 +168,7 @@ export function AdminMutationReauthProvider({ children }: { children: ReactNode 
             className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl"
           >
             <div className="mb-4 flex items-start gap-3">
-              <span className="rounded-xl bg-amber-50 p-2 text-amber-800" aria-hidden="true">🔐</span>
+              <span className="rounded-xl bg-amber-50 p-2 text-amber-800" aria-hidden="true"><ShieldCheck className="h-5 w-5" /></span>
               <div>
                 <h2 id="admin-mutation-reauth-title" className="text-lg font-bold text-slate-900">Confirm it’s you</h2>
                 <p className="mt-1 text-sm leading-6 text-slate-600">
