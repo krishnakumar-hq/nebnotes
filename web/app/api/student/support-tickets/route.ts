@@ -63,11 +63,17 @@ export async function GET(req: NextRequest) {
       await db.prepare(
         'UPDATE student_support_notifications SET read_at=?1 WHERE ticket_id=?2 AND student_key=?3 AND read_at IS NULL'
       ).bind(new Date().toISOString(), ticketId, auth.studentKey).run();
-      const messages = await db.prepare(
-        "SELECT id,sender_type,sender_label,body,created_at FROM student_support_messages " +
-        "WHERE ticket_id=?1 AND sender_type IN ('student','admin') ORDER BY created_at ASC LIMIT 100"
-      ).bind(ticketId).all<Record<string, unknown>>();
-      return NextResponse.json({ ticket, messages: messages.results || [] }, { headers: HEADERS });
+      const [messages, history] = await Promise.all([
+        db.prepare(
+          "SELECT id,sender_type,sender_label,body,created_at FROM student_support_messages " +
+          "WHERE ticket_id=?1 AND sender_type IN ('student','admin') ORDER BY created_at ASC LIMIT 500"
+        ).bind(ticketId).all<Record<string, unknown>>(),
+        db.prepare(
+          "SELECT id,actor_type,action,from_status,to_status,created_at FROM student_support_ticket_history " +
+          "WHERE ticket_id=?1 ORDER BY created_at ASC LIMIT 500"
+        ).bind(ticketId).all<Record<string, unknown>>(),
+      ]);
+      return NextResponse.json({ ticket, messages: messages.results || [], history: history.results || [] }, { headers: HEADERS });
     }
     const rows = await db.prepare(
       'SELECT t.id,t.subject,t.category,t.priority,t.status,t.created_at,t.updated_at,t.resolved_at,' +

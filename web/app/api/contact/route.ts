@@ -313,11 +313,6 @@ export async function POST(req: NextRequest) {
     try {
       const statements = [
         db.prepare(
-          `INSERT OR IGNORE INTO student_support_ticket_history(
-             id,ticket_id,actor_uid,actor_type,action,from_status,to_status,message_id,created_at
-           ) VALUES(?1,?2,?3,'system','created',NULL,'open',?4,?5)`
-        ).bind(`hist_${requestSuffix}`,ticketId,studentUid,messageId,now),
-        db.prepare(
           `INSERT OR IGNORE INTO student_support_tickets(
              id,student_key,student_label,subject,category,priority,status,
              assigned_to_uid,assigned_to_email,created_at,updated_at,
@@ -329,6 +324,11 @@ export async function POST(req: NextRequest) {
              id,ticket_id,sender_type,sender_uid,sender_label,body,created_at,idempotency_key
            ) VALUES(?1,?2,'student',?3,?4,?5,?6,?7)`
         ).bind(messageId, ticketId, studentUid, studentLabel.slice(0, 120), cleanMessage, now, createRequestKey),
+        db.prepare(
+          `INSERT OR IGNORE INTO student_support_ticket_history(
+             id,ticket_id,actor_uid,actor_type,action,from_status,to_status,message_id,created_at
+           ) VALUES(?1,?2,?3,'system','created',NULL,'open',?4,?5)`
+        ).bind(`hist_${requestSuffix}`,ticketId,studentUid,messageId,now),
         db.prepare(
           `INSERT OR IGNORE INTO admin_notifications(
              id,category,severity,title,message,target_section,target_id,is_read,created_at

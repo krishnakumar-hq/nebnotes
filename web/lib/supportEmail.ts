@@ -82,7 +82,13 @@ export async function deliverSupportEmail(
       WHERE o.id=?1 LIMIT 1`
   ).bind(outboxId).first<OutboxRecord>();
 
-  if (!record) return 'not_available';
+  if (!record) {
+    await db.prepare(
+      `UPDATE support_email_outbox SET status='failed',lease_until=NULL,last_error_code='outbox_record_missing',updated_at=?1
+        WHERE id=?2 AND status='processing'`
+    ).bind(new Date().toISOString(),outboxId).run();
+    return 'not_available';
+  }
 
   const apiKey = readEnvVar('RESEND_API_KEY');
   const from = readEnvVar('CONTACT_FROM_EMAIL');
@@ -146,9 +152,9 @@ export async function deliverSupportEmailsForTicket(
 ): Promise<SupportEmailStatus[]> {
   const rows = await db.prepare(
     `SELECT id FROM support_email_outbox
-      WHERE ticket_id=?1 AND status IN ('pending','failed')
+      WHERE ticket_id=?1 AND (status IN ('pending','failed') OR (status='processing' AND (lease_until IS NULL OR lease_until<=?2)))
       ORDER BY created_at ASC LIMIT 10`
-  ).bind(ticketId).all<{ id: string }>();
+  ).bind(ticketId, new Date().toISOString()).all<{ id: string }>();
   const statuses: SupportEmailStatus[] = [];
   for (const row of rows.results || []) {
     statuses.push(await deliverSupportEmail(db, row.id, fetchImpl));

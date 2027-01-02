@@ -72,11 +72,16 @@ export async function GET(req: NextRequest) {
 
   try {
     if (ticketId) {
-      const messages = await db
-        .prepare('SELECT id, ticket_id, sender_type, sender_uid, sender_label, body, created_at FROM student_support_messages WHERE ticket_id=?1 ORDER BY created_at ASC LIMIT 500')
-        .bind(ticketId)
-        .all<Record<string, unknown>>();
-      return NextResponse.json({ configured: true, messages: messages.results ?? [] }, { headers: HEADERS });
+      const ticketExists = await db.prepare('SELECT id FROM student_support_tickets WHERE id=?1 LIMIT 1')
+        .bind(ticketId).first<{ id: string }>();
+      if (!ticketExists) return NextResponse.json({ error: 'Support ticket was not found.' }, { status: 404, headers: HEADERS });
+      const [messages, history] = await Promise.all([
+        db.prepare('SELECT id, ticket_id, sender_type, sender_uid, sender_label, body, created_at FROM student_support_messages WHERE ticket_id=?1 ORDER BY created_at ASC LIMIT 500')
+          .bind(ticketId).all<Record<string, unknown>>(),
+        db.prepare('SELECT id,actor_type,action,from_status,to_status,created_at FROM student_support_ticket_history WHERE ticket_id=?1 ORDER BY created_at ASC LIMIT 500')
+          .bind(ticketId).all<Record<string, unknown>>(),
+      ]);
+      return NextResponse.json({ configured: true, messages: messages.results ?? [], history: history.results ?? [] }, { headers: HEADERS });
     }
 
     const query = (searchParams.get('q') || '').trim().slice(0, 120);
@@ -162,6 +167,10 @@ export async function POST(req: NextRequest) {
           `INSERT INTO student_support_messages(id, ticket_id, sender_type, sender_uid, sender_label, body, created_at)
            VALUES(?1, ?2, 'admin', ?3, ?4, ?5, ?6)`
         ).bind(msgId, id, auth.uid, auth.email || 'Administrator', body, now),
+        db.prepare(
+          `INSERT INTO student_support_ticket_history(id,ticket_id,actor_uid,actor_type,action,from_status,to_status,message_id,created_at)
+           VALUES(?1,?2,?3,'admin','created',NULL,'open',?4,?5)`
+        ).bind(`hist_${crypto.randomUUID().replace(/-/g,'')}`,id,auth.uid,msgId,now),
       ]);
       await logSecurityAudit({ actorUid: auth.uid, actorRole: auth.role, action: 'support_ticket_create', targetResource: id, result: 'success', ip });
       return NextResponse.json({ ok: true, id }, { status: 201, headers: HEADERS });
