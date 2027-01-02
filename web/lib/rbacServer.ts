@@ -171,11 +171,12 @@ async function fetchAuthoritativeFirestoreRole(
 
 async function lookupD1StaffRole(
   db: D1DatabaseLike | null,
-  uid: string,
-  email?: string
+  uid: string
 ): Promise<{ found: boolean; record?: StaffRoleRecord; tableMissing?: boolean; unavailable?: boolean }> {
   if (!db) return { found: false, tableMissing: true };
   try {
+    // Firebase UID is the only stable identity key. Never recover an admin
+    // role by email: a deleted/recreated Firebase account may reuse an address.
     const byUid = await db
       .prepare(
         `SELECT uid, email, display_name, role, status, assigned_by_uid, assigned_at, updated_at, last_verified_at, notes
@@ -184,23 +185,7 @@ async function lookupD1StaffRole(
       .bind(uid)
       .first<StaffRoleRecord>();
 
-    if (byUid) {
-      return { found: true, record: byUid };
-    }
-
-    if (email) {
-      const byEmail = await db
-        .prepare(
-          `SELECT uid, email, display_name, role, status, assigned_by_uid, assigned_at, updated_at, last_verified_at, notes
-           FROM staff_roles WHERE LOWER(email) = LOWER(?1) LIMIT 1`
-        )
-        .bind(email)
-        .first<StaffRoleRecord>();
-      if (byEmail) {
-        return { found: true, record: byEmail };
-      }
-    }
-
+    if (byUid) return { found: true, record: byUid };
     return { found: false };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -260,7 +245,7 @@ export async function resolveStaffRole(
   }
 
   // 2. Trusted server-controlled D1 staff_roles registry
-  const d1Lookup = await lookupD1StaffRole(db, verified.uid, verified.email);
+  const d1Lookup = await lookupD1StaffRole(db, verified.uid);
   if (d1Lookup.found && d1Lookup.record) {
     if (d1Lookup.record.status !== 'active') {
       return { role: null, revoked: true, isPrimarySuperAdmin: false };
