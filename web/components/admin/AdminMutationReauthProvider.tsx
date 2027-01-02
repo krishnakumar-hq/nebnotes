@@ -26,6 +26,7 @@ const EXCLUDED_PATHS = [
   '/api/admin/settings',
   '/api/admin/students',
   '/api/admin/support-tickets',
+  '/api/admin/calendar-events',
 ];
 
 function isManagedAdminMutation(request: Request): boolean {
