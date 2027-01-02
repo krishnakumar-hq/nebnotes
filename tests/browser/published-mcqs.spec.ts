@@ -111,10 +111,12 @@ test('School chapter reader exposes a separate MCQ Practice area for the selecte
   // reader navigation assertions below.
   await expect(page.getByRole('status', { name: 'Loading lesson' })).toBeHidden({ timeout: 30_000 });
 
+  const sectionNavigation = page.getByRole('navigation', { name: 'Chapter learning sections' });
+  await expect(sectionNavigation).toBeVisible({ timeout: 30_000 });
+
   const rejectOptional = page.getByRole('button', { name: 'Reject Optional Cookies' });
   if (await rejectOptional.isVisible().catch(() => false)) await rejectOptional.click();
 
-  const sectionNavigation = page.getByRole('navigation', { name: 'Chapter learning sections' });
   await expect(sectionNavigation).toHaveAttribute('data-client-ready', 'true');
 
   const chapterNotes = page.getByRole('link', { name: 'Chapter Notes', exact: true });
