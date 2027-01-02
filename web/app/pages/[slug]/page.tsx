@@ -36,7 +36,7 @@ export default async function ManagedPublicPage({ params }: Props) {
   if (!page) notFound();
   const alias = PUBLIC_ROUTE_ALIASES[page.slug];
   if (alias) permanentRedirect(alias);
-  return <main className="min-h-[60vh] bg-white px-4 py-10 sm:px-6 lg:px-8">
+  return <main className="neb-page-shell min-h-[60vh] bg-white px-4 py-10 sm:px-6 lg:px-8">
     <WebsitePageRenderer page={page} />
   </main>;
 }
