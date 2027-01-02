@@ -214,7 +214,7 @@ assert.match(mobileSyncCoordinator, /AppState\.addEventListener/);
 assert.match(mobileSyncCoordinator, /mobileLearningSync\.start\(uid\)/);
 assert.match(mobileSyncStatus, /retryFailed/);
 assert.match(profile, /MobileSyncStatusCard/);
-assert.match(repository, /learning_sync_outbox/);
+assert.match(mobileSyncService, /learning_sync_outbox/);
 assert.match(repository, /recovery copy/);
 assert.doesNotMatch(
   repository.slice(repository.indexOf('mergeGuestIntoAccount(uid: string)'), repository.indexOf('\n  }\n}', repository.indexOf('mergeGuestIntoAccount(uid: string)'))),
