@@ -59,7 +59,17 @@ for (const file of ['web/app/subjects/page.tsx', 'web/app/subjects/[subjectId]/S
 }
 const curriculumManager = read('web/components/admin/AdminCurriculumRegistryManager.tsx');
 includes(curriculumManager, /AdminCurriculumRegistryManager/, 'Admin curriculum registry manager must be present.');
-includes(curriculumManager, /obtainOperationReauthProof/, 'Publishing curriculum overrides must use the existing reauthentication client.');
+const reauthProvider = read('web/components/admin/AdminMutationReauthProvider.tsx');
+assert.ok(curriculumManager.includes("fetch('/api/admin/curriculum-registry'"),
+  'Curriculum registry writes must call the protected Admin API.');
+includes(reauthProvider, /obtainOperationReauthProof/, 'The shared Admin mutation provider must perform provider-native reauthentication.');
+const exclusionsStart = reauthProvider.indexOf('const EXCLUDED_PATHS = [');
+const exclusionsEnd = reauthProvider.indexOf('];', exclusionsStart);
+const reauthExclusions = exclusionsStart >= 0 && exclusionsEnd > exclusionsStart
+  ? reauthProvider.slice(exclusionsStart, exclusionsEnd)
+  : '';
+assert.ok(!reauthExclusions.includes('/api/admin/curriculum-registry'),
+  'Curriculum registry must remain under central mutation reauthentication interception.');
 
 const backup = read('tools/python-studio/cloud/draft_backup.py');
 includes(backup, /MAX_DRAFTS = 1000/, 'Full backup should support the documented record capacity.');
