@@ -71,7 +71,9 @@
     "test:design-system": "node scripts/verify-design-system.mjs",
     "test:priority3-usability": "node scripts/verify-priority3-usability.mjs",
     "test:p2-academic-workflows": "node scripts/verify-p2-academic-workflows.cjs",
-    "test:p3-content-coverage": "node scripts/run-tsx.cjs scripts/verify-p3-content-coverage.ts"
+    "test:p3-content-coverage": "node scripts/run-tsx.cjs scripts/verify-p3-content-coverage.ts",
+    "test:support-outbox": "node scripts/run-tsx.cjs scripts/verify-support-email-outbox.ts",
+    "test:p4-support": "npm run test:p0-support-reporting && npm run test:support-outbox"
   },
   "keywords": [
     "neb",
