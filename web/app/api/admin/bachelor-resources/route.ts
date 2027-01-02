@@ -106,6 +106,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  // Preserve the original request bytes for server-side operation binding;
+  // the handler may parse req.json()/req.text() before the authorization step.
+  const reauthRequest = req.clone();
   const ip = getClientIp(req.headers);
   if (!adminWriteLimiter.check(ip)) {
     return NextResponse.json(
@@ -132,7 +135,7 @@ export async function POST(req: NextRequest) {
         ? 'content.review'
         : requestedId ? 'content.edit' : 'content.create';
 
-  const auth = await requireAdminMutation(req, requiredPerm, {
+  const auth = await requireAdminMutation(reauthRequest, requiredPerm, {
     primaryOwnerOnly: true,
     auditAction: 'bachelor_resources_upsert',
     auditTarget: '/api/admin/bachelor-resources',
@@ -395,7 +398,7 @@ export async function DELETE(req: NextRequest) {
     );
   }
 
-  const auth = await requireAdminMutation(req, 'content.delete', {
+  const auth = await requireAdminMutation(reauthRequest, 'content.delete', {
     primaryOwnerOnly: true,
     auditAction: 'bachelor_resources_delete',
     auditTarget: '/api/admin/bachelor-resources',
