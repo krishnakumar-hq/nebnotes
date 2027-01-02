@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { ArrowLeft, RefreshCw, Search } from 'lucide-react';
 import { MathRenderer } from '../MathRenderer';
-import { ReauthModal } from './AdminGovernancePanels';
 import { ContentVisibilityManager } from './ContentVisibilityManager';
 import { GRADES, SUBJECTS, CHAPTERS } from '../../../shared/data/curriculum';
 import { ALL_BACHELOR_COURSES } from '../../../shared/data/bachelors';
@@ -138,7 +137,6 @@ export function UnifiedContentLibrary({
   const [detailLoading, setDetailLoading] = useState(false);
   const [adopting, setAdopting] = useState(false);
   const [duplicateReviewed, setDuplicateReviewed] = useState(false);
-  const [visibilityAction, setVisibilityAction] = useState<{ item: LibraryItem; visible: boolean } | null>(null);
   const [libraryView, setLibraryView] = useState<'index' | 'visibility' | 'packages'>('index');
   const [csitVisibilityHistory, setCsitVisibilityHistory] = useState<Array<{ previous_visible: number; next_visible: number; created_at: string }> | null>(null);
 
@@ -310,9 +308,7 @@ export function UnifiedContentLibrary({
     } catch (error) { setError(error instanceof Error ? error.message : 'Could not load visibility history.'); }
   };
 
-  const saveVisibility = async () => {
-    if (!visibilityAction) return;
-    const { item, visible } = visibilityAction;
+  const saveVisibility = async (item: LibraryItem, visible: boolean) => {
     if (!window.confirm(`${visible ? 'Show' : 'Hide'} "${item.title}" ${visible ? 'to' : 'from'} students? The source file will not be changed.`)) return;
     const token = await user.getIdToken();
     const csit = item.contentType.startsWith('csit:') && (item.source === 'static-registry' || item.source === 'static-server-registry');
@@ -337,22 +333,6 @@ export function UnifiedContentLibrary({
 
   return (
     <section className="space-y-5" aria-label="Unified content library">
-      <ReauthModal
-        open={Boolean(visibilityAction)}
-        user={user}
-        actionLabel={visibilityAction ? `${visibilityAction.visible ? 'Show' : 'Hide'} ${visibilityAction.item.title} for students` : 'Update static content visibility'}
-        onClose={() => setVisibilityAction(null)}
-        onSuccess={async () => {
-          try {
-            setError(null);
-            await saveVisibility();
-          } catch (visibilityError) {
-            setError(visibilityError instanceof Error ? visibilityError.message : 'Could not save the visibility override.');
-          } finally {
-            setVisibilityAction(null);
-          }
-        }}
-      />
       <div className="rounded-2xl border border-[#E5E5EA] bg-white p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -547,12 +527,12 @@ export function UnifiedContentLibrary({
                   ? <button type="button" onClick={() => onOpenManagedCsitContent(selected.managedCopyId!)} className="rounded-xl border px-4 py-2 text-sm">Open managed copy</button>
                   : <button type="button" disabled={adopting} onClick={() => void adoptCsit()} className="rounded-xl bg-[#2E7D32] px-4 py-2 text-sm font-semibold text-white">Adopt CSIT draft</button>
               )}
-              {selected.managedCopyId && canPublish && selected.source !== 'static-json' && <button type="button" onClick={() => setVisibilityAction({ item: selected, visible: selected.publicVisible === false })} className="rounded-xl border px-4 py-2 text-sm">{selected.publicVisible === false ? 'Show source to students' : 'Hide source from students'}</button>}
+              {selected.managedCopyId && canPublish && selected.source !== 'static-json' && <button type="button" onClick={() => void saveVisibility(selected, selected.publicVisible === false).catch((cause) => setError(cause instanceof Error ? cause.message : 'Could not save the visibility override.'))} className="rounded-xl border px-4 py-2 text-sm">{selected.publicVisible === false ? 'Show source to students' : 'Hide source from students'}</button>}
               {(selected.managedCopyId || selected.source === 'static-json') && <button type="button" onClick={() => void loadCsitVisibilityHistory()} className="rounded-xl border px-4 py-2 text-sm">Visibility history</button>}
               {selected.source === 'cloudflare-d1' && selected.contentType.startsWith('csit:') ? <button type="button" onClick={() => onOpenManagedCsitContent(selected.id)} className="min-h-10 rounded-xl bg-[#2E7D32] px-4 text-sm font-semibold text-white">Open in CSIT editor</button> : null}
               {selected.source === 'cloudflare-d1' && ['note', 'question', 'important_question', 'assignment', 'resource', 'notice', 'result'].includes(selected.contentType) ? <button type="button" onClick={() => onOpenManagedSchoolContent(selected.id)} className="min-h-10 rounded-xl bg-[#2E7D32] px-4 text-sm font-semibold text-white hover:bg-[#1B5E20]">Open in school editor</button> : null}
               {selected.source === 'static-json' && selected.managedCopyId && <button type="button" onClick={() => onOpenManagedSchoolContent(selected.managedCopyId!)} className="rounded-xl border px-4 py-2 text-sm">Open managed copy</button>}
-              {selected.source === 'static-json' && canPublish && selected.chapterId && ['note', 'question'].includes(selected.contentType) ? <button type="button" onClick={() => setVisibilityAction({ item: selected, visible: selected.publicVisible === false })} className="min-h-10 rounded-xl border border-[#D2D2D7] px-4 text-sm font-semibold text-[#424245]">{selected.publicVisible === false ? 'Show to students' : 'Hide from students'}</button> : null}
+              {selected.source === 'static-json' && canPublish && selected.chapterId && ['note', 'question'].includes(selected.contentType) ? <button type="button" onClick={() => void saveVisibility(selected, selected.publicVisible === false).catch((cause) => setError(cause instanceof Error ? cause.message : 'Could not save the visibility override.'))} className="min-h-10 rounded-xl border border-[#D2D2D7] px-4 text-sm font-semibold text-[#424245]">{selected.publicVisible === false ? 'Show to students' : 'Hide from students'}</button> : null}
               {selected.source === 'static-json' && canCreate && selected.chapterId && selected.adoptable !== false && !selected.managedCopyId && ['note', 'question'].includes(selected.contentType) ? <button type="button" disabled={adopting || detailLoading || Boolean(selected.duplicateCandidates?.length && !duplicateReviewed)} onClick={() => void adoptStaticRecord()} className="min-h-10 rounded-xl bg-[#2E7D32] px-4 text-sm font-semibold text-white hover:bg-[#1B5E20] disabled:opacity-50">{adopting ? 'Creating draft…' : 'Adopt as managed draft'}</button> : null}
               <button type="button" onClick={() => { setSelected(null); setSelectedRecord(null); }} className="min-h-10 rounded-xl border border-[#D2D2D7] px-4 text-sm font-semibold text-[#424245]">Close</button>
             </div>
