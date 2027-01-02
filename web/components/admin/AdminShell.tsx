@@ -31,6 +31,7 @@ import {
   Moon,
   Sun,
   Search,
+  FileText,
 } from 'lucide-react';
 import type { Permission, StaffRole } from '../../lib/rbac';
 import type { User } from 'firebase/auth';
@@ -58,7 +59,8 @@ export type AdminSectionId =
   | 'notifications'
   | 'settings'
   | 'media'
-  | 'contests';
+  | 'contests'
+  | 'pages';
 
 interface NavItemConfig {
   id: AdminSectionId;
@@ -66,7 +68,7 @@ interface NavItemConfig {
   icon: React.ComponentType<{ className?: string }>;
   requiredPerm?: Permission;
   badge?: number;
-  group: 'command' | 'students' | 'academic' | 'operations' | 'governance' | 'settings';
+  group: 'command' | 'website' | 'students' | 'academic' | 'operations' | 'governance' | 'settings';
 }
 
 interface AdminShellProps {
@@ -212,6 +214,12 @@ const SECTION_META: Record<AdminSectionId, { breadcrumb: string; title: string; 
     footerLine1: 'Grades 6–12 Competitions',
     footerLine2: 'Registrations & Results',
   },
+  pages: {
+    breadcrumb: 'Website Pages',
+    title: 'Website Pages & Publishing',
+    footerLine1: 'Versioned public information pages',
+    footerLine2: 'Drafts • Review • Controlled publishing',
+  },
 };
 
 export function AdminShell({
@@ -319,6 +327,7 @@ export function AdminShell({
   const navItems: NavItemConfig[] = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard, group: 'command' },
     { id: 'health', label: 'System Health & Verifications', icon: Activity, requiredPerm: 'content.read', group: 'command' },
+    { id: 'pages', label: 'Website Pages', icon: FileText, requiredPerm: 'content.read', group: 'website' },
     { id: 'analytics', label: 'Learning Analytics', icon: BarChart3, requiredPerm: 'analytics.read', group: 'students' },
     { id: 'students', label: 'Student Management', icon: Users, requiredPerm: 'students.read', group: 'students' },
     { id: 'schoolContent', label: 'School Contents', icon: BookOpen, requiredPerm: 'content.read', group: 'academic' },
@@ -353,6 +362,7 @@ export function AdminShell({
 
   const navGroups: Array<{ id: NavItemConfig['group']; label: string }> = [
     { id: 'command', label: 'Command Centre' },
+    { id: 'website', label: 'Website Management' },
     { id: 'students', label: 'Student Management & Analytics' },
     { id: 'academic', label: 'Academic Management' },
     { id: 'operations', label: 'Platform Operations' },
