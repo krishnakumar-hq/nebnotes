@@ -78,3 +78,17 @@ CREATE TABLE IF NOT EXISTS student_support_ticket_history (
 );
 CREATE INDEX IF NOT EXISTS idx_student_support_ticket_history
   ON student_support_ticket_history(ticket_id, created_at ASC);
+
+CREATE TABLE IF NOT EXISTS student_account_control_conflicts (
+  id TEXT PRIMARY KEY,
+  requested_student_key TEXT NOT NULL,
+  conflicting_student_key TEXT NOT NULL,
+  document_path_uid TEXT NOT NULL,
+  stored_uid TEXT NOT NULL,
+  actor_uid TEXT NOT NULL,
+  operation_id TEXT NOT NULL,
+  detected_at TEXT NOT NULL,
+  resolution_status TEXT NOT NULL DEFAULT 'open' CHECK (resolution_status IN ('open','investigating','resolved'))
+);
+CREATE INDEX IF NOT EXISTS idx_student_account_control_conflicts_open
+  ON student_account_control_conflicts(resolution_status, detected_at DESC);
