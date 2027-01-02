@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheck, Chrome } from 'lucide-react';
 import { useAuth } from '../../lib/authContext';
 import { createAdminMutationBinding, type AdminMutationBinding } from '../../lib/adminMutationBinding';
-import { obtainOperationReauthProof } from '../../lib/adminReauthClient';
+import { obtainOperationReauthProof, userHasGoogleCredential, userHasPasswordCredential } from '../../lib/adminReauthClient';
 
 interface PendingPrompt {
   binding: AdminMutationBinding;
@@ -83,7 +83,7 @@ export function AdminMutationReauthProvider({ children }: { children: ReactNode 
     event.preventDefault();
     const currentUser = userRef.current;
     const binding = pending?.binding;
-    if (!currentUser || !binding || !password || busy) return;
+    if (!currentUser || !binding || !password || busy || !userHasPasswordCredential(currentUser)) return;
     setBusy(true);
     setError(null);
     try {
@@ -101,6 +101,24 @@ export function AdminMutationReauthProvider({ children }: { children: ReactNode 
       setBusy(false);
     }
   }, [busy, password, pending, settlePrompt]);
+
+  const submitGoogle = useCallback(async () => {
+    const currentUser = userRef.current;
+    const binding = pending?.binding;
+    if (!currentUser || !binding || busy || !userHasGoogleCredential(currentUser)) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const proof = await obtainOperationReauthProof(currentUser, '', binding);
+      settlePrompt(proof);
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : '';
+      setError(message || 'Google reauthentication failed. The change was cancelled.');
+    } finally {
+      setPassword('');
+      setBusy(false);
+    }
+  }, [busy, pending, settlePrompt]);
 
   useEffect(() => {
     if (installedRef.current) return;
@@ -178,44 +196,52 @@ export function AdminMutationReauthProvider({ children }: { children: ReactNode 
               <div>
                 <h2 id="admin-mutation-reauth-title" className="text-lg font-bold text-slate-900">Confirm it’s you</h2>
                 <p className="mt-1 text-sm leading-6 text-slate-600">
-                  Enter your current administrator password to continue this change. The confirmation applies only to this request.
+                  Reauthenticate with your linked password or Google account to continue. The confirmation applies only to this request.
                 </p>
                 <p className="mt-2 break-all text-xs text-slate-500">{pending.binding.action}</p>
               </div>
             </div>
             {error && <p role="alert" className="mb-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
-            <form onSubmit={(event) => { void submitPassword(event); }} className="space-y-3">
-              <label htmlFor="admin-mutation-password" className="block text-sm font-semibold text-slate-800">Current password</label>
-              <input
-                id="admin-mutation-password"
-                type="password"
-                autoComplete="current-password"
-                autoFocus
-                required
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                className="min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm text-slate-900 outline-none focus:border-emerald-700"
-              />
-              <p className="text-xs text-slate-500">
-                Each save, publish, delete, account change, or other write requires its own confirmation.
-              </p>
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => settlePrompt(null)}
-                  className="min-h-10 rounded-xl px-4 text-sm font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-50"
-                >Cancel</button>
+            {userHasPasswordCredential(userRef.current) ? (
+              <form onSubmit={(event) => { void submitPassword(event); }} className="space-y-3">
+                <label htmlFor="admin-mutation-password" className="block text-sm font-semibold text-slate-800">Current password</label>
+                <input
+                  id="admin-mutation-password"
+                  type="password"
+                  autoComplete="current-password"
+                  autoFocus
+                  required
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  className="min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm text-slate-900 outline-none focus:border-emerald-700"
+                />
                 <button
                   type="submit"
                   disabled={busy || !password}
-                  className="min-h-10 rounded-xl bg-emerald-800 px-4 text-sm font-semibold text-white hover:bg-emerald-900 disabled:opacity-50"
-                >{busy ? 'Verifying…' : 'Confirm and continue'}</button>
-              </div>
-            </form>
-            <p className="mt-3 text-xs text-slate-500">
-              Password-only reauthentication is unavailable for Google-only accounts until a password is linked in <Link href="/admin/profile#password-security" className="font-semibold text-emerald-800 underline">Admin Profile</Link>.
+                  className="min-h-10 w-full rounded-xl bg-emerald-800 px-4 text-sm font-semibold text-white hover:bg-emerald-900 disabled:opacity-50"
+                >{busy ? 'Verifying…' : 'Confirm password and continue'}</button>
+              </form>
+            ) : userHasGoogleCredential(userRef.current) ? (
+              <button
+                type="button"
+                onClick={() => { void submitGoogle(); }}
+                disabled={busy}
+                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+              ><Chrome className="h-4 w-4" />{busy ? 'Verifying…' : 'Continue with Google'}</button>
+            ) : (
+              <p className="text-sm text-amber-800">This account has no supported reauthentication provider. Link an Email/Password or Google sign-in method in Admin Profile.</p>
+            )}
+            <p className="text-xs text-slate-500">
+              Each save, publish, delete, account change, or other write requires its own confirmation.
             </p>
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => settlePrompt(null)}
+                className="min-h-10 rounded-xl px-4 text-sm font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-50"
+              >Cancel</button>
+            </div>
           </section>
         </div>
       )}
