@@ -173,8 +173,8 @@ async function lookupD1StaffRole(
   db: D1DatabaseLike | null,
   uid: string,
   email?: string
-): Promise<{ found: boolean; record?: StaffRoleRecord; tableMissing?: boolean }> {
-  if (!db) return { found: false };
+): Promise<{ found: boolean; record?: StaffRoleRecord; tableMissing?: boolean; unavailable?: boolean }> {
+  if (!db) return { found: false, tableMissing: true };
   try {
     const byUid = await db
       .prepare(
@@ -202,8 +202,10 @@ async function lookupD1StaffRole(
     }
 
     return { found: false };
-  } catch {
-    return { found: false, tableMissing: true };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (/no such table:\s*staff_roles/i.test(message)) return { found: false, tableMissing: true };
+    return { found: false, unavailable: true };
   }
 }
 
@@ -268,12 +270,8 @@ export async function resolveStaffRole(
     }
   }
 
-  // 3. Trusted Firebase Custom Claims (signed inside JWT by Firebase Admin SDK)
-  if (verified.roleClaim && isValidStaffRole(verified.roleClaim)) {
-    return { role: verified.roleClaim, isPrimarySuperAdmin: false };
-  }
-
-  // 4. Dedicated Developer allowlists (isolated from Admin allowlists)
+  // A separately configured Developer allowlist remains a distinct trusted
+  // server-side grant; it is not inherited from a Firebase admin claim.
   const devUids = parseCsvEnv(options?.developerUidsEnv ?? readEnvVar('DEVELOPER_UIDS'));
   if (devUids.includes(verified.uid)) {
     return { role: 'DEVELOPER', isPrimarySuperAdmin: false };
@@ -285,7 +283,22 @@ export async function resolveStaffRole(
     return { role: 'DEVELOPER', isPrimarySuperAdmin: false };
   }
 
-  // 5. Legacy admin fallback (migration bridge) -> maps to CONTENT_ADMIN, never SUPER_ADMIN
+  // When the authoritative registry exists, a missing staff record means the
+  // role was not assigned (or was removed). Do not resurrect access from stale
+  // Firebase custom claims, legacy allowlists, or Firestore profile fields.
+  if (d1Lookup.unavailable) {
+    return { role: null, isPrimarySuperAdmin: false };
+  }
+  if (db && !d1Lookup.tableMissing && !d1Lookup.found) {
+    return { role: null, isPrimarySuperAdmin: false };
+  }
+
+  // 3. Trusted Firebase Custom Claims (signed inside JWT by Firebase Admin SDK)
+  if (verified.roleClaim && isValidStaffRole(verified.roleClaim)) {
+    return { role: verified.roleClaim, isPrimarySuperAdmin: false };
+  }
+
+  // 4. Legacy admin fallback (migration bridge) -> maps to CONTENT_ADMIN, never SUPER_ADMIN
   if (verified.adminClaim || verified.roleClaim === 'admin') {
     return { role: 'CONTENT_ADMIN', isPrimarySuperAdmin: false };
   }
