@@ -8,6 +8,7 @@ import Link from 'next/link';
 import {
   obtainOperationReauthProof,
   userHasPasswordCredential,
+  userHasGoogleCredential,
   type ReauthOperationBinding,
 } from '../../lib/adminReauthClient';
 import { StudentSupportCentre } from './StudentSupportCentre';
@@ -40,6 +41,7 @@ import {
   Loader2,
   Eye,
   EyeOff,
+  Chrome,
 } from 'lucide-react';
 
 interface ReauthModalProps {
@@ -72,6 +74,7 @@ export function ReauthModal({
   if (!open) return null;
 
   const isPasswordProvider = userHasPasswordCredential(user);
+  const isGoogleProvider = userHasGoogleCredential(user);
   const blockedByConfirm = requireSecondConfirmation && !secondConfirmed;
 
   const handleClose = () => {
@@ -84,7 +87,7 @@ export function ReauthModal({
 
   const handlePasswordReauth = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user.email || blockedByConfirm) return;
+    if (!user.email || blockedByConfirm || !isPasswordProvider) return;
     setError(null);
     setLoading(true);
     try {
@@ -107,6 +110,27 @@ export function ReauthModal({
       } else {
         setError('Current-password verification failed. Please check your password and try again.');
       }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleReauth = async () => {
+    if (blockedByConfirm || !isGoogleProvider) return;
+    setError(null);
+    setLoading(true);
+    try {
+      const binding: ReauthOperationBinding = reauthBinding ?? {
+        action: actionLabel ? actionLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 60) : 'admin_mutation',
+        resourceType: 'admin_portal',
+        resourceId: '*',
+      };
+      const proofToken = await obtainOperationReauthProof(user, '', binding);
+      setPassword('');
+      setSecondConfirmed(false);
+      onSuccess(proofToken);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Google reauthentication failed.');
     } finally {
       setLoading(false);
     }
@@ -190,45 +214,31 @@ export function ReauthModal({
               </Link>
             </div>
             <div className="flex items-center justify-end space-x-2 pt-2">
-              <button
-                type="button"
-                onClick={handleClose}
-                className="px-3.5 py-2 rounded-xl text-xs font-semibold text-[#6E6E73] hover:bg-[#F5F5F7]"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={loading || blockedByConfirm}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2E7D32] hover:bg-[#256628] text-white text-xs font-semibold disabled:opacity-50"
-              >
+              <button type="button" onClick={handleClose} className="px-3.5 py-2 rounded-xl text-xs font-semibold text-[#6E6E73] hover:bg-[#F5F5F7]">Cancel</button>
+              <button type="submit" disabled={loading || blockedByConfirm || !password} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2E7D32] hover:bg-[#256628] text-white text-xs font-semibold disabled:opacity-50">
                 {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 <span>{loading ? 'Verifying password...' : 'Confirm & Execute'}</span>
               </button>
             </div>
           </form>
+        ) : isGoogleProvider ? (
+          <div className="space-y-3">
+            <p className="text-xs text-[#6E6E73]">Continue with your linked Google account. Firebase will verify the provider again before this one-use operation proof is issued.</p>
+            <button type="button" onClick={() => { void handleGoogleReauth(); }} disabled={loading || blockedByConfirm} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#D2D2D7] bg-white px-4 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7] disabled:opacity-50">
+              <Chrome className="h-4 w-4" />
+              {loading ? 'Verifying…' : 'Continue with Google'}
+            </button>
+            <button type="button" onClick={handleClose} className="w-full rounded-xl px-3.5 py-2 text-xs font-semibold text-[#6E6E73] hover:bg-[#F5F5F7]">Cancel</button>
+          </div>
         ) : (
           <div className="space-y-3">
             <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-1.5">
-              <p className="font-semibold">Password Credential Required</p>
-              <p>
-                This administrator account currently uses Google sign-in only. Protected administrative mutations require current-password verification and cannot fall back to Google sign-in.
-              </p>
+              <p className="font-semibold">Reauthentication Provider Required</p>
+              <p>This administrator account must link an Email/Password or Google sign-in provider before it can make administrative changes.</p>
             </div>
             <div className="flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={handleClose}
-                className="px-3.5 py-2 rounded-xl text-xs font-semibold text-[#6E6E73] hover:bg-[#F5F5F7]"
-              >
-                Cancel
-              </button>
-              <Link
-                href="/admin/profile#password-security"
-                className="px-4 py-2 rounded-xl bg-[#2E7D32] hover:bg-[#256628] text-white text-xs font-semibold"
-              >
-                Provision Password in Admin Profile
-              </Link>
+              <button type="button" onClick={handleClose} className="px-3.5 py-2 rounded-xl text-xs font-semibold text-[#6E6E73] hover:bg-[#F5F5F7]">Cancel</button>
+              <Link href="/admin/profile#password-security" className="px-4 py-2 rounded-xl bg-[#2E7D32] hover:bg-[#256628] text-white text-xs font-semibold">Manage sign-in methods</Link>
             </div>
           </div>
         )}
