@@ -275,8 +275,10 @@ service cloud.firestore {
             || (isEmailVerified() && isStudentAccountActive() && resource.data.unitNumber is int && resource.data.unitNumber >= 2)
           )
         );
-      allow create, update: if isAdmin() && isValidBachelorContent(request.resource.data);
-      allow delete: if isAdmin();
+      // Managed content is written through the server-side Admin API, which
+      // verifies a fresh one-use Firebase password proof. Firestore client
+      // writes would bypass that D1-backed authorization boundary.
+      allow create, update, delete: if false;
     }
 
     // Default deny for all other collections
