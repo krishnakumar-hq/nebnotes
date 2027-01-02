@@ -1,30 +1,28 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { Breadcrumb } from '../../components/Breadcrumb';
+import { WebsitePageRenderer } from '../../components/website/WebsitePageRenderer';
+import { getPublishedManagedWebsitePage } from '../../lib/managedWebsitePagesServer';
+import FallbackPage from './PrivacyPageFallback';
 
-export const metadata: Metadata = {
-  title: 'Privacy Policy | NEB Notes Nepal',
-  description: 'How NEB Notes Nepal handles account, student profile, learning, contact and technical data.',
-  alternates: { canonical: '/privacy' },
-};
+export const dynamic = 'force-dynamic';
 
-const sections = [
-  { title: '1. What this service provides', body: <>NEB Notes Nepal provides school curriculum materials for Grades 6–12 and a TU B.Sc. CSIT learning portal. Many school resources are public. Some Bachelor&apos;s CSIT resources, including Unit 2 and later materials and practical reports, require a signed-in, verified account. We do not claim every resource is public.</> },
-  { title: '2. Information handled', body: <>If you create an account, Firebase Authentication processes your email address, authentication state and provider-managed credentials. The profile may include your name, contact phone (marked unverified unless a verification flow is completed), profile image, education, grade or programme preferences, location fields, date of birth when supplied, study streaks, bookmarks and progress. Some learning analytics, quiz activity and lesson progress can be associated with an account when submitted while signed in. Do not enter sensitive personal information in AI solver prompts or contact messages.</> },
-  { title: '3. Technical and security data', body: <>The site and its providers process technical request data needed to deliver pages, protect endpoints, rate-limit abuse, verify Turnstile challenges and operate analytics. Server endpoints may use the request IP address for rate limiting and security checks. Cloudflare, Firebase/Google and other infrastructure providers may process network and diagnostic information under their own service terms. We do not intentionally place passwords, authentication tokens, names, email addresses or account UIDs in Google Analytics events.</> },
-  { title: '4. Contact submissions', body: <>If you send feedback, the form processes the name and email you provide, category, subject, message, whether you request a reply, and security/rate-limit data. After the Turnstile and validation checks succeed, the report text, category, subject, a display label and a pseudonymous account or guest reference are saved in Cloudflare D1 so authorised staff can review and respond through the Admin Student Support Centre. The email address you enter is not copied into the support ticket or Admin notification. Where configured, Resend sends a separate email alert to the editorial contact address; email is an additional alert, not the system of record for the report.</> },
-  { title: '5. Storage and retention', body: <>Firebase Authentication and Firestore store account and profile data. Cloudflare D1 stores profile pictures, managed lesson media, platform analytics, editorial submissions, audit records, rate-limit state and managed school-content history as applicable. Bookmarks and progress may be stored in this browser. Analytics event cleanup is an administrator operation that can remove learning events older than the selected period (90 days by default); it is not represented as an automatic scheduled deletion. Other records may remain for operation, security, legal requests or audit purposes until they are deleted under the applicable workflow. The project does not currently publish a universal fixed retention schedule for every record type.</> },
-  { title: '6. Providers and external content', body: <>The application uses Firebase Authentication and Firestore; Cloudflare Pages, D1 (including profile-image and managed-media storage) and Turnstile; Google services including Fonts and the AI solver provider; and Resend for contact email when configured. Optional Google Analytics 4 is loaded only after analytics consent and only if a measurement ID is configured. Links and embedded learning media may take you to third-party services with separate privacy practices.</> },
-  { title: '7. Browser storage and analytics choices', body: <>The application uses browser storage for account persistence, local study features, session state and the consent preference. The site describes those technologies in the <Link href="/cookies" className="font-semibold text-[#0071E3] underline">Cookie Policy</Link>. Optional first-party learning analytics and Google Analytics are disabled until you allow analytics. You can change your choice using Cookie Preferences in the footer.</> },
-  { title: '8. Security and student privacy', body: <>We use provider authentication, server-side authorization, database rules and rate limits to protect accounts and restricted resources. No internet service can promise absolute security. Students should use an appropriate account email, avoid sharing passwords, and avoid including personal or sensitive details in public or AI prompts. Public school resources and restricted verified-user CSIT resources have different access rules.</> },
-  { title: '9. Your choices and requests', body: <>You can review or update profile fields in <Link href="/profile" className="font-semibold text-[#0071E3] underline">Student Profile</Link>, change cookie preferences in the footer, and request account deletion using the profile workflow when available. To ask about access, correction, deletion or a privacy concern, contact <a href="mailto:nebnotes1@gmail.com" className="font-semibold text-[#0071E3] underline">nebnotes1@gmail.com</a>. Requests may need identity verification to protect the account. Some technical, audit or legal records may not be removable immediately through the student profile controls.</> },
-  { title: '10. Updates and contact', body: <>Policy revision date: 13 December 2026. We may update this page when the service or data handling changes. Questions or complaints can be sent to <a href="mailto:nebnotes1@gmail.com" className="font-semibold text-[#0071E3] underline">nebnotes1@gmail.com</a>. This text describes the current application as inspected and is not a legal compliance certification.</> },
-];
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getPublishedManagedWebsitePage('privacy');
+  if (!page) return {
+    title: 'Privacy Policy | NEB Notes Nepal',
+    description: 'How NEB Notes Nepal handles account, student profile, learning, contact and technical data.',
+    alternates: { canonical: '/privacy' },
+  };
+  return {
+    title: page.title + ' | NEB Notes Nepal',
+    description: page.description || undefined,
+    alternates: { canonical: '/privacy' },
+  };
+}
 
-export default function PrivacyPolicyPage() {
-  return <div className="mx-auto min-h-screen max-w-4xl space-y-7 bg-white px-4 py-10 sm:px-6 lg:px-8">
-    <Breadcrumb items={[{ label: 'Privacy Policy' }]} />
-    <header className="border-b border-[#E5E5EA] pb-6"><p className="text-xs font-bold uppercase tracking-wider text-[#2E7D32]">Student and visitor information</p><h1 className="mt-2 text-3xl font-bold tracking-tight text-[#1D1D1F] sm:text-4xl">Privacy Policy</h1><p className="mt-3 text-sm leading-relaxed text-[#555]">This policy explains information handled by NEB Notes Nepal, where it is used, and how to make a request.</p><p className="mt-2 text-xs text-[#777]">Effective and reviewed: 13 December 2026</p></header>
-    <div className="space-y-6 text-sm leading-7 text-[#303038]">{sections.map((section) => <section key={section.title}><h2 className="text-lg font-bold text-[#1D1D1F]">{section.title}</h2><p className="mt-2">{section.body}</p></section>)}</div>
-  </div>;
+export default async function ManagedInformationalPage() {
+  const page = await getPublishedManagedWebsitePage('privacy');
+  if (!page) return <FallbackPage />;
+  return <main className="min-h-[60vh] bg-white px-4 py-10 sm:px-6 lg:px-8">
+    <WebsitePageRenderer page={page} />
+  </main>;
 }

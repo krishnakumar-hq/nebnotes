@@ -8,7 +8,7 @@
     "dev": "npm --prefix web run dev",
     "start": "npm --prefix web run start",
     "lint": "npm --prefix web run lint",
-    "test": "node scripts/verify-design-system.mjs && node scripts/verify-p1-ui-contract.mjs && node scripts/verify-priority3-usability.mjs && node scripts/run-tsx.cjs scripts/verify-subject-academic-metadata.ts && node scripts/verify-chemistry-content.mjs && node scripts/run-tsx.cjs scripts/verify-grade11-english.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-chapter-map.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-exercise-first.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-lesson1.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-lesson2.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-lesson3.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-lesson15.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-lesson17.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-unit7.ts && node scripts/run-tsx.cjs scripts/verify-math-textbook-standard.ts && node scripts/verify-all-physics.mjs && node scripts/run-tsx.cjs scripts/audit_duplicates.ts && node scripts/run-tsx.cjs scripts/verify-calendar.ts && node scripts/run-tsx.cjs scripts/verify-bachelors-csit.ts",
+    "test": "node scripts/verify-design-system.mjs && node scripts/verify-p1-ui-contract.mjs && node scripts/verify-priority3-usability.mjs && node scripts/run-tsx.cjs scripts/verify-subject-academic-metadata.ts && node scripts/verify-chemistry-content.mjs && node scripts/run-tsx.cjs scripts/verify-grade11-english.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-chapter-map.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-exercise-first.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-lesson1.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-lesson2.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-lesson3.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-lesson15.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-lesson17.ts && node scripts/run-tsx.cjs scripts/verify-grade11-math-unit7.ts && node scripts/run-tsx.cjs scripts/verify-math-textbook-standard.ts && node scripts/verify-all-physics.mjs && node scripts/run-tsx.cjs scripts/audit_duplicates.ts && node scripts/run-tsx.cjs scripts/verify-calendar.ts && node scripts/run-tsx.cjs scripts/verify-bachelors-csit.ts && npm run test:website-pages",
     "test:bachelors": "node scripts/run-tsx.cjs scripts/verify-bachelors-csit.ts",
     "test:math-lesson1": "node scripts/run-tsx.cjs scripts/verify-grade11-math-lesson1.ts",
     "test:math-lesson2": "node scripts/run-tsx.cjs scripts/verify-grade11-math-lesson2.ts",
@@ -74,7 +74,8 @@
     "test:p3-content-coverage": "node scripts/run-tsx.cjs scripts/verify-p3-content-coverage.ts",
     "test:support-outbox": "node scripts/run-tsx.cjs scripts/verify-support-email-outbox.ts",
     "test:p4-support": "npm run test:p0-support-reporting && npm run test:support-outbox",
-    "test:admin-mutation-reauth": "node scripts/run-tsx.cjs scripts/verify-admin-mutation-reauth.ts"
+    "test:admin-mutation-reauth": "node scripts/run-tsx.cjs scripts/verify-admin-mutation-reauth.ts",
+    "test:website-pages": "node scripts/run-tsx.cjs scripts/verify-managed-website-pages.ts"
   },
   "keywords": [
     "neb",
