@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
-import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
+import { logSecurityAudit, requirePermission, requireAdminMutation } from '../../../../lib/rbacServer';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 
 const limiter = new BoundedRateLimiter(60_000, 40);
@@ -8,25 +8,6 @@ const HEADERS = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private
 const VALID_STATUSES = ['open', 'in_progress', 'escalated', 'resolved', 'closed'] as const;
 const VALID_PRIORITIES = ['low', 'normal', 'high', 'urgent'] as const;
 const SUPPORT_MIGRATION = '0017_admin_reauth_and_governance.sql';
-
-// Previous Admin pages derived proof actions from these visible labels when
-// their browser tab was already open during deployment. Accept only these
-// support-specific legacy identifiers; all still require a fresh one-use
-// password proof for the immutable primary Super Admin.
-const SUPPORT_LEGACY_REAUTH_BINDINGS: Array<{
-  action: string;
-  resourceType: string;
-  resourceId: string;
-}> = [
-  { action: 'create_student_support_ticket', resourceType: 'admin_portal', resourceId: '*' },
-  { action: 'send_student_support_reply', resourceType: 'admin_portal', resourceId: '*' },
-  { action: 'add_internal_support_note', resourceType: 'admin_portal', resourceId: '*' },
-  { action: 'mark_support_ticket_resolved', resourceType: 'admin_portal', resourceId: '*' },
-  { action: 'move_support_ticket_to_in_progress', resourceType: 'admin_portal', resourceId: '*' },
-  { action: 'escalate_support_ticket', resourceType: 'admin_portal', resourceId: '*' },
-  { action: 'close_resolved_support_ticket', resourceType: 'admin_portal', resourceId: '*' },
-  { action: 'reopen_support_ticket', resourceType: 'admin_portal', resourceId: '*' },
-];
 
 function isMissingD1Table(error: unknown, table: string): boolean {
   const message = (error instanceof Error ? error.message : String(error)).toLowerCase();
@@ -94,19 +75,12 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const reauthRequest = req.clone();
   const ip = getClientIp(req.headers);
   if (!limiter.check(ip)) return NextResponse.json({ error: 'Too many requests.' }, { status: 429, headers: HEADERS });
 
-  const auth = await requirePermission(req.headers, 'students.support', {
+  const auth = await requireAdminMutation(reauthRequest, 'students.support', {
     primaryOwnerOnly: true,
-    requireReauth: true,
-    requireReauthProof: true,
-    reauthBinding: {
-      action: 'support_ticket_mutate',
-      resourceType: 'student_support_ticket',
-      resourceId: '*',
-    },
-    reauthBindingFallbacks: SUPPORT_LEGACY_REAUTH_BINDINGS,
     auditAction: 'support_ticket_mutate',
     auditTarget: '/api/admin/support-tickets',
   });
