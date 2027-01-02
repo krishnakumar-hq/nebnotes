@@ -231,7 +231,7 @@ const request = (url: string, token?: string, init: RequestInit = {}) => new Req
   ...init, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(init.headers || {}) },
 }) as any;
 
-async function withManagedContentProof(db: MockDatabase, original: Request): Promise<Request> {
+async function withAdminMutationProof(db: MockDatabase, original: Request): Promise<Request> {
   const binding = await createAdminMutationBinding(original);
   const now = Math.floor(Date.now() / 1000);
   const challenge = await createReauthChallenge({
@@ -320,7 +320,7 @@ async function run() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(createPayload),
   });
-  const create = await saveManaged(await withManagedContentProof(db, createRequest));
+  const create = await saveManaged(await withAdminMutationProof(db, createRequest));
   const createResult = await create.json() as any;
   assert.equal(create.status, 200, `authorized admin can save a draft: ${JSON.stringify(createResult)}`);
   const draftItem = createResult.item;
@@ -331,7 +331,7 @@ async function run() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ id: draftItem.id, version: 1, contentType: 'note', destinationType: 'subject', destinationId: 'g12-sci-physics', title: 'Managed note test', summary: 'Test summary', body: 'Published body persists.', status: 'published' }),
   });
-  const publish = await saveManaged(await withManagedContentProof(db, publishRequest));
+  const publish = await saveManaged(await withAdminMutationProof(db, publishRequest));
   assert.equal(publish.status, 200, 'fresh proof bound to the exact content and publish transition authorizes publication');
   db.legacySchema = true;
   const publicRead = await getPublic(request('/api/public-content?destinationType=subject&destinationId=g12-sci-physics'));
@@ -345,7 +345,7 @@ async function run() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ id: draftItem.id, version: 2, contentType: 'note', destinationType: 'subject', destinationId: 'g12-sci-physics', title: 'Managed note test', summary: 'Test summary', body: 'Published body persists.', status: 'unpublished' }),
   });
-  const unpublish = await saveManaged(await withManagedContentProof(db, unpublishRequest));
+  const unpublish = await saveManaged(await withAdminMutationProof(db, unpublishRequest));
   assert.equal(unpublish.status, 200, 'fresh proof bound to the exact content and unpublish transition authorizes it');
   const hiddenRead = await getPublic(request('/api/public-content?destinationType=subject&destinationId=g12-sci-physics'));
   assert.deepEqual((await hiddenRead.json() as any).items, [], 'unpublished content must not be public');
@@ -470,20 +470,24 @@ async function run() {
       blocks: JSON.parse(importedRecord.blocks_json),
     }),
   });
-  const submitImported = await saveManaged(await withManagedContentProof(db, submitImportedRequest));
+  const submitImported = await saveManaged(await withAdminMutationProof(db, submitImportedRequest));
   assert.equal(submitImported.status, 200, 'an imported draft can be submitted through the established School Content editor API with exact fresh proof');
   assert.equal(db.items.get(importedRecord.id)?.status, 'needs_review');
 
-  const publishBeforeApproval = await reviewAcademicContent(request('/api/admin/content-reviews', adminToken, {
+  const publishBeforeApprovalRequest = request('/api/admin/content-reviews', adminToken, {
     method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ action: 'review', source: 'school', id: importedRecord.id, version: 2, status: 'published' }),
-  }));
+  });
+  const publishBeforeApproval = await reviewAcademicContent(await withAdminMutationProof(db, publishBeforeApprovalRequest));
   assert.equal(publishBeforeApproval.status, 409, 'the existing editorial API rejects publication before approval');
 
-  const approveImported = await reviewAcademicContent(request('/api/admin/content-reviews', adminToken, {
+  const approveImportedRequest = request('/api/admin/content-reviews', adminToken, {
     method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ action: 'review', source: 'school', id: importedRecord.id, version: 2, status: 'approved', comment: 'Package integration review test' }),
-  }));
+  });
+  const approveImported = await reviewAcademicContent(await withAdminMutationProof(db, approveImportedRequest));
   assert.equal(approveImported.status, 200, 'an imported record can be approved individually in the existing editorial review workflow');
 
   const approvedPackage = await readAcademicPackages(request('/api/admin/academic-packages?id=' + stagedResult.import.id, adminToken));
@@ -493,10 +497,12 @@ async function run() {
   const privateAfterApproval = await getPublic(request('/api/public-content?destinationType=subject&destinationId=g12-sci-physics'));
   assert.deepEqual((await privateAfterApproval.json() as any).items, [], 'approval alone does not make an imported record public');
 
-  const publishImported = await reviewAcademicContent(request('/api/admin/content-reviews', adminToken, {
+  const publishImportedRequest = request('/api/admin/content-reviews', adminToken, {
     method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ action: 'review', source: 'school', id: importedRecord.id, version: 3, status: 'published', comment: 'Explicit package record publication test' }),
-  }));
+  });
+  const publishImported = await reviewAcademicContent(await withAdminMutationProof(db, publishImportedRequest));
   assert.equal(publishImported.status, 200, 'explicit publication succeeds only after approval');
 
   const publishedPackage = await readAcademicPackages(request('/api/admin/academic-packages?id=' + stagedResult.import.id, adminToken));
