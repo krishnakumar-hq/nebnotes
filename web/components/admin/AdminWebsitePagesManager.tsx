@@ -65,6 +65,7 @@ export function AdminWebsitePagesManager({ user, canCreate, canEdit, canPublish,
   canCreate: boolean;
   canEdit: boolean;
   canPublish: boolean;
+  canReview: boolean;
   onRequireReauth: (label: string, binding: ReauthOperationBinding, retry: (proofToken?: string) => void) => void;
 }) {
   const [pages, setPages] = useState<ManagedWebsitePage[]>([]);
@@ -395,7 +396,8 @@ export function AdminWebsitePagesManager({ user, canCreate, canEdit, canPublish,
               <div className="flex flex-wrap gap-2">
                 <button type="button" onClick={() => void saveDraft()} disabled={saving || !canSave} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#2E7D32] px-4 text-sm font-semibold text-white disabled:opacity-40"><Save className="h-4 w-4" />{saving ? 'Saving…' : 'Save draft'}</button>
                 {selectedId && status === 'draft' && canCreate && <button type="button" onClick={() => void changeStatus('needs_review')} disabled={saving} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#2E7D32] px-3 text-sm font-semibold text-[#256A2A] disabled:opacity-40"><Send className="h-4 w-4" />Submit review</button>}
-                {selectedId && status === 'needs_review' && canPublish && <button type="button" onClick={() => void changeStatus('published')} disabled={saving} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#155E3B] px-3 text-sm font-semibold text-white disabled:opacity-40"><Send className="h-4 w-4" />Publish</button>}
+                {selectedId && status === 'needs_review' && canReview && <button type="button" onClick={() => void changeStatus('approved')} disabled={saving} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#2E7D32] px-3 text-sm font-semibold text-[#256A2A] disabled:opacity-40"><Send className="h-4 w-4" />Approve review</button>}
+                {selectedId && status === 'approved' && canPublish && <button type="button" onClick={() => void changeStatus('published')} disabled={saving} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#155E3B] px-3 text-sm font-semibold text-white disabled:opacity-40"><Send className="h-4 w-4" />Publish</button>}
                 {selectedId && status === 'published' && canPublish && <button type="button" onClick={() => void changeStatus('unpublished')} disabled={saving} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-amber-300 px-3 text-sm font-semibold text-amber-800 disabled:opacity-40"><Archive className="h-4 w-4" />Unpublish</button>}
                 {selectedId && status === 'archived' && canPublish && <button type="button" onClick={() => void changeStatus('draft')} disabled={saving} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#DCE5DC] px-3 text-sm font-semibold text-[#425047] disabled:opacity-40"><RotateCcw className="h-4 w-4" />Restore</button>}
                 {selectedId && status !== 'archived' && canPublish && <button type="button" onClick={() => void changeStatus('archived')} disabled={saving} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-rose-200 px-3 text-sm font-semibold text-rose-800 disabled:opacity-40"><Archive className="h-4 w-4" />Archive</button>}
