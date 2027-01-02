@@ -28,16 +28,14 @@ export const DownloadResourceCard: React.FC<DownloadResourceCardProps> = ({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!manageState) {
-      setRecord(savedRecord ?? null);
-      return;
-    }
+    if (!manageState) return;
+
     let active = true;
     let unsubscribe: (() => void) | undefined;
     const refresh = async () => {
       try {
         const current = await offlineDownloadManager.getById(resourceId);
-        if (active) setRecord(current ?? savedRecord ?? null);
+        if (active) setRecord(current);
       } catch (reason) {
         if (active) setError((reason as Error).message || 'Download status could not be loaded.');
       }
@@ -53,7 +51,11 @@ export const DownloadResourceCard: React.FC<DownloadResourceCardProps> = ({
       active = false;
       unsubscribe?.();
     };
-  }, [resourceId, savedRecord?.updatedAt, manageState]);
+  }, [resourceId, manageState]);
+
+  useEffect(() => {
+    if (!manageState) setRecord(savedRecord ?? null);
+  }, [manageState, savedRecord]);
 
   const downloaded = hasDownloadedVersion(record);
   const updateAvailable = hasUpdateAvailable(record);

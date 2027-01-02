@@ -39,7 +39,7 @@ export const OfflineReaderScreen: React.FC = () => {
     };
     void load();
     return () => { active = false; };
-  }, [resourceId]);
+  }, [resourceId, router]);
 
   return (
     <View style={styles.container}>
