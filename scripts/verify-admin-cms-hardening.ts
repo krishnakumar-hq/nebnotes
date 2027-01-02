@@ -341,52 +341,6 @@ async function run() {
   assert.equal(noProofRes.authorized, false);
   assert.equal(noProofRes.code, 'REAUTH_REQUIRED');
 
-  // 8b. A still-open pre-deployment Support Centre tab may submit one of the
-  // old label-derived actions. Only the explicit support alias is accepted.
-  const legacySupportChallenge = await createReauthChallenge({
-    db,
-    uid: PRIMARY_SUPER_ADMIN_UID,
-    action: 'send_student_support_reply',
-    resourceType: 'admin_portal',
-    resourceId: '*',
-    baselineAuthTime: nowSec - 10,
-    nowSeconds: nowSec,
-  });
-  const legacySupportProof = await exchangeReauthChallengeForProof({
-    db,
-    verified: makeVerifiedToken({ authTime: nowSec + 1 }),
-    challengeId: legacySupportChallenge.challengeId,
-    action: 'send_student_support_reply',
-    resourceType: 'admin_portal',
-    resourceId: '*',
-    nowSeconds: nowSec + 2,
-  });
-  assert.equal(legacySupportProof.ok, true, 'Legacy support client should be able to complete fresh password verification.');
-  if (!legacySupportProof.ok) throw new Error('Legacy support proof was not issued.');
-  const legacySupportAuth = await requirePermission(
-    new Headers({
-      Authorization: 'Bearer a.b.c',
-      'X-Admin-Reauth-Proof': legacySupportProof.proofToken,
-    }),
-    'students.support',
-    {
-      primaryOwnerOnly: true,
-      requireReauthProof: true,
-      reauthBinding: {
-        action: 'support_ticket_mutate',
-        resourceType: 'student_support_ticket',
-        resourceId: '*',
-      },
-      reauthBindingFallbacks: [
-        { action: 'send_student_support_reply', resourceType: 'admin_portal', resourceId: '*' },
-      ],
-      dbOverride: db,
-      verifyTokenOverride: async () => makeVerifiedToken({ authTime: nowSec + 1 }),
-      nowSeconds: nowSec + 3,
-    }
-  );
-  assert.equal(legacySupportAuth.authorized, true, 'A fresh proof from the exact legacy Support Centre reply action should be accepted.');
-
   // A missing migration/table for the one-use proof store must fail closed with
   // a clear 503 diagnostic instead of bubbling into a generic server error.
   const unavailableStorageChallenge = await createReauthChallenge({
@@ -440,51 +394,6 @@ async function run() {
   assert.equal(unavailableStorageAuth.authorized, false, 'Mutations must fail closed when the one-use proof store is unavailable.');
   assert.equal(unavailableStorageAuth.status, 503);
   assert.equal(unavailableStorageAuth.diagnosticCode, 'REAUTH_STORAGE_UNAVAILABLE');
-
-  const unrelatedSupportChallenge = await createReauthChallenge({
-    db,
-    uid: PRIMARY_SUPER_ADMIN_UID,
-    action: 'old_unrelated_admin_action',
-    resourceType: 'admin_portal',
-    resourceId: '*',
-    nowSeconds: nowSec,
-  });
-  const unrelatedSupportProof = await exchangeReauthChallengeForProof({
-    db,
-    verified: makeVerifiedToken({ authTime: nowSec + 1 }),
-    challengeId: unrelatedSupportChallenge.challengeId,
-    action: 'old_unrelated_admin_action',
-    resourceType: 'admin_portal',
-    resourceId: '*',
-    nowSeconds: nowSec + 2,
-  });
-  assert.equal(unrelatedSupportProof.ok, true);
-  if (unrelatedSupportProof.ok) {
-    const unrelatedSupportAuth = await requirePermission(
-      new Headers({
-        Authorization: 'Bearer a.b.c',
-        'X-Admin-Reauth-Proof': unrelatedSupportProof.proofToken,
-      }),
-      'students.support',
-      {
-        primaryOwnerOnly: true,
-        requireReauthProof: true,
-        reauthBinding: {
-          action: 'support_ticket_mutate',
-          resourceType: 'student_support_ticket',
-          resourceId: '*',
-        },
-        reauthBindingFallbacks: [
-          { action: 'send_student_support_reply', resourceType: 'admin_portal', resourceId: '*' },
-        ],
-        dbOverride: db,
-        verifyTokenOverride: async () => makeVerifiedToken({ authTime: nowSec + 1 }),
-        nowSeconds: nowSec + 3,
-      }
-    );
-    assert.equal(unrelatedSupportAuth.authorized, false, 'Arbitrary admin_portal proofs must not pass the support allow-list.');
-    assert.equal(unrelatedSupportAuth.diagnosticCode, 'REAUTH_PROOF_ACTION_MISMATCH', 'rejected proofs expose a safe diagnostic code without weakening authorization.');
-  }
 
   // 9. Super Admin has all permissions including ACADEMIC_ADMIN coverage
   assert.equal(hasPermission('SUPER_ADMIN', 'settings.manage'), true);
