@@ -917,11 +917,6 @@ function AdminDashboardContent() {
           <AdminRoleManagementPanel
             user={user}
             canManage={hasPerm('admins.manage')}
-            onRequireReauth={(retry) => {
-              setReauthActionLabel('Update administrator role or status');
-              setPendingReauthAction(() => retry);
-              setReauthOpen(true);
-            }}
           />
           {isPrimarySuperAdmin && hasPerm('admins.manage') && (
             <AdminCustomPermissionProfileManager user={user} canManage />
