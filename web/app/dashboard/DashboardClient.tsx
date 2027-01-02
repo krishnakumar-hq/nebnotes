@@ -6,17 +6,17 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { StudentAnalyticsSection } from '../../components/StudentAnalyticsSection';
+import { StudentStudyStats } from '../../components/StudentStudyStats';
 import { StudentIssueReport } from '../../components/StudentIssueReport';
 import { EmptyState, SkeletonDashboard, SkeletonGrid } from '../../components/ui/states';
 import { useAuth } from '../../lib/authContext';
 import LearningSyncStatusCard from '../../components/LearningSyncStatus';
-import { getActiveStreakCount } from '../../lib/studyStreak';
 import { dataStore } from '../../lib/dataStore';
 import { bachelorStore } from '../../lib/bachelorStore';
 import type { BachelorCourse } from '../../../shared/types/bachelors';
 import { ACADEMIC_CALENDAR_EVENTS } from '../../../shared/data/academicCalendar';
 import type { CalendarEvent } from '../../../shared/data/academicCalendar';
-import { NumberOdometer, DepthCarousel, SwipeActionRow } from '../../components/ui/motion/AnimatedPrimitives';
+import { DepthCarousel, SwipeActionRow } from '../../components/ui/motion/AnimatedPrimitives';
 import { useToast } from '../../components/ui/motion/ToastProvider';
 import { UserBookmark, UserStudyProgress, StudentBachelorState } from '../../../shared';
 import {
@@ -120,6 +120,7 @@ function DashboardContent() {
   const { user, profile, loading: authLoading, profileLoading, needsProfileCompletion } = useAuth();
   const toast = useToast();
   const [activeTab, setActiveTab] = useState<'school' | 'bachelors'>(initialTab);
+  const [showDetailedAnalytics, setShowDetailedAnalytics] = useState(false);
   const [bookmarks, setBookmarks] = useState<UserBookmark[]>([]);
   const [progress, setProgress] = useState<Record<string, UserStudyProgress>>({});
   const [bachelorState, setBachelorState] = useState<StudentBachelorState>(() =>
@@ -179,8 +180,6 @@ function DashboardContent() {
     profile?.preferences?.learningTrack,
     profile?.preferences?.targetGrade,
   ]);
-
-  const realStreak = getActiveStreakCount(profile?.streak);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -500,18 +499,31 @@ function DashboardContent() {
           <h1 className="text-2xl sm:text-3xl font-extrabold text-nepal-navy">
             Welcome back, {profile?.displayName || user?.displayName || 'Student'}
           </h1>
-          <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700" aria-label={`${realStreak} day study streak`}>
-            <NumberOdometer value={realStreak} /> <span>{realStreak === 1 ? 'day' : 'days'} study streak</span>
-          </p>
+          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {(activeTab === 'school' ? profile?.education?.currentSchool : profile?.currentCollege || profile?.education?.currentSchool) && (
+              <div className="rounded-xl bg-cream-50 px-3 py-2">
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-nepal-slate">{activeTab === 'school' ? 'School' : 'College'}</p>
+                <p className="mt-0.5 break-words text-xs font-semibold text-nepal-navy">{activeTab === 'school' ? profile?.education?.currentSchool : profile?.currentCollege || profile?.education?.currentSchool}</p>
+              </div>
+            )}
+            {(activeTab === 'school' ? profile?.preferences?.targetGrade : profile?.preferences?.bachelorProgrammeId || profile?.preferences?.learningTrack === 'bachelors') && (
+              <div className="rounded-xl bg-cream-50 px-3 py-2">
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-nepal-slate">{activeTab === 'school' ? 'Learning Grade' : 'Programme'}</p>
+                <p className="mt-0.5 break-words text-xs font-semibold text-nepal-navy">{activeTab === 'school' ? `Grade ${profile?.preferences?.targetGrade}` : activeAcademicLabel}</p>
+              </div>
+            )}
+          </div>
           <p className="text-xs sm:text-sm text-nepal-slate">
             {activeTab === 'school'
-              ? 'School learning activity and saved materials on this dashboard are stored in this browser.'
-              : 'B.Sc. CSIT course activity syncs with your student account and keeps a local copy for offline access.'}
+              ? 'Your school learning space and saved materials are ready to continue.'
+              : 'Your B.Sc. CSIT workspace keeps course progress and saved materials connected to your account.'}
           </p>
           </div>
         </div>
 
       </div>
+
+      <StudentStudyStats />
 
       {/* Separated Workspace Switcher: School vs Bachelor's */}
       <div className="flex flex-wrap items-center gap-2 border-b border-[#E5E5EA] pb-3">
@@ -715,6 +727,7 @@ function DashboardContent() {
             </div>
           </section>
 
+          <StudentIssueReport user={user} displayName={profile?.displayName || user.displayName || undefined} />
           <section className="space-y-3" aria-labelledby="saved-school-materials-heading">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 id="saved-school-materials-heading" className="flex items-center gap-2 text-base font-bold text-nepal-navy">
@@ -814,6 +827,8 @@ function DashboardContent() {
             ) : <p className="rounded-xl bg-white p-4 text-xs text-nepal-slate">No course records are available for this semester.</p>}
           </section>
 
+          <StudentIssueReport user={user} displayName={profile?.displayName || user.displayName || undefined} />
+
           {/* Saved CSIT Courses */}
           <div className="space-y-3">
             <h3 className="text-base font-bold text-[#1D1D1F] flex items-center gap-2">
@@ -867,22 +882,18 @@ function DashboardContent() {
         </div>
       )}
 
-      <details className="rounded-2xl border border-[#E5E5EA] bg-white p-4">
+      <details
+        className="rounded-2xl border border-[#E5E5EA] bg-white p-4"
+        onToggle={(event) => setShowDetailedAnalytics(event.currentTarget.open)}
+      >
         <summary className="cursor-pointer text-sm font-semibold text-nepal-navy">Detailed learning analytics</summary>
-        <div className="mt-4 border-t border-cream-200 pt-4">
-          <StudentAnalyticsSection />
-        </div>
+        {showDetailedAnalytics ? (
+          <div className="mt-4 border-t border-cream-200 pt-4">
+            <StudentAnalyticsSection />
+          </div>
+        ) : null}
       </details>
 
-      <details className="rounded-2xl border border-[#E5E5EA] bg-white p-4">
-        <summary className="cursor-pointer text-sm font-semibold text-nepal-navy">Support Centre & Ticket History</summary>
-        <div className="mt-4 border-t border-cream-200 pt-4">
-          <StudentIssueReport
-            user={user}
-            displayName={profile?.displayName || user.displayName || undefined}
-          />
-        </div>
-      </details>
     </div>
   );
 }
