@@ -71,7 +71,9 @@ async function main() {
       escalated_reason TEXT,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL,
-      resolved_at TEXT
+      resolved_at TEXT,
+      student_email TEXT,
+      create_request_key TEXT
     );
     CREATE TABLE student_support_messages (
       id TEXT PRIMARY KEY,
@@ -81,7 +83,44 @@ async function main() {
       sender_label TEXT NOT NULL,
       body TEXT NOT NULL,
       created_at TEXT NOT NULL,
+      idempotency_key TEXT,
       FOREIGN KEY (ticket_id) REFERENCES student_support_tickets(id) ON DELETE CASCADE
+    );
+    CREATE TABLE student_support_notifications (
+      id TEXT PRIMARY KEY,
+      student_key TEXT NOT NULL,
+      ticket_id TEXT NOT NULL,
+      event_type TEXT NOT NULL,
+      title TEXT NOT NULL,
+      message TEXT NOT NULL,
+      read_at TEXT,
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE support_email_outbox (
+      id TEXT PRIMARY KEY,
+      event_key TEXT NOT NULL UNIQUE,
+      event_type TEXT NOT NULL,
+      ticket_id TEXT NOT NULL,
+      recipient_email TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending',
+      attempt_count INTEGER NOT NULL DEFAULT 0,
+      lease_until TEXT,
+      provider_message_id TEXT,
+      last_error_code TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      sent_at TEXT
+    );
+    CREATE TABLE student_support_ticket_history (
+      id TEXT PRIMARY KEY,
+      ticket_id TEXT NOT NULL,
+      actor_uid TEXT,
+      actor_type TEXT NOT NULL,
+      action TEXT NOT NULL,
+      from_status TEXT,
+      to_status TEXT,
+      message_id TEXT,
+      created_at TEXT NOT NULL
     );
     CREATE TABLE admin_notifications (
       id TEXT PRIMARY KEY,
@@ -105,6 +144,7 @@ async function main() {
     hosts: process.env.ALLOWED_TURNSTILE_HOSTNAMES,
     appUrl: process.env.NEXT_PUBLIC_APP_URL,
     resend: process.env.RESEND_API_KEY,
+    from: process.env.CONTACT_FROM_EMAIL,
   };
 
   process.env.TURNSTILE_SECRET_KEY = 'isolated-test-turnstile-secret';
@@ -135,6 +175,7 @@ async function main() {
         subject: 'A lesson page does not open',
         message: 'The Grade 12 Physics lesson page shows an error when I open it.',
         wantsResponse: true,
+        idempotencyKey: '82e00ab4-b87e-49f0-9cc7-f745df551901',
         turnstileToken: 'isolated-test-challenge-token',
       }),
     }));
@@ -161,6 +202,8 @@ async function main() {
     assert.equal(messages[0].sender_type, 'student');
     assert.equal(messages[0].body, 'The Grade 12 Physics lesson page shows an error when I open it.');
     assert.equal(messages[0].sender_uid, null);
+    assert.equal(sqlite.prepare('SELECT COUNT(*) AS count FROM student_support_ticket_history WHERE ticket_id=?1').get(result.ticketId)?.count, 1);
+    assert.equal(sqlite.prepare('SELECT COUNT(*) AS count FROM student_support_notifications WHERE ticket_id=?1').get(result.ticketId)?.count, 0, 'guest reports do not create inaccessible student in-app notifications');
 
     const notification = sqlite.prepare('SELECT * FROM admin_notifications WHERE target_id=?1').get(result.ticketId) as Record<string, unknown> | undefined;
     assert.ok(notification, 'a new central Admin notification is created for the report');
@@ -168,10 +211,26 @@ async function main() {
     assert.equal(notification?.severity, 'warning');
     assert.equal(notification?.target_section, 'students');
     assert.equal(notification?.is_read, 0);
+    const repeatedResponse = await contactPost(new NextRequest('http://localhost:3000/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '198.51.100.25' },
+      body: JSON.stringify({
+        name: 'Test Student', email: 'student@example.test', feedbackType: 'Technical issue',
+        subject: 'A lesson page does not open',
+        message: 'The Grade 12 Physics lesson page shows an error when I open it.',
+        wantsResponse: true, idempotencyKey: '82e00ab4-b87e-49f0-9cc7-f745df551901',
+        turnstileToken: 'isolated-test-challenge-token',
+      }),
+    }));
+    assert.equal(repeatedResponse.status, 201, 'a repeated creation request with the same key is safe');
+    assert.equal((await repeatedResponse.json()).ticketId, result.ticketId);
+    assert.equal((sqlite.prepare('SELECT COUNT(*) AS count FROM student_support_tickets').get() as {count:number}).count, 1);
+    assert.equal((sqlite.prepare('SELECT COUNT(*) AS count FROM student_support_messages').get() as {count:number}).count, 1);
+    assert.equal((sqlite.prepare('SELECT COUNT(*) AS count FROM admin_notifications').get() as {count:number}).count, 1);
     assert.ok(!String(notification?.message).includes('student@example.test'), 'the Admin notification does not expose the submitter email');
     assert.ok(!String(notification?.message).includes('shows an error'), 'the notification contains a pointer, not the full private report text');
 
-    console.log('PASS: contact submissions persist as student support tickets and unread Admin notifications without Resend.');
+    console.log('PASS: contact submissions persist idempotently with one initial message/history event; guest submissions do not create inaccessible student alerts, and Resend remains optional.');
   } finally {
     globalThis.fetch = originalFetch;
     if (previousDb) state.__MOCK_ANALYTICS_DB__ = previousDb;
@@ -184,6 +243,8 @@ async function main() {
     else process.env.NEXT_PUBLIC_APP_URL = previousEnv.appUrl;
     if (previousEnv.resend === undefined) delete process.env.RESEND_API_KEY;
     else process.env.RESEND_API_KEY = previousEnv.resend;
+    if (previousEnv.from === undefined) delete process.env.CONTACT_FROM_EMAIL;
+    else process.env.CONTACT_FROM_EMAIL = previousEnv.from;
     sqlite.close();
   }
 }

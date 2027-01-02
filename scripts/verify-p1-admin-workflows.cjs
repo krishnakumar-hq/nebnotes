@@ -44,7 +44,7 @@ assert.match(supportApi, /sender_type IN \('student','admin'\)/i);
 assert.doesNotMatch(supportApi, /sender_type IN \('student','admin','internal_note'\)/i);
 assert.match(supportApi, /action === 'reply'/);
 assert.match(supportApi, /action === 'reopen'/);
-assert.match(supportUi, /My support tickets/);
+assert.match(supportUi, /My Support Tickets/, 'student support heading matches the dashboard UI');
 assert.match(supportUi, /Send reply/);
 assert.match(reportUi, /StudentSupportTickets user=\{user\}/);
 

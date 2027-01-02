@@ -3994,6 +3994,15 @@ html[data-theme="dark"] .physics-chapter16-hub :is(
   background-color: #172f40 !important;
   border-color: #405b6b !important;
 }
+html[data-theme="dark"] .physics-chapter16-hub [class~="bg-sky-100"] {
+  background-color: #172f40 !important;
+  border-color: #405b6b !important;
+}
+html[data-theme="dark"] .physics-chapter16-hub [class~="bg-sky-600"] {
+  background-color: #005f91 !important;
+  border-color: #287fa8 !important;
+  color: #ffffff !important;
+}
 
 /* Standalone Computer Science unit pages keep a custom violet paper palette.
    Give the whole hub a dark reading surface so the global breadcrumb text

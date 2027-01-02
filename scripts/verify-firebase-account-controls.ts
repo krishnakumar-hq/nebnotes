@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { deriveStudentKey } from '../web/lib/analytics/pseudonym';
 import {
+  FirebaseStudentUidConflictError,
+  getFirebaseStudentAccountControl,
   getFirebaseStudentAccountStatus,
   listFirebaseStudentAccounts,
-  setFirebaseStudentAccountStatus,
   needsFirebaseStudentAccountControlWrite,
+  setFirebaseStudentAccountStatus,
 } from '../web/lib/firebaseAccountControls';
-import { deriveStudentKey } from '../web/lib/analytics/pseudonym';
 
 async function main() {
   const previousProject = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
@@ -89,6 +92,61 @@ async function main() {
     });
 
     const otherUid = 'firebase-student-fixture-002';
+
+    const legacyAccount = await getFirebaseStudentAccountControl(uid,idToken,async () => Response.json({
+      name: `projects/nebnotes-nepal/databases/(default)/documents/users/${uid}`,
+      fields: { accountStatus: { stringValue: 'deactivated' } },
+    }) as Response);
+    assert.equal(legacyAccount.status,'deactivated');
+    assert.equal(legacyAccount.uidBackfillRequired,true,'only an absent UID field is eligible for backfill');
+
+    const matchingUidAccount = await getFirebaseStudentAccountControl(uid,idToken,async () => Response.json({
+      name: `projects/nebnotes-nepal/databases/(default)/documents/users/${uid}`,
+      fields: { uid: { stringValue: uid }, accountStatus: { stringValue: 'active' } },
+    }) as Response);
+    assert.equal(matchingUidAccount.uidBackfillRequired,false);
+
+    await assert.rejects(
+      getFirebaseStudentAccountControl(uid,idToken,async () => Response.json({
+        name: `projects/nebnotes-nepal/databases/(default)/documents/users/${uid}`,
+        fields: { uid: { stringValue: otherUid }, accountStatus: { stringValue: 'active' } },
+      }) as Response),
+      (error: unknown) => error instanceof FirebaseStudentUidConflictError,
+      'A single-profile read must reject a stored UID that conflicts with the document path'
+    );
+
+    await assert.rejects(
+      getFirebaseStudentAccountControl(uid,idToken,async () => Response.json({
+        name: `projects/nebnotes-nepal/databases/(default)/documents/users/${uid}`,
+        fields: { uid: { stringValue: '' }, accountStatus: { stringValue: 'active' } },
+      }) as Response),
+      /UID field is malformed/,
+      'An empty stored UID is malformed, not missing'
+    );
+
+    const firestoreRules = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8');
+    const ownerStart = firestoreRules.indexOf('function isPrimarySuperAdmin()');
+    const ownerEnd = firestoreRules.indexOf('function isStudentAccountActive()', ownerStart);
+    const accountStart = firestoreRules.indexOf('function isValidAccountStatusUpdate(userId)');
+    const userStart = firestoreRules.indexOf('match /users/{userId}');
+    assert.ok(ownerStart >= 0 && ownerEnd > ownerStart && accountStart >= 0 && userStart > accountStart);
+
+    const ownerRule = firestoreRules.slice(ownerStart, ownerEnd);
+    const accountRule = firestoreRules.slice(accountStart, userStart);
+    const userRule = firestoreRules.slice(userStart, userStart + 1100);
+    assert.ok(ownerRule.includes("request.auth.uid == 'EOEsG9lRroa5NjqAnGLSOU8VWi93'"));
+    assert.ok(ownerRule.includes('request.auth.token.email_verified == true'));
+    assert.ok(accountRule.includes("!('uid' in resource.data) || resource.data.uid == userId"));
+    assert.ok(accountRule.includes('request.resource.data.uid == userId'));
+    assert.match(accountRule, /changedKeys\.hasOnly\(\s*\[\s*'uid',\s*'accountStatus',\s*'accountStatusUpdatedAt'\s*\]\s*\)/);
+    assert.ok(accountRule.includes("!('uid' in resource.data)"));
+    assert.match(accountRule, /request\.resource\.data\.accountStatus in \['active',\s*'deactivated',\s*'suspended',\s*'deleted'\]/);
+    assert.ok(accountRule.includes('isPrimarySuperAdmin()'));
+    assert.ok(userRule.includes('allow list: if isPrimarySuperAdmin()'));
+    assert.ok(userRule.includes('isValidUserUpdate(userId) || isValidAccountStatusUpdate(userId)'));
+    assert.ok(userRule.includes('allow delete: if false'));
+    assert.ok(!userRule.includes('allow write: if true'), 'no broad /users write permission is permitted');
+
     const listed = await listFirebaseStudentAccounts(idToken, headers, requestUrl, async (input) => {
       const url = new URL(String(input));
       assert.equal(url.pathname.endsWith('/documents/users'), true);
