@@ -103,6 +103,7 @@
 
 .root[data-admin-theme='dark'] :global([class~="text-[#6E6E73]"]),
 .root[data-admin-theme='dark'] :global([class~="text-[#86868B]"]),
+.root[data-admin-theme='dark'] :global([class~="text-[#4A4A4F]"]),
 .root[data-admin-theme='dark'] :global([class~="text-[#53645A]"]) {
   color: var(--admin-portal-text-muted) !important;
 }
