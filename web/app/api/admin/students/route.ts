@@ -87,7 +87,25 @@ export async function GET(req: NextRequest) {
       context: { count: students.length },
       ip,
     });
-    return NextResponse.json({ configured: true, students }, { status: 200, headers: NO_STORE_HEADERS });
+    const pendingOperations = await db.prepare(
+      `SELECT idempotency_key,student_key,student_uid,desired_status,firestore_status,d1_status,phase,updated_at
+         FROM student_account_control_operations
+        WHERE phase IN ('prepared','firestore_written','analytics_written','partial')
+        ORDER BY updated_at DESC LIMIT 100`
+    ).all<Record<string, unknown>>();
+    const uidConflicts = await db.prepare(
+      `SELECT id,requested_student_key,conflicting_student_key,document_path_uid,stored_uid,detected_at,resolution_status
+         FROM student_account_control_conflicts
+        WHERE resolution_status IN ('open','investigating')
+        ORDER BY detected_at DESC LIMIT 100`
+    ).all<Record<string, unknown>>();
+
+    return NextResponse.json({
+      configured: true,
+      students,
+      pendingAccountOperations: pendingOperations.results ?? [],
+      uidConflicts: uidConflicts.results ?? [],
+    }, { status: 200, headers: NO_STORE_HEADERS });
   } catch (error) {
     if (isMissingD1Table(error, 'analytics_users')) {
       return NextResponse.json({
@@ -193,7 +211,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'A verified primary-owner Firebase token is required.', code: 'OWNER_FIREBASE_TOKEN_UNAVAILABLE' }, { status: 503, headers: NO_STORE_HEADERS });
     }
     const desiredStatus = action === 'deactivate' ? 'deactivated' : action === 'reactivate' ? 'active' : 'deleted';
-    const d1StatusBefore = existing.deleted_at ? 'deleted' : existing.account_status;
+    const d1StatusBefore = existing.deleted_at || existing.account_status === 'deleted' ? 'deleted' : existing.account_status;
     if (d1StatusBefore === 'deleted' && desiredStatus === 'deactivated') {
       return NextResponse.json({ error: 'A deleted account cannot be changed to deactivated. Use an explicit Reactivate action or leave it deleted.', code: 'ACCOUNT_STATUS_TRANSITION_DENIED' }, { status: 409, headers: NO_STORE_HEADERS });
     }
@@ -261,6 +279,23 @@ export async function POST(req: NextRequest) {
       student_key: string; student_uid: string; desired_status: string; actor_uid: string;
       phase: string; firestore_status: string; d1_status: string;
     }>();
+    if (!priorOperation) {
+      const pendingOperation = await db.prepare(
+        `SELECT idempotency_key,desired_status,phase
+           FROM student_account_control_operations
+          WHERE student_key=?1 AND phase IN ('prepared','firestore_written','analytics_written','partial')
+          ORDER BY updated_at DESC LIMIT 1`
+      ).bind(studentKey).first<{ idempotency_key: string; desired_status: string; phase: string }>();
+      if (pendingOperation) {
+        return NextResponse.json({
+          error: 'This student already has an incomplete account-status operation. Resume that exact operation before starting another change.',
+          code: 'ACCOUNT_STATUS_OPERATION_PENDING',
+          operationId: pendingOperation.idempotency_key,
+          desiredStatus: pendingOperation.desired_status,
+          phase: pendingOperation.phase,
+        }, { status: 409, headers: NO_STORE_HEADERS });
+      }
+    }
     if (priorOperation && (
       priorOperation.student_key !== studentKey ||
       priorOperation.student_uid !== firebaseUid ||

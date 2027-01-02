@@ -92,3 +92,7 @@ CREATE TABLE IF NOT EXISTS student_account_control_conflicts (
 );
 CREATE INDEX IF NOT EXISTS idx_student_account_control_conflicts_open
   ON student_account_control_conflicts(resolution_status, detected_at DESC);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_student_account_control_one_pending_per_student
+  ON student_account_control_operations(student_key)
+  WHERE phase IN ('prepared','firestore_written','analytics_written','partial');
