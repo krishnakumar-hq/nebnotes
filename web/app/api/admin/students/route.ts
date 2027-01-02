@@ -5,16 +5,13 @@ import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer'
 import { sha256Hex } from '../../../../lib/adminReauth';
 import {
   findFirebaseUidForStudentKey,
-  listFirebaseStudentAccounts,
   setFirebaseStudentAccountStatus,
-  needsFirebaseStudentAccountControlWrite,
 } from '../../../../lib/firebaseAccountControls';
 import { recordAdminActivity } from '../../../../lib/adminActivity';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 
 
 const studentsLimiter = new BoundedRateLimiter(60_000, 40);
-const STUDENT_DIRECTORY_MIGRATION = '0017_admin_reauth_and_governance.sql';
 
 function isMissingD1Table(error: unknown, table: string): boolean {
   const message = (error instanceof Error ? error.message : String(error)).toLowerCase();
@@ -53,15 +50,9 @@ export async function GET(req: NextRequest) {
   }
 
   const { searchParams } = new URL(req.url);
-  const query = (searchParams.get('q') || '').trim();
+  const query = (searchParams.get('q') || '').trim().slice(0, 120);
   const level = (searchParams.get('level') || '').trim();
-
-  let reconciliationStage = 'analytics_users_read';
-  let confirmedFirebaseStatusWrites = 0;
-  let confirmedAnalyticsStatusWrites = 0;
-
   try {
-    reconciliationStage = 'analytics_users_read';
     let sql = `SELECT student_key, education_level, grade_or_programme, semester, stream,
                       current_streak, longest_streak, total_active_days, last_study_date,
                       weekly_goal_minutes, monthly_goal_minutes, leaderboard_opt_in,
@@ -71,7 +62,6 @@ export async function GET(req: NextRequest) {
                       deleted_at, created_at, updated_at
                FROM analytics_users WHERE 1=1`;
     const binds: unknown[] = [];
-
     if (query) {
       sql += ` AND (student_key LIKE ?${binds.length + 1} OR grade_or_programme LIKE ?${binds.length + 1})`;
       binds.push(`%${query}%`);
@@ -80,209 +70,34 @@ export async function GET(req: NextRequest) {
       sql += ` AND education_level = ?${binds.length + 1}`;
       binds.push(level);
     }
-
-    sql += ` ORDER BY updated_at DESC LIMIT 100`;
-
+    sql += ' ORDER BY updated_at DESC LIMIT 100';
     const stmt = db.prepare(sql);
-    const res = await (binds.length > 0 ? stmt.bind(...binds) : stmt).all<Record<string, unknown>>();
-    const students = res.results ?? [];
-    // Reconcile legacy profiles once per deployment. New profile creation
-    // writes accountStatus='active'; every Admin account mutation updates both
-    // D1 and Firestore. The marker avoids a full Firestore scan on each search.
-    reconciliationStage = 'platform_settings_read';
-    const reconciliationMarker = await db.prepare(
-      "SELECT setting_key FROM platform_settings WHERE setting_key = 'student_account_controls_initialized_v2' LIMIT 1"
-    ).first<{ setting_key: string }>();
+    const result = await (binds.length ? stmt.bind(...binds) : stmt).all<Record<string, unknown>>();
+    const students = result.results ?? [];
 
-    if (!reconciliationMarker) {
-      if (!auth.idToken) throw new Error('Primary-owner Firebase token is unavailable.');
-      reconciliationStage = 'analytics_account_controls_read';
-      const accountRows = await db.prepare(
-        `SELECT student_key, account_status, deleted_at
-         FROM analytics_users
-         ORDER BY updated_at DESC
-         LIMIT 10000`
-      ).all<Record<string, unknown>>();
-      if ((accountRows.results ?? []).length >= 10000) {
-        throw new Error('Student account reconciliation exceeded its safe bounded batch size.');
-      }
-
-      const d1ByStudentKey = new Map<string, { status: string; deletedAt: string | null }>();
-      for (const row of accountRows.results ?? []) {
-        const studentKey = String(row.student_key || '');
-        const status = String(row.account_status || '');
-        const deletedAt = typeof row.deleted_at === 'string' ? row.deleted_at : null;
-        if (!studentKey || !['active', 'deactivated', 'suspended', 'deleted'].includes(status)) {
-          throw new Error('Student directory contains an invalid account-control record.');
-        }
-        d1ByStudentKey.set(studentKey, { status: deletedAt ? 'deleted' : status, deletedAt });
-      }
-
-      reconciliationStage = 'firestore_directory_read';
-      const firebaseAccounts = await listFirebaseStudentAccounts(auth.idToken, req.headers, req.url);
-      const rank: Record<'active' | 'deactivated' | 'suspended' | 'deleted', number> = {
-        active: 0,
-        deactivated: 1,
-        suspended: 2,
-        deleted: 3,
-      };
-      let reconciledAccountControls = 0;
-      const firebaseEntries = Array.from(firebaseAccounts.entries());
-      for (let index = 0; index < firebaseEntries.length; index += 1) {
-        const [studentKey, firebaseAccount] = firebaseEntries[index];
-        const d1Account = d1ByStudentKey.get(studentKey);
-        const d1Status = (d1Account?.status || 'active') as keyof typeof rank;
-        const firebaseStatus = firebaseAccount.status;
-        const effectiveStatus = firebaseStatus !== 'uninitialized' && rank[firebaseStatus] > rank[d1Status]
-          ? firebaseStatus
-          : d1Status;
-        const now = new Date().toISOString();
-
-        if (needsFirebaseStudentAccountControlWrite(firebaseAccount, effectiveStatus)) {
-          reconciliationStage = 'firestore_account_status_write';
-          await setFirebaseStudentAccountStatus(firebaseAccount.uid, effectiveStatus, auth.idToken, now);
-          confirmedFirebaseStatusWrites += 1;
-          reconciledAccountControls += 1;
-        }
-
-        if (d1Account && d1Account.status !== effectiveStatus) {
-          reconciliationStage = 'analytics_account_status_write';
-          const deletedAt = effectiveStatus === 'deleted'
-            ? d1Account.deletedAt || now
-            : null;
-          await db.prepare(
-            `UPDATE analytics_users
-             SET account_status = ?1, deleted_at = ?2, updated_at = ?3
-             WHERE student_key = ?4`
-          ).bind(effectiveStatus, deletedAt, now, studentKey).run();
-          confirmedAnalyticsStatusWrites += 1;
-          reconciledAccountControls += 1;
-        }
-      }
-
-      // A D1 record without a Firestore profile remains blocked: strict
-      // Firebase rules deny reads if the account-control profile is absent.
-      reconciliationStage = 'platform_settings_marker_write';
-      const initializedAt = new Date().toISOString();
-      await db.prepare(
-        `INSERT INTO platform_settings(
-           setting_key, category, value_json, updated_by_uid, updated_by_email, updated_at
-         ) VALUES('student_account_controls_initialized_v2', 'security', ?1, ?2, ?3, ?4)
-         ON CONFLICT(setting_key) DO UPDATE SET
-           value_json=excluded.value_json,
-           updated_by_uid=excluded.updated_by_uid,
-           updated_by_email=excluded.updated_by_email,
-           updated_at=excluded.updated_at`
-      ).bind(
-        JSON.stringify({ initializedAt, profilesScanned: firebaseAccounts.size, reconciledAccountControls }),
-        auth.uid,
-        auth.email || null,
-        initializedAt
-      ).run();
-
-      if (reconciledAccountControls > 0) {
-        await logSecurityAudit({
-          actorUid: auth.uid,
-          actorRole: auth.role,
-          action: 'students_account_controls_reconciled',
-          targetResource: 'firebase_student_profiles',
-          result: 'success',
-          context: { reconciledCount: reconciledAccountControls, profilesScanned: firebaseAccounts.size },
-          ip,
-        });
-      }
-    }
-
-    reconciliationStage = 'directory_audit_write';
     await logSecurityAudit({
       actorUid: auth.uid,
       actorRole: auth.role,
       action: 'students_directory_read',
       targetResource: 'analytics_users',
       result: 'success',
-      context: { count: (res.results ?? []).length },
+      context: { count: students.length },
       ip,
     });
-
-    return NextResponse.json(
-      { configured: true, students },
-      { status: 200, headers: NO_STORE_HEADERS }
-    );
+    return NextResponse.json({ configured: true, students }, { status: 200, headers: NO_STORE_HEADERS });
   } catch (error) {
-    const reconciliationSummary = 'Stopped at ' + reconciliationStage + '. Confirmed account-status writes before failure: Firestore ' + confirmedFirebaseStatusWrites + ', ANALYTICS_DB ' + confirmedAnalyticsStatusWrites + '. Firestore and D1 updates are not transactional; verify both stores before retrying. No automatic reactivation was performed.';
-    if (isMissingD1Table(error, 'platform_settings')) {
-      return NextResponse.json({
-        error: 'Student directory setup is incomplete. Apply D1 migration ' + STUDENT_DIRECTORY_MIGRATION + ' to the ANALYTICS_DB database.',
-        code: 'STUDENT_DIRECTORY_MIGRATION_REQUIRED',
-        migrationRequired: true,
-        requiredMigration: STUDENT_DIRECTORY_MIGRATION,
-      }, { status: 503, headers: NO_STORE_HEADERS });
-    }
     if (isMissingD1Table(error, 'analytics_users')) {
       return NextResponse.json({
         error: 'The student analytics table is missing from ANALYTICS_DB. Verify the existing analytics schema migrations.',
         code: 'STUDENT_ANALYTICS_SCHEMA_UNAVAILABLE',
       }, { status: 503, headers: NO_STORE_HEADERS });
     }
-    const diagnostic = error instanceof Error ? error.message : String(error);
-    const normalized = diagnostic.toLowerCase();
-    if (normalized.includes('no such column: account_status')) {
-      return NextResponse.json({
-        error: 'ANALYTICS_DB contains analytics_users but is missing the account_status column. Verify the applied account-control migrations for the database bound to this Worker. ' + reconciliationSummary,
-        code: 'STUDENT_ACCOUNT_CONTROL_SCHEMA_UNAVAILABLE',
-        reconciliationStage,
-        confirmedFirebaseStatusWrites,
-        confirmedAnalyticsStatusWrites,
-      }, { status: 503, headers: NO_STORE_HEADERS });
-    }
-    console.error('[admin/students] Directory read or account reconciliation failed.', {
-      message: diagnostic.slice(0, 300),
+    console.error('[admin/students] Directory read failed.', {
+      reason: error instanceof Error ? error.message.slice(0, 160) : 'unknown',
     });
-
-    if (normalized.includes('analytics_pseudonym_pepper')) {
-      return NextResponse.json({
-        error: 'The student privacy-key secret is not configured for this Pages request. Configure ANALYTICS_PSEUDONYM_PEPPER (at least 16 characters) on the Pages gateway and application Worker, then retry. ' + reconciliationSummary,
-        code: 'STUDENT_DIRECTORY_SECRET_UNAVAILABLE',
-        reconciliationStage,
-        confirmedFirebaseStatusWrites,
-        confirmedAnalyticsStatusWrites,
-      }, { status: 503, headers: NO_STORE_HEADERS });
-    }
-
-    const firebaseHttpMatch = diagnostic.match(/Firebase student (directory request|account status request|access control update) failed with HTTP (\d{3})/i);
-    if (firebaseHttpMatch) {
-      const operation = firebaseHttpMatch[1].toLowerCase();
-      const status = Number(firebaseHttpMatch[2]);
-      const statusWriteDenied = status === 403 && reconciliationStage === 'firestore_account_status_write';
-      const reason = statusWriteDenied
-        ? 'Firestore allowed the primary-owner /users directory listing but denied an individual account-status update (HTTP 403). Deploy the updated firestore.rules to nebnotes-nepal. The rule can backfill only a missing uid; it intentionally refuses to overwrite a stored uid that differs from the /users/{uid} document path.'
-        : status === 401 || status === 403
-          ? 'Firestore denied the primary-owner directory request. Verify the immutable primary Super Admin UID, verified email claim, and Firestore list permissions.'
-          : status === 404 && operation === 'directory request'
-            ? 'The Firestore project or default database could not be found. Verify NEXT_PUBLIC_FIREBASE_PROJECT_ID and the default Firestore database.'
-            : status === 404
-              ? 'Firestore could not find the student profile being updated. Check whether the profile still exists before retrying.'
-              : status === 429
-                ? 'Firestore rate-limited the account reconciliation request. Wait for the limit window to reset before retrying.'
-                : 'Firestore returned HTTP ' + status + ' during ' + operation + '. Check Firestore availability and permissions before retrying.';
-      return NextResponse.json({
-        error: reason + ' ' + reconciliationSummary,
-        code: statusWriteDenied ? 'FIRESTORE_ACCOUNT_STATUS_WRITE_DENIED' : 'FIREBASE_RECONCILIATION_UNAVAILABLE',
-        reconciliationStage,
-        confirmedFirebaseStatusWrites,
-        confirmedAnalyticsStatusWrites,
-      }, { status: 503, headers: NO_STORE_HEADERS });
-    }
-
-    const firebaseNetworkFailure = /Firebase student (?:directory|account status request|access control update)(?: request)? (?:could not be reached|could not reach Firestore)/i.test(diagnostic);
     return NextResponse.json({
-      error: firebaseNetworkFailure
-        ? 'The application Worker could not reach Firestore during student account reconciliation. Check Firestore connectivity and retry only after reviewing the confirmed writes. ' + reconciliationSummary
-        : 'Student directory reconciliation failed. Check the ANALYTICS_DB binding and schema (analytics_users and platform_settings), the Pages/Worker ANALYTICS_PSEUDONYM_PEPPER secret, and primary-owner Firestore access. ' + reconciliationSummary,
-      code: firebaseNetworkFailure ? 'FIREBASE_RECONCILIATION_UNAVAILABLE' : 'STUDENT_DIRECTORY_UNAVAILABLE',
-      reconciliationStage,
-      confirmedFirebaseStatusWrites,
-      confirmedAnalyticsStatusWrites,
+      error: 'The student directory could not be loaded from ANALYTICS_DB. No account status was changed.',
+      code: 'STUDENT_DIRECTORY_UNAVAILABLE',
     }, { status: 503, headers: NO_STORE_HEADERS });
   }
 }
