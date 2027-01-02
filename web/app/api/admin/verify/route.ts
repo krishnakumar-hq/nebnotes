@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
+import { isAdminPortalRole } from '../../../../lib/rbac';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 
 
@@ -23,7 +24,6 @@ async function handleVerify(req: NextRequest) {
   // last_verified_at security telemetry for that same UID. It is not an Admin
   // Portal content/account/settings mutation and runs during page bootstrap.
   const auth = await requirePermission(req.headers, 'dashboard.view', {
-    primaryOwnerOnly: true,
     auditAction: 'admin_verify',
     auditTarget: '/api/admin/verify',
   });
@@ -31,6 +31,13 @@ async function handleVerify(req: NextRequest) {
     return NextResponse.json(
       { authorized: false, code: auth.code, diagnosticCode: auth.diagnosticCode, error: auth.error || 'Unauthorized' },
       { status: auth.status, headers: NO_STORE_HEADERS }
+    );
+  }
+
+  if (!isAdminPortalRole(auth.role)) {
+    return NextResponse.json(
+      { authorized: false, code: 'FORBIDDEN', error: 'This account does not have an Admin Portal role.' },
+      { status: 403, headers: NO_STORE_HEADERS }
     );
   }
 
