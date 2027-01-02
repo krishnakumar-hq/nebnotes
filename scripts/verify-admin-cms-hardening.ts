@@ -6,6 +6,7 @@ import {
   exchangeReauthChallengeForProof,
   consumeReauthProof,
   hasEmailPasswordIdentity,
+  hasSupportedReauthIdentity,
 } from '../web/lib/adminReauth';
 import {
   PRIMARY_SUPER_ADMIN_UID,
@@ -284,9 +285,10 @@ async function run() {
   assert.equal(staleEx.ok, false);
   assert.equal(staleEx.code, 'REAUTH_STALE_AUTH_TIME');
 
-  // 6. Google-only account without password identity is rejected
+  // 6. Google-only accounts use Firebase provider-native reauthentication.
   const googleOnlyToken = makeVerifiedToken({ signInProvider: 'google.com', hasEmailIdentity: false, authTime: nowSec + 1 });
   assert.equal(hasEmailPasswordIdentity(googleOnlyToken), false);
+  assert.equal(hasSupportedReauthIdentity(googleOnlyToken), true);
   const googleEx = await exchangeReauthChallengeForProof({
     db,
     verified: googleOnlyToken,
@@ -296,8 +298,8 @@ async function run() {
     resourceId: 'ch1',
     nowSeconds: nowSec + 1,
   });
-  assert.equal(googleEx.ok, false);
-  assert.equal(googleEx.code, 'PASSWORD_CREDENTIAL_REQUIRED');
+  assert.equal(googleEx.ok, true, 'Fresh Google provider authentication should yield an operation proof.');
+  if (!googleEx.ok) throw new Error('Fresh Google provider proof was not issued.');
 
   // 7. Expired proof is rejected
   const ch3 = await createReauthChallenge({
@@ -348,7 +350,7 @@ async function run() {
     uid: PRIMARY_SUPER_ADMIN_UID,
     action: 'support_ticket_mutate',
     resourceType: 'student_support_ticket',
-    resourceId: '*',
+    resourceId: 'ticket_123',
     baselineAuthTime: nowSec - 10,
     nowSeconds: nowSec + 4,
   });
@@ -358,7 +360,7 @@ async function run() {
     challengeId: unavailableStorageChallenge.challengeId,
     action: 'support_ticket_mutate',
     resourceType: 'student_support_ticket',
-    resourceId: '*',
+    resourceId: 'ticket_123',
     nowSeconds: nowSec + 6,
   });
   assert.equal(unavailableStorageProof.ok, true);
@@ -384,7 +386,7 @@ async function run() {
       reauthBinding: {
         action: 'support_ticket_mutate',
         resourceType: 'student_support_ticket',
-        resourceId: '*',
+        resourceId: 'ticket_123',
       },
       dbOverride: unavailableProofDb,
       verifyTokenOverride: async () => makeVerifiedToken({ authTime: nowSec + 5 }),
@@ -400,15 +402,19 @@ async function run() {
   assert.equal(hasPermission('ACADEMIC_ADMIN', 'admins.manage'), false);
   assert.equal(hasPermission('STUDENT', 'dashboard.view'), false);
 
-  // 10. Source checks: no Google popup reauth fallback in ReauthModal, SchoolContentManager, AdminCalendarManager
+  // 10. Source checks: every reauthentication UI supports the linked provider.
   const govPanels = fs.readFileSync(path.resolve('web/components/admin/AdminGovernancePanels.tsx'), 'utf8');
   const schoolMgr = fs.readFileSync(path.resolve('web/components/admin/SchoolContentManager.tsx'), 'utf8');
   const calMgr = fs.readFileSync(path.resolve('web/components/admin/AdminCalendarManager.tsx'), 'utf8');
-  assert.equal(govPanels.includes('reauthenticateWithPopup'), false);
-  assert.equal(schoolMgr.includes('reauthenticateWithPopup'), false);
-  assert.equal(calMgr.includes('reauthenticateWithPopup'), false);
+  const mutationProvider = fs.readFileSync(path.resolve('web/components/admin/AdminMutationReauthProvider.tsx'), 'utf8');
+  const reauthClient = fs.readFileSync(path.resolve('web/lib/adminReauthClient.ts'), 'utf8');
+  assert.match(govPanels, /userHasGoogleCredential/);
+  assert.match(schoolMgr, /userHasGoogleCredential/);
+  assert.match(calMgr, /userHasGoogleCredential/);
+  assert.match(mutationProvider, /userHasGoogleCredential/);
+  assert.match(reauthClient, /reauthenticateWithPopup\\(user, new GoogleAuthProvider\\(\\)\\)/);
 
-  console.log('PASS: Operation-bound password reauth proofs, replay/expiry/cross-op/Google-only blocks, RBAC, and UI checks passed.');
+  console.log('PASS: Operation-bound Firebase provider proofs, replay/expiry/cross-operation checks, RBAC, and UI checks passed.');
 }
 
 void run();
