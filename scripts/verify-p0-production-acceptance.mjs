@@ -207,22 +207,42 @@ async function main() {
   assertMigration(analyticsNames.join('\\n'), '0013_admin_portal_contests_and_activity.sql', 'ANALYTICS_DB');
   assertMigration(analyticsNames.join('\\n'), '0017_admin_reauth_and_governance.sql', 'ANALYTICS_DB');
   assertMigration(analyticsNames.join('\\n'), '0019_p2_academic_workflows.sql', 'ANALYTICS_DB');
+  assertMigration(analyticsNames.join('\\n'), '0020_student_support_reliability.sql', 'ANALYTICS_DB');
   assertMigration(mediaNames.join('\\n'), '0001_d1_media_storage.sql', 'MEDIA_DB');
 
   const analyticsTables = query('ANALYTICS_DB', `
     SELECT name FROM sqlite_master
     WHERE type='table'
       AND name IN ('analytics_users','managed_site_content','managed_bachelor_content',
-                   'student_support_tickets','student_support_messages','admin_notifications',
-                   'platform_settings','staff_permission_profiles','staff_permission_profile_history')
+                   'student_support_tickets','student_support_messages','student_support_notifications',
+                   'student_support_ticket_history','support_email_outbox',
+                   'student_account_control_operations','student_account_control_conflicts',
+                   'admin_notifications','platform_settings','staff_permission_profiles',
+                   'staff_permission_profile_history')
   `);
   const requiredAnalyticsTables = [
     'analytics_users', 'managed_site_content', 'managed_bachelor_content',
-    'student_support_tickets', 'student_support_messages', 'admin_notifications',
-    'platform_settings', 'staff_permission_profiles', 'staff_permission_profile_history',
+    'student_support_tickets', 'student_support_messages', 'student_support_notifications',
+    'student_support_ticket_history', 'support_email_outbox',
+    'student_account_control_operations', 'student_account_control_conflicts',
+    'admin_notifications', 'platform_settings', 'staff_permission_profiles',
+    'staff_permission_profile_history',
   ];
   const presentAnalyticsTables = new Set(analyticsTables.map((row) => String(row.name)));
   for (const table of requiredAnalyticsTables) assert.ok(presentAnalyticsTables.has(table), `ANALYTICS_DB is missing table ${table}`);
+
+  const supportTicketColumns = query('ANALYTICS_DB', 'PRAGMA table_info(student_support_tickets)');
+  for (const column of ['student_email', 'create_request_key']) {
+    assert.ok(
+      supportTicketColumns.some((entry) => entry.name === column),
+      `student_support_tickets.${column} must exist after migration 0020`
+    );
+  }
+  const supportMessageColumns = query('ANALYTICS_DB', 'PRAGMA table_info(student_support_messages)');
+  assert.ok(
+    supportMessageColumns.some((entry) => entry.name === 'idempotency_key'),
+    'student_support_messages.idempotency_key must exist after migration 0020'
+  );
 
   const accountColumns = query('ANALYTICS_DB', 'PRAGMA table_info(analytics_users)');
   assert.ok(accountColumns.some((column) => column.name === 'account_status'), 'analytics_users.account_status must exist in the active production database');
@@ -297,6 +317,8 @@ async function main() {
     checks: {
       analyticsMigrations: 'PASS',
       supportTables: 'PASS',
+      studentSupportReliabilitySchema: 'PASS',
+      studentAccountControlMetadata: 'PASS',
       studentAccountStatusColumn: 'PASS',
       contentVisibilityTables: 'PASS',
       mediaSchemaAndQuota: 'PASS',
