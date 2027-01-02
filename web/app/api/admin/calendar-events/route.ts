@@ -1,7 +1,7 @@
 import { adminStorageDiagnostic } from '../../../../lib/adminStorageDiagnostics';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
-import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
+import { logSecurityAudit, requirePermission, requireAdminMutation } from '../../../../lib/rbacServer';
 import { recordAdminActivity } from '../../../../lib/adminActivity';
 import { BoundedRateLimiter, getClientIp, sanitizeSafeUrl } from '../../../../lib/securityUtils';
 
@@ -104,8 +104,8 @@ export async function POST(req: NextRequest) {
   }
 
   const permission = status === 'draft' ? (id ? 'content.edit' : 'content.create') : 'content.publish';
-  const auth = await requirePermission(req.headers, permission, {
-    primaryOwnerOnly: true, requireReauth: true,
+  const auth = await requireAdminMutation(req, permission, {
+    primaryOwnerOnly: true,
     auditAction: status === 'published' ? 'managed_calendar_publish' : status === 'archived' ? 'managed_calendar_archive' : 'managed_calendar_save',
     auditTarget: '/api/admin/calendar-events',
   });
@@ -121,7 +121,7 @@ export async function POST(req: NextRequest) {
     if (previous && previous.version !== Number(version)) return fail('This calendar event changed in another session. Reload before saving.', 409, 'VERSION_CONFLICT');
     if (previous && (previous.status === 'published' || previous.status === 'archived') && status === 'draft') {
       const transitionAuth = await requirePermission(req.headers, 'content.publish', {
-        primaryOwnerOnly: true, requireReauth: true,
+        primaryOwnerOnly: true,
         auditAction: previous.status === 'published' ? 'managed_calendar_unpublish' : 'managed_calendar_restore',
         auditTarget: '/api/admin/calendar-events',
       });
