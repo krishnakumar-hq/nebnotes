@@ -88,6 +88,7 @@ assert.match(adminPythonStudioPage, /if \(!hasOwnerSession\) return <AdminPortal
 
 assert.match(adminLoginPage, /<AdminPortalThemeShell><AdminLoginClientOnly \/><\/AdminPortalThemeShell>/, 'administrator sign-in uses the isolated admin theme shell');
 assert.match(adminPortalThemeShell, /nebnotes-admin-theme/, 'standalone admin routes reuse the existing admin theme preference');
+assert.match(adminPortalThemeShell, /useHydrationSafeLayoutEffect\(/, 'standalone admin theme restores before the client paint');
 assert.match(adminPortalThemeShell, /data-admin-theme=\{theme\}/, 'standalone admin routes expose a scoped theme state');
 assert.match(adminPortalThemeShell, /aria-pressed=\{theme === 'dark'\}/, 'standalone admin theme control exposes its pressed state');
 assert.match(adminPortalThemeCss, /\.root\[data-admin-theme='dark'\]/, 'standalone admin routes have an isolated dark theme');
@@ -108,6 +109,7 @@ assert.match(developerThemeCss, /divide-slate-100/, 'developer dark theme maps t
 
 assert.match(developerLayout, /<DeveloperPortalShell>/, 'developer routes share the isolated portal theme shell');
 assert.match(developerThemeShell, /nebnotes-developer-theme/, 'developer portal theme preference is persisted independently');
+assert.match(developerThemeShell, /useHydrationSafeLayoutEffect\(/, 'developer theme restores before the client paint');
 assert.match(developerThemeShell, /data-developer-theme=\{theme\}/, 'developer portal exposes a scoped theme state');
 assert.match(developerThemeShell, /aria-pressed=\{theme === 'dark'\}/, 'developer theme control exposes its pressed state');
 assert.match(developerThemeCss, /\.root\[data-developer-theme='dark'\]/, 'developer portal includes a dark theme');
