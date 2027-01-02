@@ -6,6 +6,7 @@ import {
 
 const expectedSections = [
   'overview',
+  'pages',
   'analytics',
   'students',
   'schoolContent',
