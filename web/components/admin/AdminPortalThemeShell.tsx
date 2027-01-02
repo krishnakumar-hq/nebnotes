@@ -1,16 +1,18 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import styles from './AdminPortalTheme.module.css';
 
 type AdminTheme = 'light' | 'dark';
 
+const useHydrationSafeLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
 export function AdminPortalThemeShell({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<AdminTheme>('light');
   const [themeReady, setThemeReady] = useState(false);
 
-  useEffect(() => {
+  useHydrationSafeLayoutEffect(() => {
     try {
       const storedTheme = window.localStorage.getItem('nebnotes-admin-theme');
       if (storedTheme === 'light' || storedTheme === 'dark') {
