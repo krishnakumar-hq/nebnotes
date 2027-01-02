@@ -49,7 +49,12 @@
   padding: 0.625rem 0.875rem;
   font-size: 0.8125rem;
   font-weight: 650;
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+/* Keep the label contrast stable while the portal theme changes. */
+.themeButton > span {
+  color: var(--admin-portal-text);
 }
 
 .themeButton:hover {
