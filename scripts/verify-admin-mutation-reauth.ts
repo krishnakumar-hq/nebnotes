@@ -159,7 +159,7 @@ function verifyRouteCoverage() {
   assert.match(firestoreRules, /function isAdmin\(\) \{\s*return isPrimarySuperAdmin\(\);/);
   const storageRules = fs.readFileSync(path.join(repoRoot, 'storage.rules'), 'utf8');
   assert.match(storageRules, /request\.auth\.uid == 'EOEsG9lRroa5NjqAnGLSOU8VWi93'/);
-  assert.match(storageRules, /allow write: if false;/);
+  assert.equal((storageRules.match(/allow write: if false;/g) || []).length, 2, 'legacy public and protected admin upload paths must both be closed');
 
   const supportUi = fs.readFileSync(path.join(repoRoot, 'web/components/admin/StudentSupportCentre.tsx'), 'utf8');
   const supportApi = fs.readFileSync(path.join(repoRoot, 'web/app/api/admin/support-tickets/route.ts'), 'utf8');
