@@ -80,6 +80,13 @@ assert.match(adminPortalThemeShell, /data-admin-theme=\{theme\}/, 'standalone ad
 assert.match(adminPortalThemeShell, /aria-pressed=\{theme === 'dark'\}/, 'standalone admin theme control exposes its pressed state');
 assert.match(adminPortalThemeCss, /\.root\[data-admin-theme='dark'\]/, 'standalone admin routes have an isolated dark theme');
 assert.match(adminPortalThemeCss, /input:not\(\[type='checkbox'\]\)/, 'standalone admin dark theme covers form controls');
+assert.match(adminPortalThemeCss, /bg-\[#0F172A\]/, 'standalone admin dark theme maps deep navy action surfaces');
+assert.match(adminPortalThemeCss, /text-amber-950/, 'standalone admin dark theme preserves credential warning readability');
+assert.match(adminPortalThemeCss, /text-emerald-600/, 'standalone admin dark theme maps success indicators');
+assert.match(developerThemeCss, /text-rose-900/, 'developer dark theme maps high-severity diagnostic text');
+assert.match(developerThemeCss, /text-amber-600/, 'developer dark theme maps warning indicators');
+assert.match(developerThemeCss, /divide-slate-100/, 'developer dark theme maps table row separators');
+
 
 assert.match(developerLayout, /<DeveloperPortalShell>/, 'developer routes share the isolated portal theme shell');
 assert.match(developerThemeShell, /nebnotes-developer-theme/, 'developer portal theme preference is persisted independently');
