@@ -101,7 +101,6 @@ export async function POST(req: NextRequest) {
 
     await Promise.all([
       clearSharedRateLimitBucket('admin-reauth-failure-uid', auth.uid),
-      clearSharedRateLimitBucket('admin-reauth-failure-ip', ip),
     ]);
 
     await logSecurityAudit({
