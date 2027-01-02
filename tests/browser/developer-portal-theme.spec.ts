@@ -55,3 +55,27 @@ test('administrator login theme toggles and persists without changing authentica
   expect(dimensions.document, JSON.stringify(dimensions)).toBeLessThanOrEqual(dimensions.viewport + 1);
   expect(dimensions.body, JSON.stringify(dimensions)).toBeLessThanOrEqual(dimensions.viewport + 1);
 });
+
+test('standalone administrator access-denied page honors the persisted admin theme', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('/admin/forbidden', { waitUntil: 'domcontentloaded' });
+
+  const portal = page.locator('[data-admin-theme]');
+  const toDark = page.getByRole('button', { name: 'Switch admin portal to dark theme' });
+  await expect(toDark).toBeVisible();
+  await toDark.click();
+  await expect(portal).toHaveAttribute('data-admin-theme', 'dark');
+  await expect(page.getByRole('button', { name: 'Switch admin portal to light theme' })).toHaveAttribute('aria-pressed', 'true');
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(portal).toHaveAttribute('data-admin-theme', 'dark');
+  await expect(page.getByRole('button', { name: 'Switch admin portal to light theme' })).toBeVisible();
+
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth,
+  }));
+  expect(dimensions.document, JSON.stringify(dimensions)).toBeLessThanOrEqual(dimensions.viewport + 1);
+  expect(dimensions.body, JSON.stringify(dimensions)).toBeLessThanOrEqual(dimensions.viewport + 1);
+});
