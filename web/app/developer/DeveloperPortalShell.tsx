@@ -1,17 +1,19 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import Link from 'next/link';
 import { Moon, Sun } from 'lucide-react';
 import styles from './developer-portal-theme.module.css';
 
 type DeveloperTheme = 'light' | 'dark';
 
+const useHydrationSafeLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
 export function DeveloperPortalShell({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<DeveloperTheme>('light');
   const [themeReady, setThemeReady] = useState(false);
 
-  useEffect(() => {
+  useHydrationSafeLayoutEffect(() => {
     try {
       const storedTheme = window.localStorage.getItem('nebnotes-developer-theme');
       if (storedTheme === 'light' || storedTheme === 'dark') {
