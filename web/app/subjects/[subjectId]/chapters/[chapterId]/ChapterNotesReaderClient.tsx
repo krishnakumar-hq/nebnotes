@@ -1097,6 +1097,11 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
           {/* ============================================================ */}
           <aside
             data-expanded={isSidebarCollapsed ? 'false' : 'true'}
+            style={{
+              width: isSidebarCollapsed ? '3.5rem' : 'clamp(18rem, 22.222vw, 20rem)',
+              flexBasis: isSidebarCollapsed ? '3.5rem' : 'clamp(18rem, 22.222vw, 20rem)',
+              flexShrink: 0,
+            }}
             className="lesson-curriculum-sidebar hidden lg:block"
           >
             <div className="lesson-curriculum-sidebar__panel sticky top-28 bg-white rounded-2xl border border-[#E5E5EA] shadow-apple-sm overflow-hidden flex flex-col max-h-[calc(100vh-8.5rem)]">
