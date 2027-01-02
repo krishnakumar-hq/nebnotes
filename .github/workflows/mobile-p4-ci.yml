@@ -24,7 +24,6 @@ on:
     branches:
       - master
       - feat/p4-mobile-auth-persistence
-      - feat/p4-mobile-offline-library
     paths:
       - "mobile/**"
       - "shared/authValidation.ts"
@@ -112,8 +111,20 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Configure Android Gradle memory budget
+        run: |
+          test -f android/gradle.properties
+          if grep -q '^org.gradle.jvmargs=' android/gradle.properties; then
+            sed -i 's|^org.gradle.jvmargs=.*|org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8|' android/gradle.properties
+          else
+            printf '%s\\n' 'org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8' >> android/gradle.properties
+          fi
+          sed -i '/^org.gradle.workers.max=/d' android/gradle.properties
+          printf '\\n%s\\n' 'org.gradle.workers.max=2' >> android/gradle.properties
+          grep -E '^org.gradle\\.(jvmargs|workers.max)=' android/gradle.properties
+
       - name: Assemble Android debug APK
-        run: cd android && ./gradlew --no-daemon assembleDebug
+        run: cd android && ./gradlew --no-daemon --max-workers=2 --stacktrace assembleDebug
 
       - name: Upload Android debug APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
