@@ -26,6 +26,41 @@ const developerThemeShell = read('web/app/developer/DeveloperPortalShell.tsx');
 const developerThemeCss = read('web/app/developer/developer-portal-theme.module.css');
 const responsiveMatrix = read('tests/browser/website-wide-responsive-ui.spec.ts');
 const hasToken = (group, name) => Boolean(tokens[group]?.[name]?.$value);
+const linearChannel = (hex, offset) => {
+  const value = Number.parseInt(hex.slice(offset, offset + 2), 16) / 255;
+  return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+};
+const relativeLuminance = (hex) => (
+  0.2126 * linearChannel(hex, 1)
+  + 0.7152 * linearChannel(hex, 3)
+  + 0.0722 * linearChannel(hex, 5)
+);
+const contrastRatio = (foreground, background) => {
+  const values = [relativeLuminance(foreground), relativeLuminance(background)].sort((a, b) => b - a);
+  return (values[0] + 0.05) / (values[1] + 0.05);
+};
+const portalThemeContrastPairs = [
+  ['Admin primary text on card', '#EDF5EF', '#17231B'],
+  ['Admin secondary text on card', '#C3D2C7', '#17231B'],
+  ['Admin muted text on card', '#B5C7BA', '#17231B'],
+  ['Admin error text on error surface', '#FFB9B7', '#3B2528'],
+  ['Admin success text on success surface', '#A7D8B1', '#203A2A'],
+  ['Admin warning text on warning surface', '#F5D48F', '#3B311F'],
+  ['Admin information link on card', '#8FC7FF', '#17231B'],
+  ['Developer primary text on canvas', '#EDF5EF', '#101A14'],
+  ['Developer secondary text on card', '#B9C9BD', '#17231B'],
+  ['Developer error text on error surface', '#FFC2CA', '#3B2328'],
+  ['Developer success text on success surface', '#A7D8B1', '#203A2A'],
+  ['Developer warning text on card', '#F5D48F', '#17231B'],
+  ['Developer information link on card', '#8FC7FF', '#17231B'],
+  ['Developer breadcrumb on card', '#B5C7BA', '#17231B'],
+];
+for (const [name, foreground, background] of portalThemeContrastPairs) {
+  assert.ok(
+    contrastRatio(foreground, background) >= 4.5,
+    name + ' must meet the WCAG AA 4.5:1 text contrast threshold',
+  );
+}
 
 for (const name of ['primary','secondary','background','foreground','card','border','primary-hover','secondary-hover']) assert.ok(hasToken('color',name), 'colour token: '+name);
 for (const name of ['heading','body','nepali','nepali-serif']) assert.ok(hasToken('font',name), 'font token: '+name);
