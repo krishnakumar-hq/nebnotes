@@ -133,7 +133,10 @@ test('every public sitemap route loads in dark mode and meets text contrast thre
           failures.push({ route, reason: 'HTTP ' + (response?.status() ?? 'no response') });
           continue;
         }
-        await scanPage.locator('#main-content').waitFor({ state: 'visible', timeout: 10_000 });
+        // A 1,162-route scan can leave Firefox's streamed App Router shell
+        // behind the DOMContentLoaded event under Worker CI load. Keep a
+        // bounded readiness check without weakening the required landmark.
+        await scanPage.locator('#main-content').waitFor({ state: 'visible', timeout: 20_000 });
         const theme = await scanPage.locator('html').getAttribute('data-theme');
         if (theme !== 'dark') {
           failures.push({ route, reason: 'Dark theme was not retained after navigation (data-theme=' + theme + ')' });

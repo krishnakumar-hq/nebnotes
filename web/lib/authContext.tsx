@@ -20,8 +20,6 @@ import {
 } from 'firebase/auth';
 import { doc, getDoc, runTransaction, setDoc, updateDoc } from 'firebase/firestore/lite';
 import { auth, db, isFirebaseConfigured } from './firebase';
-import { startWebsiteLearningSync, stopWebsiteLearningSync } from './learningSync';
-import { startCsitStudentStateSync, stopCsitStudentStateSync } from './bachelorStore';
 import { calculateStreakUpdate } from './studyStreak';
 import { validateAndNormalizePhoneNumber, validateProfileImageFile } from './bachelorAuthValidation';
 import { getRegistrationEmailError, getRegistrationPasswordError } from './registrationSecurity';
@@ -310,25 +308,41 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [needsProfileCompletion, setNeedsProfileCompletion] = useState<boolean>(false);
   const configured = isFirebaseConfigured();
 
-  // Start synchronization only after the Firebase session and active student
-  // profile have both been resolved. Cleanup stops listeners on sign-out and
-  // account changes; queued mutations remain stored under their original UID.
+  // Keep cross-device sync out of the public site's shared client bundle.
+  // The sync services are loaded only for a fully resolved active student
+  // session; signed-out readers and public routes do not pay their code cost.
   useEffect(() => {
     if (
-      user?.uid &&
-      profile?.uid === user.uid &&
-      profile.role === 'student' &&
-      profile.accountStatus === 'active' &&
-      !loading &&
-      !profileLoading
-    ) {
-      const stopSchoolSync = startWebsiteLearningSync(user.uid);
-      const stopCsitSync = startCsitStudentStateSync(user.uid);
-      return () => { stopSchoolSync(); stopCsitSync(); };
-    }
-    stopWebsiteLearningSync();
-    stopCsitStudentStateSync();
-    return undefined;
+      !user?.uid ||
+      profile?.uid !== user.uid ||
+      profile.role !== 'student' ||
+      profile.accountStatus !== 'active' ||
+      loading ||
+      profileLoading
+    ) return undefined;
+
+    let disposed = false;
+    let stopSchoolSync: (() => void) | null = null;
+    let stopCsitSync: (() => void) | null = null;
+
+    void Promise.all([
+      import('./learningSync'),
+      import('./bachelorStore'),
+    ]).then(([schoolSync, bachelorStoreModule]) => {
+      // A dynamic import may finish after sign-out or an account switch.
+      // Never attach listeners to a stale Firebase session.
+      if (disposed || auth.currentUser?.uid !== user.uid) return;
+      stopSchoolSync = schoolSync.startWebsiteLearningSync(user.uid);
+      stopCsitSync = bachelorStoreModule.startCsitStudentStateSync(user.uid);
+    }).catch(() => {
+      // Learning remains available locally when an optional sync chunk fails.
+    });
+
+    return () => {
+      disposed = true;
+      stopSchoolSync?.();
+      stopCsitSync?.();
+    };
   }, [user?.uid, profile?.uid, profile?.accountStatus, loading, profileLoading]);
 
   // Baseline profile constructor from Firebase Auth user (available immediately with zero network delay)
