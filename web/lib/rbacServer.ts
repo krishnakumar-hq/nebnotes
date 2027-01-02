@@ -20,6 +20,7 @@ import {
   hasEmailPasswordIdentity,
   type ReauthProofDiagnosticCode,
 } from './adminReauth';
+import { createAdminMutationBinding } from './adminMutationBinding';
 
 const DEFAULT_PROJECT_ID = 'nebnotes-nepal';
 export const REAUTH_MAX_AGE_SECONDS = 900; // 15 minutes
@@ -688,4 +689,27 @@ export async function requirePermission(
     authTime,
     idToken,
   };
+}
+
+/**
+ * Server-side guard for every Admin Portal mutation.
+ *
+ * The binding is derived from the actual incoming Request, not from client
+ * supplied intent headers. This ensures the one-use password proof is tied to
+ * the exact method, endpoint, query parameters, resource reference and bytes
+ * that the server is about to process.
+ */
+export async function requireAdminMutation(
+  request: Request,
+  permission: Permission,
+  options?: Parameters<typeof requirePermission>[2]
+): Promise<StaffAuthResult> {
+  const reauthBinding = await createAdminMutationBinding(request);
+  return requirePermission(request.headers, permission, {
+    ...options,
+    requireReauth: true,
+    requireReauthProof: true,
+    reauthBinding,
+    reauthBindingFallbacks: [],
+  });
 }
