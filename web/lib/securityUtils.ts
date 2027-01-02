@@ -150,13 +150,13 @@ export function sanitizeProfileImageSrc(
 }
 
 /**
- * Extracts best-effort client IP from Cloudflare / proxy headers.
+ * Read the client address injected by Cloudflare at the trusted edge.
+ * Never fall back to X-Forwarded-For or X-Real-IP: those values may be
+ * supplied by the HTTP client and are not a trustworthy rate-limit identity.
  */
 export function getClientIp(headers: Headers): string {
   const cfIp = headers.get('cf-connecting-ip')?.trim();
-  if (cfIp) return cfIp;
-  const xff = headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-  if (xff) return xff;
+  if (cfIp && cfIp.length <= 64 && /^[0-9a-fA-F:.]+$/.test(cfIp)) return cfIp;
   return 'unknown-client';
 }
 
