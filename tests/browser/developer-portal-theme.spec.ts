@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('developer portal theme toggles and persists across developer routes', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
+  await page.setViewportSize({ width: 320, height: 740 });
   await page.goto('/developer/login', { waitUntil: 'domcontentloaded' });
 
   const portal = page.locator('[data-developer-theme]');
@@ -18,6 +18,7 @@ test('developer portal theme toggles and persists across developer routes', asyn
   await expect(portal).toHaveAttribute('data-developer-theme', 'dark');
   await expect(page.getByRole('button', { name: 'Switch developer portal to light theme' })).toBeVisible();
 
+  await page.setViewportSize({ width: 320, height: 740 });
   const dimensions = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
     document: document.documentElement.scrollWidth,
