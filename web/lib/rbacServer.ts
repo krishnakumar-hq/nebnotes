@@ -656,7 +656,10 @@ export async function requirePermission(
           error: proofFailure.error,
         };
       }
-    } else if (options?.requireReauthProof) {
+    } else {
+      // Every route that opts into reauthentication requires a fresh,
+      // server-verified, single-use Firebase password proof. A recent sign-in,
+      // getIdToken(true), or a client-only modal is not sufficient evidence.
       return {
         authorized: false,
         status: 403,
@@ -669,34 +672,6 @@ export async function requirePermission(
         authTime,
         idToken,
         error: 'Fresh current-password verification is required before committing this change.',
-      };
-    } else if (!authTime || nowSec - authTime > REAUTH_MAX_AGE_SECONDS) {
-      return {
-        authorized: false,
-        status: 403,
-        code: 'REAUTH_REQUIRED',
-        uid: verified.uid,
-        email: verified.email,
-        role: resolved.role,
-        permissions: effectivePermissions,
-        isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
-        authTime,
-        idToken,
-        error: 'Recent reauthentication is required for this sensitive operation.',
-      };
-    } else if (!hasEmailPasswordIdentity(verified) && options?.reauthBinding) {
-      return {
-        authorized: false,
-        status: 403,
-        code: 'REAUTH_REQUIRED',
-        uid: verified.uid,
-        email: verified.email,
-        role: resolved.role,
-        permissions: effectivePermissions,
-        isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
-        authTime,
-        idToken,
-        error: 'A password credential is required for administrative mutations.',
       };
     }
   }
