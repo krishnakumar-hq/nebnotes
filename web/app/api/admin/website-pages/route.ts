@@ -13,6 +13,50 @@ import {
 
 const limiter = new BoundedRateLimiter(60_000, 40);
 const HEADERS = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private' };
+const MAX_MUTATION_BODY_BYTES = 128 * 1024;
+
+async function readJsonBody(req: Request): Promise<
+  | { ok: true; value: unknown }
+  | { ok: false; status: 400 | 413; error: string; code: string }
+> {
+  const contentLength = Number(req.headers.get('content-length') || '0');
+  if (Number.isFinite(contentLength) && contentLength > MAX_MUTATION_BODY_BYTES) {
+    return { ok: false, status: 413, error: 'The website page payload is too large.', code: 'WEBSITE_PAGE_PAYLOAD_TOO_LARGE' };
+  }
+
+  const reader = req.body?.getReader();
+  if (!reader) return { ok: false, status: 400, error: 'A JSON request body is required.', code: 'INVALID_WEBSITE_PAGE_JSON' };
+
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_MUTATION_BODY_BYTES) {
+        await reader.cancel();
+        return { ok: false, status: 413, error: 'The website page payload is too large.', code: 'WEBSITE_PAGE_PAYLOAD_TOO_LARGE' };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { ok: false, status: 400, error: 'The website page request body could not be read.', code: 'INVALID_WEBSITE_PAGE_JSON' };
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return { ok: true, value: JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)) as unknown };
+  } catch {
+    return { ok: false, status: 400, error: 'The website page request must contain valid UTF-8 JSON.', code: 'INVALID_WEBSITE_PAGE_JSON' };
+  }
+}
 
 interface WebsitePageRow {
   id: string;
@@ -176,7 +220,9 @@ export async function POST(req: NextRequest) {
   const ip = getClientIp(req.headers);
   if (!limiter.check(ip)) return jsonError('Too many requests.', 429);
 
-  const raw = await req.json().catch(() => null) as Record<string, unknown> | null;
+  const parsedBody = await readJsonBody(req);
+  if (!parsedBody.ok) return jsonError(parsedBody.error, parsedBody.status, parsedBody.code);
+  const raw = parsedBody.value as Record<string, unknown> | null;
   const validated = validateManagedWebsitePage(raw);
   if (!validated.ok) return jsonError(validated.error, 400, 'INVALID_WEBSITE_PAGE');
 
@@ -240,7 +286,9 @@ export async function PUT(req: NextRequest) {
   const ip = getClientIp(req.headers);
   if (!limiter.check(ip)) return jsonError('Too many requests.', 429);
 
-  const raw = await req.json().catch(() => null) as (Record<string, unknown> & { id?: unknown; version?: unknown }) | null;
+  const parsedBody = await readJsonBody(req);
+  if (!parsedBody.ok) return jsonError(parsedBody.error, parsedBody.status, parsedBody.code);
+  const raw = parsedBody.value as (Record<string, unknown> & { id?: unknown; version?: unknown }) | null;
   const validated = validateManagedWebsitePage(raw);
   if (!validated.ok) return jsonError(validated.error, 400, 'INVALID_WEBSITE_PAGE');
   if (typeof raw?.id !== 'string' || !/^[A-Za-z0-9_-]{6,96}$/.test(raw.id) || !isVersion(raw.version)) {
@@ -313,7 +361,9 @@ export async function PATCH(req: NextRequest) {
   const reauthRequest = req.clone();
   const ip = getClientIp(req.headers);
   if (!limiter.check(ip)) return jsonError('Too many requests.', 429);
-  const raw = await req.json().catch(() => null) as Record<string, unknown> | null;
+  const parsedBody = await readJsonBody(req);
+  if (!parsedBody.ok) return jsonError(parsedBody.error, parsedBody.status, parsedBody.code);
+  const raw = parsedBody.value as Record<string, unknown> | null;
   const id = typeof raw?.id === 'string' ? raw.id.trim() : '';
   const version = raw?.version;
   const status = raw?.status;
