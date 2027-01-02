@@ -1005,6 +1005,7 @@ function AdminDashboardContent() {
           canCreate={hasPerm('content.create')}
           canEdit={hasPerm('content.edit')}
           canPublish={hasPerm('content.publish')}
+          canReview={hasPerm('content.review')}
           onRequireReauth={(label, binding, retry) => {
             setReauthActionLabel(label);
             setPendingReauthBinding(binding);
