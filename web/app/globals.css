@@ -4133,21 +4133,9 @@ html[data-theme="dark"] .g12-english .g12-english-section-index {
   color: #ffffff !important;
 }
 
-/* Keep the collapsible curriculum rail deterministic in Safari/WebKit flex layout. */
+/* Animate the explicit inline flex sizing used by the collapsible curriculum rail. */
 .lesson-curriculum-sidebar {
-  flex: 0 0 3.5rem;
-  width: 3.5rem;
   transition: width 300ms ease, flex-basis 300ms ease;
-}
-.lesson-curriculum-sidebar[data-expanded="true"] {
-  flex-basis: 18rem;
-  width: 18rem;
-}
-@media (min-width: 1280px) {
-  .lesson-curriculum-sidebar[data-expanded="true"] {
-    flex-basis: 20rem;
-    width: 20rem;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .lesson-curriculum-sidebar {
