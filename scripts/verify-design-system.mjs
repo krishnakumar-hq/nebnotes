@@ -13,6 +13,13 @@ const gradeDetail = read('web/app/grades/[grade]/GradeDetailClient.tsx');
 const gradeDirectory = read('web/app/grades/page.tsx');
 const gradeRoute = read('web/app/grades/[grade]/page.tsx');
 const master = read('design-system/neb-notes-nepal/MASTER.md');
+const adminProfilePage = read('web/app/admin/profile/page.tsx');
+const adminLoginPage = read('web/app/admin/login/page.tsx');
+const adminPortalThemeShell = read('web/components/admin/AdminPortalThemeShell.tsx');
+const adminPortalThemeCss = read('web/components/admin/AdminPortalTheme.module.css');
+const developerLayout = read('web/app/developer/layout.tsx');
+const developerThemeShell = read('web/app/developer/DeveloperPortalShell.tsx');
+const developerThemeCss = read('web/app/developer/developer-portal-theme.module.css');
 const hasToken = (group, name) => Boolean(tokens[group]?.[name]?.$value);
 
 for (const name of ['primary','secondary','background','foreground','card','border','primary-hover','secondary-hover']) assert.ok(hasToken('color',name), 'colour token: '+name);
@@ -62,6 +69,24 @@ assert.doesNotMatch(gradeDirectory,/#[0-9A-Fa-f]{3,8}/, 'grade directory has no 
 assert.match(gradeRoute,/GRADES\.map\(\(grade\) => \(\{ grade: grade\.id \}\)\)/, 'all catalogue grades use the shared detail route template');
 assert.match(master,/Shared Component Tokens/, 'design-system documentation records shared primitives');
 assert.match(master,/bundled Devanagari/, 'design-system documentation records local Nepali typography');
+
+assert.match(master, /accessible dark theme/i, 'design-system guidance preserves the shipped accessible dark theme');
+assert.doesNotMatch(master, /❌ Dark modes/, 'design-system guidance does not contradict the shipped dark theme');
+assert.match(adminProfilePage, /<AdminPortalThemeShell><AdminProfileClient \/><\/AdminPortalThemeShell>/, 'standalone administrator profile is wrapped in the shared admin theme shell');
+assert.match(adminLoginPage, /<AdminPortalThemeShell><AdminLoginClientOnly \/><\/AdminPortalThemeShell>/, 'administrator sign-in uses the isolated admin theme shell');
+assert.match(adminPortalThemeShell, /nebnotes-admin-theme/, 'standalone admin routes reuse the existing admin theme preference');
+assert.match(adminPortalThemeShell, /data-admin-theme=\{theme\}/, 'standalone admin routes expose a scoped theme state');
+assert.match(adminPortalThemeShell, /aria-pressed=\{theme === 'dark'\}/, 'standalone admin theme control exposes its pressed state');
+assert.match(adminPortalThemeCss, /\.root\[data-admin-theme='dark'\]/, 'standalone admin routes have an isolated dark theme');
+assert.match(adminPortalThemeCss, /input:not\(\[type='checkbox'\]\)/, 'standalone admin dark theme covers form controls');
+
+assert.match(developerLayout, /<DeveloperPortalShell>/, 'developer routes share the isolated portal theme shell');
+assert.match(developerThemeShell, /nebnotes-developer-theme/, 'developer portal theme preference is persisted independently');
+assert.match(developerThemeShell, /data-developer-theme=\{theme\}/, 'developer portal exposes a scoped theme state');
+assert.match(developerThemeShell, /aria-pressed=\{theme === 'dark'\}/, 'developer theme control exposes its pressed state');
+assert.match(developerThemeCss, /\.root\[data-developer-theme='dark'\]/, 'developer portal includes a dark theme');
+assert.match(developerThemeCss, /prefers-reduced-motion:\s*reduce/, 'developer portal respects reduced-motion preferences');
+
 
 
 const homepage = read('web/app/HomeClient.tsx');
