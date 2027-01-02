@@ -1096,9 +1096,8 @@ function ChapterNotesReaderContent({ previewSubjectId, previewChapterId, preview
           {/* DESKTOP STICKY COLLAPSIBLE SIDEBAR                           */}
           {/* ============================================================ */}
           <aside
-            className={`lesson-curriculum-sidebar hidden lg:block shrink-0 transition-all duration-300 ${
-              isSidebarCollapsed ? 'w-14' : 'w-72 xl:w-80'
-            }`}
+            data-expanded={isSidebarCollapsed ? 'false' : 'true'}
+            className="lesson-curriculum-sidebar hidden lg:block"
           >
             <div className="lesson-curriculum-sidebar__panel sticky top-28 bg-white rounded-2xl border border-[#E5E5EA] shadow-apple-sm overflow-hidden flex flex-col max-h-[calc(100vh-8.5rem)]">
               {/* Sidebar Header with Collapse Button */}
