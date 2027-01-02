@@ -348,12 +348,23 @@ export async function PATCH(req: NextRequest) {
       (status === 'draft' && previous.status === 'archived');
     if (!allowedTransition) return jsonError('This page status transition is not permitted.', 409, 'WEBSITE_PAGE_STATUS_CONFLICT');
 
+    let previousBlocks: unknown;
+    try {
+      previousBlocks = JSON.parse(previous.blocks_json);
+    } catch {
+      return jsonError('Saved page content is invalid. Repair the page before changing its status.', 503, 'WEBSITE_PAGE_DATA_INVALID');
+    }
+    const validatedPreviousBlocks = validateManagedWebsitePageBlocks(previousBlocks);
+    if (!validatedPreviousBlocks.ok) {
+      return jsonError('Saved page content is invalid. Repair the page before changing its status.', 503, 'WEBSITE_PAGE_DATA_INVALID');
+    }
+
     const now = new Date().toISOString();
     const nextVersion = previous.version + 1;
     const publishedAt = status === 'published' ? now : null;
     const snapshot = {
       id: previous.id, slug: previous.slug, title: previous.title, description: previous.description,
-      category: previous.category, blocks: JSON.parse(previous.blocks_json),
+      category: previous.category, blocks: validatedPreviousBlocks.value,
       status, version: nextVersion, createdAt: previous.created_at, updatedAt: now,
       createdBy: previous.created_by_email || previous.created_by_uid,
       updatedBy: auth.email || auth.uid, publishedAt,
