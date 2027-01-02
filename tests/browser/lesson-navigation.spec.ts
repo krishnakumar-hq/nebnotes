@@ -100,12 +100,24 @@ test('fresh English entry starts at the first lesson while Back restores the pre
 
     const before = element.getBoundingClientRect();
     const maxTop = Math.max(0, scrollingElement.scrollHeight - window.innerHeight);
-    const documentTop = scrollingElement.scrollTop + before.top;
+    const documentTop = window.scrollY + before.top;
+    const centeredTop = documentTop - (window.innerHeight - before.height) / 2;
+    const keepTargetVisibleTop = Math.max(0, documentTop - before.height / 2);
     const desiredTop = Math.min(
       maxTop,
-      Math.max(1, documentTop - (window.innerHeight - before.height) / 2),
+      keepTargetVisibleTop,
+      Math.max(64, centeredTop),
     );
-    scrollingElement.scrollTo({ top: desiredTop, behavior: 'instant' });
+
+    // The application uses smooth document scrolling globally. Firefox can
+    // defer a scrollTo({behavior:'instant'}) initiated during a locator preflight,
+    // leaving the test to capture the old zero position. Temporarily disable the
+    // root's smooth behavior and set scrollTop directly, then wait for the
+    // browser's actual window scroll position to reach the requested origin.
+    const priorScrollBehavior = scrollingElement.style.scrollBehavior;
+    scrollingElement.style.scrollBehavior = 'auto';
+    scrollingElement.scrollTop = desiredTop;
+    window.scrollTo({ left: window.scrollX, top: desiredTop, behavior: 'auto' });
 
     const readPosition = () => {
       const rect = element.getBoundingClientRect();
@@ -116,6 +128,7 @@ test('fresh English entry starts at the first lesson while Back restores the pre
         width: rect.width,
         height: rect.height,
         scrollY: window.scrollY,
+        rootScrollTop: scrollingElement.scrollTop,
         viewportHeight: window.innerHeight,
       };
     };
@@ -125,15 +138,18 @@ test('fresh English entry starts at the first lesson while Back restores the pre
     for (let frame = 0; frame < 120 && stableFrames < 3; frame += 1) {
       await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
       const current = readPosition();
+      const atRequestedOrigin = Math.abs(current.scrollY - desiredTop) <= 1
+        && Math.abs(current.rootScrollTop - desiredTop) <= 1;
       const stable = Math.abs(current.x - previous.x) <= 0.5
         && Math.abs(current.y - previous.y) <= 0.5
         && Math.abs(current.width - previous.width) <= 0.5
         && Math.abs(current.height - previous.height) <= 0.5
         && Math.abs(current.scrollY - previous.scrollY) <= 0.5;
-      stableFrames = stable ? stableFrames + 1 : 0;
+      stableFrames = atRequestedOrigin && stable ? stableFrames + 1 : 0;
       previous = current;
     }
-    return { ...previous, stableFrames };
+    scrollingElement.style.scrollBehavior = priorScrollBehavior;
+    return { ...previous, stableFrames, desiredTop };
   });
 
   expect(clickOrigin.stableFrames).toBeGreaterThanOrEqual(3);
