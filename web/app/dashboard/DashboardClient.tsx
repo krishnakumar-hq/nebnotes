@@ -713,6 +713,7 @@ function DashboardContent() {
             </div>
           </section>
 
+          <StudentIssueReport user={user} displayName={profile?.displayName || user.displayName || undefined} />
           <section className="space-y-3" aria-labelledby="saved-school-materials-heading">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 id="saved-school-materials-heading" className="flex items-center gap-2 text-base font-bold text-nepal-navy">
@@ -812,6 +813,8 @@ function DashboardContent() {
             ) : <p className="rounded-xl bg-white p-4 text-xs text-nepal-slate">No course records are available for this semester.</p>}
           </section>
 
+          <StudentIssueReport user={user} displayName={profile?.displayName || user.displayName || undefined} />
+
           {/* Saved CSIT Courses */}
           <div className="space-y-3">
             <h3 className="text-base font-bold text-[#1D1D1F] flex items-center gap-2">
@@ -872,15 +875,6 @@ function DashboardContent() {
         </div>
       </details>
 
-      <details className="rounded-2xl border border-[#E5E5EA] bg-white p-4">
-        <summary className="cursor-pointer text-sm font-semibold text-nepal-navy">Support Centre & Ticket History</summary>
-        <div className="mt-4 border-t border-cream-200 pt-4">
-          <StudentIssueReport
-            user={user}
-            displayName={profile?.displayName || user.displayName || undefined}
-          />
-        </div>
-      </details>
     </div>
   );
 }
