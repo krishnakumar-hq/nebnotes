@@ -19,6 +19,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { ReauthModal } from './AdminGovernancePanels';
+import { createAdminMutationBinding, type AdminMutationBinding } from '../../lib/adminMutationBinding';
 import type { ManagedContentAttachment } from '../../../shared/data/managedSiteContent';
 
 interface MediaAsset {
@@ -67,7 +68,8 @@ export function AdminMediaManager({ user, onSelectAsset }: { user: User; onSelec
     actionLabel: string;
     impactWarning?: string;
     requireSecondConfirmation?: boolean;
-    run: (() => Promise<void>) | null;
+    reauthBinding?: AdminMutationBinding;
+    run: ((proofToken?: string) => Promise<void>) | null;
   }>({ open: false, actionLabel: '', run: null });
 
   const loadMedia = useCallback(async () => {
@@ -233,8 +235,15 @@ export function AdminMediaManager({ user, onSelectAsset }: { user: User; onSelec
     }
   };
 
-  const handleDeleteAsset = (asset: MediaAsset) => {
+  const handleDeleteAsset = async (asset: MediaAsset) => {
     const inUse = referencedKeys.has(asset.storageKey);
+    const payload = { storageKey: asset.storageKey };
+    const request = new Request(new URL('/api/admin/media', window.location.origin), {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const reauthBinding = await createAdminMutationBinding(request);
     setReauthState({
       open: true,
       actionLabel: `Delete "${asset.label}"`,
@@ -242,20 +251,22 @@ export function AdminMediaManager({ user, onSelectAsset }: { user: User; onSelec
         ? 'This file is currently referenced by published/draft content. The server will block deletion if it is in use.'
         : 'Deleting this file permanently removes its binary chunks from D1 Media Storage.',
       requireSecondConfirmation: true,
-      run: async () => {
-        const token = await user.getIdToken(true);
+      reauthBinding,
+      run: async (proofToken) => {
+        if (!proofToken) throw new Error('Fresh password confirmation is required before deleting media.');
+        const token = await user.getIdToken();
         const res = await fetch('/api/admin/media', {
           method: 'DELETE',
           headers: {
             Authorization: `Bearer ${token}`,
             'Content-Type': 'application/json',
+            'X-Admin-Reauth-Proof': proofToken,
           },
-          body: JSON.stringify({ storageKey: asset.storageKey }),
+          body: JSON.stringify(payload),
+          cache: 'no-store',
         });
         const data = (await res.json().catch(() => null)) as { error?: string } | null;
-        if (!res.ok) {
-          throw new Error(data?.error || 'Could not delete media asset.');
-        }
+        if (!res.ok) throw new Error(data?.error || 'Could not delete media asset.');
         setNotice(`Deleted "${asset.label}".`);
         await loadMedia();
       },
@@ -320,14 +331,15 @@ export function AdminMediaManager({ user, onSelectAsset }: { user: User; onSelec
         actionLabel={reauthState.actionLabel}
         impactWarning={reauthState.impactWarning}
         requireSecondConfirmation={reauthState.requireSecondConfirmation}
+        reauthBinding={reauthState.reauthBinding}
         onClose={() => setReauthState({ open: false, actionLabel: '', run: null })}
-        onSuccess={async () => {
+        onSuccess={async (proofToken) => {
           const fn = reauthState.run;
           setReauthState({ open: false, actionLabel: '', run: null });
           if (fn) {
             try {
               setError(null);
-              await fn();
+              await fn(proofToken);
             } catch (e) {
               setUploadProgress(null);
               setUploadPercent(null);
