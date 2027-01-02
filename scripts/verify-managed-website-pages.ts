@@ -21,6 +21,10 @@ class MockStatement implements D1PreparedStatementLike {
   bind(...values: unknown[]) { this.values = values; return this; }
 
   async first<T>(): Promise<T | null> {
+    if (this.sql.includes('FROM staff_roles WHERE uid = ?1')) {
+      return (this.db.staffRoles.get(String(this.values[0])) as T) || null;
+    }
+    if (this.sql.includes('FROM staff_permission_profiles WHERE uid = ?1')) return null;
     if (this.sql.includes('FROM admin_reauth_challenges WHERE id = ?1')) {
       return (this.db.reauth.get(String(this.values[0])) as T) || null;
     }
@@ -101,6 +105,7 @@ class MockWebsiteDatabase implements D1DatabaseLike {
   pages = new Map<string, Row>();
   history: Row[] = [];
   reauth = new Map<string, Row>();
+  staffRoles = new Map<string, Row>();
 
   prepare(sql: string) { return new MockStatement(sql, this); }
 
@@ -169,14 +174,20 @@ class MockWebsiteDatabase implements D1DatabaseLike {
 
 const encode = (value: Uint8Array | string) => Buffer.from(value).toString('base64url');
 
-async function createAdminToken(privateKey: CryptoKey, keyId: string, verified = true) {
+async function createAdminToken(
+  privateKey: CryptoKey,
+  keyId: string,
+  verified = true,
+  uid = PRIMARY_SUPER_ADMIN_UID,
+  email = PRIMARY_SUPER_ADMIN_EMAIL,
+) {
   const now = Math.floor(Date.now() / 1000);
   const header = encode(JSON.stringify({ alg: 'RS256', kid: keyId, typ: 'JWT' }));
   const payload = encode(JSON.stringify({
     aud: 'nebnotes-nepal',
     iss: 'https://securetoken.google.com/nebnotes-nepal',
-    sub: PRIMARY_SUPER_ADMIN_UID,
-    email: PRIMARY_SUPER_ADMIN_EMAIL,
+    sub: uid,
+    email,
     email_verified: verified,
     auth_time: now,
     iat: now,
@@ -192,12 +203,17 @@ const makeRequest = (url: string, token?: string, init: RequestInit = {}) => new
   headers: { ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(init.headers || {}) },
 }) as any;
 
-async function addAdminReauthProof(db: MockWebsiteDatabase, original: Request): Promise<Request> {
+async function addAdminReauthProof(
+  db: MockWebsiteDatabase,
+  original: Request,
+  uid = PRIMARY_SUPER_ADMIN_UID,
+  email = PRIMARY_SUPER_ADMIN_EMAIL,
+): Promise<Request> {
   const binding = await createAdminMutationBinding(original);
   const now = Math.floor(Date.now() / 1000);
   const challenge = await createReauthChallenge({
     db,
-    uid: PRIMARY_SUPER_ADMIN_UID,
+    uid,
     ...binding,
     baselineAuthTime: now - 10,
     nowSeconds: now,
@@ -205,13 +221,13 @@ async function addAdminReauthProof(db: MockWebsiteDatabase, original: Request): 
   const exchanged = await exchangeReauthChallengeForProof({
     db,
     verified: {
-      uid: PRIMARY_SUPER_ADMIN_UID,
-      email: PRIMARY_SUPER_ADMIN_EMAIL,
+      uid,
+      email,
       emailVerified: true,
       adminClaim: false,
       claims: {
         auth_time: now + 1,
-        firebase: { sign_in_provider: 'password', identities: { email: [PRIMARY_SUPER_ADMIN_EMAIL] } },
+        firebase: { sign_in_provider: 'password', identities: { email: [email] } },
       },
     } as any,
     challengeId: challenge.challengeId,
@@ -278,14 +294,16 @@ async function run() {
   );
   const keyId = 'website-pages-integration-test';
   const publicJwk = await crypto.subtle.exportKey('jwk', keyPair.publicKey);
-  (globalThis as any).fetch = async (input: RequestInfo | URL) => {
+  (globalThis as any).fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const requestUrl = input instanceof Request ? new URL(input.url) : new URL(input.toString());
     if (requestUrl.hostname === 'www.googleapis.com' &&
         requestUrl.pathname === '/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com') {
       return Response.json({ keys: [{ ...publicJwk, kid: keyId, alg: 'RS256', use: 'sig' }] }, { headers: { 'cache-control': 'max-age=3600' } });
     }
     if (requestUrl.hostname === 'identitytoolkit.googleapis.com' && requestUrl.pathname === '/v1/accounts:lookup') {
-      return Response.json({ users: [{ localId: PRIMARY_SUPER_ADMIN_UID, disabled: false }] });
+      const body = JSON.parse(String(init?.body || '{}')) as { idToken?: string };
+      const tokenPayload = body.idToken ? JSON.parse(Buffer.from(body.idToken.split('.')[1], 'base64url').toString('utf8')) as { sub?: string; email?: string; email_verified?: boolean } : {};
+      return Response.json({ users: [{ localId: tokenPayload.sub, email: tokenPayload.email, emailVerified: tokenPayload.email_verified === true, disabled: false }] });
     }
     if (requestUrl.hostname === 'firestore.googleapis.com' && requestUrl.pathname.startsWith('/v1/projects/')) return Response.json([]);
     throw new Error('Unexpected test network request: ' + requestUrl.toString());
@@ -295,6 +313,22 @@ async function run() {
   (globalThis as any).__MOCK_ANALYTICS_DB__ = db;
   const adminToken = await createAdminToken(keyPair.privateKey, keyId);
   const unverifiedToken = await createAdminToken(keyPair.privateKey, keyId, false);
+  const editorUid = 'website-page-editor-test-uid';
+  const editorEmail = 'content-editor@example.test';
+  const reviewerUid = 'website-page-reviewer-test-uid';
+  const reviewerEmail = 'reviewer@example.test';
+  db.staffRoles.set(editorUid, {
+    uid: editorUid, email: editorEmail, display_name: 'Test Content Editor', role: 'CONTENT_EDITOR',
+    status: 'active', assigned_by_uid: PRIMARY_SUPER_ADMIN_UID, assigned_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(), last_verified_at: null, notes: null,
+  });
+  db.staffRoles.set(reviewerUid, {
+    uid: reviewerUid, email: reviewerEmail, display_name: 'Test Reviewer', role: 'REVIEWER',
+    status: 'active', assigned_by_uid: PRIMARY_SUPER_ADMIN_UID, assigned_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(), last_verified_at: null, notes: null,
+  });
+  const editorToken = await createAdminToken(keyPair.privateKey, keyId, true, editorUid, editorEmail);
+  const reviewerToken = await createAdminToken(keyPair.privateKey, keyId, true, reviewerUid, reviewerEmail);
 
   const oversized = await POST(makeRequest(API_PATH, undefined, {
     method: 'POST',
@@ -363,14 +397,26 @@ async function run() {
   assert.equal(submittedJson.page.status, 'needs_review');
   assert.equal(submittedJson.page.version, 3);
 
-  const approveRequest = makeRequest(API_PATH, adminToken, {
+  const editorApprovalAttempt = await PATCH(makeRequest(API_PATH, editorToken, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: createdJson.page.id, version: 3, status: 'approved' }),
+  }));
+  assert.equal(editorApprovalAttempt.status, 403, 'CONTENT_EDITOR cannot approve their own submission');
+
+  const approveRequest = makeRequest(API_PATH, reviewerToken, {
     method: 'PATCH', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ id: createdJson.page.id, version: 3, status: 'approved' }),
   });
-  const approved = await PATCH(await addAdminReauthProof(db, approveRequest));
+  const approved = await PATCH(await addAdminReauthProof(db, approveRequest, reviewerUid, reviewerEmail));
   const approvedJson = await approved.json() as any;
-  assert.equal(approved.status, 200, 'a reviewer can approve a submitted page');
+  assert.equal(approved.status, 200, 'a separately authorised REVIEWER can approve a submitted page');
   assert.equal(approvedJson.page.status, 'approved');
+
+  const reviewerPublishAttempt = await PATCH(makeRequest(API_PATH, reviewerToken, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: createdJson.page.id, version: 4, status: 'published' }),
+  }));
+  assert.equal(reviewerPublishAttempt.status, 403, 'REVIEWER cannot publish without content.publish');
 
   const publishRequest = makeRequest(API_PATH, adminToken, {
     method: 'PATCH', headers: { 'Content-Type': 'application/json' },
