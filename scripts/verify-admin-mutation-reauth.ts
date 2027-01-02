@@ -110,6 +110,7 @@ function verifyRouteCoverage() {
     'reauth/verify/route.ts',
     'session/route.ts',
     'verify-turnstile/route.ts',
+    'verify/route.ts',
   ]);
 
   for (const file of walk(apiRoot)) {
