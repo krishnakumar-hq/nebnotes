@@ -296,6 +296,13 @@ async function run() {
   const adminToken = await createAdminToken(keyPair.privateKey, keyId);
   const unverifiedToken = await createAdminToken(keyPair.privateKey, keyId, false);
 
+  const oversized = await POST(makeRequest(API_PATH, undefined, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '198.51.100.250' },
+    body: ' '.repeat(128 * 1024 + 1),
+  }));
+  assert.equal(oversized.status, 413, 'oversized JSON bodies are rejected before parsing or authentication');
+
   const unauthenticated = await GET(makeRequest(API_PATH));
   assert.equal(unauthenticated.status, 401, 'website page listing requires an authenticated administrator');
 
