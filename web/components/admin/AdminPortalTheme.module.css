@@ -69,6 +69,10 @@
   background-color: #203A2A !important;
 }
 
+.root[data-admin-theme='dark'] :global(.bg-slate-900) {
+  background-color: #2D4938 !important;
+}
+
 .root[data-admin-theme='dark'] :global([class~="bg-[#1E293B]"]) {
   background-color: #2D4938 !important;
 }
