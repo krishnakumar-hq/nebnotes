@@ -118,10 +118,12 @@ assert.doesNotMatch(master, /❌ Dark modes/, 'design-system guidance does not c
 assert.match(master, /## Theme and Portal Boundaries/, 'design-system guidance documents isolated portal theme scopes');
 assert.match(adminProfilePage, /<AdminPortalThemeShell><AdminProfileClient \/><\/AdminPortalThemeShell>/, 'standalone administrator profile is wrapped in the shared admin theme shell');
 assert.match(adminProfilePage, /if \(!hasOwnerSession\) return <AdminPortalThemeShell><AdminAccessGate/, 'unauthenticated administrator profile gate shares the admin theme');
-assert.match(adminPage, /if \(!hasOwnerSession\) return <AdminPortalThemeShell><AdminAccessGate/, 'unauthenticated admin dashboard gate shares the admin theme');
+assert.match(adminPage, /requireAdminPortalPage/, 'admin dashboard validates the current role and dashboard.view permission server-side');
+assert.match(adminPage, /if \(!hasAdminPortalSession\) return <AdminPortalThemeShell><AdminAccessGate/, 'unauthenticated admin dashboard gate shares the admin theme');
 assert.match(adminForbiddenPage, /<AdminPortalThemeShell>/, 'standalone forbidden page shares the admin theme');
 assert.match(adminUnknownRoutePage, /<AdminPortalThemeShell>/, 'authenticated unknown admin route shares the admin theme');
-assert.match(adminUnknownRoutePage, /if \(!hasOwnerSession\) return <AdminPortalThemeShell><AdminAccessGate/, 'unknown admin route access gate shares the admin theme');
+assert.match(adminUnknownRoutePage, /requireAdminPortalPage/, 'unknown admin routes use the current role-aware server gate');
+assert.match(adminUnknownRoutePage, /if \(!hasAdminPortalSession\) return <AdminPortalThemeShell><AdminAccessGate/, 'unknown admin route access gate shares the admin theme');
 assert.match(adminPythonStudioPage, /if \(!hasOwnerSession\) return <AdminPortalThemeShell><AdminAccessGate/, 'Python Studio access gate shares the admin theme');
 
 assert.match(adminLoginPage, /<AdminPortalThemeShell><AdminLoginClientOnly \/><\/AdminPortalThemeShell>/, 'administrator sign-in uses the isolated admin theme shell');
