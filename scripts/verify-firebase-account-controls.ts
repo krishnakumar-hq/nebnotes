@@ -137,9 +137,9 @@ async function main() {
     assert.ok(ownerRule.includes('request.auth.token.email_verified == true'));
     assert.ok(accountRule.includes("!('uid' in resource.data) || resource.data.uid == userId"));
     assert.ok(accountRule.includes('request.resource.data.uid == userId'));
-    assert.ok(accountRule.includes("changedKeys.hasOnly(['uid','accountStatus','accountStatusUpdatedAt'])"));
+    assert.match(accountRule, /changedKeys\\.hasOnly\\(\\s*\\[\\s*'uid',\\s*'accountStatus',\\s*'accountStatusUpdatedAt'\\s*\\]\\s*\\)/);
     assert.ok(accountRule.includes("!('uid' in resource.data)"));
-    assert.ok(accountRule.includes("request.resource.data.accountStatus in ['active','deactivated','suspended','deleted']"));
+    assert.match(accountRule, /request\\.resource\\.data\\.accountStatus in \\['active',\\s*'deactivated',\\s*'suspended',\\s*'deleted'\\]/);
     assert.ok(accountRule.includes('isPrimarySuperAdmin()'));
     assert.ok(userRule.includes('allow list: if isPrimarySuperAdmin()'));
     assert.ok(userRule.includes('isValidUserUpdate(userId) || isValidAccountStatusUpdate(userId)'));
