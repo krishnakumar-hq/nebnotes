@@ -138,6 +138,7 @@ assert.match(adminPortalThemeCss, /text-\[#4A4A4F\]/, 'administrator sign-in sup
 assert.match(adminPortalThemeCss, /text-amber-700/, 'standalone admin dark theme maps access-denied status labels');
 assert.match(adminPortalThemeCss, /hover:bg-slate-50/, 'standalone admin hover states do not flash light surfaces in dark mode');
 assert.match(adminPortalThemeCss, /hover:text-slate-900/, 'standalone admin hover text remains readable in dark mode');
+assert.match(adminPortalThemeCss, /hover:text-\\\[#1D1D1F\\\]/, 'administrator sign-in hover links remain readable in dark mode');
 assert.match(adminPortalThemeCss, /site-breadcrumb__current/, 'standalone admin dark theme maps shared breadcrumb labels');
 assert.match(adminPortalThemeCss, /outline: 3px solid var\(--admin-portal-focus\)/, 'standalone admin controls keep visible keyboard focus in both themes');
 
@@ -148,6 +149,7 @@ assert.match(developerThemeCss, /text-rose-900/, 'developer dark theme maps high
 assert.match(developerThemeCss, /text-amber-600/, 'developer dark theme maps warning indicators');
 assert.match(developerThemeCss, /hover:bg-slate-200/, 'developer hover states use dark surfaces in dark mode');
 assert.match(developerThemeCss, /hover:bg-slate-800/, 'developer elevated hover surfaces remain in the dark palette');
+assert.match(developerThemeCss, /hover:text-\\\[#1D1D1F\\\]/, 'developer sign-in hover links remain readable in dark mode');
 assert.match(developerThemeCss, /divide-slate-100/, 'developer dark theme maps table row separators');
 
 
