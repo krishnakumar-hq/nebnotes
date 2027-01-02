@@ -3,7 +3,7 @@ import { getAnalyticsDb, getAnalyticsPepper } from '../../../../lib/analytics/d1
 import { verifyFirebaseIdToken } from '../../../../lib/firebaseServerAuth';
 import { requirePermission, PRIMARY_SUPER_ADMIN_UID } from '../../../../lib/rbacServer';
 import { getClientIp } from '../../../../lib/securityUtils';
-import { checkSharedRateLimit } from '../../../../lib/sharedRateLimit';
+import { checkSharedRateLimit, clearSharedRateLimitBucket } from '../../../../lib/sharedRateLimit';
 
 const HEADERS = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private' };
 
@@ -35,9 +35,42 @@ export async function POST(req: NextRequest) {
       if ((body.event === 'authenticated') !== isOwner) return NextResponse.json({ error: 'Event does not match the verified owner identity.' }, { status: 403, headers: HEADERS });
       event = isOwner ? 'authenticated' : 'owner_denied'; authUid = token.uid; trusted = 1;
     } else return NextResponse.json({ error: 'Invalid event.' }, { status: 400, headers: HEADERS });
+
+    const normalizedEmail = body.email.trim().toLowerCase();
+    const failedLoginIdentity = `${ip}:${normalizedEmail}`;
+    if (event === 'reported_failure') {
+      const [identityDecision, ipDecision] = await Promise.all([
+        checkSharedRateLimit({
+          scope: 'admin-login-failure-identity-ip',
+          identity: failedLoginIdentity,
+          limit: 5,
+          windowMs: 15 * 60_000,
+        }),
+        checkSharedRateLimit({
+          scope: 'admin-login-failure-ip',
+          identity: ip,
+          limit: 20,
+          windowMs: 15 * 60_000,
+        }),
+      ]);
+      if (!identityDecision.allowed || !ipDecision.allowed) {
+        const retryAfter = Math.max(identityDecision.retryAfterSeconds, ipDecision.retryAfterSeconds);
+        return NextResponse.json(
+          { error: 'Authentication is temporarily restricted. Please wait before trying again.' },
+          { status: 429, headers: { ...HEADERS, 'Retry-After': String(retryAfter) } }
+        );
+      }
+    }
+
     await db.prepare(`INSERT INTO admin_auth_events(id,event_type,entered_email_hash,auth_uid,identity_trusted,ip_hash,created_at)
       VALUES(?1,?2,?3,?4,?5,?6,?7)`).bind(`login_${crypto.randomUUID()}`, event, await digest(body.email, req), authUid, trusted, await digest(ip, req), new Date().toISOString()).run();
     await db.prepare("DELETE FROM admin_auth_events WHERE created_at < strftime('%Y-%m-%dT%H:%M:%fZ','now','-90 days')").run();
+    if (event === 'authenticated') {
+      await Promise.all([
+        clearSharedRateLimitBucket('admin-login-failure-identity-ip', failedLoginIdentity),
+        clearSharedRateLimitBucket('admin-login-failure-ip', ip),
+      ]);
+    }
     return NextResponse.json({ recorded: true }, { headers: HEADERS });
   } catch {
     return NextResponse.json({ error: 'Authentication audit could not be recorded.' }, { status: 503, headers: HEADERS });
