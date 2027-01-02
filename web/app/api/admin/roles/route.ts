@@ -281,14 +281,14 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  const reauthRequest = req.clone();
   const ip = getClientIp(req.headers);
   if (!rolesLimiter.check(ip)) {
     return NextResponse.json({ error: 'Too many requests.' }, { status: 429, headers: NO_STORE_HEADERS });
   }
 
-  const auth = await requirePermission(req.headers, 'admins.manage', {
+  const auth = await requireAdminMutation(reauthRequest, 'admins.manage', {
     primaryOwnerOnly: true,
-    requireReauth: true,
     auditAction: 'staff_role_revoke',
     auditTarget: '/api/admin/roles',
   });
