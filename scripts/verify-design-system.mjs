@@ -134,6 +134,7 @@ assert.match(adminPortalThemeCss, /text-\[#53645A\]/, 'standalone admin dark the
 assert.match(adminPortalThemeCss, /text-\[#4A4A4F\]/, 'administrator sign-in supporting text remains readable in dark mode');
 assert.match(adminPortalThemeCss, /text-amber-700/, 'standalone admin dark theme maps access-denied status labels');
 assert.match(adminPortalThemeCss, /site-breadcrumb__current/, 'standalone admin dark theme maps shared breadcrumb labels');
+assert.match(adminPortalThemeCss, /outline: 3px solid var\(--admin-portal-focus\)/, 'standalone admin controls keep visible keyboard focus in both themes');
 
 assert.match(adminPortalThemeCss, /bg-\[#0F172A\]/, 'standalone admin dark theme maps deep navy action surfaces');
 assert.match(adminPortalThemeCss, /text-amber-950/, 'standalone admin dark theme preserves credential warning readability');
@@ -151,6 +152,7 @@ assert.match(developerThemeShell, /aria-pressed=\{theme === 'dark'\}/, 'develope
 assert.match(developerThemeCss, /\.root\[data-developer-theme='dark'\]/, 'developer portal includes a dark theme');
 assert.match(developerThemeCss, /prefers-reduced-motion:\s*reduce/, 'developer portal respects reduced-motion preferences');
 assert.match(developerThemeCss, /site-breadcrumb__current/, 'developer dark theme maps shared breadcrumb labels');
+assert.match(developerThemeCss, /outline: 3px solid var\(--developer-focus\)/, 'developer controls keep visible keyboard focus in both themes');
 for (const width of [320, 360, 375, 390, 430, 480, 481, 640, 768, 1024, 1199, 1280, 1440, 1920]) {
   assert.match(
     responsiveMatrix,
