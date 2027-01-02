@@ -146,8 +146,8 @@ function verifyRouteCoverage() {
     }
     if (source.includes('requireReauthProof: true')) {
       assert.ok(source.includes('reauthBinding:'), `${relative}: proof-gated routes must define a resource binding`);
-      assert.match(source, /payloadHash\\s*(?::|,)/, `${relative}: proof-gated routes must bind the exact payload`);
-      assert.doesNotMatch(source, /payloadHash:\\s*['"]\\*['"]/, `${relative}: wildcard payload proofs are forbidden`);
+      assert.match(source, /payloadHash\s*(?::|,)/, `${relative}: proof-gated routes must bind the exact payload`);
+      assert.ok(!source.includes("payloadHash: '*'"), `${relative}: wildcard payload proofs are forbidden`);
     }
   }
 
@@ -198,8 +198,8 @@ function verifyRouteCoverage() {
   const reauthServer = fs.readFileSync(path.join(repoRoot, 'web/lib/adminReauth.ts'), 'utf8');
   assert.match(reauthClient, /reauthenticateWithPopup/);
   assert.match(reauthServer, /hasSupportedReauthIdentity/);
-  assert.doesNotMatch(reauthServer, /row\\.resource_id !== '\\*'/, 'resource bindings must be exact, not wildcard matches');
-  assert.doesNotMatch(reauthServer, /row\\.payload_hash !== '\\*'/, 'payload bindings must be exact, not wildcard matches');
+  assert.ok(!reauthServer.includes("row.resource_id !== '*'"), 'resource bindings must be exact, not wildcard matches');
+  assert.ok(!reauthServer.includes("row.payload_hash !== '*'"), 'payload bindings must be exact, not wildcard matches');
 }
 
 async function verifyOperationBindingAndServerEnforcement() {
