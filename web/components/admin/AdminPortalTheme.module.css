@@ -188,6 +188,23 @@
   accent-color: #8FCF9B;
 }
 
+.root[data-admin-theme='dark'] :global(.site-breadcrumb) {
+  color: #B5C7BA !important;
+}
+
+.root[data-admin-theme='dark'] :global(.site-breadcrumb__link) {
+  color: #B5C7BA !important;
+}
+
+.root[data-admin-theme='dark'] :global(.site-breadcrumb__link:hover),
+.root[data-admin-theme='dark'] :global(.site-breadcrumb__current) {
+  color: #E6EEE8 !important;
+}
+
+.root[data-admin-theme='dark'] :global(.site-breadcrumb__separator) {
+  color: #718777 !important;
+}
+
 .root[data-admin-theme='dark'] :global(a:not([class~="text-white"])) {
   text-decoration-color: currentColor;
 }
