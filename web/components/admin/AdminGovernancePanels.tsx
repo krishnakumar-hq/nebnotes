@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   type User,
 } from 'firebase/auth';
@@ -515,6 +515,9 @@ export function StudentManagementPanel({
   const [statusFilter, setStatusFilter] = useState('all');
   const [students, setStudents] = useState<Array<Record<string, unknown>>>([]);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [pendingAccountOperations, setPendingAccountOperations] = useState<Array<Record<string, unknown>>>([]);
+  const [uidConflicts, setUidConflicts] = useState<Array<Record<string, unknown>>>([]);
+  const accountOperationIds = useRef(new Map<string, string>());
   const [loading, setLoading] = useState(true);
   const [directoryReady, setDirectoryReady] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -547,12 +550,25 @@ export function StudentManagementPanel({
         requiredMigration?: string;
         code?: string;
         error?: string;
+        pendingAccountOperations?: Array<Record<string, unknown>>;
+        uidConflicts?: Array<Record<string, unknown>>;
       } | null;
       if (!res.ok || data?.configured === false || !Array.isArray(data?.students)) {
         throw new Error(data?.error || 'The student directory could not be loaded. No account actions are available until the directory is verified.');
       }
       setDirectoryReady(true);
       setStudents(data.students);
+      const operations = Array.isArray(data.pendingAccountOperations) ? data.pendingAccountOperations : [];
+      const conflicts = Array.isArray(data.uidConflicts) ? data.uidConflicts : [];
+      setPendingAccountOperations(operations);
+      setUidConflicts(conflicts);
+      for (const operation of operations) {
+        const student = String(operation.student_key || '');
+        const operationId = String(operation.idempotency_key || '');
+        const desired = String(operation.desired_status || '');
+        const action = desired === 'active' ? 'reactivate' : desired === 'deactivated' ? 'deactivate' : desired === 'deleted' ? 'delete_account' : '';
+        if (student && operationId && action) accountOperationIds.current.set(`${student}:${action}`, operationId);
+      }
       setSelectedKey((prev) =>
         prev && data.students?.some((s) => String(s.student_key) === prev)
           ? prev
@@ -561,6 +577,8 @@ export function StudentManagementPanel({
     } catch (cause) {
       setDirectoryReady(false);
       setStudents([]);
+      setPendingAccountOperations([]);
+      setUidConflicts([]);
       setSelectedKey(null);
       setError(cause instanceof Error ? cause.message : 'The student directory could not be loaded.');
     } finally {
@@ -585,9 +603,17 @@ export function StudentManagementPanel({
     action: 'reset_goals' | 'disable_leaderboard' | 'deactivate' | 'reactivate' | 'delete_analytics' | 'delete_account'
   ) => {
     const isDelete = action === 'delete_account' || action === 'delete_analytics';
+    const isAccountStatusAction = action === 'deactivate' || action === 'reactivate' || action === 'delete_account';
+    const operationKey = `${studentKey}:${action}`;
+    const operationId = isAccountStatusAction
+      ? accountOperationIds.current.get(operationKey) || crypto.randomUUID()
+      : undefined;
+    if (operationId) accountOperationIds.current.set(operationKey, operationId);
+
     const payload = {
       studentKey,
       action,
+      ...(operationId ? { operationId } : {}),
       ...(isDelete ? { confirmDelete: true } : {}),
     };
     const reauthBinding: ReauthOperationBinding = {
@@ -610,13 +636,13 @@ export function StudentManagementPanel({
       reauthBinding,
       impactWarning:
         action === 'deactivate'
-          ? 'Suspension immediately blocks this student from protected course resources, protected media, MCQ submissions, and authenticated learning APIs. Firebase sign-in itself is not deleted.'
+          ? 'Suspension blocks protected student resources and authenticated learning APIs. Firebase sign-in itself is not deleted.'
           : action === 'reactivate'
-            ? 'Restores access to NEB Notes Nepal after the account status is confirmed as active.'
+            ? 'Explicitly restores access only after Firestore and ANALYTICS_DB both confirm active status.'
             : action === 'delete_analytics'
-              ? 'Deletes only this student’s learning activity, quiz attempts, and derived analytics aggregates. Their login identity and security audit logs remain intact.'
+              ? 'Deletes this student’s learning activity and derived analytics. Login identity and audit logs remain intact.'
               : action === 'delete_account'
-                ? 'Soft-retires this student’s access in NEB Notes Nepal and blocks protected student APIs. It does not delete the underlying Firebase Authentication identity or erase audit history.'
+                ? 'Soft-retires this student’s access. It does not delete the Firebase Authentication identity or erase audit history.'
                 : undefined,
       requireSecondConfirmation: isDelete,
       run: async (proofToken) => {
@@ -631,11 +657,14 @@ export function StudentManagementPanel({
           },
           body: JSON.stringify(payload),
         });
-        const data = (await res.json().catch(() => null)) as { error?: string } | null;
+        const data = (await res.json().catch(() => null)) as { error?: string; code?: string; operationId?: string } | null;
         if (!res.ok) {
           throw new Error(data?.error || 'Support action failed.');
         }
-        setNotice(`Completed "${action}" for ${studentKey}.`);
+        if (operationId) accountOperationIds.current.delete(operationKey);
+        setNotice(data?.code === 'ACCOUNT_STATUS_PARTIAL'
+          ? `Account operation ${operationId} remains partially complete. Retry the same action to reconcile it.`
+          : `Completed "${action}" for ${studentKey}.`);
         await loadStudents();
       },
     });
@@ -765,6 +794,32 @@ export function StudentManagementPanel({
         <div className="p-3 rounded-xl bg-[#E8F5E9] border border-[#C8E6C9] text-xs text-[#1B4332]">
           {notice}
         </div>
+      )}
+      {pendingAccountOperations.length > 0 && (
+        <section className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950" aria-live="polite">
+          <h3 className="font-bold">Account status reconciliation needs attention</h3>
+          <p className="mt-1">These operations have not been verified complete in both Firestore and ANALYTICS_DB. Select the same student and repeat the indicated action to resume the recorded operation; do not start a different status change.</p>
+          <ul className="mt-2 space-y-1">
+            {pendingAccountOperations.map((operation) => (
+              <li key={String(operation.idempotency_key)} className="break-all">
+                <strong>{String(operation.student_key)}</strong> · {String(operation.desired_status)} · {String(operation.phase)} · Firestore: {String(operation.firestore_status)} · D1: {String(operation.d1_status)}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {uidConflicts.length > 0 && (
+        <section className="rounded-xl border border-rose-300 bg-rose-50 p-3 text-xs text-rose-950" aria-live="polite">
+          <h3 className="font-bold">Firebase UID conflicts — manual investigation required</h3>
+          <p className="mt-1">No conflicting UID was overwritten and no account-status change was performed for these records.</p>
+          <ul className="mt-2 space-y-1">
+            {uidConflicts.map((conflict) => (
+              <li key={String(conflict.id)} className="break-all">
+                Requested {String(conflict.requested_student_key)} · document path UID {String(conflict.document_path_uid)} · stored UID {String(conflict.stored_uid)} · detected {String(conflict.detected_at)}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       {error && (
         <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">

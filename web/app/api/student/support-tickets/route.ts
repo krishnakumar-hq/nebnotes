@@ -60,16 +60,26 @@ export async function GET(req: NextRequest) {
         'FROM student_support_tickets WHERE id=?1 AND student_key=?2 LIMIT 1'
       ).bind(ticketId, auth.studentKey).first<Record<string, unknown>>();
       if (!ticket) return NextResponse.json({ error: 'Support ticket not found.' }, { status: 404, headers: HEADERS });
-      const messages = await db.prepare(
-        "SELECT id,sender_type,sender_label,body,created_at FROM student_support_messages " +
-        "WHERE ticket_id=?1 AND sender_type IN ('student','admin') ORDER BY created_at ASC LIMIT 100"
-      ).bind(ticketId).all<Record<string, unknown>>();
-      return NextResponse.json({ ticket, messages: messages.results || [] }, { headers: HEADERS });
+      await db.prepare(
+        'UPDATE student_support_notifications SET read_at=?1 WHERE ticket_id=?2 AND student_key=?3 AND read_at IS NULL'
+      ).bind(new Date().toISOString(), ticketId, auth.studentKey).run();
+      const [messages, history] = await Promise.all([
+        db.prepare(
+          "SELECT id,sender_type,sender_label,body,created_at FROM student_support_messages " +
+          "WHERE ticket_id=?1 AND sender_type IN ('student','admin') ORDER BY created_at ASC"
+        ).bind(ticketId).all<Record<string, unknown>>(),
+        db.prepare(
+          "SELECT id,actor_type,action,from_status,to_status,created_at FROM student_support_ticket_history " +
+          "WHERE ticket_id=?1 ORDER BY created_at ASC"
+        ).bind(ticketId).all<Record<string, unknown>>(),
+      ]);
+      return NextResponse.json({ ticket, messages: messages.results || [], history: history.results || [] }, { headers: HEADERS });
     }
     const rows = await db.prepare(
       'SELECT t.id,t.subject,t.category,t.priority,t.status,t.created_at,t.updated_at,t.resolved_at,' +
-      "(SELECT COUNT(*) FROM student_support_messages m WHERE m.ticket_id=t.id AND m.sender_type IN ('student','admin')) AS message_count " +
-      'FROM student_support_tickets t WHERE t.student_key=?1 ORDER BY t.updated_at DESC LIMIT 50'
+      "(SELECT COUNT(*) FROM student_support_messages m WHERE m.ticket_id=t.id AND m.sender_type IN ('student','admin')) AS message_count, " +
+      "(SELECT COUNT(*) FROM student_support_notifications n WHERE n.ticket_id=t.id AND n.student_key=t.student_key AND n.read_at IS NULL AND n.event_type IN ('staff_reply','ticket_resolved')) AS has_new_reply " +
+      'FROM student_support_tickets t WHERE t.student_key=?1 ORDER BY t.updated_at DESC'
     ).bind(auth.studentKey).all<Record<string, unknown>>();
     return NextResponse.json({ tickets: rows.results || [] }, { headers: HEADERS });
   } catch (error) {
@@ -101,26 +111,66 @@ export async function POST(req: NextRequest) {
     if (action === 'reply') {
       const message = typeof raw.message === 'string' ? raw.message.trim() : '';
       if (message.length < 2 || message.length > 3000) return NextResponse.json({ error: 'A reply must contain between 2 and 3,000 characters.' }, { status: 400, headers: HEADERS });
-      const messageId = 'msg_' + crypto.randomUUID().replace(/-/g, '');
+      const idempotencyKey = typeof raw.idempotencyKey === 'string' ? raw.idempotencyKey.trim() : '';
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(idempotencyKey)) {
+        return NextResponse.json({ error: 'A valid reply request key is required.' }, { status: 400, headers: HEADERS });
+      }
+      const existingReply = await db.prepare(
+        'SELECT id,body,ticket_id,sender_type,sender_uid FROM student_support_messages WHERE idempotency_key=?1 LIMIT 1'
+      ).bind(idempotencyKey).first<{ id: string; body: string; ticket_id: string; sender_type: string; sender_uid: string | null }>();
+      if (existingReply && (
+        existingReply.body !== message ||
+        existingReply.ticket_id !== ticketId ||
+        existingReply.sender_type !== 'student' ||
+        existingReply.sender_uid !== auth.uid
+      )) {
+        return NextResponse.json({ error: 'This reply request key is already bound to a different message, ticket, or sender.' }, { status: 409, headers: HEADERS });
+      }
+      const suffix = idempotencyKey.replace(/-/g, '').toLowerCase();
+      const messageId = 'msg_' + suffix;
       await db.batch([
-        db.prepare("INSERT INTO student_support_messages(id,ticket_id,sender_type,sender_uid,sender_label,body,created_at) VALUES(?1,?2,'student',?3,'Student',?4,?5)")
-          .bind(messageId, ticketId, auth.uid, message, now),
+        db.prepare("INSERT OR IGNORE INTO student_support_messages(id,ticket_id,sender_type,sender_uid,sender_label,body,created_at,idempotency_key) VALUES(?1,?2,'student',?3,'Student',?4,?5,?6)")
+          .bind(messageId, ticketId, auth.uid, message, now, idempotencyKey),
         db.prepare("UPDATE student_support_tickets SET status=CASE WHEN status IN ('resolved','closed') THEN 'open' ELSE status END, updated_at=?1, resolved_at=NULL WHERE id=?2 AND student_key=?3")
           .bind(now, ticketId, auth.studentKey),
-        db.prepare("INSERT INTO admin_notifications(id,category,severity,title,message,target_section,target_id,is_read,created_at) VALUES(?1,'support','info',?2,?3,'students',?4,0,?5)")
-          .bind('ntf_' + crypto.randomUUID().replace(/-/g, ''), 'Student replied: ' + ticket.subject.slice(0, 120),
+        db.prepare("INSERT OR IGNORE INTO admin_notifications(id,category,severity,title,message,target_section,target_id,is_read,created_at) VALUES(?1,'support','info',?2,?3,'students',?4,0,?5)")
+          .bind('ntf_' + suffix, 'Student replied: ' + ticket.subject.slice(0, 120),
             'A student added a reply to support ticket ' + ticketId + '. Open Students → Support to respond.', ticketId, now),
+        db.prepare(
+          `INSERT OR IGNORE INTO student_support_ticket_history(id,ticket_id,actor_uid,actor_type,action,from_status,to_status,message_id,created_at)
+           VALUES(?1,?2,?3,'student','replied',?4,?5,?6,?7)`
+        ).bind('hist_' + suffix,ticketId,auth.uid,ticket.status,['resolved','closed'].includes(ticket.status)?'open':ticket.status,messageId,now),
       ]);
+      const persistedReply = await db.prepare(
+        'SELECT id,body,ticket_id,sender_type,sender_uid,idempotency_key FROM student_support_messages WHERE id=?1 AND ticket_id=?2 LIMIT 1'
+      ).bind(messageId, ticketId).first<{ id: string; body: string; ticket_id: string; sender_type: string; sender_uid: string | null; idempotency_key: string | null }>();
+      if (!persistedReply || persistedReply.body !== message || persistedReply.ticket_id !== ticketId ||
+          persistedReply.sender_type !== 'student' || persistedReply.sender_uid !== auth.uid ||
+          persistedReply.idempotency_key !== idempotencyKey) {
+        return NextResponse.json({ error: 'The reply could not be persisted consistently.' }, { status: 503, headers: HEADERS });
+      }
       return NextResponse.json({ ok: true, messageId }, { headers: HEADERS });
     }
 
     if (action === 'reopen') {
       if (ticket.status === 'open' || ticket.status === 'in_progress') return NextResponse.json({ ok: true, status: ticket.status }, { headers: HEADERS });
+      const historyId = 'hist_' + crypto.randomUUID().replace(/-/g, '');
+      const notificationId = 'sntf_' + crypto.randomUUID().replace(/-/g, '');
       await db.batch([
         db.prepare("UPDATE student_support_tickets SET status='open',updated_at=?1,resolved_at=NULL WHERE id=?2 AND student_key=?3")
-          .bind(now, ticketId, auth.studentKey),
+          .bind(now,ticketId,auth.studentKey),
+        db.prepare(
+          `INSERT INTO student_support_ticket_history(
+             id,ticket_id,actor_uid,actor_type,action,from_status,to_status,message_id,created_at
+           ) VALUES(?1,?2,?3,'student','reopened',?4,'open',NULL,?5)`
+        ).bind(historyId,ticketId,auth.uid,ticket.status,now),
+        db.prepare(
+          `INSERT INTO student_support_notifications(
+             id,student_key,ticket_id,event_type,title,message,read_at,created_at
+           ) VALUES(?1,?2,?3,'ticket_reopened','Your support request was reopened',?4,NULL,?5)`
+        ).bind(notificationId,auth.studentKey,ticketId,'You reopened this support request. The NEB Notes team has been notified.',now),
         db.prepare("INSERT INTO admin_notifications(id,category,severity,title,message,target_section,target_id,is_read,created_at) VALUES(?1,'support','warning','Student reopened a support ticket',?2,'students',?3,0,?4)")
-          .bind('ntf_' + crypto.randomUUID().replace(/-/g, ''), 'Ticket ' + ticketId + ' was reopened by the student. Review the latest message in Students → Support.', ticketId, now),
+          .bind('ntf_' + crypto.randomUUID().replace(/-/g, ''),'Ticket ' + ticketId + ' was reopened by the student. Review the conversation in Students → Support.',ticketId,now),
       ]);
       return NextResponse.json({ ok: true, status: 'open' }, { headers: HEADERS });
     }

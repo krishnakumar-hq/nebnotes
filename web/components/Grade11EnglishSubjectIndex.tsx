@@ -213,6 +213,8 @@ export function Grade11EnglishSubjectIndex() {
             <button
               type="button"
               onClick={() => setSelectedCategory('all')}
+              aria-pressed={selectedCategory === 'all'}
+              data-category-filter="all"
               className={`px-3.5 py-1.5 rounded-xl border transition-all whitespace-nowrap ${
                 selectedCategory === 'all'
                   ? 'bg-[#554052] text-white border-[#554052] shadow-xs font-bold'
@@ -224,6 +226,8 @@ export function Grade11EnglishSubjectIndex() {
             <button
               type="button"
               onClick={() => setSelectedCategory('language')}
+              aria-pressed={selectedCategory === 'language'}
+              data-category-filter="language"
               className={`px-3.5 py-1.5 rounded-xl border transition-all whitespace-nowrap ${
                 selectedCategory === 'language'
                   ? 'bg-[#554052] text-white border-[#554052] shadow-xs font-bold'
@@ -235,6 +239,8 @@ export function Grade11EnglishSubjectIndex() {
             <button
               type="button"
               onClick={() => setSelectedCategory('stories')}
+              aria-pressed={selectedCategory === 'stories'}
+              data-category-filter="stories"
               className={`px-3.5 py-1.5 rounded-xl border transition-all whitespace-nowrap ${
                 selectedCategory === 'stories'
                   ? 'bg-[#554052] text-white border-[#554052] shadow-xs font-bold'
@@ -246,6 +252,8 @@ export function Grade11EnglishSubjectIndex() {
             <button
               type="button"
               onClick={() => setSelectedCategory('poems')}
+              aria-pressed={selectedCategory === 'poems'}
+              data-category-filter="poems"
               className={`px-3.5 py-1.5 rounded-xl border transition-all whitespace-nowrap ${
                 selectedCategory === 'poems'
                   ? 'bg-[#554052] text-white border-[#554052] shadow-xs font-bold'
@@ -257,6 +265,8 @@ export function Grade11EnglishSubjectIndex() {
             <button
               type="button"
               onClick={() => setSelectedCategory('essays')}
+              aria-pressed={selectedCategory === 'essays'}
+              data-category-filter="essays"
               className={`px-3.5 py-1.5 rounded-xl border transition-all whitespace-nowrap ${
                 selectedCategory === 'essays'
                   ? 'bg-[#554052] text-white border-[#554052] shadow-xs font-bold'
@@ -268,6 +278,8 @@ export function Grade11EnglishSubjectIndex() {
             <button
               type="button"
               onClick={() => setSelectedCategory('plays')}
+              aria-pressed={selectedCategory === 'plays'}
+              data-category-filter="plays"
               className={`px-3.5 py-1.5 rounded-xl border transition-all whitespace-nowrap ${
                 selectedCategory === 'plays'
                   ? 'bg-[#554052] text-white border-[#554052] shadow-xs font-bold'

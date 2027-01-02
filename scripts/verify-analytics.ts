@@ -524,6 +524,7 @@ async function runTests() {
     "/api/admin/students",
     "/api/bachelors",
     "/api/contact",
+    "/api/student/support-tickets",
     "/api/profile-picture",
     "/api/published-mcqs",
   ];
@@ -562,6 +563,7 @@ async function runTests() {
     '/api/published-mcqs?subjectId=csc115&unitNumber=2',
     '/api/profile-picture/session',
     '/api/contact',
+    '/api/student/support-tickets',
     '/api/admin/students',
     '/api/auth/profile-bootstrap',
     '/api/admin/auth-events',
