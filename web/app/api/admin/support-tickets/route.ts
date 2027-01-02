@@ -229,7 +229,7 @@ export async function POST(req: NextRequest) {
              id,student_key,ticket_id,event_type,title,message,read_at,created_at
            ) VALUES(?1,?2,?3,'staff_reply','NEB Notes replied to your support ticket',?4,NULL,?5)`
         ).bind(studentNotificationId,ticket.student_key,ticketId,`The NEB Notes team replied to “${ticket.subject.slice(0,120)}”. Open your support conversation to read the response.`,now));
-        if (ticket.student_email && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(ticket.student_email)) {
+        if (ticket.student_email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ticket.student_email)) {
           statements.push(db.prepare(
             `INSERT OR IGNORE INTO support_email_outbox(
                id,event_key,event_type,ticket_id,recipient_email,status,attempt_count,created_at,updated_at
@@ -305,7 +305,7 @@ export async function POST(req: NextRequest) {
              id,student_key,ticket_id,event_type,title,message,read_at,created_at
            ) VALUES(?1,?2,?3,'ticket_resolved','Your support request was resolved',?4,NULL,?5)`
         ).bind(notificationId,ticket.student_key,ticketId,`Your request “${ticket.subject.slice(0,120)}” was marked resolved. The NEB Notes team added a resolution message. Open the conversation to read it.`,now));
-        if (ticket.student_email && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(ticket.student_email)) {
+        if (ticket.student_email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ticket.student_email)) {
           statements.push(db.prepare(
             `INSERT OR IGNORE INTO support_email_outbox(
                id,event_key,event_type,ticket_id,recipient_email,status,attempt_count,created_at,updated_at

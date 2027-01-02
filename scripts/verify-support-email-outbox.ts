@@ -52,6 +52,18 @@ async function main() {
     );
   `);
   const migration = readFileSync(new URL('../migrations/0020_student_support_reliability.sql', import.meta.url), 'utf8');
+
+  const adminSupportRoute = readFileSync(new URL('../web/app/api/admin/support-tickets/route.ts', import.meta.url), 'utf8');
+  const studentEmailRegexSources = [...adminSupportRoute.matchAll(/ticket\\.student_email && (\\/.*?\\/)\\.test/g)];
+  assert.equal(studentEmailRegexSources.length, 2, 'staff reply and resolution each validate the stored verified student email');
+  for (const match of studentEmailRegexSources) {
+    const regexLiteral = match[1];
+    const closingSlash = regexLiteral.lastIndexOf('/');
+    const emailPattern = new RegExp(regexLiteral.slice(1, closingSlash), regexLiteral.slice(closingSlash + 1));
+    assert.equal(emailPattern.test('student@example.test'), true, 'a normal email address is accepted');
+    assert.equal(emailPattern.test('not-an-email'), false, 'an invalid email address is rejected');
+  }
+
   sqlite.exec(migration);
   const db = createD1(sqlite);
   const oldKey = process.env.RESEND_API_KEY;
