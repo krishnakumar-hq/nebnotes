@@ -84,6 +84,10 @@
   color: #EDF5EF !important;
 }
 
+.root[data-admin-theme='dark'] :global([class~="hover:text-[#1D1D1F]"]) {
+  color: #EDF5EF !important;
+}
+
 .root[data-admin-theme='dark'] :global(.bg-slate-50),
 .root[data-admin-theme='dark'] :global(.bg-slate-100),
 .root[data-admin-theme='dark'] :global([class~="bg-[#F8FAFC]"]),
