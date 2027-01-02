@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import {
   isSafeWebsitePageUrl,
   type ManagedWebsitePage,
@@ -8,7 +8,7 @@ import {
 
 function SafeLink({ href, children, className }: {
   href: string;
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
 }) {
   if (!isSafeWebsitePageUrl(href)) return <span className={className}>{children}</span>;
