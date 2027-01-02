@@ -509,18 +509,6 @@ function DashboardContent() {
                 <p className="mt-0.5 break-words text-xs font-semibold text-nepal-navy">{activeTab === 'school' ? `Grade ${profile?.preferences?.targetGrade}` : activeAcademicLabel}</p>
               </div>
             )}
-            {activeTab === 'school' && profile?.education?.academicYear && (
-              <div className="rounded-xl bg-cream-50 px-3 py-2">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-nepal-slate">Academic Year</p>
-                <p className="mt-0.5 text-xs font-semibold text-nepal-navy">{profile.education.academicYear}</p>
-              </div>
-            )}
-            {activeTab === 'school' && (profile?.location?.district || profile?.location?.municipality) && (
-              <div className="rounded-xl bg-cream-50 px-3 py-2">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-nepal-slate">Location</p>
-                <p className="mt-0.5 break-words text-xs font-semibold text-nepal-navy">{[profile.location.municipality, profile.location.district].filter(Boolean).join(', ')}</p>
-              </div>
-            )}
           </div>
           <p className="text-xs sm:text-sm text-nepal-slate">
             {activeTab === 'school'

@@ -388,7 +388,7 @@ export async function POST(req: NextRequest) {
       await recordProgress('complete',firestoreStatus,d1Status);
     } catch (error) {
       const diagnostic = error instanceof Error ? error.message : '';
-      const httpMatch = diagnostic.match(/HTTP (\\d{3})/i);
+      const httpMatch = diagnostic.match(/HTTP (\d{3})/i);
       const errorCode = httpMatch ? `firestore_http_${httpMatch[1]}` : 'account_control_partial_failure';
       try {
         const [firestoreNow,d1Now] = await Promise.all([
