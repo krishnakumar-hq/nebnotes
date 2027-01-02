@@ -10,6 +10,6 @@ export const metadata: Metadata = { title: 'Admin Account Settings | NEB Notes N
 
 export default async function AdminProfilePage() {
   const hasOwnerSession = await requirePrimaryAdminPage();
-  if (!hasOwnerSession) return <AdminAccessGate returnUrl="/admin/profile" />;
+  if (!hasOwnerSession) return <AdminPortalThemeShell><AdminAccessGate returnUrl="/admin/profile" /></AdminPortalThemeShell>;
   return <><AdminSessionRefresher /><AdminPortalThemeShell><AdminProfileClient /></AdminPortalThemeShell></>;
 }
