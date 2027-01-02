@@ -30,6 +30,7 @@ import {
   ChevronRight,
   Moon,
   Sun,
+  Search,
 } from 'lucide-react';
 import type { Permission, StaffRole } from '../../lib/rbac';
 import type { User } from 'firebase/auth';
@@ -65,7 +66,7 @@ interface NavItemConfig {
   icon: React.ComponentType<{ className?: string }>;
   requiredPerm?: Permission;
   badge?: number;
-  group: 'workspace' | 'content' | 'publishing' | 'governance';
+  group: 'command' | 'students' | 'academic' | 'operations' | 'governance' | 'settings';
 }
 
 interface AdminShellProps {
@@ -232,6 +233,7 @@ export function AdminShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const mobileMenuPanelRef = useRef<HTMLElement | null>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [navigationSearch, setNavigationSearch] = useState('');
   const [helpOpen, setHelpOpen] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [unreadNotifications, setUnreadNotifications] = useState(0);
@@ -315,27 +317,27 @@ export function AdminShell({
   }, [isPrimarySuperAdmin, user]);
 
   const navItems: NavItemConfig[] = [
-    { id: 'overview', label: 'Overview', icon: LayoutDashboard, group: 'workspace' },
-    { id: 'analytics', label: 'Learning Analytics', icon: BarChart3, requiredPerm: 'analytics.read', group: 'workspace' },
-    { id: 'students', label: 'Student Management', icon: Users, requiredPerm: 'students.read', group: 'workspace' },
-    { id: 'schoolContent', label: 'School Contents', icon: BookOpen, requiredPerm: 'content.read', group: 'content' },
-    { id: 'modelPapers', label: 'Question Papers & Model Papers', icon: BookOpen, requiredPerm: 'content.create', group: 'content' },
-    { id: 'flashcards', label: 'Flashcard Authoring', icon: BookOpen, requiredPerm: 'content.create', group: 'content' },
-    { id: 'library', label: 'Unified Content Library', icon: FolderOpen, requiredPerm: 'content.read', group: 'content' },
-    { id: 'coverage', label: 'School Curriculum', icon: GitBranch, requiredPerm: 'content.read', group: 'content' },
-    { id: 'bachelors', label: "Bachelor's (CSIT)", icon: Terminal, requiredPerm: 'content.read', group: 'content' },
-    { id: 'academicStudio', label: 'Academic Content Studio', icon: BookOpen, requiredPerm: 'content.create', group: 'content' },
-    { id: 'import', label: 'Content Imports & MCQs', icon: Upload, requiredPerm: 'content.create', group: 'content' },
-    { id: 'calendar', label: 'Calendar', icon: CalendarDays, requiredPerm: 'content.read', group: 'publishing' },
-    { id: 'reviews', label: 'Editorial Review', icon: FileCheck, requiredPerm: 'content.review', badge: pendingReviewCount, group: 'publishing' },
-    { id: 'media', label: 'Media Library', icon: FolderOpen, requiredPerm: 'content.read', group: 'publishing' },
-    { id: 'contests', label: 'School Contests', icon: Trophy, requiredPerm: 'content.read', group: 'publishing' },
-    { id: 'reports', label: `Reports (${errorReportsCount})`, icon: FileBarChart, requiredPerm: 'analytics.read', group: 'publishing' },
-    { id: 'health', label: 'System Health & Verifications', icon: Activity, requiredPerm: 'content.read', group: 'governance' },
-    { id: 'roles', label: 'Administrators', icon: ShieldCheck, requiredPerm: 'admins.read', group: 'governance' },
+    { id: 'overview', label: 'Overview', icon: LayoutDashboard, group: 'command' },
+    { id: 'health', label: 'System Health & Verifications', icon: Activity, requiredPerm: 'content.read', group: 'command' },
+    { id: 'analytics', label: 'Learning Analytics', icon: BarChart3, requiredPerm: 'analytics.read', group: 'students' },
+    { id: 'students', label: 'Student Management', icon: Users, requiredPerm: 'students.read', group: 'students' },
+    { id: 'schoolContent', label: 'School Contents', icon: BookOpen, requiredPerm: 'content.read', group: 'academic' },
+    { id: 'modelPapers', label: 'Question Papers & Model Papers', icon: BookOpen, requiredPerm: 'content.create', group: 'academic' },
+    { id: 'flashcards', label: 'Flashcard Authoring', icon: BookOpen, requiredPerm: 'content.create', group: 'academic' },
+    { id: 'library', label: 'Unified Content Library', icon: FolderOpen, requiredPerm: 'content.read', group: 'academic' },
+    { id: 'coverage', label: 'Curriculum Coverage', icon: GitBranch, requiredPerm: 'content.read', group: 'academic' },
+    { id: 'bachelors', label: "TU B.Sc. CSIT", icon: Terminal, requiredPerm: 'content.read', group: 'academic' },
+    { id: 'academicStudio', label: 'Academic Content Studio', icon: BookOpen, requiredPerm: 'content.create', group: 'academic' },
+    { id: 'import', label: 'Content Imports & MCQs', icon: Upload, requiredPerm: 'content.create', group: 'academic' },
+    { id: 'reviews', label: 'Editorial Review', icon: FileCheck, requiredPerm: 'content.review', badge: pendingReviewCount, group: 'academic' },
+    { id: 'calendar', label: 'Academic Calendar', icon: CalendarDays, requiredPerm: 'content.read', group: 'operations' },
+    { id: 'media', label: 'Media Library', icon: FolderOpen, requiredPerm: 'content.read', group: 'operations' },
+    { id: 'contests', label: 'School Contests', icon: Trophy, requiredPerm: 'content.read', group: 'operations' },
+    { id: 'reports', label: `Reports (${errorReportsCount})`, icon: FileBarChart, requiredPerm: 'analytics.read', group: 'operations' },
+    { id: 'notifications', label: 'Admin Notifications', icon: Bell, requiredPerm: 'settings.manage', group: 'operations' },
+    { id: 'roles', label: 'Administrators & Permissions', icon: ShieldCheck, requiredPerm: 'admins.read', group: 'governance' },
     { id: 'audit', label: 'Activity & Audit Logs', icon: History, requiredPerm: 'security.audit.read', group: 'governance' },
-    { id: 'notifications', label: 'Admin Notifications', icon: Bell, requiredPerm: 'settings.manage', group: 'governance' },
-    { id: 'settings', label: 'Settings', icon: Settings, requiredPerm: 'settings.manage', group: 'governance' },
+    { id: 'settings', label: 'Platform Settings', icon: Settings, requiredPerm: 'settings.manage', group: 'settings' },
   ];
 
   const visibleItems = navItems.filter((item) => {
@@ -350,74 +352,103 @@ export function AdminShell({
   });
 
   const navGroups: Array<{ id: NavItemConfig['group']; label: string }> = [
-    { id: 'workspace', label: 'Workspace' },
-    { id: 'content', label: 'Academic content' },
-    { id: 'publishing', label: 'Publishing & quality' },
-    { id: 'governance', label: 'Governance' },
+    { id: 'command', label: 'Command Centre' },
+    { id: 'students', label: 'Student Management & Analytics' },
+    { id: 'academic', label: 'Academic Management' },
+    { id: 'operations', label: 'Platform Operations' },
+    { id: 'governance', label: 'Security & Governance' },
+    { id: 'settings', label: 'Settings' },
   ];
+  const normalizedNavigationSearch = navigationSearch.trim().toLowerCase();
+  const filteredItems = normalizedNavigationSearch
+    ? visibleItems.filter((item) => (
+        item.label.toLowerCase().includes(normalizedNavigationSearch) ||
+        item.id.toLowerCase().includes(normalizedNavigationSearch)
+      ))
+    : visibleItems;
   const meta = SECTION_META[activeTab];
   const initials = (actorName || actorEmail || 'A').charAt(0).toUpperCase();
 
   const handleSelect = (id: AdminSectionId) => {
     onSelectTab(id);
+    setNavigationSearch('');
     setMobileMenuOpen(false);
   };
 
   const renderNavList = () => (
-    <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-      {navGroups.map((group, groupIndex) => {
-        const groupItems = visibleItems.filter((item) => item.group === group.id);
-        if (groupItems.length === 0) return null;
-        return (
-          <section
-            key={group.id}
-            aria-label={group.label}
-            className={groupIndex > 0 ? 'pt-4 mt-3 border-t border-white/10' : ''}
-          >
-            <h2 className={`px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-200/70 ${sidebarCollapsed ? 'lg:sr-only' : ''}`}>
-              {group.label}
-            </h2>
-            <div className="space-y-1">
-              {groupItems.map((item) => {
-                const Icon = item.icon;
-                const active = activeTab === item.id;
-                const hasBadge = typeof item.badge === 'number' && item.badge > 0;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => handleSelect(item.id)}
-                    title={sidebarCollapsed ? item.label : undefined}
-                    aria-label={`${item.label}${hasBadge ? `, ${item.badge} pending` : ''}`}
-                    aria-current={active ? 'page' : undefined}
-                    className={`relative w-full flex items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-left text-[13px] font-medium transition-colors ${
-                      sidebarCollapsed ? 'lg:justify-center lg:px-2' : ''
-                    } ${
-                      active
-                        ? 'bg-[#2E7D32] text-white shadow-sm font-semibold'
-                        : 'text-slate-200/90 hover:bg-white/10 hover:text-white'
-                    }`}
-                  >
-                    <span className={`flex items-center gap-2.5 min-w-0 ${sidebarCollapsed ? 'lg:justify-center' : ''}`}>
-                      <Icon className="w-4 h-4 shrink-0" />
-                      <span className={sidebarCollapsed ? 'lg:sr-only truncate' : 'truncate'}>{item.label}</span>
-                    </span>
-                    {hasBadge && (
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${
-                          active ? 'bg-white/20 text-white' : 'bg-[#B4232D] text-white'
-                        } ${sidebarCollapsed ? 'lg:hidden' : ''}`}
-                      >
-                        {item.badge}
+    <div className="flex-1 min-h-0 flex flex-col px-3 py-4">
+      <label className={`relative mb-3 block ${sidebarCollapsed ? 'lg:hidden' : ''}`}>
+        <span className="sr-only">Search administration sections</span>
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-100/60" aria-hidden="true" />
+        <input
+          type="search"
+          value={navigationSearch}
+          onChange={(event) => setNavigationSearch(event.target.value)}
+          placeholder="Find a section…"
+          aria-label="Search administration sections"
+          className="h-10 w-full rounded-xl border border-white/15 bg-white/10 pl-9 pr-3 text-xs text-white placeholder:text-emerald-100/60 outline-none focus:border-emerald-300 focus:ring-2 focus:ring-emerald-300/20"
+        />
+      </label>
+      <div className="flex-1 overflow-y-auto space-y-1">
+        {navGroups.map((group, groupIndex) => {
+          const groupItems = filteredItems.filter((item) => item.group === group.id);
+          if (groupItems.length === 0) return null;
+          return (
+            <section
+              key={group.id}
+              aria-label={group.label}
+              className={groupIndex > 0 ? 'pt-4 mt-3 border-t border-white/10' : ''}
+            >
+              <h2 className={`px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-200/70 ${sidebarCollapsed ? 'lg:sr-only' : ''}`}>
+                {group.label}
+              </h2>
+              <div className="space-y-1">
+                {groupItems.map((item) => {
+                  const Icon = item.icon;
+                  const active = activeTab === item.id;
+                  const hasBadge = typeof item.badge === 'number' && item.badge > 0;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleSelect(item.id)}
+                      title={sidebarCollapsed ? item.label : undefined}
+                      aria-label={`${item.label}${hasBadge ? `, ${item.badge} pending` : ''}`}
+                      aria-current={active ? 'page' : undefined}
+                      className={`relative w-full flex items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-left text-[13px] font-medium transition-colors ${
+                        sidebarCollapsed ? 'lg:justify-center lg:px-2' : ''
+                      } ${
+                        active
+                          ? 'bg-[#2E7D32] text-white shadow-sm font-semibold'
+                          : 'text-slate-200/90 hover:bg-white/10 hover:text-white'
+                      }`}
+                    >
+                      <span className={`flex items-center gap-2.5 min-w-0 ${sidebarCollapsed ? 'lg:justify-center' : ''}`}>
+                        <Icon className="w-4 h-4 shrink-0" />
+                        <span className={sidebarCollapsed ? 'lg:sr-only truncate' : 'truncate'}>{item.label}</span>
                       </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        );
-      })}
+                      {hasBadge && (
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${
+                            active ? 'bg-white/20 text-white' : 'bg-[#B4232D] text-white'
+                          } ${sidebarCollapsed ? 'lg:hidden' : ''}`}
+                        >
+                          {item.badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
+        {filteredItems.length === 0 && (
+          <p className="px-3 py-4 text-xs leading-relaxed text-emerald-100/70" role="status">
+            No permitted sections match “{navigationSearch.trim()}”.
+          </p>
+        )}
+      </div>
     </div>
   );
 

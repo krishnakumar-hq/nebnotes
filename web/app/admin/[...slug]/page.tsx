@@ -1,11 +1,43 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { requirePrimaryAdminPage } from '../../../lib/adminPageAuth';
 import { AdminAccessGate } from '../../../components/admin/AdminAccessGate';
+import { resolveAdminSectionRoute } from '../../../lib/adminNavigationRoutes';
 import { ArrowLeft, FileQuestion } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AdminUnknownRoutePage() {
+type AdminRouteSearchParams = Record<string, string | string[] | undefined>;
+
+export default async function AdminUnknownRoutePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string[] }>;
+  searchParams?: Promise<AdminRouteSearchParams>;
+}) {
+  const [{ slug }, resolvedSearchParams] = await Promise.all([
+    params,
+    searchParams ?? Promise.resolve<AdminRouteSearchParams>({}),
+  ]);
+  const section = resolveAdminSectionRoute(slug);
+
+  if (section) {
+    // Preserve useful context parameters while making the path authoritative
+    // for the selected section. The /admin page remains the authentication gate.
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries(resolvedSearchParams)) {
+      if (key === 'tab' || value === undefined) continue;
+      if (Array.isArray(value)) {
+        for (const entry of value) query.append(key, entry);
+      } else {
+        query.set(key, value);
+      }
+    }
+    query.set('tab', section);
+    redirect(`/admin?${query.toString()}`);
+  }
+
   const hasOwnerSession = await requirePrimaryAdminPage();
   if (!hasOwnerSession) return <AdminAccessGate returnUrl="/admin" />;
 
