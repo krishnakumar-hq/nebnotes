@@ -4,7 +4,8 @@ import axe from 'axe-core';
 const portalAxeTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 async function expectPortalA11y(page: import('@playwright/test').Page, label: string) {
-  await page.addScriptTag({ content: axe.source });
+  const axeLoaded = await page.evaluate(() => Boolean((window as Window & { axe?: any }).axe));
+  if (!axeLoaded) await page.addScriptTag({ content: axe.source });
   const violations = await page.evaluate(async (tags: string[]) => {
     const axeRuntime = (window as Window & { axe?: any }).axe;
     if (!axeRuntime) throw new Error('axe-core did not initialise for portal audit.');
@@ -25,6 +26,8 @@ test('developer portal theme toggles and persists across developer routes', asyn
   await page.goto('/developer/login', { waitUntil: 'domcontentloaded' });
 
   const portal = page.locator('[data-developer-theme]');
+  await expect(portal).toHaveAttribute('data-developer-theme', 'light');
+  await expectPortalA11y(page, 'Developer login light theme');
   const toDark = page.getByRole('button', { name: 'Switch developer portal to dark theme' });
   await expect(toDark).toBeVisible();
   await toDark.click();
@@ -38,6 +41,7 @@ test('developer portal theme toggles and persists across developer routes', asyn
   await page.goto('/developer', { waitUntil: 'domcontentloaded' });
   await expect(portal).toHaveAttribute('data-developer-theme', 'dark');
   await expect(page.getByRole('button', { name: 'Switch developer portal to light theme' })).toBeVisible();
+  await expectPortalA11y(page, 'Developer authorization gate dark theme');
 
   await page.setViewportSize({ width: 320, height: 740 });
   const dimensions = await page.evaluate(() => ({
@@ -57,6 +61,8 @@ test('administrator login theme toggles and persists without changing authentica
   await page.goto('/admin/login', { waitUntil: 'domcontentloaded' });
 
   const portal = page.locator('[data-admin-theme]');
+  await expect(portal).toHaveAttribute('data-admin-theme', 'light');
+  await expectPortalA11y(page, 'Administrator login light theme');
   const toDark = page.getByRole('button', { name: 'Switch admin portal to dark theme' });
   await expect(toDark).toBeVisible();
   await toDark.click();
@@ -83,6 +89,8 @@ test('standalone administrator access-denied page honors the persisted admin the
   await page.goto('/admin/forbidden', { waitUntil: 'domcontentloaded' });
 
   const portal = page.locator('[data-admin-theme]');
+  await expect(portal).toHaveAttribute('data-admin-theme', 'light');
+  await expectPortalA11y(page, 'Administrator access-denied light theme');
   const toDark = page.getByRole('button', { name: 'Switch admin portal to dark theme' });
   await expect(toDark).toBeVisible();
   await toDark.click();
