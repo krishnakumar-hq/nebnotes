@@ -733,7 +733,12 @@ async function runTests() {
           headers: { Authorization: `Bearer ${tempToken}` },
         })
       );
-      assert.equal(activeVerify.status, 403, 'reviewer role has no Admin dashboard access');
+      assert.equal(activeVerify.status, 200, 'active REVIEWER has dashboard.view for the shared Admin Portal');
+      assert.equal(await verifyAdminPortalToken(tempToken, verifyOverride), true);
+      const activeSession = await adminSessionPost(new NextRequest('http://localhost/api/admin/session', {
+        method: 'POST', headers: { Authorization: `Bearer ${tempToken}` },
+      }));
+      assert.equal(activeSession.status, 200, 'active REVIEWER can mint a secure Admin Portal session');
 
       const revokeRes = await adminRolesDelete(
         new NextRequest('http://localhost/api/admin/roles?uid=temp-reviewer-uid', {
@@ -753,6 +758,12 @@ async function runTests() {
         })
       );
       assert.equal(revokedVerify.status, 403);
+      assert.equal(await verifyAdminPortalToken(tempToken, verifyOverride), false,
+        'revoked staff role must invalidate an existing portal session');
+      const revokedSession = await adminSessionPost(new NextRequest('http://localhost/api/admin/session', {
+        method: 'POST', headers: { Authorization: `Bearer ${tempToken}` },
+      }));
+      assert.equal(revokedSession.status, 403);
       assert.equal(mockDb.staffRoles.get('temp-reviewer-uid')?.status, 'revoked');
       console.log('PASS [8]: Role writes reject direct bypass attempts; the authoritative registry denies revoked accounts');
     }
