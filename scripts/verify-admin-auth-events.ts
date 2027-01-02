@@ -40,7 +40,15 @@ async function main() {
     assert.notEqual(auditWrite.values[5], '198.51.100.42');
     assert.equal(JSON.stringify(auditWrite.values).includes('owner@example.test'), false);
     assert.equal(JSON.stringify(auditWrite.values).includes('198.51.100.42'), false);
-    console.log('PASS: Admin login submission stores only hashed email/IP and marks anonymous identity untrusted');
+    const failureWritesBefore = writes.filter((write) => write.sql.includes('admin-login-failure')).length;
+    const reportedFailure = await recordAdminAuthEvent(new NextRequest('https://nebnotes.pages.dev/api/admin/auth-events', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.42' },
+      body: JSON.stringify({ event: 'reported_failure', email: 'owner@example.test' }),
+    }));
+    assert.equal(reportedFailure.status, 200);
+    assert.equal(writes.filter((write) => write.sql.includes('admin-login-failure')).length, failureWritesBefore,
+      'client-reported Firebase failures are audit telemetry and cannot create spoofable account lockouts');
+    console.log('PASS: Admin login submissions and client-reported failures store hashed telemetry without spoofable account lockouts');
   } finally {
     globals.__MOCK_ANALYTICS_DB__ = previousDb;
     if (previousPepper === undefined) delete process.env.ANALYTICS_PSEUDONYM_PEPPER;
