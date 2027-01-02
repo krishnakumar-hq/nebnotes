@@ -35,81 +35,48 @@ test('fresh English entry starts at the first lesson while Back restores the pre
   expect(firstStoryLesson).toBe(firstStoryLessonHref);
 
   const secondStory = lessonLinks.nth(1);
-  // Create a real, non-zero history position before navigating. The second
-  // card can already be fully visible at desktop height, in which case
-  // scrollIntoViewIfNeeded() correctly does nothing and cannot test restoration.
-  await page.evaluate(() => {
-    const scrollingElement = document.scrollingElement;
-    if (!scrollingElement) return;
-    const maxTop = Math.max(0, scrollingElement.scrollHeight - window.innerHeight);
-    scrollingElement.scrollTop = Math.min(320, maxTop);
-  });
+
+  // Let Playwright perform its normal visibility/actionability preflight first.
+  // Firefox may change the scroll position during this trial click, so the
+  // history origin must be captured afterwards, not before it.
   await secondStory.scrollIntoViewIfNeeded();
-
-  // Firefox may still be completing its scroll-into-view adjustment after the
-  // locator becomes visible. Wait for both the page coordinate and target box
-  // to remain stable for three animation frames before recording the origin.
-  // A Locator.click() performs another implicit scroll during actionability;
-  // that can change the coordinate after it was captured. Use a real pointer
-  // click at the stable, measured card center instead.
-  const stableStoryTarget = await secondStory.evaluate(async (element) => {
-    const readPosition = () => {
-      const rect = element.getBoundingClientRect();
-      return {
-        x: rect.left,
-        y: rect.top,
-        width: rect.width,
-        height: rect.height,
-        scrollY: window.scrollY,
-        viewportHeight: window.innerHeight,
-      };
-    };
-
-    let previous = readPosition();
-    let stableFrames = 0;
-    for (let frame = 0; frame < 120 && stableFrames < 3; frame += 1) {
-      await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
-      const current = readPosition();
-      const stable = Math.abs(current.x - previous.x) <= 0.5
-        && Math.abs(current.y - previous.y) <= 0.5
-        && Math.abs(current.width - previous.width) <= 0.5
-        && Math.abs(current.height - previous.height) <= 0.5
-        && Math.abs(current.scrollY - previous.scrollY) <= 0.5;
-      stableFrames = stable ? stableFrames + 1 : 0;
-      previous = current;
-    }
-    return { ...previous, stableFrames };
-  });
-
-  expect(stableStoryTarget.stableFrames).toBeGreaterThanOrEqual(3);
-  expect(stableStoryTarget.y).toBeGreaterThanOrEqual(0);
-  expect(stableStoryTarget.y + stableStoryTarget.height).toBeLessThanOrEqual(stableStoryTarget.viewportHeight);
-  expect(stableStoryTarget.scrollY).toBeGreaterThan(0);
-
-  // Use a locator click, not saved screen coordinates. Firefox can move the
-  // page between a geometry read and a later mouse action; a coordinate captured
-  // before that scroll can land on a different card. The trial click performs
-  // Playwright's normal scrolling/actionability checks first, and the real click
-  // then re-resolves the anchor's current center and uses a genuine pointer event.
   await secondStory.click({ trial: true });
-  // Firefox may adjust the page while performing the trial actionability check.
-  // Re-establish a positive history position afterwards, with the second card
-  // still fully visible, so the real locator click does not auto-scroll to a
-  // different origin before the browser records the navigation entry.
-  await secondStory.evaluate((element) => {
+
+  // When the trial click lands at the top of the list, move to a small positive
+  // scroll offset while keeping the card's centre in view. The subsequent real
+  // click uses a measured pointer coordinate, avoiding a second locator-driven
+  // auto-scroll that would otherwise change the recorded history position.
+  const listScrollY = await secondStory.evaluate((element) => {
     const scrollingElement = document.scrollingElement;
-    if (!scrollingElement) return;
+    if (!scrollingElement) return window.scrollY;
     const maxTop = Math.max(0, scrollingElement.scrollHeight - window.innerHeight);
-    scrollingElement.scrollTop = Math.min(160, maxTop);
-  });
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-  const listScrollY = await page.evaluate(() => window.scrollY);
-  const secondStoryIsFullyVisible = await secondStory.evaluate((element) => {
     const rect = element.getBoundingClientRect();
-    return rect.top >= 0 && rect.bottom <= window.innerHeight;
+    if (window.scrollY <= 0 && maxTop > 0) {
+      const centreY = rect.top + rect.height / 2;
+      const adjustment = Math.min(120, maxTop, Math.max(1, centreY - 80));
+      scrollingElement.scrollTop = Math.min(maxTop, scrollingElement.scrollTop + adjustment);
+    }
+    return window.scrollY;
   });
-  expect(secondStoryIsFullyVisible).toBe(true);
-  await secondStory.click();
+  expect(listScrollY).toBeGreaterThan(0);
+
+  const clickPoint = await secondStory.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    const visibleTop = Math.max(0, rect.top);
+    const visibleBottom = Math.min(window.innerHeight, rect.bottom);
+    if (visibleBottom <= visibleTop || rect.width <= 0) return null;
+    return {
+      x: rect.left + rect.width / 2,
+      y: visibleTop + (visibleBottom - visibleTop) / 2,
+      scrollY: window.scrollY,
+    };
+  });
+  if (!clickPoint) throw new Error('The second story card has no visible pointer target after scroll preflight.');
+  expect(clickPoint.scrollY).toBe(listScrollY);
+
+  // This is a genuine browser pointer click at the current visible position.
+  // Unlike Locator.click(), it performs no extra scroll/actionability pass.
+  await page.mouse.click(clickPoint.x, clickPoint.y);
   await expect(page).toHaveURL(/\/subjects\/g11-eng\/chapters\//);
   await expect(page.locator('h1').first()).toBeVisible({ timeout: 20_000 });
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
