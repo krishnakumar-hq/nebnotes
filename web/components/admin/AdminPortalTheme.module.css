@@ -7,6 +7,7 @@
   --admin-portal-text-muted: #64748B;
   --admin-portal-border: #E2E8F0;
   --admin-portal-input: #FFFFFF;
+  --admin-portal-focus: #2E7D32;
   min-height: 100svh;
   background: var(--admin-portal-canvas);
   color: var(--admin-portal-text);
@@ -22,6 +23,7 @@
   --admin-portal-text-muted: #B5C7BA;
   --admin-portal-border: #36493D;
   --admin-portal-input: #1D2D22;
+  --admin-portal-focus: #8FCF9B;
   background: var(--admin-portal-canvas);
   color: var(--admin-portal-text);
 }
@@ -209,12 +211,14 @@
   text-decoration-color: currentColor;
 }
 
-.root[data-admin-theme='dark'] :global(button:focus-visible),
-.root[data-admin-theme='dark'] :global(a:focus-visible),
-.root[data-admin-theme='dark'] :global(input:focus-visible),
-.root[data-admin-theme='dark'] :global(select:focus-visible),
-.root[data-admin-theme='dark'] :global(textarea:focus-visible) {
-  outline-color: #8FCF9B !important;
+.root :global(button:focus-visible),
+.root :global(a:focus-visible),
+.root :global(input:focus-visible),
+.root :global(select:focus-visible),
+.root :global(textarea:focus-visible),
+.root :global([tabindex]:focus-visible) {
+  outline: 3px solid var(--admin-portal-focus) !important;
+  outline-offset: 2px !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
