@@ -76,7 +76,11 @@ async function run() {
     new NextRequest('http://localhost/api/admin/students', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ studentKey: 'stu_aaaaaaaaaaaaaaaaaaaaaaaaaaaa', action: 'deactivate' }),
+      body: JSON.stringify({
+        studentKey: 'stu_aaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+        action: 'deactivate',
+        operationId: 'f1ca0723-5e1d-4f27-bde3-b58e62b49b72',
+      }),
     })
   );
   assert.equal(unauthStudentsPost.status, 401);
