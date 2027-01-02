@@ -4137,3 +4137,13 @@ html[data-theme="dark"] .g12-english .g12-english-section-index {
   border: 1px solid #d0a75f !important;
   color: #ffffff !important;
 }
+
+/* Animate the explicit inline flex sizing used by the collapsible curriculum rail. */
+.lesson-curriculum-sidebar {
+  transition: width 300ms ease, flex-basis 300ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lesson-curriculum-sidebar {
+    transition: none;
+  }
+}
