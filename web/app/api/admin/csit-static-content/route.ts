@@ -4,7 +4,7 @@ import { ALL_BACHELOR_COURSES } from '../../../../../shared/data/bachelors';
 import { SERVER_PROTECTED_BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors/serverProtectedResources';
 import { legacyManagedContentBlocks } from '../../../../../shared/data/managedContentBlocks';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
-import { requirePermission, logSecurityAudit } from '../../../../lib/rbacServer';
+import { requirePermission, requireAdminMutation, logSecurityAudit } from '../../../../lib/rbacServer';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 import { safeManagedAttachments } from '../../../../lib/managedContentAttachments';
 import { adminStorageDiagnostic } from '../../../../lib/adminStorageDiagnostics';
@@ -31,12 +31,15 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  // Preserve the original request bytes for server-side operation binding;
+  // the handler may parse req.json()/req.text() before the authorization step.
+  const reauthRequest = req.clone();
   const ip = getClientIp(req.headers);
   if (!limiter.check(ip)) return reply({ error: 'Too many requests.' }, 429);
   const body = await req.json().catch(() => null) as Record<string, unknown> | null;
   if (!body || !['adopt', 'visibility'].includes(String(body.action))) return reply({ error: 'Invalid action.' }, 400);
-  const auth = await requirePermission(req.headers, body.action === 'adopt' ? 'content.create' : 'content.publish', {
-    primaryOwnerOnly: true, requireReauth: true,
+  const auth = await requireAdminMutation(reauthRequest, body.action === 'adopt' ? 'content.create' : 'content.publish', {
+    primaryOwnerOnly: true,
     auditAction: 'csit_static_' + body.action, auditTarget: '/api/admin/csit-static-content',
   });
   if (!auth.authorized || !auth.uid || !auth.role) return reply({ error: auth.error || 'Forbidden', code: auth.code }, auth.status);

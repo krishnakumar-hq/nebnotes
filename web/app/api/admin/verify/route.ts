@@ -19,6 +19,9 @@ async function handleVerify(req: NextRequest) {
     );
   }
 
+  // This endpoint verifies the caller's current identity and updates only
+  // last_verified_at security telemetry for that same UID. It is not an Admin
+  // Portal content/account/settings mutation and runs during page bootstrap.
   const auth = await requirePermission(req.headers, 'dashboard.view', {
     primaryOwnerOnly: true,
     auditAction: 'admin_verify',

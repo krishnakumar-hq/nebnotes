@@ -5,6 +5,7 @@ import { GET as getManaged, POST as saveManaged } from '../web/app/api/admin/sit
 import { GET as readAcademicPackages, POST as stageAcademicPackage } from '../web/app/api/admin/academic-packages/route';
 import { POST as reviewAcademicContent } from '../web/app/api/admin/content-reviews/route';
 import { createReauthChallenge, exchangeReauthChallengeForProof } from '../web/lib/adminReauth';
+import { createAdminMutationBinding } from '../web/lib/adminMutationBinding';
 import { GET as getPublic } from '../web/app/api/public-content/route';
 import { isManagedDestination } from '../shared/data/managedSiteContent';
 import { PRIMARY_SUPER_ADMIN_EMAIL, PRIMARY_SUPER_ADMIN_UID } from '../web/lib/rbacServer';
@@ -230,6 +231,42 @@ const request = (url: string, token?: string, init: RequestInit = {}) => new Req
   ...init, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(init.headers || {}) },
 }) as any;
 
+async function withAdminMutationProof(db: MockDatabase, original: Request): Promise<Request> {
+  const binding = await createAdminMutationBinding(original);
+  const now = Math.floor(Date.now() / 1000);
+  const challenge = await createReauthChallenge({
+    db,
+    uid: PRIMARY_SUPER_ADMIN_UID,
+    ...binding,
+    baselineAuthTime: now - 10,
+    nowSeconds: now,
+  });
+  const exchanged = await exchangeReauthChallengeForProof({
+    db,
+    verified: {
+      uid: PRIMARY_SUPER_ADMIN_UID,
+      email: PRIMARY_SUPER_ADMIN_EMAIL,
+      emailVerified: true,
+      adminClaim: false,
+      claims: {
+        auth_time: now + 1,
+        firebase: {
+          sign_in_provider: 'password',
+          identities: { email: [PRIMARY_SUPER_ADMIN_EMAIL] },
+        },
+      },
+    } as any,
+    challengeId: challenge.challengeId,
+    ...binding,
+    nowSeconds: now + 2,
+  });
+  assert.equal(exchanged.ok, true, 'fresh provider authentication issues a single-use proof for the exact managed-content request');
+  if (!exchanged.ok) throw new Error(exchanged.error);
+  const headers = new Headers(original.headers);
+  headers.set('X-Admin-Reauth-Proof', exchanged.proofToken);
+  return new Request(original, { headers });
+}
+
 async function run() {
   assert.equal(isManagedDestination('note', 'subject', 'g12-sci-physics'), true);
   assert.equal(isManagedDestination('note', 'subject', 'not-a-curriculum-id'), false);
@@ -271,14 +308,31 @@ async function run() {
   const visitorDrafts = await getPublic(request('/api/public-content?destinationType=subject&destinationId=g12-sci-physics'));
   assert.deepEqual((await visitorDrafts.json() as any).items, [], 'draft content must remain private');
 
-  const create = await saveManaged(request('/api/admin/site-content', adminToken, { method: 'POST', body: JSON.stringify({ contentType: 'note', destinationType: 'subject', destinationId: 'g12-sci-physics', title: 'Managed note test', summary: 'Test summary', body: 'Published body persists.', status: 'draft' }) }));
+  const createPayload = { contentType: 'note', destinationType: 'subject', destinationId: 'g12-sci-physics', title: 'Managed note test', summary: 'Test summary', body: 'Published body persists.', status: 'draft' };
+  const createWithoutProof = await saveManaged(request('/api/admin/site-content', adminToken, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(createPayload),
+  }));
+  assert.equal(createWithoutProof.status, 403, 'a valid owner session alone cannot save even a private draft');
+  const createRequest = request('/api/admin/site-content', adminToken, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(createPayload),
+  });
+  const create = await saveManaged(await withAdminMutationProof(db, createRequest));
   const createResult = await create.json() as any;
   assert.equal(create.status, 200, `authorized admin can save a draft: ${JSON.stringify(createResult)}`);
   const draftItem = createResult.item;
   assert.equal(db.items.get(draftItem.id)?.status, 'draft');
 
-  const publish = await saveManaged(request('/api/admin/site-content', adminToken, { method: 'POST', body: JSON.stringify({ id: draftItem.id, version: 1, contentType: 'note', destinationType: 'subject', destinationId: 'g12-sci-physics', title: 'Managed note test', summary: 'Test summary', body: 'Published body persists.', status: 'published' }) }));
-  assert.equal(publish.status, 200, 'recently reauthenticated admin can publish');
+  const publishRequest = request('/api/admin/site-content', adminToken, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: draftItem.id, version: 1, contentType: 'note', destinationType: 'subject', destinationId: 'g12-sci-physics', title: 'Managed note test', summary: 'Test summary', body: 'Published body persists.', status: 'published' }),
+  });
+  const publish = await saveManaged(await withAdminMutationProof(db, publishRequest));
+  assert.equal(publish.status, 200, 'fresh proof bound to the exact content and publish transition authorizes publication');
   db.legacySchema = true;
   const publicRead = await getPublic(request('/api/public-content?destinationType=subject&destinationId=g12-sci-physics'));
   const publicItems = (await publicRead.json() as any).items;
@@ -286,8 +340,13 @@ async function run() {
   assert.equal(publicItems[0].body, 'Published body persists.');
   db.legacySchema = false;
 
-  const unpublish = await saveManaged(request('/api/admin/site-content', adminToken, { method: 'POST', body: JSON.stringify({ id: draftItem.id, version: 2, contentType: 'note', destinationType: 'subject', destinationId: 'g12-sci-physics', title: 'Managed note test', summary: 'Test summary', body: 'Published body persists.', status: 'unpublished' }) }));
-  assert.equal(unpublish.status, 200);
+  const unpublishRequest = request('/api/admin/site-content', adminToken, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: draftItem.id, version: 2, contentType: 'note', destinationType: 'subject', destinationId: 'g12-sci-physics', title: 'Managed note test', summary: 'Test summary', body: 'Published body persists.', status: 'unpublished' }),
+  });
+  const unpublish = await saveManaged(await withAdminMutationProof(db, unpublishRequest));
+  assert.equal(unpublish.status, 200, 'fresh proof bound to the exact content and unpublish transition authorizes it');
   const hiddenRead = await getPublic(request('/api/public-content?destinationType=subject&destinationId=g12-sci-physics'));
   assert.deepEqual((await hiddenRead.json() as any).items, [], 'unpublished content must not be public');
 
@@ -392,8 +451,9 @@ async function run() {
   assert.equal(invalidPackageId.status, 400, 'package detail lookup validates untrusted package IDs');
 
   const importedRecord = db.items.get(stagedResult.items[0].id)!;
-  const submitImported = await saveManaged(request('/api/admin/site-content', adminToken, {
+  const submitImportedRequest = request('/api/admin/site-content', adminToken, {
     method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       id: importedRecord.id,
       version: importedRecord.version,
@@ -409,20 +469,25 @@ async function run() {
       attachments: JSON.parse(importedRecord.attachments_json),
       blocks: JSON.parse(importedRecord.blocks_json),
     }),
-  }));
-  assert.equal(submitImported.status, 200, 'an imported draft can be submitted through the established School Content editor API');
+  });
+  const submitImported = await saveManaged(await withAdminMutationProof(db, submitImportedRequest));
+  assert.equal(submitImported.status, 200, 'an imported draft can be submitted through the established School Content editor API with exact fresh proof');
   assert.equal(db.items.get(importedRecord.id)?.status, 'needs_review');
 
-  const publishBeforeApproval = await reviewAcademicContent(request('/api/admin/content-reviews', adminToken, {
+  const publishBeforeApprovalRequest = request('/api/admin/content-reviews', adminToken, {
     method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ action: 'review', source: 'school', id: importedRecord.id, version: 2, status: 'published' }),
-  }));
+  });
+  const publishBeforeApproval = await reviewAcademicContent(await withAdminMutationProof(db, publishBeforeApprovalRequest));
   assert.equal(publishBeforeApproval.status, 409, 'the existing editorial API rejects publication before approval');
 
-  const approveImported = await reviewAcademicContent(request('/api/admin/content-reviews', adminToken, {
+  const approveImportedRequest = request('/api/admin/content-reviews', adminToken, {
     method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ action: 'review', source: 'school', id: importedRecord.id, version: 2, status: 'approved', comment: 'Package integration review test' }),
-  }));
+  });
+  const approveImported = await reviewAcademicContent(await withAdminMutationProof(db, approveImportedRequest));
   assert.equal(approveImported.status, 200, 'an imported record can be approved individually in the existing editorial review workflow');
 
   const approvedPackage = await readAcademicPackages(request('/api/admin/academic-packages?id=' + stagedResult.import.id, adminToken));
@@ -432,10 +497,12 @@ async function run() {
   const privateAfterApproval = await getPublic(request('/api/public-content?destinationType=subject&destinationId=g12-sci-physics'));
   assert.deepEqual((await privateAfterApproval.json() as any).items, [], 'approval alone does not make an imported record public');
 
-  const publishImported = await reviewAcademicContent(request('/api/admin/content-reviews', adminToken, {
+  const publishImportedRequest = request('/api/admin/content-reviews', adminToken, {
     method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ action: 'review', source: 'school', id: importedRecord.id, version: 3, status: 'published', comment: 'Explicit package record publication test' }),
-  }));
+  });
+  const publishImported = await reviewAcademicContent(await withAdminMutationProof(db, publishImportedRequest));
   assert.equal(publishImported.status, 200, 'explicit publication succeeds only after approval');
 
   const publishedPackage = await readAcademicPackages(request('/api/admin/academic-packages?id=' + stagedResult.import.id, adminToken));

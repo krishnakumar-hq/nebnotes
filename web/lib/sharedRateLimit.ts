@@ -80,3 +80,53 @@ export async function checkSharedRateLimit({
     retryAfterSeconds: Math.max(1, Math.ceil((resetAt - now) / 1000)),
   };
 }
+
+export interface SharedRateLimitStatus extends SharedRateLimitDecision {
+  requestCount: number;
+}
+
+/**
+ * Read a rate-limit bucket without incrementing it. This is used to enforce a
+ * temporary block after reported failed authentication attempts without
+ * counting successful reauthentication challenges as failures.
+ */
+export async function getSharedRateLimitStatus({
+  scope,
+  identity,
+  limit,
+  windowMs,
+  now = Date.now(),
+}: SharedRateLimitOptions): Promise<SharedRateLimitStatus> {
+  if (!scope || !identity || !Number.isInteger(limit) || limit < 1 || !Number.isInteger(windowMs) || windowMs < 1) {
+    throw new Error('Invalid shared rate-limit configuration.');
+  }
+  const db = getAnalyticsDb();
+  if (!db) throw new Error('ANALYTICS_DB binding is unavailable for shared rate limiting.');
+
+  const bucketKey = await hashRateLimitKey(scope, identity);
+  const windowStart = Math.floor(now / windowMs) * windowMs;
+  const resetAt = windowStart + windowMs;
+  const row = await db.prepare(
+    'SELECT window_start_ms, request_count FROM api_rate_limit_windows WHERE bucket_key=?1 LIMIT 1'
+  ).bind(bucketKey).first<{ window_start_ms: number; request_count: number }>();
+  const requestCount = row && Number(row.window_start_ms) === windowStart
+    ? Math.max(0, Number(row.request_count) || 0)
+    : 0;
+
+  return {
+    allowed: requestCount < limit,
+    limit,
+    resetAt,
+    retryAfterSeconds: Math.max(1, Math.ceil((resetAt - now) / 1000)),
+    requestCount,
+  };
+}
+
+/** Clear one hashed D1 bucket after a successful authentication event. */
+export async function clearSharedRateLimitBucket(scope: string, identity: string): Promise<void> {
+  if (!scope || !identity) throw new Error('Invalid shared rate-limit bucket.');
+  const db = getAnalyticsDb();
+  if (!db) throw new Error('ANALYTICS_DB binding is unavailable for shared rate limiting.');
+  const bucketKey = await hashRateLimitKey(scope, identity);
+  await db.prepare('DELETE FROM api_rate_limit_windows WHERE bucket_key=?1').bind(bucketKey).run();
+}

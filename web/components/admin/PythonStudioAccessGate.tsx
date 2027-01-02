@@ -3,9 +3,9 @@
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { LockKeyhole, ShieldCheck, AlertCircle, ArrowLeft } from 'lucide-react';
+import { LockKeyhole, ShieldCheck, AlertCircle, ArrowLeft, Chrome } from 'lucide-react';
 import { useAuth } from '../../lib/authContext';
-import { obtainOperationReauthProof, userHasPasswordCredential } from '../../lib/adminReauthClient';
+import { obtainOperationReauthProof, userHasPasswordCredential, userHasGoogleCredential } from '../../lib/adminReauthClient';
 
 export function PythonStudioAccessGate() {
   const router = useRouter();
@@ -14,9 +14,9 @@ export function PythonStudioAccessGate() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  const unlock = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!user || !password || busy) return;
+  const unlock = async (event?: FormEvent<HTMLFormElement>) => {
+    event?.preventDefault();
+    if (!user || busy || (userHasPasswordCredential(user) && !password)) return;
     setBusy(true);
     setError('');
     try {
@@ -24,6 +24,7 @@ export function PythonStudioAccessGate() {
         action: 'python_studio_unlock',
         resourceType: 'python_studio',
         resourceId: 'workspace',
+        payload: { action: 'unlock', resource: 'workspace' },
       });
       const freshToken = await user.getIdToken(true);
       const response = await fetch('/admin/python-studio/api/session', {
@@ -60,6 +61,7 @@ export function PythonStudioAccessGate() {
   };
 
   const hasPassword = userHasPasswordCredential(user);
+  const hasGoogle = userHasGoogleCredential(user);
 
   return (
     <main className="min-h-screen bg-[#F5F7F5] px-4 py-12 flex items-center justify-center">
@@ -74,7 +76,7 @@ export function PythonStudioAccessGate() {
           <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#2E7D32]">Additional security check</p>
           <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#1D1D1F]">Unlock Academic Content Studio</h1>
           <p className="mt-2 text-sm leading-6 text-[#66736A]">
-            Your Admin Portal sign-in is not enough by itself. Confirm the current administrator password to unlock this workspace for up to 30 minutes.
+            Your Admin Portal sign-in is not enough by itself. Reauthenticate with your linked password or Google account to unlock this workspace for up to 30 minutes.
           </p>
         </div>
 
@@ -84,13 +86,7 @@ export function PythonStudioAccessGate() {
           <div role="alert" className="mt-7 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
             Your administrator sign-in is no longer available. Return to the Admin Portal and sign in again.
           </div>
-        ) : !hasPassword ? (
-          <div className="mt-7 rounded-xl border border-amber-200 bg-amber-50 p-4">
-            <div className="flex items-start gap-2 text-sm font-semibold text-amber-950"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> A password credential is required</div>
-            <p className="mt-2 text-sm leading-6 text-amber-900">This account does not currently expose a linked email/password credential for step-up verification. Open Admin Profile to provision one, then return here. Google sign-in alone will not bypass this check.</p>
-            <Link href="/admin/profile" className="mt-4 inline-flex min-h-10 items-center rounded-xl bg-[#2E7D32] px-4 text-sm font-semibold text-white">Open Admin Profile</Link>
-          </div>
-        ) : (
+        ) : hasPassword ? (
           <form onSubmit={unlock} className="mt-7 space-y-4">
             <label className="block text-xs font-semibold text-[#303B33]" htmlFor="academic-content-studio-password">Current administrator password</label>
             <input
@@ -108,8 +104,22 @@ export function PythonStudioAccessGate() {
               <ShieldCheck className="h-4 w-4" />
               {busy ? 'Verifying password…' : 'Verify and unlock Academic Content Studio'}
             </button>
-            <p className="text-[11px] leading-5 text-[#78847B]">Your password is sent only to Firebase reauthentication. The Studio does not store it. The unlock proof is single-use and the session cookie is HttpOnly.</p>
+            <p className="text-[11px] leading-5 text-[#78847B]">Your credential is handled by Firebase reauthentication. The Studio does not store it. The unlock proof is single-use and the session cookie is HttpOnly.</p>
           </form>
+        ) : hasGoogle ? (
+          <div className="mt-7 space-y-4">
+            {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
+            <button type="button" onClick={() => { void unlock(); }} disabled={busy} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#C9D5CB] bg-white px-4 text-sm font-semibold text-[#1D1D1F] disabled:opacity-60">
+              <Chrome className="h-4 w-4" />{busy ? 'Verifying…' : 'Continue with Google and unlock'}
+            </button>
+            <p className="text-[11px] leading-5 text-[#78847B]">Google reauthentication is handled directly by Firebase. The unlock proof is single-use and the session cookie is HttpOnly.</p>
+          </div>
+        ) : (
+          <div className="mt-7 rounded-xl border border-amber-200 bg-amber-50 p-4">
+            <div className="flex items-start gap-2 text-sm font-semibold text-amber-950"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> Supported reauthentication required</div>
+            <p className="mt-2 text-sm leading-6 text-amber-900">Link an Email/Password or Google sign-in method in Admin Profile, then return here.</p>
+            <Link href="/admin/profile" className="mt-4 inline-flex min-h-10 items-center rounded-xl bg-[#2E7D32] px-4 text-sm font-semibold text-white">Open Admin Profile</Link>
+          </div>
         )}
       </section>
     </main>

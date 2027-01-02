@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
+import { logSecurityAudit, requirePermission, requireAdminMutation } from '../../../../lib/rbacServer';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 import { deriveStudentKey } from '../../../../lib/analytics/pseudonym';
 import {
@@ -84,6 +84,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const reauthRequest = req.clone();
   const ip = getClientIp(req.headers);
   if (!adminAnalyticsLimiter.check(ip)) {
     return NextResponse.json(
@@ -92,8 +93,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const auth = await requirePermission(req.headers, 'settings.manage', {
-    requireReauth: true,
+  const auth = await requireAdminMutation(reauthRequest, 'settings.manage', {
     auditAction: 'analytics_retention_cleanup',
     auditTarget: '/api/analytics/admin',
   });

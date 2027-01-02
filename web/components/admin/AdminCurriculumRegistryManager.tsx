@@ -6,7 +6,6 @@ import { CSIT_COURSES_SEM_1_TO_4 } from '../../../shared/data/bachelors/csitCour
 import { CSIT_COURSES_SEM_5_TO_6 } from '../../../shared/data/bachelors/csitCoursesSem5to6';
 import { CSIT_COURSES_SEM_7_TO_8 } from '../../../shared/data/bachelors/csitCoursesSem7to8';
 import { CHAPTERS, SUBJECTS } from '../../../shared/data/curriculum';
-import { obtainOperationReauthProof, type ReauthOperationBinding } from '../../lib/adminReauthClient';
 
 type Programme = 'school' | 'csit';
 type EntryType = 'subject' | 'chapter' | 'course' | 'unit';
@@ -40,7 +39,6 @@ export function AdminCurriculumRegistryManager({ user, canManage }: { user: User
   const [description, setDescription] = useState('');
   const [displayOrder, setDisplayOrder] = useState('0');
   const [status, setStatus] = useState<EntryStatus>('draft');
-  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -110,7 +108,6 @@ export function AdminCurriculumRegistryManager({ user, canManage }: { user: User
     setDescription(selectedRecord?.description || sourceDescription);
     setDisplayOrder(String(selectedRecord?.displayOrder ?? 0));
     setStatus(selectedRecord?.status || 'draft');
-    setPassword('');
   }, [programme, entryType, registryId, selectedRecord, sourceTitle, sourceDescription]);
 
   const save = async (event: React.FormEvent) => {
@@ -135,18 +132,10 @@ export function AdminCurriculumRegistryManager({ user, canManage }: { user: User
         status,
         version,
       };
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      if (status === 'published' || status === 'archived') {
-        const binding: ReauthOperationBinding = {
-          action: 'curriculum_registry_status_change',
-          resourceType: 'curriculum_registry_entry',
-          resourceId: registryId,
-          payload,
-        };
-        const proof = await obtainOperationReauthProof(user, password, binding);
-        headers['x-admin-reauth-proof'] = proof;
-      }
-      headers.Authorization = `Bearer ${await user.getIdToken(true)}`;
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${await user.getIdToken()}`,
+      };
       const response = await fetch('/api/admin/curriculum-registry', {
         method: 'POST',
         headers,
@@ -162,12 +151,10 @@ export function AdminCurriculumRegistryManager({ user, canManage }: { user: User
           : status === 'needs_review'
             ? 'Curriculum override submitted for review; it is not public yet.'
             : 'Private curriculum override draft saved.');
-      setPassword('');
       await loadItems();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'The curriculum override was not saved.');
     } finally {
-      setPassword('');
       setSaving(false);
     }
   };
@@ -239,11 +226,10 @@ export function AdminCurriculumRegistryManager({ user, canManage }: { user: User
                 <option value="draft">Private draft</option><option value="needs_review">Needs review</option><option value="published">Publish override</option><option value="archived">Archive override</option>
               </select>
             </label>
-            {(status === 'published' || status === 'archived') && <label><span className="mb-1 block text-xs font-semibold text-[#435247]">Current administrator password</span><input className={INPUT} type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="submit" disabled={saving || !registryId || !canManage || ((status === 'published' || status === 'archived') && !password)} className="rounded-lg bg-[#1D1D1F] px-4 py-2.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">{saving ? 'Saving…' : 'Save versioned registry override'}</button>
-            <button type="button" onClick={() => { setTitle(sourceTitle); setDescription(sourceDescription); setDisplayOrder('0'); setStatus('draft'); setPassword(''); }} className="rounded-lg border border-[#D6E1D7] px-4 py-2.5 text-xs font-semibold text-[#35453A]">Reset editor to source</button>
+            <button type="submit" disabled={saving || !registryId || !canManage} className="rounded-lg bg-[#1D1D1F] px-4 py-2.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">{saving ? 'Saving…' : 'Save versioned registry override'}</button>
+            <button type="button" onClick={() => { setTitle(sourceTitle); setDescription(sourceDescription); setDisplayOrder('0'); setStatus('draft'); }} className="rounded-lg border border-[#D6E1D7] px-4 py-2.5 text-xs font-semibold text-[#35453A]">Reset editor to source</button>
             <button type="button" onClick={() => void loadItems()} className="rounded-lg border border-[#D6E1D7] px-4 py-2.5 text-xs font-semibold text-[#35453A]">Refresh registry</button>
           </div>
         </form>

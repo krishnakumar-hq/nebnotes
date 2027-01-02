@@ -17,9 +17,9 @@ import {
 } from './rbac';
 import {
   consumeReauthProof,
-  hasEmailPasswordIdentity,
   type ReauthProofDiagnosticCode,
 } from './adminReauth';
+import { createAdminMutationBinding } from './adminMutationBinding';
 
 const DEFAULT_PROJECT_ID = 'nebnotes-nepal';
 export const REAUTH_MAX_AGE_SECONDS = 900; // 15 minutes
@@ -43,7 +43,8 @@ export interface StaffAuthResult {
     | 'FORBIDDEN'
     | 'PRIMARY_OWNER_REQUIRED'
     | 'ROLE_REVOKED'
-    | 'REAUTH_REQUIRED';
+    | 'REAUTH_REQUIRED'
+    | 'REAUTH_BINDING_REQUIRED';
   uid?: string;
   email?: string;
   emailVerified?: boolean;
@@ -170,11 +171,12 @@ async function fetchAuthoritativeFirestoreRole(
 
 async function lookupD1StaffRole(
   db: D1DatabaseLike | null,
-  uid: string,
-  email?: string
-): Promise<{ found: boolean; record?: StaffRoleRecord; tableMissing?: boolean }> {
-  if (!db) return { found: false };
+  uid: string
+): Promise<{ found: boolean; record?: StaffRoleRecord; tableMissing?: boolean; unavailable?: boolean }> {
+  if (!db) return { found: false, tableMissing: true };
   try {
+    // Firebase UID is the only stable identity key. Never recover an admin
+    // role by email: a deleted/recreated Firebase account may reuse an address.
     const byUid = await db
       .prepare(
         `SELECT uid, email, display_name, role, status, assigned_by_uid, assigned_at, updated_at, last_verified_at, notes
@@ -183,26 +185,12 @@ async function lookupD1StaffRole(
       .bind(uid)
       .first<StaffRoleRecord>();
 
-    if (byUid) {
-      return { found: true, record: byUid };
-    }
-
-    if (email) {
-      const byEmail = await db
-        .prepare(
-          `SELECT uid, email, display_name, role, status, assigned_by_uid, assigned_at, updated_at, last_verified_at, notes
-           FROM staff_roles WHERE LOWER(email) = LOWER(?1) LIMIT 1`
-        )
-        .bind(email)
-        .first<StaffRoleRecord>();
-      if (byEmail) {
-        return { found: true, record: byEmail };
-      }
-    }
-
+    if (byUid) return { found: true, record: byUid };
     return { found: false };
-  } catch {
-    return { found: false, tableMissing: true };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (/no such table:\s*staff_roles/i.test(message)) return { found: false, tableMissing: true };
+    return { found: false, unavailable: true };
   }
 }
 
@@ -257,7 +245,7 @@ export async function resolveStaffRole(
   }
 
   // 2. Trusted server-controlled D1 staff_roles registry
-  const d1Lookup = await lookupD1StaffRole(db, verified.uid, verified.email);
+  const d1Lookup = await lookupD1StaffRole(db, verified.uid);
   if (d1Lookup.found && d1Lookup.record) {
     if (d1Lookup.record.status !== 'active') {
       return { role: null, revoked: true, isPrimarySuperAdmin: false };
@@ -267,12 +255,8 @@ export async function resolveStaffRole(
     }
   }
 
-  // 3. Trusted Firebase Custom Claims (signed inside JWT by Firebase Admin SDK)
-  if (verified.roleClaim && isValidStaffRole(verified.roleClaim)) {
-    return { role: verified.roleClaim, isPrimarySuperAdmin: false };
-  }
-
-  // 4. Dedicated Developer allowlists (isolated from Admin allowlists)
+  // A separately configured Developer allowlist remains a distinct trusted
+  // server-side grant; it is not inherited from a Firebase admin claim.
   const devUids = parseCsvEnv(options?.developerUidsEnv ?? readEnvVar('DEVELOPER_UIDS'));
   if (devUids.includes(verified.uid)) {
     return { role: 'DEVELOPER', isPrimarySuperAdmin: false };
@@ -284,42 +268,18 @@ export async function resolveStaffRole(
     return { role: 'DEVELOPER', isPrimarySuperAdmin: false };
   }
 
-  // 5. Legacy admin fallback (migration bridge) -> maps to CONTENT_ADMIN, never SUPER_ADMIN
-  if (verified.adminClaim || verified.roleClaim === 'admin') {
-    return { role: 'CONTENT_ADMIN', isPrimarySuperAdmin: false };
+  // Non-owner staff authorization fails closed when the authoritative D1
+  // registry is unavailable, unmigrated, or has no UID record. Never revive a
+  // deleted/revoked role from stale Firebase claims or legacy email allowlists.
+  if (!db || d1Lookup.tableMissing || d1Lookup.unavailable || !d1Lookup.found) {
+    return { role: null, isPrimarySuperAdmin: false };
   }
 
-  const adminUids = parseCsvEnv(options?.adminUidsEnv ?? readEnvVar('ADMIN_UIDS'));
-  if (adminUids.includes(verified.uid)) {
-    return { role: 'CONTENT_ADMIN', isPrimarySuperAdmin: false };
-  }
-
-  const adminEmails = parseCsvEnv(options?.adminEmailsEnv ?? readEnvVar('ADMIN_EMAILS')).map((e) =>
-    e.toLowerCase()
-  );
-  if (verified.email && adminEmails.includes(verified.email.toLowerCase())) {
-    return { role: 'CONTENT_ADMIN', isPrimarySuperAdmin: false };
-  }
-
-  // 6. Locked Firestore users/{uid}.role === 'admin' fallback -> maps to CONTENT_ADMIN
-  if (!options?.skipFirestoreFallback) {
-    try {
-      const fsRole = await fetchAuthoritativeFirestoreRole(
-        verified.uid,
-        idToken,
-        projectId,
-        fetchImpl
-      );
-      if (fsRole === 'admin') {
-        return { role: 'CONTENT_ADMIN', isPrimarySuperAdmin: false };
-      }
-    } catch {
-      // Ignore network errors and fall through to deny
-    }
-  }
-
+  // D1 is the authoritative source for all non-owner staff roles. The dedicated
+  // Developer allowlist above is the only intentionally separate server grant.
   return { role: null, isPrimarySuperAdmin: false };
 }
+
 
 /**
  * Resolve an optional per-staff permission profile. Profiles can only narrow the
@@ -562,6 +522,30 @@ export async function requirePermission(
   const reauthProof = (headers.get('x-admin-reauth-proof') || '').trim();
 
   if (options?.requireReauth || options?.requireReauthProof) {
+    const binding = options?.reauthBinding;
+    if (
+      !binding?.action?.trim() ||
+      !binding.resourceType?.trim() ||
+      typeof binding.resourceId !== 'string' ||
+      !binding.resourceId.trim() ||
+      !binding.payloadHash?.trim() ||
+      binding.payloadHash.trim() === '*'
+    ) {
+      return {
+        authorized: false,
+        status: 503,
+        code: 'REAUTH_BINDING_REQUIRED',
+        diagnosticCode: 'REAUTH_STORAGE_UNAVAILABLE',
+        uid: verified.uid,
+        email: verified.email,
+        role: resolved.role,
+        permissions: effectivePermissions,
+        isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
+        authTime,
+        idToken,
+        error: 'This sensitive operation has no exact server-side resource and payload binding. The change was blocked.',
+      };
+    }
     if (reauthProof) {
       const proofDb = options?.dbOverride !== undefined ? options.dbOverride : getAnalyticsDb();
       if (!proofDb) {
@@ -656,7 +640,10 @@ export async function requirePermission(
           error: proofFailure.error,
         };
       }
-    } else if (options?.requireReauthProof) {
+    } else {
+      // Every route that opts into reauthentication requires a fresh,
+      // server-verified, single-use Firebase password proof. A recent sign-in,
+      // getIdToken(true), or a client-only modal is not sufficient evidence.
       return {
         authorized: false,
         status: 403,
@@ -668,35 +655,7 @@ export async function requirePermission(
         isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
         authTime,
         idToken,
-        error: 'Fresh current-password verification is required before committing this change.',
-      };
-    } else if (!authTime || nowSec - authTime > REAUTH_MAX_AGE_SECONDS) {
-      return {
-        authorized: false,
-        status: 403,
-        code: 'REAUTH_REQUIRED',
-        uid: verified.uid,
-        email: verified.email,
-        role: resolved.role,
-        permissions: effectivePermissions,
-        isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
-        authTime,
-        idToken,
-        error: 'Recent reauthentication is required for this sensitive operation.',
-      };
-    } else if (!hasEmailPasswordIdentity(verified) && options?.reauthBinding) {
-      return {
-        authorized: false,
-        status: 403,
-        code: 'REAUTH_REQUIRED',
-        uid: verified.uid,
-        email: verified.email,
-        role: resolved.role,
-        permissions: effectivePermissions,
-        isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
-        authTime,
-        idToken,
-        error: 'A password credential is required for administrative mutations.',
+        error: 'Fresh provider reauthentication is required before committing this change.',
       };
     }
   }
@@ -713,4 +672,51 @@ export async function requirePermission(
     authTime,
     idToken,
   };
+}
+
+/**
+ * Server-side guard for every Admin Portal mutation.
+ *
+ * The binding is derived from the actual incoming Request, not from client
+ * supplied intent headers. This ensures the one-use password proof is tied to
+ * the exact method, endpoint, query parameters, resource reference and bytes
+ * that the server is about to process.
+ */
+export async function requireAdminMutation(
+  request: Request,
+  permission: Permission,
+  options?: Parameters<typeof requirePermission>[2]
+): Promise<StaffAuthResult> {
+  // Bearer authentication is the primary API credential, but reject explicit
+  // cross-origin browser writes as defense in depth. Missing Origin is allowed
+  // for trusted non-browser service/test clients that still need a valid token
+  // and single-use password proof.
+  const requestUrl = new URL(request.url);
+  const origin = request.headers.get('origin');
+  const fetchSite = (request.headers.get('sec-fetch-site') || '').toLowerCase();
+  let invalidOrigin = false;
+  if (origin) {
+    try {
+      invalidOrigin = new URL(origin).origin !== requestUrl.origin;
+    } catch {
+      invalidOrigin = true;
+    }
+  }
+  if (invalidOrigin || fetchSite === 'cross-site') {
+    return {
+      authorized: false,
+      status: 403,
+      code: 'FORBIDDEN',
+      error: 'Cross-origin administrative changes are not permitted.',
+    };
+  }
+
+  const reauthBinding = await createAdminMutationBinding(request);
+  return requirePermission(request.headers, permission, {
+    ...options,
+    requireReauth: true,
+    requireReauthProof: true,
+    reauthBinding,
+    reauthBindingFallbacks: [],
+  });
 }

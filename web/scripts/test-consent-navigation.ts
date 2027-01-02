@@ -133,7 +133,7 @@ const adminLayout = read('web/app/admin/layout.tsx');
 const adminDashboard = read('web/app/admin/AdminDashboardClient.tsx');
 const adminShell = read('web/components/admin/AdminShell.tsx');
 const adminProfile = read('web/app/admin/profile/AdminProfileClient.tsx');
-assert.ok(adminLayout.includes('<AdminPortalNavigationGuard>{children}</AdminPortalNavigationGuard>'), 'all admin routes use the exit guard');
+assert.ok(adminLayout.includes('<AdminPortalNavigationGuard>') && adminLayout.includes('<AdminMutationReauthProvider>{children}</AdminMutationReauthProvider>') && adminLayout.includes('</AdminPortalNavigationGuard>'), 'all admin routes are wrapped by both the exit guard and server-enforced mutation reauthentication provider');
 assert.ok(adminGuard.includes("const STUDENT_PORTAL_PATH = '/dashboard'") && adminGuard.includes('router.replace(STUDENT_PORTAL_PATH)'), 'confirmed exit opens the student dashboard');
 assert.ok(adminGuard.includes('Your account will remain signed in') && !adminGuard.includes('signOutUser'), 'portal exit never signs out the Firebase account');
 assert.ok(adminGuard.includes("fetch('/api/admin/session'") && adminGuard.includes("method: 'DELETE'") && adminGuard.includes('keepalive: true'), 'portal exit clears only the admin cookie before leaving');

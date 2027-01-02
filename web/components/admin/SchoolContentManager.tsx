@@ -6,7 +6,8 @@ import dynamic from 'next/dynamic';
 import {
   type User,
 } from 'firebase/auth';
-import { obtainOperationReauthProof, userHasPasswordCredential } from '../../lib/adminReauthClient';
+import { obtainOperationReauthProof, userHasPasswordCredential, userHasGoogleCredential } from '../../lib/adminReauthClient';
+import { createAdminMutationBinding, type AdminMutationBinding } from '../../lib/adminMutationBinding';
 import {
   AlertCircle,
   ArrowUpRight,
@@ -199,6 +200,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
   const [reauthBusy, setReauthBusy] = useState(false);
   const [reauthError, setReauthError] = useState<string | null>(null);
   const [pendingActionLabel, setPendingActionLabel] = useState('complete this action');
+  const [pendingReauthBinding, setPendingReauthBinding] = useState<AdminMutationBinding | null>(null);
   const editorRef = useRef<HTMLTextAreaElement | null>(null);
   const editorSelectionRef = useRef<{ start: number; end: number }>({ start: 0, end: 0 });
   const textEditorRefs = useRef<Map<string, HTMLTextAreaElement>>(new Map());
@@ -211,6 +213,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
   const academicDestinationRef = useRef<{ type: 'subject' | 'chapter'; id: string } | null>(null);
 
   const canUsePassword = userHasPasswordCredential(user);
+  const canUseGoogle = userHasGoogleCredential(user);
 
   const destinationOptions = useMemo(() => {
     if (contentType === 'notice') return [{ id: 'notice-board', label: 'Notice Board' }];
@@ -360,8 +363,9 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
     setContentType(next);
   };
 
-  const showReauthentication = (actionLabel: string, retry: ReauthAction) => {
+  const showReauthentication = (actionLabel: string, retry: ReauthAction, binding: AdminMutationBinding) => {
     setPendingActionLabel(actionLabel);
+    setPendingReauthBinding(binding);
     pendingActionRef.current = retry;
     setReauthPassword('');
     setReauthError(null);
@@ -384,13 +388,12 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
     setReauthBusy(true);
     setReauthError(null);
     try {
-      const proofToken = await obtainOperationReauthProof(user, reauthPassword, {
-        action: pendingActionLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 60) || 'managed_site_content_mutation',
-        resourceType: 'school_content',
-        resourceId: '*',
-      });
+      const binding = pendingReauthBinding;
+      if (!binding) throw new Error('The pending content change is no longer available. Please retry.');
+      const proofToken = await obtainOperationReauthProof(user, reauthPassword, binding);
       const retry = pendingActionRef.current;
       pendingActionRef.current = null;
+      setPendingReauthBinding(null);
       setReauthOpen(false);
       setReauthPassword('');
       if (retry) await retry(proofToken);
@@ -401,6 +404,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
         : cause instanceof Error ? cause.message : 'Reauthentication could not be completed.';
       setReauthError(message);
     } finally {
+      setReauthPassword('');
       setReauthBusy(false);
     }
   };
@@ -409,9 +413,9 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
     try {
       await action();
     } catch (cause) {
-      const errorObject = cause as { code?: string; message?: string };
-      if (errorObject.code === 'REAUTH_REQUIRED') {
-        showReauthentication(label, action);
+      const errorObject = cause as { code?: string; message?: string; reauthBinding?: AdminMutationBinding };
+      if (errorObject.code === 'REAUTH_REQUIRED' && errorObject.reauthBinding) {
+        showReauthentication(label, action, errorObject.reauthBinding);
         return;
       }
       setError(errorObject.message || 'The operation could not be completed.');
@@ -619,16 +623,30 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
 
   const saveRequest = async (payload: Record<string, unknown>, proofToken?: string) => {
     const token = await user.getIdToken();
-    const response = await fetch('/api/admin/site-content', {
+    const body = JSON.stringify(payload);
+    const request = new Request(new URL('/api/admin/site-content', window.location.origin), {
       method: 'POST',
-      headers: {
-        Authorization: 'Bearer ' + token,
-        'Content-Type': 'application/json',
-        ...(proofToken ? { 'X-Admin-Reauth-Proof': proofToken } : {}),
-      },
-      body: JSON.stringify(payload),
+      headers: { 'Content-Type': 'application/json' },
+      body,
     });
-    const data = await parseApiResponse<{ item: ManagedSiteContent }>(response);
+    const reauthBinding = await createAdminMutationBinding(request);
+    const headers = new Headers(request.headers);
+    headers.set('Authorization', 'Bearer ' + token);
+    if (proofToken) headers.set('X-Admin-Reauth-Proof', proofToken);
+    const response = await fetch(new Request(request, { headers, cache: 'no-store' as RequestCache }));
+    let data: { item: ManagedSiteContent };
+    try {
+      data = await parseApiResponse<{ item: ManagedSiteContent }>(response);
+    } catch (cause) {
+      const errorObject = cause as { code?: string; message?: string };
+      if (errorObject.code === 'REAUTH_REQUIRED') {
+        throw Object.assign(new Error(errorObject.message || 'Fresh password confirmation is required.'), {
+          code: 'REAUTH_REQUIRED',
+          reauthBinding,
+        });
+      }
+      throw cause;
+    }
     setSelectedId(data.item.id);
     setVersion(data.item.version);
     setStatus(data.item.status);
@@ -1721,7 +1739,7 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
           <section role="dialog" aria-modal="true" aria-labelledby="managed-reauth-title" className="w-full max-w-md rounded-2xl border border-[#E5E5EA] bg-white p-5 shadow-2xl sm:p-6">
             <div className="flex items-start gap-3">
               <span className="rounded-xl bg-amber-50 p-2 text-amber-800"><ShieldCheck className="h-5 w-5" /></span>
-              <div><h2 id="managed-reauth-title" className="text-lg font-bold text-[#1D1D1F]">Confirm it’s you</h2><p className="mt-1 text-sm leading-6 text-[#53645A]">Your security session is older than 15 minutes. Reauthenticate to {pendingActionLabel}. Your content will be retried automatically after verification.</p></div>
+              <div><h2 id="managed-reauth-title" className="text-lg font-bold text-[#1D1D1F]">Confirm it’s you</h2><p className="mt-1 text-sm leading-6 text-[#53645A]">Reauthenticate with your linked password or Google account to {pendingActionLabel}. This confirmation applies only to the exact content change being submitted.</p></div>
             </div>
             {reauthError ? <p role="alert" className="mt-4 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">{reauthError}</p> : null}
             {canUsePassword ? (
@@ -1731,12 +1749,16 @@ export function SchoolContentManager({ user, canCreate, canEdit, canPublish, ini
                 </label>
                 <button type="submit" disabled={reauthBusy || !reauthPassword} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#2E7D32] px-4 text-sm font-semibold text-white disabled:opacity-50">{reauthBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />} Reauthenticate and continue</button>
               </form>
+            ) : canUseGoogle ? (
+              <button type="button" onClick={() => { void reauthenticate(); }} disabled={reauthBusy} className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#D2D2D7] bg-white px-4 text-sm font-semibold text-[#1D1D1F] disabled:opacity-50">
+                <ShieldCheck className="h-4 w-4" />{reauthBusy ? 'Verifying…' : 'Continue with Google'}
+              </button>
             ) : (
               <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
-                Google-only accounts must provision a password credential in <Link href="/admin/profile#password-security" className="font-semibold underline">Admin Profile</Link> before committing changes.
+                Link an Email/Password or Google sign-in method in <Link href="/admin/profile#password-security" className="font-semibold underline">Admin Profile</Link> before committing changes.
               </div>
             )}
-            <button type="button" onClick={() => { pendingActionRef.current = null; setReauthOpen(false); setReauthError(null); }} disabled={reauthBusy} className="mt-3 min-h-10 w-full rounded-lg px-4 text-xs font-semibold text-[#6E6E73] hover:bg-[#F5F5F7] disabled:opacity-50">Cancel</button>
+            <button type="button" onClick={() => { pendingActionRef.current = null; setPendingReauthBinding(null); setReauthPassword(''); setReauthOpen(false); setReauthError(null); }} disabled={reauthBusy} className="mt-3 min-h-10 w-full rounded-lg px-4 text-xs font-semibold text-[#6E6E73] hover:bg-[#F5F5F7] disabled:opacity-50">Cancel</button>
           </section>
         </div>
       ) : null}

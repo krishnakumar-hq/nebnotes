@@ -44,16 +44,13 @@ service cloud.firestore {
       return isSignedIn() && request.auth.token.email_verified == true;
     }
 
+    // Firestore rules cannot query the authoritative D1 staff_roles registry
+    // or perform Firebase token revocation checks. Therefore only the immutable
+    // primary owner may use the legacy direct-read admin exception. All other
+    // staff must read managed content through Admin APIs, which re-check D1
+    // authorization on every request.
     function isAdmin() {
-      return isEmailVerified()
-        && (
-          request.auth.token.admin == true
-          || request.auth.token.role == 'admin'
-          || (
-            exists(/databases/$(database)/documents/users/$(request.auth.uid))
-            && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
-          )
-        );
+      return isPrimarySuperAdmin();
     }
 
     function hasOnlyAllowedUserKeys(data) {
@@ -275,8 +272,10 @@ service cloud.firestore {
             || (isEmailVerified() && isStudentAccountActive() && resource.data.unitNumber is int && resource.data.unitNumber >= 2)
           )
         );
-      allow create, update: if isAdmin() && isValidBachelorContent(request.resource.data);
-      allow delete: if isAdmin();
+      // Managed content is written through the server-side Admin API, which
+      // verifies a fresh one-use Firebase password proof. Firestore client
+      // writes would bypass that D1-backed authorization boundary.
+      allow create, update, delete: if false;
     }
 
     // Default deny for all other collections

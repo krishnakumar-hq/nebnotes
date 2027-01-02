@@ -6,6 +6,7 @@ import {
   exchangeReauthChallengeForProof,
   consumeReauthProof,
   hasEmailPasswordIdentity,
+  hasSupportedReauthIdentity,
 } from '../web/lib/adminReauth';
 import {
   PRIMARY_SUPER_ADMIN_UID,
@@ -284,9 +285,13 @@ async function run() {
   assert.equal(staleEx.ok, false);
   assert.equal(staleEx.code, 'REAUTH_STALE_AUTH_TIME');
 
-  // 6. Google-only account without password identity is rejected
+  // 6. Google-only accounts use Firebase provider-native reauthentication.
   const googleOnlyToken = makeVerifiedToken({ signInProvider: 'google.com', hasEmailIdentity: false, authTime: nowSec + 1 });
   assert.equal(hasEmailPasswordIdentity(googleOnlyToken), false);
+  assert.equal(hasSupportedReauthIdentity(googleOnlyToken), true);
+  const googlePrimaryWithLinkedPassword = makeVerifiedToken({ signInProvider: 'google.com', hasEmailIdentity: true, authTime: nowSec + 1 });
+  assert.equal(hasSupportedReauthIdentity(googlePrimaryWithLinkedPassword), true,
+    'A linked Email/Password credential must remain usable when Google was the last primary sign-in provider.');
   const googleEx = await exchangeReauthChallengeForProof({
     db,
     verified: googleOnlyToken,
@@ -296,8 +301,8 @@ async function run() {
     resourceId: 'ch1',
     nowSeconds: nowSec + 1,
   });
-  assert.equal(googleEx.ok, false);
-  assert.equal(googleEx.code, 'PASSWORD_CREDENTIAL_REQUIRED');
+  assert.equal(googleEx.ok, true, 'Fresh Google provider authentication should yield an operation proof.');
+  if (!googleEx.ok) throw new Error('Fresh Google provider proof was not issued.');
 
   // 7. Expired proof is rejected
   const ch3 = await createReauthChallenge({
@@ -334,58 +339,18 @@ async function run() {
   const noProofRes = await requirePermission(headersNoProof, 'content.publish', {
     primaryOwnerOnly: true,
     requireReauthProof: true,
+    reauthBinding: {
+      action: 'site_content_publish',
+      resourceType: 'school_content',
+      resourceId: 'doc_1',
+      payloadHash: 'hash_no_proof',
+    },
     dbOverride: db,
     verifyTokenOverride: async () => makeVerifiedToken({ authTime: nowSec }),
     nowSeconds: nowSec,
   });
   assert.equal(noProofRes.authorized, false);
   assert.equal(noProofRes.code, 'REAUTH_REQUIRED');
-
-  // 8b. A still-open pre-deployment Support Centre tab may submit one of the
-  // old label-derived actions. Only the explicit support alias is accepted.
-  const legacySupportChallenge = await createReauthChallenge({
-    db,
-    uid: PRIMARY_SUPER_ADMIN_UID,
-    action: 'send_student_support_reply',
-    resourceType: 'admin_portal',
-    resourceId: '*',
-    baselineAuthTime: nowSec - 10,
-    nowSeconds: nowSec,
-  });
-  const legacySupportProof = await exchangeReauthChallengeForProof({
-    db,
-    verified: makeVerifiedToken({ authTime: nowSec + 1 }),
-    challengeId: legacySupportChallenge.challengeId,
-    action: 'send_student_support_reply',
-    resourceType: 'admin_portal',
-    resourceId: '*',
-    nowSeconds: nowSec + 2,
-  });
-  assert.equal(legacySupportProof.ok, true, 'Legacy support client should be able to complete fresh password verification.');
-  if (!legacySupportProof.ok) throw new Error('Legacy support proof was not issued.');
-  const legacySupportAuth = await requirePermission(
-    new Headers({
-      Authorization: 'Bearer a.b.c',
-      'X-Admin-Reauth-Proof': legacySupportProof.proofToken,
-    }),
-    'students.support',
-    {
-      primaryOwnerOnly: true,
-      requireReauthProof: true,
-      reauthBinding: {
-        action: 'support_ticket_mutate',
-        resourceType: 'student_support_ticket',
-        resourceId: '*',
-      },
-      reauthBindingFallbacks: [
-        { action: 'send_student_support_reply', resourceType: 'admin_portal', resourceId: '*' },
-      ],
-      dbOverride: db,
-      verifyTokenOverride: async () => makeVerifiedToken({ authTime: nowSec + 1 }),
-      nowSeconds: nowSec + 3,
-    }
-  );
-  assert.equal(legacySupportAuth.authorized, true, 'A fresh proof from the exact legacy Support Centre reply action should be accepted.');
 
   // A missing migration/table for the one-use proof store must fail closed with
   // a clear 503 diagnostic instead of bubbling into a generic server error.
@@ -394,7 +359,8 @@ async function run() {
     uid: PRIMARY_SUPER_ADMIN_UID,
     action: 'support_ticket_mutate',
     resourceType: 'student_support_ticket',
-    resourceId: '*',
+    resourceId: 'ticket_123',
+    payloadHash: 'support_ticket_payload_hash',
     baselineAuthTime: nowSec - 10,
     nowSeconds: nowSec + 4,
   });
@@ -404,7 +370,8 @@ async function run() {
     challengeId: unavailableStorageChallenge.challengeId,
     action: 'support_ticket_mutate',
     resourceType: 'student_support_ticket',
-    resourceId: '*',
+    resourceId: 'ticket_123',
+    payloadHash: 'support_ticket_payload_hash',
     nowSeconds: nowSec + 6,
   });
   assert.equal(unavailableStorageProof.ok, true);
@@ -430,7 +397,8 @@ async function run() {
       reauthBinding: {
         action: 'support_ticket_mutate',
         resourceType: 'student_support_ticket',
-        resourceId: '*',
+        resourceId: 'ticket_123',
+        payloadHash: 'support_ticket_payload_hash',
       },
       dbOverride: unavailableProofDb,
       verifyTokenOverride: async () => makeVerifiedToken({ authTime: nowSec + 5 }),
@@ -441,65 +409,33 @@ async function run() {
   assert.equal(unavailableStorageAuth.status, 503);
   assert.equal(unavailableStorageAuth.diagnosticCode, 'REAUTH_STORAGE_UNAVAILABLE');
 
-  const unrelatedSupportChallenge = await createReauthChallenge({
-    db,
-    uid: PRIMARY_SUPER_ADMIN_UID,
-    action: 'old_unrelated_admin_action',
-    resourceType: 'admin_portal',
-    resourceId: '*',
-    nowSeconds: nowSec,
-  });
-  const unrelatedSupportProof = await exchangeReauthChallengeForProof({
-    db,
-    verified: makeVerifiedToken({ authTime: nowSec + 1 }),
-    challengeId: unrelatedSupportChallenge.challengeId,
-    action: 'old_unrelated_admin_action',
-    resourceType: 'admin_portal',
-    resourceId: '*',
-    nowSeconds: nowSec + 2,
-  });
-  assert.equal(unrelatedSupportProof.ok, true);
-  if (unrelatedSupportProof.ok) {
-    const unrelatedSupportAuth = await requirePermission(
-      new Headers({
-        Authorization: 'Bearer a.b.c',
-        'X-Admin-Reauth-Proof': unrelatedSupportProof.proofToken,
-      }),
-      'students.support',
-      {
-        primaryOwnerOnly: true,
-        requireReauthProof: true,
-        reauthBinding: {
-          action: 'support_ticket_mutate',
-          resourceType: 'student_support_ticket',
-          resourceId: '*',
-        },
-        reauthBindingFallbacks: [
-          { action: 'send_student_support_reply', resourceType: 'admin_portal', resourceId: '*' },
-        ],
-        dbOverride: db,
-        verifyTokenOverride: async () => makeVerifiedToken({ authTime: nowSec + 1 }),
-        nowSeconds: nowSec + 3,
-      }
-    );
-    assert.equal(unrelatedSupportAuth.authorized, false, 'Arbitrary admin_portal proofs must not pass the support allow-list.');
-    assert.equal(unrelatedSupportAuth.diagnosticCode, 'REAUTH_PROOF_ACTION_MISMATCH', 'rejected proofs expose a safe diagnostic code without weakening authorization.');
-  }
-
   // 9. Super Admin has all permissions including ACADEMIC_ADMIN coverage
   assert.equal(hasPermission('SUPER_ADMIN', 'settings.manage'), true);
   assert.equal(hasPermission('ACADEMIC_ADMIN', 'admins.manage'), false);
   assert.equal(hasPermission('STUDENT', 'dashboard.view'), false);
 
-  // 10. Source checks: no Google popup reauth fallback in ReauthModal, SchoolContentManager, AdminCalendarManager
+  // 10. Source checks: every reauthentication UI supports the linked provider.
   const govPanels = fs.readFileSync(path.resolve('web/components/admin/AdminGovernancePanels.tsx'), 'utf8');
   const schoolMgr = fs.readFileSync(path.resolve('web/components/admin/SchoolContentManager.tsx'), 'utf8');
   const calMgr = fs.readFileSync(path.resolve('web/components/admin/AdminCalendarManager.tsx'), 'utf8');
-  assert.equal(govPanels.includes('reauthenticateWithPopup'), false);
-  assert.equal(schoolMgr.includes('reauthenticateWithPopup'), false);
-  assert.equal(calMgr.includes('reauthenticateWithPopup'), false);
+  const mutationProvider = fs.readFileSync(path.resolve('web/components/admin/AdminMutationReauthProvider.tsx'), 'utf8');
+  const reauthClient = fs.readFileSync(path.resolve('web/lib/adminReauthClient.ts'), 'utf8');
+  assert.match(govPanels, /userHasGoogleCredential/);
+  assert.match(schoolMgr, /userHasGoogleCredential/);
+  assert.match(calMgr, /userHasGoogleCredential/);
+  assert.match(mutationProvider, /userHasGoogleCredential/);
+  assert.ok(
+    reauthClient.includes('const googleReauthPromise = hasPassword') &&
+    reauthClient.includes(': reauthenticateWithPopup(user, new GoogleAuthProvider());'),
+    'Google-only accounts must start provider-native popup reauthentication before asynchronous challenge work.'
+  );
+  assert.ok(
+    reauthClient.indexOf('const googleReauthPromise') < reauthClient.indexOf("const challengeRes = await fetch('/api/admin/reauth/challenge'"),
+    'Google provider reauthentication must begin before awaiting the challenge request so browser user activation is preserved.'
+  );
+  assert.match(reauthClient, /await googleReauthPromise/);
 
-  console.log('PASS: Operation-bound password reauth proofs, replay/expiry/cross-op/Google-only blocks, RBAC, and UI checks passed.');
+  console.log('PASS: Operation-bound Firebase provider proofs, replay/expiry/cross-operation checks, RBAC, and UI checks passed.');
 }
 
 void run();

@@ -11,7 +11,7 @@ import {
 import { CHAPTERS, SUBJECTS } from '../../../../../shared/data/curriculum';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { createSecureId } from '../../../../lib/secureIds';
-import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
+import { logSecurityAudit, requirePermission, requireAdminMutation } from '../../../../lib/rbacServer';
 import { recordAdminActivity } from '../../../../lib/adminActivity';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 
@@ -196,6 +196,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  // Preserve the original request bytes for server-side operation binding;
+  // the handler may parse req.json()/req.text() before the authorization step.
+  const reauthRequest = req.clone();
   if (!limiter.check(getClientIp(req.headers))) return jsonError('Too many curriculum registry changes.', 429);
   const raw = await req.json().catch(() => null) as Record<string, unknown> | null;
   if (!raw || Array.isArray(raw)) return jsonError('A valid curriculum registry payload is required.', 400);
@@ -227,15 +230,8 @@ export async function POST(req: NextRequest) {
     version: Number(version ?? 0),
   };
   const publishOrArchive = normalized.status === 'published' || normalized.status === 'archived';
-  const auth = await requirePermission(req.headers, publishOrArchive ? 'content.publish' : 'content.edit', {
+  const auth = await requireAdminMutation(reauthRequest, publishOrArchive ? 'content.publish' : 'content.edit', {
     primaryOwnerOnly: true,
-    requireReauthProof: publishOrArchive,
-    reauthBinding: publishOrArchive ? {
-      action: 'curriculum_registry_status_change',
-      resourceType: 'curriculum_registry_entry',
-      resourceId: registryId,
-      payloadHash: await hashPayload(normalized),
-    } : undefined,
     auditAction: publishOrArchive ? 'curriculum_registry_status_change' : 'curriculum_registry_save',
     auditTarget: '/api/admin/curriculum-registry',
   });

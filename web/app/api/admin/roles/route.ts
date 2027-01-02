@@ -6,6 +6,7 @@ import {
   PRIMARY_SUPER_ADMIN_EMAIL,
   PRIMARY_SUPER_ADMIN_UID,
   requirePermission,
+  requireAdminMutation,
   type StaffRoleRecord,
 } from '../../../../lib/rbacServer';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
@@ -147,9 +148,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Too many requests.' }, { status: 429, headers: NO_STORE_HEADERS });
   }
 
-  const auth = await requirePermission(req.headers, 'admins.manage', {
+  const auth = await requireAdminMutation(req, 'admins.manage', {
     primaryOwnerOnly: true,
-    requireReauth: true,
     auditAction: 'staff_role_assign',
     auditTarget: '/api/admin/roles',
   });
@@ -281,14 +281,14 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  const reauthRequest = req.clone();
   const ip = getClientIp(req.headers);
   if (!rolesLimiter.check(ip)) {
     return NextResponse.json({ error: 'Too many requests.' }, { status: 429, headers: NO_STORE_HEADERS });
   }
 
-  const auth = await requirePermission(req.headers, 'admins.manage', {
+  const auth = await requireAdminMutation(reauthRequest, 'admins.manage', {
     primaryOwnerOnly: true,
-    requireReauth: true,
     auditAction: 'staff_role_revoke',
     auditTarget: '/api/admin/roles',
   });

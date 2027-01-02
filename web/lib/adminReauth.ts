@@ -55,13 +55,23 @@ export function hasEmailPasswordIdentity(verified: VerifiedFirebaseToken): boole
     | undefined;
   if (!fb || typeof fb !== 'object') return false;
   if (fb.sign_in_provider === 'password') return true;
-  // When a user originally signed in with Google and linked a password provider,
-  // reauthenticateWithCredential updates auth_time and preserves email identity.
-  // Reject explicit Google-only reauth when sign_in_provider is google.com and
-  // no password-linked email identity exists; client also enforces providerId === 'password'.
   const identities = fb.identities;
-  if (identities && typeof identities === 'object' && Array.isArray(identities.email) && identities.email.length > 0) {
-    return true;
+  return Boolean(identities && typeof identities === 'object' &&
+    Array.isArray(identities.email) && identities.email.length > 0);
+}
+
+/** Only accept provider identities the Admin UI can reauthenticate natively. */
+export function hasSupportedReauthIdentity(verified: VerifiedFirebaseToken): boolean {
+  const fb = verified.claims.firebase as
+    | { sign_in_provider?: unknown; identities?: Record<string, unknown> }
+    | undefined;
+  if (!fb || typeof fb !== 'object') return false;
+  // A linked Email/Password credential remains valid when Google was the last primary sign-in provider.
+  if (hasEmailPasswordIdentity(verified)) return true;
+  if (fb.sign_in_provider === 'google.com') {
+    const identities = fb.identities;
+    return Boolean(identities && typeof identities === 'object' &&
+      Array.isArray(identities['google.com']) && (identities['google.com'] as unknown[]).length > 0);
   }
   return false;
 }
@@ -176,12 +186,12 @@ export async function exchangeReauthChallengeForProof(params: {
     };
   }
 
-  if (!hasEmailPasswordIdentity(params.verified)) {
+  if (!hasSupportedReauthIdentity(params.verified)) {
     return {
       ok: false,
       status: 403,
-      code: 'PASSWORD_CREDENTIAL_REQUIRED',
-      error: 'A password credential is required for administrative mutations. Provision a password in Admin Profile first.',
+      code: 'REAUTH_PROVIDER_REQUIRED',
+      error: 'A fresh reauthentication with a supported linked sign-in provider is required.',
     };
   }
 
@@ -198,8 +208,10 @@ export async function exchangeReauthChallengeForProof(params: {
     .bind(nowSec, proofHash, proofExpiresAt, row.id)
     .run();
 
-  if (updated.meta && typeof updated.meta.changes === 'number' && updated.meta.changes < 1) {
-    return { ok: false, status: 403, code: 'REAUTH_CHALLENGE_REPLAYED', error: 'Verification challenge was already consumed.' };
+  // D1 must positively confirm the conditional write. An absent changes
+  // count is not proof of single-use consumption, so fail closed.
+  if (!updated.meta || typeof updated.meta.changes !== 'number' || updated.meta.changes !== 1) {
+    return { ok: false, status: 403, code: 'REAUTH_CHALLENGE_REPLAYED', error: 'Verification challenge was already consumed or could not be atomically claimed.' };
   }
 
   return { ok: true, proofToken, expiresAt: proofExpiresAt };
@@ -255,10 +267,10 @@ export async function consumeReauthProof(params: {
   if (params.resourceType && row.resource_type !== params.resourceType.trim().slice(0, 60)) {
     return { ok: false, code: 'REAUTH_PROOF_RESOURCE_MISMATCH', error: 'Verification proof is not valid for this resource type.' };
   }
-  if (params.resourceId && row.resource_id !== '*' && row.resource_id !== params.resourceId.trim().slice(0, 140)) {
+  if (params.resourceId !== undefined && row.resource_id !== params.resourceId.trim().slice(0, 140)) {
     return { ok: false, code: 'REAUTH_PROOF_RESOURCE_MISMATCH', error: 'Verification proof is not valid for this resource.' };
   }
-  if (params.payloadHash && row.payload_hash !== '*' && row.payload_hash !== params.payloadHash.trim().slice(0, 128)) {
+  if (params.payloadHash !== undefined && row.payload_hash !== params.payloadHash.trim().slice(0, 128)) {
     return { ok: false, code: 'REAUTH_PROOF_INTENT_MISMATCH', error: 'Verification proof does not match the intended mutation payload.' };
   }
 
@@ -267,8 +279,10 @@ export async function consumeReauthProof(params: {
     .bind(nowSec, row.id)
     .run();
 
-  if (updated.meta && typeof updated.meta.changes === 'number' && updated.meta.changes < 1) {
-    return { ok: false, code: 'REAUTH_PROOF_REPLAYED', error: 'Verification proof was already consumed.' };
+  // Require explicit confirmation that exactly one conditional row update
+  // succeeded. Never treat a missing D1 changes count as a successful consume.
+  if (!updated.meta || typeof updated.meta.changes !== 'number' || updated.meta.changes !== 1) {
+    return { ok: false, code: 'REAUTH_PROOF_REPLAYED', error: 'Verification proof was already consumed or could not be atomically consumed.' };
   }
 
   return { ok: true, challengeId: row.id };

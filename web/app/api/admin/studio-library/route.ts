@@ -1,7 +1,7 @@
 import { BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors/csitResources';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
-import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
+import { logSecurityAudit, requirePermission, requireAdminMutation } from '../../../../lib/rbacServer';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 import { CHAPTERS, GRADES, SUBJECTS } from '../../../../../shared/data/curriculum';
 import { ALL_BACHELOR_COURSES } from '../../../../../shared/data/bachelors';
@@ -59,6 +59,9 @@ function asRecord(value: unknown): Record<string, unknown> {
 }
 
 export async function POST(req: NextRequest) {
+  // Preserve the original request bytes for server-side operation binding;
+  // the handler may parse req.json()/req.text() before the authorization step.
+  const reauthRequest = req.clone();
   const ip = getClientIp(req.headers);
   if (!limiter.check(ip)) return NextResponse.json({ error: 'Too many requests.' }, { status: 429, headers: NO_STORE });
   const body = await req.json().catch(() => null) as Record<string, unknown> | null;
@@ -75,9 +78,8 @@ export async function POST(req: NextRequest) {
   const destinationId = typeof record.chapterId === 'string' ? record.chapterId : typeof record.subjectId === 'string' ? record.subjectId : '';
   const destinationType = typeof record.chapterId === 'string' ? 'chapter' : 'subject';
   if (!destinationId || destinationType !== 'chapter' || !CHAPTERS.some((chapter) => chapter.id === destinationId)) return NextResponse.json({ error: 'The source has no registered chapter destination.' }, { status: 400, headers: NO_STORE });
-  const auth = await requirePermission(req.headers, 'content.publish', {
+  const auth = await requireAdminMutation(reauthRequest, 'content.publish', {
     primaryOwnerOnly: true,
-    requireReauth: true,
     auditAction: visible ? 'static_content_show' : 'static_content_hide',
     auditTarget: '/api/admin/studio-library',
   });

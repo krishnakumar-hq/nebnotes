@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
-import { requirePermission } from '../../../../lib/rbacServer';
+import { requirePermission, requireAdminMutation } from '../../../../lib/rbacServer';
 import {
   describeRepoFilePath,
   detectGitHubSourceTool,
@@ -406,6 +406,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  // Preserve the original request bytes for server-side operation binding;
+  // the handler may parse req.json()/req.text() before the authorization step.
+  const reauthRequest = req.clone();
   const ip = getClientIp(req.headers);
   if (!limiter.check(ip)) {
     return NextResponse.json({ error: 'Too many requests.' }, { status: 429, headers: NO_STORE_HEADERS });
@@ -471,9 +474,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true }, { status: 200, headers: NO_STORE_HEADERS });
   }
 
-  const auth = await requirePermission(req.headers, 'security.audit.read', {
+  const auth = await requireAdminMutation(reauthRequest, 'security.audit.read', {
     primaryOwnerOnly: true,
-    requireReauth: true,
     auditAction: 'admin_activity_log',
     auditTarget: '/api/admin/activity',
   });

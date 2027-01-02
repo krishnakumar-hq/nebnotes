@@ -1,7 +1,7 @@
 import { adminStorageDiagnostic } from '../../../../lib/adminStorageDiagnostics';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
-import { requirePermission, logSecurityAudit } from '../../../../lib/rbacServer';
+import { requirePermission, requireAdminMutation, logSecurityAudit } from '../../../../lib/rbacServer';
 import { recordAdminActivity } from '../../../../lib/adminActivity';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 
@@ -141,6 +141,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  // Preserve the original request bytes for server-side operation binding;
+  // the handler may parse req.json()/req.text() before the authorization step.
+  const reauthRequest = req.clone();
   const ip = getClientIp(req.headers);
   if (!limiter.check(ip)) {
     return NextResponse.json({ error: 'Too many requests.' }, { status: 429, headers: NO_STORE_HEADERS });
@@ -154,9 +157,8 @@ export async function POST(req: NextRequest) {
   }
 
   const action = sanitizeText(body.action, 40) || 'upsert_contest';
-  const auth = await requirePermission(req.headers, action === 'upsert_contest' ? 'content.publish' : 'content.edit', {
+  const auth = await requireAdminMutation(reauthRequest, action === 'upsert_contest' ? 'content.publish' : 'content.edit', {
     primaryOwnerOnly: true,
-    requireReauth: true,
     auditAction: `admin_contests_${action}`,
     auditTarget: '/api/admin/contests',
   });

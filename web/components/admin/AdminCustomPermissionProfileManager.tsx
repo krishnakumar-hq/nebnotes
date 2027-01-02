@@ -2,7 +2,8 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
-import { obtainOperationReauthProof, type ReauthOperationBinding } from '../../lib/adminReauthClient';
+import { Chrome } from 'lucide-react';
+import { obtainOperationReauthProof, userHasPasswordCredential, userHasGoogleCredential, type ReauthOperationBinding } from '../../lib/adminReauthClient';
 import { ROLE_METADATA, ROLE_PERMISSIONS, type Permission, type StaffRole } from '../../lib/rbac';
 
 type StaffOption = { uid: string; email: string; role: StaffRole; status: string };
@@ -22,6 +23,8 @@ export function AdminCustomPermissionProfileManager({
   const [selectedUid, setSelectedUid] = useState('');
   const [permissions, setPermissions] = useState<Permission[]>([]);
   const [password, setPassword] = useState('');
+  const hasPassword = userHasPasswordCredential(user);
+  const hasGoogle = userHasGoogleCredential(user);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -93,9 +96,9 @@ export function AdminCustomPermissionProfileManager({
       : current.filter((item) => item !== permission));
   };
 
-  const saveProfile = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!canManage || !selectedStaff || saving) return;
+  const saveProfile = async (event?: React.FormEvent) => {
+    event?.preventDefault();
+    if (!canManage || !selectedStaff || saving || (!hasPassword && !hasGoogle)) return;
     setSaving(true);
     setError('');
     setNotice('');
@@ -228,25 +231,31 @@ export function AdminCustomPermissionProfileManager({
                   Restore role defaults
                 </button>
               </div>
-              <label className="block max-w-md">
-                <span className="mb-1 block text-xs font-semibold text-[#435247]">Current administrator password</span>
-                <input
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  className="min-h-10 w-full rounded-lg border border-[#D6E1D7] bg-white px-3 py-2 text-sm"
-                  placeholder="Required for this permission change"
-                />
-              </label>
-              <button
-                type="submit"
-                disabled={saving || !selectedStaff || !password}
-                className="rounded-lg bg-[#1D1D1F] px-4 py-2.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {saving ? 'Verifying and saving…' : 'Verify & save permission profile'}
-              </button>
+              {hasPassword ? (
+                <>
+                  <label className="block max-w-md">
+                    <span className="mb-1 block text-xs font-semibold text-[#435247]">Current administrator password</span>
+                    <input
+                      type="password"
+                      autoComplete="current-password"
+                      required
+                      value={password}
+                      onChange={(event) => setPassword(event.target.value)}
+                      className="min-h-10 w-full rounded-lg border border-[#D6E1D7] bg-white px-3 py-2 text-sm"
+                      placeholder="Required for this permission change"
+                    />
+                  </label>
+                  <button type="submit" disabled={saving || !selectedStaff || !password} className="rounded-lg bg-[#1D1D1F] px-4 py-2.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
+                    {saving ? 'Verifying and saving…' : 'Verify & save permission profile'}
+                  </button>
+                </>
+              ) : hasGoogle ? (
+                <button type="button" onClick={() => { void saveProfile(); }} disabled={saving || !selectedStaff} className="inline-flex items-center gap-2 rounded-lg bg-[#1D1D1F] px-4 py-2.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
+                  <Chrome className="h-4 w-4" />{saving ? 'Verifying and saving…' : 'Continue with Google and save'}
+                </button>
+              ) : (
+                <p className="text-xs text-amber-800">Link an Email/Password or Google sign-in method in Admin Profile before changing permissions.</p>
+              )}
             </>
           )}
         </form>

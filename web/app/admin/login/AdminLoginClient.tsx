@@ -188,7 +188,7 @@ function AdminLoginContent() {
       const verifyRes = await fetch('/api/admin/verify-turnstile', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: turnstileToken, action: 'login' }),
+        body: JSON.stringify({ token: turnstileToken, action: 'login', email: email.trim() }),
       });
       const verifyData = await verifyRes.json().catch(() => null);
       if (!verifyRes.ok || !verifyData?.success) {
@@ -204,7 +204,16 @@ function AdminLoginContent() {
       setTurnstileToken('');
       setTurnstileResetKey((k) => k + 1);
       const eObj = err as { code?: string; message?: string };
-      if (email.trim() && eObj.code?.startsWith('auth/')) void fetch('/api/admin/auth-events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'reported_failure', email: email.trim() }), keepalive: true });
+      if (email.trim() && eObj.code?.startsWith('auth/')) {
+        // Await the failure counter update so an immediate retry sees the
+        // account/IP lockout state before another Firebase credential call.
+        await fetch('/api/admin/auth-events', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ event: 'reported_failure', email: email.trim() }),
+          keepalive: true,
+        }).catch(() => undefined);
+      }
       if (
         eObj.code === 'auth/invalid-credential' ||
         eObj.code === 'auth/wrong-password' ||
@@ -230,7 +239,7 @@ function AdminLoginContent() {
     setGoogleLoading(true);
     try {
       if (!turnstileToken) throw new Error('Please complete the security verification check.');
-      const challenge = await fetch('/api/admin/verify-turnstile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: turnstileToken, action: 'login' }) });
+      const challenge = await fetch('/api/admin/verify-turnstile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: turnstileToken, action: 'login', email: email.trim() }) });
       const challengeData = await challenge.json().catch(() => null);
       if (!challenge.ok || !challengeData?.success) throw new Error(challengeData?.error || 'Security verification failed.');
       const auditRes = await fetch('/api/admin/auth-events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'submission', email: email.trim() }) });

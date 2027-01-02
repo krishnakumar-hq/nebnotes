@@ -12,7 +12,6 @@ import {
   Send,
 } from 'lucide-react';
 import { MathRenderer } from '../MathRenderer';
-import { ReauthModal } from './AdminGovernancePanels';
 import { getEditorialQueueCounts } from '../../lib/adminEditorialQueue';
 
 interface QueueItem {
@@ -72,11 +71,6 @@ export function StitchEditorialWorkspace({
   const [checklist, setChecklist] = useState<boolean[]>(() => EDITORIAL_CHECKLIST.map(() => false));
   const [reviewerNotes, setReviewerNotes] = useState('');
   const [historyRows, setHistoryRows] = useState<Array<{ version: number; action: string; actor_email?: string | null; created_at: string; snapshot_json?: string }>>([]);
-  const [reauthState, setReauthState] = useState<{
-    open: boolean;
-    actionLabel: string;
-    run: (() => Promise<void>) | null;
-  }>({ open: false, actionLabel: '', run: null });
 
   const loadQueue = useCallback(async () => {
     setLoading(true);
@@ -236,10 +230,7 @@ export function StitchEditorialWorkspace({
       request_changes: `Request changes on "${selected.title}"`,
       reject: `Reject / archive "${selected.title}"`,
     };
-    setReauthState({
-      open: true,
-      actionLabel: labels[decision],
-      run: async () => {
+    const run = async () => {
         const token = await user.getIdToken(true);
         if (selected.source === 'school') {
           const mapStatus = {
@@ -318,32 +309,14 @@ export function StitchEditorialWorkspace({
             : `Editorial action "${labels[decision]}" completed.`);
         setReviewerNotes('');
         await loadQueue();
-      },
-    });
+      };
+    void run().catch((cause) => setError(cause instanceof Error ? cause.message : 'Editorial action failed.'));
   };
 
   const checkedCount = checklist.filter(Boolean).length;
 
   return (
     <div className="space-y-6">
-      <ReauthModal
-        open={reauthState.open}
-        user={user}
-        actionLabel={reauthState.actionLabel}
-        onClose={() => setReauthState({ open: false, actionLabel: '', run: null })}
-        onSuccess={async () => {
-          const fn = reauthState.run;
-          setReauthState({ open: false, actionLabel: '', run: null });
-          if (fn) {
-            try {
-              setError(null);
-              await fn();
-            } catch (e) {
-              setError(e instanceof Error ? e.message : 'Action failed.');
-            }
-          }
-        }}
-      />
 
       {/* Editorial queue summary */}
       <section className="rounded-2xl border border-[#E5E5EA] bg-white p-5 space-y-4" aria-labelledby="editorial-queue-heading">
