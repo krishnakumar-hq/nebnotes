@@ -468,7 +468,7 @@ assert.match(workerConfig, /\[env\.preview\]/);
 assert.match(workerConfig, /nebnotes-media-preview/);
 
 assert.match(adminMedia, /primaryOwnerOnly:\s*true/);
-assert.match(adminMedia, /requireReauth:\s*permission === 'content\.edit'/);
+assert.match(adminMedia, /needsFreshPassword\s*=\s*action === 'init'/);\nassert.match(adminMedia, /mutation\s*\?\s*await requireAdminMutation/);
 assert.match(adminMedia, /typeof body\?\.fileName === 'string'/);
 assert.match(adminMedia, /inferredContentType/);
 assert.equal((adminMedia.match(/const inferredContentType = Object\.entries\(FILE_TYPES\)/g) || []).length, 2,
@@ -486,8 +486,8 @@ assert.match(adminMedia, /sameOrigin/);
 assert.match(adminMedia, /json_each\(COALESCE\(attachments_json/);
 
 assert.match(siteContent, /primaryOwnerOnly:\s*true/);
-assert.match(siteContent, /requireReauth:\s*status === 'published' \|\| status === 'unpublished' \|\| status === 'archived'/);
-assert.match(siteContent, /previous\.status === 'published' \|\| previous\.status === 'archived'[\s\S]{0,180}!\['published', 'unpublished', 'archived'\]\.includes\(status\)[\s\S]{0,260}requireReauth: true/);
+assert.match(siteContent, /requireAdminMutation\(reauthRequest/);
+assert.match(siteContent, /previous\.status === 'published' \|\| previous\.status === 'archived'[\s\S]{0,180}!\['published', 'unpublished', 'archived'\]\.includes\(status\)/);
 assert.ok(
   siteContent.includes("!['published', 'unpublished', 'archived'].includes(status)"),
   'Moving a published/archived item into draft or needs_review must use fresh publish permission and step-up authentication.'
