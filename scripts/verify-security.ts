@@ -332,7 +332,8 @@ async function runSecurityRegressionSuite() {
     assert.equal(unverifiedAuth.authorized, false);
     assert.equal(unverifiedAuth.status, 403);
 
-    // Authorized Admin via custom claim -> 200
+    // Legacy Firebase custom claims cannot grant non-owner staff access without
+    // a matching active UID record in the authoritative D1 staff_roles registry.
     const adminAuth = await verifyAdminRequest(
       new Headers({ Authorization: `Bearer ${adminToken}` }),
       {
@@ -342,11 +343,11 @@ async function runSecurityRegressionSuite() {
           verifyFirebaseIdToken(t, { projectId, jwksOverride: [publicJwk], checkRevoked: false }),
       }
     );
-    assert.equal(adminAuth.authorized, true);
-    assert.equal(adminAuth.status, 200);
-    assert.equal(adminAuth.uid, 'admin-uid');
+    assert.equal(adminAuth.authorized, false);
+    assert.equal(adminAuth.status, 403);
 
-    // Authorized Admin via verified email + Firestore role: 'admin' (no custom claim) -> 200
+    // Legacy Firestore users/{uid}.role='admin' is not a staff grant. The UID
+    // must exist in D1 staff_roles with an active status.
     const firestoreAdminAuth = await verifyAdminRequest(
       new Headers({ Authorization: `Bearer ${userAToken}` }),
       {
@@ -358,9 +359,8 @@ async function runSecurityRegressionSuite() {
           verifyFirebaseIdToken(t, { projectId, jwksOverride: [publicJwk], checkRevoked: false }),
       }
     );
-    assert.equal(firestoreAdminAuth.authorized, true);
-    assert.equal(firestoreAdminAuth.status, 200);
-    assert.equal(firestoreAdminAuth.uid, 'user-a-uid');
+    assert.equal(firestoreAdminAuth.authorized, false);
+    assert.equal(firestoreAdminAuth.status, 403);
 
     // Unverified email even with Firestore role: 'admin' -> 403
     const unverifiedFirestoreAdminAuth = await verifyAdminRequest(
@@ -455,7 +455,7 @@ async function runSecurityRegressionSuite() {
         ),
       /Unauthorized/i
     );
-    console.log('PASS [2]: Unauthenticated, ordinary student, and unverified admin calls rejected (401/403); authorized admin succeeds (200)');
+    console.log('PASS [2]: Unauthenticated, student, unverified, legacy-claim and Firestore-only admin identities are denied without an authoritative D1 staff UID grant');
   }
 
   // 3. Firestore Security Rules & Supabase RLS Policy Inspection (P0.2, P0.3, Cat 2, Cat 8, Cat 14)

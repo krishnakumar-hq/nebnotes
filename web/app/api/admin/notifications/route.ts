@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
-import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
+import { logSecurityAudit, requirePermission, requireAdminMutation } from '../../../../lib/rbacServer';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 
 const limiter = new BoundedRateLimiter(60_000, 40);
@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
   const ip = getClientIp(req.headers);
   if (!limiter.check(ip)) return NextResponse.json({ error: 'Too many requests.' }, { status: 429, headers: HEADERS });
 
-  const auth = await requirePermission(req.headers, 'dashboard.view', {
+  const auth = await requireAdminMutation(req, 'dashboard.view', {
     primaryOwnerOnly: true,
     auditAction: 'admin_notifications_update',
     auditTarget: '/api/admin/notifications',

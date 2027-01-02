@@ -1,6 +1,6 @@
 import { BACHELOR_RESOURCES } from '../../../../../shared/data/bachelors/csitResources';
 import { NextRequest, NextResponse } from 'next/server';
-import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
+import { logSecurityAudit, requirePermission, requireAdminMutation } from '../../../../lib/rbacServer';
 import { recordAdminActivity } from '../../../../lib/adminActivity';
 import { readEnvVar } from '../../../../lib/edgeEnv';
 import { BoundedRateLimiter, getClientIp, sanitizeSafeUrl } from '../../../../lib/securityUtils';
@@ -106,6 +106,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  // Preserve the original request bytes for server-side operation binding;
+  // the handler may parse req.json()/req.text() before the authorization step.
+  const reauthRequest = req.clone();
   const ip = getClientIp(req.headers);
   if (!adminWriteLimiter.check(ip)) {
     return NextResponse.json(
@@ -132,9 +135,8 @@ export async function POST(req: NextRequest) {
         ? 'content.review'
         : requestedId ? 'content.edit' : 'content.create';
 
-  const auth = await requirePermission(req.headers, requiredPerm, {
+  const auth = await requireAdminMutation(reauthRequest, requiredPerm, {
     primaryOwnerOnly: true,
-    requireReauth: requestedStatus === 'published' || requestedStatus === 'verified' || requestedStatus === 'unpublished' || requestedStatus === 'archived',
     auditAction: 'bachelor_resources_upsert',
     auditTarget: '/api/admin/bachelor-resources',
   });
@@ -279,7 +281,7 @@ export async function POST(req: NextRequest) {
   }
   if (existing && (existing.status === 'published' || existing.status === 'verified') && status !== 'published' && status !== 'verified') {
     const transitionAuth = await requirePermission(req.headers, 'content.publish', {
-      primaryOwnerOnly: true, requireReauth: true,
+      primaryOwnerOnly: true,
       auditAction: 'bachelor_content_unpublish', auditTarget: '/api/admin/bachelor-resources',
     });
     if (!transitionAuth.authorized || !transitionAuth.idToken) return NextResponse.json(
@@ -388,6 +390,8 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  // Preserve the raw method, query and body for the exact one-use proof binding.
+  const reauthRequest = req.clone();
   const ip = getClientIp(req.headers);
   if (!adminWriteLimiter.check(ip)) {
     return NextResponse.json(
@@ -396,9 +400,8 @@ export async function DELETE(req: NextRequest) {
     );
   }
 
-  const auth = await requirePermission(req.headers, 'content.delete', {
+  const auth = await requireAdminMutation(reauthRequest, 'content.delete', {
     primaryOwnerOnly: true,
-    requireReauth: true,
     auditAction: 'bachelor_resources_delete',
     auditTarget: '/api/admin/bachelor-resources',
   });

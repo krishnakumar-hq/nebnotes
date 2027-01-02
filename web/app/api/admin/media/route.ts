@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { getClientIp, BoundedRateLimiter } from '../../../../lib/securityUtils';
-import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
+import { logSecurityAudit, requirePermission, requireAdminMutation } from '../../../../lib/rbacServer';
 import {
   D1_MEDIA_CHUNK_BYTES,
   D1_MEDIA_MAX_FILE_BYTES,
@@ -63,13 +63,14 @@ function sameOrigin(req: NextRequest): boolean {
   return !origin || origin === req.nextUrl.origin;
 }
 
-async function authorize(req: NextRequest, permission: 'content.read' | 'content.create' | 'content.edit') {
+async function authorize(req: NextRequest, permission: 'content.read' | 'content.create' | 'content.edit', mutation = false) {
   if (!sameOrigin(req)) {
     return { ok: false as const, response: jsonError('Cross-origin media request rejected.', 403, 'ORIGIN_REJECTED') };
   }
-  const auth = await requirePermission(req.headers, permission, {
+  const auth = mutation
+    ? await requireAdminMutation(req, permission, { primaryOwnerOnly: true, auditAction: 'managed_media_' + permission.replace('.', '_'), auditTarget: '/api/admin/media' })
+    : await requirePermission(req.headers, permission, {
     primaryOwnerOnly: true,
-    requireReauth: permission === 'content.edit',
     auditAction: 'managed_media_' + permission.replace('.', '_'),
     auditTarget: '/api/admin/media',
   });
@@ -158,7 +159,13 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const ip = getClientIp(req.headers);
   if (!limiter.check(ip)) return jsonError('Too many uploads. Please wait and retry.', 429);
-  const result = await authorize(req, 'content.create');
+  const action = (req.headers.get('x-media-action') || '').trim().toLowerCase();
+  // "init" creates the server-owned, short-lived upload session and is the
+  // single logical authorization point for a multi-part upload. Every chunk,
+  // finalize and abort request remains bound to that session's creator UID,
+  // random session ID, expiry, size limit and chunk hashes in D1.
+  const needsFreshPassword = action === 'init' || !['chunk', 'finalize', 'abort'].includes(action);
+  const result = await authorize(req, 'content.create', needsFreshPassword);
   if (!result.ok) return result.response;
   const actorUid = result.auth.uid;
   const actorRole = result.auth.role;
@@ -168,8 +175,6 @@ export async function POST(req: NextRequest) {
   if (!storage) {
     return jsonError('Media database is not configured. Bind MEDIA_DB to the D1 media database.', 503, 'MEDIA_DB_UNAVAILABLE');
   }
-
-  const action = (req.headers.get('x-media-action') || '').trim().toLowerCase();
 
   if (action === 'init') {
     const body = (await req.json().catch(() => null)) as {
@@ -372,7 +377,7 @@ export async function POST(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
   const ip = getClientIp(req.headers);
   if (!limiter.check(ip)) return jsonError('Too many media changes. Please wait and retry.', 429);
-  const result = await authorize(req, 'content.edit');
+  const result = await authorize(req, 'content.edit', true);
   if (!result.ok) return result.response;
   const actorUid = result.auth.uid;
   const actorRole = result.auth.role;

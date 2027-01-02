@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { AdminPortalNavigationGuard } from '../../components/admin/AdminPortalNavigationGuard';
+import { AdminMutationReauthProvider } from '../../components/admin/AdminMutationReauthProvider';
 
 export const metadata: Metadata = {
   title: 'Admin Portal | NEB Notes Nepal',
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function PrivateAreaLayout({ children }: { children: React.ReactNode }) {
-  return <AdminPortalNavigationGuard>{children}</AdminPortalNavigationGuard>;
+  return <AdminPortalNavigationGuard><AdminMutationReauthProvider>{children}</AdminMutationReauthProvider></AdminPortalNavigationGuard>;
 }

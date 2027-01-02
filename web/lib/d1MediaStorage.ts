@@ -511,6 +511,9 @@ export class D1MediaStorageAdapter implements MediaStorageAdapter {
     if (session.status !== 'open') {
       throw new MediaStorageError('Upload session is already closed.', 409, 'UPLOAD_SESSION_CLOSED');
     }
+    if (new Date(session.expires_at).getTime() < Date.now()) {
+      throw new MediaStorageError('Upload session has expired.', 410, 'UPLOAD_SESSION_EXPIRED');
+    }
 
     const stats = await this.db
       .prepare(
@@ -580,34 +583,54 @@ export class D1MediaStorageAdapter implements MediaStorageAdapter {
 
     const now = new Date().toISOString();
 
-    await this.db
-      .prepare(
-        `UPDATE media_objects
-         SET upload_status = 'completed', sha256 = ?1, updated_at = ?2
-         WHERE id = ?3 AND creator_uid = ?4`
-      )
-      .bind(etag, now, input.sessionId, input.creatorUid)
-      .run();
-
-    await this.db
-      .prepare(
+    // D1 batch is transactional. Claim the open session first, complete the
+    // pending object second, and increment quota only when the immediately
+    // preceding object update changed exactly one row. The session claim also
+    // verifies that both the pending object and usage singleton exist, so a
+    // successful first claim cannot leave an intermediate finalizing state.
+    const [sessionClaim, objectClaim, usageClaim] = await this.db.batch([
+      this.db.prepare(
         `UPDATE media_upload_sessions
          SET status = 'finalized', updated_at = ?1
-         WHERE id = ?2`
-      )
-      .bind(now, input.sessionId)
-      .run();
-
-    await this.db
-      .prepare(
+         WHERE id = ?2 AND creator_uid = ?3 AND status = 'open' AND expires_at > ?4
+           AND EXISTS (
+             SELECT 1 FROM media_objects
+             WHERE id = ?2 AND creator_uid = ?3 AND upload_status = 'pending'
+           )
+           AND EXISTS (SELECT 1 FROM media_storage_usage WHERE id = 1)`
+      ).bind(now, input.sessionId, input.creatorUid, now),
+      this.db.prepare(
+        `UPDATE media_objects
+         SET upload_status = 'completed', sha256 = ?1, updated_at = ?2
+         WHERE id = ?3 AND creator_uid = ?4 AND upload_status = 'pending'
+           AND EXISTS (
+             SELECT 1 FROM media_upload_sessions
+             WHERE id = ?3 AND creator_uid = ?4 AND status = 'finalized'
+           )`
+      ).bind(etag, now, input.sessionId, input.creatorUid),
+      this.db.prepare(
         `UPDATE media_storage_usage
          SET used_bytes = used_bytes + ?1,
              reserved_bytes = CASE WHEN reserved_bytes >= ?1 THEN reserved_bytes - ?1 ELSE 0 END,
              updated_at = ?2
-         WHERE id = 1`
-      )
-      .bind(session.reserved_bytes, now)
-      .run();
+         WHERE id = 1 AND changes() = 1
+           AND EXISTS (
+             SELECT 1 FROM media_upload_sessions
+             WHERE id = ?3 AND creator_uid = ?4 AND status = 'finalized'
+           )
+           AND EXISTS (
+             SELECT 1 FROM media_objects
+             WHERE id = ?3 AND creator_uid = ?4 AND upload_status = 'completed' AND sha256 = ?5
+           )`
+      ).bind(session.reserved_bytes, now, input.sessionId, input.creatorUid, etag),
+    ]);
+    if (
+      Number(sessionClaim.meta?.changes ?? 0) !== 1 ||
+      Number(objectClaim.meta?.changes ?? 0) !== 1 ||
+      Number(usageClaim.meta?.changes ?? 0) !== 1
+    ) {
+      throw new MediaStorageError('Upload session expired or was already finalized.', 409, 'UPLOAD_SESSION_CLOSED');
+    }
 
     const quota = await this.getQuotaSummary();
     return {

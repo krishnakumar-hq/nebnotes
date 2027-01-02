@@ -48,7 +48,7 @@ const curriculumApi = read('web/app/api/admin/curriculum-registry/route.ts');
 includes(curriculumApi, /resolveStaticSource/, 'Registry writes must be anchored to known static curriculum IDs.');
 includes(curriculumApi, /CURRICULUM_VERSION_CONFLICT/, 'Registry updates must use optimistic version checks.');
 includes(curriculumApi, /managed_curriculum_registry_history/, 'Curriculum updates must retain immutable history.');
-includes(curriculumApi, /requireReauthProof:\s*publishOrArchive/, 'Publishing/archiving registry overrides must require fresh reauthentication.');
+includes(curriculumApi, /requireAdminMutation\(reauthRequest, publishOrArchive \? 'content\.publish' : 'content\.edit'/, 'Every curriculum registry mutation must require fresh password proof.');
 const publicRegistry = read('web/app/api/curriculum/registry/route.ts');
 includes(publicRegistry, /WHERE status = 'published'/, 'Only published curriculum overrides may be public.');
 const registryReader = read('web/lib/usePublishedCurriculumOverrides.ts');
@@ -59,7 +59,17 @@ for (const file of ['web/app/subjects/page.tsx', 'web/app/subjects/[subjectId]/S
 }
 const curriculumManager = read('web/components/admin/AdminCurriculumRegistryManager.tsx');
 includes(curriculumManager, /AdminCurriculumRegistryManager/, 'Admin curriculum registry manager must be present.');
-includes(curriculumManager, /obtainOperationReauthProof/, 'Publishing curriculum overrides must use the existing reauthentication client.');
+const reauthProvider = read('web/components/admin/AdminMutationReauthProvider.tsx');
+assert.ok(curriculumManager.includes("fetch('/api/admin/curriculum-registry'"),
+  'Curriculum registry writes must call the protected Admin API.');
+includes(reauthProvider, /obtainOperationReauthProof/, 'The shared Admin mutation provider must perform provider-native reauthentication.');
+const exclusionsStart = reauthProvider.indexOf('const EXCLUDED_PATHS = [');
+const exclusionsEnd = reauthProvider.indexOf('];', exclusionsStart);
+const reauthExclusions = exclusionsStart >= 0 && exclusionsEnd > exclusionsStart
+  ? reauthProvider.slice(exclusionsStart, exclusionsEnd)
+  : '';
+assert.ok(!reauthExclusions.includes('/api/admin/curriculum-registry'),
+  'Curriculum registry must remain under central mutation reauthentication interception.');
 
 const backup = read('tools/python-studio/cloud/draft_backup.py');
 includes(backup, /MAX_DRAFTS = 1000/, 'Full backup should support the documented record capacity.');
@@ -128,14 +138,14 @@ const permissionProfilesApi = read('web/app/api/admin/permission-profiles/route.
 assert.ok(permissionProfilesApi.includes('STAFF_ROLE_REGISTRY_MIGRATION_REQUIRED'), 'Missing staff_roles must be distinguished from missing custom permission tables.');
 const supportApi = read('web/app/api/admin/support-tickets/route.ts');
 assert.ok(supportApi.includes('SUPPORT_TICKETS_MIGRATION_REQUIRED'), 'Support API must identify missing migration 0017.');
-assert.ok(supportApi.includes("action: 'support_ticket_mutate'") && supportApi.includes("resourceType: 'student_support_ticket'"), 'Support API must validate the same support-specific reauthentication binding created by the UI.');
+assert.ok(supportApi.includes('requireAdminMutation(reauthRequest,'), 'Every support mutation must verify a server-computed exact request binding.');
 assert.ok(supportApi.includes('{ status: 503, headers: HEADERS }'), 'Support storage failures must return HTTP 503.');
 assert.ok(!supportApi.includes('configured: true, migrationRequired: true, tickets: []'), 'Support storage failures must not masquerade as an empty ticket list.');
 const supportUi = read('web/components/admin/StudentSupportCentre.tsx');
 assert.ok(supportUi.includes('data?.configured !== true'), 'Support UI must reject unconfigured storage.');
 assert.ok(supportUi.includes('!serviceReady || error'), 'Support UI must distinguish a failed service from a verified empty list.');
 assert.ok(supportUi.includes('messagesLoading') && supportUi.includes('messageError'), 'Support conversation loading and failures must be visible.');
-assert.ok(supportUi.includes("reauthBinding={{ action: 'support_ticket_mutate', resourceType: 'student_support_ticket', resourceId: '*' }}"), 'Support mutations must request a proof bound to the matching support-ticket operation.');
+assert.ok(supportUi.includes('createAdminMutationBinding') && supportUi.includes('reauthBinding={pendingAction?.reauthBinding}'), 'Support mutations must derive a per-request binding for the specific action and ticket.');
 assert.ok(supportUi.includes("status: 'in_progress'") && supportUi.includes('value="closed"'), 'Support UI must expose in-progress and closed workflows.');
 const directoryUi = read('web/components/admin/AdminGovernancePanels.tsx');
 assert.ok(directoryUi.includes('Refresh Directory'), 'Student Directory must provide retry.');

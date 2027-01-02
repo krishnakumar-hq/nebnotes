@@ -2,7 +2,9 @@
 
 import {
   EmailAuthProvider,
+  GoogleAuthProvider,
   reauthenticateWithCredential,
+  reauthenticateWithPopup,
   type User,
 } from 'firebase/auth';
 
@@ -11,6 +13,7 @@ export interface ReauthOperationBinding {
   resourceType: string;
   resourceId?: string;
   payload?: unknown;
+  payloadHash?: string;
 }
 
 export async function computeReauthPayloadHash(payload: unknown): Promise<string> {
@@ -30,11 +33,16 @@ export function userHasPasswordCredential(user: User | null | undefined): boolea
   return user.providerData.some((p) => p.providerId === 'password');
 }
 
+export function userHasGoogleCredential(user: User | null | undefined): boolean {
+  if (!user) return false;
+  return user.providerData.some((p) => p.providerId === 'google.com');
+}
+
 /**
  * Executes the server-bound, single-use, current-password reauthentication flow:
- * 1. Verifies the account has a linked Email/Password credential (never falls back to Google popup).
- * 2. Requests a short-lived challenge bound to the exact operation & payload hash.
- * 3. Reauthenticates with Firebase using the administrator's current password.
+ * 1. Requests a short-lived challenge bound to the exact operation & payload hash.
+ * 2. Reauthenticates with Firebase using the linked Email/Password credential
+ *    or the native Google popup for a Google-only account.
  * 4. Exchanges the fresh ID token + challengeId for a single-use X-Admin-Reauth-Proof token.
  */
 export async function obtainOperationReauthProof(
@@ -42,21 +50,27 @@ export async function obtainOperationReauthProof(
   password: string,
   binding: ReauthOperationBinding
 ): Promise<string> {
-  if (!user.email) {
-    throw new Error('Administrator account email is missing.');
+  const hasPassword = userHasPasswordCredential(user);
+  const hasGoogle = userHasGoogleCredential(user);
+  if (!hasPassword && !hasGoogle) {
+    throw new Error('This account has no supported reauthentication provider. Link an Email/Password or Google sign-in method first.');
   }
-  if (!userHasPasswordCredential(user)) {
-    throw new Error(
-      'This account does not have a password credential provisioned. Open Admin Profile to link a password before committing changes.'
-    );
-  }
-  if (!password) {
+  if (hasPassword && (!user.email || !password)) {
     throw new Error('Enter your current password to continue.');
   }
 
-  const payloadHash = await computeReauthPayloadHash(binding.payload);
+  // Start Firebase's Google popup synchronously in the original click event,
+  // before any await can consume browser user activation. Fetch the old session
+  // token at the same time so the server can compare the new auth_time against
+  // the pre-reauthentication baseline.
+  const initialTokenPromise = user.getIdToken();
+  const googleReauthPromise = hasPassword
+    ? null
+    : reauthenticateWithPopup(user, new GoogleAuthProvider());
+
+  const payloadHash = binding.payloadHash || await computeReauthPayloadHash(binding.payload);
   const resourceId = binding.resourceId || '*';
-  const initialToken = await user.getIdToken();
+  const initialToken = await initialTokenPromise;
 
   const challengeRes = await fetch('/api/admin/reauth/challenge', {
     method: 'POST',
@@ -82,8 +96,37 @@ export async function obtainOperationReauthProof(
     throw new Error(challengeData?.error || 'Could not start security verification.');
   }
 
-  const credential = EmailAuthProvider.credential(user.email, password);
-  await reauthenticateWithCredential(user, credential);
+  try {
+    if (hasPassword) {
+      const credential = EmailAuthProvider.credential(user.email!, password);
+      await reauthenticateWithCredential(user, credential);
+    } else if (googleReauthPromise) {
+      // The popup was launched above before any asynchronous work, preserving
+      // browser user activation while the challenge request was in flight.
+      await googleReauthPromise;
+    }
+  } catch (error) {
+    const code = typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code?: unknown }).code)
+      : '';
+    if (['auth/wrong-password', 'auth/invalid-credential', 'auth/too-many-requests', 'auth/user-mismatch'].includes(code)) {
+      // Report only a failed attempt identifier. No password, OAuth credential
+      // or provider token is sent to the application.
+      const sessionToken = await user.getIdToken().catch(() => '');
+      if (sessionToken) {
+        await fetch('/api/admin/reauth/failure', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: 'Bearer ' + sessionToken,
+          },
+          body: JSON.stringify({ action: binding.action }),
+          cache: 'no-store',
+        }).catch(() => undefined);
+      }
+    }
+    throw error;
+  }
   const freshToken = await user.getIdToken(true);
 
   const verifyRes = await fetch('/api/admin/reauth/verify', {

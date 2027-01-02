@@ -5,7 +5,6 @@ import type { User } from 'firebase/auth';
 import { Trophy, Plus, RefreshCw, Award, Users, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { ContestBoard } from '../ContestBoard';
 import { StudentPreviewFrame } from './StudentPreviewFrame';
-import { ReauthModal } from './AdminGovernancePanels';
 
 interface ContestRecord {
   id: string;
@@ -86,11 +85,6 @@ export function AdminContestManager({ user }: { user: User }) {
   const [partRank, setPartRank] = useState('');
   const [partWinner, setPartWinner] = useState(false);
 
-  const [reauthState, setReauthState] = useState<{
-    open: boolean;
-    actionLabel: string;
-    run: (() => Promise<void>) | null;
-  }>({ open: false, actionLabel: '', run: null });
 
   const loadContests = useCallback(async () => {
     setLoading(true);
@@ -173,10 +167,7 @@ export function AdminContestManager({ user }: { user: User }) {
       setError('Title, start date, and end date are required.');
       return;
     }
-    setReauthState({
-      open: true,
-      actionLabel: `${editId ? 'Update' : 'Create'} contest "${title.trim()}" (${status})`,
-      run: async () => {
+    const run = async () => {
         const token = await user.getIdToken(true);
         const res = await fetch('/api/admin/contests', {
           method: 'POST',
@@ -203,17 +194,14 @@ export function AdminContestManager({ user }: { user: User }) {
         setNotice(`Contest "${title.trim()}" saved (${status}).`);
         if (json?.id) setSelectedContestId(json.id);
         await loadContests();
-      },
-    });
+      };
+    void run().catch((cause) => setError(cause instanceof Error ? cause.message : 'Could not save contest.'));
   };
 
   const handleSaveParticipant = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedContestId || !partKey.trim()) return;
-    setReauthState({
-      open: true,
-      actionLabel: `Update participant "${partLabel || partKey}" in contest`,
-      run: async () => {
+    const run = async () => {
         const token = await user.getIdToken(true);
         const res = await fetch('/api/admin/contests', {
           method: 'POST',
@@ -239,30 +227,12 @@ export function AdminContestManager({ user }: { user: User }) {
         setPartRank('');
         setPartWinner(false);
         await loadContests();
-      },
-    });
+      };
+    void run().catch((cause) => setError(cause instanceof Error ? cause.message : 'Could not save participant.'));
   };
 
   return (
     <div className="space-y-6">
-      <ReauthModal
-        open={reauthState.open}
-        user={user}
-        actionLabel={reauthState.actionLabel}
-        onClose={() => setReauthState({ open: false, actionLabel: '', run: null })}
-        onSuccess={async () => {
-          const fn = reauthState.run;
-          setReauthState({ open: false, actionLabel: '', run: null });
-          if (fn) {
-            try {
-              setError(null);
-              await fn();
-            } catch (err) {
-              setError(err instanceof Error ? err.message : 'Contest action failed.');
-            }
-          }
-        }}
-      />
 
       {migrationPending && (
         <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900">

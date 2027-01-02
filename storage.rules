@@ -19,12 +19,13 @@ service firebase.storage {
         && firestore.get(userPath).data.accountStatus == 'active';
     }
 
+    // Storage rules cannot consult D1 staff_roles or verify a one-use
+    // Admin API reauthentication proof. Direct privileged reads are therefore
+    // limited to the immutable primary owner; managed staff access goes through
+    // server APIs that re-check role and session state on every request.
     function isAdmin() {
       return isEmailVerified()
-        && (
-          request.auth.token.admin == true
-          || request.auth.token.role == 'admin'
-        );
+        && request.auth.uid == 'EOEsG9lRroa5NjqAnGLSOU8VWi93';
     }
 
     function isValidProfileImage() {
@@ -37,13 +38,16 @@ service firebase.storage {
     // Unit 1 public Bachelor's learning resources (PDFs, diagrams, attachments)
     match /bachelors/public/unit-1/{allPaths=**} {
       allow read: if true;
-      allow write: if isAdmin();
+      // All uploads/replacements are handled by the D1 media API, where each
+      // logical upload is authorized by a fresh single-use proof.
+      allow write: if false;
     }
 
     // Unit 2 and onward protected Bachelor's learning resources
     match /bachelors/protected/{allPaths=**} {
       allow read: if (isEmailVerified() && isStudentAccountActive()) || isAdmin();
-      allow write: if isAdmin();
+      // Managed resources are served/uploaded through the proof-protected D1 API.
+      allow write: if false;
     }
 
     // Student profile pictures: strict owner-only upload, replace, delete, and SDK read

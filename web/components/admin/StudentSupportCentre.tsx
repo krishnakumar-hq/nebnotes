@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { ReauthModal } from './AdminGovernancePanels';
+import { createAdminMutationBinding, type AdminMutationBinding } from '../../lib/adminMutationBinding';
 import {
   MessageSquare,
   Plus,
@@ -66,6 +67,7 @@ export function StudentSupportCentre({ user }: { user: User }) {
 
   const [pendingAction, setPendingAction] = useState<{
     label: string;
+    reauthBinding: AdminMutationBinding;
     run: (proofToken?: string) => Promise<void>;
   } | null>(null);
 
@@ -146,21 +148,48 @@ export function StudentSupportCentre({ user }: { user: User }) {
   }, [loadTickets]);
 
   const postSupportMutation = async (payload: Record<string, unknown>, proofToken?: string) => {
+    if (!proofToken) throw new Error('Fresh password confirmation is required for every support change.');
     const token = await user.getIdToken();
     const res = await fetch('/api/admin/support-tickets', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
-        ...(proofToken ? { 'X-Admin-Reauth-Proof': proofToken } : {}),
+        'X-Admin-Reauth-Proof': proofToken,
       },
       body: JSON.stringify(payload),
+      cache: 'no-store',
     });
     const data = (await res.json().catch(() => null)) as { error?: string; code?: string; diagnosticCode?: string } | null;
     if (!res.ok) {
       const reason = data?.error || 'Support action failed.';
       const diagnostic = data?.diagnosticCode || data?.code;
       throw new Error(diagnostic ? `${reason} [${diagnostic}]` : reason);
+    }
+  };
+
+  const queueSupportAction = async (
+    label: string,
+    payload: Record<string, unknown>,
+    afterSuccess: () => Promise<void>
+  ) => {
+    try {
+      const request = new Request(new URL('/api/admin/support-tickets', window.location.origin), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const reauthBinding = await createAdminMutationBinding(request);
+      setPendingAction({
+        label,
+        reauthBinding,
+        run: async (proofToken) => {
+          await postSupportMutation(payload, proofToken);
+          await afterSuccess();
+        },
+      });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'The support action could not be prepared securely.');
     }
   };
 
@@ -252,28 +281,23 @@ export function StudentSupportCentre({ user }: { user: User }) {
             <button
               type="button"
               disabled={!newSubject.trim() || !newBody.trim()}
-              onClick={() =>
-                setPendingAction({
-                  label: 'Create student support ticket',
-                  run: async (proofToken) => {
-                    await postSupportMutation(
-                      {
-                        action: 'create',
-                        studentLabel: newStudentLabel.trim() || 'Student',
-                        subject: newSubject.trim(),
-                        priority: newPriority,
-                        body: newBody.trim(),
-                      },
-                      proofToken
-                    );
-                    setCreating(false);
-                    setNewSubject('');
-                    setNewStudentLabel('');
-                    setNewBody('');
-                    await loadTickets();
-                  },
-                })
-              }
+              onClick={() => void queueSupportAction(
+                'Create student support ticket',
+                {
+                  action: 'create',
+                  studentLabel: newStudentLabel.trim() || 'Student',
+                  subject: newSubject.trim(),
+                  priority: newPriority,
+                  body: newBody.trim(),
+                },
+                async () => {
+                  setCreating(false);
+                  setNewSubject('');
+                  setNewStudentLabel('');
+                  setNewBody('');
+                  await loadTickets();
+                }
+              )}
               className="px-3.5 py-1.5 rounded-lg bg-[#2E7D32] text-white text-xs font-semibold disabled:opacity-40"
             >
               Create Ticket
@@ -341,64 +365,28 @@ export function StudentSupportCentre({ user }: { user: User }) {
                 <div className="flex flex-wrap gap-1.5">
                   {selectedTicket.status === 'resolved' ? (
                     <>
-                      <button type="button" onClick={() => setPendingAction({
-                        label: 'Close resolved support ticket',
-                        run: async (proofToken) => {
-                          await postSupportMutation({ action: 'update_status', ticketId: selectedTicket.id, status: 'closed' }, proofToken);
-                          await loadTickets();
-                        },
-                      })} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold">
+                      <button type="button" onClick={() => void queueSupportAction('Close resolved support ticket', { action: 'update_status', ticketId: selectedTicket.id, status: 'closed' }, loadTickets)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold">
                         Close
                       </button>
-                      <button type="button" onClick={() => setPendingAction({
-                        label: 'Reopen support ticket',
-                        run: async (proofToken) => {
-                          await postSupportMutation({ action: 'update_status', ticketId: selectedTicket.id, status: 'open' }, proofToken);
-                          await loadTickets();
-                        },
-                      })} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">
+                      <button type="button" onClick={() => void queueSupportAction('Reopen support ticket', { action: 'update_status', ticketId: selectedTicket.id, status: 'open' }, loadTickets)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">
                         <Clock className="w-3 h-3" /> Reopen
                       </button>
                     </>
                   ) : selectedTicket.status === 'closed' ? (
-                    <button type="button" onClick={() => setPendingAction({
-                      label: 'Reopen support ticket',
-                      run: async (proofToken) => {
-                        await postSupportMutation({ action: 'update_status', ticketId: selectedTicket.id, status: 'open' }, proofToken);
-                        await loadTickets();
-                      },
-                    })} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">
+                    <button type="button" onClick={() => void queueSupportAction('Reopen support ticket', { action: 'update_status', ticketId: selectedTicket.id, status: 'open' }, loadTickets)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">
                       <Clock className="w-3 h-3" /> Reopen
                     </button>
                   ) : (
                     <>
                       {selectedTicket.status !== 'in_progress' && (
-                        <button type="button" onClick={() => setPendingAction({
-                          label: 'Move support ticket to in progress',
-                          run: async (proofToken) => {
-                            await postSupportMutation({ action: 'update_status', ticketId: selectedTicket.id, status: 'in_progress' }, proofToken);
-                            await loadTickets();
-                          },
-                        })} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">
+                        <button type="button" onClick={() => void queueSupportAction('Move support ticket to in progress', { action: 'update_status', ticketId: selectedTicket.id, status: 'in_progress' }, loadTickets)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">
                           <Clock className="w-3 h-3" /> In Progress
                         </button>
                       )}
-                      <button type="button" onClick={() => setPendingAction({
-                        label: 'Mark support ticket resolved',
-                        run: async (proofToken) => {
-                          await postSupportMutation({ action: 'update_status', ticketId: selectedTicket.id, status: 'resolved' }, proofToken);
-                          await loadTickets();
-                        },
-                      })} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
+                      <button type="button" onClick={() => void queueSupportAction('Mark support ticket resolved', { action: 'update_status', ticketId: selectedTicket.id, status: 'resolved' }, loadTickets)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
                         <CheckCircle2 className="w-3 h-3" /> Resolve
                       </button>
-                      <button type="button" onClick={() => setPendingAction({
-                        label: 'Escalate support ticket',
-                        run: async (proofToken) => {
-                          await postSupportMutation({ action: 'update_status', ticketId: selectedTicket.id, status: 'escalated' }, proofToken);
-                          await loadTickets();
-                        },
-                      })} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-semibold">
+                      <button type="button" onClick={() => void queueSupportAction('Escalate support ticket', { action: 'update_status', ticketId: selectedTicket.id, status: 'escalated' }, loadTickets)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-semibold">
                         <ShieldAlert className="w-3 h-3" /> Escalate
                       </button>
                     </>
@@ -455,23 +443,18 @@ export function StudentSupportCentre({ user }: { user: User }) {
                   <button
                     type="button"
                     disabled={!replyBody.trim()}
-                    onClick={() =>
-                      setPendingAction({
-                        label: isInternalNote ? 'Add internal support note' : 'Send student support reply',
-                        run: async (proofToken) => {
-                          await postSupportMutation(
-                            {
-                              action: isInternalNote ? 'internal_note' : 'reply',
-                              ticketId: selectedTicket.id,
-                              body: replyBody.trim(),
-                            },
-                            proofToken
-                          );
-                          setReplyBody('');
-                          await loadMessages(selectedTicket.id);
-                        },
-                      })
-                    }
+                    onClick={() => void queueSupportAction(
+                      isInternalNote ? 'Add internal support note' : 'Send student support reply',
+                      {
+                        action: isInternalNote ? 'internal_note' : 'reply',
+                        ticketId: selectedTicket.id,
+                        body: replyBody.trim(),
+                      },
+                      async () => {
+                        setReplyBody('');
+                        await loadMessages(selectedTicket.id);
+                      }
+                    )}
                     className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#2E7D32] text-white text-xs font-semibold disabled:opacity-40"
                   >
                     <Send className="w-3.5 h-3.5" />
@@ -488,7 +471,7 @@ export function StudentSupportCentre({ user }: { user: User }) {
         open={Boolean(pendingAction)}
         user={user}
         actionLabel={pendingAction?.label}
-        reauthBinding={{ action: 'support_ticket_mutate', resourceType: 'student_support_ticket', resourceId: '*' }}
+        reauthBinding={pendingAction?.reauthBinding}
         onClose={() => setPendingAction(null)}
         onSuccess={async (proofToken) => {
           const fn = pendingAction?.run;
