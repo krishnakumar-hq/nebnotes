@@ -40,13 +40,7 @@ export default async function AdminUnknownRoutePage({
   }
 
   const hasAdminPortalSession = await requireAdminPortalPage();
-  if (!hasAdminPortalSession) {
-    return (
-      <AdminPortalThemeShell>
-        <AdminAccessGate returnUrl="/admin" />
-      </AdminPortalThemeShell>
-    );
-  }
+  if (!hasAdminPortalSession) return <AdminPortalThemeShell><AdminAccessGate returnUrl="/admin" /></AdminPortalThemeShell>;
 
   return (
     <AdminPortalThemeShell>
