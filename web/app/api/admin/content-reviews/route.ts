@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
-import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
+import { logSecurityAudit, requirePermission, requireAdminMutation } from '../../../../lib/rbacServer';
 import { recordAdminActivity } from '../../../../lib/adminActivity';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 import { createSecureId } from '../../../../lib/secureIds';
@@ -95,9 +95,8 @@ export async function POST(req: NextRequest) {
   const action = typeof raw.action === 'string' ? raw.action : 'submit';
 
   if (action === 'submit') {
-    const auth = await requirePermission(req.headers, 'content.create', {
+    const auth = await requireAdminMutation(req, 'content.create', {
       primaryOwnerOnly: true,
-      requireReauth: true,
       auditAction: 'content_submission_create',
       auditTarget: '/api/admin/content-reviews',
     });
@@ -163,9 +162,8 @@ export async function POST(req: NextRequest) {
     const targetStatus = typeof raw.status === 'string' ? raw.status : '';
     const requiredPerm = targetStatus === 'published' ? 'content.publish' : 'content.review';
 
-    const auth = await requirePermission(req.headers, requiredPerm, {
+    const auth = await requireAdminMutation(req, requiredPerm, {
       primaryOwnerOnly: true,
-      requireReauth: true,
       auditAction: 'content_submission_review',
       auditTarget: '/api/admin/content-reviews',
     });
