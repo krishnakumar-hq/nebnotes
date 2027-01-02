@@ -169,6 +169,12 @@ function verifyRouteCoverage() {
   assert.match(studioSession, /requireReauthProof:\s*true/);
   assert.match(studioSession, /python_studio_unlock/);
 
+  const turnstile = fs.readFileSync(path.join(repoRoot, 'web/app/api/admin/verify-turnstile/route.ts'), 'utf8');
+  const authEvents = fs.readFileSync(path.join(repoRoot, 'web/app/api/admin/auth-events/route.ts'), 'utf8');
+  assert.match(turnstile, /admin-login-start-identity-ip/);
+  assert.match(turnstile, /admin-login-start-ip/);
+  assert.doesNotMatch(authEvents, /admin-login-failure-identity-ip/, 'unauthenticated client-reported failures must not lock out accounts');
+
   const provider = fs.readFileSync(path.join(repoRoot, 'web/components/admin/AdminMutationReauthProvider.tsx'), 'utf8');
   assert.match(provider, /Confirm it.s you/);
   assert.match(provider, /obtainOperationReauthProof/);
