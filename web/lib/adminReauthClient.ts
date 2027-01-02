@@ -59,9 +59,18 @@ export async function obtainOperationReauthProof(
     throw new Error('Enter your current password to continue.');
   }
 
+  // Start Firebase's Google popup synchronously in the original click event,
+  // before any await can consume browser user activation. Fetch the old session
+  // token at the same time so the server can compare the new auth_time against
+  // the pre-reauthentication baseline.
+  const initialTokenPromise = user.getIdToken();
+  const googleReauthPromise = hasPassword
+    ? null
+    : reauthenticateWithPopup(user, new GoogleAuthProvider());
+
   const payloadHash = binding.payloadHash || await computeReauthPayloadHash(binding.payload);
   const resourceId = binding.resourceId || '*';
-  const initialToken = await user.getIdToken();
+  const initialToken = await initialTokenPromise;
 
   const challengeRes = await fetch('/api/admin/reauth/challenge', {
     method: 'POST',
@@ -91,10 +100,10 @@ export async function obtainOperationReauthProof(
     if (hasPassword) {
       const credential = EmailAuthProvider.credential(user.email!, password);
       await reauthenticateWithCredential(user, credential);
-    } else {
-      // Firebase's provider-native reauthentication proves control of the
-      // linked Google account without collecting or proxying its password.
-      await reauthenticateWithPopup(user, new GoogleAuthProvider());
+    } else if (googleReauthPromise) {
+      // The popup was launched above before any asynchronous work, preserving
+      // browser user activation while the challenge request was in flight.
+      await googleReauthPromise;
     }
   } catch (error) {
     const code = typeof error === 'object' && error !== null && 'code' in error
