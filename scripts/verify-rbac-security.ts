@@ -4,7 +4,7 @@ import path from 'node:path';
 import { NextRequest } from 'next/server';
 
 import { verifyFirebaseIdToken } from '../web/lib/firebaseServerAuth';
-import { verifyPrimaryAdminToken } from '../web/lib/adminPageAuth';
+import { verifyAdminPortalToken, verifyPrimaryAdminToken } from '../web/lib/adminPageAuth';
 import {
   PRIMARY_SUPER_ADMIN_EMAIL,
   PRIMARY_SUPER_ADMIN_UID,
@@ -43,14 +43,39 @@ function assertEveryAdminApiIsOwnerOnly() {
   const routeFiles = visit(root);
   for (const file of routeFiles) {
     const source = fs.readFileSync(file, 'utf8');
+    const relative = path.relative(root, file).replace(/\\/g, '/');
+
+    if (relative === 'verify/route.ts' || relative === 'session/route.ts') {
+      assert.equal(source.match(/requirePermission\(/g)?.length ?? 0, 1,
+        `${relative} must resolve portal access through the authoritative role registry`);
+      assert.match(source, /'dashboard\.view'/);
+      assert.doesNotMatch(source, /primaryOwnerOnly:\s*true/,
+        `${relative} must permit explicitly authorised Admin Portal staff`);
+      assert.match(source, /isAdminPortalRole/);
+      continue;
+    }
+
+    if (relative === 'website-pages/route.ts') {
+      assert.equal(source.match(/requirePermission\(/g)?.length ?? 0, 1);
+      assert.equal(source.match(/requireAdminMutation\(/g)?.length ?? 0, 3);
+      assert.match(source, /'content\.read'/);
+      assert.match(source, /'content\.create'/);
+      assert.match(source, /'content\.edit'/);
+      assert.match(source, /'content\.review'/);
+      assert.match(source, /'content\.publish'/);
+      continue;
+    }
+
     const checks = source.match(/(?:requirePermission|requireAdminMutation)\(/g)?.length ?? 0;
     const ownerOnly = source.match(/primaryOwnerOnly:\s*true/g)?.length ?? 0;
-    assert.equal(ownerOnly, checks, `${path.relative(root, file)} must enforce primary owner on every permission check`);
+    assert.equal(ownerOnly, checks, `${relative} must enforce primary owner on every permission check`);
   }
   assert.match(fs.readFileSync(path.resolve(__dirname, '../web/app/admin/layout.tsx'), 'utf8'), /index:\s*false/);
   assert.match(fs.readFileSync(path.resolve(__dirname, '../web/app/dashboard/layout.tsx'), 'utf8'), /index:\s*false/);
   const sessionRoute = fs.readFileSync(path.resolve(__dirname, '../web/app/api/admin/session/route.ts'), 'utf8');
-  assert.match(sessionRoute, /PRIMARY_SUPER_ADMIN_UID/);
+  assert.match(sessionRoute, /'dashboard\.view'/);
+  assert.match(sessionRoute, /isAdminPortalRole/);
+  assert.doesNotMatch(sessionRoute, /PRIMARY_SUPER_ADMIN_UID/);
   assert.match(sessionRoute, /httpOnly:\s*true/);
   assert.match(sessionRoute, /secure:\s*true/);
   assert.match(sessionRoute, /sameSite:\s*'strict'/);
@@ -74,10 +99,13 @@ function assertEveryAdminApiIsOwnerOnly() {
   assert.equal((adminLogin.match(/isAdminSignInInProgressRef\.current = false/g) || []).length, 2,
     'email and Google Admin sign-in must both release the verification lock');
   assert.match(adminLogin, /router\.replace\('\/admin\/forbidden'\)/);
-  assert.ok(!adminLogin.includes('if (!currentUser.emailVerified)'), 'Every signed-in account must reach the owner-only server decision');
+  assert.ok(!adminLogin.includes('if (!currentUser.emailVerified)'), 'Every signed-in account must reach the server-authoritative role decision');
   const adminPage = fs.readFileSync(path.resolve(__dirname, '../web/app/admin/page.tsx'), 'utf8');
-  assert.ok(adminPage.indexOf('<AdminAccessGate') < adminPage.indexOf('<AdminDashboardClientOnly'), 'The owner gate must run before dashboard rendering');
+  assert.match(adminPage, /requireAdminPortalPage\(\)/);
+  assert.ok(adminPage.indexOf('<AdminAccessGate') < adminPage.indexOf('<AdminDashboardClientOnly'), 'The server role gate must run before dashboard rendering');
   const adminPageAuth = fs.readFileSync(path.resolve(__dirname, '../web/lib/adminPageAuth.ts'), 'utf8');
+  assert.match(adminPageAuth, /verifyAdminPortalToken/);
+  assert.match(adminPageAuth, /requireAdminPortalPage/);
   assert.match(adminPageAuth, /Promise<boolean>/);
   assert.doesNotMatch(adminPageAuth, /redirect\(/, 'Missing client Firebase state must not be mistaken for a signed-out visitor');
 
@@ -98,11 +126,14 @@ function assertEveryAdminApiIsOwnerOnly() {
   assert.match(adminGate, /response\.status === 403/);
   assert.doesNotMatch(adminGate, /!user\.emailVerified/, 'Signed-in non-admins are sent directly through the owner-only 403 gate');
 
-  for (const page of ['web/app/admin/page.tsx', 'web/app/admin/profile/page.tsx']) {
-    const source = fs.readFileSync(path.resolve(__dirname, '..', page), 'utf8');
-    assert.doesNotMatch(source, /^['"]use client['"]/);
-    assert.match(source, /requirePrimaryAdminPage\(\)/, `${page} must perform server owner verification`);
-  }
+  const adminPortalPage = fs.readFileSync(path.resolve(__dirname, '../web/app/admin/page.tsx'), 'utf8');
+  assert.doesNotMatch(adminPortalPage, /^['"]use client['"]/);
+  assert.match(adminPortalPage, /requireAdminPortalPage\(\)/);
+
+  const ownerProfilePage = fs.readFileSync(path.resolve(__dirname, '../web/app/admin/profile/page.tsx'), 'utf8');
+  assert.doesNotMatch(ownerProfilePage, /^['"]use client['"]/);
+  assert.match(ownerProfilePage, /requirePrimaryAdminPage\(\)/,
+    'The privileged account profile/settings page remains primary-owner-only');
 }
 
 async function createSignedTestJwt(
@@ -393,10 +424,19 @@ async function runTests() {
   }) as typeof fetch;
 
   try {
-    // Server page tokens and HTTP-only cookie issuance are bound to the immutable owner UID.
+    // Portal sessions admit the immutable owner or an active, verified staff role
+    // with dashboard.view. The dedicated profile remains owner-only.
     {
       assert.equal(await verifyPrimaryAdminToken(primarySuperAdminToken, verifyOverride), true);
       assert.equal(await verifyPrimaryAdminToken(contentAdminToken, verifyOverride), false);
+      assert.equal(await verifyAdminPortalToken(primarySuperAdminToken, verifyOverride), true);
+      assert.equal(await verifyAdminPortalToken(contentAdminToken, verifyOverride), true);
+      assert.equal(await verifyAdminPortalToken(contentEditorToken, verifyOverride), true);
+      assert.equal(await verifyAdminPortalToken(reviewerToken, verifyOverride), true);
+      assert.equal(await verifyAdminPortalToken(developerToken, verifyOverride), false);
+      assert.equal(await verifyAdminPortalToken(studentToken, verifyOverride), false);
+      assert.equal(await verifyAdminPortalToken(unverifiedStaffToken, verifyOverride), false);
+
       const ownerSession = await adminSessionPost(new NextRequest('http://localhost/api/admin/session', {
         method: 'POST', headers: { Authorization: `Bearer ${primarySuperAdminToken}` },
       }));
@@ -406,11 +446,33 @@ async function runTests() {
       assert.match(setCookie, /Secure/i);
       assert.match(setCookie, /SameSite=strict/i);
       assert.match(setCookie, /Path=\/admin/i);
+
       const staffSession = await adminSessionPost(new NextRequest('http://localhost/api/admin/session', {
         method: 'POST', headers: { Authorization: `Bearer ${contentAdminToken}` },
       }));
-      assert.equal(staffSession.status, 403);
-      console.log('PASS [1]: Admin pages require server owner verification and secure HTTP-only sessions reject other users');
+      assert.equal(staffSession.status, 200, 'active CONTENT_ADMIN with dashboard.view receives a portal session');
+      assert.match(staffSession.headers.get('set-cookie') || '', /HttpOnly/i);
+      const developerSession = await adminSessionPost(new NextRequest('http://localhost/api/admin/session', {
+        method: 'POST', headers: { Authorization: `Bearer ${developerToken}` },
+      }));
+      assert.equal(developerSession.status, 403, 'DEVELOPER remains isolated from the Admin Portal');
+      const studentSession = await adminSessionPost(new NextRequest('http://localhost/api/admin/session', {
+        method: 'POST', headers: { Authorization: `Bearer ${studentToken}` },
+      }));
+      assert.equal(studentSession.status, 403, 'students cannot mint an Admin Portal session');
+
+      const staffVerify = await adminVerifyGet(new NextRequest('http://localhost/api/admin/verify', {
+        headers: { Authorization: `Bearer ${contentAdminToken}` },
+      }));
+      assert.equal(staffVerify.status, 200);
+      const staffPayload = await staffVerify.json() as { role?: string; permissions?: string[] };
+      assert.equal(staffPayload.role, 'CONTENT_ADMIN');
+      assert.ok(staffPayload.permissions?.includes('dashboard.view'));
+      const developerVerify = await adminVerifyGet(new NextRequest('http://localhost/api/admin/verify', {
+        headers: { Authorization: `Bearer ${developerToken}` },
+      }));
+      assert.equal(developerVerify.status, 403);
+      console.log('PASS [1]: Admin Portal sessions admit only owner or active dashboard.view roles; developer, student, unverified and non-portal accounts remain denied');
     }
 
     // 1. Primary Super Admin protection (even without D1 row)
