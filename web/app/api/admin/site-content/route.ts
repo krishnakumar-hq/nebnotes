@@ -4,7 +4,7 @@ import { validManagedMcqMetadata } from '../../../../lib/managedSchoolMcqs';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { readPlatformSettingsGroup } from '../../../../lib/platformSettings';
-import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
+import { logSecurityAudit, requirePermission, requireAdminMutation } from '../../../../lib/rbacServer';
 import { recordAdminActivity } from '../../../../lib/adminActivity';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 import { safeManagedAttachments } from '../../../../lib/managedContentAttachments';
@@ -172,9 +172,8 @@ export async function POST(req: NextRequest) {
   const neededPermission = status === 'published' || status === 'unpublished' || status === 'archived'
     ? 'content.publish' as const
     : id ? 'content.edit' as const : 'content.create' as const;
-  const auth = await requirePermission(req.headers, neededPermission, {
+  const auth = await requireAdminMutation(req, neededPermission, {
     primaryOwnerOnly: true,
-    requireReauth: status === 'published' || status === 'unpublished' || status === 'archived',
     auditAction: status === 'published' ? 'managed_site_content_publish' : status === 'unpublished' ? 'managed_site_content_unpublish' : status === 'archived' ? 'managed_site_content_archive' : status === 'needs_review' ? 'managed_site_content_submit_review' : 'managed_site_content_save',
     auditTarget: '/api/admin/site-content',
   });
@@ -276,7 +275,7 @@ export async function POST(req: NextRequest) {
   if (previous && (previous.status === 'published' || previous.status === 'archived') &&
       !['published', 'unpublished', 'archived'].includes(status)) {
     const transitionAuth = await requirePermission(req.headers, 'content.publish', {
-      primaryOwnerOnly: true, requireReauth: true,
+      primaryOwnerOnly: true,
       auditAction: previous.status === 'published' ? 'managed_site_content_unpublish' : 'managed_site_content_restore',
       auditTarget: '/api/admin/site-content',
     });
