@@ -13,7 +13,6 @@ interface OutboxRecord {
   status: SupportEmailStatus | 'processing';
   attempt_count: number;
   subject: string;
-  ticket_status: string;
 }
 
 function escapeHtml(value: string): string {
