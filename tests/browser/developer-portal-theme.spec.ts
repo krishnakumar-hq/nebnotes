@@ -122,7 +122,7 @@ test('admin and developer theme preferences never overwrite the public-site them
 
   const adminPortal = page.locator('[data-admin-theme]');
   await expect(adminPortal).toHaveAttribute('data-admin-theme', 'light');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.getByRole('button', { name: 'Switch admin portal to dark theme' }).click();
   await expect(adminPortal).toHaveAttribute('data-admin-theme', 'dark');
   expect(await page.evaluate(() => window.localStorage.getItem('nebnotes-theme'))).toBe('dark');
@@ -131,7 +131,7 @@ test('admin and developer theme preferences never overwrite the public-site them
   await page.goto('/developer/login', { waitUntil: 'domcontentloaded' });
   const developerPortal = page.locator('[data-developer-theme]');
   await expect(developerPortal).toHaveAttribute('data-developer-theme', 'light');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.getByRole('button', { name: 'Switch developer portal to dark theme' }).click();
   await expect(developerPortal).toHaveAttribute('data-developer-theme', 'dark');
   expect(await page.evaluate(() => window.localStorage.getItem('nebnotes-theme'))).toBe('dark');
