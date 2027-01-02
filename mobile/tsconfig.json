@@ -22,8 +22,7 @@
   },
   "include": [
     "**/*.ts",
-    "**/*.tsx",
-    "../shared/**/*.ts"
+    "**/*.tsx"
   ],
   "extends": "expo/tsconfig.base"
 }

@@ -1,0 +1,131 @@
+name: P4.1 Mobile CI
+
+on:
+  pull_request:
+    branches:
+      - master
+    paths:
+      - "mobile/**"
+      - "shared/authValidation.ts"
+      - "shared/registrationSecurity.ts"
+      - "shared/subjectAcademicMetadata.ts"
+      - "shared/data/bachelors.ts"
+      - "web/lib/bachelorAuthValidation.ts"
+      - "web/lib/registrationSecurity.ts"
+      - "firestore.rules"
+      - "firebase-emulator.json"
+      - ".env.example"
+      - "scripts/mobile-*.mjs"
+      - "scripts/mobile-*.test.mjs"
+      - "scripts/verify-mobile-p4-contract.mjs"
+      - "docs/mobile/**"
+      - ".github/workflows/mobile-p4-ci.yml"
+  push:
+    branches:
+      - master
+      - feat/p4-mobile-auth-persistence
+    paths:
+      - "mobile/**"
+      - "shared/authValidation.ts"
+      - "shared/registrationSecurity.ts"
+      - "shared/subjectAcademicMetadata.ts"
+      - "shared/data/bachelors.ts"
+      - "web/lib/bachelorAuthValidation.ts"
+      - "web/lib/registrationSecurity.ts"
+      - "firestore.rules"
+      - "firebase-emulator.json"
+      - ".env.example"
+      - "scripts/mobile-*.mjs"
+      - "scripts/mobile-*.test.mjs"
+      - "scripts/verify-mobile-p4-contract.mjs"
+      - "docs/mobile/**"
+      - ".github/workflows/mobile-p4-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nebnotes-p4-mobile-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify-mobile:
+    name: P4.1 Firebase, SQLite and Android verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: mobile
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install reproducible mobile dependency graph
+        run: npm ci --no-audit --no-fund
+
+      - name: TypeScript verification
+        run: npm run typecheck
+
+      - name: ESLint verification
+        run: npm run lint
+
+      - name: Local SQLite and authentication contract tests
+        run: npm run test:learning
+
+      - name: Static mobile architecture contract
+        run: npm run test:mobile-contract
+
+      - name: Set up Java 25 for Firebase Emulator
+        uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165 # v5.0.0
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Verify Firebase Auth and Firestore using isolated emulators
+        working-directory: .
+        run: npx --yes firebase-tools@16.0.1 emulators:exec --config firebase-emulator.json --project demo-nebnotes-p4-mobile --only auth,firestore "MOBILE_FIREBASE_EMULATOR=1 npm --prefix mobile run test:firebase-emulator"
+
+      - name: Expo Doctor
+        run: npx --yes expo-doctor@1.21.9
+
+      - name: Android JavaScript bundle export
+        run: npx expo export --platform android --output-dir ../artifacts/mobile-p4-android-export
+
+      - name: Generate Android native project
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Set up Java 17 for Expo SDK 51 Android Gradle
+        uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165 # v5.0.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Assemble Android debug APK
+        run: cd android && ./gradlew --no-daemon assembleDebug
+
+      - name: Upload Android debug APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nebnotes-p4-android-debug-apk
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Android bundle export
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nebnotes-p4-android-js-export
+          path: artifacts/mobile-p4-android-export/
+          if-no-files-found: error
+          retention-days: 14

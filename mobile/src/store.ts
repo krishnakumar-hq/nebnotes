@@ -1,70 +1,91 @@
+import { GRADES, STREAMS, SUBJECTS, CHAPTERS } from '../../shared/data/curriculum';
+import { CHAPTER_NOTES } from '../../shared/data/notes';
+import { SOLVED_QUESTIONS } from '../../shared/data/questions';
+import { ASSIGNMENTS } from '../../shared/data/assignments';
+import { IMPORTANT_QUESTIONS } from '../../shared/data/importantQuestions';
+import { MODEL_PAPERS } from '../../shared/data/modelPapers';
+import { FLASHCARDS } from '../../shared/data/flashcards';
+import type { GradeId, StreamId } from '../../shared/types';
 import {
-  GRADES,
-  STREAMS,
-  SUBJECTS,
-  CHAPTERS,
-  CHAPTER_NOTES,
-  SOLVED_QUESTIONS,
-  ASSIGNMENTS,
-  IMPORTANT_QUESTIONS,
-  MODEL_PAPERS,
-  FLASHCARDS,
-  GradeId,
-  StreamId,
-} from '../../shared';
-import { filterSubjectsByAcademicScope, findSubjectForAcademicScope, subjectBelongsToStream } from '../../shared/subjectAcademicMetadata';
+  filterSubjectsByAcademicScope,
+  findSubjectForAcademicScope,
+  subjectBelongsToStream,
+} from '../../shared/subjectAcademicMetadata';
+import * as SQLite from 'expo-sqlite/legacy';
+import { ExpoLegacySqliteDatabase } from './lib/expoSqliteDatabase';
+import {
+  AcademicContext,
+  LearningRepository,
+  MobileBookmark,
+  CompletedLearningItem,
+  OwnerScope,
+} from './lib/learningRepository';
 
-export interface MobileBookmark {
-  id: string;
-  resourceId: string;
-  title: string;
-  type: string;
-  savedAt: string;
-}
+export type { MobileBookmark, CompletedLearningItem, AcademicContext, OwnerScope };
 
-// In-memory & local state container for mobile offline experience
 class MobileDataStore {
-  private bookmarks: MobileBookmark[] = [
-    {
-      id: 'bm-initial-1',
-      resourceId: 'note-g12-phy-c01',
-      title: 'Class 12 Physics: Rotational Dynamics Notes',
-      type: 'notes',
-      savedAt: '2026-10-23T11:00:00Z',
-    },
-    {
-      id: 'bm-initial-2',
-      resourceId: 'q-g12-phy-02',
-      title: 'Numerical: Solid cylinder rolling acceleration on 30° incline',
-      type: 'solution',
-      savedAt: '2026-10-23T11:30:00Z',
-    },
-  ];
+  private repository: LearningRepository | null = null;
+  private initialization: Promise<LearningRepository> | null = null;
 
-  private completedChapters: Set<string> = new Set(['g12-phy-c01']);
-
-  getGrades() {
-    return GRADES;
+  async initialize(): Promise<void> {
+    await this.getRepository();
   }
 
-  getStreams() {
-    return STREAMS;
+  private async getRepository(): Promise<LearningRepository> {
+    if (this.repository) return this.repository;
+    if (!this.initialization) {
+      this.initialization = Promise.resolve(SQLite.openDatabase('nebnotes-learning.db'))
+        .then(async (database) => {
+          const adapter = new ExpoLegacySqliteDatabase(database as unknown as ConstructorParameters<typeof ExpoLegacySqliteDatabase>[0]);
+          const repository = new LearningRepository(adapter);
+          await repository.initialize();
+          this.repository = repository;
+          return repository;
+        })
+        .catch((error) => {
+          this.initialization = null;
+          throw error;
+        });
+    }
+    return this.initialization;
   }
+
+  async setOwnerScope(scope: OwnerScope): Promise<void> {
+    const repository = await this.getRepository();
+    repository.setOwnerScope(scope);
+  }
+
+  async getCurrentOwnerScope(): Promise<OwnerScope> {
+    return (await this.getRepository()).currentOwnerScope;
+  }
+
+  async subscribe(listener: () => void): Promise<() => void> {
+    return (await this.getRepository()).subscribe(listener);
+  }
+
+  getGrades() { return GRADES; }
+  getStreams() { return STREAMS; }
 
   getSubjects(grade?: GradeId, stream?: StreamId) {
     return filterSubjectsByAcademicScope(SUBJECTS, grade, stream);
   }
 
   getSubjectById(id: string) {
-    return SUBJECTS.find((s) => s.id === id);
+    return SUBJECTS.find((subject) => subject.id === id);
   }
 
   getChapters(subjectId: string) {
-    return CHAPTERS.filter((c) => c.subjectId === subjectId).sort((a, b) => a.number - b.number);
+    return CHAPTERS.filter((chapter) => chapter.subjectId === subjectId)
+      .sort((a, b) => a.number - b.number);
   }
 
   getChapterNote(chapterId: string) {
-    return CHAPTER_NOTES.find((n) => n.chapterId === chapterId);
+    return CHAPTER_NOTES.find((note) => note.chapterId === chapterId);
+  }
+
+  getChapterTitle(chapterId: string): string {
+    const chapter = CHAPTERS.find((item) => item.id === chapterId);
+    return chapter?.title || chapterId;
   }
 
   getQuestions(filter?: {
@@ -76,36 +97,30 @@ class MobileDataStore {
     topic?: string;
     type?: string;
   } | string) {
-    if (typeof filter === 'string') {
-      return SOLVED_QUESTIONS.filter((q) => q.subjectId === filter);
-    }
-    return SOLVED_QUESTIONS.filter((q) => {
-      if (filter?.grade && q.grade !== filter.grade) return false;
+    if (typeof filter === 'string') return SOLVED_QUESTIONS.filter((question) => question.subjectId === filter);
+    return SOLVED_QUESTIONS.filter((question) => {
+      if (filter?.grade && question.grade !== filter.grade) return false;
       if (filter?.stream) {
-        const subject = findSubjectForAcademicScope(SUBJECTS, q.subjectId);
+        const subject = findSubjectForAcademicScope(SUBJECTS, question.subjectId);
         if (!subject || !subjectBelongsToStream(subject, filter.stream)) return false;
       }
-      if (filter?.subjectId && q.subjectId !== filter.subjectId) return false;
-      if (filter?.chapterId && q.chapterId !== filter.chapterId) return false;
-      if (filter?.type && q.type !== filter.type) return false;
+      if (filter?.subjectId && question.subjectId !== filter.subjectId) return false;
+      if (filter?.chapterId && question.chapterId !== filter.chapterId) return false;
+      if (filter?.type && question.type !== filter.type) return false;
       if (filter?.exercise) {
-        const ex = q.exerciseNumber || (q.curriculumRef?.match(/Exercise\s+([\d\.]+)/i)?.[1]);
-        if (ex !== filter.exercise) return false;
+        const exercise = question.exerciseNumber || question.curriculumRef?.match(/Exercise\s+([\d\.]+)/i)?.[1];
+        if (exercise !== filter.exercise) return false;
       }
-      if (filter?.topic) {
-        const top = (q.topicTitle || '').toLowerCase();
-        if (!top.includes(filter.topic.toLowerCase())) return false;
-      }
+      if (filter?.topic && !(question.topicTitle || '').toLowerCase().includes(filter.topic.toLowerCase())) return false;
       return true;
     });
   }
 
   getAssignments(subjectId?: string, chapterId?: string) {
-    return ASSIGNMENTS.filter((a) => {
-      if (subjectId && a.subjectId !== subjectId) return false;
-      if (chapterId && a.chapterId !== chapterId) return false;
-      return true;
-    });
+    return ASSIGNMENTS.filter((assignment) =>
+      (!subjectId || assignment.subjectId === subjectId) &&
+      (!chapterId || assignment.chapterId === chapterId)
+    );
   }
 
   getImportantQuestions(filter?: {
@@ -116,89 +131,117 @@ class MobileDataStore {
     category?: string;
     topic?: string;
   } | string) {
-    if (typeof filter === 'string') {
-      return IMPORTANT_QUESTIONS.filter((i) => i.subjectId === filter);
-    }
-    return IMPORTANT_QUESTIONS.filter((iq) => {
-      if (filter?.grade && iq.grade !== filter.grade) return false;
+    if (typeof filter === 'string') return IMPORTANT_QUESTIONS.filter((item) => item.subjectId === filter);
+    return IMPORTANT_QUESTIONS.filter((item) => {
+      if (filter?.grade && item.grade !== filter.grade) return false;
       if (filter?.stream) {
-        const subject = findSubjectForAcademicScope(SUBJECTS, iq.subjectId);
+        const subject = findSubjectForAcademicScope(SUBJECTS, item.subjectId);
         if (!subject || !subjectBelongsToStream(subject, filter.stream)) return false;
       }
-      if (filter?.subjectId && iq.subjectId !== filter.subjectId) return false;
-      if (filter?.chapterId && iq.chapterId !== filter.chapterId) return false;
-      if (filter?.category && iq.category !== filter.category) return false;
+      if (filter?.subjectId && item.subjectId !== filter.subjectId) return false;
+      if (filter?.chapterId && item.chapterId !== filter.chapterId) return false;
+      if (filter?.category && item.category !== filter.category) return false;
       if (filter?.topic) {
-        const top = (iq.topicTitle || iq.defensibleBasis || '').toLowerCase();
-        if (!top.includes(filter.topic.toLowerCase())) return false;
+        const topic = (item.topicTitle || item.defensibleBasis || '').toLowerCase();
+        if (!topic.includes(filter.topic.toLowerCase())) return false;
       }
       return true;
     });
   }
 
   getModelPapers(grade?: string, subjectId?: string) {
-    return MODEL_PAPERS.filter((m) => {
-      if (grade && m.grade !== grade) return false;
-      if (subjectId && m.subjectId !== subjectId) return false;
-      return true;
-    });
+    return MODEL_PAPERS.filter((paper) =>
+      (!grade || paper.grade === grade) &&
+      (!subjectId || paper.subjectId === subjectId)
+    );
   }
 
   search(query: string) {
-    const q = query.trim().toLowerCase();
-    if (!q) return [];
+    const normalized = query.trim().toLowerCase();
+    if (!normalized) return [];
     return [
-      ...CHAPTER_NOTES.filter((n) => n.title.toLowerCase().includes(q) || n.summary.toLowerCase().includes(q)),
-      ...SOLVED_QUESTIONS.filter((s) => s.questionText.toLowerCase().includes(q) || s.finalAnswer.toLowerCase().includes(q)),
-      ...IMPORTANT_QUESTIONS.filter((i) => i.questionText.toLowerCase().includes(q) || i.solutionSummary.toLowerCase().includes(q)),
+      ...CHAPTER_NOTES.filter((note) => note.title.toLowerCase().includes(normalized) || note.summary.toLowerCase().includes(normalized)),
+      ...SOLVED_QUESTIONS.filter((question) => question.questionText.toLowerCase().includes(normalized) || question.finalAnswer.toLowerCase().includes(normalized)),
+      ...IMPORTANT_QUESTIONS.filter((question) => question.questionText.toLowerCase().includes(normalized) || question.solutionSummary.toLowerCase().includes(normalized)),
     ];
   }
 
   getFlashcards(subjectId?: string) {
-    return FLASHCARDS.filter((f) => (!subjectId ? true : f.subjectId === subjectId));
+    return FLASHCARDS.filter((item) => !subjectId || item.subjectId === subjectId);
   }
 
-  getBookmarks() {
-    return this.bookmarks;
+  async getBookmarks(): Promise<MobileBookmark[]> {
+    return (await this.getRepository()).getBookmarks();
   }
 
-  isBookmarked(resourceId: string) {
-    return this.bookmarks.some((b) => b.resourceId === resourceId);
+  async isBookmarked(resourceId: string): Promise<boolean> {
+    return (await this.getRepository()).isBookmarked(resourceId);
   }
 
-  toggleBookmark(item: { resourceId: string; title: string; type: string }) {
-    const idx = this.bookmarks.findIndex((b) => b.resourceId === item.resourceId);
-    if (idx >= 0) {
-      this.bookmarks.splice(idx, 1);
-      return false;
-    } else {
-      this.bookmarks.unshift({
-        id: `bm-${Date.now()}`,
-        resourceId: item.resourceId,
-        title: item.title,
-        type: item.type,
-        savedAt: new Date().toISOString(),
-      });
-      return true;
-    }
+  async toggleBookmark(item: {
+    resourceId: string;
+    title: string;
+    type: string;
+    context?: AcademicContext;
+  }): Promise<boolean> {
+    return (await this.getRepository()).toggleBookmark(item);
   }
 
-  isChapterCompleted(chapterId: string) {
-    return this.completedChapters.has(chapterId);
+  async getCompletedItems(): Promise<CompletedLearningItem[]> {
+    return (await this.getRepository()).getCompletedItems();
   }
 
-  toggleChapterCompleted(chapterId: string) {
-    if (this.completedChapters.has(chapterId)) {
-      this.completedChapters.delete(chapterId);
-      return false;
-    } else {
-      this.completedChapters.add(chapterId);
-      return true;
-    }
+  async isChapterCompleted(chapterId: string): Promise<boolean> {
+    return (await this.getRepository()).isChapterCompleted(chapterId);
   }
 
-  getCompletedCount() {
-    return this.completedChapters.size;
+  async isUnitCompleted(unitId: string): Promise<boolean> {
+    return (await this.getRepository()).isUnitCompleted(unitId);
+  }
+
+  async toggleChapterCompleted(chapterId: string, context: AcademicContext = {}): Promise<boolean> {
+    return (await this.getRepository()).toggleChapterCompleted(chapterId, context);
+  }
+
+  async toggleUnitCompleted(unitId: string, context: AcademicContext = {}): Promise<boolean> {
+    return (await this.getRepository()).toggleUnitCompleted(unitId, context);
+  }
+
+  async getCompletedCount(): Promise<number> {
+    return (await this.getRepository()).getCompletedCount();
+  }
+
+  async recordLastOpened(item: {
+    resourceId: string;
+    resourceType: string;
+    title: string;
+    context?: AcademicContext;
+  }): Promise<void> {
+    return (await this.getRepository()).recordLastOpened(item);
+  }
+
+  async getLastOpened() {
+    return (await this.getRepository()).getLastOpened();
+  }
+
+  async getScopeSummary(scope: OwnerScope) {
+    return (await this.getRepository()).getScopeSummary(scope);
+  }
+
+  async getGuestMergeStatus(uid: string) {
+    return (await this.getRepository()).getGuestMergeStatus(uid);
+  }
+
+  async declineGuestMerge(uid: string): Promise<void> {
+    return (await this.getRepository()).declineGuestMerge(uid);
+  }
+
+  async reopenGuestMerge(uid: string): Promise<void> {
+    return (await this.getRepository()).reopenGuestMerge(uid);
+  }
+
+  async mergeGuestIntoAccount(uid: string) {
+    return (await this.getRepository()).mergeGuestIntoAccount(uid);
   }
 }
 
