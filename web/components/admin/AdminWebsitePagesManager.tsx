@@ -295,8 +295,7 @@ export function AdminWebsitePagesManager({ user, canCreate, canEdit, canPublish,
       setDescription(validated.value.description);
       setCategory(validated.value.category);
       setBlocksJson(JSON.stringify(validated.value.blocks, null, 2));
-      setStatus('draft');
-      setNotice('Revision v' + row.version + ' loaded into the editor. Save as a new revision to retain the current version.');
+      setNotice('Revision v' + row.version + ' loaded into the editor. Save to create a new version. Published or archived pages must first be unpublished or restored.');
       setHistoryOpen(false);
       setPreview(false);
     } catch (cause) {
@@ -311,7 +310,7 @@ export function AdminWebsitePagesManager({ user, canCreate, canEdit, canPublish,
     blocks: previewBlocks,
   } : null;
 
-  const canSave = selectedId ? canEdit : canCreate;
+  const canSave = selectedId ? canEdit && status !== 'published' && status !== 'archived' : canCreate;
 
   return <div className="space-y-5">
     <header className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-[#E1E8E1] bg-white p-5 sm:p-6">
