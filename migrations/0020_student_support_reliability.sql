@@ -62,3 +62,19 @@ CREATE TABLE IF NOT EXISTS student_account_control_operations (
 
 CREATE INDEX IF NOT EXISTS idx_student_account_control_operations_student
   ON student_account_control_operations(student_key, updated_at DESC);
+
+CREATE TABLE IF NOT EXISTS student_support_ticket_history (
+  id TEXT PRIMARY KEY,
+  ticket_id TEXT NOT NULL,
+  actor_uid TEXT,
+  actor_type TEXT NOT NULL CHECK (actor_type IN ('student', 'admin', 'system')),
+  action TEXT NOT NULL CHECK (action IN ('created', 'replied', 'status_changed', 'reopened', 'resolved', 'closed', 'internal_note')),
+  from_status TEXT,
+  to_status TEXT,
+  message_id TEXT,
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (ticket_id) REFERENCES student_support_tickets(id) ON DELETE CASCADE,
+  FOREIGN KEY (message_id) REFERENCES student_support_messages(id) ON DELETE SET NULL
+);
+CREATE INDEX IF NOT EXISTS idx_student_support_ticket_history
+  ON student_support_ticket_history(ticket_id, created_at ASC);

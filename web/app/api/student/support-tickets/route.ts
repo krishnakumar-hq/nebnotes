@@ -125,6 +125,10 @@ export async function POST(req: NextRequest) {
         db.prepare("INSERT OR IGNORE INTO admin_notifications(id,category,severity,title,message,target_section,target_id,is_read,created_at) VALUES(?1,'support','info',?2,?3,'students',?4,0,?5)")
           .bind('ntf_' + suffix, 'Student replied: ' + ticket.subject.slice(0, 120),
             'A student added a reply to support ticket ' + ticketId + '. Open Students → Support to respond.', ticketId, now),
+        db.prepare(
+          `INSERT OR IGNORE INTO student_support_ticket_history(id,ticket_id,actor_uid,actor_type,action,from_status,to_status,message_id,created_at)
+           VALUES(?1,?2,?3,'student','replied',?4,?5,?6,?7)`
+        ).bind('hist_' + suffix,ticketId,auth.uid,ticket.status,['resolved','closed'].includes(ticket.status)?'open':ticket.status,messageId,now),
       ]);
       const persistedReply = await db.prepare(
         'SELECT id,body FROM student_support_messages WHERE id=?1 AND ticket_id=?2 LIMIT 1'
@@ -137,11 +141,23 @@ export async function POST(req: NextRequest) {
 
     if (action === 'reopen') {
       if (ticket.status === 'open' || ticket.status === 'in_progress') return NextResponse.json({ ok: true, status: ticket.status }, { headers: HEADERS });
+      const historyId = 'hist_' + crypto.randomUUID().replace(/-/g, '');
+      const notificationId = 'sntf_' + crypto.randomUUID().replace(/-/g, '');
       await db.batch([
         db.prepare("UPDATE student_support_tickets SET status='open',updated_at=?1,resolved_at=NULL WHERE id=?2 AND student_key=?3")
-          .bind(now, ticketId, auth.studentKey),
+          .bind(now,ticketId,auth.studentKey),
+        db.prepare(
+          `INSERT INTO student_support_ticket_history(
+             id,ticket_id,actor_uid,actor_type,action,from_status,to_status,message_id,created_at
+           ) VALUES(?1,?2,?3,'student','reopened',?4,'open',NULL,?5)`
+        ).bind(historyId,ticketId,auth.uid,ticket.status,now),
+        db.prepare(
+          `INSERT INTO student_support_notifications(
+             id,student_key,ticket_id,event_type,title,message,read_at,created_at
+           ) VALUES(?1,?2,?3,'ticket_reopened','Your support request was reopened',?4,NULL,?5)`
+        ).bind(notificationId,auth.studentKey,ticketId,'You reopened this support request. The NEB Notes team has been notified.',now),
         db.prepare("INSERT INTO admin_notifications(id,category,severity,title,message,target_section,target_id,is_read,created_at) VALUES(?1,'support','warning','Student reopened a support ticket',?2,'students',?3,0,?4)")
-          .bind('ntf_' + crypto.randomUUID().replace(/-/g, ''), 'Ticket ' + ticketId + ' was reopened by the student. Review the latest message in Students → Support.', ticketId, now),
+          .bind('ntf_' + crypto.randomUUID().replace(/-/g, ''),'Ticket ' + ticketId + ' was reopened by the student. Review the conversation in Students → Support.',ticketId,now),
       ]);
       return NextResponse.json({ ok: true, status: 'open' }, { headers: HEADERS });
     }

@@ -2,12 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
 import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
+import { deliverSupportEmailsForTicket, deliverSupportEmail } from '../../../../lib/supportEmail';
 
 const limiter = new BoundedRateLimiter(60_000, 40);
 const HEADERS = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private' };
 const VALID_STATUSES = ['open', 'in_progress', 'escalated', 'resolved', 'closed'] as const;
 const VALID_PRIORITIES = ['low', 'normal', 'high', 'urgent'] as const;
-const SUPPORT_MIGRATION = '0017_admin_reauth_and_governance.sql';
+const SUPPORT_MIGRATION = '0020_student_support_reliability.sql';
 
 // Previous Admin pages derived proof actions from these visible labels when
 // their browser tab was already open during deployment. Accept only these
@@ -72,18 +73,35 @@ export async function GET(req: NextRequest) {
   try {
     if (ticketId) {
       const messages = await db
-        .prepare('SELECT id, ticket_id, sender_type, sender_uid, sender_label, body, created_at FROM student_support_messages WHERE ticket_id=?1 ORDER BY created_at ASC LIMIT 200')
+        .prepare('SELECT id, ticket_id, sender_type, sender_uid, sender_label, body, created_at FROM student_support_messages WHERE ticket_id=?1 ORDER BY created_at ASC LIMIT 500')
         .bind(ticketId)
         .all<Record<string, unknown>>();
       return NextResponse.json({ configured: true, messages: messages.results ?? [] }, { headers: HEADERS });
     }
 
-    const sql = VALID_STATUSES.includes(statusFilter as typeof VALID_STATUSES[number])
-      ? 'SELECT * FROM student_support_tickets WHERE status=?1 ORDER BY updated_at DESC LIMIT 100'
-      : 'SELECT * FROM student_support_tickets ORDER BY updated_at DESC LIMIT 100';
-    const stmt = db.prepare(sql);
-    const res = await (VALID_STATUSES.includes(statusFilter as typeof VALID_STATUSES[number]) ? stmt.bind(statusFilter) : stmt).all<Record<string, unknown>>();
-
+    const query = (searchParams.get('q') || '').trim().slice(0, 120);
+    const category = (searchParams.get('category') || '').trim().slice(0, 60);
+    const clauses: string[] = [];
+    const binds: unknown[] = [];
+    if (VALID_STATUSES.includes(statusFilter as typeof VALID_STATUSES[number])) {
+      clauses.push(`t.status=?${binds.length + 1}`);
+      binds.push(statusFilter);
+    }
+    if (category) {
+      clauses.push(`t.category=?${binds.length + 1}`);
+      binds.push(category);
+    }
+    if (query) {
+      clauses.push(`(t.id LIKE ?${binds.length + 1} OR t.subject LIKE ?${binds.length + 1} OR t.student_label LIKE ?${binds.length + 1})`);
+      binds.push(`%${query}%`);
+    }
+    const where = clauses.length ? ' WHERE ' + clauses.join(' AND ') : '';
+    const stmt = db.prepare(
+      `SELECT t.*,
+              (SELECT o.status FROM support_email_outbox o WHERE o.ticket_id=t.id ORDER BY o.created_at DESC LIMIT 1) AS email_status
+         FROM student_support_tickets t${where} ORDER BY t.updated_at DESC LIMIT 100`
+    );
+    const res = await (binds.length ? stmt.bind(...binds) : stmt).all<Record<string, unknown>>();
     return NextResponse.json({ configured: true, tickets: res.results ?? [] }, { headers: HEADERS });
   } catch (error) {
     if (isMissingD1Table(error, 'student_support_tickets') || isMissingD1Table(error, 'student_support_messages')) {
@@ -152,19 +170,76 @@ export async function POST(req: NextRequest) {
     const ticketId = typeof raw.ticketId === 'string' ? raw.ticketId.trim() : '';
     if (!ticketId) return NextResponse.json({ error: 'ticketId is required.' }, { status: 400, headers: HEADERS });
 
+    const ticket = await db.prepare(
+      'SELECT id,student_key,student_email,subject,status FROM student_support_tickets WHERE id=?1 LIMIT 1'
+    ).bind(ticketId).first<{ id: string; student_key: string; student_email: string | null; subject: string; status: string }>();
+    if (!ticket) return NextResponse.json({ error: 'Support ticket was not found.' }, { status: 404, headers: HEADERS });
+
+    if (action === 'retry_notifications') {
+      const statuses = await deliverSupportEmailsForTicket(db, ticketId);
+      return NextResponse.json({ ok: true, notificationStatuses: statuses }, { headers: HEADERS });
+    }
+
     if (action === 'reply' || action === 'internal_note') {
-      const body = typeof raw.body === 'string' ? raw.body.trim().slice(0, 4000) : '';
-      if (!body) return NextResponse.json({ error: 'Message body is required.' }, { status: 400, headers: HEADERS });
-      const msgId = `msg_${crypto.randomUUID().replace(/-/g, '')}`;
-      await db.batch([
+      const body = typeof raw.body === 'string' ? raw.body.trim() : '';
+      if (body.length < 2 || body.length > 4000) {
+        return NextResponse.json({ error: 'A staff message must contain between 2 and 4,000 characters.' }, { status: 400, headers: HEADERS });
+      }
+      const idempotencyKey = typeof raw.idempotencyKey === 'string' ? raw.idempotencyKey.trim() : '';
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(idempotencyKey)) {
+        return NextResponse.json({ error: 'A valid message request key is required.' }, { status: 400, headers: HEADERS });
+      }
+      const existing = await db.prepare(
+        'SELECT id,body,ticket_id,sender_type FROM student_support_messages WHERE idempotency_key=?1 LIMIT 1'
+      ).bind(idempotencyKey).first<{ id: string; body: string; ticket_id: string; sender_type: string }>();
+      if (existing && (existing.body !== body || existing.ticket_id !== ticketId || existing.sender_type !== (action === 'internal_note' ? 'internal_note' : 'admin'))) {
+        return NextResponse.json({ error: 'This message request key was already used for different content.' }, { status: 409, headers: HEADERS });
+      }
+      const suffix = idempotencyKey.replace(/-/g, '').toLowerCase();
+      const msgId = `msg_${suffix}`;
+      const eventId = `hist_${suffix}`;
+      const studentNotificationId = `sntf_${suffix}`;
+      const emailOutboxId = `semail_${suffix}`;
+      const eventType = action === 'internal_note' ? 'internal_note' : 'replied';
+      const statements = [
         db.prepare(
-          `INSERT INTO student_support_messages(id, ticket_id, sender_type, sender_uid, sender_label, body, created_at)
-           VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7)`
-        ).bind(msgId, ticketId, action === 'internal_note' ? 'internal_note' : 'admin', auth.uid, auth.email || 'Administrator', body, now),
-        db.prepare('UPDATE student_support_tickets SET updated_at=?1 WHERE id=?2').bind(now, ticketId),
-      ]);
-      await logSecurityAudit({ actorUid: auth.uid, actorRole: auth.role, action: `support_ticket_${action}`, targetResource: ticketId, result: 'success', ip });
-      return NextResponse.json({ ok: true }, { headers: HEADERS });
+          `INSERT OR IGNORE INTO student_support_messages(
+             id,ticket_id,sender_type,sender_uid,sender_label,body,created_at,idempotency_key
+           ) VALUES(?1,?2,?3,?4,?5,?6,?7,?8)`
+        ).bind(msgId,ticketId,action === 'internal_note' ? 'internal_note' : 'admin',auth.uid,auth.email || 'NEB Notes staff',body,now,idempotencyKey),
+        db.prepare('UPDATE student_support_tickets SET updated_at=?1 WHERE id=?2').bind(now,ticketId),
+        db.prepare(
+          `INSERT OR IGNORE INTO student_support_ticket_history(
+             id,ticket_id,actor_uid,actor_type,action,from_status,to_status,message_id,created_at
+           ) VALUES(?1,?2,?3,'admin',?4,?5,?5,?6,?7)`
+        ).bind(eventId,ticketId,auth.uid,eventType,ticket.status,msgId,now),
+      ];
+      if (action === 'reply') {
+        statements.push(db.prepare(
+          `INSERT OR IGNORE INTO student_support_notifications(
+             id,student_key,ticket_id,event_type,title,message,read_at,created_at
+           ) VALUES(?1,?2,?3,'staff_reply','NEB Notes replied to your support ticket',?4,NULL,?5)`
+        ).bind(studentNotificationId,ticket.student_key,ticketId,`The NEB Notes team replied to “${ticket.subject.slice(0,120)}”. Open your support conversation to read the response.`,now));
+        if (ticket.student_email && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(ticket.student_email)) {
+          statements.push(db.prepare(
+            `INSERT OR IGNORE INTO support_email_outbox(
+               id,event_key,event_type,ticket_id,recipient_email,status,attempt_count,created_at,updated_at
+             ) VALUES(?1,?2,'staff_reply',?3,?4,'pending',0,?5,?5)`
+          ).bind(emailOutboxId,`staff-reply/${ticketId}/${msgId}`,ticketId,ticket.student_email,now));
+        }
+      }
+      await db.batch(statements);
+      const persisted = await db.prepare(
+        'SELECT id,body,ticket_id FROM student_support_messages WHERE id=?1 LIMIT 1'
+      ).bind(msgId).first<{id:string;body:string;ticket_id:string}>();
+      if (!persisted || persisted.ticket_id !== ticketId || persisted.body !== body) {
+        return NextResponse.json({ error: 'The staff response could not be confirmed as persisted.' }, { status: 503, headers: HEADERS });
+      }
+      const emailStatus = action === 'reply' && ticket.student_email
+        ? await deliverSupportEmail(db,emailOutboxId)
+        : 'not_available';
+      await logSecurityAudit({ actorUid: auth.uid, actorRole: auth.role, action: `support_ticket_${action}`, targetResource: ticketId, result: 'success', context: { messageId: msgId }, ip });
+      return NextResponse.json({ ok: true, messageId: msgId, emailStatus }, { headers: HEADERS });
     }
 
     if (action === 'update_status') {
@@ -174,18 +249,92 @@ export async function POST(req: NextRequest) {
       if (!VALID_STATUSES.includes(status as typeof VALID_STATUSES[number])) {
         return NextResponse.json({ error: 'Invalid ticket status.' }, { status: 400, headers: HEADERS });
       }
+      const resolving = status === 'resolved';
+      const body = typeof raw.body === 'string' ? raw.body.trim() : '';
+      const idempotencyKey = typeof raw.idempotencyKey === 'string' ? raw.idempotencyKey.trim() : '';
+      if (resolving && (body.length < 5 || body.length > 4000)) {
+        return NextResponse.json({ error: 'A student-visible resolution message of 5 to 4,000 characters is required before resolving this ticket.' }, { status: 400, headers: HEADERS });
+      }
+      if (resolving && !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(idempotencyKey)) {
+        return NextResponse.json({ error: 'A valid resolution request key is required.' }, { status: 400, headers: HEADERS });
+      }
       const resolvedAt = status === 'resolved' || status === 'closed' ? now : null;
-      await db
-        .prepare(
+      const statements = [
+        db.prepare(
           `UPDATE student_support_tickets
-           SET status=?1, priority=COALESCE(?2, priority), escalated_reason=COALESCE(?3, escalated_reason),
-               resolved_at=?4, updated_at=?5
-           WHERE id=?6`
-        )
-        .bind(status, priority, escalatedReason, resolvedAt, now, ticketId)
-        .run();
-      await logSecurityAudit({ actorUid: auth.uid, actorRole: auth.role, action: 'support_ticket_status', targetResource: ticketId, result: 'success', context: { status }, ip });
-      return NextResponse.json({ ok: true }, { headers: HEADERS });
+              SET status=?1,priority=COALESCE(?2,priority),escalated_reason=COALESCE(?3,escalated_reason),
+                  resolved_at=?4,updated_at=?5
+            WHERE id=?6`
+        ).bind(status,priority,escalatedReason,resolvedAt,now,ticketId),
+      ];
+      let resolutionMessageId: string | null = null;
+      let emailOutboxId: string | null = null;
+      if (resolving) {
+        const existing = await db.prepare(
+          'SELECT id,body,ticket_id FROM student_support_messages WHERE idempotency_key=?1 LIMIT 1'
+        ).bind(idempotencyKey).first<{id:string;body:string;ticket_id:string}>();
+        if (existing && (existing.ticket_id !== ticketId || existing.body !== body)) {
+          return NextResponse.json({ error: 'This resolution request key was already used for different content.' }, { status: 409, headers: HEADERS });
+        }
+        const suffix = idempotencyKey.replace(/-/g, '').toLowerCase();
+        resolutionMessageId = `msg_${suffix}`;
+        const historyId = `hist_${suffix}`;
+        const notificationId = `sntf_${suffix}`;
+        emailOutboxId = `semail_${suffix}`;
+        statements.push(db.prepare(
+          `INSERT OR IGNORE INTO student_support_messages(
+             id,ticket_id,sender_type,sender_uid,sender_label,body,created_at,idempotency_key
+           ) VALUES(?1,?2,'admin',?3,?4,?5,?6,?7)`
+        ).bind(resolutionMessageId,ticketId,auth.uid,auth.email || 'NEB Notes staff',body,now,idempotencyKey));
+        statements.push(db.prepare(
+          `INSERT OR IGNORE INTO student_support_ticket_history(
+             id,ticket_id,actor_uid,actor_type,action,from_status,to_status,message_id,created_at
+           ) VALUES(?1,?2,?3,'admin','resolved',?4,'resolved',?5,?6)`
+        ).bind(historyId,ticketId,auth.uid,ticket.status,resolutionMessageId,now));
+        statements.push(db.prepare(
+          `INSERT OR IGNORE INTO student_support_notifications(
+             id,student_key,ticket_id,event_type,title,message,read_at,created_at
+           ) VALUES(?1,?2,?3,'ticket_resolved','Your support request was resolved',?4,NULL,?5)`
+        ).bind(notificationId,ticket.student_key,ticketId,`Your request “${ticket.subject.slice(0,120)}” was marked resolved. The NEB Notes team added a resolution message. Open the conversation to read it.`,now));
+        if (ticket.student_email && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(ticket.student_email)) {
+          statements.push(db.prepare(
+            `INSERT OR IGNORE INTO support_email_outbox(
+               id,event_key,event_type,ticket_id,recipient_email,status,attempt_count,created_at,updated_at
+             ) VALUES(?1,?2,'ticket_resolved',?3,?4,'pending',0,?5,?5)`
+          ).bind(emailOutboxId,`ticket-resolved/${ticketId}/${resolutionMessageId}`,ticketId,ticket.student_email,now));
+        }
+      } else {
+        const actionName = status === 'closed' ? 'closed' : status === 'open' && ['resolved','closed'].includes(ticket.status) ? 'reopened' : 'status_changed';
+        statements.push(db.prepare(
+          `INSERT INTO student_support_ticket_history(
+             id,ticket_id,actor_uid,actor_type,action,from_status,to_status,message_id,created_at
+           ) VALUES(?1,?2,?3,'admin',?4,?5,?6,NULL,?7)`
+        ).bind(`hist_${crypto.randomUUID().replace(/-/g,'')}`,ticketId,auth.uid,actionName,ticket.status,status,now));
+        if (actionName === 'reopened') {
+          statements.push(db.prepare(
+            `INSERT INTO student_support_notifications(
+               id,student_key,ticket_id,event_type,title,message,read_at,created_at
+             ) VALUES(?1,?2,?3,'ticket_reopened','Your support request was reopened',?4,NULL,?5)`
+          ).bind(`sntf_${crypto.randomUUID().replace(/-/g,'')}`,ticket.student_key,ticketId,`Your support request “${ticket.subject.slice(0,120)}” has been reopened by the NEB Notes team.`,now));
+        }
+      }
+      await db.batch(statements);
+      if (resolving && resolutionMessageId) {
+        const persisted = await db.prepare(
+          'SELECT id,body,ticket_id FROM student_support_messages WHERE id=?1 LIMIT 1'
+        ).bind(resolutionMessageId).first<{id:string;body:string;ticket_id:string}>();
+        const current = await db.prepare(
+          'SELECT status FROM student_support_tickets WHERE id=?1 LIMIT 1'
+        ).bind(ticketId).first<{status:string}>();
+        if (!persisted || persisted.ticket_id !== ticketId || persisted.body !== body || current?.status !== 'resolved') {
+          return NextResponse.json({ error: 'The resolution message and status could not be confirmed together.' }, { status: 503, headers: HEADERS });
+        }
+      }
+      const emailStatus = resolving && emailOutboxId && ticket.student_email
+        ? await deliverSupportEmail(db,emailOutboxId)
+        : 'not_available';
+      await logSecurityAudit({ actorUid: auth.uid, actorRole: auth.role, action: 'support_ticket_status', targetResource: ticketId, result: 'success', context: { status, resolutionMessageId }, ip });
+      return NextResponse.json({ ok: true, resolutionMessageId, emailStatus }, { headers: HEADERS });
     }
 
     return NextResponse.json({ error: 'Unsupported support ticket action.' }, { status: 400, headers: HEADERS });

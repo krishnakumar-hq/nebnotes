@@ -26,6 +26,7 @@ interface SupportTicket {
   escalated_reason: string | null;
   created_at: string;
   updated_at: string;
+  email_status?: 'pending' | 'processing' | 'sent' | 'failed' | null;
 }
 
 interface SupportMessage {
@@ -56,6 +57,9 @@ export function StudentSupportCentre({ user }: { user: User }) {
   const [messagesLoading, setMessagesLoading] = useState(false);
   const [messageError, setMessageError] = useState<string | null>(null);
   const [replyBody, setReplyBody] = useState('');
+  const [replyIdempotencyKey, setReplyIdempotencyKey] = useState(() => crypto.randomUUID());
+  const [searchQuery, setSearchQuery] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('');
   const [isInternalNote, setIsInternalNote] = useState(false);
 
   const [creating, setCreating] = useState(false);
@@ -74,8 +78,11 @@ export function StudentSupportCentre({ user }: { user: User }) {
     setError(null);
     try {
       const token = await user.getIdToken();
-      const params = statusFilter !== 'all' ? `?status=${encodeURIComponent(statusFilter)}` : '';
-      const res = await fetch(`/api/admin/support-tickets${params}`, {
+      const params = new URLSearchParams();
+      if (statusFilter !== 'all') params.set('status',statusFilter);
+      if (categoryFilter) params.set('category',categoryFilter);
+      if (searchQuery.trim()) params.set('q',searchQuery.trim());
+      const res = await fetch(`/api/admin/support-tickets?${params.toString()}`, {
         headers: { Authorization: `Bearer ${token}` },
         cache: 'no-store',
       });
@@ -107,7 +114,7 @@ export function StudentSupportCentre({ user }: { user: User }) {
     } finally {
       setLoading(false);
     }
-  }, [user, statusFilter]);
+  }, [user, statusFilter, categoryFilter, searchQuery]);
 
   const loadMessages = useCallback(
     async (ticketId: string) => {
@@ -173,7 +180,12 @@ export function StudentSupportCentre({ user }: { user: User }) {
             Manage open, in-progress, escalated, and resolved student support tickets with internal notes.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search ticket, subject or student" className="min-w-0 rounded-xl border border-[#D2D2D7] px-3 py-1.5 text-xs" />
+          <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="rounded-xl border border-[#D2D2D7] bg-white px-3 py-1.5 text-xs">
+            <option value="">All categories</option>
+            {Array.from(new Set(tickets.map((ticket) => ticket.category))).sort().map((category) => <option key={category} value={category}>{category.replace(/_/g,' ')}</option>)}
+          </select>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
@@ -383,10 +395,13 @@ export function StudentSupportCentre({ user }: { user: User }) {
                           <Clock className="w-3 h-3" /> In Progress
                         </button>
                       )}
-                      <button type="button" onClick={() => setPendingAction({
-                        label: 'Mark support ticket resolved',
+                      <button type="button" disabled={replyBody.trim().length < 5 || isInternalNote} onClick={() => setPendingAction({
+                        label: 'Resolve support ticket with student response',
                         run: async (proofToken) => {
-                          await postSupportMutation({ action: 'update_status', ticketId: selectedTicket.id, status: 'resolved' }, proofToken);
+                          await postSupportMutation({ action: 'update_status', ticketId: selectedTicket.id, status: 'resolved', body: replyBody.trim(), idempotencyKey: replyIdempotencyKey }, proofToken);
+                          setReplyBody('');
+                          setReplyIdempotencyKey(crypto.randomUUID());
+                          await loadMessages(selectedTicket.id);
                           await loadTickets();
                         },
                       })} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
@@ -449,7 +464,7 @@ export function StudentSupportCentre({ user }: { user: User }) {
                     type="text"
                     value={replyBody}
                     onChange={(e) => setReplyBody(e.target.value)}
-                    placeholder={isInternalNote ? 'Add internal note...' : 'Write reply to student...'}
+                    placeholder={isInternalNote ? 'Add internal note...' : 'Write reply or resolution message to student...'}
                     className="flex-1 rounded-xl border border-[#D2D2D7] px-3 py-2 text-xs"
                   />
                   <button
@@ -464,10 +479,12 @@ export function StudentSupportCentre({ user }: { user: User }) {
                               action: isInternalNote ? 'internal_note' : 'reply',
                               ticketId: selectedTicket.id,
                               body: replyBody.trim(),
+                              idempotencyKey: replyIdempotencyKey,
                             },
                             proofToken
                           );
                           setReplyBody('');
+                          setReplyIdempotencyKey(crypto.randomUUID());
                           await loadMessages(selectedTicket.id);
                         },
                       })

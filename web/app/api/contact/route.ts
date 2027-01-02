@@ -247,7 +247,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    let studentKey = `guest_${crypto.randomUUID().replace(/-/g, '')}`;
+    let studentKey = `guest_${createRequestKey.replace(/-/g, '').toLowerCase()}`;
     let studentLabel = cleanName || 'Website visitor';
     let studentUid: string | null = null;
     let verifiedStudentEmail: string | null = null;
@@ -313,6 +313,16 @@ export async function POST(req: NextRequest) {
     try {
       const statements = [
         db.prepare(
+          `INSERT OR IGNORE INTO student_support_ticket_history(
+             id,ticket_id,actor_uid,actor_type,action,from_status,to_status,message_id,created_at
+           ) VALUES(?1,?2,?3,'system','created',NULL,'open',?4,?5)`
+        ).bind(`hist_${requestSuffix}`,ticketId,studentUid,messageId,now),
+        db.prepare(
+          `INSERT OR IGNORE INTO student_support_notifications(
+             id,student_key,ticket_id,event_type,title,message,read_at,created_at
+           ) VALUES(?1,?2,?3,'ticket_created','Support request received',?4,NULL,?5)`
+        ).bind(studentNotificationId, studentKey, ticketId, `Your support request “${cleanSubject.slice(0, 120)}” was saved. Reference: ${ticketId}.`, now),
+        db.prepare(
           `INSERT OR IGNORE INTO student_support_tickets(
              id,student_key,student_label,subject,category,priority,status,
              assigned_to_uid,assigned_to_email,created_at,updated_at,
@@ -343,11 +353,6 @@ export async function POST(req: NextRequest) {
              id,event_key,event_type,ticket_id,recipient_email,status,attempt_count,created_at,updated_at
            ) VALUES(?1,?2,'ticket_created',?3,?4,'pending',0,?5,?5)`
         ).bind(emailOutboxId, `ticket-created/${ticketId}`, ticketId, verifiedStudentEmail, now));
-        statements.push(db.prepare(
-          `INSERT OR IGNORE INTO student_support_notifications(
-             id,student_key,ticket_id,event_type,title,message,read_at,created_at
-           ) VALUES(?1,?2,?3,'ticket_created','Support request received',?4,NULL,?5)`
-        ).bind(studentNotificationId, studentKey, ticketId, `Your support request “${cleanSubject.slice(0, 120)}” was saved. Reference: ${ticketId}.`, now));
       }
       await db.batch(statements);
 
