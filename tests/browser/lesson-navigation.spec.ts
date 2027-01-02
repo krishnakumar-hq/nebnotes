@@ -92,10 +92,23 @@ test('fresh English entry starts at the first lesson while Back restores the pre
   // Playwright's normal scrolling/actionability checks first, and the real click
   // then re-resolves the anchor's current center and uses a genuine pointer event.
   await secondStory.click({ trial: true });
-  // Capture the history position after Playwright has completed its scrolling
-  // and actionability preflight, so Back is compared with the actual click origin.
+  // Firefox may adjust the page while performing the trial actionability check.
+  // Re-establish a positive history position afterwards, with the second card
+  // still fully visible, so the real locator click does not auto-scroll to a
+  // different origin before the browser records the navigation entry.
+  await secondStory.evaluate((element) => {
+    const scrollingElement = document.scrollingElement;
+    if (!scrollingElement) return;
+    const maxTop = Math.max(0, scrollingElement.scrollHeight - window.innerHeight);
+    scrollingElement.scrollTop = Math.min(160, maxTop);
+  });
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   const listScrollY = await page.evaluate(() => window.scrollY);
-  expect(listScrollY).toBeGreaterThan(0);
+  const secondStoryIsFullyVisible = await secondStory.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    return rect.top >= 0 && rect.bottom <= window.innerHeight;
+  });
+  expect(secondStoryIsFullyVisible).toBe(true);
   await secondStory.click();
   await expect(page).toHaveURL(/\/subjects\/g11-eng\/chapters\//);
   await expect(page.locator('h1').first()).toBeVisible({ timeout: 20_000 });
