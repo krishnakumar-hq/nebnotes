@@ -115,11 +115,11 @@ function verifyRouteCoverage() {
   for (const file of walk(apiRoot)) {
     const source = fs.readFileSync(file, 'utf8');
     const relative = path.relative(apiRoot, file).split(path.sep).join('/');
-    const permissionChecks = source.match(/\\b(?:requirePermission|requireAdminMutation)\\s*\\(/g)?.length ?? 0;
-    const ownerOnlyChecks = source.match(/primaryOwnerOnly:\\s*true/g)?.length ?? 0;
+    const permissionChecks = source.match(/\b(?:requirePermission|requireAdminMutation)\s*\(/g)?.length ?? 0;
+    const ownerOnlyChecks = source.match(/primaryOwnerOnly:\s*true/g)?.length ?? 0;
     assert.equal(ownerOnlyChecks, permissionChecks, `${relative}: every permission guard must bind to the server-authoritative primary owner`);
 
-    const hasMutationMethod = /export\\s+async\\s+function\\s+(?:POST|PUT|PATCH|DELETE)\\s*\\(/.test(source);
+    const hasMutationMethod = /export\s+async\s+function\s+(?:POST|PUT|PATCH|DELETE)\s*\(/.test(source);
     if (hasMutationMethod && !protocolExceptions.has(relative)) {
       assert.ok(
         source.includes('requireAdminMutation(') || source.includes('requireReauthProof: true'),
@@ -131,22 +131,26 @@ function verifyRouteCoverage() {
   const appRoot = path.join(repoRoot, 'web/app/admin');
   for (const relative of ['page.tsx', 'profile/page.tsx', '[...slug]/page.tsx', 'python-studio/page.tsx']) {
     const source = fs.readFileSync(path.join(appRoot, relative), 'utf8');
-    assert.match(source, /requirePrimaryAdminPage\\s*\\(/, `${relative}: server page must verify the admin session`);
+    assert.match(source, /requirePrimaryAdminPage\s*\(/, `${relative}: server page must verify the admin session`);
   }
 
   const rbac = fs.readFileSync(path.join(repoRoot, 'web/lib/rbacServer.ts'), 'utf8');
-  assert.match(rbac, /export\\s+async\\s+function\\s+requireAdminMutation/);
-  assert.match(rbac, /createAdminMutationBinding\\(request\\)/);
+  assert.match(rbac, /export\s+async\s+function\s+requireAdminMutation/);
+  assert.match(rbac, /createAdminMutationBinding\(request\)/);
   assert.match(rbac, /Fresh current-password verification is required/);
   assert.doesNotMatch(rbac, /Recent reauthentication is required for this sensitive operation/);
 
   const firestoreRules = fs.readFileSync(path.join(repoRoot, 'firestore.rules'), 'utf8');
-  assert.match(firestoreRules, /match \\/bachelor_content\\/\\{contentId\\}[\\s\\S]*?allow create, update, delete: if false;/);
+  assert.match(firestoreRules, /match \/bachelor_content\/\{contentId\}[\s\S]*?allow create, update, delete: if false;/);
+
+  const studioSession = fs.readFileSync(path.join(repoRoot, 'web/app/admin/python-studio/api/session/route.ts'), 'utf8');
+  assert.match(studioSession, /requireReauthProof:\s*true/);
+  assert.match(studioSession, /python_studio_unlock/);
 
   const provider = fs.readFileSync(path.join(repoRoot, 'web/components/admin/AdminMutationReauthProvider.tsx'), 'utf8');
   assert.match(provider, /Confirm it.s you/);
   assert.match(provider, /obtainOperationReauthProof/);
-  assert.match(provider, /setPassword\\(''\\)/);
+  assert.match(provider, /setPassword\(''\)/);
   assert.match(provider, /REAUTH_REQUIRED/);
 }
 
