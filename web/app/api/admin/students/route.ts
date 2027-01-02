@@ -358,12 +358,22 @@ export async function POST(req: NextRequest) {
         if (d1Status !== desiredStatus) throw new Error('ANALYTICS_DB account status did not reach the requested state.');
       };
 
-      // Keep the Firestore access guard restrictive/updated before D1 enables API access.
-      // For reactivation, D1 remains deactivated until Firestore explicitly confirms active.
-      await syncFirestore();
-      await recordProgress('firestore_written',firestoreStatus,d1Status);
-      await syncD1();
-      await recordProgress('analytics_written',firestoreStatus,d1Status);
+      if (desiredStatus === 'active') {
+        // Reactivation: D1 turns active first, but verifyActiveStudentAccount still
+        // denies APIs until the Firestore profile also reports active. Firestore
+        // rules remain restrictive throughout the D1-first half of this transition.
+        await syncD1();
+        await recordProgress('analytics_written',firestoreStatus,d1Status);
+        await syncFirestore();
+        await recordProgress('firestore_written',firestoreStatus,d1Status);
+      } else {
+        // Deactivation/retirement: Firestore denies direct access first; D1 then
+        // denies server APIs. A partial update remains blocked by at least one gate.
+        await syncFirestore();
+        await recordProgress('firestore_written',firestoreStatus,d1Status);
+        await syncD1();
+        await recordProgress('analytics_written',firestoreStatus,d1Status);
+      }
 
       const firestoreFinal = await getFirebaseStudentAccountControl(firebaseUid,auth.idToken);
       const d1Final = await db.prepare(

@@ -153,7 +153,17 @@ async function run() {
     studentRouteSource.indexOf('if (accountStatusAction)'),
     studentRouteSource.indexOf("  const nowIso = new Date().toISOString();", studentRouteSource.indexOf('if (accountStatusAction)'))
   );
-  assert.ok(statusWorkflow.indexOf('await syncFirestore();') < statusWorkflow.indexOf('await syncD1();'), 'Firestore account access remains the first store updated; D1 remains restrictive until Firestore confirms the explicit operation');
+  const activationBlock = statusWorkflow.slice(
+    statusWorkflow.indexOf("if (desiredStatus === 'active')"),
+    statusWorkflow.indexOf("} else {", statusWorkflow.indexOf("if (desiredStatus === 'active')"))
+  );
+  const restrictionBlock = statusWorkflow.slice(
+    statusWorkflow.indexOf("} else {", statusWorkflow.indexOf("if (desiredStatus === 'active')"))
+  );
+  assert.ok(activationBlock.indexOf('await syncD1();') < activationBlock.indexOf('await syncFirestore();'),
+    'reactivation keeps Firestore rules restrictive until D1 is active; both server API gates must agree');
+  assert.ok(restrictionBlock.indexOf('await syncFirestore();') < restrictionBlock.indexOf('await syncD1();'),
+    'deactivation blocks direct Firestore access before updating D1 server API access');
   assert.match(statusWorkflow, /operationId/, 'account updates are bound to a stable client idempotency key');
   assert.match(statusWorkflow, /recordProgress\('partial'/, 'a partial failure is recorded for safe reconciliation');
   console.log('PASS: proof-bound account actions reconcile D1 and Firebase without client-side reactivation.');
