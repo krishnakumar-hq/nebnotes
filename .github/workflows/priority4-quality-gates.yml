@@ -154,6 +154,14 @@ jobs:
           NEB_E2E_PERSIST_TO: ".wrangler/e2e-${{ matrix.browser }}"
         run: npm --prefix web run test:e2e -- --project=webkit --grep="Pair of Straight Lines has one current Python lesson and readable dark-mode navigation/social links" --repeat-each=3
 
+      - name: Repeat focused Nepali lesson summary contrast regression three times
+        env:
+          CI: 'true'
+          NEB_E2E_PRIORITY4_MATRIX: '1'
+          NEB_E2E_SERVER: worker
+          NEB_E2E_PERSIST_TO: ".wrangler/e2e-${{ matrix.browser }}"
+        run: npm --prefix web run test:e2e -- --project=${{ matrix.browser }} --grep="Grade 11 Nepali lesson summary panels maintain WCAG AA contrast in dark mode" --repeat-each=3
+
       - name: Run the complete Worker-compatible browser suite on the selected engine
         env:
           CI: 'true'
