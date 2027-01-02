@@ -8,8 +8,9 @@ type Ticket = {
   created_at: string; updated_at: string; message_count: number; has_new_reply?: number;
 };
 type Message = { id: string; sender_type: 'student' | 'admin'; sender_label: string; body: string; created_at: string };
+type TicketHistoryItem = { id: string; actor_type: string; action: string; from_status: string | null; to_status: string | null; created_at: string };
 
-type SupportPayload = { tickets?: Ticket[]; messages?: Message[]; error?: string; code?: string };
+type SupportPayload = { tickets?: Ticket[]; messages?: Message[]; history?: TicketHistoryItem[]; error?: string; code?: string };
 
 async function requestSupportApi(
   user: User,
@@ -44,6 +45,7 @@ export function StudentSupportTickets({ user, refreshNonce = 0 }: { user: User; 
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [selected, setSelected] = useState<Ticket | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
+  const [history, setHistory] = useState<TicketHistoryItem[]>([]);
   const [reply, setReply] = useState('');
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
@@ -65,11 +67,13 @@ export function StudentSupportTickets({ user, refreshNonce = 0 }: { user: User; 
   const loadThread = useCallback(async (ticket: Ticket) => {
     setSelected(ticket);
     setMessages([]);
+    setHistory([]);
     setError('');
     try {
       const { response, data } = await requestSupportApi(user, '/api/student/support-tickets?ticketId=' + encodeURIComponent(ticket.id));
       if (!response.ok) throw new Error(data.error || 'This conversation could not be opened.');
       setMessages(data.messages || []);
+      setHistory(data.history || []);
     } catch (cause) { setError(supportErrorMessage(cause, 'This conversation could not be opened.')); }
   }, [user]);
 
@@ -135,6 +139,17 @@ export function StudentSupportTickets({ user, refreshNonce = 0 }: { user: User; 
               </article>)}
               {messages.length === 0 && <p className="text-xs text-[#6E6E73]">No messages loaded. Refresh this conversation.</p>}
             </div>
+            <section className="mt-2 rounded-xl bg-[#FAFAF8] p-3" aria-label="Ticket history">
+              <h4 className="text-[11px] font-bold text-[#424245]">Ticket history</h4>
+              {history.length === 0 ? <p className="mt-1 text-[10px] text-[#6E6E73]">No additional status history has been recorded.</p> : (
+                <ol className="mt-2 space-y-1.5">
+                  {history.map((item) => <li key={item.id} className="flex flex-wrap justify-between gap-2 text-[10px]">
+                    <span className="text-[#424245]"><strong className="capitalize">{item.action.replace(/_/g, ' ')}</strong>{item.from_status || item.to_status ? ` · ${item.from_status || 'new'} → ${item.to_status || '—'}` : ''}</span>
+                    <time className="text-[#6E6E73]">{new Date(item.created_at).toLocaleString()}</time>
+                  </li>)}
+                </ol>
+              )}
+            </section>
             <form onSubmit={sendReply} className="space-y-2 border-t border-[#E5E5EA] pt-3">
               <label className="block text-xs font-semibold text-[#424245]">Reply to this ticket
                 <textarea rows={3} maxLength={3000} value={reply} onChange={(event) => setReply(event.target.value)} className="mt-1.5 w-full rounded-xl border border-[#D2D2D7] p-2.5 text-xs font-normal" placeholder="Add information or respond to the team…" />

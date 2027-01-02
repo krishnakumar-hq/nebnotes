@@ -29,6 +29,15 @@ interface SupportTicket {
   email_status?: 'pending' | 'processing' | 'sent' | 'failed' | null;
 }
 
+interface SupportHistoryItem {
+  id: string;
+  actor_type: 'student' | 'admin' | 'system';
+  action: string;
+  from_status: string | null;
+  to_status: string | null;
+  created_at: string;
+}
+
 interface SupportMessage {
   id: string;
   ticket_id: string;
@@ -51,6 +60,7 @@ export function StudentSupportCentre({ user }: { user: User }) {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [selectedTicket, setSelectedTicket] = useState<SupportTicket | null>(null);
   const [messages, setMessages] = useState<SupportMessage[]>([]);
+  const [history, setHistory] = useState<SupportHistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [serviceReady, setServiceReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -128,6 +138,7 @@ export function StudentSupportCentre({ user }: { user: User }) {
         });
         const data = (await res.json().catch(() => null)) as {
           messages?: SupportMessage[];
+          history?: SupportHistoryItem[];
           code?: string;
           diagnosticCode?: string;
           error?: string;
@@ -138,8 +149,10 @@ export function StudentSupportCentre({ user }: { user: User }) {
           throw new Error(diagnostic ? `${reason} [${diagnostic}]` : reason);
         }
         setMessages(data.messages);
+        setHistory(Array.isArray(data.history) ? data.history : []);
       } catch (cause) {
         setMessages([]);
+        setHistory([]);
         setMessageError(cause instanceof Error ? cause.message : 'The selected ticket conversation could not be loaded.');
       } finally {
         setMessagesLoading(false);
@@ -421,6 +434,20 @@ export function StudentSupportCentre({ user }: { user: User }) {
                 </div>
               </div>
 
+              <section className="rounded-xl border border-[#E5E5EA] bg-[#FAFAF8] px-3 py-2 text-[11px] text-[#424245]">
+                <span>Email notification status: <strong>{selectedTicket.email_status || 'not configured for this ticket'}</strong></span>
+                {['pending','failed','processing'].includes(selectedTicket.email_status || '') && (
+                  <button type="button" className="ml-2 font-semibold text-[#2E7D32] underline" onClick={() => setPendingAction({
+                    label: 'Retry support email notification',
+                    run: async (proofToken) => {
+                      await postSupportMutation({ action: 'retry_notifications', ticketId: selectedTicket.id }, proofToken);
+                      await loadTickets();
+                    },
+                  })}>Retry</button>
+                )}
+                <p className="mt-1 text-[10px] text-[#6E6E73]">“Sent” means the email provider accepted the request; it does not confirm inbox delivery.</p>
+              </section>
+
               <div className="max-h-56 overflow-y-auto space-y-2">
                 {messagesLoading ? (
                   <p role="status" className="py-4 text-center text-xs text-[#6E6E73]">Loading conversation…</p>
@@ -448,6 +475,21 @@ export function StudentSupportCentre({ user }: { user: User }) {
                   </div>
                 ))}
               </div>
+
+              <section className="rounded-xl border border-[#E5E5EA] bg-[#FAFAF8] p-3" aria-label="Ticket history">
+                <h5 className="text-[11px] font-bold text-[#424245]">Ticket history</h5>
+                {history.length === 0 ? <p className="mt-1 text-[10px] text-[#6E6E73]">No status or activity history is recorded.</p> : (
+                  <ol className="mt-2 space-y-2">
+                    {history.map((item) => <li key={item.id} className="flex flex-wrap justify-between gap-2 text-[10px]">
+                      <span className="text-[#424245]"><strong className="capitalize">{item.action.replace(/_/g, ' ')}</strong>
+                        {item.from_status || item.to_status ? ` · ${item.from_status || 'new'} → ${item.to_status || '—'}` : ''}
+                        <span className="text-[#6E6E73]"> · {item.actor_type}</span>
+                      </span>
+                      <time className="text-[#6E6E73]">{new Date(item.created_at).toLocaleString()}</time>
+                    </li>)}
+                  </ol>
+                )}
+              </section>
 
               <div className="space-y-2 pt-2 border-t border-[#E5E5EA]">
                 <label className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#424245] cursor-pointer">

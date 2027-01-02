@@ -6,10 +6,10 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { StudentAnalyticsSection } from '../../components/StudentAnalyticsSection';
+import { StudentStudyStats } from '../../components/StudentStudyStats';
 import { StudentIssueReport } from '../../components/StudentIssueReport';
 import { EmptyState, SkeletonDashboard, SkeletonGrid } from '../../components/ui/states';
 import { useAuth } from '../../lib/authContext';
-import { getActiveStreakCount } from '../../lib/studyStreak';
 import { dataStore } from '../../lib/dataStore';
 import { bachelorStore } from '../../lib/bachelorStore';
 import type { BachelorCourse } from '../../../shared/types/bachelors';
@@ -178,8 +178,6 @@ function DashboardContent() {
     profile?.preferences?.learningTrack,
     profile?.preferences?.targetGrade,
   ]);
-
-  const realStreak = getActiveStreakCount(profile?.streak);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -498,18 +496,43 @@ function DashboardContent() {
           <h1 className="text-2xl sm:text-3xl font-extrabold text-nepal-navy">
             Welcome back, {profile?.displayName || user?.displayName || 'Student'}
           </h1>
-          <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700" aria-label={`${realStreak} day study streak`}>
-            <NumberOdometer value={realStreak} /> <span>{realStreak === 1 ? 'day' : 'days'} study streak</span>
-          </p>
+          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {(activeTab === 'school' ? profile?.education?.currentSchool : profile?.currentCollege || profile?.education?.currentSchool) && (
+              <div className="rounded-xl bg-cream-50 px-3 py-2">
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-nepal-slate">{activeTab === 'school' ? 'School' : 'College'}</p>
+                <p className="mt-0.5 break-words text-xs font-semibold text-nepal-navy">{activeTab === 'school' ? profile?.education?.currentSchool : profile?.currentCollege || profile?.education?.currentSchool}</p>
+              </div>
+            )}
+            {(activeTab === 'school' ? profile?.preferences?.targetGrade : profile?.programme || profile?.preferences?.bachelorProgrammeId || profile?.preferences?.learningTrack === 'bachelors') && (
+              <div className="rounded-xl bg-cream-50 px-3 py-2">
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-nepal-slate">{activeTab === 'school' ? 'Learning Grade' : 'Programme'}</p>
+                <p className="mt-0.5 break-words text-xs font-semibold text-nepal-navy">{activeTab === 'school' ? `Grade ${profile?.preferences?.targetGrade}` : profile?.programme || 'B.Sc. CSIT'}</p>
+              </div>
+            )}
+            {activeTab === 'school' && profile?.education?.academicYear && (
+              <div className="rounded-xl bg-cream-50 px-3 py-2">
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-nepal-slate">Academic Year</p>
+                <p className="mt-0.5 text-xs font-semibold text-nepal-navy">{profile.education.academicYear}</p>
+              </div>
+            )}
+            {activeTab === 'school' && (profile?.location?.district || profile?.location?.municipality) && (
+              <div className="rounded-xl bg-cream-50 px-3 py-2">
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-nepal-slate">Location</p>
+                <p className="mt-0.5 break-words text-xs font-semibold text-nepal-navy">{[profile.location.municipality, profile.location.district].filter(Boolean).join(', ')}</p>
+              </div>
+            )}
+          </div>
           <p className="text-xs sm:text-sm text-nepal-slate">
             {activeTab === 'school'
-              ? 'School learning activity and saved materials on this dashboard are stored in this browser.'
-              : 'B.Sc. CSIT course activity syncs with your student account and keeps a local copy for offline access.'}
+              ? 'Your school learning space and saved materials are ready to continue.'
+              : 'Your B.Sc. CSIT workspace keeps course progress and saved materials connected to your account.'}
           </p>
           </div>
         </div>
 
       </div>
+
+      <StudentStudyStats />
 
       {/* Separated Workspace Switcher: School vs Bachelor's */}
       <div className="flex flex-wrap items-center gap-2 border-b border-[#E5E5EA] pb-3">
