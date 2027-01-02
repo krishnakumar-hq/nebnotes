@@ -48,7 +48,7 @@ const progressPayload = (row: 'NEW' | 'OLD') => [
   "    'semesterNumber', COALESCE(json_extract(" + row + ".academic_context, '$.semester'), 1))",
   "ELSE json_object('chapterId', " + row + ".resource_id,",
   "  'subjectId', COALESCE(json_extract(" + row + ".academic_context, '$.subjectId'), ''),",
-  "  'notesRead', " + row + ".is_completed = 1, 'questionsAttempted', 0, 'flashcardsMastered', 0,",
+  "  'notesRead', json(CASE WHEN " + row + ".is_completed = 1 THEN 'true' ELSE 'false' END), 'questionsAttempted', 0, 'flashcardsMastered', 0,",
   "  'lastStudiedAt', COALESCE(" + row + ".completed_at, " + row + ".updated_at)) END"
 ].join("\n");
 
@@ -93,6 +93,18 @@ export const MOBILE_SYNC_MIGRATIONS: MobileSyncMigration[] = [{
     bookmarkTrigger('learning_sync_bookmarks_insert', 'INSERT'),
     bookmarkTrigger('learning_sync_bookmarks_update', 'UPDATE'),
     bookmarkTrigger('learning_sync_bookmarks_delete', 'DELETE'),
+    progressTrigger('learning_sync_progress_insert', 'INSERT'),
+    progressTrigger('learning_sync_progress_update', 'UPDATE'),
+    progressTrigger('learning_sync_progress_delete', 'DELETE')
+  ]
+}, {
+  // Replace v1 progress triggers so SQLite serializes notesRead as JSON
+  // booleans (not integer 0/1), matching the strict Firestore record schema.
+  version: 2,
+  statements: [
+    "DROP TRIGGER IF EXISTS learning_sync_progress_insert",
+    "DROP TRIGGER IF EXISTS learning_sync_progress_update",
+    "DROP TRIGGER IF EXISTS learning_sync_progress_delete",
     progressTrigger('learning_sync_progress_insert', 'INSERT'),
     progressTrigger('learning_sync_progress_update', 'UPDATE'),
     progressTrigger('learning_sync_progress_delete', 'DELETE')
