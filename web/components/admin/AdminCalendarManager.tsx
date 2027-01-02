@@ -64,6 +64,7 @@ export function AdminCalendarManager({ user, canCreate, canEdit, canPublish }: {
   const [reauthError, setReauthError] = useState('');
   const [reauthBusy, setReauthBusy] = useState(false);
   const pendingAction = useRef<PendingAction | null>(null);
+  const pendingBinding = useRef<AdminMutationBinding | null>(null);
 
   const isPasswordAccount = userHasPasswordCredential(user);
   const isGoogleAccount = userHasGoogleCredential(user);
