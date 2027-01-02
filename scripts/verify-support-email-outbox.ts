@@ -88,6 +88,9 @@ async function main() {
   }
 
   try {
+    // Node tests run outside a Cloudflare Worker; provide explicit fake configuration for mocked sends.
+    process.env.RESEND_API_KEY = 're_test_only_not_a_real_secret';
+    process.env.CONTACT_FROM_EMAIL = 'NEB Notes Nepal <support@example.test>';
     seedTicket('ticket-accepted');
     seedOutbox('outbox-accepted','ticket-created/ticket-accepted','ticket-accepted');
     let providerCalls = 0;
