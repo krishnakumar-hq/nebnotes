@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAnalyticsDb } from '../../../../lib/analytics/d1Client';
-import { logSecurityAudit, requirePermission, requireAdminMutation } from '../../../../lib/rbacServer';
+import { logSecurityAudit, requirePermission } from '../../../../lib/rbacServer';
 import { BoundedRateLimiter, getClientIp } from '../../../../lib/securityUtils';
 
 
@@ -10,7 +10,7 @@ const NO_STORE_HEADERS = {
   'Cache-Control': 'no-store, no-cache, must-revalidate, private',
 };
 
-async function handleVerify(req: NextRequest, mutation = false) {
+async function handleVerify(req: NextRequest) {
   const ip = getClientIp(req.headers);
   if (!adminVerifyLimiter.check(ip)) {
     return NextResponse.json(
@@ -19,17 +19,14 @@ async function handleVerify(req: NextRequest, mutation = false) {
     );
   }
 
-  const auth = mutation
-    ? await requireAdminMutation(req, 'dashboard.view', {
-        primaryOwnerOnly: true,
-        auditAction: 'admin_verify',
-        auditTarget: '/api/admin/verify',
-      })
-    : await requirePermission(req.headers, 'dashboard.view', {
-        primaryOwnerOnly: true,
-        auditAction: 'admin_verify',
-        auditTarget: '/api/admin/verify',
-      });
+  // This endpoint verifies the caller's current identity and updates only
+  // last_verified_at security telemetry for that same UID. It is not an Admin
+  // Portal content/account/settings mutation and runs during page bootstrap.
+  const auth = await requirePermission(req.headers, 'dashboard.view', {
+    primaryOwnerOnly: true,
+    auditAction: 'admin_verify',
+    auditTarget: '/api/admin/verify',
+  });
   if (!auth.authorized || !auth.uid || !auth.role) {
     return NextResponse.json(
       { authorized: false, code: auth.code, diagnosticCode: auth.diagnosticCode, error: auth.error || 'Unauthorized' },
@@ -79,5 +76,5 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  return handleVerify(req, true);
+  return handleVerify(req);
 }
