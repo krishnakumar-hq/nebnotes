@@ -60,7 +60,7 @@ export function AdminAccessGate({ returnUrl }: Props) {
             router.refresh();
             return;
           }
-          setError('Administrator access was verified, but the secure portal session could not be created. Please retry.');
+          setError('Admin Portal access was verified, but the secure session could not be created. Please retry.');
           return;
         }
 
@@ -90,7 +90,7 @@ export function AdminAccessGate({ returnUrl }: Props) {
         <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-[#DCE5DC] border-t-[#2E7D32]" aria-hidden="true" />
         <h1 className="text-xl font-bold text-[#1D1D1F]">Checking administrator access</h1>
         <p className="text-sm leading-relaxed text-[#53645A]">
-          The Admin Portal is available only to the verified primary administrator.
+          The Admin Portal is available to the verified primary administrator and active staff members with assigned portal permissions.
         </p>
         {error && (
           <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
