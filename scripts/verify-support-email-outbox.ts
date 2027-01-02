@@ -78,7 +78,7 @@ async function main() {
   assert.match(studentSupportRoute, /WHERE t\.student_key=\?1/);
   assert.match(studentSupportRoute, /auth\.studentKey/);
   assert.match(studentSupportRoute, /student_support_ticket_history/);
-  assert.doesNotMatch(studentSupportRoute, /ORDER BY t\\.updated_at DESC LIMIT 50/, 'student ticket list does not hide older tickets');
+  assert.doesNotMatch(studentSupportRoute, /ORDER BY t\.updated_at DESC LIMIT 50/, 'student ticket list does not hide older tickets');
   assert.doesNotMatch(studentSupportRoute, /ORDER BY created_at ASC LIMIT 500/, 'student conversations and history are not truncated');
   assert.doesNotMatch(adminSupportRoute, /ORDER BY created_at ASC LIMIT 500/, 'admin conversations and history are not truncated');
   assert.match(studentSupportRoute, /idempotencyKey/);
