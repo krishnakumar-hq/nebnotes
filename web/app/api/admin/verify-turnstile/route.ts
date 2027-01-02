@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { readEnvVar } from '../../../../lib/edgeEnv';
 import { getClientIp } from '../../../../lib/securityUtils';
-import { checkSharedRateLimit, getSharedRateLimitStatus } from '../../../../lib/sharedRateLimit';
+import { checkSharedRateLimit } from '../../../../lib/sharedRateLimit';
 import { verifyTurnstileToken } from '../../../../lib/turnstileServer';
 
 const RATE_WINDOW_MS = 60_000;
@@ -84,24 +84,30 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: 'Invalid security verification request.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
     try {
-      const ipFailures = await getSharedRateLimitStatus({
-        scope: 'admin-login-failure-ip',
-        identity: clientIp,
-        limit: 20,
-        windowMs: 15 * 60_000,
-      });
-      const identityFailures = email
-        ? await getSharedRateLimitStatus({
-            scope: 'admin-login-failure-identity-ip',
-            identity: `${clientIp}:${email}`,
-            limit: 5,
-            windowMs: 15 * 60_000,
-          })
-        : null;
-      if (!ipFailures.allowed || (identityFailures && !identityFailures.allowed)) {
-        const retryAfter = Math.max(ipFailures.retryAfterSeconds, identityFailures?.retryAfterSeconds || 0);
+      // This endpoint is reached before the Firebase client SDK sign-in call,
+      // so it can throttle application-controlled sign-in starts, not observe
+      // the eventual password result. The identity bucket includes the
+      // Cloudflare IP to avoid locking the same account for users on other IPs.
+      const [identityAttempt, ipAttempts] = await Promise.all([
+        email
+          ? checkSharedRateLimit({
+              scope: 'admin-login-start-identity-ip',
+              identity: `${clientIp}:${email}`,
+              limit: 5,
+              windowMs: 15 * 60_000,
+            })
+          : Promise.resolve({ allowed: true, retryAfterSeconds: 1 }),
+        checkSharedRateLimit({
+          scope: 'admin-login-start-ip',
+          identity: clientIp,
+          limit: 20,
+          windowMs: 15 * 60_000,
+        }),
+      ]);
+      if (!identityAttempt.allowed || !ipAttempts.allowed) {
+        const retryAfter = Math.max(identityAttempt.retryAfterSeconds, ipAttempts.retryAfterSeconds);
         return NextResponse.json(
-          { success: false, error: 'Authentication is temporarily restricted. Please wait before trying again.' },
+          { success: false, error: 'Too many sign-in attempts. Please wait before trying again.' },
           { status: 429, headers: { ...NO_STORE_HEADERS, 'Retry-After': String(retryAfter) } }
         );
       }
