@@ -53,7 +53,7 @@ class MemoryFileSystem {
         this.active += 1;
         this.maxActive = Math.max(this.maxActive, this.active);
         try {
-          if (response.delay) await new Promise((resolve) => setTimeout(resolve, response.delay));
+          await new Promise((resolve) => setTimeout(resolve, response.delay ?? 2));
           if (cancelled) throw new Error('cancelled');
           if (response.error) throw response.error;
           const body = Buffer.from(response.body ?? pdfBody);
