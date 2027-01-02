@@ -47,7 +47,7 @@ permissions:
 
 concurrency:
   group: nebnotes-p4-mobile-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   verify-mobile:
