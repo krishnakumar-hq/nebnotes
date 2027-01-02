@@ -75,6 +75,15 @@
 
 .root[data-admin-theme='dark'] :global([class~="bg-[#F5F5F7]"]),
 .root[data-admin-theme='dark'] :global([class~="bg-[#F5F5F7]/60"]),
+.root[data-admin-theme='dark'] :global([class~="hover:bg-slate-50"]),
+.root[data-admin-theme='dark'] :global([class~="hover:bg-[#1E293B]"]) {
+  background-color: #263A2D !important;
+}
+
+.root[data-admin-theme='dark'] :global([class~="hover:text-slate-900"]) {
+  color: #EDF5EF !important;
+}
+
 .root[data-admin-theme='dark'] :global(.bg-slate-50),
 .root[data-admin-theme='dark'] :global(.bg-slate-100),
 .root[data-admin-theme='dark'] :global([class~="bg-[#F8FAFC]"]),
