@@ -356,20 +356,29 @@ async function run() {
   assert.equal(submittedJson.page.status, 'needs_review');
   assert.equal(submittedJson.page.version, 3);
 
+  const approveRequest = makeRequest(API_PATH, adminToken, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: createdJson.page.id, version: 3, status: 'approved' }),
+  });
+  const approved = await PATCH(await addAdminReauthProof(db, approveRequest));
+  const approvedJson = await approved.json() as any;
+  assert.equal(approved.status, 200, 'a reviewer can approve a submitted page');
+  assert.equal(approvedJson.page.status, 'approved');
+
   const publishRequest = makeRequest(API_PATH, adminToken, {
     method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ id: createdJson.page.id, version: 3, status: 'published' }),
+    body: JSON.stringify({ id: createdJson.page.id, version: 4, status: 'published' }),
   });
   const published = await PATCH(await addAdminReauthProof(db, publishRequest));
   const publishedJson = await published.json() as any;
-  assert.equal(published.status, 200, 'only a reviewed page can be published');
+  assert.equal(published.status, 200, 'only an approved page can be published');
   assert.equal(publishedJson.page.status, 'published');
   const publicPage = await getPublishedManagedWebsitePage('help-centre');
   assert.equal(publicPage?.title, 'Help Centre');
 
   const unpublishRequest = makeRequest(API_PATH, adminToken, {
     method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ id: createdJson.page.id, version: 4, status: 'unpublished' }),
+    body: JSON.stringify({ id: createdJson.page.id, version: 5, status: 'unpublished' }),
   });
   const unpublished = await PATCH(await addAdminReauthProof(db, unpublishRequest));
   assert.equal(unpublished.status, 200);
@@ -377,7 +386,7 @@ async function run() {
 
   const archiveRequest = makeRequest(API_PATH, adminToken, {
     method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ id: createdJson.page.id, version: 5, status: 'archived', confirmArchive: true }),
+    body: JSON.stringify({ id: createdJson.page.id, version: 6, status: 'archived', confirmArchive: true }),
   });
   const archived = await PATCH(await addAdminReauthProof(db, archiveRequest));
   assert.equal(archived.status, 200);
@@ -385,25 +394,25 @@ async function run() {
 
   const restoreRequest = makeRequest(API_PATH, adminToken, {
     method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ id: createdJson.page.id, version: 6, status: 'draft' }),
+    body: JSON.stringify({ id: createdJson.page.id, version: 7, status: 'draft' }),
   });
   const restored = await PATCH(await addAdminReauthProof(db, restoreRequest));
   assert.equal(restored.status, 200);
   assert.equal((await restored.json() as any).page.status, 'draft');
 
-  const replayPayload = { ...payload, id: createdJson.page.id, version: 7, title: 'One-time proof test' };
+  const replayPayload = { ...payload, id: createdJson.page.id, version: 8, title: 'One-time proof test' };
   const replayRequest = makeRequest(API_PATH, adminToken, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(replayPayload) });
   const proofBoundRequest = await addAdminReauthProof(db, replayRequest);
   const firstUse = await PUT(proofBoundRequest.clone());
   assert.equal(firstUse.status, 200);
   const replay = await PUT(proofBoundRequest.clone());
   assert.notEqual(replay.status, 200, 'single-use reauthentication proof cannot be replayed');
-  assert.equal(db.pages.get(createdJson.page.id)?.version, 8, 'proof replay cannot cause an additional version');
+  assert.equal(db.pages.get(createdJson.page.id)?.version, 9, 'proof replay cannot cause an additional version');
 
   const historyResponse = await GET(makeRequest(API_PATH + '?historyFor=' + encodeURIComponent(createdJson.page.id), adminToken));
   const historyJson = await historyResponse.json() as any;
   assert.equal(historyResponse.status, 200);
-  assert.equal(historyJson.history.length, 8, 'every create, save and lifecycle transition is versioned');
+  assert.equal(historyJson.history.length, 9, 'every create, save, review approval and lifecycle transition is versioned');
 
   const list = await GET(makeRequest(API_PATH + '?status=draft&q=help', adminToken));
   const listJson = await list.json() as any;
