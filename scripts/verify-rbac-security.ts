@@ -461,9 +461,9 @@ async function runTests() {
         dbOverride: mockDb,
         skipFirestoreFallback: true,
       });
-      assert.equal(resolved.role, 'CONTENT_ADMIN');
+      assert.equal(resolved.role, null);
       assert.equal(resolved.isPrimarySuperAdmin, false);
-      console.log('PASS [3]: Legacy admin maps to CONTENT_ADMIN, never auto-promoted to SUPER_ADMIN');
+      console.log('PASS [3]: A legacy Firebase admin claim cannot resurrect a missing authoritative D1 staff role');
     }
 
     // 3. Student rejected across all admin and developer endpoints
