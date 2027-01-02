@@ -152,12 +152,14 @@
 .root[data-developer-theme='dark'] :global([class~="bg-[#F5F5F7]/60"]),
 .root[data-developer-theme='dark'] :global([class~="bg-[#F5F7F5]"]),
 .root[data-developer-theme='dark'] :global(.bg-slate-50),
-.root[data-developer-theme='dark'] :global(.bg-slate-100) {
+.root[data-developer-theme='dark'] :global(.bg-slate-100),
+.root[data-developer-theme='dark'] :global(.bg-slate-200) {
   background-color: #22342A !important;
 }
 
 .root[data-developer-theme='dark'] :global([class~="bg-[#1D1D1F]"]),
-.root[data-developer-theme='dark'] :global(.bg-slate-900) {
+.root[data-developer-theme='dark'] :global(.bg-slate-900),
+.root[data-developer-theme='dark'] :global(.bg-slate-800) {
   background-color: #2D4938 !important;
 }
 
@@ -184,6 +186,10 @@
   color: #8FC7FF !important;
 }
 
+.root[data-developer-theme='dark'] :global([class~="text-[#2E7D32]"]) {
+  color: #A7D8B1 !important;
+}
+
 .root[data-developer-theme='dark'] :global(.border-slate-100),
 .root[data-developer-theme='dark'] :global(.border-slate-200),
 .root[data-developer-theme='dark'] :global(.border-slate-300),
@@ -198,22 +204,34 @@
   background-color: #3B2328 !important;
 }
 
-.root[data-developer-theme='dark'] :global([class~="text-rose-700"]),
-.root[data-developer-theme='dark'] :global([class~="text-rose-800"]) {
+.root[data-developer-theme='dark'] :global(.text-rose-600),
+.root[data-developer-theme='dark'] :global(.text-rose-700),
+.root[data-developer-theme='dark'] :global(.text-rose-800),
+.root[data-developer-theme='dark'] :global(.text-rose-900) {
   color: #FFC2CA !important;
 }
 
-.root[data-developer-theme='dark'] :global([class~="border-rose-200"]) {
+.root[data-developer-theme='dark'] :global([class~="border-rose-200"]),
+.root[data-developer-theme='dark'] :global([class~="border-rose-300"]) {
   border-color: #75434A !important;
+}
+
+.root[data-developer-theme='dark'] :global([class~="divide-slate-100"] > :not([hidden]) ~ :not([hidden])) {
+  border-color: #36493D !important;
 }
 
 .root[data-developer-theme='dark'] :global([class~="bg-emerald-50"]) {
   background-color: #203A2A !important;
 }
 
-.root[data-developer-theme='dark'] :global([class~="text-emerald-700"]),
-.root[data-developer-theme='dark'] :global([class~="text-emerald-800"]) {
+.root[data-developer-theme='dark'] :global(.text-emerald-600),
+.root[data-developer-theme='dark'] :global(.text-emerald-700),
+.root[data-developer-theme='dark'] :global(.text-emerald-800) {
   color: #A7D8B1 !important;
+}
+
+.root[data-developer-theme='dark'] :global(.text-amber-600) {
+  color: #F5D48F !important;
 }
 
 .root[data-developer-theme='dark'] :global([class~="border-emerald-200"]) {
