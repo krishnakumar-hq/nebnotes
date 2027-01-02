@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ManagedInformationalPage() {
   const page = await getPublishedManagedWebsitePage('cookies');
   if (!page) return <FallbackPage />;
-  return <main className="min-h-[60vh] bg-white px-4 py-10 sm:px-6 lg:px-8">
+  return <main className="neb-page-shell min-h-[60vh] bg-white px-4 py-10 sm:px-6 lg:px-8">
     <WebsitePageRenderer page={page} />
   </main>;
 }
