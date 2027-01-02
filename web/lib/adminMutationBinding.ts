@@ -73,8 +73,12 @@ export async function createAdminMutationBinding(request: Request): Promise<Admi
     }
   }
 
+  const operationName = body && typeof body === 'object' && !Array.isArray(body)
+    ? scalar((body as Record<string, unknown>).action) || scalar((body as Record<string, unknown>).operation)
+    : null;
+
   return {
-    action: (method + ':' + url.pathname).slice(0, 80),
+    action: [method, url.pathname, operationName].filter(Boolean).join(':').slice(0, 80),
     resourceType: url.pathname.slice(0, 60),
     // For creates without an existing database ID, a deterministic ID derived
     // from the unique request intent still prevents proof reuse for another body.
