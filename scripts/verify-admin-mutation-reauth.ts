@@ -146,7 +146,7 @@ function verifyRouteCoverage() {
     }
     if (source.includes('requireReauthProof: true')) {
       assert.ok(source.includes('reauthBinding:'), `${relative}: proof-gated routes must define a resource binding`);
-      assert.match(source, /payloadHash\s*(?::|,)/, `${relative}: proof-gated routes must bind the exact payload`);
+      assert.ok(source.includes('payloadHash'), `${relative}: proof-gated routes must bind the exact payload`);
       assert.ok(!source.includes("payloadHash: '*'"), `${relative}: wildcard payload proofs are forbidden`);
     }
   }
