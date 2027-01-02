@@ -239,7 +239,7 @@ assert.match(webAuth, /startCsitStudentStateSync\(user\.uid\)/);
 assert.match(webBachelorStore, /bachelor_state', 'default', 'records'/);
 assert.match(webBachelorStore, /CSIT_OUTBOX_PREFIX/);
 assert.match(webBachelorStore, /retryCsitStudentStateSync/);
-assert.match(webSyncStatus, /Import this browser's history/);
+assert.match(webSyncStatus, /Import this browser(?:'|&apos;)s history/);
 assert.match(webSyncStatus, /CSIT change/);
 assert.match(mobileWorkflow, /P4\.3 Cross-Device Learning Sync CI/);
 assert.match(pullRequestTrigger, /web\/lib\/learningSync\.ts/);
