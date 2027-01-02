@@ -138,7 +138,7 @@ const permissionProfilesApi = read('web/app/api/admin/permission-profiles/route.
 assert.ok(permissionProfilesApi.includes('STAFF_ROLE_REGISTRY_MIGRATION_REQUIRED'), 'Missing staff_roles must be distinguished from missing custom permission tables.');
 const supportApi = read('web/app/api/admin/support-tickets/route.ts');
 assert.ok(supportApi.includes('SUPPORT_TICKETS_MIGRATION_REQUIRED'), 'Support API must identify missing migration 0017.');
-assert.ok(supportApi.includes('requireAdminMutation(reauthRequest)'), 'Every support mutation must verify a server-computed exact request binding.');
+assert.ok(supportApi.includes('requireAdminMutation(reauthRequest,'), 'Every support mutation must verify a server-computed exact request binding.');
 assert.ok(supportApi.includes('{ status: 503, headers: HEADERS }'), 'Support storage failures must return HTTP 503.');
 assert.ok(!supportApi.includes('configured: true, migrationRequired: true, tickets: []'), 'Support storage failures must not masquerade as an empty ticket list.');
 const supportUi = read('web/components/admin/StudentSupportCentre.tsx');
