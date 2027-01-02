@@ -289,6 +289,9 @@ async function run() {
   const googleOnlyToken = makeVerifiedToken({ signInProvider: 'google.com', hasEmailIdentity: false, authTime: nowSec + 1 });
   assert.equal(hasEmailPasswordIdentity(googleOnlyToken), false);
   assert.equal(hasSupportedReauthIdentity(googleOnlyToken), true);
+  const googlePrimaryWithLinkedPassword = makeVerifiedToken({ signInProvider: 'google.com', hasEmailIdentity: true, authTime: nowSec + 1 });
+  assert.equal(hasSupportedReauthIdentity(googlePrimaryWithLinkedPassword), true,
+    'A linked Email/Password credential must remain usable when Google was the last primary sign-in provider.');
   const googleEx = await exchangeReauthChallengeForProof({
     db,
     verified: googleOnlyToken,
@@ -336,6 +339,12 @@ async function run() {
   const noProofRes = await requirePermission(headersNoProof, 'content.publish', {
     primaryOwnerOnly: true,
     requireReauthProof: true,
+    reauthBinding: {
+      action: 'site_content_publish',
+      resourceType: 'school_content',
+      resourceId: 'doc_1',
+      payloadHash: 'hash_no_proof',
+    },
     dbOverride: db,
     verifyTokenOverride: async () => makeVerifiedToken({ authTime: nowSec }),
     nowSeconds: nowSec,
@@ -351,6 +360,7 @@ async function run() {
     action: 'support_ticket_mutate',
     resourceType: 'student_support_ticket',
     resourceId: 'ticket_123',
+    payloadHash: 'support_ticket_payload_hash',
     baselineAuthTime: nowSec - 10,
     nowSeconds: nowSec + 4,
   });
@@ -361,6 +371,7 @@ async function run() {
     action: 'support_ticket_mutate',
     resourceType: 'student_support_ticket',
     resourceId: 'ticket_123',
+    payloadHash: 'support_ticket_payload_hash',
     nowSeconds: nowSec + 6,
   });
   assert.equal(unavailableStorageProof.ok, true);
@@ -387,6 +398,7 @@ async function run() {
         action: 'support_ticket_mutate',
         resourceType: 'student_support_ticket',
         resourceId: 'ticket_123',
+        payloadHash: 'support_ticket_payload_hash',
       },
       dbOverride: unavailableProofDb,
       verifyTokenOverride: async () => makeVerifiedToken({ authTime: nowSec + 5 }),

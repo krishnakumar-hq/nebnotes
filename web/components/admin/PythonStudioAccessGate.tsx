@@ -24,6 +24,7 @@ export function PythonStudioAccessGate() {
         action: 'python_studio_unlock',
         resourceType: 'python_studio',
         resourceId: 'workspace',
+        payload: { action: 'unlock', resource: 'workspace' },
       });
       const freshToken = await user.getIdToken(true);
       const response = await fetch('/admin/python-studio/api/session', {

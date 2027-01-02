@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { PRIMARY_SUPER_ADMIN_UID, requirePermission } from '../../../../../lib/rbacServer';
 import { verifyFirebaseIdToken } from '../../../../../lib/firebaseServerAuth';
-import { hasSupportedReauthIdentity } from '../../../../../lib/adminReauth';
+import { hasSupportedReauthIdentity, sha256Hex } from '../../../../../lib/adminReauth';
 import {
   PYTHON_STUDIO_SESSION_COOKIE,
   PYTHON_STUDIO_SESSION_TTL_SECONDS,
@@ -28,6 +28,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Cross-origin Studio unlock rejected.' }, { status: 403, headers: NO_STORE });
   }
 
+  const payloadHash = await sha256Hex(JSON.stringify({ action: 'unlock', resource: 'workspace' }));
   const auth = await requirePermission(req.headers, 'dashboard.view', {
     primaryOwnerOnly: true,
     requireReauthProof: true,
@@ -35,7 +36,7 @@ export async function POST(req: NextRequest) {
       action: 'python_studio_unlock',
       resourceType: 'python_studio',
       resourceId: 'workspace',
-      payloadHash: '*',
+      payloadHash,
     },
     auditAction: 'python_studio_unlock',
     auditTarget: '/admin/python-studio/api/session',

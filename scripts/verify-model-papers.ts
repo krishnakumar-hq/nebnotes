@@ -100,7 +100,7 @@ const studio = source('web/components/admin/PythonStudioWorkspace.tsx');
 
 assert.match(adminRoute, /primaryOwnerOnly:\s*true/);
 assert.match(adminRoute, /content\.publish/);
-assert.match(adminRoute, /requireReauth:\s*status === 'published'/);
+assert.match(adminRoute, /requireAdminMutation\(reauthRequest,\s*neededPermission,/);
 assert.match(publicRoute, /status='published'/);
 assert.match(publicRoute, /destination_type='subject'/);
 assert.match(publicRoute, /subjectId !== expectedSubjectId/);

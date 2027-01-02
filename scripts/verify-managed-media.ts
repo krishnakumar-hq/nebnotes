@@ -102,6 +102,7 @@ class MockMediaD1 implements D1DatabaseLike {
   chunks = new Map<string, { media_id: string; chunk_index: number; byte_length: number; sha256: string; data: Uint8Array; created_at: string }>();
   sessions = new Map<string, Record<string, unknown>>();
   usage = { id: 1, quota_bytes: D1_MEDIA_QUOTA_BYTES, used_bytes: 0, reserved_bytes: 0, updated_at: '' };
+  lastStatementChanges = 0;
 
   constructor(quotaBytes = D1_MEDIA_QUOTA_BYTES) {
     this.usage.quota_bytes = quotaBytes;
@@ -138,6 +139,25 @@ class MockMediaD1 implements D1DatabaseLike {
           db.usage.reserved_bytes = db.usage.reserved_bytes >= sub ? db.usage.reserved_bytes - sub : 0;
           db.usage.updated_at = String(params[1]);
           return { success: true, results: [], meta: { changes: 1 } };
+        }
+        if (q.startsWith('UPDATE media_storage_usage SET used_bytes = used_bytes + ?1,')) {
+          const [amount, updatedAt, sessionId, creatorUid, etag] = params;
+          const session = db.sessions.get(String(sessionId));
+          const object = db.objects.get(String(sessionId));
+          const allowed = db.lastStatementChanges === 1
+            && db.usage.id === 1
+            && session?.creator_uid === creatorUid
+            && session?.status === 'finalized'
+            && object?.creator_uid === creatorUid
+            && object?.upload_status === 'completed'
+            && object?.sha256 === etag;
+          if (allowed) {
+            const amt = Number(amount);
+            db.usage.used_bytes += amt;
+            db.usage.reserved_bytes = db.usage.reserved_bytes >= amt ? db.usage.reserved_bytes - amt : 0;
+            db.usage.updated_at = String(updatedAt);
+          }
+          return { success: true, results: [], meta: { changes: allowed ? 1 : 0 } };
         }
         if (q.includes('SET used_bytes = used_bytes + ?1')) {
           const amt = Number(params[0]);
@@ -183,20 +203,34 @@ class MockMediaD1 implements D1DatabaseLike {
           return { success: true, results: [], meta: { changes: 1 } };
         }
         if (q.startsWith("UPDATE media_objects SET upload_status = 'completed'")) {
-          const [sha256, updated_at, id] = params;
+          const [sha256, updated_at, id, creatorUid] = params;
           const obj = db.objects.get(String(id));
-          if (obj) {
+          const session = db.sessions.get(String(id));
+          const allowed = Boolean(obj
+            && obj.creator_uid === creatorUid
+            && obj.upload_status === 'pending'
+            && session?.creator_uid === creatorUid
+            && session?.status === 'finalized');
+          if (allowed && obj) {
             obj.upload_status = 'completed';
             obj.sha256 = sha256;
             obj.updated_at = updated_at;
           }
-          return { success: true, results: [], meta: { changes: obj ? 1 : 0 } };
+          return { success: true, results: [], meta: { changes: allowed ? 1 : 0 } };
         }
         if (q.startsWith("UPDATE media_upload_sessions SET status = 'finalized'")) {
-          const [updated_at, id] = params;
+          const [updated_at, id, creatorUid, now] = params;
           const s = db.sessions.get(String(id));
-          if (s) { s.status = 'finalized'; s.updated_at = updated_at; }
-          return { success: true, results: [], meta: { changes: s ? 1 : 0 } };
+          const obj = db.objects.get(String(id));
+          const allowed = Boolean(s
+            && s.creator_uid === creatorUid
+            && s.status === 'open'
+            && Date.parse(String(s.expires_at)) > Date.parse(String(now))
+            && obj?.creator_uid === creatorUid
+            && obj?.upload_status === 'pending'
+            && db.usage.id === 1);
+          if (allowed && s) { s.status = 'finalized'; s.updated_at = updated_at; }
+          return { success: true, results: [], meta: { changes: allowed ? 1 : 0 } };
         }
         if (q.startsWith("UPDATE media_upload_sessions SET status = 'aborted'")) {
           const [updated_at, id] = params;
@@ -296,9 +330,28 @@ class MockMediaD1 implements D1DatabaseLike {
     return stmt;
   }
   async batch<T = Record<string, unknown>>(statements: D1PreparedStatementLike[]): Promise<D1Result<T>[]> {
+    const objectSnapshot = new Map(Array.from(this.objects, ([key, value]) => [key, { ...value }]));
+    const chunkSnapshot = new Map(Array.from(this.chunks, ([key, value]) => [key, { ...value, data: new Uint8Array(value.data) }]));
+    const sessionSnapshot = new Map(Array.from(this.sessions, ([key, value]) => [key, { ...value }]));
+    const usageSnapshot = { ...this.usage };
+    const previousChanges = this.lastStatementChanges;
     const out: D1Result<T>[] = [];
-    for (const s of statements) out.push(await s.all<T>());
-    return out;
+    try {
+      for (const statement of statements) {
+        const result = await statement.run<T>();
+        out.push(result);
+        this.lastStatementChanges = Number(result.meta?.changes ?? 0);
+      }
+      return out;
+    } catch (error) {
+      // D1 batch rolls back the complete batch on SQL failure.
+      this.objects = objectSnapshot;
+      this.chunks = chunkSnapshot;
+      this.sessions = sessionSnapshot;
+      this.usage = usageSnapshot;
+      this.lastStatementChanges = previousChanges;
+      throw error;
+    }
   }
 }
 
@@ -375,6 +428,13 @@ async function verifyD1MediaAdapter() {
   assert.equal(finalized.size, multiBytes.byteLength);
   assert.equal(finalized.quota.usedBytes, multiBytes.byteLength);
   assert.equal(finalized.quota.reservedBytes, 0);
+  await assert.rejects(
+    () => resolved.finalizeUpload({ sessionId: session.sessionId, creatorUid: uid }),
+    (err: unknown) => err instanceof MediaStorageError && err.code === 'UPLOAD_SESSION_CLOSED'
+  );
+  const replayQuota = await resolved.getQuotaSummary();
+  assert.equal(replayQuota.usedBytes, multiBytes.byteLength, 'replaying finalization must not increment used quota twice');
+  assert.equal(replayQuota.reservedBytes, 0, 'replaying finalization must not restore a reservation');
 
   // A PDF MIME type with HTML bytes is rejected before the D1 object becomes readable.
   const spoofKey = 'school/' + uid + '/' + uuid + '-spoofed.pdf';

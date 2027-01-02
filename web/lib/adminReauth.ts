@@ -66,7 +66,8 @@ export function hasSupportedReauthIdentity(verified: VerifiedFirebaseToken): boo
     | { sign_in_provider?: unknown; identities?: Record<string, unknown> }
     | undefined;
   if (!fb || typeof fb !== 'object') return false;
-  if (fb.sign_in_provider === 'password') return hasEmailPasswordIdentity(verified);
+  // A linked Email/Password credential remains valid when Google was the last primary sign-in provider.
+  if (hasEmailPasswordIdentity(verified)) return true;
   if (fb.sign_in_provider === 'google.com') {
     const identities = fb.identities;
     return Boolean(identities && typeof identities === 'object' &&
@@ -266,10 +267,10 @@ export async function consumeReauthProof(params: {
   if (params.resourceType && row.resource_type !== params.resourceType.trim().slice(0, 60)) {
     return { ok: false, code: 'REAUTH_PROOF_RESOURCE_MISMATCH', error: 'Verification proof is not valid for this resource type.' };
   }
-  if (params.resourceId && row.resource_id !== '*' && row.resource_id !== params.resourceId.trim().slice(0, 140)) {
+  if (params.resourceId !== undefined && row.resource_id !== params.resourceId.trim().slice(0, 140)) {
     return { ok: false, code: 'REAUTH_PROOF_RESOURCE_MISMATCH', error: 'Verification proof is not valid for this resource.' };
   }
-  if (params.payloadHash && row.payload_hash !== '*' && row.payload_hash !== params.payloadHash.trim().slice(0, 128)) {
+  if (params.payloadHash !== undefined && row.payload_hash !== params.payloadHash.trim().slice(0, 128)) {
     return { ok: false, code: 'REAUTH_PROOF_INTENT_MISMATCH', error: 'Verification proof does not match the intended mutation payload.' };
   }
 

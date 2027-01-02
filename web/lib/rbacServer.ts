@@ -43,7 +43,8 @@ export interface StaffAuthResult {
     | 'FORBIDDEN'
     | 'PRIMARY_OWNER_REQUIRED'
     | 'ROLE_REVOKED'
-    | 'REAUTH_REQUIRED';
+    | 'REAUTH_REQUIRED'
+    | 'REAUTH_BINDING_REQUIRED';
   uid?: string;
   email?: string;
   emailVerified?: boolean;
@@ -521,6 +522,30 @@ export async function requirePermission(
   const reauthProof = (headers.get('x-admin-reauth-proof') || '').trim();
 
   if (options?.requireReauth || options?.requireReauthProof) {
+    const binding = options?.reauthBinding;
+    if (
+      !binding?.action?.trim() ||
+      !binding.resourceType?.trim() ||
+      typeof binding.resourceId !== 'string' ||
+      !binding.resourceId.trim() ||
+      !binding.payloadHash?.trim() ||
+      binding.payloadHash.trim() === '*'
+    ) {
+      return {
+        authorized: false,
+        status: 503,
+        code: 'REAUTH_BINDING_REQUIRED',
+        diagnosticCode: 'REAUTH_STORAGE_UNAVAILABLE',
+        uid: verified.uid,
+        email: verified.email,
+        role: resolved.role,
+        permissions: effectivePermissions,
+        isPrimarySuperAdmin: resolved.isPrimarySuperAdmin,
+        authTime,
+        idToken,
+        error: 'This sensitive operation has no exact server-side resource and payload binding. The change was blocked.',
+      };
+    }
     if (reauthProof) {
       const proofDb = options?.dbOverride !== undefined ? options.dbOverride : getAnalyticsDb();
       if (!proofDb) {

@@ -365,28 +365,28 @@ export function StudentSupportCentre({ user }: { user: User }) {
                 <div className="flex flex-wrap gap-1.5">
                   {selectedTicket.status === 'resolved' ? (
                     <>
-                      <button type="button" onClick={() => void queueSupportAction('Close resolved support ticket', { action: 'update_status', ticketId: selectedTicket.id, status: 'closed' }, loadTickets) className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold">
+                      <button type="button" onClick={() => void queueSupportAction('Close resolved support ticket', { action: 'update_status', ticketId: selectedTicket.id, status: 'closed' }, loadTickets)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold">
                         Close
                       </button>
-                      <button type="button" onClick={() => void queueSupportAction('Reopen support ticket', { action: 'update_status', ticketId: selectedTicket.id, status: 'open' }, loadTickets) className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">
+                      <button type="button" onClick={() => void queueSupportAction('Reopen support ticket', { action: 'update_status', ticketId: selectedTicket.id, status: 'open' }, loadTickets)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">
                         <Clock className="w-3 h-3" /> Reopen
                       </button>
                     </>
                   ) : selectedTicket.status === 'closed' ? (
-                    <button type="button" onClick={() => void queueSupportAction('Reopen support ticket', { action: 'update_status', ticketId: selectedTicket.id, status: 'open' }, loadTickets) className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">
+                    <button type="button" onClick={() => void queueSupportAction('Reopen support ticket', { action: 'update_status', ticketId: selectedTicket.id, status: 'open' }, loadTickets)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">
                       <Clock className="w-3 h-3" /> Reopen
                     </button>
                   ) : (
                     <>
                       {selectedTicket.status !== 'in_progress' && (
-                        <button type="button" onClick={() => void queueSupportAction('Move support ticket to in progress', { action: 'update_status', ticketId: selectedTicket.id, status: 'in_progress' }, loadTickets) className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">
+                        <button type="button" onClick={() => void queueSupportAction('Move support ticket to in progress', { action: 'update_status', ticketId: selectedTicket.id, status: 'in_progress' }, loadTickets)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">
                           <Clock className="w-3 h-3" /> In Progress
                         </button>
                       )}
-                      <button type="button" onClick={() => void queueSupportAction('Mark support ticket resolved', { action: 'update_status', ticketId: selectedTicket.id, status: 'resolved' }, loadTickets) className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
+                      <button type="button" onClick={() => void queueSupportAction('Mark support ticket resolved', { action: 'update_status', ticketId: selectedTicket.id, status: 'resolved' }, loadTickets)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
                         <CheckCircle2 className="w-3 h-3" /> Resolve
                       </button>
-                      <button type="button" onClick={() => void queueSupportAction('Escalate support ticket', { action: 'update_status', ticketId: selectedTicket.id, status: 'escalated' }, loadTickets) className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-semibold">
+                      <button type="button" onClick={() => void queueSupportAction('Escalate support ticket', { action: 'update_status', ticketId: selectedTicket.id, status: 'escalated' }, loadTickets)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-semibold">
                         <ShieldAlert className="w-3 h-3" /> Escalate
                       </button>
                     </>
