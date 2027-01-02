@@ -126,7 +126,7 @@ async function main() {
 
     const authContextSource = readFileSync(new URL('../web/lib/authContext.tsx', import.meta.url), 'utf8');
     const upsertStart = authContextSource.indexOf('const upsertProfileFields =');
-    const upsertEnd = authContextSource.indexOf('\\n  useEffect(', upsertStart);
+    const upsertEnd = authContextSource.indexOf('\n  useEffect(', upsertStart);
     assert.ok(upsertStart >= 0 && upsertEnd > upsertStart, 'Student profile upserts must remain inspectable by the account-control regression test.');
     const upsertSource = authContextSource.slice(upsertStart, upsertEnd);
     const bootstrapCheck = upsertSource.indexOf('await assertStudentProfileBootstrapAllowed(targetUser)');
