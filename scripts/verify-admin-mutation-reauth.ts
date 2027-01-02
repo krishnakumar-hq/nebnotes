@@ -151,7 +151,7 @@ function verifyRouteCoverage() {
   const rbac = fs.readFileSync(path.join(repoRoot, 'web/lib/rbacServer.ts'), 'utf8');
   assert.match(rbac, /export\s+async\s+function\s+requireAdminMutation/);
   assert.match(rbac, /createAdminMutationBinding\(request\)/);
-  assert.match(rbac, /Fresh current-password verification is required/);
+  assert.match(rbac, /Fresh provider reauthentication is required/);
   assert.doesNotMatch(rbac, /Recent reauthentication is required for this sensitive operation/);
 
   const firestoreRules = fs.readFileSync(path.join(repoRoot, 'firestore.rules'), 'utf8');
