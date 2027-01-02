@@ -949,11 +949,9 @@ export function StudentManagementPanel({
 export function AdminRoleManagementPanel({
   user,
   canManage,
-  onRequireReauth,
 }: {
   user: User;
   canManage: boolean;
-  onRequireReauth: (retry: () => void) => void;
 }) {
   const [staff, setStaff] = useState<Array<Record<string, unknown>>>([]);
   const [history, setHistory] = useState<Array<Record<string, unknown>>>([]);
@@ -1014,7 +1012,7 @@ export function AdminRoleManagementPanel({
     });
     const data = (await res.json().catch(() => null)) as { code?: string; error?: string } | null;
     if (res.status === 403 && data?.code === 'REAUTH_REQUIRED') {
-      onRequireReauth(() => void submitAssign());
+      setError('The Admin Portal confirmation step was not completed. Retry the save from this screen.');
       return;
     }
     if (!res.ok) {
@@ -1039,7 +1037,7 @@ export function AdminRoleManagementPanel({
     });
     const data = (await res.json().catch(() => null)) as { code?: string; error?: string } | null;
     if (res.status === 403 && data?.code === 'REAUTH_REQUIRED') {
-      onRequireReauth(() => void handleRevoke(targetUid));
+      setError('The Admin Portal confirmation step was not completed. Retry the revoke from this screen.');
       return;
     }
     if (!res.ok) {
