@@ -38,6 +38,7 @@ function createD1(sqlite: DatabaseSync): D1DatabaseLike {
 }
 
 async function main() {
+  const supportCreateIdempotencyKey = 'support-create-fixture-001';
   const dashboardSource = readFileSync('web/app/dashboard/DashboardClient.tsx', 'utf8');
   const reportSource = readFileSync('web/components/StudentIssueReport.tsx', 'utf8');
   const contactSource = readFileSync('web/app/api/contact/route.ts', 'utf8');
@@ -175,7 +176,7 @@ async function main() {
         subject: 'A lesson page does not open',
         message: 'The Grade 12 Physics lesson page shows an error when I open it.',
         wantsResponse: true,
-        idempotencyKey: '82e00ab4-b87e-49f0-9cc7-f745df551901',
+        idempotencyKey: supportCreateIdempotencyKey,
         turnstileToken: 'isolated-test-challenge-token',
       }),
     }));
@@ -218,7 +219,7 @@ async function main() {
         name: 'Test Student', email: 'student@example.test', feedbackType: 'Technical issue',
         subject: 'A lesson page does not open',
         message: 'The Grade 12 Physics lesson page shows an error when I open it.',
-        wantsResponse: true, idempotencyKey: '82e00ab4-b87e-49f0-9cc7-f745df551901',
+        wantsResponse: true, idempotencyKey: supportCreateIdempotencyKey,
         turnstileToken: 'isolated-test-challenge-token',
       }),
     }));
