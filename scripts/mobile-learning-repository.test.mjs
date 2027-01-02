@@ -217,7 +217,12 @@ test('guest data merge is explicit, deduplicated, timestamp-preserving and idemp
   assert.equal(shared?.savedAt, originalTimestamp);
   assert.equal(shared?.title, 'Account copy');
   assert.equal(await repository.getCompletedCount(), 1);
-  assert.equal(await repository.getGuestMergeStatus('account-a'), 'none');
+  assert.equal(await repository.getGuestMergeStatus('account-a'), 'merged');
+
+  repository.setOwnerScope('guest');
+  assert.equal((await repository.getBookmarks()).length, 2, 'Guest bookmarks remain until cloud acknowledgement.');
+  assert.equal(await repository.getCompletedCount(), 1, 'Guest progress remains until cloud acknowledgement.');
+  repository.setOwnerScope('user:account-a');
 
   const retry = await repository.mergeGuestIntoAccount('account-a');
   assert.deepEqual(retry, { bookmarks: 0, completed: 0, alreadyMerged: true });
@@ -252,7 +257,7 @@ test('failed guest merge rolls back all writes and allows a safe retry', async (
   await repository.toggleChapterCompleted('guest-chapter');
   repository.setOwnerScope('user:account-a');
 
-  database.injectFailureOn("DELETE FROM learning_progress WHERE owner_scope = 'guest'");
+  database.injectFailureOn("INSERT INTO learning_progress");
   await assert.rejects(
     repository.mergeGuestIntoAccount('account-a'),
     /Injected failure/,

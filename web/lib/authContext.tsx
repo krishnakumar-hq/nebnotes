@@ -20,6 +20,8 @@ import {
 } from 'firebase/auth';
 import { doc, getDoc, runTransaction, setDoc, updateDoc } from 'firebase/firestore/lite';
 import { auth, db, isFirebaseConfigured } from './firebase';
+import { startWebsiteLearningSync, stopWebsiteLearningSync } from './learningSync';
+import { startCsitStudentStateSync, stopCsitStudentStateSync } from './bachelorStore';
 import { calculateStreakUpdate } from './studyStreak';
 import { validateAndNormalizePhoneNumber, validateProfileImageFile } from './bachelorAuthValidation';
 import { getRegistrationEmailError, getRegistrationPasswordError } from './registrationSecurity';
@@ -307,6 +309,27 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [profileLoading, setProfileLoading] = useState<boolean>(false);
   const [needsProfileCompletion, setNeedsProfileCompletion] = useState<boolean>(false);
   const configured = isFirebaseConfigured();
+
+  // Start synchronization only after the Firebase session and active student
+  // profile have both been resolved. Cleanup stops listeners on sign-out and
+  // account changes; queued mutations remain stored under their original UID.
+  useEffect(() => {
+    if (
+      user?.uid &&
+      profile?.uid === user.uid &&
+      profile.role === 'student' &&
+      profile.accountStatus === 'active' &&
+      !loading &&
+      !profileLoading
+    ) {
+      const stopSchoolSync = startWebsiteLearningSync(user.uid);
+      const stopCsitSync = startCsitStudentStateSync(user.uid);
+      return () => { stopSchoolSync(); stopCsitSync(); };
+    }
+    stopWebsiteLearningSync();
+    stopCsitStudentStateSync();
+    return undefined;
+  }, [user?.uid, profile?.uid, profile?.accountStatus, loading, profileLoading]);
 
   // Baseline profile constructor from Firebase Auth user (available immediately with zero network delay)
   const createBaselineProfile = (firebaseUser: User): UserProfile => ({

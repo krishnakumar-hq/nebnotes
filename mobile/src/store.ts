@@ -13,6 +13,7 @@ import {
 } from '../../shared/subjectAcademicMetadata';
 import * as SQLite from 'expo-sqlite/legacy';
 import { ExpoLegacySqliteDatabase } from './lib/expoSqliteDatabase';
+import { initializeMobileSyncSchema } from './lib/mobileSyncSchema';
 import {
   AcademicContext,
   LearningRepository,
@@ -39,6 +40,8 @@ class MobileDataStore {
           const adapter = new ExpoLegacySqliteDatabase(database as unknown as ConstructorParameters<typeof ExpoLegacySqliteDatabase>[0]);
           const repository = new LearningRepository(adapter);
           await repository.initialize();
+          // Install P4.3 triggers before returning the store to learning screens.
+          await initializeMobileSyncSchema();
           this.repository = repository;
           return repository;
         })
