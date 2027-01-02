@@ -198,8 +198,10 @@ export async function exchangeReauthChallengeForProof(params: {
     .bind(nowSec, proofHash, proofExpiresAt, row.id)
     .run();
 
-  if (updated.meta && typeof updated.meta.changes === 'number' && updated.meta.changes < 1) {
-    return { ok: false, status: 403, code: 'REAUTH_CHALLENGE_REPLAYED', error: 'Verification challenge was already consumed.' };
+  // D1 must positively confirm the conditional write. An absent changes
+  // count is not proof of single-use consumption, so fail closed.
+  if (!updated.meta || typeof updated.meta.changes !== 'number' || updated.meta.changes !== 1) {
+    return { ok: false, status: 403, code: 'REAUTH_CHALLENGE_REPLAYED', error: 'Verification challenge was already consumed or could not be atomically claimed.' };
   }
 
   return { ok: true, proofToken, expiresAt: proofExpiresAt };
@@ -267,8 +269,10 @@ export async function consumeReauthProof(params: {
     .bind(nowSec, row.id)
     .run();
 
-  if (updated.meta && typeof updated.meta.changes === 'number' && updated.meta.changes < 1) {
-    return { ok: false, code: 'REAUTH_PROOF_REPLAYED', error: 'Verification proof was already consumed.' };
+  // Require explicit confirmation that exactly one conditional row update
+  // succeeded. Never treat a missing D1 changes count as a successful consume.
+  if (!updated.meta || typeof updated.meta.changes !== 'number' || updated.meta.changes !== 1) {
+    return { ok: false, code: 'REAUTH_PROOF_REPLAYED', error: 'Verification proof was already consumed or could not be atomically consumed.' };
   }
 
   return { ok: true, challengeId: row.id };
