@@ -635,24 +635,43 @@ async function runTests() {
       console.log('PASS [7]: Reauthentication enforced on sensitive ops & Primary Super Admin protected from downgrade/revocation');
     }
 
-    // 7. Role assignment + revocation immediately stops authorization
+    // 7. Direct role assignment/revocation calls without a fresh operation proof
+    // must be rejected before touching the authoritative D1 staff registry.
     {
+      const assignmentBody = { uid: 'temp-reviewer-uid', email: 'temp@nebnotes.example', role: 'REVIEWER' };
       const assignRes = await adminRolesPost(
         new NextRequest('http://localhost/api/admin/roles', {
           method: 'POST',
           headers: { Authorization: `Bearer ${primarySuperAdminToken}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ uid: 'temp-reviewer-uid', email: 'temp@nebnotes.example', role: 'REVIEWER' }),
+          body: JSON.stringify(assignmentBody),
         })
       );
-      assert.equal(assignRes.status, 200);
+      assert.equal(assignRes.status, 403);
+      const assignJson = (await assignRes.json()) as { code?: string };
+      assert.equal(assignJson.code, 'REAUTH_REQUIRED');
+      assert.equal(mockDb.staffRoles.has('temp-reviewer-uid'), false, 'a direct unconfirmed role assignment must not persist');
 
+      // Seed an active reviewer record to exercise the resolver independently
+      // of the blocked API call, then prove an unconfirmed revocation leaves it active.
+      mockDb.staffRoles.set('temp-reviewer-uid', {
+        uid: 'temp-reviewer-uid',
+        email: 'temp@nebnotes.example',
+        display_name: 'Temporary reviewer',
+        role: 'REVIEWER',
+        status: 'active',
+        assigned_by_uid: PRIMARY_SUPER_ADMIN_UID,
+        assigned_at: nowIso,
+        updated_at: nowIso,
+        last_verified_at: null,
+        notes: null,
+      });
       const tempToken = await signToken({ sub: 'temp-reviewer-uid', email: 'temp@nebnotes.example' });
       const activeVerify = await adminVerifyGet(
         new NextRequest('http://localhost/api/admin/verify', {
           headers: { Authorization: `Bearer ${tempToken}` },
         })
       );
-      assert.equal(activeVerify.status, 403);
+      assert.equal(activeVerify.status, 403, 'reviewer role has no Admin dashboard access');
 
       const revokeRes = await adminRolesDelete(
         new NextRequest('http://localhost/api/admin/roles?uid=temp-reviewer-uid', {
@@ -660,15 +679,20 @@ async function runTests() {
           headers: { Authorization: `Bearer ${primarySuperAdminToken}` },
         })
       );
-      assert.equal(revokeRes.status, 200);
+      assert.equal(revokeRes.status, 403);
+      const revokeJson = (await revokeRes.json()) as { code?: string };
+      assert.equal(revokeJson.code, 'REAUTH_REQUIRED');
+      assert.equal(mockDb.staffRoles.get('temp-reviewer-uid')?.status, 'active', 'an unconfirmed role revocation must not persist');
 
+      mockDb.staffRoles.get('temp-reviewer-uid')!.status = 'revoked';
       const revokedVerify = await adminVerifyGet(
         new NextRequest('http://localhost/api/admin/verify', {
           headers: { Authorization: `Bearer ${tempToken}` },
         })
       );
       assert.equal(revokedVerify.status, 403);
-      console.log('PASS [8]: Role records remain owner-managed and never grant other accounts Admin Portal access');
+      assert.equal(mockDb.staffRoles.get('temp-reviewer-uid')?.status, 'revoked');
+      console.log('PASS [8]: Role writes reject direct bypass attempts; the authoritative registry denies revoked accounts');
     }
 
     // 8. Unverified email staff account rejected & audit logs populated without secrets
