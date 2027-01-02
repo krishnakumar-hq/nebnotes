@@ -28,7 +28,13 @@ async function getCore(): Promise<OfflineDownloadCore> {
             documentDirectory: FileSystem.documentDirectory,
             makeDirectoryAsync: FileSystem.makeDirectoryAsync,
             readDirectoryAsync: FileSystem.readDirectoryAsync,
-            createDownloadResumable: FileSystem.createDownloadResumable,
+            createDownloadResumable: (url, fileUri, options, callback) => {
+              const task = FileSystem.createDownloadResumable(url, fileUri, options, callback);
+              return {
+                downloadAsync: async () => (await task.downloadAsync()) ?? null,
+                cancelAsync: () => task.cancelAsync(),
+              };
+            },
             writeAsStringAsync: FileSystem.writeAsStringAsync,
             readAsStringAsync: FileSystem.readAsStringAsync,
             getInfoAsync: FileSystem.getInfoAsync,
