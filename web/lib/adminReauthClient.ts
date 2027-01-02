@@ -84,7 +84,30 @@ export async function obtainOperationReauthProof(
   }
 
   const credential = EmailAuthProvider.credential(user.email, password);
-  await reauthenticateWithCredential(user, credential);
+  try {
+    await reauthenticateWithCredential(user, credential);
+  } catch (error) {
+    const code = typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code?: unknown }).code)
+      : '';
+    if (code === 'auth/wrong-password' || code === 'auth/invalid-credential' || code === 'auth/too-many-requests') {
+      // Report only a failed attempt identifier. The password/credential stays
+      // inside Firebase Authentication and is never sent to the application.
+      const sessionToken = await user.getIdToken().catch(() => '');
+      if (sessionToken) {
+        await fetch('/api/admin/reauth/failure', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: 'Bearer ' + sessionToken,
+          },
+          body: JSON.stringify({ action: binding.action }),
+          cache: 'no-store',
+        }).catch(() => undefined);
+      }
+    }
+    throw error;
+  }
   const freshToken = await user.getIdToken(true);
 
   const verifyRes = await fetch('/api/admin/reauth/verify', {
