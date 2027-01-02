@@ -69,6 +69,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  // Preserve the original request bytes for server-side operation binding;
+  // the handler may parse req.json()/req.text() before the authorization step.
+  const reauthRequest = req.clone();
   const ip = getClientIp(req.headers);
   if (!limiter.check(ip)) return fail('Too many requests.', 429);
   const raw = await req.json().catch(() => null) as Record<string, unknown> | null;
@@ -104,7 +107,7 @@ export async function POST(req: NextRequest) {
   }
 
   const permission = status === 'draft' ? (id ? 'content.edit' : 'content.create') : 'content.publish';
-  const auth = await requireAdminMutation(req, permission, {
+  const auth = await requireAdminMutation(reauthRequest, permission, {
     primaryOwnerOnly: true,
     auditAction: status === 'published' ? 'managed_calendar_publish' : status === 'archived' ? 'managed_calendar_archive' : 'managed_calendar_save',
     auditTarget: '/api/admin/calendar-events',
