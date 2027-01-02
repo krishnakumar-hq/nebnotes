@@ -93,7 +93,7 @@ Shared primitives are `.neb-card`, `.neb-button`, `.neb-filter-group`, and `.neb
 ## Theme and Portal Boundaries
 
 - The public learning experience uses the semantic tokens in `tokens.css` with the root `data-theme` attribute. Preserve the user's `nebnotes-theme` preference and the existing light/dark rendering rules.
-- The AdminShell uses its isolated `data-admin-theme` scope and the `nebnotes-admin-theme` preference. The standalone `/admin/profile` route must use that same preference and its own scoped surface styles because it does not render inside AdminShell.
+- The AdminShell uses its isolated `data-admin-theme` scope and the `nebnotes-admin-theme` preference. Standalone `/admin/profile` and `/admin/login` routes must use that same preference and their own scoped surface styles because they do not render inside AdminShell.
 - The Developer Console uses an independent `data-developer-theme` scope and `nebnotes-developer-theme` preference. It must not mutate the public theme or the administrator theme.
 - Do not force a portal theme by changing the global public `data-theme` attribute. Scope portal overrides to their own root container.
 - Theme controls must have accessible names and pressed states, retain focus visibility, preserve status colours, and honour `prefers-reduced-motion`.
