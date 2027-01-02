@@ -88,6 +88,21 @@ async function main() {
   }
 
   try {
+    // Apply migration 0020 to the same pre-reliability analytics schema used by production.
+    // This is an isolated SQLite fixture; it never connects to the production D1 database.
+    sqlite.exec(migration);
+    const outboxTable = sqlite.prepare(
+      "SELECT name FROM sqlite_master WHERE type='table' AND name='support_email_outbox'"
+    ).get();
+    assert.ok(outboxTable, 'migration 0020 creates the durable support email outbox table');
+    const ticketColumns = new Set(
+      (sqlite.prepare('PRAGMA table_info(student_support_tickets)').all() as Array<{name:string}>)
+        .map((column) => column.name)
+    );
+    assert.ok(ticketColumns.has('student_email'), 'migration 0020 adds the verified student email column');
+    assert.ok(ticketColumns.has('create_request_key'), 'migration 0020 adds ticket creation idempotency');
+    const db = createD1(sqlite);
+
     // Node tests run outside a Cloudflare Worker; provide explicit fake configuration for mocked sends.
     process.env.RESEND_API_KEY = 're_test_only_not_a_real_secret';
     process.env.CONTACT_FROM_EMAIL = 'NEB Notes Nepal <support@example.test>';
