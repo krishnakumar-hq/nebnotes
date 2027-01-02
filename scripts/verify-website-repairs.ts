@@ -58,7 +58,8 @@ assert.match(quickAccess, /href="\/solutions\?type=mcq#question-bank-mcq-practic
 assert.match(quickAccess, /href="\/contact#contact-neb-notes"/, 'Contact Us targets the Contact NEB Notes Nepal section');
 const contactPage = read('web/app/contact/ContactPageFallback.tsx');
 const contactRoute = read('web/app/contact/page.tsx');
-const contributePage = read('web/app/contribute-notes/page.tsx');
+const contributePage = read('web/app/contribute-notes/ContributeNotesPageFallback.tsx');
+const contributeRoute = read('web/app/contribute-notes/page.tsx');
 const footer = read('web/components/Footer.tsx');
 assert.match(contactPage, /id="contact-neb-notes"/, 'Contact page has its own scroll target');
 assert.match(contactPage, /h1 id="contact-neb-notes-heading"/, 'Contact NEB Notes Nepal is the Contact page heading');
@@ -70,6 +71,7 @@ assert.doesNotMatch(contactPage, /contribut/i, 'Contact page contains no contrib
 assert.match(contributePage, /id="contribute-notes"/, 'Contribution page has its own section');
 assert.match(contributePage, /h1 id="contribute-notes-heading"/, 'Contribute Notes is the contribution page heading');
 assert.match(contributePage, /Email Your Contribution/, 'Contribution page has the email action');
+assert.match(contributeRoute, /FallbackPage/, 'Contribution route preserves the verified fallback component');
 assert.doesNotMatch(contributePage, /Contact NEB Notes Nepal|Student Feedback & Suggestions|SocialLinks|contact-form|Contact Us/i, 'Contribution page contains no contact or feedback UI');
 assert.doesNotMatch(quickAccess, /href="\/grades"|href="\/bachelors\/csit"|Start from your curriculum|School &amp; University Directories/);
 assert.match(home, /bg-white hover:bg-\[#F1F7F3\]/, 'Explore All Grades uses a light neutral/green treatment');
