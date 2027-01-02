@@ -52,6 +52,7 @@ function makeBlock(type: BlockTemplate, index: number): ManagedWebsitePageBlock 
 function safeParseBlocks(value: string): ManagedWebsitePageBlock[] | null {
   try {
     const parsed: unknown = JSON.parse(value);
+    if (Array.isArray(parsed) && parsed.length === 0) return [];
     const validated = validateManagedWebsitePageBlocks(parsed);
     return validated.ok ? validated.value : null;
   } catch {
