@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { PRIMARY_SUPER_ADMIN_UID, requirePermission } from '../../../../../lib/rbacServer';
 import { verifyFirebaseIdToken } from '../../../../../lib/firebaseServerAuth';
-import { hasEmailPasswordIdentity } from '../../../../../lib/adminReauth';
+import { hasSupportedReauthIdentity } from '../../../../../lib/adminReauth';
 import {
   PYTHON_STUDIO_SESSION_COOKIE,
   PYTHON_STUDIO_SESSION_TTL_SECONDS,
@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
 
   if (!auth.authorized || !auth.idToken || !auth.uid) {
     return NextResponse.json(
-      { error: auth.error || 'Current-password verification is required.', code: auth.code },
+      { error: auth.error || 'Fresh provider reauthentication is required.', code: auth.code },
       { status: auth.status || 403, headers: NO_STORE }
     );
   }
@@ -58,13 +58,13 @@ export async function POST(req: NextRequest) {
     if (
       verified.uid !== PRIMARY_SUPER_ADMIN_UID ||
       !verified.emailVerified ||
-      !hasEmailPasswordIdentity(verified) ||
+      !hasSupportedReauthIdentity(verified) ||
       !authTime ||
       now - authTime > 60 ||
       maxAge < 1
     ) {
       return NextResponse.json(
-        { error: 'A fresh current-password confirmation for the primary administrator is required.' },
+        { error: 'A fresh linked-provider confirmation for the primary administrator is required.' },
         { status: 403, headers: NO_STORE }
       );
     }
