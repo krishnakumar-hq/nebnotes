@@ -18,7 +18,7 @@ export default async function AdminUnknownRoutePage({
 }) {
   const [{ slug }, resolvedSearchParams] = await Promise.all([
     params,
-    searchParams ?? Promise.resolve({}),
+    searchParams ?? Promise.resolve<AdminRouteSearchParams>({}),
   ]);
   const section = resolveAdminSectionRoute(slug);
 
