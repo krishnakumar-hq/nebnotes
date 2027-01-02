@@ -43,9 +43,27 @@ function assertEveryAdminApiIsOwnerOnly() {
   const routeFiles = visit(root);
   for (const file of routeFiles) {
     const source = fs.readFileSync(file, 'utf8');
+    const relative = path.relative(root, file).replace(/\\/g, '/');
+    if (relative === 'website-pages/route.ts') {
+      // Website pages explicitly support delegated staff: editors submit,
+      // reviewers approve, and content.publish actors publish. Every mutation
+      // still goes through the shared single-use, payload-bound reauth gate.
+      assert.equal(source.match(/requirePermission\(/g)?.length ?? 0, 1,
+        'Website Pages GET must require content.read');
+      assert.equal(source.match(/requireAdminMutation\(/g)?.length ?? 0, 3,
+        'Website Pages POST/PUT/PATCH must each require fresh reauthentication');
+      assert.match(source, /requirePermission\(req\.headers, 'content\.read'/);
+      assert.match(source, /'content\.create' as const/);
+      assert.match(source, /'content\.edit'/);
+      assert.match(source, /'content\.review' as const/);
+      assert.match(source, /'content\.publish' as const/);
+      assert.doesNotMatch(source, /primaryOwnerOnly:\s*true/,
+        'Delegated CMS permissions must not be converted to owner-only access');
+      continue;
+    }
     const checks = source.match(/(?:requirePermission|requireAdminMutation)\(/g)?.length ?? 0;
     const ownerOnly = source.match(/primaryOwnerOnly:\s*true/g)?.length ?? 0;
-    assert.equal(ownerOnly, checks, `${path.relative(root, file)} must enforce primary owner on every permission check`);
+    assert.equal(ownerOnly, checks, `${relative} must enforce primary owner on every permission check`);
   }
   assert.match(fs.readFileSync(path.resolve(__dirname, '../web/app/admin/layout.tsx'), 'utf8'), /index:\s*false/);
   assert.match(fs.readFileSync(path.resolve(__dirname, '../web/app/dashboard/layout.tsx'), 'utf8'), /index:\s*false/);
