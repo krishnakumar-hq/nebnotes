@@ -183,7 +183,16 @@ async function verifyOperationBindingAndServerEnforcement() {
   const changedResource = await createAdminMutationBinding(new Request('https://nebnotes.example/api/admin/roles?mode=publish&target=chapter', {
     method: 'POST', headers: baseHeaders, body: JSON.stringify(payload),
   }));
+  const mediaInit = await createAdminMutationBinding(new Request('https://nebnotes.example/api/admin/media', {
+    method: 'POST', headers: { ...baseHeaders, 'x-media-action': 'init', 'x-file-name': 'notes.pdf' },
+    body: JSON.stringify({ size: 4096, fileName: 'notes.pdf' }),
+  }));
+  const mediaActionChanged = await createAdminMutationBinding(new Request('https://nebnotes.example/api/admin/media', {
+    method: 'POST', headers: { ...baseHeaders, 'x-media-action': 'abort', 'x-file-name': 'notes.pdf' },
+    body: JSON.stringify({ size: 4096, fileName: 'notes.pdf' }),
+  }));
   assert.notEqual(binding.payloadHash, changedPayload.payloadHash, 'any body-byte change must invalidate the intent hash');
+  assert.notEqual(mediaInit.payloadHash, mediaActionChanged.payloadHash, 'changing a semantic action header must invalidate the proof');
   assert.notEqual(binding.action, changedMethod.action, 'changing the HTTP method must invalidate the proof binding');
   assert.notEqual(binding.resourceType, changedResource.resourceType, 'changing the endpoint must invalidate the proof binding');
   assert.equal(binding.resourceId, 'chapter_42');
