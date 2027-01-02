@@ -20,6 +20,7 @@ const adminPortalThemeCss = read('web/components/admin/AdminPortalTheme.module.c
 const developerLayout = read('web/app/developer/layout.tsx');
 const developerThemeShell = read('web/app/developer/DeveloperPortalShell.tsx');
 const developerThemeCss = read('web/app/developer/developer-portal-theme.module.css');
+const responsiveMatrix = read('tests/browser/website-wide-responsive-ui.spec.ts');
 const hasToken = (group, name) => Boolean(tokens[group]?.[name]?.$value);
 
 for (const name of ['primary','secondary','background','foreground','card','border','primary-hover','secondary-hover']) assert.ok(hasToken('color',name), 'colour token: '+name);
@@ -94,6 +95,14 @@ assert.match(developerThemeShell, /data-developer-theme=\{theme\}/, 'developer p
 assert.match(developerThemeShell, /aria-pressed=\{theme === 'dark'\}/, 'developer theme control exposes its pressed state');
 assert.match(developerThemeCss, /\.root\[data-developer-theme='dark'\]/, 'developer portal includes a dark theme');
 assert.match(developerThemeCss, /prefers-reduced-motion:\s*reduce/, 'developer portal respects reduced-motion preferences');
+for (const width of [320, 360, 375, 390, 430, 480, 481, 640, 768, 1024, 1199, 1280, 1440, 1920]) {
+  assert.match(
+    responsiveMatrix,
+    new RegExp(`\\{ name: '[^']+', width: ${width} \\\}`),
+    `website-wide responsive suite covers the required ${width}px viewport`,
+  );
+}
+
 
 
 
