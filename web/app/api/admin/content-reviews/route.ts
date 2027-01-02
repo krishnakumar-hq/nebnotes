@@ -81,6 +81,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  // Preserve the original request bytes for server-side operation binding;
+  // the handler may parse req.json()/req.text() before the authorization step.
+  const reauthRequest = req.clone();
   const ip = getClientIp(req.headers);
   if (!reviewsLimiter.check(ip)) {
     return NextResponse.json({ error: 'Too many requests.' }, { status: 429, headers: NO_STORE_HEADERS });
@@ -95,7 +98,7 @@ export async function POST(req: NextRequest) {
   const action = typeof raw.action === 'string' ? raw.action : 'submit';
 
   if (action === 'submit') {
-    const auth = await requireAdminMutation(req, 'content.create', {
+    const auth = await requireAdminMutation(reauthRequest, 'content.create', {
       primaryOwnerOnly: true,
       auditAction: 'content_submission_create',
       auditTarget: '/api/admin/content-reviews',
@@ -162,7 +165,7 @@ export async function POST(req: NextRequest) {
     const targetStatus = typeof raw.status === 'string' ? raw.status : '';
     const requiredPerm = targetStatus === 'published' ? 'content.publish' : 'content.review';
 
-    const auth = await requireAdminMutation(req, requiredPerm, {
+    const auth = await requireAdminMutation(reauthRequest, requiredPerm, {
       primaryOwnerOnly: true,
       auditAction: 'content_submission_review',
       auditTarget: '/api/admin/content-reviews',
