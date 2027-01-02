@@ -474,7 +474,7 @@ for (const route of pages) {
       }
       if (route.name === 'password-reset') {
         await expect(page.getByRole('heading', { name: 'Forgot Password?' })).toBeVisible({ timeout: 30_000 });
-        await expect(page.locator('#reset-email')).toBeVisible();
+        await expect(page.getByRole('textbox', { name: 'Email Address', exact: true })).toBeVisible();
       }
       if (route.name === 'email-verification') {
         await expect(page.getByRole('heading', { name: 'Check Your Email' })).toBeVisible({ timeout: 30_000 });
