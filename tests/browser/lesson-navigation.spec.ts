@@ -86,17 +86,66 @@ test('fresh English entry starts at the first lesson while Back restores the pre
   expect(stableStoryTarget.y + stableStoryTarget.height).toBeLessThanOrEqual(stableStoryTarget.viewportHeight);
   expect(stableStoryTarget.scrollY).toBeGreaterThan(0);
 
-  // Use a locator click, not saved screen coordinates. Firefox can move the
-  // page between a geometry read and a later mouse action; a coordinate captured
-  // before that scroll can land on a different card. The trial click performs
-  // Playwright's normal scrolling/actionability checks first, and the real click
-  // then re-resolves the anchor's current center and uses a genuine pointer event.
+  // Run Playwright's trial action first. Firefox can move the document back
+  // to the top during this preflight, so do not use the post-trial scroll value
+  // as the intended history origin without re-establishing it.
   await secondStory.click({ trial: true });
-  // Capture the history position after Playwright has completed its scrolling
-  // and actionability preflight, so Back is compared with the actual click origin.
-  const listScrollY = await page.evaluate(() => window.scrollY);
-  expect(listScrollY).toBeGreaterThan(0);
-  await secondStory.click();
+
+  // Re-center the actual target after preflight, then wait until its geometry
+  // and document position stop moving. This avoids a second locator actionability
+  // scroll changing the history entry immediately before the real pointer click.
+  const clickOrigin = await secondStory.evaluate(async (element) => {
+    const scrollingElement = document.scrollingElement;
+    if (!scrollingElement) throw new Error('The document scrolling element is unavailable.');
+
+    const before = element.getBoundingClientRect();
+    const maxTop = Math.max(0, scrollingElement.scrollHeight - window.innerHeight);
+    const documentTop = scrollingElement.scrollTop + before.top;
+    const desiredTop = Math.min(
+      maxTop,
+      Math.max(1, documentTop - (window.innerHeight - before.height) / 2),
+    );
+    scrollingElement.scrollTo({ top: desiredTop, behavior: 'instant' });
+
+    const readPosition = () => {
+      const rect = element.getBoundingClientRect();
+      return {
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height,
+        scrollY: window.scrollY,
+        viewportHeight: window.innerHeight,
+      };
+    };
+
+    let previous = readPosition();
+    let stableFrames = 0;
+    for (let frame = 0; frame < 120 && stableFrames < 3; frame += 1) {
+      await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
+      const current = readPosition();
+      const stable = Math.abs(current.x - previous.x) <= 0.5
+        && Math.abs(current.y - previous.y) <= 0.5
+        && Math.abs(current.width - previous.width) <= 0.5
+        && Math.abs(current.height - previous.height) <= 0.5
+        && Math.abs(current.scrollY - previous.scrollY) <= 0.5;
+      stableFrames = stable ? stableFrames + 1 : 0;
+      previous = current;
+    }
+    return { ...previous, stableFrames };
+  });
+
+  expect(clickOrigin.stableFrames).toBeGreaterThanOrEqual(3);
+  expect(clickOrigin.scrollY).toBeGreaterThan(0);
+  expect(clickOrigin.top).toBeGreaterThanOrEqual(0);
+  expect(clickOrigin.top + clickOrigin.height).toBeLessThanOrEqual(clickOrigin.viewportHeight);
+
+  // The target is now centered and stable. Use a genuine pointer click at the
+  // freshly measured center so a second locator preflight cannot alter the
+  // scroll origin that the browser must restore on Back.
+  const listScrollY = clickOrigin.scrollY;
+  await page.mouse.click(clickOrigin.x, clickOrigin.y);
   await expect(page).toHaveURL(/\/subjects\/g11-eng\/chapters\//);
   await expect(page.locator('h1').first()).toBeVisible({ timeout: 20_000 });
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
