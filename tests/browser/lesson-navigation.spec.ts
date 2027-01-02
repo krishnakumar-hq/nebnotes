@@ -84,8 +84,7 @@ test('fresh English entry starts at the first lesson while Back restores the pre
   expect(stableStoryTarget.stableFrames).toBeGreaterThanOrEqual(3);
   expect(stableStoryTarget.y).toBeGreaterThanOrEqual(0);
   expect(stableStoryTarget.y + stableStoryTarget.height).toBeLessThanOrEqual(stableStoryTarget.viewportHeight);
-  const listScrollY = stableStoryTarget.scrollY;
-  expect(listScrollY).toBeGreaterThan(0);
+  expect(stableStoryTarget.scrollY).toBeGreaterThan(0);
 
   // Use a locator click, not saved screen coordinates. Firefox can move the
   // page between a geometry read and a later mouse action; a coordinate captured
@@ -93,8 +92,10 @@ test('fresh English entry starts at the first lesson while Back restores the pre
   // Playwright's normal scrolling/actionability checks first, and the real click
   // then re-resolves the anchor's current center and uses a genuine pointer event.
   await secondStory.click({ trial: true });
-  const settledScrollY = await page.evaluate(() => window.scrollY);
-  expect(settledScrollY).toBeGreaterThan(0);
+  // Capture the history position after Playwright has completed its scrolling
+  // and actionability preflight, so Back is compared with the actual click origin.
+  const listScrollY = await page.evaluate(() => window.scrollY);
+  expect(listScrollY).toBeGreaterThan(0);
   await secondStory.click();
   await expect(page).toHaveURL(/\/subjects\/g11-eng\/chapters\//);
   await expect(page.locator('h1').first()).toBeVisible({ timeout: 20_000 });
