@@ -13,5 +13,5 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HelpAndSupportPage() {
   const page = await getPublishedManagedWebsitePage('help');
   if (!page) notFound();
-  return <main className="min-h-[60vh] bg-white px-4 py-10 sm:px-6 lg:px-8"><WebsitePageRenderer page={page} /></main>;
+  return <main className="neb-page-shell min-h-[60vh] bg-white px-4 py-10 sm:px-6 lg:px-8"><WebsitePageRenderer page={page} /></main>;
 }
