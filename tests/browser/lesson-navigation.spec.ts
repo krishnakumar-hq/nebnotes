@@ -42,13 +42,55 @@ test('fresh English entry starts at the first lesson while Back restores the pre
     scrollingElement.scrollTop = Math.min(320, maxTop);
   });
   await secondStory.scrollIntoViewIfNeeded();
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-  const listScrollY = await page.evaluate(() => window.scrollY);
+
+  // Firefox may still be completing its scroll-into-view adjustment after the
+  // locator becomes visible. Wait for both the page coordinate and target box
+  // to remain stable for three animation frames before recording the origin.
+  // A Locator.click() performs another implicit scroll during actionability;
+  // that can change the coordinate after it was captured. Use a real pointer
+  // click at the stable, measured card center instead.
+  const stableStoryTarget = await secondStory.evaluate(async (element) => {
+    const readPosition = () => {
+      const rect = element.getBoundingClientRect();
+      return {
+        x: rect.left,
+        y: rect.top,
+        width: rect.width,
+        height: rect.height,
+        scrollY: window.scrollY,
+        viewportHeight: window.innerHeight,
+      };
+    };
+
+    let previous = readPosition();
+    let stableFrames = 0;
+    for (let frame = 0; frame < 120 && stableFrames < 3; frame += 1) {
+      await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
+      const current = readPosition();
+      const stable = Math.abs(current.x - previous.x) <= 0.5
+        && Math.abs(current.y - previous.y) <= 0.5
+        && Math.abs(current.width - previous.width) <= 0.5
+        && Math.abs(current.height - previous.height) <= 0.5
+        && Math.abs(current.scrollY - previous.scrollY) <= 0.5;
+      stableFrames = stable ? stableFrames + 1 : 0;
+      previous = current;
+    }
+    return { ...previous, stableFrames };
+  });
+
+  expect(stableStoryTarget.stableFrames).toBeGreaterThanOrEqual(3);
+  expect(stableStoryTarget.y).toBeGreaterThanOrEqual(0);
+  expect(stableStoryTarget.y + stableStoryTarget.height).toBeLessThanOrEqual(stableStoryTarget.viewportHeight);
+  const listScrollY = stableStoryTarget.scrollY;
   expect(listScrollY).toBeGreaterThan(0);
 
-  // The card is already in view and the consent overlay is gone. Keep the
-  // real pointer click; it should not move the list before the route changes.
-  await secondStory.click();
+  // Dispatch a normal pointer click at the settled target. This avoids a second
+  // Playwright auto-scroll after capturing listScrollY; it does not navigate
+  // with script or bypass the application's click/history handlers.
+  await page.mouse.click(
+    stableStoryTarget.x + stableStoryTarget.width / 2,
+    stableStoryTarget.y + stableStoryTarget.height / 2,
+  );
   await expect(page).toHaveURL(/\/subjects\/g11-eng\/chapters\//);
   await expect(page.locator('h1').first()).toBeVisible({ timeout: 20_000 });
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
