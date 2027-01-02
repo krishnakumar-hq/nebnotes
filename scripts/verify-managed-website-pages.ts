@@ -190,7 +190,7 @@ async function createAdminToken(privateKey: CryptoKey, keyId: string, verified =
 const makeRequest = (url: string, token?: string, init: RequestInit = {}) => new Request('https://nebnotes.local' + url, {
   ...init,
   headers: { ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(init.headers || {}) },
-});
+}) as any;
 
 async function addAdminReauthProof(db: MockWebsiteDatabase, original: Request): Promise<Request> {
   const binding = await createAdminMutationBinding(original);
@@ -394,9 +394,9 @@ async function run() {
   const replayPayload = { ...payload, id: createdJson.page.id, version: 7, title: 'One-time proof test' };
   const replayRequest = makeRequest(API_PATH, adminToken, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(replayPayload) });
   const proofBoundRequest = await addAdminReauthProof(db, replayRequest);
-  const firstUse = await PUT(proofBoundRequest);
+  const firstUse = await PUT(proofBoundRequest.clone());
   assert.equal(firstUse.status, 200);
-  const replay = await PUT(proofBoundRequest);
+  const replay = await PUT(proofBoundRequest.clone());
   assert.notEqual(replay.status, 200, 'single-use reauthentication proof cannot be replayed');
   assert.equal(db.pages.get(createdJson.page.id)?.version, 8, 'proof replay cannot cause an additional version');
 
