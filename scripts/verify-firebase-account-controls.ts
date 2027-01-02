@@ -124,6 +124,16 @@ async function main() {
       'An empty stored UID is malformed, not missing'
     );
 
+    const authContextSource = readFileSync(new URL('../web/lib/authContext.tsx', import.meta.url), 'utf8');
+    const upsertStart = authContextSource.indexOf('const upsertProfileFields =');
+    const upsertEnd = authContextSource.indexOf('\\n  useEffect(', upsertStart);
+    assert.ok(upsertStart >= 0 && upsertEnd > upsertStart, 'Student profile upserts must remain inspectable by the account-control regression test.');
+    const upsertSource = authContextSource.slice(upsertStart, upsertEnd);
+    const bootstrapCheck = upsertSource.indexOf('await assertStudentProfileBootstrapAllowed(targetUser)');
+    const profileCreate = upsertSource.indexOf('transaction.set(');
+    assert.ok(bootstrapCheck >= 0 && profileCreate > bootstrapCheck, 'Every missing-profile creation path must pass the server-side D1 account-status gate first.');
+    assert.ok(upsertSource.includes('accountStatus: _accountStatus') && upsertSource.includes('accountStatusUpdatedAt: _accountStatusUpdatedAt'), 'Client profile upserts must strip server-controlled account-status fields.');
+
     const firestoreRules = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8');
     const ownerStart = firestoreRules.indexOf('function isPrimarySuperAdmin()');
     const ownerEnd = firestoreRules.indexOf('function isStudentAccountActive()', ownerStart);
