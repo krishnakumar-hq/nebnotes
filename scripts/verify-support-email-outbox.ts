@@ -82,6 +82,11 @@ async function main() {
   assert.match(adminSupportRoute, /primaryOwnerOnly: true/);
   assert.match(adminSupportRoute, /requireReauthProof: true/);
   assert.match(adminSupportRoute, /A student-visible resolution message/);
+  assert.match(adminSupportRoute, /existingResolutionHistory/);
+  assert.match(adminSupportRoute, /existing\.sender_type !== 'admin'/);
+  assert.match(adminSupportRoute, /resolutionHistory/);
+  assert.match(studentSupportRoute, /existingReply\.sender_type !== 'student'/);
+  assert.match(studentSupportRoute, /persistedReply\.sender_uid !== auth\.uid/);
   assert.match(adminSupportRoute, /resolution message and status could not be confirmed together/);
   assert.match(adminSupportRoute, /INSERT OR IGNORE INTO support_email_outbox/);
   assert.match(adminSupportRoute, /student_support_notifications/);

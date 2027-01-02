@@ -362,11 +362,13 @@ export async function POST(req: NextRequest) {
         'SELECT student_key,subject,category FROM student_support_tickets WHERE id=?1 LIMIT 1'
       ).bind(ticketId).first<{ student_key: string; subject: string; category: string }>();
       const persistedMessage = await db.prepare(
-        'SELECT body FROM student_support_messages WHERE id=?1 AND ticket_id=?2 LIMIT 1'
-      ).bind(messageId, ticketId).first<{ body: string }>();
+        'SELECT body,ticket_id,sender_type,sender_uid,idempotency_key FROM student_support_messages WHERE id=?1 AND ticket_id=?2 LIMIT 1'
+      ).bind(messageId, ticketId).first<{body:string;ticket_id:string;sender_type:string;sender_uid:string|null;idempotency_key:string|null}>();
       if (!persistedTicket || persistedTicket.student_key !== studentKey ||
           persistedTicket.subject !== cleanSubject || persistedTicket.category !== category ||
-          persistedMessage?.body !== cleanMessage) {
+          !persistedMessage || persistedMessage.body !== cleanMessage ||
+          persistedMessage.ticket_id !== ticketId || persistedMessage.sender_type !== 'student' ||
+          persistedMessage.sender_uid !== studentUid || persistedMessage.idempotency_key !== createRequestKey) {
         return NextResponse.json({ success: false, error: 'idempotency_conflict', message: 'This support request key was already used for different content or a different account. Start a new request.' }, { status: 409 });
       }
     } catch {

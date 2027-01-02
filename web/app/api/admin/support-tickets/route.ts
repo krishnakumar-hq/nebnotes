@@ -239,9 +239,11 @@ export async function POST(req: NextRequest) {
       }
       await db.batch(statements);
       const persisted = await db.prepare(
-        'SELECT id,body,ticket_id FROM student_support_messages WHERE id=?1 LIMIT 1'
-      ).bind(msgId).first<{id:string;body:string;ticket_id:string}>();
-      if (!persisted || persisted.ticket_id !== ticketId || persisted.body !== body) {
+        'SELECT id,body,ticket_id,sender_type,sender_uid,idempotency_key FROM student_support_messages WHERE id=?1 LIMIT 1'
+      ).bind(msgId).first<{id:string;body:string;ticket_id:string;sender_type:string;sender_uid:string|null;idempotency_key:string|null}>();
+      if (!persisted || persisted.ticket_id !== ticketId || persisted.body !== body ||
+          persisted.sender_type !== (action === 'internal_note' ? 'internal_note' : 'admin') ||
+          persisted.sender_uid !== auth.uid || persisted.idempotency_key !== idempotencyKey) {
         return NextResponse.json({ error: 'The staff response could not be confirmed as persisted.' }, { status: 503, headers: HEADERS });
       }
       const emailStatus = action === 'reply' && ticket.student_email
@@ -279,17 +281,26 @@ export async function POST(req: NextRequest) {
       let resolutionMessageId: string | null = null;
       let emailOutboxId: string | null = null;
       if (resolving) {
-        const existing = await db.prepare(
-          'SELECT id,body,ticket_id FROM student_support_messages WHERE idempotency_key=?1 LIMIT 1'
-        ).bind(idempotencyKey).first<{id:string;body:string;ticket_id:string}>();
-        if (existing && (existing.ticket_id !== ticketId || existing.body !== body)) {
-          return NextResponse.json({ error: 'This resolution request key was already used for different content.' }, { status: 409, headers: HEADERS });
-        }
         const suffix = idempotencyKey.replace(/-/g, '').toLowerCase();
         resolutionMessageId = `msg_${suffix}`;
         const historyId = `hist_${suffix}`;
         const notificationId = `sntf_${suffix}`;
         emailOutboxId = `semail_${suffix}`;
+        const existing = await db.prepare(
+          'SELECT id,body,ticket_id,sender_type,sender_uid FROM student_support_messages WHERE idempotency_key=?1 LIMIT 1'
+        ).bind(idempotencyKey).first<{id:string;body:string;ticket_id:string;sender_type:string;sender_uid:string|null}>();
+        const existingResolutionHistory = existing ? await db.prepare(
+          "SELECT id FROM student_support_ticket_history WHERE id=?1 AND ticket_id=?2 AND action='resolved' AND message_id=?3 LIMIT 1"
+        ).bind(historyId,ticketId,resolutionMessageId).first<{id:string}>() : null;
+        if (existing && (
+          existing.ticket_id !== ticketId ||
+          existing.body !== body ||
+          existing.sender_type !== 'admin' ||
+          existing.sender_uid !== auth.uid ||
+          !existingResolutionHistory
+        )) {
+          return NextResponse.json({ error: 'This request key is already bound to a different message or action; create a fresh resolution request.' }, { status: 409, headers: HEADERS });
+        }
         statements.push(db.prepare(
           `INSERT OR IGNORE INTO student_support_messages(
              id,ticket_id,sender_type,sender_uid,sender_label,body,created_at,idempotency_key
@@ -305,7 +316,7 @@ export async function POST(req: NextRequest) {
              id,student_key,ticket_id,event_type,title,message,read_at,created_at
            ) VALUES(?1,?2,?3,'ticket_resolved','Your support request was resolved',?4,NULL,?5)`
         ).bind(notificationId,ticket.student_key,ticketId,`Your request “${ticket.subject.slice(0,120)}” was marked resolved. The NEB Notes team added a resolution message. Open the conversation to read it.`,now));
-        if (ticket.student_email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ticket.student_email)) {
+        if (ticket.student_email && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(ticket.student_email)) {
           statements.push(db.prepare(
             `INSERT OR IGNORE INTO support_email_outbox(
                id,event_key,event_type,ticket_id,recipient_email,status,attempt_count,created_at,updated_at
@@ -330,12 +341,17 @@ export async function POST(req: NextRequest) {
       await db.batch(statements);
       if (resolving && resolutionMessageId) {
         const persisted = await db.prepare(
-          'SELECT id,body,ticket_id FROM student_support_messages WHERE id=?1 LIMIT 1'
-        ).bind(resolutionMessageId).first<{id:string;body:string;ticket_id:string}>();
+          "SELECT id,body,ticket_id,sender_type,sender_uid,idempotency_key FROM student_support_messages WHERE id=?1 LIMIT 1"
+        ).bind(resolutionMessageId).first<{id:string;body:string;ticket_id:string;sender_type:string;sender_uid:string|null;idempotency_key:string|null}>();
         const current = await db.prepare(
           'SELECT status FROM student_support_tickets WHERE id=?1 LIMIT 1'
         ).bind(ticketId).first<{status:string}>();
-        if (!persisted || persisted.ticket_id !== ticketId || persisted.body !== body || current?.status !== 'resolved') {
+        const resolutionHistory = await db.prepare(
+          "SELECT id FROM student_support_ticket_history WHERE id=?1 AND ticket_id=?2 AND action='resolved' AND message_id=?3 LIMIT 1"
+        ).bind(`hist_${idempotencyKey.replace(/-/g, '').toLowerCase()}`,ticketId,resolutionMessageId).first<{id:string}>();
+        if (!persisted || persisted.ticket_id !== ticketId || persisted.body !== body ||
+            persisted.sender_type !== 'admin' || persisted.sender_uid !== auth.uid ||
+            persisted.idempotency_key !== idempotencyKey || !resolutionHistory || current?.status !== 'resolved') {
           return NextResponse.json({ error: 'The resolution message and status could not be confirmed together.' }, { status: 503, headers: HEADERS });
         }
       }

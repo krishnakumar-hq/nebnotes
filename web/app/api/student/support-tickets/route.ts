@@ -116,10 +116,15 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'A valid reply request key is required.' }, { status: 400, headers: HEADERS });
       }
       const existingReply = await db.prepare(
-        'SELECT id,body FROM student_support_messages WHERE idempotency_key=?1 LIMIT 1'
-      ).bind(idempotencyKey).first<{ id: string; body: string }>();
-      if (existingReply && existingReply.body !== message) {
-        return NextResponse.json({ error: 'This reply request key was already used for different content.' }, { status: 409, headers: HEADERS });
+        'SELECT id,body,ticket_id,sender_type,sender_uid FROM student_support_messages WHERE idempotency_key=?1 LIMIT 1'
+      ).bind(idempotencyKey).first<{ id: string; body: string; ticket_id: string; sender_type: string; sender_uid: string | null }>();
+      if (existingReply && (
+        existingReply.body !== message ||
+        existingReply.ticket_id !== ticketId ||
+        existingReply.sender_type !== 'student' ||
+        existingReply.sender_uid !== auth.uid
+      )) {
+        return NextResponse.json({ error: 'This reply request key is already bound to a different message, ticket, or sender.' }, { status: 409, headers: HEADERS });
       }
       const suffix = idempotencyKey.replace(/-/g, '').toLowerCase();
       const messageId = 'msg_' + suffix;
@@ -137,9 +142,11 @@ export async function POST(req: NextRequest) {
         ).bind('hist_' + suffix,ticketId,auth.uid,ticket.status,['resolved','closed'].includes(ticket.status)?'open':ticket.status,messageId,now),
       ]);
       const persistedReply = await db.prepare(
-        'SELECT id,body FROM student_support_messages WHERE id=?1 AND ticket_id=?2 LIMIT 1'
-      ).bind(messageId, ticketId).first<{ id: string; body: string }>();
-      if (!persistedReply || persistedReply.body !== message) {
+        'SELECT id,body,ticket_id,sender_type,sender_uid,idempotency_key FROM student_support_messages WHERE id=?1 AND ticket_id=?2 LIMIT 1'
+      ).bind(messageId, ticketId).first<{ id: string; body: string; ticket_id: string; sender_type: string; sender_uid: string | null; idempotency_key: string | null }>();
+      if (!persistedReply || persistedReply.body !== message || persistedReply.ticket_id !== ticketId ||
+          persistedReply.sender_type !== 'student' || persistedReply.sender_uid !== auth.uid ||
+          persistedReply.idempotency_key !== idempotencyKey) {
         return NextResponse.json({ error: 'The reply could not be persisted consistently.' }, { status: 503, headers: HEADERS });
       }
       return NextResponse.json({ ok: true, messageId }, { headers: HEADERS });
