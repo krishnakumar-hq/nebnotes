@@ -1,5 +1,5 @@
 import { collection, doc, getDoc, getDocs, limit, orderBy, query, runTransaction, serverTimestamp, setDoc, startAfter } from 'firebase/firestore/lite';
-import type { QueryDocumentSnapshot } from 'firebase/firestore/lite';
+import type { QueryDocumentSnapshot, QuerySnapshot } from 'firebase/firestore/lite';
 import { auth, db } from './firebase';
 import { sanitizeSafeUrl } from './securityUtils';
 import {
@@ -347,7 +347,7 @@ export const bachelorStore = {
         let more = true;
         while (more) {
           if (auth.currentUser?.uid !== uid) return local;
-          const page = await getDocs(query(records, orderBy('updatedAt', 'asc'), limit(100),
+          const page: QuerySnapshot = await getDocs(query(records, orderBy('updatedAt', 'asc'), limit(100),
             ...(cursor ? [startAfter(cursor)] : [])));
           page.docs.forEach((item) => {
             const row = item.data();
@@ -368,7 +368,7 @@ export const bachelorStore = {
         }
         writeCsitRevisions(uid, revisions);
         const mergeRecordIds = (legacy: string[] = [], cached: string[] = [], active: Set<string>, removed: Set<string>) =>
-          Array.from(new Set([...legacy, ...cached, ...active])).filter((id) => !removed.has(id));
+          Array.from(new Set(legacy.concat(cached, Array.from(active)))).filter((id) => !removed.has(id));
         const merged: StudentBachelorState = {
           ...DEFAULT_BACHELOR_STATE,
           ...local,
@@ -418,7 +418,7 @@ export const bachelorStore = {
     for (const bucket of buckets) {
       const before = new Set(bucket.previous);
       const after = new Set(bucket.next);
-      for (const id of new Set([...before, ...after])) {
+      for (const id of Array.from(new Set(Array.from(before).concat(Array.from(after))))) {
         if (before.has(id) === after.has(id)) continue;
         const previousQueued = queue.filter((item) => item.entityType === bucket.entityType && item.entityId === id);
         const programmeId = state.programmeId || 'csit';

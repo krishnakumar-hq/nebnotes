@@ -13,7 +13,6 @@ import { mobileStore } from '../store';
 import { useAuth } from '../auth/AuthContext';
 import { isMobileBachelorProfile } from '../auth/profileCompletion';
 import { MobileSyncStatusCard } from '../components/MobileSyncStatusCard';
-import { MobileSyncStatusCard } from '../components/MobileSyncStatusCard';
 
 export const ProfileScreen: React.FC = () => {
   const router = useRouter();

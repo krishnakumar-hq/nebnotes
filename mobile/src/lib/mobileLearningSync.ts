@@ -14,6 +14,7 @@ type SqlDatabase = {
   transactionAsync<T>(task: (transaction: SqlTransaction) => Promise<T>, readOnly?: boolean): Promise<T>;
 };
 type OutboxRow = {
+  local_sequence: number;
   operation_id: string; owner_uid: string; device_id: string;
   domain: 'school' | 'csit'; entity_type: string; entity_id: string;
   payload_json: string; deleted: number; base_revision: number;
@@ -61,7 +62,7 @@ class MobileLearningSyncService {
   subscribe(listener: (status: MobileLearningSyncStatus) => void) {
     this.listeners.add(listener);
     listener(this.status);
-    return () => this.listeners.delete(listener);
+    return () => { this.listeners.delete(listener); };
   }
 
   getStatus() { return this.status; }

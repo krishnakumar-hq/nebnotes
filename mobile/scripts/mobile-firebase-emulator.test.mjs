@@ -292,6 +292,37 @@ test('Firestore emulator secures school and CSIT synchronization records by UID 
   });
   assert.equal((await getDoc(csitRecordA)).exists(), true);
 
+  await assert.rejects(
+    setDoc(doc(db, 'users', uidA, 'school_learning_state', 'bookmark__invalid id'), {
+      ...validSchoolRecord,
+      entityId: 'invalid id',
+      payload: { ...validSchoolRecord.payload, resourceId: 'invalid id' },
+      updatedAt: serverTimestamp(),
+    }),
+    /permission|denied|insufficient/i,
+  );
+
+  await assert.rejects(
+    setDoc(doc(db, 'users', uidA, 'bachelor_state', 'default', 'records', 'completed_unit__invalid id'), {
+      schemaVersion: 1,
+      domain: 'csit',
+      entityType: 'completed_unit',
+      entityId: 'invalid id',
+      payload: {
+        id: 'invalid id',
+        programmeId: 'csit',
+        curriculumProfileId: 'csit-2079-grading',
+        semesterNumber: 1,
+      },
+      revision: 1,
+      mutationId: 'invalid-csit-id-001',
+      deviceId: 'test-device-a',
+      deleted: false,
+      updatedAt: serverTimestamp(),
+    }),
+    /permission|denied|insufficient/i,
+  );
+
   await signOut(auth);
   const second = newStudent();
   const secondCredential = await createUserWithEmailAndPassword(auth, second.email, second.password);

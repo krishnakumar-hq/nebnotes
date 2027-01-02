@@ -4,7 +4,6 @@ import { THEME } from '../theme';
 import { AuthProvider } from '../auth/AuthContext';
 import { offlineDownloadManager } from '../lib/offlineDownloadManager';
 import { MobileSyncCoordinator } from '../components/MobileSyncCoordinator';
-import { MobileSyncCoordinator } from '../components/MobileSyncCoordinator';
 
 // Keep the existing five-tab navigation. Authentication routes are nested and
 // hidden from the tab bar rather than replacing the app's navigation stack.

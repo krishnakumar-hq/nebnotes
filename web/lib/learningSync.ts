@@ -1,6 +1,6 @@
 'use client';
 
-import type { QueryDocumentSnapshot } from 'firebase/firestore/lite';
+import type { QueryConstraint, QueryDocumentSnapshot, QuerySnapshot } from 'firebase/firestore/lite';
 import {
   Timestamp,
   collection,
@@ -198,7 +198,7 @@ async function commitMutation(uid: string, operation: SchoolMutation): Promise<
       payload: operation.payload,
       revision: remoteRevision + 1,
       mutationId: operation.operationId,
-      deviceId: getBrowserDeviceId(uid),
+      deviceId: browserDeviceId(uid),
       deleted: operation.deleted,
       updatedAt: serverTimestamp(),
     };
@@ -282,13 +282,13 @@ async function pullRemote(uid: string) {
   let keepPaging = true;
   while (keepPaging) {
     if (auth.currentUser?.uid !== uid || activeUid !== uid) return;
-    const constraints = [
+    const constraints: QueryConstraint[] = [
       where('updatedAt', '>=', Timestamp.fromMillis(Math.max(0, lastMillis - 1))),
       orderBy('updatedAt', 'asc'),
       limit(PAGE_SIZE),
       ...(cursor ? [startAfter(cursor)] : []),
     ];
-    const page = await getDocs(query(records, ...constraints));
+    const page: QuerySnapshot = await getDocs(query(records, ...constraints));
     for (const item of page.docs) {
       if (auth.currentUser?.uid !== uid || activeUid !== uid) return;
       const record = item.data() as SchoolRecord;
@@ -309,7 +309,7 @@ async function pullRemote(uid: string) {
 export function subscribeWebsiteLearningSync(listener: (status: LearningSyncStatus) => void) {
   listeners.add(listener);
   listener(currentStatus);
-  return () => listeners.delete(listener);
+  return () => { listeners.delete(listener); };
 }
 
 export function getWebsiteLearningSyncStatus() {
@@ -326,10 +326,10 @@ export function stopWebsiteLearningSync(uid?: string) {
   publish({ state: 'idle', pending: 0, conflicts: 0, lastSyncedAt: null, error: null });
 }
 
-export function scheduleSync(uid: string) {
+export function scheduleSync(uid: string, delay = 700) {
   if (activeUid !== uid || auth.currentUser?.uid !== uid) return;
   if (debounceTimer) clearTimeout(debounceTimer);
-  debounceTimer = setTimeout(() => { void syncWebsiteLearningNow(uid); }, 700);
+  debounceTimer = setTimeout(() => { void syncWebsiteLearningNow(uid); }, delay);
 }
 
 export async function syncWebsiteLearningNow(uid: string): Promise<void> {
