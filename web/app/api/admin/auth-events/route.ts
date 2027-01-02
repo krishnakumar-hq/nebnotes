@@ -37,38 +37,19 @@ export async function POST(req: NextRequest) {
     } else return NextResponse.json({ error: 'Invalid event.' }, { status: 400, headers: HEADERS });
 
     const normalizedEmail = body.email.trim().toLowerCase();
-    const failedLoginIdentity = `${ip}:${normalizedEmail}`;
-    if (event === 'reported_failure') {
-      const [identityDecision, ipDecision] = await Promise.all([
-        checkSharedRateLimit({
-          scope: 'admin-login-failure-identity-ip',
-          identity: failedLoginIdentity,
-          limit: 5,
-          windowMs: 15 * 60_000,
-        }),
-        checkSharedRateLimit({
-          scope: 'admin-login-failure-ip',
-          identity: ip,
-          limit: 20,
-          windowMs: 15 * 60_000,
-        }),
-      ]);
-      if (!identityDecision.allowed || !ipDecision.allowed) {
-        const retryAfter = Math.max(identityDecision.retryAfterSeconds, ipDecision.retryAfterSeconds);
-        return NextResponse.json(
-          { error: 'Authentication is temporarily restricted. Please wait before trying again.' },
-          { status: 429, headers: { ...HEADERS, 'Retry-After': String(retryAfter) } }
-        );
-      }
-    }
+    // A client-reported Firebase password failure is audit telemetry only; it
+    // is not authoritative evidence and must never be allowed to lock out a
+    // different account by spoofing this unauthenticated endpoint. Actual
+    // application-controlled sign-in starts are throttled at Turnstile.
+
 
     await db.prepare(`INSERT INTO admin_auth_events(id,event_type,entered_email_hash,auth_uid,identity_trusted,ip_hash,created_at)
       VALUES(?1,?2,?3,?4,?5,?6,?7)`).bind(`login_${crypto.randomUUID()}`, event, await digest(body.email, req), authUid, trusted, await digest(ip, req), new Date().toISOString()).run();
     await db.prepare("DELETE FROM admin_auth_events WHERE created_at < strftime('%Y-%m-%dT%H:%M:%fZ','now','-90 days')").run();
     if (event === 'authenticated') {
-      // Clear only this account+IP failure bucket. Keep the network-wide
-      // throttle until its window expires so one successful login cannot reset
-      // counters for other accounts sharing the same address.
+      // Clear only this verified owner's account+IP challenge bucket. Keep the
+      // network-wide throttle until its window expires for other accounts.
+      await clearSharedRateLimitBucket('admin-login-start-identity-ip', `${ip}:${normalizedEmail}`);
     }
     return NextResponse.json({ recorded: true }, { headers: HEADERS });
   } catch {
