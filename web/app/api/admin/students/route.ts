@@ -305,7 +305,7 @@ export async function POST(req: NextRequest) {
         }
       };
       const syncD1 = async () => {
-        if (d1Status !== desiredStatus || (desiredStatus === 'active' && existing.deleted_at !== null)) {
+        if (d1Status !== desiredStatus || (desiredStatus === 'active' && existing.deleted_at !== null) || (desiredStatus === 'deleted' && existing.deleted_at === null)) {
           await db.prepare(
             `UPDATE analytics_users
                 SET account_status=?1,
@@ -404,36 +404,11 @@ export async function POST(req: NextRequest) {
         .prepare(`UPDATE analytics_users SET leaderboard_opt_in = 0, updated_at = ?1 WHERE student_key = ?2`)
         .bind(nowIso, studentKey)
         .run();
-    } else if (action === 'deactivate') {
-      if (!firebaseUid || !auth.idToken) throw new Error('Firebase identity could not be confirmed.');
-      // Apply the restrictive Firebase rule first. If the D1 write then fails,
-      // direct Firebase reads remain blocked and API reads also fail closed.
-      await setFirebaseStudentAccountStatus(firebaseUid, 'deactivated', auth.idToken, nowIso);
-      await db
-        .prepare(`UPDATE analytics_users SET account_status = 'deactivated', updated_at = ?1 WHERE student_key = ?2`)
-        .bind(nowIso, studentKey)
-        .run();
-    } else if (action === 'reactivate') {
-      if (!firebaseUid || !auth.idToken) throw new Error('Firebase identity could not be confirmed.');
-      // Keep Firestore restrictive until the D1 status is active. The central
-      // API gate checks both stores, so a partial update never grants access.
-      await db
-        .prepare(`UPDATE analytics_users SET account_status = 'active', deleted_at = NULL, updated_at = ?1 WHERE student_key = ?2`)
-        .bind(nowIso, studentKey)
-        .run();
-      await setFirebaseStudentAccountStatus(firebaseUid, 'active', auth.idToken, nowIso);
     } else if (action === 'delete_analytics') {
       const deleted = await deleteStudentAnalyticsData(studentKey, db);
       if (!deleted) {
         return NextResponse.json({ error: 'Could not delete student analytics records.' }, { status: 500, headers: NO_STORE_HEADERS });
       }
-    } else if (action === 'delete_account') {
-      if (!firebaseUid || !auth.idToken) throw new Error('Firebase identity could not be confirmed.');
-      await setFirebaseStudentAccountStatus(firebaseUid, 'deleted', auth.idToken, nowIso);
-      await db
-        .prepare(`UPDATE analytics_users SET account_status = 'deleted', deleted_at = ?1, leaderboard_opt_in = 0, updated_at = ?1 WHERE student_key = ?2`)
-        .bind(nowIso, studentKey)
-        .run();
     } else {
       return NextResponse.json({ error: 'Unsupported support action.' }, { status: 400, headers: NO_STORE_HEADERS });
     }

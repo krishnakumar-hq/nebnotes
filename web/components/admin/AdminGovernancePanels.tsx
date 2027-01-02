@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   type User,
 } from 'firebase/auth';
@@ -578,14 +578,24 @@ export function StudentManagementPanel({
 
   const selectedStudent = filteredStudents.find((s) => String(s.student_key) === selectedKey) || null;
 
+  const accountOperationIds = useRef(new Map<string, string>());
+
   const handleSupportAction = (
     studentKey: string,
     action: 'reset_goals' | 'disable_leaderboard' | 'deactivate' | 'reactivate' | 'delete_analytics' | 'delete_account'
   ) => {
     const isDelete = action === 'delete_account' || action === 'delete_analytics';
+    const isAccountStatusAction = action === 'deactivate' || action === 'reactivate' || action === 'delete_account';
+    const operationKey = `${studentKey}:${action}`;
+    const operationId = isAccountStatusAction
+      ? accountOperationIds.current.get(operationKey) || crypto.randomUUID()
+      : undefined;
+    if (operationId) accountOperationIds.current.set(operationKey, operationId);
+
     const payload = {
       studentKey,
       action,
+      ...(operationId ? { operationId } : {}),
       ...(isDelete ? { confirmDelete: true } : {}),
     };
     const reauthBinding: ReauthOperationBinding = {
@@ -608,13 +618,13 @@ export function StudentManagementPanel({
       reauthBinding,
       impactWarning:
         action === 'deactivate'
-          ? 'Suspension immediately blocks this student from protected course resources, protected media, MCQ submissions, and authenticated learning APIs. Firebase sign-in itself is not deleted.'
+          ? 'Suspension blocks protected student resources and authenticated learning APIs. Firebase sign-in itself is not deleted.'
           : action === 'reactivate'
-            ? 'Restores access to NEB Notes Nepal after the account status is confirmed as active.'
+            ? 'Explicitly restores access only after Firestore and ANALYTICS_DB both confirm active status.'
             : action === 'delete_analytics'
-              ? 'Deletes only this student’s learning activity, quiz attempts, and derived analytics aggregates. Their login identity and security audit logs remain intact.'
+              ? 'Deletes this student’s learning activity and derived analytics. Login identity and audit logs remain intact.'
               : action === 'delete_account'
-                ? 'Soft-retires this student’s access in NEB Notes Nepal and blocks protected student APIs. It does not delete the underlying Firebase Authentication identity or erase audit history.'
+                ? 'Soft-retires this student’s access. It does not delete the Firebase Authentication identity or erase audit history.'
                 : undefined,
       requireSecondConfirmation: isDelete,
       run: async (proofToken) => {
@@ -629,11 +639,14 @@ export function StudentManagementPanel({
           },
           body: JSON.stringify(payload),
         });
-        const data = (await res.json().catch(() => null)) as { error?: string } | null;
+        const data = (await res.json().catch(() => null)) as { error?: string; code?: string; operationId?: string } | null;
         if (!res.ok) {
           throw new Error(data?.error || 'Support action failed.');
         }
-        setNotice(`Completed "${action}" for ${studentKey}.`);
+        if (operationId) accountOperationIds.current.delete(operationKey);
+        setNotice(data?.code === 'ACCOUNT_STATUS_PARTIAL'
+          ? `Account operation ${operationId} remains partially complete. Retry the same action to reconcile it.`
+          : `Completed "${action}" for ${studentKey}.`);
         await loadStudents();
       },
     });
