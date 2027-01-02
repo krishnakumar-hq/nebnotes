@@ -154,7 +154,13 @@ function verifyRouteCoverage() {
   const appRoot = path.join(repoRoot, 'web/app/admin');
   for (const relative of ['page.tsx', 'profile/page.tsx', '[...slug]/page.tsx', 'python-studio/page.tsx']) {
     const source = fs.readFileSync(path.join(appRoot, relative), 'utf8');
-    assert.match(source, /requirePrimaryAdminPage\s*\(/, `${relative}: server page must verify the admin session`);
+    if (relative === 'page.tsx' || relative === '[...slug]/page.tsx') {
+      assert.match(source, /requireAdminPortalPage\s*\(/,
+        `${relative}: shared Admin Portal route must verify an active portal role server-side`);
+    } else {
+      assert.match(source, /requirePrimaryAdminPage\s*\(/,
+        `${relative}: privileged owner-only page must verify the primary administrator server-side`);
+    }
   }
 
   const rbac = fs.readFileSync(path.join(repoRoot, 'web/lib/rbacServer.ts'), 'utf8');
