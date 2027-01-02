@@ -91,12 +91,8 @@ export function ReauthModal({
     setError(null);
     setLoading(true);
     try {
-      const binding: ReauthOperationBinding = reauthBinding ?? {
-        action: actionLabel ? actionLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 60) : 'admin_mutation',
-        resourceType: 'admin_portal',
-        resourceId: '*',
-      };
-      const proofToken = await obtainOperationReauthProof(user, password, binding);
+      if (!reauthBinding) throw new Error('This change has no exact resource binding. No proof was issued.');
+      const proofToken = await obtainOperationReauthProof(user, password, reauthBinding);
       setPassword('');
       setShowPassword(false);
       setSecondConfirmed(false);
@@ -104,7 +100,7 @@ export function ReauthModal({
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : '';
       if (/expired/i.test(msg)) {
-        setError('Verification challenge expired. Please enter your current password and retry.');
+        setError('Verification challenge expired. Please reauthenticate with your linked provider and retry.');
       } else if (/password credential/i.test(msg)) {
         setError(msg);
       } else {
@@ -120,12 +116,8 @@ export function ReauthModal({
     setError(null);
     setLoading(true);
     try {
-      const binding: ReauthOperationBinding = reauthBinding ?? {
-        action: actionLabel ? actionLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 60) : 'admin_mutation',
-        resourceType: 'admin_portal',
-        resourceId: '*',
-      };
-      const proofToken = await obtainOperationReauthProof(user, '', binding);
+      if (!reauthBinding) throw new Error('This change has no exact resource binding. No proof was issued.');
+      const proofToken = await obtainOperationReauthProof(user, '', reauthBinding);
       setPassword('');
       setSecondConfirmed(false);
       onSuccess(proofToken);
