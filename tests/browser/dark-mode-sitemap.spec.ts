@@ -194,7 +194,7 @@ test('Grade 11 Nepali lesson summary panels maintain WCAG AA contrast in dark mo
 
     const contrastRatio = await summaryText.evaluate((element) => {
       const parseRgb = (value: string) => {
-        const parts = value.match(/[\\d.]+/g)?.map(Number) || [];
+        const parts = value.match(/[\d.]+/g)?.map(Number) || [];
         if (parts.length < 3) throw new Error('Expected an opaque RGB colour.');
         return parts.slice(0, 3);
       };
