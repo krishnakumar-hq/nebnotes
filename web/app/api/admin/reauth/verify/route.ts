@@ -4,18 +4,28 @@ import { exchangeReauthChallengeForProof } from '../../../../../lib/adminReauth'
 import { verifyFirebaseIdToken } from '../../../../../lib/firebaseServerAuth';
 import { readEnvVar } from '../../../../../lib/edgeEnv';
 import { logSecurityAudit, requirePermission } from '../../../../../lib/rbacServer';
-import { BoundedRateLimiter, getClientIp } from '../../../../../lib/securityUtils';
+import { getClientIp } from '../../../../../lib/securityUtils';
+import { checkSharedRateLimit, getSharedRateLimitStatus, clearSharedRateLimitBucket } from '../../../../../lib/sharedRateLimit';
 
-const limiter = new BoundedRateLimiter(60_000, 15);
 const HEADERS = { 'Cache-Control': 'no-store, no-cache, must-revalidate, private' };
 
 export async function POST(req: NextRequest) {
   const ip = getClientIp(req.headers);
-  if (!limiter.check(ip)) {
-    return NextResponse.json(
-      { error: 'Too many failed or repeated verification attempts. Please wait a minute and retry.', code: 'RATE_LIMITED' },
-      { status: 429, headers: HEADERS }
-    );
+  try {
+    const limit = await checkSharedRateLimit({
+      scope: 'admin-reauth-verify-ip',
+      identity: ip,
+      limit: 15,
+      windowMs: 60_000,
+    });
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: 'Too many verification requests. Please wait and retry.', code: 'RATE_LIMITED' },
+        { status: 429, headers: { ...HEADERS, 'Retry-After': String(limit.retryAfterSeconds) } }
+      );
+    }
+  } catch {
+    return NextResponse.json({ error: 'Shared security rate limiting is unavailable.', code: 'RATE_LIMIT_UNAVAILABLE' }, { status: 503, headers: HEADERS });
   }
 
   const auth = await requirePermission(req.headers, 'dashboard.view', {
@@ -25,6 +35,22 @@ export async function POST(req: NextRequest) {
   });
   if (!auth.authorized || !auth.uid || !auth.role || !auth.idToken) {
     return NextResponse.json({ error: auth.error || 'Forbidden', code: auth.code }, { status: auth.status, headers: HEADERS });
+  }
+
+  try {
+    const [accountFailures, ipFailures] = await Promise.all([
+      getSharedRateLimitStatus({ scope: 'admin-reauth-failure-uid', identity: auth.uid, limit: 5, windowMs: 15 * 60_000 }),
+      getSharedRateLimitStatus({ scope: 'admin-reauth-failure-ip', identity: ip, limit: 20, windowMs: 15 * 60_000 }),
+    ]);
+    if (!accountFailures.allowed || !ipFailures.allowed) {
+      const retryAfter = Math.max(accountFailures.retryAfterSeconds, ipFailures.retryAfterSeconds);
+      return NextResponse.json(
+        { error: 'Too many failed password confirmations. Wait before trying again.', code: 'RATE_LIMITED' },
+        { status: 429, headers: { ...HEADERS, 'Retry-After': String(retryAfter) } }
+      );
+    }
+  } catch {
+    return NextResponse.json({ error: 'Shared security rate limiting is unavailable.', code: 'RATE_LIMIT_UNAVAILABLE' }, { status: 503, headers: HEADERS });
   }
 
   const body = await req.json().catch(() => null) as Record<string, unknown> | null;
@@ -72,6 +98,11 @@ export async function POST(req: NextRequest) {
       });
       return NextResponse.json({ error: result.error, code: result.code }, { status: result.status, headers: HEADERS });
     }
+
+    await Promise.all([
+      clearSharedRateLimitBucket('admin-reauth-failure-uid', auth.uid),
+      clearSharedRateLimitBucket('admin-reauth-failure-ip', ip),
+    ]);
 
     await logSecurityAudit({
       actorUid: auth.uid,
