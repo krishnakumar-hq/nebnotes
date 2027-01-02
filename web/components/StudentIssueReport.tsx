@@ -34,6 +34,7 @@ export function StudentIssueReport({
   const [error, setError] = useState<string | null>(null);
   const [ticketId, setTicketId] = useState<string | null>(null);
   const [idempotencyKey, setIdempotencyKey] = useState('');
+  const [ticketRefreshVersion, setTicketRefreshVersion] = useState(0);
 
   useEffect(() => {
     const storageKey = `nebnotes:support:create:${user.uid}`;
@@ -105,6 +106,7 @@ export function StudentIssueReport({
         throw new Error(result?.message || 'Your report could not be saved. Please retry.');
       }
       setTicketId(result.ticketId);
+      setTicketRefreshVersion((version) => version + 1);
       sessionStorage.removeItem(`nebnotes:support:create:${user.uid}`);
       const nextKey = crypto.randomUUID();
       sessionStorage.setItem(`nebnotes:support:create:${user.uid}`, nextKey);
@@ -214,7 +216,7 @@ export function StudentIssueReport({
         </form>
       )}
     </section>
-    <StudentSupportTickets user={user} />
+    <StudentSupportTickets user={user} refreshNonce={ticketRefreshVersion} />
     </div>
   );
 }

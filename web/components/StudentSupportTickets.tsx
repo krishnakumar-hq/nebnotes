@@ -5,7 +5,7 @@ import type { User } from 'firebase/auth';
 
 type Ticket = {
   id: string; subject: string; category: string; priority: string; status: string;
-  created_at: string; updated_at: string; message_count: number;
+  created_at: string; updated_at: string; message_count: number; has_new_reply?: number;
 };
 type Message = { id: string; sender_type: 'student' | 'admin'; sender_label: string; body: string; created_at: string };
 
@@ -40,7 +40,7 @@ function supportErrorMessage(cause: unknown, fallback: string): string {
   return cause instanceof Error ? cause.message : fallback;
 }
 
-export function StudentSupportTickets({ user }: { user: User }) {
+export function StudentSupportTickets({ user, refreshNonce = 0 }: { user: User; refreshNonce?: number }) {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [selected, setSelected] = useState<Ticket | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -73,7 +73,7 @@ export function StudentSupportTickets({ user }: { user: User }) {
     } catch (cause) { setError(supportErrorMessage(cause, 'This conversation could not be opened.')); }
   }, [user]);
 
-  useEffect(() => { void loadTickets(); }, [loadTickets]);
+  useEffect(() => { void loadTickets(); }, [loadTickets, refreshNonce]);
 
   const sendReply = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -118,8 +118,8 @@ export function StudentSupportTickets({ user }: { user: User }) {
             className={'w-full rounded-xl border p-3 text-left ' + (selected?.id === ticket.id ? 'border-[#2E7D32] bg-[#F1F8F1]' : 'border-[#E5E5EA] hover:bg-[#F7F7F5]')}>
             <span className="block text-xs font-semibold text-[#1D1D1F]">{ticket.subject}</span>
             <span className="mt-1 block text-[10px] text-[#6E6E73]">{ticket.id} · {ticket.category.replace(/_/g, ' ')}</span>
-            <span className="mt-1 block text-[11px] text-[#6E6E73]">{ticket.status.replace(/_/g, ' ')} · {ticket.message_count} messages · Updated {new Date(ticket.updated_at).toLocaleDateString()}</span>
-            {Boolean((ticket as Ticket & { has_new_reply?: number }).has_new_reply) && <span className="mt-1 inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">New staff reply</span>}
+            <span className="mt-1 block text-[11px] text-[#6E6E73]">{ticket.status.replace(/_/g, ' ')} · {ticket.message_count} messages · Submitted {new Date(ticket.created_at).toLocaleDateString()} · Updated {new Date(ticket.updated_at).toLocaleDateString()}</span>
+            {Boolean(ticket.has_new_reply) && <span className="mt-1 inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">New staff reply</span>}
           </button>)}
         </div>
         <div className="min-w-0 rounded-xl border border-[#E5E5EA] p-3">
