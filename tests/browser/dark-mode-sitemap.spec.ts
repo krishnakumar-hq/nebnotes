@@ -176,15 +176,25 @@ test('every public sitemap route loads in dark mode and meets text contrast thre
 
 test('Grade 11 Nepali lesson summary panels maintain WCAG AA contrast in dark mode', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
+  const ensureDarkTheme = async () => {
+    const html = page.locator('html');
+    // Playwright repeatEach can reuse browser storage between repetitions.
+    // Do not toggle a preference that is already dark.
+    if (await html.getAttribute('data-theme') !== 'dark') {
+      await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+    }
+    await expect(html).toHaveAttribute('data-theme', 'dark');
+  };
+
   await page.goto('/');
-  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+  await ensureDarkTheme();
 
   for (const route of [
     '/subjects/g11-nep/chapters/g11-nep-p08',
     '/subjects/g11-nep/chapters/g11-nep-p10',
   ]) {
     await page.goto(route);
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await ensureDarkTheme();
 
     const summaryPanel = page.locator('#sec-summary > div').nth(1);
     const summaryText = summaryPanel.locator('p');
