@@ -163,7 +163,7 @@ export function PhysicsChapter6Hub({ previewItem }: { previewItem?: ManagedSiteC
   }, [checkedMcqs, selectedAnswers, PHYSICS_CHAPTER6_MCQS]);
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-20 font-sans text-slate-800">
+    <div className="physics-chapter6-hub min-h-screen bg-slate-50/50 pb-20 font-sans text-slate-800">
       {/* Top Header / Breadcrumb navigation */}
       <div className="border-b border-sky-100 bg-white/90 backdrop-blur-md sticky top-0 z-30">
         <div className="mx-auto flex w-full items-center justify-between px-3.5 py-3 sm:px-6 lg:px-8">

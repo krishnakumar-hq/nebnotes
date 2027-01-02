@@ -4137,3 +4137,97 @@ html[data-theme="dark"] .g12-english .g12-english-section-index {
   border: 1px solid #d0a75f !important;
   color: #ffffff !important;
 }
+
+
+/* Grade 11 Physics Chapter 6 uses a custom light sky/slate palette rather than
+   the standard lesson-reader wrapper. Scope the dark theme to this standalone
+   hub so its controls, cards, tabs, text and gradient banner stay readable. */
+html[data-theme="dark"] .physics-chapter6-hub {
+  background-color: #101a14 !important;
+  background-image: none !important;
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .physics-chapter6-hub :is(h1, h2, h3, h4, h5, h6, strong, b) {
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .physics-chapter6-hub :is(p, li, span, figcaption, label, small, em, td, th) {
+  color: #d2ddd5 !important;
+}
+html[data-theme="dark"] .physics-chapter6-hub :is(a, button) {
+  border-color: #405b6b;
+}
+html[data-theme="dark"] .physics-chapter6-hub a {
+  color: #b7dbef !important;
+}
+html[data-theme="dark"] .physics-chapter6-hub :is(button, a):focus-visible {
+  outline: 3px solid #8acb9b !important;
+  outline-offset: 2px;
+}
+
+/* Neutral text tokens remain light against the opaque chapter surfaces. */
+html[data-theme="dark"] .physics-chapter6-hub [class~="text-slate-900"],
+html[data-theme="dark"] .physics-chapter6-hub [class~="text-slate-800"] {
+  color: #e6eee8 !important;
+}
+html[data-theme="dark"] .physics-chapter6-hub :is(
+  [class~="text-slate-700"], [class~="text-slate-600"],
+  [class~="text-slate-500"], [class~="text-slate-400"]
+) {
+  color: #b5c7ba !important;
+}
+html[data-theme="dark"] .physics-chapter6-hub :is(
+  [class~="text-sky-950"], [class~="text-sky-900"], [class~="text-sky-800"],
+  [class~="text-sky-700"], [class~="text-sky-600"]
+) {
+  color: #b7dbef !important;
+}
+html[data-theme="dark"] .physics-chapter6-hub [class~="text-white"] {
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .physics-chapter6-hub [class~="text-purple-950"] {
+  color: #e4d4f5 !important;
+}
+
+/* Replace translucent/light surfaces with opaque dark variants. */
+html[data-theme="dark"] .physics-chapter6-hub :is(
+  [class~="bg-white"], [class*="bg-white/"],
+  [class*="bg-slate-50"], [class*="bg-slate-100"]
+) {
+  background-color: #18251c !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .physics-chapter6-hub [class*="bg-sky-50"] {
+  background-color: #172f40 !important;
+  border-color: #405b6b !important;
+}
+html[data-theme="dark"] .physics-chapter6-hub [class*="bg-sky-100"] {
+  background-color: #1b3447 !important;
+  border-color: #405b6b !important;
+}
+html[data-theme="dark"] .physics-chapter6-hub [class*="bg-sky-600"] {
+  background-color: #005f91 !important;
+  border-color: #287fa8 !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .physics-chapter6-hub [class*="bg-slate-800"] {
+  background-color: #26352c !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .physics-chapter6-hub :is(
+  [class*="bg-purple-"], [class*="bg-violet-"]
+) {
+  background-color: #33273c !important;
+  border-color: #59476a !important;
+  color: #e4d4f5 !important;
+}
+html[data-theme="dark"] .physics-chapter6-hub [class*="bg-gradient-to-b"] {
+  background-color: #101a14 !important;
+  background-image: linear-gradient(180deg, #172f40 0%, #18251c 55%, #101a14 100%) !important;
+  border-color: #3a5041 !important;
+}
+html[data-theme="dark"] .physics-chapter6-hub :is(
+  [class*="border-slate-"], [class*="border-sky-"]
+) {
+  border-color: #405b6b !important;
+}
+
